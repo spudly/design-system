@@ -5,6 +5,10 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+function countOccurrences(haystack: string, literal: string) {
+  return haystack.split(literal).length - 1;
+}
+
 describe("recipesPageAccessory", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
@@ -369,23 +373,19 @@ describe("recipesPageRowA11y", () => {
     rowPage.indexOf("const STAR_STEPS"),
   );
 
-  function count(code: string, literal: any) {
-    return code.split(literal).length - 1;
-  }
-
   test("both row links exist on both platforms, each carrying the row href", () => {
     assert.equal(
-      count(mediaRow, 'accessibilityRole: "link"'),
+      countOccurrences(mediaRow, 'accessibilityRole: "link"'),
       2,
       "the two web anchors declare the link role through the translator",
     );
     assert.equal(
-      count(mediaRow, 'accessibilityRole="link"'),
+      countOccurrences(mediaRow, 'accessibilityRole="link"'),
       2,
       "the two native LinkOverlays declare the link role directly",
     );
     assert.equal(
-      count(mediaRow, "href={href}"),
+      countOccurrences(mediaRow, "href={href}"),
       4,
       "both web anchors and both native overlays carry the href",
     );
@@ -397,19 +397,19 @@ describe("recipesPageRowA11y", () => {
       /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
       "the text link's label composes title, subtitle, and the caller-supplied badge (#415) with the comma separator, in that order",
     );
-    assert.equal(count(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
+    assert.equal(countOccurrences(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
     assert.equal(
-      count(mediaRow, "accessibilityLabel={title}"),
+      countOccurrences(mediaRow, "accessibilityLabel={title}"),
       1,
       "the native media overlay's label",
     );
     assert.equal(
-      count(mediaRow, "accessibilityLabel: textLabel"),
+      countOccurrences(mediaRow, "accessibilityLabel: textLabel"),
       1,
       "the web text anchor's label",
     );
     assert.equal(
-      count(mediaRow, "accessibilityLabel={textLabel}"),
+      countOccurrences(mediaRow, "accessibilityLabel={textLabel}"),
       1,
       "the native text overlay's label",
     );
@@ -419,8 +419,8 @@ describe("recipesPageRowA11y", () => {
     // Three pointer-transparent natives: the title text, the
     // subtitle text, and the badge row (#415 — the badge is
     // display-only, so its row falls through like the texts).
-    assert.equal(count(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
-    assert.equal(count(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
   });
 
   test("the row is never a pressable card; the only press target is the caller's subtitle action", () => {
@@ -692,10 +692,6 @@ describe("recipesPageUnified", () => {
     rowCode.indexOf("const STAR_STEPS"),
   );
 
-  function count(haystack: string, literal: string) {
-    return haystack.split(literal).length - 1;
-  }
-
   test("the contract is sectioned: caller-supplied titles, data, and per-section states", () => {
     assert.match(code, /ownTitle\?: string;/, "the own section's title is caller-supplied");
     assert.match(code, /ownRecipes\?: RecipesPageItem\[\];/);
@@ -794,7 +790,7 @@ describe("recipesPageUnified", () => {
     );
     assert.ok(discoveryAt > discoveryHeadingAt, "discovery rows follow their heading");
     assert.equal(
-      count(code, "<BoundedList"),
+      countOccurrences(code, "<BoundedList"),
       2,
       "one BoundedList per native mode (signed-in and public, #547) — web renders whole-page flow with no list at all",
     );
@@ -820,12 +816,12 @@ describe("recipesPageUnified", () => {
 
   test("exactly one search/filter bar covers the unified collection", () => {
     assert.equal(
-      count(code, "<CatalogFiltersBar"),
+      countOccurrences(code, "<CatalogFiltersBar"),
       1,
       "exactly one CatalogFiltersBar may render — a second bar is the two-surface problem #415 removes",
     );
     assert.equal(
-      count(code, "CatalogFiltersBar"),
+      countOccurrences(code, "CatalogFiltersBar"),
       3,
       "the name appears only as the import, its module path, and the one render — no second bar composition",
     );
@@ -905,7 +901,7 @@ describe("recipesPageUnified", () => {
       "the discovery empty row carries the caller's discovery copy",
     );
     assert.equal(
-      count(code, "<Spinner"),
+      countOccurrences(code, "<Spinner"),
       0,
       "no spinner renders (#278 tranche 4): every loading state — the two sections' loading rows, the own load-more row, the native loading-more footer, the web loading-more row, and the public mode's web/native loading + loading-more states — renders skeleton rows",
     );

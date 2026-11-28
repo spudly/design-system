@@ -157,17 +157,18 @@ function satisfiesBound(versionToCheck: Version, operator: string, bound: Versio
 // the lower bound fills with 0, a partial upper bound is exclusive
 // at the next component ("1.2 - 2.3" → ">=1.2.0 <2.4.0"). Returns
 // null when an endpoint is not a plain partial version.
+const parsePartial = (text: string): (number | null)[] | null => {
+  const parts = text.split(".");
+  if (parts.length > 3) return null;
+  if (parts.some((part) => !isWild(part) && !/^\d+$/.test(part))) return null;
+  const nums = parts.map((part) => (isWild(part) ? null : Number(part)));
+  while (nums.length < 3) nums.push(null);
+  return nums;
+};
+
 function expandHyphenRanges(alternative: string): string | null {
   const match = /^(\S+)\s+-\s+(\S+)$/.exec(alternative.trim());
   if (!match) return alternative;
-  const parsePartial = (text: string): (number | null)[] | null => {
-    const parts = text.split(".");
-    if (parts.length > 3) return null;
-    if (parts.some((part) => !isWild(part) && !/^\d+$/.test(part))) return null;
-    const nums = parts.map((part) => (isWild(part) ? null : Number(part)));
-    while (nums.length < 3) nums.push(null);
-    return nums;
-  };
   const lower = parsePartial(match[1]);
   const upper = parsePartial(match[2]);
   if (!lower || !upper) return null;

@@ -26,6 +26,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const onLogCookPress = () => { /* noop */ };
 
 // Collect, in document order, every element in a tree whose

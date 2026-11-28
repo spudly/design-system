@@ -592,17 +592,6 @@ describe("autocompletePickerReview", () => {
     );
   }
 
-  function pickerProps(overrides = {}) {
-    return {
-      searchText: "",
-      onSearchTextChange: noop,
-      searchResults: [],
-      onSelectResult: noop,
-      selectedItems: [],
-      onRemoveSelectedItem: noop,
-      ...overrides,
-    };
-  }
   test("SSR: the live region is mounted before any search, with nothing to announce", async () => {
     const { AutocompletePicker } = await loadRuntime();
     const html = await renderToHtml(<AutocompletePicker {...pickerProps()} />);

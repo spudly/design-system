@@ -29,6 +29,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const onQueryChange = (_v: string) => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));

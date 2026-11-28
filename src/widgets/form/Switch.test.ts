@@ -35,6 +35,26 @@ async function renderSwitch(checked: boolean): Promise<string> {
   );
 }
 
+function resolvedThumbOffset(html: string): number {
+  const txClass = thumbClass(html, "_tx-");
+  const rules = [
+    ...html.matchAll(new RegExp(String.raw`\.${txClass.replace("-", String.raw`\-`)}\{--t-x:(-?\d+)px\}`, "g")),
+  ];
+  assert.ok(rules.length > 0, `rendered CSS must define --t-x for ${txClass}`);
+  return Number(rules.at(-1)[1]);
+}
+
+function resolvedThumbAlignSelf(html: string): string {
+  const asClass = thumbClass(html, "_as-");
+  const rules = [
+    ...html.matchAll(
+      new RegExp(String.raw`\.${asClass.replace("-", String.raw`\-`)}\{align-self:([a-z-]+)\}`, "g"),
+    ),
+  ];
+  assert.ok(rules.length > 0, `rendered CSS must define align-self for ${asClass}`);
+  return rules.at(-1)[1];
+}
+
 describe("switchStories", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
@@ -104,25 +124,6 @@ describe("switchThumb", () => {
   // so the resolved offset is the LAST `--t-x` rule for the thumb's
   // class in the rendered stylesheet.
 
-  function resolvedThumbOffset(html: string): number {
-    const txClass = thumbClass(html, "_tx-");
-    const rules = [
-      ...html.matchAll(new RegExp(String.raw`\.${txClass.replace("-", String.raw`\-`)}\{--t-x:(-?\d+)px\}`, "g")),
-    ];
-    assert.ok(rules.length > 0, `rendered CSS must define --t-x for ${txClass}`);
-    return Number(rules.at(-1)[1]);
-  }
-
-  function resolvedThumbAlignSelf(html: string): string {
-    const asClass = thumbClass(html, "_as-");
-    const rules = [
-      ...html.matchAll(
-        new RegExp(String.raw`\.${asClass.replace("-", String.raw`\-`)}\{align-self:([a-z-]+)\}`, "g"),
-      ),
-    ];
-    assert.ok(rules.length > 0, `rendered CSS must define align-self for ${asClass}`);
-    return rules.at(-1)[1];
-  }
 
 
   test("the rendered thumb sits at offset 0 when off and travels 20px when on (#750)", async () => {

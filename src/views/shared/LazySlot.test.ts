@@ -35,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { Suspense } from "react";
 
 import "../../../test/registerSvgStub.js";
+
 const onReload = () => { /* noop */ };
 
 const distViews: Record<string, any> = await import("../../../dist/views/index.js");

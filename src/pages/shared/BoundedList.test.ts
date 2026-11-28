@@ -45,6 +45,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const header = () => null;
 const onEndReached = () => { /* noop */ };
 

@@ -10,6 +10,7 @@ import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
 
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
+
 const noop = () => { /* noop */ };
 
 /**

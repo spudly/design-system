@@ -464,10 +464,11 @@ describe("dialogFocusRestore", () => {
   });
 });
 
+const strip = (source: string) =>
+  source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+
 describe("dialogModalRegistry", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  const strip = (source: string) =>
-    source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   const read = (relative: any) => strip(readFileSync(join(here, "../../..", relative), "utf8"));
   const registry = read("src/widgets/modalRegistry.ts");
   const dialog = read("src/widgets/overlays/Dialog.tsx");

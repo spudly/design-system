@@ -31,13 +31,14 @@ type ShardSpec = {
 // Build a synthetic downloaded-artifacts tree: one
 // dsvr-shard-<i> directory per spec, in the shape
 // actions/download-artifact + capture-compare.sh pr-shard produce.
+const put = (path: string, bytes: string) => {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, bytes);
+};
+
 function syntheticShards(specs: ShardSpec[]) {
   const root = mkdtempSync(join(tmpdir(), "dsvr-merge-shards-"));
   const shardsDir = join(root, "shards");
-  const put = (path: string, bytes: string) => {
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, bytes);
-  };
   for (const [i, spec] of specs.entries()) {
     const dir = join(shardsDir, `dsvr-shard-${i}`);
     for (const [setName, files] of [

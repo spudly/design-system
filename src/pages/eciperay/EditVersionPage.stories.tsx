@@ -5,6 +5,7 @@ import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js"
 
 import { EditVersionPage } from "./EditVersionPage.js";
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
+
 const noop = () => { /* noop */ };
 
 /**
