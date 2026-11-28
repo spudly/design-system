@@ -69,18 +69,18 @@ function messageIds(code: string, filename?: string): (string | undefined)[] {
   return lintPage(code, filename).map((message) => message.messageId);
 }
 
-test("direct Tamagui imports are banned in pages", () => {
+void test("direct Tamagui imports are banned in pages", () => {
   assert.deepEqual(messageIds(`import { YStack } from "tamagui";`), ["tamaguiImport"]);
   assert.deepEqual(messageIds(`import { View } from "@tamagui/core";`), ["tamaguiImport"]);
   assert.deepEqual(messageIds(`import "tamagui";`), ["tamaguiImport"]);
 });
 
-test("non-Tamagui imports are untouched", () => {
+void test("non-Tamagui imports are untouched", () => {
   assert.deepEqual(messageIds(`import { Alert } from "../../components";`), []);
   assert.deepEqual(messageIds(`import React from "react";`), []);
 });
 
-test("dynamic Tamagui imports are banned in pages", () => {
+void test("dynamic Tamagui imports are banned in pages", () => {
   assert.deepEqual(messageIds(`const m = import("tamagui");`), ["tamaguiImport"]);
   assert.deepEqual(messageIds(`const m = import("@tamagui/core");`), ["tamaguiImport"]);
   assert.deepEqual(messageIds(`const m = import("react");`), []);
@@ -90,31 +90,31 @@ test("dynamic Tamagui imports are banned in pages", () => {
   assert.deepEqual(messageIds(`const m = import(\`\${name}\`);`), []);
 });
 
-test("className and the inline style prop are banned in pages", () => {
+void test("className and the inline style prop are banned in pages", () => {
   assert.deepEqual(messageIds(`<div className="x" />`), ["className"]);
   assert.deepEqual(messageIds(`<Text style={{ color: "red" }} />`), ["styleProp"]);
 });
 
-test("Tamagui styling props are no longer enumerated (#297 simplification)", () => {
+void test("Tamagui styling props are no longer enumerated (#297 simplification)", () => {
   assert.deepEqual(messageIds(`<Text color="$primary" />`), []);
   assert.deepEqual(messageIds(`<Text fontSize={16} />`), []);
   assert.deepEqual(messageIds(`<Card hoverStyle={{ opacity: 0.8 }} />`), []);
   assert.deepEqual(messageIds(`<Card $gtSm={{ padding: 8 }} />`), []);
 });
 
-test("layout primitives, spreads and styled() are not policed on their own", () => {
+void test("layout primitives, spreads and styled() are not policed on their own", () => {
   assert.deepEqual(messageIds(`<YStack gap="$2" />`), []);
   assert.deepEqual(messageIds(`<Button {...chipProps} />`), []);
   assert.deepEqual(messageIds(`const Box = styled(View, {});`), []);
 });
 
-test("semantic props, data and callbacks are untouched", () => {
+void test("semantic props, data and callbacks are untouched", () => {
   assert.deepEqual(messageIds(`<Alert intent="error" />`), []);
   assert.deepEqual(messageIds(`<Button variant="secondary" onPress={handler} disabled />`), []);
   assert.deepEqual(messageIds(`<RecipesPage items={items} onRecipePress={handler} />`), []);
 });
 
-test("the rule only applies where the config scopes it (src/pages/**)", () => {
+void test("the rule only applies where the config scopes it (src/pages/**)", () => {
   const messages = lintPage(`<div className="x" />`, "src/widgets/Example.tsx");
   const ruleReports = messages.filter(
     (message) => message.ruleId === "design-system/no-page-styling",
@@ -122,20 +122,20 @@ test("the rule only applies where the config scopes it (src/pages/**)", () => {
   assert.deepEqual(ruleReports, []);
 });
 
-test("direct Tamagui imports are banned in views (#698)", () => {
+void test("direct Tamagui imports are banned in views (#698)", () => {
   assert.deepEqual(viewMessageIds(`import { YStack } from "tamagui";`), ["tamaguiImport"]);
   assert.deepEqual(viewMessageIds(`import { View } from "@tamagui/core";`), ["tamaguiImport"]);
   assert.deepEqual(viewMessageIds(`const m = import("tamagui");`), ["tamaguiImport"]);
   assert.deepEqual(viewMessageIds(`import { Alert } from "../../components";`), []);
 });
 
-test("className and the inline style prop are banned in views (#698)", () => {
+void test("className and the inline style prop are banned in views (#698)", () => {
   assert.deepEqual(viewMessageIds(`<div className="x" />`), ["className"]);
   assert.deepEqual(viewMessageIds(`<Text style={{ color: "red" }} />`), ["styleProp"]);
   assert.deepEqual(viewMessageIds(`<Alert intent="error" />`), []);
 });
 
-test("eslint.config.ts wires the rule at error for pages, off for stories", async () => {
+void test("eslint.config.ts wires the rule at error for pages, off for stories", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const pagesBlock = config.find(
@@ -153,7 +153,7 @@ test("eslint.config.ts wires the rule at error for pages, off for stories", asyn
   assert.equal(storiesBlock.rules!["design-system/no-page-styling"], "off");
 });
 
-test("eslint.config.ts wires the rule at error for views, off for view stories (#698)", async () => {
+void test("eslint.config.ts wires the rule at error for views, off for view stories (#698)", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const viewsBlock = config.find(
@@ -170,7 +170,7 @@ test("eslint.config.ts wires the rule at error for views, off for view stories (
   assert.equal(storiesBlock.rules!["design-system/no-page-styling"], "off");
 });
 
-test("dormant today: the real config reports nothing for a violating view (#698)", async () => {
+void test("dormant today: the real config reports nothing for a violating view (#698)", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const messages = linter.verify(`<div className="x" />`, config, {
@@ -182,7 +182,7 @@ test("dormant today: the real config reports nothing for a violating view (#698)
   assert.deepEqual(ruleReports, []);
 });
 
-test("dormant today: the real config reports nothing for a violating page", async () => {
+void test("dormant today: the real config reports nothing for a violating page", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const messages = linter.verify(`<div className="x" />`, config, {
