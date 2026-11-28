@@ -6,53 +6,55 @@ import { fileURLToPath } from "node:url";
 
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+/**
+ * Strip comments without touching string literals: a `//` inside
+ * a URL (or any quoted string) is data, not a comment — eating the
+ * rest of that line could hide a real call site from the scan
+ * below (CodeRabbit round on PR #502).
+ */
+function stripComments(code: string) {
+  let out = "";
+  let quote: string | null = null;
+  for (let i = 0; i < code.length; i += 1) {
+    const ch = code[i] ?? "";
+    const next = code[i + 1] ?? "";
+    if (quote !== null) {
+      out += ch;
+      if (ch === "\\") {
+        out += next;
+        i += 1;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      while (i < code.length && code[i] !== "\n") i += 1;
+      out += "\n";
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < code.length && !(code[i] === "*" && code[i + 1] === "/")) i += 1;
+      i += 1;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 const noop = () => null;
 
 describe("buttonGhostProp", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
-  /**
-   * Strip comments without touching string literals: a `//` inside
-   * a URL (or any quoted string) is data, not a comment — eating the
-   * rest of that line could hide a real call site from the scan
-   * below (CodeRabbit round on PR #502).
-   */
-  function stripComments(code: string) {
-    let out = "";
-    let quote: string | null = null;
-    for (let i = 0; i < code.length; i += 1) {
-      const ch = code[i] ?? "";
-      const next = code[i + 1] ?? "";
-      if (quote !== null) {
-        out += ch;
-        if (ch === "\\") {
-          out += next;
-          i += 1;
-        } else if (ch === quote) {
-          quote = null;
-        }
-        continue;
-      }
-      if (ch === '"' || ch === "'" || ch === "`") {
-        quote = ch;
-        out += ch;
-        continue;
-      }
-      if (ch === "/" && next === "/") {
-        while (i < code.length && code[i] !== "\n") i += 1;
-        out += "\n";
-        continue;
-      }
-      if (ch === "/" && next === "*") {
-        i += 2;
-        while (i < code.length && !(code[i] === "*" && code[i + 1] === "/")) i += 1;
-        i += 1;
-        continue;
-      }
-      out += ch;
-    }
-    return out;
-  }
   function readCode(rel: string) {
     return stripComments(readFileSync(join(root, rel), "utf8"));
   }

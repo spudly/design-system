@@ -44,6 +44,16 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+function PendingContent(): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
+  throw new Promise(() => { /* noop */ });
+}
+
+function FailingContent(): never {
+  throw new Error("Failed to fetch dynamically imported module");
+}
+
 const onTabSelect = () => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -221,13 +231,6 @@ test("SSR: title, tab bar, and the active surface render; the inactive surface d
 });
 test("SSR: a pending surface shows the loading state; a failed one the boundary fallback", async () => {
   const { TabbedShellPage } = await loadRuntime();
-  function PendingContent(): never {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-    throw new Promise(() => { /* noop */ });
-  }
-  function FailingContent(): never {
-    throw new Error("Failed to fetch dynamically imported module");
-  }
   const pendingHtml = await renderToHtml(
     <TabbedShellPage
       title="Memorize"

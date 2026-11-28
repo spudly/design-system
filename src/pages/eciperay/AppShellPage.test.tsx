@@ -52,6 +52,16 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
+function PendingContent(): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
+  throw new Promise(() => { /* noop */ });
+}
+
+function FailingContent(): never {
+  throw new Error("Failed to fetch dynamically imported module");
+}
+
+
 const here = dirname(fileURLToPath(import.meta.url));
 
 test("AppShellPage is exported from the built pages barrel", async () => {
@@ -355,13 +365,6 @@ test("SSR: footer data renders the one BigFooter band", async () => {
 });
 test("SSR: a pending surface shows the loading state; a failed one stays in the slot", async () => {
   const { AppShellPage } = await loadRuntime();
-  function PendingContent(): never {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-    throw new Promise(() => { /* noop */ });
-  }
-  function FailingContent(): never {
-    throw new Error("Failed to fetch dynamically imported module");
-  }
   const pendingHtml = await renderToHtml(
     <AppShellPage
       brand={{

@@ -7,6 +7,34 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
+function thumbClass(html: string, prefix: string): string {
+  const thumb = /name="SwitchThumb"[^>]*class="([^"]*)"/.exec(html);
+  assert.ok(thumb, "rendered output must contain the SwitchThumb element");
+  const found = thumb[1].split(" ").find((name) => name.startsWith(prefix));
+  assert.ok(found, `the thumb element must carry a ${prefix} class`);
+  return found;
+}
+
+async function renderSwitch(checked: boolean): Promise<string> {
+  const reactModule = await import("react");
+  const React = reactModule.default;
+  const { renderToString } = await import("react-dom/server");
+  const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+  const dist: Record<string, any> = await loadInternalDist();
+  const config = dist.createTamaguiConfig(dist.baseTheme);
+  return renderToString(
+    React.createElement(
+      TamaguiProvider,
+      { config },
+      React.createElement(dist.Switch, {
+        label: "Email notifications",
+        checked,
+        onCheckedChange: () => { /* noop */ },
+      }),
+    ),
+  );
+}
+
 describe("switchStories", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
@@ -75,13 +103,6 @@ describe("switchThumb", () => {
   // when two rules target that class the later one wins (the cascade),
   // so the resolved offset is the LAST `--t-x` rule for the thumb's
   // class in the rendered stylesheet.
-  function thumbClass(html: string, prefix: string): string {
-    const thumb = /name="SwitchThumb"[^>]*class="([^"]*)"/.exec(html);
-    assert.ok(thumb, "rendered output must contain the SwitchThumb element");
-    const found = thumb[1].split(" ").find((name) => name.startsWith(prefix));
-    assert.ok(found, `the thumb element must carry a ${prefix} class`);
-    return found;
-  }
 
   function resolvedThumbOffset(html: string): number {
     const txClass = thumbClass(html, "_tx-");
@@ -103,25 +124,6 @@ describe("switchThumb", () => {
     return rules.at(-1)[1];
   }
 
-  async function renderSwitch(checked: boolean): Promise<string> {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const config = dist.createTamaguiConfig(dist.baseTheme);
-    return renderToString(
-      React.createElement(
-        TamaguiProvider,
-        { config },
-        React.createElement(dist.Switch, {
-          label: "Email notifications",
-          checked,
-          onCheckedChange: () => { /* noop */ },
-        }),
-      ),
-    );
-  }
 
   test("the rendered thumb sits at offset 0 when off and travels 20px when on (#750)", async () => {
     const off = resolvedThumbOffset(await renderSwitch(false));

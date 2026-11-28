@@ -7,6 +7,20 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
+/**
+ * The status region's own markup: from its role="status" tag
+ * to its closing tag. Announcements must be asserted HERE —
+ * the visible spinner/hint can carry the same words elsewhere
+ * in the page even when the region itself is empty.
+ */
+function statusRegion(html: string) {
+  const at = html.indexOf('role="status"');
+  assert.ok(at !== -1, "the status region is mounted");
+  const end = html.indexOf("</div>", at);
+  assert.ok(end !== -1, "the status region closes");
+  return html.slice(at, end);
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
 function codeOf(rel: string) {
@@ -578,19 +592,6 @@ describe("autocompletePickerReview", () => {
     );
   }
 
-  /**
-   * The status region's own markup: from its role="status" tag
-   * to its closing tag. Announcements must be asserted HERE —
-   * the visible spinner/hint can carry the same words elsewhere
-   * in the page even when the region itself is empty.
-   */
-  function statusRegion(html: string) {
-    const at = html.indexOf('role="status"');
-    assert.ok(at !== -1, "the status region is mounted");
-    const end = html.indexOf("</div>", at);
-    assert.ok(end !== -1, "the status region closes");
-    return html.slice(at, end);
-  }
   function pickerProps(overrides = {}) {
     return {
       searchText: "",
