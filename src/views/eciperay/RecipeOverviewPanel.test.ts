@@ -38,7 +38,7 @@ const panelCode = panelSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("RecipeOverviewPanel is exported from the built internal components barrel", async () => {
+void test("RecipeOverviewPanel is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.RecipeOverviewPanel,
@@ -47,12 +47,12 @@ test("RecipeOverviewPanel is exported from the built internal components barrel"
   );
 });
 
-test("RecipeOverviewPanel's types are type-only exports from the built components barrel", () => {
+void test("RecipeOverviewPanel's types are type-only exports from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
   assert.match(types, /RecipeOverviewPanelProps/);
 });
 
-test("the panel composes the shared building blocks with its conditional content", () => {
+void test("the panel composes the shared building blocks with its conditional content", () => {
   assert.match(panelCode, /\{imageUrl \? \(/, "the hero renders only with an imageUrl");
   assert.match(panelCode, /<Thumbnail src=\{imageUrl\} \/>/, "the hero is Thumbnail's hero frame");
   assert.match(panelCode, /\{description \? \(/, "the description renders only when present");
@@ -85,7 +85,7 @@ test("the panel composes the shared building blocks with its conditional content
   assert.ok(!panelCode.includes("{tag.color}22"), "no inline tag tint");
 });
 
-test("the title carries level-1 heading semantics with unchanged rendering (#364)", () => {
+void test("the title carries level-1 heading semantics with unchanged rendering (#364)", () => {
   // The title Text takes the `heading` variant — the level-1
   // treatment — while its explicit fontSize (2xl) / fontWeight
   // (bold) instance props keep pinning the appearance the plain
@@ -114,7 +114,7 @@ test("the title carries level-1 heading semantics with unchanged rendering (#364
   );
 });
 
-test("no recipe surface gains a second level-1 heading from the panel (#364)", () => {
+void test("no recipe surface gains a second level-1 heading from the panel (#364)", () => {
   const pagesDir = join(here, "../../..", "src", "pages");
   const readCode = (name: string) =>
     readFileSync(join(pagesDir, name), "utf8")
@@ -137,7 +137,7 @@ test("no recipe surface gains a second level-1 heading from the panel (#364)", (
   assert.match(detailCode, /<Text variant="display">\{title\}<\/Text>/);
 });
 
-test("the status badge is the shared Badge fed caller-resolved tone and label", () => {
+void test("the status badge is the shared Badge fed caller-resolved tone and label", () => {
   assert.match(
     panelCode,
     /<Badge tone=\{statusTone \?\? "neutral"\}>\{statusLabel\}<\/Badge>/,

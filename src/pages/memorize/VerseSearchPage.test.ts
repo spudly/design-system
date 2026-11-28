@@ -105,7 +105,7 @@ function renderRow(tree: any, item: any) {
   return rowElement.type(rowElement.props);
 }
 
-test("VerseSearchPage is exported from the built pages barrel", async () => {
+void test("VerseSearchPage is exported from the built pages barrel", async () => {
   const { VerseSearchPage } = await loadPage();
   assert.equal(typeof VerseSearchPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -113,7 +113,7 @@ test("VerseSearchPage is exported from the built pages barrel", async () => {
   assert.match(types, /type VerseSearchPageProps/);
 });
 
-test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
+void test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
   const { VerseSearchPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
   const tree = VerseSearchPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
@@ -129,7 +129,7 @@ test("the heading is the app screen's own; the shell is the plain ScreenContaine
   assert.equal(heading.props.children, "Search verses");
 });
 
-test("the demo-mode notice carries the app's text verbatim, above the search row", async () => {
+void test("the demo-mode notice carries the app's text verbatim, above the search row", async () => {
   const { VerseSearchPage, Alert, FieldRow } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ usingDemo: true })));
   const notice = children[1];
@@ -145,7 +145,7 @@ test("the demo-mode notice carries the app's text verbatim, above the search row
   assert.equal(noDemo[1], null, "no demo notice renders outside demo mode");
 });
 
-test("the search row wires the field and the button to the one search callback", async () => {
+void test("the search row wires the field and the button to the one search callback", async () => {
   const { VerseSearchPage, SearchField, Button } = await loadPage();
   let searches = 0;
   const onSearch = () => {
@@ -185,7 +185,7 @@ test("the search row wires the field and the button to the one search callback",
   assert.equal(busyBtn.props.disabled, true, "searching disables Search, as the app's does");
 });
 
-test("the error alert carries the app-composed message", async () => {
+void test("the error alert carries the app-composed message", async () => {
   const { VerseSearchPage, Alert } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ errorMessage: "Search failed" })));
   const alert = children[3];
@@ -205,7 +205,7 @@ test("the error alert carries the app-composed message", async () => {
   assert.equal(noError[3], null, "no error renders no alert");
 });
 
-test("the busy spinner renders above a results list that stays mounted", async () => {
+void test("the busy spinner renders above a results list that stays mounted", async () => {
   const { VerseSearchPage, Spinner, BoundedList } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ isSearching: true })));
   const spinner = children[4];
@@ -220,7 +220,7 @@ test("the busy spinner renders above a results list that stays mounted", async (
   assert.equal(idle[5].props.keyExtractor(RESULTS[0]), "v1", "rows key off the verse id");
 });
 
-test("a completed search with no results renders the empty state; the pre-search state does not (#287)", async () => {
+void test("a completed search with no results renders the empty state; the pre-search state does not (#287)", async () => {
   const { VerseSearchPage, EmptyState, BoundedList } = await loadPage();
   const fruitless = screenChildren(
     VerseSearchPage(baseProps({ results: [], hasSearched: true })),
@@ -270,7 +270,7 @@ test("a completed search with no results renders the empty state; the pre-search
   );
 });
 
-test("result rows mirror the app card and the add action reports the verse id", async () => {
+void test("result rows mirror the app card and the add action reports the verse id", async () => {
   const { VerseSearchPage, Card, Text, Button } = await loadPage();
   const added: string[] = [];
   const tree = VerseSearchPage(baseProps({ onAddVerse: (id: string) => added.push(id) }));
@@ -289,7 +289,7 @@ test("result rows mirror the app card and the add action reports the verse id", 
   assert.deepEqual(added, ["v1"], "the add action fires onAddVerse with the verse id");
 });
 
-test("an added result renders the disabled Added confirmation, not the Add button (#242)", async () => {
+void test("an added result renders the disabled Added confirmation, not the Add button (#242)", async () => {
   const { VerseSearchPage } = await loadPage();
   const tree = VerseSearchPage(baseProps());
   const row = renderRow(tree, RESULTS[1]);

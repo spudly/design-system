@@ -38,11 +38,11 @@ const dist: Record<string, any> = {
   ...(await import("../../../dist/views/index.js")),
 };
 
-test("ChunkErrorBoundary is exported from the built views barrel", () => {
+void test("ChunkErrorBoundary is exported from the built views barrel", () => {
   assert.equal(typeof dist.ChunkErrorBoundary, "function");
 });
 
-test("a rejected chunk flips the boundary into its failed state", () => {
+void test("a rejected chunk flips the boundary into its failed state", () => {
   assert.deepEqual(dist.ChunkErrorBoundary.getDerivedStateFromError(new Error("chunk 404")), {
     failed: true,
   });
@@ -64,7 +64,7 @@ test("a rejected chunk flips the boundary into its failed state", () => {
   assert.equal(typeof fallback.props.actions[0].onPress, "function");
 });
 
-test("no reload button renders when no recovery action exists", () => {
+void test("no reload button renders when no recovery action exists", () => {
   // The test environment has no `window` (and no caller-supplied
   // onReload here), so there is nothing for a reload button to
   // do: the fallback is the Alert alone, never a dead control.
@@ -75,7 +75,7 @@ test("no reload button renders when no recovery action exists", () => {
   assert.equal(fallback.props.actions, undefined);
 });
 
-test("recovery is a full reload, replaceable by onReload", () => {
+void test("recovery is a full reload, replaceable by onReload", () => {
   let calls = 0;
   const instance = new dist.ChunkErrorBoundary({
     children: "surface content",

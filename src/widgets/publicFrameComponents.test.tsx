@@ -30,7 +30,7 @@ function readCode(name: string) {
 }
 const brandLink = readCode("actions/BrandLink.tsx");
 const footer = readCode("content/BigFooter.tsx");
-test("BrandLink is exported from the built internal components barrel", async () => {
+void test("BrandLink is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.BrandLink,
@@ -48,7 +48,7 @@ test("BrandLink is exported from the built internal components barrel", async ()
     assert.equal(dist[name], undefined, `${name} must no longer be exported (#473)`);
   }
 });
-test("BrandLink is a real anchor carrying the href, in the wordmark treatment", () => {
+void test("BrandLink is a real anchor carrying the href, in the wordmark treatment", () => {
   assert.match(brandLink, /fontSize: tokens\.typography\.fontSize\.lg/);
   assert.match(brandLink, /fontWeight: tokens\.typography\.fontWeight\.semibold/);
   assert.match(brandLink, /color: "\$primary"/);
@@ -64,7 +64,7 @@ test("BrandLink is a real anchor carrying the href, in the wordmark treatment", 
     "a component named *Link carrying the link role is a real link — no press callback (Stephen's ruling, PR #311)",
   );
 });
-test("BigFooter is the public pages' footer (#410)", () => {
+void test("BigFooter is the public pages' footer (#410)", () => {
   // BigFooter covers every page-frame use (every page renders it
   // through BigFooterShell), and it stays unexported from the
   // package root.
@@ -112,14 +112,14 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-test("SSR: BrandLink renders as a real anchor carrying the given href", async () => {
+void test("SSR: BrandLink renders as a real anchor carrying the given href", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Eciperay" href="/" />);
   assert.ok(/<a [^>]*href="\//.test(html), "the wordmark is an anchor carrying the href");
   assert.ok(html.includes("Eciperay"), "the wordmark label renders");
   assert.ok(!/<button/.test(html), "the wordmark must not render as a button");
 });
-test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
+void test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
   await loadRuntime();
   const { BigFooter }: Record<string, any> =
     await import("../../dist/widgets/content/BigFooter.js");

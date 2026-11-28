@@ -61,7 +61,7 @@ async function render(element: any, withVoice = true): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
+void test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
   const { h, RecipeImageView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeImageView;
   const base = {
@@ -98,7 +98,7 @@ test("RecipeImageView renders its defaults and chrome from the voice object", as
   assert.ok(busy.includes(v.generatingLabel), "the generating label renders");
 });
 
-test("RecipeIngredientListView and its rows render their names from the voice object", async () => {
+void test("RecipeIngredientListView and its rows render their names from the voice object", async () => {
   const { h, RecipeIngredientListView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeIngredientListView;
   const rowVoice = fixtureVoice.recipeIngredientRowView;
@@ -126,7 +126,7 @@ test("RecipeIngredientListView and its rows render their names from the voice ob
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });
 
-test("RecipeInstructionListView and its rows render their names from the voice object", async () => {
+void test("RecipeInstructionListView and its rows render their names from the voice object", async () => {
   const { h, RecipeInstructionListView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeInstructionListView;
   const rowVoice = fixtureVoice.recipeInstructionRowView;
@@ -146,7 +146,7 @@ test("RecipeInstructionListView and its rows render their names from the voice o
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });
 
-test("the en-XA fixture voice pseudo-localizes formatter results, not just plain strings", async () => {
+void test("the en-XA fixture voice pseudo-localizes formatter results, not just plain strings", async () => {
   const { fixtureVoice, fixtureVoicePseudoLocale } = await loadRuntime();
   const plain = fixtureVoice.recipeIngredientRowView.quantityLabel(2);
   const pseudo = fixtureVoicePseudoLocale.recipeIngredientRowView.quantityLabel(2);
@@ -159,7 +159,7 @@ test("the en-XA fixture voice pseudo-localizes formatter results, not just plain
   );
 });
 
-test("ScaledIngredientsView reads no voice slots — its heading and lines are caller-composed", async () => {
+void test("ScaledIngredientsView reads no voice slots — its heading and lines are caller-composed", async () => {
   const { h, ScaledIngredientsView } = await loadRuntime();
   const html = await render(
     h(ScaledIngredientsView, { heading: "Ingredients · 4 servings", lines: ["1 lb chicken"] }),

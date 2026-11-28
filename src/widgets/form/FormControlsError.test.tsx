@@ -60,7 +60,7 @@ function assertAlertError(html: string, errorText: string, context: string) {
   );
 }
 
-test("SSR: TextField renders its error through an Alert wired by describedby (#804)", async () => {
+void test("SSR: TextField renders its error through an Alert wired by describedby (#804)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
@@ -80,7 +80,7 @@ test("SSR: TextField renders its error through an Alert wired by describedby (#8
   assert.ok(html.includes('id="name-error"'), "TextField: the Alert carries the error id");
 });
 
-test("SSR: SearchField gains the same Alert error treatment (#804)", async () => {
+void test("SSR: SearchField gains the same Alert error treatment (#804)", async () => {
   const { SearchField } = await loadRuntime();
   const html = await renderToHtml(
     <SearchField
@@ -99,7 +99,7 @@ test("SSR: SearchField gains the same Alert error treatment (#804)", async () =>
   );
 });
 
-test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
+void test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
   const { Switch } = await loadRuntime();
   const html = await renderToHtml(
     <Switch
@@ -118,7 +118,7 @@ test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
   );
 });
 
-test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
+void test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
   const { NumberStepper } = await loadRuntime();
   const html = await renderToHtml(
     <NumberStepper
@@ -136,7 +136,7 @@ test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () 
   );
 });
 
-test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async () => {
+void test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async () => {
   const { StarRatingInput } = await loadRuntime();
   const html = await renderToHtml(
     <StarRatingInput id="rating" label="Rating" value={0} onChange={() => null} error="Rate it." />,
@@ -148,7 +148,7 @@ test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async (
   );
 });
 
-test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", async () => {
+void test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", async () => {
   const { CheckboxSelectList } = await loadRuntime();
   const html = await renderToHtml(
     <CheckboxSelectList
@@ -166,7 +166,7 @@ test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", asyn
   );
 });
 
-test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", async () => {
+void test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", async () => {
   const { PresetValueSelector } = await loadRuntime();
   const html = await renderToHtml(
     <PresetValueSelector
@@ -187,7 +187,7 @@ test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", asy
   );
 });
 
-test("SSR: AutocompletePicker's validation error renders through an Alert (#804)", async () => {
+void test("SSR: AutocompletePicker's validation error renders through an Alert (#804)", async () => {
   const { AutocompletePicker } = await loadRuntime();
   const html = await renderToHtml(
     <AutocompletePicker
@@ -208,7 +208,7 @@ test("SSR: AutocompletePicker's validation error renders through an Alert (#804)
   );
 });
 
-test("SSR: no error UI renders when error is unset (#804)", async () => {
+void test("SSR: no error UI renders when error is unset (#804)", async () => {
   const { SearchField, Switch } = await loadRuntime();
   const html = await renderToHtml(
     <>

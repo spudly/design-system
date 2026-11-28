@@ -152,7 +152,7 @@ const TRANSLATOR_FILES = new Set([
   join(srcDir, "widgets", "feedback", "Spinner.tsx"),
 ]);
 
-test("no component passes an accessibilityRole outside React Native's supported set", () => {
+void test("no component passes an accessibilityRole outside React Native's supported set", () => {
   const files = sourceFiles(srcDir).filter((file: string) => !TRANSLATOR_FILES.has(file));
   assert.ok(files.length > 0, "scan must find source files");
 
@@ -182,7 +182,7 @@ test("no component passes an accessibilityRole outside React Native's supported 
   assert.ok(checked > 0, "scan must find at least one accessibilityRole literal");
 });
 
-test("the excluded translator/forwarder files route through platformAccessibilityProps (#235)", () => {
+void test("the excluded translator/forwarder files route through platformAccessibilityProps (#235)", () => {
   for (const file of TRANSLATOR_FILES) {
     const source = stripComments(readFileSync(file, "utf8"));
     // TextField/TextAreaField route through the shared

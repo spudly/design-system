@@ -62,7 +62,7 @@ function contrast(a: any, b: any) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("StatusMessage is exported from the built internal components barrel", async () => {
+void test("StatusMessage is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.StatusMessage,
@@ -71,28 +71,28 @@ test("StatusMessage is exported from the built internal components barrel", asyn
   );
 });
 
-test("the root is a polite live region via the codebase's translator props", () => {
+void test("the root is a polite live region via the codebase's translator props", () => {
   assert.match(code, /politeLiveRegionProps/);
   assert.match(code, /<Col\s+collapsable=\{false\}\s+\{\.\.\.politeLiveRegionProps\}/);
   assert.doesNotMatch(code, /accessibilityRole="text"/);
   assert.doesNotMatch(code, /accessibilityRole="status"/);
 });
 
-test("the root renders unconditionally; only the message line is conditional", () => {
+void test("the root renders unconditionally; only the message line is conditional", () => {
   assert.doesNotMatch(code, /if \(!message\)/);
   assert.doesNotMatch(code, /message \? \(\s*<Col/);
   assert.match(code, /return \(\s*<Col\s+collapsable=\{false\}\s+\{\.\.\.politeLiveRegionProps\}/);
   assert.match(code, /\{message \? \(/);
 });
 
-test("the ink is the theme-aware $textMuted token, never a raw ramp step or hex", () => {
+void test("the ink is the theme-aware $textMuted token, never a raw ramp step or hex", () => {
   assert.match(code, /color="\$textMuted"/);
   assert.doesNotMatch(code, /gray7/);
   assert.doesNotMatch(code, /#[0-9a-fA-F]{6}/);
   assert.match(code, /textAlign="center"/);
 });
 
-test("$textMuted keeps AA contrast on background and surface in every theme and mode", () => {
+void test("$textMuted keeps AA contrast on background and surface in every theme and mode", () => {
   for (const theme of [baseTheme, eciperayTheme, memorizeTheme]) {
     const config = createTamaguiConfig(theme);
     for (const mode of ["light", "dark"]) {
@@ -108,7 +108,7 @@ test("$textMuted keeps AA contrast on background and surface in every theme and 
   }
 });
 
-test("the old gray7 ink fails on the dark surface — the gap $textMuted closes", () => {
+void test("the old gray7 ink fails on the dark surface — the gap $textMuted closes", () => {
   const config = createTamaguiConfig(baseTheme);
   const darkSurface = config.themes.dark.surface.val;
   assert.ok(
@@ -118,7 +118,7 @@ test("the old gray7 ink fails on the dark surface — the gap $textMuted closes"
   assert.ok(contrast(config.themes.dark.textMuted.val, darkSurface) >= 4.5);
 });
 
-test("RecipeDetailPage renders StatusMessage unconditionally for its action message", () => {
+void test("RecipeDetailPage renders StatusMessage unconditionally for its action message", () => {
   assert.match(
     pageCode,
     /import \{ StatusMessage \} from "\.\.\/\.\.\/views\/shared\/StatusMessage\.js"/,
@@ -128,7 +128,7 @@ test("RecipeDetailPage renders StatusMessage unconditionally for its action mess
   assert.doesNotMatch(pageCode, /accessibilityRole="text"/);
 });
 
-test("stories cover the message, the mounted-empty region, and the transient toggle", () => {
+void test("stories cover the message, the mounted-empty region, and the transient toggle", () => {
   const stories = readFileSync(
     join(here, "../../..", "src", "views", "shared", "StatusMessage.stories.tsx"),
     "utf8",

@@ -91,7 +91,7 @@ function renderRow(tree: any, item: any) {
   return rowElement.type(rowElement.props);
 }
 
-test("MyVersesPage is exported from the built pages barrel", async () => {
+void test("MyVersesPage is exported from the built pages barrel", async () => {
   const { MyVersesPage } = await loadPage();
   assert.equal(typeof MyVersesPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -99,7 +99,7 @@ test("MyVersesPage is exported from the built pages barrel", async () => {
   assert.match(types, /type MyVersesPageProps/);
 });
 
-test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
+void test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
   const { MyVersesPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
   const tree = MyVersesPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
@@ -115,7 +115,7 @@ test("the heading is the app screen's own; the shell is the plain ScreenContaine
   assert.equal(heading.props.children, "My verses");
 });
 
-test("the empty branch carries the app's empty state verbatim; a non-empty list renders BoundedList", async () => {
+void test("the empty branch carries the app's empty state verbatim; a non-empty list renders BoundedList", async () => {
   const { MyVersesPage, EmptyState, BoundedList } = await loadPage();
   const empty = screenChildren(MyVersesPage(baseProps({ verses: [] })))[1];
   assert.equal(empty.type, EmptyState);
@@ -137,7 +137,7 @@ test("the empty branch carries the app's empty state verbatim; a non-empty list 
   assert.equal(list.props.keyExtractor(VERSES[0]), "v1", "rows key off the verse id");
 });
 
-test("a row's badge text is the status and its tone follows the app's rule", async () => {
+void test("a row's badge text is the status and its tone follows the app's rule", async () => {
   const { MyVersesPage, Card, Text, Badge } = await loadPage();
   const tree = MyVersesPage(baseProps());
   const memorized = renderRow(tree, VERSES[0]);
@@ -158,7 +158,7 @@ test("a row's badge text is the status and its tone follows the app's rule", asy
   assert.equal(learningBadge.props.tone, "info", "learning maps to the info tone");
 });
 
-test("the next-review line renders only when the app composed one", async () => {
+void test("the next-review line renders only when the app composed one", async () => {
   const { MyVersesPage, Text } = await loadPage();
   const tree = MyVersesPage(baseProps());
   const withLabel = renderRow(tree, VERSES[0]);
@@ -170,7 +170,7 @@ test("the next-review line renders only when the app composed one", async () => 
   assert.equal(withoutLabel.props.children[3], null, "no label renders no hint line");
 });
 
-test("row controls split on the navigation rule: Drill is a link, Remove an intent", async () => {
+void test("row controls split on the navigation rule: Drill is a link, Remove an intent", async () => {
   const { MyVersesPage, ButtonRow, Button } = await loadPage();
   const removed: string[] = [];
   const tree = MyVersesPage(
@@ -203,7 +203,7 @@ test("row controls split on the navigation rule: Drill is a link, Remove an inte
   assert.deepEqual(removed, ["v1"], "Remove fires onRemoveVerse with the verse id");
 });
 
-test("the rendered tree has no loading state or render-slot content", async () => {
+void test("the rendered tree has no loading state or render-slot content", async () => {
   const { MyVersesPage } = await loadPage();
   const tree = MyVersesPage(baseProps());
   const types: string[] = [];

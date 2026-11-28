@@ -209,7 +209,7 @@ function* sourceFiles(dir: string): Generator<string> {
   }
 }
 
-test("detector catches declarations in their real forms", () => {
+void test("detector catches declarations in their real forms", () => {
   const cases = [
     ["interface Foo { a: string }", "Foo"],
     ["export interface Foo { a: string }", "Foo"],
@@ -227,7 +227,7 @@ test("detector catches declarations in their real forms", () => {
   }
 });
 
-test("detector scans code inside template interpolations", () => {
+void test("detector scans code inside template interpolations", () => {
   const code =
     // eslint-disable-next-line no-template-curly-in-string -- the snippet under test is data, not a template literal
     "const x = `${(() => { interface NewProps { value: string } return 1; })()}`;";
@@ -236,7 +236,7 @@ test("detector scans code inside template interpolations", () => {
   assert.equal(found[0].name, "NewProps");
 });
 
-test("detector ignores the word in comments, strings and property positions", () => {
+void test("detector ignores the word in comments, strings and property positions", () => {
   const cases = [
     "// interface Foo { a: string }",
     "/* interface Foo { a: string } */",
@@ -253,7 +253,7 @@ test("detector ignores the word in comments, strings and property positions", ()
   }
 });
 
-test("a JSX-text apostrophe does not hide a declaration on the same line", () => {
+void test("a JSX-text apostrophe does not hide a declaration on the same line", () => {
   const hidden = "const el = <Text>Don't miss it</Text>; interface Foo { a: string }";
   const found = findInterfaceDeclarations(hidden);
   assert.equal(found.length, 1);
@@ -262,7 +262,7 @@ test("a JSX-text apostrophe does not hide a declaration on the same line", () =>
   assert.deepEqual(findInterfaceDeclarations(innocent), []);
 });
 
-test("src/ declares no interfaces beyond the Tamagui augmentation exception", () => {
+void test("src/ declares no interfaces beyond the Tamagui augmentation exception", () => {
   const hits = [];
   for (const file of sourceFiles(join(repoRoot, "src"))) {
     const code = readFileSync(file, "utf8");
@@ -273,7 +273,7 @@ test("src/ declares no interfaces beyond the Tamagui augmentation exception", ()
   assert.deepEqual(hits, [{ file: "src/tamagui.config.ts", name: "TamaguiCustomConfig" }]);
 });
 
-test("the exception sits inside the augmentation block, not just after it", () => {
+void test("the exception sits inside the augmentation block, not just after it", () => {
   const code = readFileSync(join(repoRoot, "src/tamagui.config.ts"), "utf8");
   const blanked = blankNonCode(code);
   const blockStart = blanked.search(/declare\s+module/);

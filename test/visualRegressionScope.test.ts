@@ -33,7 +33,7 @@ const { baselineRelPath, listCommittedBaselines, parseBaselineFileName } = await
   join(repoRoot, "tools/visualRegression/baselineResolver.mjs")
 );
 
-test("story id derivation mirrors Storybook's sanitize + startCase", () => {
+void test("story id derivation mirrors Storybook's sanitize + startCase", () => {
   assert.equal(sanitizeStoryPart("Pages/Eciperay/RecipesPage"), "pages-eciperay-recipespage");
   assert.equal(storyNameFromExport("CookLogFormOpen"), "Cook Log Form Open");
   assert.equal(storyNameFromExport("Default"), "Default");
@@ -44,7 +44,7 @@ test("story id derivation mirrors Storybook's sanitize + startCase", () => {
   assert.equal(storyId("Pages/Eciperay", "MealPlans"), "pages-eciperay--meal-plans");
 });
 
-test("parseStoryFile reads the meta title, not fixture titles", () => {
+void test("parseStoryFile reads the meta title, not fixture titles", () => {
   const text = [
     'import type { Meta, StoryObj } from "@storybook/react-native";',
     "const meta = {",
@@ -62,7 +62,7 @@ test("parseStoryFile reads the meta title, not fixture titles", () => {
   assert.deepEqual(parsed.storyExports, ["Default", "Empty"]);
 });
 
-test("parseStoryFile falls back to the unique slash-bearing title", () => {
+void test("parseStoryFile falls back to the unique slash-bearing title", () => {
   const text = [
     "export default {",
     '  title: "Widgets/Button",',
@@ -103,7 +103,7 @@ function syntheticRepo() {
   return root;
 }
 
-test("mapper: changed files map to story ids through the import graph", () => {
+void test("mapper: changed files map to story ids through the import graph", () => {
   const root = syntheticRepo();
   const leaf = computeScope({ repoRoot: root, changedFiles: ["src/widgets/Leaf.tsx"] });
   assert.equal(leaf.mode, "scoped");
@@ -139,7 +139,7 @@ test("mapper: changed files map to story ids through the import graph", () => {
   assert.deepEqual(docsOnly.narrow, []);
 });
 
-test("fallback: shared/harness paths force the full set", () => {
+void test("fallback: shared/harness paths force the full set", () => {
   const root = syntheticRepo();
   const triggers = [
     "src/tokens/spacing.ts",
@@ -164,7 +164,7 @@ test("fallback: shared/harness paths force the full set", () => {
   assert.equal(mixed.mode, "full");
 });
 
-test("fallback: deleted src files, unparseable stories, explicit override", () => {
+void test("fallback: deleted src files, unparseable stories, explicit override", () => {
   const root = syntheticRepo();
   const deleted = computeScope({ repoRoot: root, changedFiles: ["src/widgets/Gone.tsx"] });
   assert.equal(deleted.mode, "full");
@@ -176,7 +176,7 @@ test("fallback: deleted src files, unparseable stories, explicit override", () =
   assert.match(broken.reasons[0], /Broken\.stories\.tsx/);
 });
 
-test("coverage listing: rows derive from the scope and the files on disk (#284)", () => {
+void test("coverage listing: rows derive from the scope and the files on disk (#284)", () => {
   const scope = {
     standard: [
       "pages-eciperay-recipespage--default",
@@ -210,7 +210,7 @@ test("coverage listing: rows derive from the scope and the files on disk (#284)"
   assert.match(table, /\| \*\*Total\*\*.*\| +\*\*4\*\* \| +\*\*3\*\* \|/);
 });
 
-test("colocated baselines resolve through the story index (#530)", () => {
+void test("colocated baselines resolve through the story index (#530)", () => {
   const { index, baselines, orphans } = listCommittedBaselines(repoRoot);
   // No orphans: every committed baseline PNG sits under a
   // __snapshots__/ directory and names a story file + export in
@@ -235,7 +235,7 @@ test("colocated baselines resolve through the story index (#530)", () => {
   assert.equal(baselineRelPath(index, "pages-eciperay-nope--default", "light_warmHarvest"), null);
 });
 
-test("isFallbackPath classifies the guardrail list", () => {
+void test("isFallbackPath classifies the guardrail list", () => {
   assert.equal(isFallbackPath("tools/visualRegression/scope.mjs"), true);
   assert.equal(isFallbackPath("src/widgets/actions/Button.tsx"), false);
   assert.equal(isFallbackPath("metro.config.js"), true);
@@ -313,7 +313,7 @@ function assertScopeCoveredByBaselines(scope: any, baselineFiles: any) {
 // the release ships.
 const enforceBaselineGate = process.env.DSVR_ENFORCE_BASELINE_GATE === "true";
 
-test("real repo: derived capture set matches the committed baselines", () => {
+void test("real repo: derived capture set matches the committed baselines", () => {
   // Completeness gate (issue #128): the mapper's story inventory
   // and the committed baselines must agree in BOTH directions —
   // every baseline derivable and the coverage listing in

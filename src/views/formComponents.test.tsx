@@ -67,15 +67,15 @@ const COMPONENTS = [
 const VIEWS = new Set(["RevertAction"]);
 const homeOf = (name: string) => (VIEWS.has(name) ? "views" : "widgets");
 for (const name of COMPONENTS) {
-  test(`${name} is exported from the built internal dist surface`, () => {
+  void test(`${name} is exported from the built internal dist surface`, () => {
     assert.equal(typeof dist[name], "function", `${name} must be a runtime export`);
   });
-  test(`${name}Props is a type-only export from its built internal barrel`, () => {
+  void test(`${name}Props is a type-only export from its built internal barrel`, () => {
     const barrel = readDistTypes(`dist/${homeOf(name)}/index.d.ts`);
     assert.match(barrel, new RegExp(String.raw`export \{[^}]*type ${name}Props[^}]*\}`));
   });
 }
-test("FieldStack does not survive the #477 consolidation", () => {
+void test("FieldStack does not survive the #477 consolidation", () => {
   assert.equal(
     dist.FieldStack,
     undefined,
@@ -124,7 +124,7 @@ async function renderWithVoice(element: any) {
   const { VoiceProvider, fixtureVoice } = await loadRuntime();
   return renderToHtml(<VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>);
 }
-test("SSR: a LabeledField's label is a real label element whose `for` matches the field's id", async () => {
+void test("SSR: a LabeledField's label is a real label element whose `for` matches the field's id", async () => {
   const { LabeledField, TextField } = await loadRuntime();
   const html = await renderToHtml(
     <LabeledField label="Title" fieldId="recipe-title">
@@ -143,7 +143,7 @@ test("SSR: a LabeledField's label is a real label element whose `for` matches th
   );
   assert.match(html, /<input[^>]*id="recipe-title"/, "the field control carries the same id");
 });
-test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a named group", async () => {
+void test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a named group", async () => {
   const { FieldLabel, LabeledGroup, Text } = await loadRuntime();
   const labelHtml = await renderToHtml(<FieldLabel htmlFor="some-field">Title</FieldLabel>);
   assert.match(labelHtml, /<label[^>]*for="some-field"[^>]*>(?:<[^>]+>)?Title/);
@@ -155,7 +155,7 @@ test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a 
   assert.match(groupHtml, /role="group"/, "the group carries the group role on web");
   assert.match(groupHtml, /aria-label="Tags"/, "the group is named by its label");
 });
-test("SSR: a LabeledField renders its error below the field, keyed by the field's error id", async () => {
+void test("SSR: a LabeledField renders its error below the field, keyed by the field's error id", async () => {
   const { LabeledField, TextField } = await loadRuntime();
   const html = await renderWithVoice(
     <LabeledField label="Title" fieldId="recipe-title" error="Title is required">
@@ -170,12 +170,12 @@ test("SSR: a LabeledField renders its error below the field, keyed by the field'
     "the error renders below the field",
   );
 });
-test("SSR: RevertAction renders the revert affordance naming its label (#464)", async () => {
+void test("SSR: RevertAction renders the revert affordance naming its label (#464)", async () => {
   const { RevertAction } = await loadRuntime();
   const html = await renderToHtml(<RevertAction label="Ingredients" onPress={() => null} />);
   assert.ok(html.includes("Revert to: Ingredients"), "the affordance names what it reverts");
 });
-test("SSR: ChangedListBanner offers its revert only when given one", async () => {
+void test("SSR: ChangedListBanner offers its revert only when given one", async () => {
   const { ChangedListBanner } = await loadRuntime();
   const withRevert = await renderWithVoice(
     <ChangedListBanner label="3 changes" onRevert={() => null} />,
@@ -185,7 +185,7 @@ test("SSR: ChangedListBanner offers its revert only when given one", async () =>
   const withoutRevert = await renderWithVoice(<ChangedListBanner label="3 changes" />);
   assert.ok(!withoutRevert.includes("Revert"), "no revert action renders without one");
 });
-test("SSR: FormHeading renders its title and optional subtitle; the form Col renders its children", async () => {
+void test("SSR: FormHeading renders its title and optional subtitle; the form Col renders its children", async () => {
   const { FormHeading, Col, Text } = await loadRuntime();
   const headingHtml = await renderToHtml(
     <FormHeading subtitle="Imported from a link">Recipe details</FormHeading>,
@@ -200,7 +200,7 @@ test("SSR: FormHeading renders its title and optional subtitle; the form Col ren
   );
   assert.ok(stackHtml.includes("First field") && stackHtml.includes("Second field"));
 });
-test("SSR: EqualColumns renders every child", async () => {
+void test("SSR: EqualColumns renders every child", async () => {
   const { EqualColumns, Text } = await loadRuntime();
   const html = await renderToHtml(
     <EqualColumns>

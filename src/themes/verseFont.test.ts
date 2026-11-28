@@ -34,7 +34,7 @@ import { loadInternalDist } from "../../test/internalDist.js";
 const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
   await loadInternalDist();
 
-test("the base verse role is the serif stack on every platform", () => {
+void test("the base verse role is the serif stack on every platform", () => {
   const { fontFamily } = tokens.typography;
   assert.equal(fontFamily.verse, "Georgia, 'Times New Roman', serif");
   assert.equal(fontFamily.verseNative, "Georgia");
@@ -42,7 +42,7 @@ test("the base verse role is the serif stack on every platform", () => {
   assert.equal(baseTheme.tokens.typography.fontFamily.verse, fontFamily.verse);
 });
 
-test("Quiet Dawn overrides the verse role to Alegreya and nothing else", () => {
+void test("Quiet Dawn overrides the verse role to Alegreya and nothing else", () => {
   const family = memorizeTheme.tokens.typography.fontFamily;
   assert.ok(
     family.verse.startsWith("Alegreya,"),
@@ -56,13 +56,13 @@ test("Quiet Dawn overrides the verse role to Alegreya and nothing else", () => {
   assert.equal(family.sansNative, "UiSans");
 });
 
-test("Warm Harvest keeps the base verse stack", () => {
+void test("Warm Harvest keeps the base verse stack", () => {
   const family = eciperayTheme.tokens.typography.fontFamily;
   assert.equal(family.verse, tokens.typography.fontFamily.verse);
   assert.equal(family.verseNative, "Georgia");
 });
 
-test("the registered verse font follows the brand config", () => {
+void test("the registered verse font follows the brand config", () => {
   // The registered family is platform-resolved (web stack in this
   // environment; a single native name on device), so assert on the
   // leading family rather than one platform's exact form.

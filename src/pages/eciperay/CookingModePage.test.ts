@@ -39,7 +39,7 @@ function typeBlock(source: string, name: string) {
   return source.slice(start, end);
 }
 
-test("the cookLogForm prop and its types follow the #687 shape (#871)", () => {
+void test("the cookLogForm prop and its types follow the #687 shape (#871)", () => {
   assert.match(
     page,
     /cookLogForm\?: CookingModePageCookLogForm \| null;/,
@@ -78,7 +78,7 @@ test("the cookLogForm prop and its types follow the #687 shape (#871)", () => {
   );
 });
 
-test("the form branch renders the dark RatingForm before the step guard (#871)", () => {
+void test("the form branch renders the dark RatingForm before the step guard (#871)", () => {
   assert.match(
     page,
     /import \{ RatingForm \} from "\.\.\/\.\.\/widgets\/form\/RatingForm\.js";/,
@@ -105,7 +105,7 @@ test("the form branch renders the dark RatingForm before the step guard (#871)",
   assert.match(page, /panel=\{\s*<RatingForm/, "the form renders through StepOverlay's panel mode");
 });
 
-test("the step branch is unchanged when the prop is absent (#871)", () => {
+void test("the step branch is unchanged when the prop is absent (#871)", () => {
   const stepBranch = page.slice(page.indexOf("steps.at(stepIndex)"));
   assert.match(stepBranch, /<StepOverlay/, "the step branch still renders StepOverlay");
   assert.match(stepBranch, /<StepNavControls/, "the step branch still renders StepNavControls");
@@ -114,7 +114,7 @@ test("the step branch is unchanged when the prop is absent (#871)", () => {
   assert.match(stepBranch, /onDone=\{onDone\}/, "the step branch keeps its Done pill callback");
 });
 
-test("a step carries its own optional ingredients panel (#919)", () => {
+void test("a step carries its own optional ingredients panel (#919)", () => {
   const step = typeBlock(page, "CookingModePageStep");
   assert.ok(
     step.includes("ingredients?: CookingModePageIngredients | null;"),
@@ -124,7 +124,7 @@ test("a step carries its own optional ingredients panel (#919)", () => {
   assert.ok(step.includes("body: string;"), "the step keeps its body");
 });
 
-test("the active step's panel wins, with the page-level panel as fallback (#919)", () => {
+void test("the active step's panel wins, with the page-level panel as fallback (#919)", () => {
   assert.ok(
     page.includes("current.ingredients !== undefined ? current.ingredients : ingredients"),
     "resolution: a present step field (panel or explicit null) wins; an absent field falls back to the page-level panel",
@@ -136,7 +136,7 @@ test("the active step's panel wins, with the page-level panel as fallback (#919)
   );
 });
 
-test("the per-step stories pin the changing panel and the explicit-null hide (#919)", () => {
+void test("the per-step stories pin the changing panel and the explicit-null hide (#919)", () => {
   assert.match(stories, /export const PerStepIngredients/);
   const perStep = stories.slice(stories.indexOf("const perStepIngredients"));
   assert.ok(perStep.includes("ingredients: null"), "one step carries an explicit null panel");
@@ -154,7 +154,7 @@ test("the per-step stories pin the changing panel and the explicit-null hide (#9
   );
 });
 
-test("the CookLogFormOpen story passes cookLogForm data over a valid step (#871)", () => {
+void test("the CookLogFormOpen story passes cookLogForm data over a valid step (#871)", () => {
   assert.match(stories, /export const CookLogFormOpen/);
   const story = stories.slice(stories.indexOf("export const CookLogFormOpen"));
   assert.ok(story.includes("cookLogForm={{"), "the story passes cookLogForm data");

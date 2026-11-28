@@ -47,7 +47,7 @@ import { loadInternalDist } from "../../test/internalDist.js";
 const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
   await loadInternalDist();
 
-test("the base display role mirrors the sans role on every platform", () => {
+void test("the base display role mirrors the sans role on every platform", () => {
   const { fontFamily } = tokens.typography;
   assert.equal(fontFamily.display, fontFamily.sans);
   assert.equal(fontFamily.displayNative, fontFamily.sansNative);
@@ -57,7 +57,7 @@ test("the base display role mirrors the sans role on every platform", () => {
   assert.equal(baseTheme.tokens.typography.fontFamily.display, fontFamily.display);
 });
 
-test("Warm Harvest overrides the display role to the serif stack and nothing else", () => {
+void test("Warm Harvest overrides the display role to the serif stack and nothing else", () => {
   const family = eciperayTheme.tokens.typography.fontFamily;
   assert.equal(family.display, "Georgia, 'Times New Roman', serif");
   assert.equal(family.display, tokens.typography.fontFamily.serif);
@@ -71,7 +71,7 @@ test("Warm Harvest overrides the display role to the serif stack and nothing els
   assert.equal(family.verse, tokens.typography.fontFamily.verse);
 });
 
-test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () => {
+void test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () => {
   const family = memorizeTheme.tokens.typography.fontFamily;
   assert.equal(family.display, tokens.typography.fontFamily.display);
   assert.equal(family.displayNative, "UiSans");
@@ -82,7 +82,7 @@ test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () 
   );
 });
 
-test("the registered display font follows the brand config", () => {
+void test("the registered display font follows the brand config", () => {
   // The registered family is platform-resolved (web stack in this
   // environment; a single native name on device), so assert on the
   // leading family rather than one platform's exact form.
@@ -113,7 +113,7 @@ test("the registered display font follows the brand config", () => {
   assert.equal(baseConfig.fonts.display.family, baseConfig.fonts.body.family);
 });
 
-test("display title weights: base steps standard, Warm Harvest at medium, Quiet Dawn inherits", () => {
+void test("display title weights: base steps standard, Warm Harvest at medium, Quiet Dawn inherits", () => {
   const { fontWeight, displayFontWeight } = tokens.typography;
   assert.equal(displayFontWeight.semibold, fontWeight.semibold);
   assert.equal(displayFontWeight.bold, fontWeight.bold);
@@ -129,7 +129,7 @@ function weightStep(font: unknown, key: string): string {
   return typeof weight === "string" ? weight : weight.val;
 }
 
-test("the registered display font's weight scale carries the brand's title steps", () => {
+void test("the registered display font's weight scale carries the brand's title steps", () => {
   const { fontWeight } = tokens.typography;
   const eciperayConfig = createTamaguiConfig(eciperayTheme);
   assert.equal(weightStep(eciperayConfig.fonts.display, "3"), String(fontWeight.medium));

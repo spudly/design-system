@@ -58,8 +58,8 @@ const cardProps = {
   href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
 };
 
-describe("discoveryCardActions", () => {
-  test("a card with actions renders a menu trigger named for the card", async () => {
+void describe("discoveryCardActions", () => {
+  void test("a card with actions renders a menu trigger named for the card", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const html = await renderToHtml(
       <DiscoveryCard
@@ -82,7 +82,7 @@ describe("discoveryCardActions", () => {
     );
   });
 
-  test("the menu trigger is not nested inside the card's anchor", async () => {
+  void test("the menu trigger is not nested inside the card's anchor", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const html = await renderToHtml(
       <DiscoveryCard
@@ -104,7 +104,7 @@ describe("discoveryCardActions", () => {
     );
   });
 
-  test("a card without actions renders no menu trigger", async () => {
+  void test("a card without actions renders no menu trigger", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const plain = await renderToHtml(<DiscoveryCard {...cardProps} />);
     assert.ok(!plain.includes("Actions for"), "no actions must render no menu trigger");

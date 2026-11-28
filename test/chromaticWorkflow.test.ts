@@ -49,7 +49,7 @@ function stepBlock(name: string) {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-test("consume step is skipped for dependabot[bot]-triggered runs (#53)", () => {
+void test("consume step is skipped for dependabot[bot]-triggered runs (#53)", () => {
   const block = stepBlock("Consume the visual-check label (one-shot)");
   assert.match(
     block,
@@ -58,7 +58,7 @@ test("consume step is skipped for dependabot[bot]-triggered runs (#53)", () => {
   );
 });
 
-test("a warning step covers the dependabot[bot] case and publication proceeds (#53)", () => {
+void test("a warning step covers the dependabot[bot] case and publication proceeds (#53)", () => {
   const block = stepBlock("Warn that a Dependabot-triggered run cannot consume the label");
   assert.match(
     block,
@@ -69,7 +69,7 @@ test("a warning step covers the dependabot[bot] case and publication proceeds (#
   assert.match(block, /removed manually/, "warning must say the label has to be removed manually");
 });
 
-test("consume step still fails on non-404 errors for other actors (#53)", () => {
+void test("consume step still fails on non-404 errors for other actors (#53)", () => {
   const block = stepBlock("Consume the visual-check label (one-shot)");
   assert.match(block, /"404"/, "consume step must keep the already-absent (404) exemption");
   assert.match(block, /exit 1/, "consume step must keep failing the step on other API errors");

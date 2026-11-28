@@ -53,7 +53,7 @@ function contrast(a: any, b: any) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("each brand theme carries its exact brief background", () => {
+void test("each brand theme carries its exact brief background", () => {
   assert.equal(eciperayTheme.semantic.background, "#faf6f0", "Warm Harvest keeps its warm cream");
   assert.equal(
     memorizeTheme.semantic.background,
@@ -62,7 +62,7 @@ test("each brand theme carries its exact brief background", () => {
   );
 });
 
-test("Quiet Dawn text keeps AA contrast on the brief background", () => {
+void test("Quiet Dawn text keeps AA contrast on the brief background", () => {
   const { background, surface, text, textMuted } = memorizeTheme.semantic;
   assert.ok(contrast(text, background) >= 7, `text contrast ${contrast(text, background)}`);
   assert.ok(
@@ -75,7 +75,7 @@ test("Quiet Dawn text keeps AA contrast on the brief background", () => {
   );
 });
 
-test("the registered Quiet Dawn light theme carries the new background", () => {
+void test("the registered Quiet Dawn light theme carries the new background", () => {
   const config = createTamaguiConfig(memorizeTheme);
   assert.equal(config.themes.light.background.val, "#faf8f2");
 });

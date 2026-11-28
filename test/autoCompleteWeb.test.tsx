@@ -43,16 +43,16 @@ function readCode(rel: string) {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const textField = readCode("src/widgets/form/TextField.tsx");
-test("TextField destructures autoComplete out of rest (#321)", () => {
+void test("TextField destructures autoComplete out of rest (#321)", () => {
   assert.match(textField, /\n {2}autoComplete,/);
   assert.match(textField, /from "tamagui"/);
   assert.match(textField, /isWeb/);
 });
-test("TextField maps both RN password tokens to the HTML tokens (#321)", () => {
+void test("TextField maps both RN password tokens to the HTML tokens (#321)", () => {
   assert.match(textField, /password: "current-password"/);
   assert.match(textField, /"password-new": "new-password"/);
 });
-test("TextField translates autoComplete on web only; native passes through (#321)", () => {
+void test("TextField translates autoComplete on web only; native passes through (#321)", () => {
   assert.match(
     textField,
     /autoComplete: isWeb\s*\?\s*\(webAutoCompleteByNativeAutoComplete\[autoComplete \?\? ""\] \?\? autoComplete\)\s*:\s*autoComplete/,
@@ -64,7 +64,7 @@ test("TextField translates autoComplete on web only; native passes through (#321
     "the translated props must reach the input",
   );
 });
-test("auth forms keep passing the native password tokens (#321)", () => {
+void test("auth forms keep passing the native password tokens (#321)", () => {
   assert.match(readCode("src/views/eciperay/SignInForm.tsx"), /autoComplete="password"/);
   assert.match(readCode("src/views/eciperay/SignUpForm.tsx"), /autoComplete="password-new"/);
   assert.match(readCode("src/views/eciperay/ResetPasswordForm.tsx"), /autoComplete="password-new"/);
@@ -99,7 +99,7 @@ async function renderToHtml(element: any) {
     </TamaguiProvider>,
   );
 }
-test("SSR: autoComplete=password renders current-password on web (#321)", async () => {
+void test("SSR: autoComplete=password renders current-password on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="Password" secureTextEntry={true} autoComplete="password" />,
@@ -113,7 +113,7 @@ test("SSR: autoComplete=password renders current-password on web (#321)", async 
     "the bare RN token must not reach the web input",
   );
 });
-test("SSR: autoComplete=password-new renders new-password on web (#321)", async () => {
+void test("SSR: autoComplete=password-new renders new-password on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="New password" secureTextEntry={true} autoComplete="password-new" />,
@@ -127,7 +127,7 @@ test("SSR: autoComplete=password-new renders new-password on web (#321)", async 
     "the RN token must not reach the web input",
   );
 });
-test("SSR: other autoComplete values pass through unchanged on web (#321)", async () => {
+void test("SSR: other autoComplete values pass through unchanged on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   for (const value of ["email", "username"]) {
     const html = await renderToHtml(<TextField label={value} autoComplete={value} />);
@@ -137,7 +137,7 @@ test("SSR: other autoComplete values pass through unchanged on web (#321)", asyn
     );
   }
 });
-test("SSR: a TextField without autoComplete renders no autocomplete attribute (#321)", async () => {
+void test("SSR: a TextField without autoComplete renders no autocomplete attribute (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Name" />);
   assert.ok(!/autoComplete=/i.test(html), `unexpected autoComplete attribute in: ${html}`);

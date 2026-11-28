@@ -62,7 +62,7 @@ async function renderWithVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("RecipeCommentsView renders its defaults from the voice object", async () => {
+void test("RecipeCommentsView renders its defaults from the voice object", async () => {
   const { h, RecipeCommentsView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeCommentsView;
   const base = { comments: [], draft: "", onDraftChange: noop, onPost: noop };
@@ -78,7 +78,7 @@ test("RecipeCommentsView renders its defaults from the voice object", async () =
   }
 });
 
-test("RecipeSharingView renders its defaults from the voice object", async () => {
+void test("RecipeSharingView renders its defaults from the voice object", async () => {
   const { h, RecipeSharingView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeSharingView;
   const base = {
@@ -112,7 +112,7 @@ test("RecipeSharingView renders its defaults from the voice object", async () =>
   assert.ok(pending.includes(v.savePendingLabel), "the save pending label renders");
 });
 
-test("NutritionGoalsForm renders its copy from the voice object", async () => {
+void test("NutritionGoalsForm renders its copy from the voice object", async () => {
   const { h, NutritionGoalsForm, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.nutritionGoalsForm;
   const goals = {
@@ -144,7 +144,7 @@ test("NutritionGoalsForm renders its copy from the voice object", async () => {
   }
 });
 
-test("RatingForm renders its defaults and save action from the voice object", async () => {
+void test("RatingForm renders its defaults and save action from the voice object", async () => {
   const { h, RatingForm, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.ratingForm;
   const html = await renderWithVoice(

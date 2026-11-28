@@ -47,12 +47,12 @@ const rootTypes = readFileSync(
   "utf8",
 );
 
-test("LazySlot is exported from the built views barrel and nowhere public", () => {
+void test("LazySlot is exported from the built views barrel and nowhere public", () => {
   assert.equal(typeof distViews.LazySlot, "function");
   assert.doesNotMatch(rootTypes, /LazySlot/, "views stay internal — no root export");
 });
 
-test("the slot composes the internal boundary around a Suspense", () => {
+void test("the slot composes the internal boundary around a Suspense", () => {
   const element = distViews.LazySlot({ children: "surface content" });
   assert.equal(
     element.type,
@@ -82,7 +82,7 @@ test("the slot composes the internal boundary around a Suspense", () => {
   assert.ok(!boneTypes.has(distWidgets.Spinner), "the fallback renders no spinner");
 });
 
-test("a caller-supplied onReload is forwarded to the boundary", () => {
+void test("a caller-supplied onReload is forwarded to the boundary", () => {
   const element = distViews.LazySlot({ children: "surface content", onReload });
   assert.equal(element.props.onReload, onReload);
 });

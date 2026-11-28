@@ -51,7 +51,7 @@ function contrast(a: any, b: any) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("each brand theme's semantic accent is its brief value", () => {
+void test("each brand theme's semantic accent is its brief value", () => {
   assert.equal(
     memorizeTheme.semantic.accent,
     "#b45309",
@@ -64,7 +64,7 @@ test("each brand theme's semantic accent is its brief value", () => {
   );
 });
 
-test("the registered Memorize light theme carries the gold accent", () => {
+void test("the registered Memorize light theme carries the gold accent", () => {
   const config = createTamaguiConfig(memorizeTheme);
   assert.equal(
     config.themes.light.accent.val,
@@ -73,7 +73,7 @@ test("the registered Memorize light theme carries the gold accent", () => {
   );
 });
 
-test("the white mastery label keeps AA contrast on each theme's accent", () => {
+void test("the white mastery label keeps AA contrast on each theme's accent", () => {
   for (const [name, theme] of [
     ["Memorize", memorizeTheme],
     ["Eciperay", eciperayTheme],

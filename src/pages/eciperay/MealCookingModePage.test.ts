@@ -61,7 +61,7 @@ function typeBlock(source: string, name: string) {
   return source.slice(start, end);
 }
 
-test("the props are a union with an error member (eciperay#338)", () => {
+void test("the props are a union with an error member (eciperay#338)", () => {
   assert.match(
     page,
     /export type MealCookingModePageProps =\s+MealCookingModePageReadyProps \| MealCookingModePageErrorProps;/,
@@ -93,7 +93,7 @@ test("the props are a union with an error member (eciperay#338)", () => {
   );
 });
 
-test("the ready member stays backward compatible (eciperay#338)", () => {
+void test("the ready member stays backward compatible (eciperay#338)", () => {
   const readyProps = typeBlock(page, "MealCookingModePageReadyProps");
   assert.ok(
     readyProps.includes('state?: "ready";'),
@@ -104,7 +104,7 @@ test("the ready member stays backward compatible (eciperay#338)", () => {
   }
 });
 
-test("the error state renders the page-level error Alert instead of the step UI (eciperay#338)", () => {
+void test("the error state renders the page-level error Alert instead of the step UI (eciperay#338)", () => {
   assert.match(page, /import \{ Alert \} from "\.\.\/\.\.\/widgets\/feedback\/Alert\.js";/);
   const errorBranch = page.indexOf('props.state === "error"');
   assert.ok(errorBranch !== -1, "the page must branch on the error state");
@@ -135,7 +135,7 @@ test("the error state renders the page-level error Alert instead of the step UI 
   );
 });
 
-test("a meal step carries the same opt-in ingredients panel (#919)", () => {
+void test("a meal step carries the same opt-in ingredients panel (#919)", () => {
   const step = typeBlock(page, "MealCookingModePageStep");
   assert.ok(
     step.includes("ingredients?: CookingModePageIngredients | null;"),
@@ -156,7 +156,7 @@ test("a meal step carries the same opt-in ingredients panel (#919)", () => {
   assert.ok(fixture.includes("ingredients: {"), "the story's step carries a panel");
 });
 
-test("the LoadError story pins the error state from the first frame (eciperay#338)", () => {
+void test("the LoadError story pins the error state from the first frame (eciperay#338)", () => {
   assert.match(stories, /export const LoadError/);
   const story = stories.slice(stories.indexOf("export const LoadError"));
   assert.ok(story.includes('state="error"'), "the story renders the error member");

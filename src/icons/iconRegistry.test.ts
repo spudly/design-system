@@ -60,7 +60,7 @@ const NAMES: [string, string][] = [
   ["warning", "WarningIcon"],
 ];
 
-test("runtime: the registry's name set is exactly the dispositioned seventeen, in order", async () => {
+void test("runtime: the registry's name set is exactly the dispositioned seventeen, in order", async () => {
   const loaded: Record<string, any> = await import("../../dist/icons/iconRegistry.js");
   assert.deepEqual(
     [...loaded.iconNames],
@@ -74,7 +74,7 @@ test("runtime: the registry's name set is exactly the dispositioned seventeen, i
   );
 });
 
-test("runtime: every name resolves to its per-icon component (identity)", async () => {
+void test("runtime: every name resolves to its per-icon component (identity)", async () => {
   const loaded: Record<string, any> = await import("../../dist/icons/iconRegistry.js");
   for (const [name, component] of NAMES) {
     const mod: Record<string, any> = await import(`../../dist/icons/${component}.js`);
@@ -91,7 +91,7 @@ test("runtime: every name resolves to its per-icon component (identity)", async 
   }
 });
 
-test("runtime: the registry module exposes none of the #246 banned identifiers", async () => {
+void test("runtime: the registry module exposes none of the #246 banned identifiers", async () => {
   const loaded: Record<string, any> = await import("../../dist/icons/iconRegistry.js");
   for (const banned of ["FeatherIcon", "featherIconNames", "featherIconElements", "tabIcons"]) {
     assert.equal(loaded[banned], undefined, `the registry still exposes ${banned}`);

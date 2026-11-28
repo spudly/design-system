@@ -83,7 +83,7 @@ const pickerBase = {
   onRemoveSelectedItem: noop,
 };
 
-test("AutocompletePicker renders its search defaults and announcements from the voice object", async () => {
+void test("AutocompletePicker renders its search defaults and announcements from the voice object", async () => {
   const { h, AutocompletePicker, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "autocompletePicker", pickerSentinels);
   const idle = await renderWithVoice(
@@ -153,7 +153,7 @@ test("AutocompletePicker renders its search defaults and announcements from the 
   );
 });
 
-test("Alert and FixedActionBanner render their dismiss labels from the voice object", async () => {
+void test("Alert and FixedActionBanner render their dismiss labels from the voice object", async () => {
   const { h, Alert, FixedActionBanner, fixtureVoice } = await loadRuntime();
   const alertVoice = sentinelVoice(fixtureVoice, "alert", { dismissLabel: "SENT alert dismiss" });
   const alert = await renderWithVoice(
@@ -174,7 +174,7 @@ test("Alert and FixedActionBanner render their dismiss labels from the voice obj
   );
 });
 
-test("BulkSelectToolbar renders its search placeholder and selection count from the voice object", async () => {
+void test("BulkSelectToolbar renders its search placeholder and selection count from the voice object", async () => {
   const { h, BulkSelectToolbar, fixtureVoice } = await loadRuntime();
   const sentinels = {
     searchPlaceholder: "SENT toolbar search",
@@ -209,7 +209,7 @@ test("BulkSelectToolbar renders its search placeholder and selection count from 
   );
 });
 
-test("form-field fallbacks render from the voice object", async () => {
+void test("form-field fallbacks render from the voice object", async () => {
   const {
     h,
     CheckboxSelectList,

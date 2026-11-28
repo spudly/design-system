@@ -46,7 +46,7 @@ const FORM_PAGES = {
   ResetPasswordForm: "ResetPasswordPage",
 };
 
-test("the auth forms and LegalSection are exported from their barrels", () => {
+void test("the auth forms and LegalSection are exported from their barrels", () => {
   const barrel = read("src/views/index.ts");
   for (const name of FORMS) {
     assert.match(barrel, new RegExp(String.raw`export \{ ${name},`), name);
@@ -57,7 +57,7 @@ test("the auth forms and LegalSection are exported from their barrels", () => {
   assert.match(widgetsBarrel, /export \{ LegalSection,/, "LegalSection");
 });
 
-test("the auth pages compose their form units and render no fields directly", () => {
+void test("the auth pages compose their form units and render no fields directly", () => {
   for (const [form, page] of Object.entries(FORM_PAGES)) {
     const pageSource = read(`src/pages/eciperay/${page}.tsx`);
     assert.match(pageSource, new RegExp(String.raw`<${form}\b`), `${page} composes ${form}`);
@@ -70,7 +70,7 @@ test("the auth pages compose their form units and render no fields directly", ()
   }
 });
 
-test("each form composes the shared Col form stack and owns its submit handling", () => {
+void test("each form composes the shared Col form stack and owns its submit handling", () => {
   for (const form of FORMS) {
     const source = read(`src/views/eciperay/${form}.tsx`);
     assert.match(
@@ -145,7 +145,7 @@ const PAGE_FORM_PROPS: Record<string, string[]> = {
   ],
 };
 
-test("auth pages forward their props to their forms", () => {
+void test("auth pages forward their props to their forms", () => {
   for (const [form, page] of Object.entries(FORM_PAGES)) {
     const pageSource = read(`src/pages/eciperay/${page}.tsx`);
     const invocation = new RegExp(String.raw`<${form}\b[\s\S]*?/>`).exec(pageSource);
@@ -156,7 +156,7 @@ test("auth pages forward their props to their forms", () => {
   }
 });
 
-test("the email-bearing forms thread emailError to the email field only (#535)", () => {
+void test("the email-bearing forms thread emailError to the email field only (#535)", () => {
   for (const form of ["SignInForm", "SignUpForm", "ForgotPasswordForm"]) {
     const source = read(`src/views/eciperay/${form}.tsx`);
     // SignInForm/SignUpForm declare emailError in the shared
@@ -187,7 +187,7 @@ test("the email-bearing forms thread emailError to the email field only (#535)",
   );
 });
 
-test("each form's submit button is named for the label it renders, in both states", () => {
+void test("each form's submit button is named for the label it renders, in both states", () => {
   // The visible label swaps while loading; the accessible name
   // follows it (a static name would contradict the rendered
   // label on web, where the button's label forwards as its
@@ -230,7 +230,7 @@ test("each form's submit button is named for the label it renders, in both state
   }
 });
 
-test("SignUpForm keeps the legal notice between submit and the sign-in link", () => {
+void test("SignUpForm keeps the legal notice between submit and the sign-in link", () => {
   const source = read("src/views/eciperay/SignUpForm.tsx");
   const submitAt = source.indexOf("{submitLabel}");
   const noticeAt = source.indexOf("{legalNotice ? (");
@@ -242,7 +242,7 @@ test("SignUpForm keeps the legal notice between submit and the sign-in link", ()
   );
 });
 
-test("LegalSection frames the host's links under its title in the app treatment", () => {
+void test("LegalSection frames the host's links under its title in the app treatment", () => {
   const source = read("src/widgets/content/LegalSection.tsx");
   assert.match(source, /title: string/, "the title crosses as the host's copy");
   assert.match(source, /children: ReactNode/, "the links cross as children");
@@ -269,7 +269,7 @@ test("LegalSection frames the host's links under its title in the app treatment"
   );
 });
 
-test("TextLink's muted tone is the muted role on both frames, under an explicit color", () => {
+void test("TextLink's muted tone is the muted role on both frames, under an explicit color", () => {
   const source = read("src/widgets/actions/TextLink.tsx");
   assert.match(source, /tone\?: "default" \| "muted"/, "the tone prop is declared");
   assert.match(
@@ -284,7 +284,7 @@ test("TextLink's muted tone is the muted role on both frames, under an explicit 
   );
 });
 
-test("the built dist exports the auth forms and LegalSection", async () => {
+void test("the built dist exports the auth forms and LegalSection", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   for (const name of [...FORMS, "LegalSection"]) {
     assert.equal(typeof dist[name], "function", `${name} is exported from dist`);

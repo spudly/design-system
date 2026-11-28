@@ -56,7 +56,7 @@ async function loadRow() {
   };
 }
 
-test("HomePage renders the shared RecipeRow for each recipe, forwarding items and the log-cook callback (#657)", async () => {
+void test("HomePage renders the shared RecipeRow for each recipe, forwarding items and the log-cook callback (#657)", async () => {
   const { HomePage, RecipeRow } = await loadRow();
   const tree = HomePage({
     title: "Home",
@@ -84,7 +84,7 @@ test("HomePage renders the shared RecipeRow for each recipe, forwarding items an
   }
 });
 
-test("the shared row wires the stars to onLogCookPress with the item id (#657)", async () => {
+void test("the shared row wires the stars to onLogCookPress with the item id (#657)", async () => {
   const { RecipeRow, MediaRow, RatingStars } = await loadRow();
   const logged: string[] = [];
   const tree = RecipeRow({
@@ -110,7 +110,7 @@ test("the shared row wires the stars to onLogCookPress with the item id (#657)",
   );
 });
 
-test("the shared row renders no log-cook control when the host omits the callback or the item cannot log cooks (#657)", async () => {
+void test("the shared row renders no log-cook control when the host omits the callback or the item cannot log cooks (#657)", async () => {
   const { RecipeRow } = await loadRow();
   assert.equal(
     RecipeRow({ item: RECIPES[0] }).props.subtitleAction,
@@ -198,7 +198,7 @@ const RECIPES = [
   { id: "r2", href: "/recipes/r2", title: "Fudgy Brownies", subtitle: "12 servings · 35 min" },
 ];
 
-test("SSR: rows render title, subtitle and rating from the items (#657)", async () => {
+void test("SSR: rows render title, subtitle and rating from the items (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
   assert.ok(html.includes("Tuscan Chicken"), "rated row title renders");
   assert.ok(html.includes("4 servings · 45 min"), "rated row subtitle renders");
@@ -213,13 +213,13 @@ test("SSR: rows render title, subtitle and rating from the items (#657)", async 
   );
 });
 
-test("SSR: no Delete and no Log cook text button exists in the rows (#657)", async () => {
+void test("SSR: no Delete and no Log cook text button exists in the rows (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
   assert.doesNotMatch(html, />Delete</);
   assert.doesNotMatch(html, />Log cook</);
 });
 
-test("SSR: omitting onLogCookPress renders no log-cook control (#657)", async () => {
+void test("SSR: omitting onLogCookPress renders no log-cook control (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES });
   assert.ok(html.includes("Tuscan Chicken"), "rows still render as links");
   assert.doesNotMatch(html, /Log a cook of/);

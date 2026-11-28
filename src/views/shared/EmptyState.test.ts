@@ -22,7 +22,7 @@ function childrenOf(tree: any): any[] {
   return (Array.isArray(children) ? children : [children]).filter((c) => c !== null && c !== false);
 }
 
-test("EmptyState renders its icon glyph above the title (#856)", async () => {
+void test("EmptyState renders its icon glyph above the title (#856)", async () => {
   const { EmptyState, iconsByName } = await load();
   const tree = EmptyState({ title: "Nothing due", body: "Nice work.", icon: "success" });
   const children = childrenOf(tree);
@@ -31,7 +31,7 @@ test("EmptyState renders its icon glyph above the title (#856)", async () => {
   assert.equal(childrenOf(bare).length, 1, "no icon prop renders no glyph");
 });
 
-test("EmptyState's link-form action renders Button with href; callback form with onPress (#856)", async () => {
+void test("EmptyState's link-form action renders Button with href; callback form with onPress (#856)", async () => {
   const { EmptyState, Button } = await load();
   const linkTree = EmptyState({
     title: "No verses yet",

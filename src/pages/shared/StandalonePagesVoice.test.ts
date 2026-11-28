@@ -91,7 +91,7 @@ const paySentinels = {
   retryLabel: "SENT retry label",
 };
 
-test("PayPage renders its unconfigured copy from the voice object", async () => {
+void test("PayPage renders its unconfigured copy from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(h(PayPage, { status: "unconfigured" }), voice);
@@ -102,7 +102,7 @@ test("PayPage renders its unconfigured copy from the voice object", async () => 
   );
 });
 
-test("PayPage renders its needs-transaction copy and home default from the voice object", async () => {
+void test("PayPage renders its needs-transaction copy and home default from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(
@@ -129,7 +129,7 @@ test("PayPage renders its needs-transaction copy and home default from the voice
   assert.ok(!caller.includes(paySentinels.homeLabel), "the voice home default is not used");
 });
 
-test("PayPage renders its opening label and message from the voice object", async () => {
+void test("PayPage renders its opening label and message from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(h(PayPage, { status: "opening" }), voice);
@@ -143,7 +143,7 @@ test("PayPage renders its opening label and message from the voice object", asyn
   );
 });
 
-test("PayPage renders its closed and error copy and retry actions from the voice object", async () => {
+void test("PayPage renders its closed and error copy and retry actions from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const closed = await renderWithVoice(h(PayPage, { status: "closed", onRetryPress: noop }), voice);
@@ -157,14 +157,14 @@ test("PayPage renders its closed and error copy and retry actions from the voice
   assert.ok(error.includes(paySentinels.retryLabel), "the retry action renders from the voice");
 });
 
-test("AddRecipeMenuPage renders its title from the voice object", async () => {
+void test("AddRecipeMenuPage renders its title from the voice object", async () => {
   const { h, AddRecipeMenuPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "addRecipeMenuPage", { title: "SENT menu title" });
   const html = await renderWithVoice(h(AddRecipeMenuPage, { options: [] }), voice);
   assert.ok(html.includes("SENT menu title"), "the title renders from the voice object");
 });
 
-test("ManualEntryPage renders its heading from the voice object", async () => {
+void test("ManualEntryPage renders its heading from the voice object", async () => {
   const { h, ManualEntryPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "manualEntryPage", { heading: "SENT manual heading" });
   const html = await renderWithVoice(h(ManualEntryPage, null, "Caller child content"), voice);
@@ -172,7 +172,7 @@ test("ManualEntryPage renders its heading from the voice object", async () => {
   assert.ok(html.includes("Caller child content"), "the caller-supplied children still render");
 });
 
-test("LegalDocumentPage renders its last-updated line from the voice object", async () => {
+void test("LegalDocumentPage renders its last-updated line from the voice object", async () => {
   const { h, LegalDocumentPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "legalDocumentPage", {
     lastUpdatedLabel: (date: string) => `SENT updated ${date}`,

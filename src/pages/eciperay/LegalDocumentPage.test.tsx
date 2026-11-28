@@ -62,7 +62,7 @@ const code = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
 const prose = code;
 const proseColumn = readCode("src/widgets/layout/ProseColumn.tsx");
 const bulletList = readCode("src/widgets/data/BulletList.tsx");
-test("content crosses as structured section/block/span data (#170)", () => {
+void test("content crosses as structured section/block/span data (#170)", () => {
   for (const spanType of ['"text"', '"strong"', '"code"', '"link"']) {
     assert.ok(
       prose.includes(`type: ${spanType}`),
@@ -88,7 +88,7 @@ test("content crosses as structured section/block/span data (#170)", () => {
   const propsBlock = code.slice(propsAt, code.indexOf("};", propsAt));
   assert.ok(!propsBlock.includes("ReactNode"), "page props must not carry ReactNode");
 });
-test("link spans render as real anchors with the data's href — no press callback (#170)", () => {
+void test("link spans render as real anchors with the data's href — no press callback (#170)", () => {
   assert.ok(!code.includes("onLinkPress"), "content links must not report through a callback");
   assert.ok(!code.includes("onPress"), "the page has no press intents at all — links carry hrefs");
   assert.ok(
@@ -101,7 +101,7 @@ test("link spans render as real anchors with the data's href — no press callba
     "link span renders a TextLink in its href form (a real anchor with the href)",
   );
 });
-test("the full public frame renders: brand, sign-in, and footer links as hrefs (#170)", () => {
+void test("the full public frame renders: brand, sign-in, and footer links as hrefs (#170)", () => {
   // #473: the header row renders directly in the page — the
   // brand wordmark is BrandLink and sign-in is a TextLink, both
   // real links carrying the page's href props, in a banner row.
@@ -125,7 +125,7 @@ test("the full public frame renders: brand, sign-in, and footer links as hrefs (
   assert.ok(!code.includes("DocumentFooter"), "the page keeps no distinct footer (#410)");
   assert.ok(!code.includes("DocumentHeader"), "the retired DocumentHeader is not composed (#473)");
 });
-test("the document renders in a prose column; list blocks carry list semantics (#170)", () => {
+void test("the document renders in a prose column; list blocks carry list semantics (#170)", () => {
   // Prose column: title + sections sit in the centered 768px
   // column (the public surfaces' max-w-3xl), not stretched across
   // a wide viewport; ScreenContainer itself has no cap.
@@ -159,7 +159,7 @@ test("the document renders in a prose column; list blocks carry list semantics (
   );
   assert.match(prose, /<BulletList key=\{key\} items=/, "list blocks render through BulletList");
 });
-test("LegalDocumentPage is exported from the pages barrel with its view-model types (#170)", () => {
+void test("LegalDocumentPage is exported from the pages barrel with its view-model types (#170)", () => {
   const index = readCode("src/pages/index.ts");
   assert.match(index, /LegalDocumentPage,/, "page exported");
   for (const typeName of [
@@ -172,7 +172,7 @@ test("LegalDocumentPage is exported from the pages barrel with its view-model ty
     assert.ok(index.includes(`type ${typeName}`), `${typeName} must be exported`);
   }
 });
-test("stories render the real page for both documents (#170)", () => {
+void test("stories render the real page for both documents (#170)", () => {
   const stories = readCode("src/pages/eciperay/LegalDocumentPage.stories.tsx");
   assert.ok(stories.includes('title: "Pages/Eciperay/LegalDocumentPage"'), "story title");
   assert.match(stories, /export const PrivacyPolicy/, "privacy story");
@@ -323,7 +323,7 @@ const fixtureProps = {
     },
   ],
 };
-test("SSR: the document renders every block type under a single level-1 title (#170)", async () => {
+void test("SSR: the document renders every block type under a single level-1 title (#170)", async () => {
   const { LegalDocumentPage } = await loadRuntime();
   const html = await renderToHtml(<LegalDocumentPage {...fixtureProps} />);
   const headings = renderedHeadings(html);
@@ -358,7 +358,7 @@ test("SSR: the document renders every block type under a single level-1 title (#
     "list items render with the listitem role",
   );
 });
-test("SSR: content and frame links render as anchors with their hrefs (#170)", async () => {
+void test("SSR: content and frame links render as anchors with their hrefs (#170)", async () => {
   const { LegalDocumentPage } = await loadRuntime();
   const html = await renderToHtml(<LegalDocumentPage {...fixtureProps} />);
   const hrefs = anchorHrefs(html);

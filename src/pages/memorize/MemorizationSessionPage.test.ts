@@ -76,7 +76,7 @@ function readyProps(overrides: Record<string, any> = {}) {
   };
 }
 
-test("MemorizationSessionPage is exported from the built pages barrel", async () => {
+void test("MemorizationSessionPage is exported from the built pages barrel", async () => {
   const { MemorizationSessionPage } = await loadPage();
   assert.equal(typeof MemorizationSessionPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -84,7 +84,7 @@ test("MemorizationSessionPage is exported from the built pages barrel", async ()
   assert.match(types, /type MemorizationSessionPageProps/);
 });
 
-test("the not-found branch renders the missing-verse line and a Back button", async () => {
+void test("the not-found branch renders the missing-verse line and a Back button", async () => {
   const { MemorizationSessionPage, BigFooterShell, ScreenContainer, Text, Button } =
     await loadPage();
   let backs = 0;
@@ -105,7 +105,7 @@ test("the not-found branch renders the missing-verse line and a Back button", as
   assert.equal(backs, 1, "the not-found Back button fires onBack");
 });
 
-test("the drill chrome renders in order: BackLink, heading, hint, dots, card", async () => {
+void test("the drill chrome renders in order: BackLink, heading, hint, dots, card", async () => {
   const { MemorizationSessionPage, BackLink, Text, StepDots, Card } = await loadPage();
   let backs = 0;
   const onBack = () => {
@@ -135,7 +135,7 @@ test("the drill chrome renders in order: BackLink, heading, hint, dots, card", a
   assert.equal(card.type, Card, "the passage renders in a Card, after the indicator");
 });
 
-test("the passage renders as VerseText, blanks as BlankWord reporting their word index", async () => {
+void test("the passage renders as VerseText, blanks as BlankWord reporting their word index", async () => {
   const { MemorizationSessionPage, VerseText, Text, BlankWord } = await loadPage();
   const revealed: number[] = [];
   const tree = MemorizationSessionPage(
@@ -168,7 +168,7 @@ test("the passage renders as VerseText, blanks as BlankWord reporting their word
   assert.deepEqual(revealed, [1, 3]);
 });
 
-test("feedback renders as the warning alert only when present; advance label switches on the final round", async () => {
+void test("feedback renders as the warning alert only when present; advance label switches on the final round", async () => {
   const { MemorizationSessionPage, Alert, Button } = await loadPage();
   let advances = 0;
   const onAdvance = () => {
@@ -203,7 +203,7 @@ test("feedback renders as the warning alert only when present; advance label swi
   );
 });
 
-test("the rendered tree has no demo inventions, loading state, or text entry", async () => {
+void test("the rendered tree has no demo inventions, loading state, or text entry", async () => {
   const { MemorizationSessionPage } = await loadPage();
   const tree = MemorizationSessionPage(readyProps({ feedback: "retry" }));
   const types: string[] = [];

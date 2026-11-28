@@ -38,7 +38,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
-test("capture theme override module exposes the setter/getter pair", () => {
+void test("capture theme override module exposes the setter/getter pair", () => {
   const path = join(root, "apps/storybook/captureTheme.ts");
   assert.ok(existsSync(path), "apps/storybook/captureTheme.ts exists");
   const source = read("apps/storybook/captureTheme.ts");
@@ -46,13 +46,13 @@ test("capture theme override module exposes the setter/getter pair", () => {
   assert.match(source, /export function getCaptureThemeOverride/);
 });
 
-test("App.tsx feeds the capture deep link's theme into the override", () => {
+void test("App.tsx feeds the capture deep link's theme into the override", () => {
   const source = read("apps/storybook/App.tsx");
   assert.match(source, /from "\.\/captureTheme"/);
   assert.match(source, /setCaptureThemeOverride\(theme \|\| null\)/);
 });
 
-test("on-device preview decorator prefers the capture override over the theme global", () => {
+void test("on-device preview decorator prefers the capture override over the theme global", () => {
   const source = read("apps/storybook/.rnstorybook/preview.tsx");
   assert.match(source, /getCaptureThemeOverride/);
   assert.match(
@@ -61,7 +61,7 @@ test("on-device preview decorator prefers the capture override over the theme gl
   );
 });
 
-test("premise: page stories pin a light theme global", () => {
+void test("premise: page stories pin a light theme global", () => {
   const pagesDir = join(root, "src", "pages");
   const storyFiles = ["eciperay", "memorize", "shared"].flatMap((host) =>
     readdirSync(join(pagesDir, host))

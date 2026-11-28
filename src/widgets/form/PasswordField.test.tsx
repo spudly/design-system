@@ -68,12 +68,12 @@ const fieldProps = {
   hidePasswordLabel: "Hide password",
 };
 
-test("PasswordField is exported from the internal widgets barrel (#758)", async () => {
+void test("PasswordField is exported from the internal widgets barrel (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   assert.equal(typeof PasswordField, "function", "PasswordField must be exported");
 });
 
-test("SSR: concealed by default — masked input, toggle named for showing (#758)", async () => {
+void test("SSR: concealed by default — masked input, toggle named for showing (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} />);
   assert.ok(html.includes('type="password"'), `expected a masked input in: ${html}`);
@@ -91,7 +91,7 @@ test("SSR: concealed by default — masked input, toggle named for showing (#758
   assert.ok(html.includes('aria-pressed="false"'), "the toggle announces its unpressed state");
 });
 
-test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async () => {
+void test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} defaultRevealed={true} />);
   assert.ok(!html.includes('type="password"'), `expected an unmasked input in: ${html}`);
@@ -107,7 +107,7 @@ test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async (
   assert.ok(html.includes('aria-pressed="true"'), "the toggle announces its pressed state");
 });
 
-test("SSR: label and error forward to the composed field (#758)", async () => {
+void test("SSR: label and error forward to the composed field (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} error="Password is required." />);
   assert.ok(html.includes("Password"), "the visible label renders");

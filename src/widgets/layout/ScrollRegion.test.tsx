@@ -47,7 +47,7 @@ const source = readFileSync(
   "utf8",
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("ScrollRegion is exported from the built internal components barrel", async () => {
+void test("ScrollRegion is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.ScrollRegion,
@@ -55,14 +55,14 @@ test("ScrollRegion is exported from the built internal components barrel", async
     "ScrollRegion must be exported from the internal components barrel",
   );
 });
-test("ScrollRegionProps is a type-only export from the built components barrel", () => {
+void test("ScrollRegionProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ScrollRegionProps/);
 });
-test("the contract is children only — no styling surface", () => {
+void test("the contract is children only — no styling surface", () => {
   assert.match(code, /export type ScrollRegionProps = \{\s+children: ReactNode;\s+\};/);
 });
-test("native keeps the region's single ScrollView; the web path renders no ScrollView (#547)", () => {
+void test("native keeps the region's single ScrollView; the web path renders no ScrollView (#547)", () => {
   assert.match(
     code,
     /<ScrollView flex=\{1\} keyboardShouldPersistTaps="handled" tabIndex=\{0\}>/,
@@ -114,7 +114,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 const renderToHtml = makeRenderToHtml(loadRuntime);
-test("SSR: ScrollRegion inside the page shell renders no web scroller and the footer follows the full content (#547)", async () => {
+void test("SSR: ScrollRegion inside the page shell renders no web scroller and the footer follows the full content (#547)", async () => {
   const { ScrollRegion, BigFooterShell, Text, eciperayFooterFixture } = await loadRuntime();
   const markers = Array.from(
     {
@@ -183,7 +183,7 @@ const publicRecipeReadyFixture = {
     ],
   },
 };
-test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
+void test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
@@ -199,7 +199,7 @@ test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no
     "the footer renders after the page content",
   );
 });
-test("SSR: RecipeDetailPage loading (inlined frame + ScrollRegion) flows as one page (#547, #741)", async () => {
+void test("SSR: RecipeDetailPage loading (inlined frame + ScrollRegion) flows as one page (#547, #741)", async () => {
   // The retired ScreenShell's shape test, carried onto the real
   // composition since #741 inlined the frame into the page: the
   // loading state is the frame + pinned Toolbar + ScrollRegion

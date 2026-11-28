@@ -75,13 +75,13 @@ const CHECKED = "- [x] Changeset added, or not required (docs/CI/test-only)";
 const CI_GREEN_UNCHECKED = "- [ ] CI is green for the exact head commit";
 const CHANGESET_UNCHECKED = "- [ ] Changeset added, or not required (docs/CI/test-only)";
 
-test("an unchecked CI-green item alone passes: it is self-referential", () => {
+void test("an unchecked CI-green item alone passes: it is self-referential", () => {
   const result = runGuard(`## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n${CHECKED}\n`);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Exempt \(self-referential\)/);
 });
 
-test("other unchecked items still fail, and the CI-green item is not listed", () => {
+void test("other unchecked items still fail, and the CI-green item is not listed", () => {
   const result = runGuard(
     `## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n${CHANGESET_UNCHECKED}\n`,
   );
@@ -90,7 +90,7 @@ test("other unchecked items still fail, and the CI-green item is not listed", ()
   assert.doesNotMatch(result.stderr, /CI is green/);
 });
 
-test("struck-through items still count as waived", () => {
+void test("struck-through items still count as waived", () => {
   const result = runGuard(
     `## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n- [ ] ~~Stories updated for component/page changes~~ — not applicable\n${CHECKED}\n`,
   );

@@ -62,7 +62,7 @@ async function render(element: any, withVoice = true): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("ChangedListBanner renders its Revert action from the voice object", async () => {
+void test("ChangedListBanner renders its Revert action from the voice object", async () => {
   const { h, ChangedListBanner, fixtureVoice } = await loadRuntime();
   const html = await render(h(ChangedListBanner, { label: "3 changes", onRevert: noop }));
   assert.ok(
@@ -71,7 +71,7 @@ test("ChangedListBanner renders its Revert action from the voice object", async 
   );
 });
 
-test("ConsentBannerView renders its defaults from the voice object", async () => {
+void test("ConsentBannerView renders its defaults from the voice object", async () => {
   const { h, ConsentBannerView, fixtureVoice } = await loadRuntime();
   const html = await render(
     h(ConsentBannerView, {
@@ -90,7 +90,7 @@ test("ConsentBannerView renders its defaults from the voice object", async () =>
   );
 });
 
-test("InstallBannerView renders its dismiss default from the voice object", async () => {
+void test("InstallBannerView renders its dismiss default from the voice object", async () => {
   const { h, InstallBannerView, fixtureVoice } = await loadRuntime();
   const html = await render(
     h(InstallBannerView, {
@@ -105,7 +105,7 @@ test("InstallBannerView renders its dismiss default from the voice object", asyn
   );
 });
 
-test("RecipeExportPickerView renders its defaults from the voice object", async () => {
+void test("RecipeExportPickerView renders its defaults from the voice object", async () => {
   const { h, RecipeExportPickerView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeExportPickerView;
   const base = {
@@ -126,7 +126,7 @@ test("RecipeExportPickerView renders its defaults from the voice object", async 
   assert.ok(exporting.includes(v.exportPendingLabel), "the export pending label renders");
 });
 
-test("ConfirmActionView reads no voice slots — its title and labels are caller-supplied", async () => {
+void test("ConfirmActionView reads no voice slots — its title and labels are caller-supplied", async () => {
   const { h, ConfirmActionView } = await loadRuntime();
   // The dialog's content does not SSR-render (it portals in
   // when open), so the runtime form of the exception here is
@@ -145,14 +145,14 @@ test("ConfirmActionView reads no voice slots — its title and labels are caller
   );
 });
 
-test("LegalSection reads no voice slots — its title is caller-supplied", async () => {
+void test("LegalSection reads no voice slots — its title is caller-supplied", async () => {
   const { h, LegalSection } = await loadRuntime();
   const html = await render(h(LegalSection, { title: "Legal" }, h("span", null, "Privacy")), false);
   assert.ok(html.includes("Legal"), "the caller title renders with no provider");
   assert.ok(html.includes("Privacy"), "the caller children render with no provider");
 });
 
-test("CatalogHeader reads no voice slots — its title is caller-supplied", async () => {
+void test("CatalogHeader reads no voice slots — its title is caller-supplied", async () => {
   const { h, CatalogHeader } = await loadRuntime();
   const html = await render(
     h(CatalogHeader, { title: "Recipes" }, h("span", null, "CONTROLS")),
@@ -161,7 +161,7 @@ test("CatalogHeader reads no voice slots — its title is caller-supplied", asyn
   assert.ok(html.includes("Recipes"), "the caller title renders with no provider");
 });
 
-test("AppTopBar reads no voice slots — its brand, nav, and actions are caller-supplied", async () => {
+void test("AppTopBar reads no voice slots — its brand, nav, and actions are caller-supplied", async () => {
   const { h, AppTopBar } = await loadRuntime();
   const html = await render(h(AppTopBar, { brand: { label: "Eciperay" } }), false);
   assert.ok(html.includes("Eciperay"), "the caller brand renders with no provider");

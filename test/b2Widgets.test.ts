@@ -66,7 +66,7 @@ function source(name: string) {
 
 const MOVED = ["CheckboxSelectList", "FixedActionBanner", "TokenRow"];
 
-test("BulkSelectToolbar is exported from the internal barrel as a view, not a widget (#712)", () => {
+void test("BulkSelectToolbar is exported from the internal barrel as a view, not a widget (#712)", () => {
   assert.equal(
     typeof dist.BulkSelectToolbar,
     "function",
@@ -84,7 +84,7 @@ test("BulkSelectToolbar is exported from the internal barrel as a view, not a wi
   );
 });
 
-test("the remaining B2 widgets are exported from the internal components barrel", () => {
+void test("the remaining B2 widgets are exported from the internal components barrel", () => {
   for (const name of MOVED) {
     assert.equal(
       typeof dist[name],
@@ -95,7 +95,7 @@ test("the remaining B2 widgets are exported from the internal components barrel"
   assert.equal(dist.TagPill, undefined, "TagPill was merged into Badge (#183)");
 });
 
-test("CommentItem is exported from the internal barrel as a view, not a widget (#714)", () => {
+void test("CommentItem is exported from the internal barrel as a view, not a widget (#714)", () => {
   assert.equal(
     typeof dist.CommentItem,
     "function",
@@ -113,7 +113,7 @@ test("CommentItem is exported from the internal barrel as a view, not a widget (
   );
 });
 
-test("Badge's colored-tag form inverts to the resolved dark shade surface with the light shade label (#799)", () => {
+void test("Badge's colored-tag form inverts to the resolved dark shade surface with the light shade label (#799)", () => {
   const badge = source("Badge");
   // #799 (superseding the #207 tint): the tag color (a token name,
   // strictly typed) resolves through the shared tag-color shade
@@ -132,7 +132,7 @@ test("Badge's colored-tag form inverts to the resolved dark shade surface with t
   assert.ok(badge.includes("radii.full"), "pill must use the full radius token");
 });
 
-test("CheckboxSelectList branches loading / empty / rows and toggles by id", () => {
+void test("CheckboxSelectList branches loading / empty / rows and toggles by id", () => {
   const list = source("CheckboxSelectList");
   assert.ok(list.includes("loading"), "loading branch missing");
   // #278 T1: the loading branch renders skeleton rows, not the
@@ -149,7 +149,7 @@ test("CheckboxSelectList branches loading / empty / rows and toggles by id", () 
   assert.ok(list.includes("onToggle(item.id)"), "toggles must report the item id");
 });
 
-test("BulkSelectToolbar disables selection at zero filtered and counts only when selected", () => {
+void test("BulkSelectToolbar disables selection at zero filtered and counts only when selected", () => {
   const toolbar = source("BulkSelectToolbar");
   assert.ok(
     toolbar.includes("filteredCount === 0"),
@@ -168,7 +168,7 @@ test("BulkSelectToolbar disables selection at zero filtered and counts only when
   );
 });
 
-test("Alert renders its dismiss glyph at 2xl, not a button label size", () => {
+void test("Alert renders its dismiss glyph at 2xl, not a button label size", () => {
   // The #179 treatment lived on DismissibleBanner until #208 consolidated
   // it into Alert; the contract follows the component that owns the ×.
   const banner = source("Alert");
@@ -182,7 +182,7 @@ test("Alert renders its dismiss glyph at 2xl, not a button label size", () => {
   );
 });
 
-test("FixedActionBanner keeps dismiss optional and the message a ReactNode", () => {
+void test("FixedActionBanner keeps dismiss optional and the message a ReactNode", () => {
   const banner = source("FixedActionBanner");
   assert.ok(banner.includes("onDismiss?: () => void"), "onDismiss must be optional");
   assert.ok(banner.includes("message: ReactNode"), "message must accept a ReactNode");
@@ -190,7 +190,7 @@ test("FixedActionBanner keeps dismiss optional and the message a ReactNode", () 
   assert.ok(banner.includes("<Alert"), "the message must render as a DS Alert");
 });
 
-test("CommentItem gates Save on a non-blank draft and labels the stale marker", () => {
+void test("CommentItem gates Save on a non-blank draft and labels the stale marker", () => {
   const item = source("CommentItem");
   assert.ok(item.includes("!editDraft.trim()"), "Save must disable on a blank draft");
   assert.ok(
@@ -200,7 +200,7 @@ test("CommentItem gates Save on a non-blank draft and labels the stale marker", 
   assert.ok(item.includes("canEdit") && item.includes("canDelete"), "moderation props missing");
 });
 
-test("TokenRow hides the action when revoked and relabels it while revoking", () => {
+void test("TokenRow hides the action when revoked and relabels it while revoking", () => {
   const row = source("TokenRow");
   assert.ok(row.includes("revoked || !onRevoke"), "revoked tokens must render no action");
   assert.ok(row.includes('"Revoking…"'), "the pending label missing");

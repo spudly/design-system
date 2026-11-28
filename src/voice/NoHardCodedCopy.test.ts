@@ -90,7 +90,7 @@ async function renderWithVoice(element: any, voice: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("rendered surfaces carry the supplied voice's copy, not hard-coded copy", async () => {
+void test("rendered surfaces carry the supplied voice's copy, not hard-coded copy", async () => {
   const { h, SignInPage, FeedbackPage, Alert, fixtureVoice } = await loadRuntime();
   const voice = {
     ...fixtureVoice,
@@ -135,7 +135,7 @@ test("rendered surfaces carry the supplied voice's copy, not hard-coded copy", a
   assert.ok(!alert.includes(fixtureVoice.alert.dismissLabel), "no hard-coded dismiss name renders");
 });
 
-test("the baseline inventory is sorted and duplicate-free (keeps diffs reviewable)", () => {
+void test("the baseline inventory is sorted and duplicate-free (keeps diffs reviewable)", () => {
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as string[];
   assert.deepEqual(baseline, [...new Set(baseline)].sort());
 });

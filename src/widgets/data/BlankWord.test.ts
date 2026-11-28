@@ -36,14 +36,14 @@ const srcPath = join(
 );
 const text = readFileSync(srcPath, "utf8");
 
-test("the blank line anchor is platform-conditional: web 4, native -1 (#93)", () => {
+void test("the blank line anchor is platform-conditional: web 4, native -1 (#93)", () => {
   assert.ok(
     text.includes('const blankLineBottom = isWeb ? 4 : -1;'),
     "BlankWord must define blankLineBottom as `isWeb ? 4 : -1` — a single fixed offset cannot sit at the bottom of both the web line box and the tighter native glyph box (#93)",
   );
 });
 
-test("the blank line overlay uses the conditional anchor, not a fixed bottom", () => {
+void test("the blank line overlay uses the conditional anchor, not a fixed bottom", () => {
   assert.ok(
     text.includes('bottom={blankLineBottom}'),
     "the blank line overlay must anchor with bottom={blankLineBottom} (#93)",
@@ -54,7 +54,7 @@ test("the blank line overlay uses the conditional anchor, not a fixed bottom", (
   );
 });
 
-test("the sizing word still guarantees zero layout shift (overlay stays absolute, word invisible)", () => {
+void test("the sizing word still guarantees zero layout shift (overlay stays absolute, word invisible)", () => {
   assert.ok(text.includes('position="absolute"'), "the blank line must stay an absolute overlay");
   assert.ok(text.includes('opacity={0}'), "the sizing word must stay invisible");
 });

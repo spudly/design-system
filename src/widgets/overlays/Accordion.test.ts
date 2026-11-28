@@ -56,7 +56,7 @@ const section = codeOf("src/widgets/overlays/AccordionSection.tsx");
 const collapsible = codeOf("src/widgets/overlays/Collapsible.tsx");
 const family = { Accordion: accordion, AccordionSection: section, Collapsible: collapsible };
 
-test("Accordion, AccordionSection, and Collapsible are exported from the internal components barrel", () => {
+void test("Accordion, AccordionSection, and Collapsible are exported from the internal components barrel", () => {
   for (const name of ["Accordion", "AccordionSection", "Collapsible"]) {
     assert.equal(
       typeof dist[name],
@@ -66,7 +66,7 @@ test("Accordion, AccordionSection, and Collapsible are exported from the interna
   }
 });
 
-test("Accordion tracks the open section by value with the controlled/uncontrolled pair", () => {
+void test("Accordion tracks the open section by value with the controlled/uncontrolled pair", () => {
   assert.match(accordion, /openValue\?: string \| null/);
   assert.match(accordion, /defaultOpenValue\?: string \| null/);
   assert.match(accordion, /onOpenValueChange\?: \(value: string \| null\) => void/);
@@ -76,13 +76,13 @@ test("Accordion tracks the open section by value with the controlled/uncontrolle
   );
 });
 
-test("Accordion is single-open: each section's isOpen is openValue === its value", () => {
+void test("Accordion is single-open: each section's isOpen is openValue === its value", () => {
   assert.match(accordion, /<AccordionSection/);
   assert.match(accordion, /isOpen=\{resolvedOpenValue === section\.value\}/);
   assert.match(accordion, /const next = isOpen \? value : null/);
 });
 
-test("Accordion sections form one connected stack: no gap, position passed per section (#456)", () => {
+void test("Accordion sections form one connected stack: no gap, position passed per section (#456)", () => {
   assert.doesNotMatch(accordion, /<YStack gap=/);
   assert.match(
     accordion,
@@ -90,7 +90,7 @@ test("Accordion sections form one connected stack: no gap, position passed per s
   );
 });
 
-test("AccordionSection rounds only the stack's outer corners and keeps a single dividing border (#456)", () => {
+void test("AccordionSection rounds only the stack's outer corners and keeps a single dividing border (#456)", () => {
   assert.match(section, /stackPosition = "only"/);
   assert.match(section, /borderTopLeftRadius=\{topRadius\}/);
   assert.match(section, /borderBottomRightRadius=\{bottomRadius\}/);
@@ -109,40 +109,40 @@ test("AccordionSection rounds only the stack's outer corners and keeps a single 
   assert.doesNotMatch(section, /borderRadius=\{tokens\.radii\.lg\}/);
 });
 
-test("AccordionSection resolves controlled vs uncontrolled open state", () => {
+void test("AccordionSection resolves controlled vs uncontrolled open state", () => {
   assert.match(section, /const open = isOpen \?\? internalOpen/);
   assert.match(section, /onOpenChange\?\.\(next\)/);
   assert.match(section, /<Collapsible isOpen=\{open\}>/);
 });
 
-test("the section header is a button carrying its expanded state through the a11y translator", () => {
+void test("the section header is a button carrying its expanded state through the a11y translator", () => {
   assert.match(section, /platformAccessibilityProps\(\{/);
   assert.match(section, /accessibilityRole: "button"/);
   assert.match(section, /accessibilityState: \{ expanded: open \}/);
   assert.doesNotMatch(section, /\saccessibility(State|Label|Role)=/);
 });
 
-test("the section header is keyboard-operable on web and at least 44px tall", () => {
+void test("the section header is keyboard-operable on web and at least 44px tall", () => {
   assert.match(section, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.match(section, /tabIndex=\{0\}/);
   assert.match(section, /minHeight=\{44\}/);
 });
 
-test("the section's CollapsibleIcon sits to the left of the title (#458)", () => {
+void test("the section's CollapsibleIcon sits to the left of the title (#458)", () => {
   const iconAt = section.indexOf("<CollapsibleIcon");
   const titleAt = section.indexOf('<Text variant="subheading"');
   assert.ok(iconAt !== -1 && titleAt !== -1, "header must render both the icon and the title");
   assert.ok(iconAt < titleAt, "the icon must precede the title in the header row");
 });
 
-test("the section's indicator is the icons module's CollapsibleIcon (#250)", () => {
+void test("the section's indicator is the icons module's CollapsibleIcon (#250)", () => {
   assert.match(section, /import \{ CollapsibleIcon \} from "\.\.\/\.\.\/icons\/CollapsibleIcon\.js"/);
   assert.match(section, /<CollapsibleIcon isOpen=\{open\} size=\{20\}/);
   // The drawn-bars chevron it replaced is gone.
   assert.doesNotMatch(section, /SectionChevron/);
 });
 
-test("Collapsible animates height between 0 and the measured content height", () => {
+void test("Collapsible animates height between 0 and the measured content height", () => {
   // The animation runs on Tamagui v3's `transition` prop: the
   // `animation` prop compiles to a 0s keyframe reference on web and
   // the height snapped instantly (#457).
@@ -156,7 +156,7 @@ test("Collapsible animates height between 0 and the measured content height", ()
   assert.match(collapsible, /\{\.\.\.inertPropsWhenClosed\(isOpen\)\}/);
 });
 
-test("the family follows the DS hard rules: aliases only, no margins, no direct native imports", () => {
+void test("the family follows the DS hard rules: aliases only, no margins, no direct native imports", () => {
   for (const [name, code] of Object.entries(family)) {
     assert.doesNotMatch(code, /\binterface\s/, `${name} must use type aliases, not interfaces`);
     assert.doesNotMatch(

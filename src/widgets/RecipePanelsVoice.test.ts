@@ -58,7 +58,7 @@ async function renderWithVoice(element: any, voice: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("RecipeOverviewPanel renders its stat labels from the voice object", async () => {
+void test("RecipeOverviewPanel renders its stat labels from the voice object", async () => {
   const { h, RecipeOverviewPanel, fixtureVoice } = await loadRuntime();
   const sentinels = {
     servingsLabel: "SENT servings label",
@@ -103,7 +103,7 @@ const ingredientsView = {
   substitutions: [{ ingredient: "Flour", suggestions: "Rice flour" }],
 };
 
-test("RecipeIngredientsPanel renders its labels from the voice object", async () => {
+void test("RecipeIngredientsPanel renders its labels from the voice object", async () => {
   const { h, RecipeIngredientsPanel, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "recipeIngredientsPanel", ingredientsSentinels);
   const html = await renderWithVoice(
@@ -127,7 +127,7 @@ test("RecipeIngredientsPanel renders its labels from the voice object", async ()
   }
 });
 
-test("RecipeIngredientsPanel renders its substitutions status from the voice object", async () => {
+void test("RecipeIngredientsPanel renders its substitutions status from the voice object", async () => {
   const { h, RecipeIngredientsPanel, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "recipeIngredientsPanel", ingredientsSentinels);
   const html = await renderWithVoice(

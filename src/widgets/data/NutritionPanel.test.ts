@@ -24,7 +24,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "NutritionPanel.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("NutritionPanel is exported from the built internal components barrel", async () => {
+void test("NutritionPanel is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.NutritionPanel,
@@ -33,13 +33,13 @@ test("NutritionPanel is exported from the built internal components barrel", asy
   );
 });
 
-test("the panel branches on its three states", () => {
+void test("the panel branches on its three states", () => {
   assert.match(code, /nutrition\.state === "loading"/);
   assert.match(code, /nutrition\.state === "unavailable"/);
   assert.match(code, /voice\.nutritionPanel\.unavailableLabel/, "the unavailable copy comes from the voice object (#539)");
 });
 
-test("the ready state takes the structured NutritionFacts view-model, not free-form rows (#722)", () => {
+void test("the ready state takes the structured NutritionFacts view-model, not free-form rows (#722)", () => {
   assert.match(code, /facts: NutritionFacts/);
   assert.match(code, /servingSizeLabel: string/);
   assert.match(code, /servingsPerContainerLabel\?: string/);
@@ -49,7 +49,7 @@ test("the ready state takes the structured NutritionFacts view-model, not free-f
   assert.doesNotMatch(code, /nutrition\.rows/, "the ready state no longer renders caller rows");
 });
 
-test("the label is a fixed black-on-white panel, a deliberate token exception (#722)", () => {
+void test("the label is a fixed black-on-white panel, a deliberate token exception (#722)", () => {
   assert.match(code, /const LABEL_SURFACE = "#ffffff"/);
   assert.match(code, /const LABEL_INK = "#000000"/);
   assert.match(code, /borderWidth=\{2\}/, "the label carries a strong black border");
@@ -67,7 +67,7 @@ test("the label is a fixed black-on-white panel, a deliberate token exception (#
   );
 });
 
-test("the graded rules render in the label's order (#722)", () => {
+void test("the graded rules render in the label's order (#722)", () => {
   assert.match(code, /const THICK_BAR_HEIGHT = 12/);
   assert.match(code, /const MEDIUM_BAR_HEIGHT = 6/);
   const thickAt = code.indexOf("<LabelBar height={THICK_BAR_HEIGHT} />");
@@ -81,7 +81,7 @@ test("the graded rules render in the label's order (#722)", () => {
   assert.match(code, /textAlign="right"/, "the %DV header is right-aligned");
 });
 
-test("the kind hierarchy drives indent, bold, and block placement (#722)", () => {
+void test("the kind hierarchy drives indent, bold, and block placement (#722)", () => {
   assert.match(code, /SUB_NUTRIENT_KINDS/);
   assert.match(code, /"netCarbs"/, "net carbs is a first-class kind");
   assert.match(code, /MICRO_NUTRIENT_KINDS/);
@@ -111,7 +111,7 @@ test("the kind hierarchy drives indent, bold, and block placement (#722)", () =>
   );
 });
 
-test("the loading state renders skeletons mirroring the new label shape (#278, #722)", () => {
+void test("the loading state renders skeletons mirroring the new label shape (#278, #722)", () => {
   assert.doesNotMatch(code, /Estimating nutrition…/);
   assert.match(code, /\bloading\?: boolean/);
   assert.match(code, /useLoadingScope\(loading\)/);
@@ -132,7 +132,7 @@ test("the loading state renders skeletons mirroring the new label shape (#278, #
   assert.match(code, /<TextSkeleton size="xs" lines=\{1\} \/>/, "the footnote and disclaimer are xs bones");
 });
 
-test("the Estimate and Refresh actions render only with their callbacks", () => {
+void test("the Estimate and Refresh actions render only with their callbacks", () => {
   assert.match(code, /\{nutrition\.onEstimatePress \? \(/, "no callback, no Estimate action");
   assert.match(code, /\{nutrition\.onRefreshPress \? \(/, "no callback, no Refresh action");
   assert.match(
@@ -142,12 +142,12 @@ test("the Estimate and Refresh actions render only with their callbacks", () => 
   );
 });
 
-test("the ready state renders the label and the app disclaimer below it", () => {
+void test("the ready state renders the label and the app disclaimer below it", () => {
   assert.match(code, /<NutritionFactsLabel facts=\{nutrition\.facts\} \/>/);
   assert.match(code, /\{nutrition\.disclaimer\}/);
 });
 
-test("the panel passes no styling props into Button (#480)", () => {
+void test("the panel passes no styling props into Button (#480)", () => {
   assert.doesNotMatch(code, /backgroundColor=\{tokens\.colors\.gray/);
   assert.doesNotMatch(code, /color=\{tokens\.colors\.gray\.gray[19]\}/);
   assert.match(code, /variant="primary"/);

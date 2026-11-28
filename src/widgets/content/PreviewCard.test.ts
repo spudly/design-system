@@ -28,7 +28,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("PreviewCard is exported from the built internal components barrel", async () => {
+void test("PreviewCard is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.PreviewCard,
@@ -37,19 +37,19 @@ test("PreviewCard is exported from the built internal components barrel", async 
   );
 });
 
-test("PreviewCardProps is a type-only export from the built components barrel", () => {
+void test("PreviewCardProps is a type-only export from the built components barrel", () => {
   const barrel = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(barrel, /export \{[^}]*type PreviewCardProps[^}]*\}/);
 });
 
-test("the frame is the fixed gray3 border on the surface fill, not Card's theme border", () => {
+void test("the frame is the fixed gray3 border on the surface fill, not Card's theme border", () => {
   assert.match(code, /borderColor=\{tokens\.colors\.gray\.gray3\}/);
   assert.match(code, /backgroundColor="\$surface"/);
   assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
   assert.ok(!/interface\s/.test(code), "type aliases only");
 });
 
-test("the title and actions render only when passed, on the card's own separation", () => {
+void test("the title and actions render only when passed, on the card's own separation", () => {
   assert.match(code, /\{title \? \(/, "no title, no title block");
   assert.match(
     code,

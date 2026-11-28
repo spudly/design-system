@@ -91,7 +91,7 @@ function declaredTitle(source: string) {
   return match ? match[1] : null;
 }
 
-test("every page story is nested under its app's category (#70)", () => {
+void test("every page story is nested under its app's category (#70)", () => {
   for (const [file, title] of categorized) {
     assert.equal(
       declaredTitle(readPagesFile(file)),
@@ -101,7 +101,7 @@ test("every page story is nested under its app's category (#70)", () => {
   }
 });
 
-test("no page story keeps a flat Pages/<Page> title (#70)", () => {
+void test("no page story keeps a flat Pages/<Page> title (#70)", () => {
   for (const [file] of [...categorized, ...demoCollections]) {
     const title = declaredTitle(readPagesFile(file));
     assert.ok(

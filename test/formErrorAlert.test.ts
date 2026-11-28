@@ -84,7 +84,7 @@ const ERROR_PAGES = [
   "MealPlanFormPage",
 ];
 
-test("form components render their form-level error through Alert (assertive)", () => {
+void test("form components render their form-level error through Alert (assertive)", () => {
   // The four auth forms render their error through the shared
   // AuthFormSubmit tail since the #587 phase-2 dedupe — the tail
   // carries the Alert rendering for them.
@@ -108,7 +108,7 @@ test("form components render their form-level error through Alert (assertive)", 
   }
 });
 
-test("page-level error lines of the same shape render through Alert", () => {
+void test("page-level error lines of the same shape render through Alert", () => {
   for (const name of ERROR_PAGES) {
     const source = read(`src/pages/eciperay/${name}.tsx`);
     assert.ok(source.includes(ERROR_ALERT), `${name} renders its error via Alert severity="error"`);
@@ -120,7 +120,7 @@ test("page-level error lines of the same shape render through Alert", () => {
   }
 });
 
-test("AiSessionPage and RecipeFormPage pin their extra error regions", () => {
+void test("AiSessionPage and RecipeFormPage pin their extra error regions", () => {
   // AiSessionPage renders its error in BOTH branches (no-session and
   // active-session); pin each region so deleting one line can't pass.
   const aiSession = read("src/pages/eciperay/AiSessionPage.tsx");
@@ -148,7 +148,7 @@ test("AiSessionPage and RecipeFormPage pin their extra error regions", () => {
   );
 });
 
-test("field-level errors render through the shared FieldError with their id wiring (#804)", () => {
+void test("field-level errors render through the shared FieldError with their id wiring (#804)", () => {
   for (const name of ["TextField", "TextAreaField", "SelectField", "CheckboxField"]) {
     const source = formSource(name);
     assert.match(
@@ -164,7 +164,7 @@ test("field-level errors render through the shared FieldError with their id wiri
   }
 });
 
-test("ColorPickerField renders its field error through FieldError, keeping the errorId wiring (#472, generalized by #804)", () => {
+void test("ColorPickerField renders its field error through FieldError, keeping the errorId wiring (#472, generalized by #804)", () => {
   // Stephen's #472 directive first moved ColorPickerField's field
   // error into an Alert (which announces it), with the errorId so
   // the swatch group's aria-describedby still resolves; #804

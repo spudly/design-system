@@ -22,7 +22,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "CandidateList.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("CandidateList is exported from the built internal widgets barrel", async () => {
+void test("CandidateList is exported from the built internal widgets barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.CandidateList,
@@ -31,7 +31,7 @@ test("CandidateList is exported from the built internal widgets barrel", async (
   );
 });
 
-test("the Activate action renders only with its callback, and reports the candidate id", () => {
+void test("the Activate action renders only with its callback, and reports the candidate id", () => {
   assert.match(code, /\{onActivatePress \? \(/, "no callback, no Activate button");
   assert.match(code, /onActivatePress\(candidate\.id\)/, "activation reports the candidate id");
   assert.match(
@@ -42,7 +42,7 @@ test("the Activate action renders only with its callback, and reports the candid
   assert.match(code, /key=\{candidate\.id\}/, "cards are keyed by the candidate id");
 });
 
-test("each Activate button carries its candidate's name as its accessible name", () => {
+void test("each Activate button carries its candidate's name as its accessible name", () => {
   assert.match(
     code,
     /accessibilityLabel=\{`Activate \$\{candidate\.label\}`\}/,

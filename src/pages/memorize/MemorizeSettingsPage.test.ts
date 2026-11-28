@@ -35,7 +35,7 @@ async function loadPage() {
   return { ...dist, BigFooterShell: shell.BigFooterShell, ...page };
 }
 
-test("MemorizeSettingsPage is exported from the built pages barrel", async () => {
+void test("MemorizeSettingsPage is exported from the built pages barrel", async () => {
   const { MemorizeSettingsPage } = await loadPage();
   assert.equal(typeof MemorizeSettingsPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -43,7 +43,7 @@ test("MemorizeSettingsPage is exported from the built pages barrel", async () =>
   assert.match(types, /type MemorizeSettingsPageProps/);
 });
 
-test("the page renders its Settings heading in the plain ScreenContainer shell", async () => {
+void test("the page renders its Settings heading in the plain ScreenContainer shell", async () => {
   const { MemorizeSettingsPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
   const footer = { note: "host footer" } as any;
   const tree = MemorizeSettingsPage({ footer });
@@ -57,7 +57,7 @@ test("the page renders its Settings heading in the plain ScreenContainer shell",
   assert.equal(heading.props.children, "Settings", "the heading is the app screen's own");
 });
 
-test("the page renders nothing else — no Drive, API-key, or loading content survives", async () => {
+void test("the page renders nothing else — no Drive, API-key, or loading content survives", async () => {
   const { MemorizeSettingsPage, ScreenContainer } = await loadPage();
   const tree = MemorizeSettingsPage({});
   const screen = tree.props.children;

@@ -64,12 +64,12 @@ const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
 // cannot pass the scan.
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("MealPlansPage source is readable and non-trivial", () => {
+void test("MealPlansPage source is readable and non-trivial", () => {
   assert.ok(code.length > 1000, "expected the full MealPlansPage source");
   assert.match(code, /export function MealPlansPage/);
 });
 
-test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
+void test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
   assert.match(
     code,
     /<ScreenContainer>/,
@@ -87,7 +87,7 @@ test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
   );
 });
 
-test("the view-model and navigation contract matches the declared props", () => {
+void test("the view-model and navigation contract matches the declared props", () => {
   assert.match(code, /plans: MealPlansPageItem\[\];/);
   assert.match(code, /createHref\?: string;/);
   assert.match(code, /onPlanDelete\?: \(planId: string\) => void;/);
@@ -108,7 +108,7 @@ test("the view-model and navigation contract matches the declared props", () => 
   );
 });
 
-test("optional actions render only when their props are provided", () => {
+void test("optional actions render only when their props are provided", () => {
   assert.match(
     code,
     /\{createHref \? <Button href=\{createHref\}>/,
@@ -126,7 +126,7 @@ test("optional actions render only when their props are provided", () => {
   );
 });
 
-test("loading swaps content before the empty and list branches", () => {
+void test("loading swaps content before the empty and list branches", () => {
   const loadingAt = code.indexOf("{loading ? (");
   const emptyAt = code.indexOf("plans.length === 0");
   const listAt = code.indexOf("plans.map");
@@ -146,7 +146,7 @@ test("loading swaps content before the empty and list branches", () => {
   );
 });
 
-test("there is deliberately no app-content render slot", () => {
+void test("there is deliberately no app-content render slot", () => {
   assert.doesNotMatch(
     code,
     /render\w+\?: \(.*\) => ReactNode/,
@@ -159,13 +159,13 @@ test("there is deliberately no app-content render slot", () => {
   );
 });
 
-test("the component is exported from the pages barrel index", () => {
+void test("the component is exported from the pages barrel index", () => {
   assert.match(index, /MealPlansPage/);
   assert.match(index, /type MealPlansPageProps/);
   assert.match(index, /from "\.\/eciperay\/MealPlansPage\.js"/);
 });
 
-test("stories exercise the default, empty, loading, and no-actions states", () => {
+void test("stories exercise the default, empty, loading, and no-actions states", () => {
   for (const name of ["Default", "Empty", "Loading", "NoActions"]) {
     assert.match(
       stories,
@@ -175,7 +175,7 @@ test("stories exercise the default, empty, loading, and no-actions states", () =
   }
 });
 
-test("the page carries no styling of its own (#119)", () => {
+void test("the page carries no styling of its own (#119)", () => {
   for (const banned of [
     "XStack",
     "YStack",

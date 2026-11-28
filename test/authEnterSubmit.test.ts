@@ -36,7 +36,7 @@ const textFieldBlocks = (source: string) =>
     .map((chunk: any) => chunk.split("/>")[0]);
 
 for (const { name, fields } of AUTH_FORMS) {
-  test(`${name}: every field submits on Enter/return, held while loading`, () => {
+  void test(`${name}: every field submits on Enter/return, held while loading`, () => {
     const source = form(name);
     const blocks = textFieldBlocks(source);
     assert.equal(blocks.length, fields, `${name} field count`);
@@ -62,7 +62,7 @@ for (const { name, fields } of AUTH_FORMS) {
     );
   });
 
-  test(`${name}: button activation still submits via onPress`, () => {
+  void test(`${name}: button activation still submits via onPress`, () => {
     const source = form(name);
     // The button itself lives in the shared AuthFormSubmit tail
     // since the #587 phase-2 dedupe; the form wires its intent
@@ -79,7 +79,7 @@ for (const { name, fields } of AUTH_FORMS) {
   });
 }
 
-test("TextField: submit-editing is held while an IME composition is active (web)", () => {
+void test("TextField: submit-editing is held while an IME composition is active (web)", () => {
   const source = readFileSync("src/widgets/form/TextField.tsx", "utf8");
   // The guard internals live in the shared hook since the #587
   // phase-2 dedupe; TextField.tsx only wires its handlers in.

@@ -43,7 +43,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
+void test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeInstructionListView, "function");
   assert.equal(typeof distRuntime.RecipeInstructionRowView, "function");
@@ -107,7 +107,7 @@ const baseProps = {
   onBodyChange: () => { /* noop */ },
   onRemove: () => { /* noop */ },
 };
-test("populated list: label, add action, numbered step bodies, handles, and remove actions render", async () => {
+void test("populated list: label, add action, numbered step bodies, handles, and remove actions render", async () => {
   const { createElement: h } = await import("react");
   const html = await renderList({
     ...baseProps,
@@ -123,7 +123,7 @@ test("populated list: label, add action, numbered step bodies, handles, and remo
   assert.ok(html.includes("Remove step 1"), "the first remove action is named by position");
   assert.ok(html.includes("Step 2"), "the step fields are named by position");
 });
-test("default drag handle: the DS grip renders when no renderDragHandle is given (#878)", async () => {
+void test("default drag handle: the DS grip renders when no renderDragHandle is given (#878)", async () => {
   const html = await renderList({ ...baseProps });
   assert.ok(
     html.includes('aria-label="Drag to reorder"'),
@@ -131,7 +131,7 @@ test("default drag handle: the DS grip renders when no renderDragHandle is given
   );
   assert.ok(!html.includes("HANDLE"), "no host handle renders");
 });
-test("host override wins: a supplied renderDragHandle replaces the DS grip (#878)", async () => {
+void test("host override wins: a supplied renderDragHandle replaces the DS grip (#878)", async () => {
   const { createElement: h } = await import("react");
   const html = await renderList({
     ...baseProps,
@@ -143,7 +143,7 @@ test("host override wins: a supplied renderDragHandle replaces the DS grip (#878
     "the default DS grip does not render when the host supplies its own handle",
   );
 });
-test("empty list: the empty line renders and the add action stays", async () => {
+void test("empty list: the empty line renders and the add action stays", async () => {
   const html = await renderList({
     ...baseProps,
     rows: [],
@@ -152,7 +152,7 @@ test("empty list: the empty line renders and the add action stays", async () => 
   assert.ok(html.includes("+ Add"), "the add action renders");
   assert.ok(!html.includes("Remove step"), "no rows render");
 });
-test("no intents: no add or remove actions render", async () => {
+void test("no intents: no add or remove actions render", async () => {
   const html = await renderList({
     rows,
   });

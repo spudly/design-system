@@ -49,12 +49,12 @@ const index = readFileSync(join(componentsDir, "index.ts"), "utf8");
 // cannot pass the scan.
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("BackLink source is readable and non-trivial", () => {
+void test("BackLink source is readable and non-trivial", () => {
   assert.ok(code.length > 500, "expected the full BackLink source");
   assert.match(code, /export function BackLink/);
 });
 
-test("the arrow is the Feather arrow-left BackIcon, not the ← text glyph (#95, #462)", () => {
+void test("the arrow is the Feather arrow-left BackIcon, not the ← text glyph (#95, #462)", () => {
   assert.ok(
     !code.includes("←"),
     "BackLink still renders the ← text glyph — its ink cannot center vertically on Android (#95); use the Feather arrow-left SVG (BackIcon) instead",
@@ -87,7 +87,7 @@ test("the arrow is the Feather arrow-left BackIcon, not the ← text glyph (#95,
   );
 });
 
-test("the row centers the arrow against the label by construction", () => {
+void test("the row centers the arrow against the label by construction", () => {
   assert.match(code, /<Row\s+middle\s+gap="s"/, "the arrow and label lay out as one row");
   assert.match(
     code,
@@ -102,7 +102,7 @@ test("the row centers the arrow against the label by construction", () => {
   );
 });
 
-test("the label defaults to the voice backLink slot and renders in the link role color", () => {
+void test("the label defaults to the voice backLink slot and renders in the link role color", () => {
   assert.match(
     code,
     /props\.label \?\? voice\.backLink\.label/,
@@ -115,7 +115,7 @@ test("the label defaults to the voice backLink slot and renders in the link role
   );
 });
 
-test("BackLink is exported from the components index and has stories", () => {
+void test("BackLink is exported from the components index and has stories", () => {
   assert.match(
     index,
     /export \{ BackLink, type BackLinkProps \} from "\.\/actions\/BackLink\.js";/,

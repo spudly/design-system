@@ -132,7 +132,7 @@ const SANCTIONED_TAGS = new Set(
     ",",
   ),
 );
-test("no raw RN accessibility JSX prop lands on a Tamagui element anywhere in src/ (#237)", () => {
+void test("no raw RN accessibility JSX prop lands on a Tamagui element anywhere in src/ (#237)", () => {
   const files = sourceFiles(join(root, "src"));
   assert.ok(files.length > 0, "scan must find source files");
   let checked = 0;
@@ -186,7 +186,7 @@ const PAGE_STACKS: string[] = [];
 const RAW = /accessibility(Label|State|Role|Value)=/;
 const TAGS =
   /<(Button|Text|TextField|TextAreaField|ProgressBar|TouchableOpacity|LinkOverlay|LoadingActionCardRow)\b[^>]*>/g;
-test("page-level stack pressables route through the translator, never raw RN JSX props (#237)", () => {
+void test("page-level stack pressables route through the translator, never raw RN JSX props (#237)", () => {
   for (const rel of PAGE_STACKS) {
     const code = readCode(rel);
     assert.ok(
@@ -203,7 +203,7 @@ test("page-level stack pressables route through the translator, never raw RN JSX
     );
   }
 });
-test("CheckboxField list shape (ShoppingListPage's row) composes its accessible name from label + detail (#713)", () => {
+void test("CheckboxField list shape (ShoppingListPage's row) composes its accessible name from label + detail (#713)", () => {
   const code = readCode("src/widgets/form/CheckboxField.tsx");
   assert.match(
     code,
@@ -212,7 +212,7 @@ test("CheckboxField list shape (ShoppingListPage's row) composes its accessible 
   );
   assert.match(code, /"aria-label": accessibilityLabel \?\? accessibleName/);
 });
-test("the de-styled pages have no stack pressable left to translate (#237, #248, #119)", () => {
+void test("the de-styled pages have no stack pressable left to translate (#237, #248, #119)", () => {
   // These pages' rows and revert pressables render through the
   // generic components the #119 extractions moved them into
   // (and MealCookingModePage's pressable is StepOverlay's pill)
@@ -234,7 +234,7 @@ test("the de-styled pages have no stack pressable left to translate (#237, #248,
     );
   }
 });
-test("rows translate the disabled state; the generic rows keep the button role in their press form (#237, #248)", () => {
+void test("rows translate the disabled state; the generic rows keep the button role in their press form (#237, #248)", () => {
   // MealDetailPage's member rows are links since #248 and render
   // through ListItem since the #119 meals tranche: the disabled
   // routing lives in the row, not the page. The plan pages' rows
@@ -269,7 +269,7 @@ test("rows translate the disabled state; the generic rows keep the button role i
     "MealDetailPage's rows are links (#248) — no button role may come back through the translator",
   );
 });
-test("ChecklistRow's Checkbox and ProgressBar's Progress route through the translator (#237)", () => {
+void test("ChecklistRow's Checkbox and ProgressBar's Progress route through the translator (#237)", () => {
   const checklist = readCode("src/widgets/data/ChecklistRow.tsx");
   assert.match(checklist, /platformAccessibilityProps\(\{ accessibilityLabel: label \}\)/);
   assert.ok(!/accessibility(Label|State|Role|Value)=/.test(checklist));
@@ -284,7 +284,7 @@ test("ChecklistRow's Checkbox and ProgressBar's Progress route through the trans
   );
   assert.ok(!/accessibility(Label|State|Role|Value)=/.test(progress));
 });
-test("field/primitive wrappers destructure caller RN props out of rest and translate them (#237)", () => {
+void test("field/primitive wrappers destructure caller RN props out of rest and translate them (#237)", () => {
   // Compact split form: this file sits at the max-lines cap.
   const wrappers =
     "src/widgets/form/TextField.tsx,src/widgets/form/TextAreaField.tsx,src/widgets/form/CheckboxField.tsx,src/widgets/actions/TextLink.tsx,src/widgets/content/OptionCard.tsx,src/widgets/feedback/Alert.tsx".split(
@@ -367,7 +367,7 @@ function assertNoLeak(html: string) {
   assert.ok(!html.includes("[object Object]"), "no stringified state/value object in the DOM");
 }
 const noop = () => null;
-test("SSR: ChecklistRow's checkbox carries its label as aria-label (#237)", async () => {
+void test("SSR: ChecklistRow's checkbox carries its label as aria-label (#237)", async () => {
   const { ChecklistRow } = await loadRuntime();
   const html = await renderToHtml(
     <ChecklistRow label="Buy milk" checked={true} onCheckedChange={noop} />,
@@ -380,7 +380,7 @@ test("SSR: ChecklistRow's checkbox carries its label as aria-label (#237)", asyn
   assert.ok(html.includes('aria-checked="true"'));
   assertNoLeak(html);
 });
-test("SSR: ProgressBar renders aria-label, progressbar role, and value — no [object Object] (#237)", async () => {
+void test("SSR: ProgressBar renders aria-label, progressbar role, and value — no [object Object] (#237)", async () => {
   const { ProgressBar } = await loadRuntime();
   const html = await renderToHtml(<ProgressBar value={40} accessibilityLabel="Session progress" />);
   assert.ok(html.includes('aria-label="Session progress"'));
@@ -388,7 +388,7 @@ test("SSR: ProgressBar renders aria-label, progressbar role, and value — no [o
   assert.ok(html.includes('aria-valuenow="40"'));
   assertNoLeak(html);
 });
-test("SSR: TextField and CheckboxField render caller labels as aria-label (#237)", async () => {
+void test("SSR: TextField and CheckboxField render caller labels as aria-label (#237)", async () => {
   const { TextField, CheckboxField } = await loadRuntime();
   const field = await renderToHtml(
     <TextField accessibilityLabel="Email" value="" onChangeText={noop} />,
@@ -406,7 +406,7 @@ test("SSR: TextField and CheckboxField render caller labels as aria-label (#237)
   assert.ok(box.includes('aria-label="Agree checkbox"'));
   assertNoLeak(box);
 });
-test("SSR: TextLink, BackLink, OptionCard, and Alert render their roles (#237)", async () => {
+void test("SSR: TextLink, BackLink, OptionCard, and Alert render their roles (#237)", async () => {
   const { TextLink, BackLink, OptionCard, Alert } = await loadRuntime();
   const link = await renderToHtml(<TextLink onPress={noop}>Forgot</TextLink>);
   assert.ok(link.includes('role="link"'), `expected role=link in: ${link.slice(0, 400)}`);

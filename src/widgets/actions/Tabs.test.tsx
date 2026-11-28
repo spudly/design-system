@@ -24,14 +24,14 @@ function typeBlock(source: string, name: string): string {
   return match[1]!;
 }
 
-describe("tabsAriaControls", () => {
+void describe("tabsAriaControls", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = join(here, "../../..");
   function codeOf(rel: string): string {
     const source = readFileSync(join(root, rel), "utf8");
     return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   }
-  test("source: the button variant suppresses the primitive's dangling aria-controls", () => {
+  void test("source: the button variant suppresses the primitive's dangling aria-controls", () => {
     const tabs = codeOf("src/widgets/actions/Tabs.tsx");
     assert.match(
       tabs,
@@ -70,7 +70,7 @@ describe("tabsAriaControls", () => {
     const styleEnd = html.lastIndexOf("</style>");
     return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
   }
-  test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
+  void test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
       <Tabs
@@ -97,7 +97,7 @@ describe("tabsAriaControls", () => {
       "no panel is rendered, so no aria-controls is emitted",
     );
   });
-  test("SSR: link-variant tabs emit no aria-controls either", async () => {
+  void test("SSR: link-variant tabs emit no aria-controls either", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
       <Tabs
@@ -121,7 +121,7 @@ describe("tabsAriaControls", () => {
     assert.equal(assertNoDanglingAriaControls(html).length, 0);
   });
 });
-describe("tabsIcon", () => {
+void describe("tabsIcon", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = join(here, "../../..");
   function codeOf(rel: string): string {
@@ -129,14 +129,14 @@ describe("tabsIcon", () => {
     return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   }
   const tabs = codeOf("src/widgets/actions/Tabs.tsx");
-  test("the button-variant item carries an icon name; the link item does not", () => {
+  void test("the button-variant item carries an icon name; the link item does not", () => {
     const buttonItem = typeBlock(tabs, "TabItem");
     assert.match(buttonItem, /icon\?: IconName;/);
     const linkItem = typeBlock(tabs, "LinkTabItem");
     assert.doesNotMatch(linkItem, /\bicon\b/, "the href form omits the icon slot, like Button's");
     assert.match(linkItem, /href: string;/);
   });
-  test("Tabs resolves names through the registry and labels the list", () => {
+  void test("Tabs resolves names through the registry and labels the list", () => {
     assert.match(tabs, /iconsByName\[tab\.icon\]/);
     assert.match(tabs, /label\?: string;/);
     assert.match(tabs, /platformAccessibilityProps\(\{ accessibilityLabel: label \}\)/);
@@ -181,7 +181,7 @@ describe("tabsIcon", () => {
     const styleEnd = html.lastIndexOf("</style>");
     return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
   }
-  test("SSR: the button variant names its tab list and marks the active tab selected", async () => {
+  void test("SSR: the button variant names its tab list and marks the active tab selected", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
       <Tabs
@@ -206,7 +206,7 @@ describe("tabsIcon", () => {
     assert.match(html, /aria-selected="true"[^>]*>.*?Home/s, "the active tab is selected");
     assert.match(html, /Search/, "the inactive tab renders its label");
   });
-  test("SSR: link tabs render as anchors carrying their hrefs", async () => {
+  void test("SSR: link tabs render as anchors carrying their hrefs", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
       <Tabs

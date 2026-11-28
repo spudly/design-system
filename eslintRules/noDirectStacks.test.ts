@@ -50,23 +50,23 @@ function messageIds(code: string, filename = "src/widgets/Example.tsx") {
   return linter.verify(code, stacksConfig, { filename }).map((message) => message.messageId);
 }
 
-test("the stack set is exactly XStack and YStack", () => {
+void test("the stack set is exactly XStack and YStack", () => {
   assert.deepEqual([...stackNames].sort(), ["XStack", "YStack"]);
 });
 
-test("direct stack elements are banned", () => {
+void test("direct stack elements are banned", () => {
   assert.deepEqual(messageIds(`<XStack gap="$2" />`), ["stackElement"]);
   assert.deepEqual(messageIds(`<YStack padding="$3" />`), ["stackElement"]);
   assert.deepEqual(messageIds(`<Tamagui.XStack />`), ["stackElement"]);
   assert.deepEqual(messageIds(`<YStack><XStack /></YStack>`), ["stackElement", "stackElement"]);
 });
 
-test("styled() derivations from a stack are banned", () => {
+void test("styled() derivations from a stack are banned", () => {
   assert.deepEqual(messageIds(`const A = styled(XStack, { gap: 8 });`), ["stackStyled"]);
   assert.deepEqual(messageIds(`const B = styled(YStack, { name: "B" });`), ["stackStyled"]);
 });
 
-test("the Row/Col/Spacer primitives and other components are untouched", () => {
+void test("the Row/Col/Spacer primitives and other components are untouched", () => {
   assert.deepEqual(messageIds(`<Row gap="s" middle />`), []);
   assert.deepEqual(messageIds(`<Col p="m" />`), []);
   assert.deepEqual(messageIds(`<Spacer y="m" />`), []);
@@ -74,13 +74,13 @@ test("the Row/Col/Spacer primitives and other components are untouched", () => {
   assert.deepEqual(messageIds(`<Card variant="elevated" />`), []);
 });
 
-test("styled() derivations from non-stack primitives stay legal", () => {
+void test("styled() derivations from non-stack primitives stay legal", () => {
   assert.deepEqual(messageIds(`const A = styled(Anchor, { color: "$link" });`), []);
   assert.deepEqual(messageIds(`const B = styled(View, { flex: 1 });`), []);
   assert.deepEqual(messageIds(`const C = styled(Input, { borderWidth: 1 });`), []);
 });
 
-test("imports alone are out of sight by design (Card's GetProps derivation)", () => {
+void test("imports alone are out of sight by design (Card's GetProps derivation)", () => {
   // The rule inspects JSX and styled() calls, not imports or type
   // positions: Card imports YStack only to derive its props type
   // (GetProps<typeof YStack>), which renders no stack. (Espree
@@ -89,7 +89,7 @@ test("imports alone are out of sight by design (Card's GetProps derivation)", ()
   assert.deepEqual(messageIds(`import { YStack } from "tamagui"; const el = <Row />;`), []);
 });
 
-test("the rule only applies where the config scopes it", () => {
+void test("the rule only applies where the config scopes it", () => {
   for (const filename of ["src/tokens/example.tsx", "tools/example.tsx"]) {
     const messages = linter.verify(`<YStack />`, stacksConfig, { filename });
     const ruleReports = messages.filter(
@@ -99,7 +99,7 @@ test("the rule only applies where the config scopes it", () => {
   }
 });
 
-test("eslint.config.ts wires the rule at error, with the recorded allowlist off", async () => {
+void test("eslint.config.ts wires the rule at error, with the recorded allowlist off", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const componentsBlock = config.find(
@@ -133,7 +133,7 @@ test("eslint.config.ts wires the rule at error, with the recorded allowlist off"
   }
 });
 
-test("dormant today: the real config reports nothing for violating components", async () => {
+void test("dormant today: the real config reports nothing for violating components", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   for (const filename of ["src/widgets/Example.tsx", "src/views/Example.tsx"]) {

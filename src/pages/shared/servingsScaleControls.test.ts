@@ -70,13 +70,13 @@ const ingredientsPanel = readFileSync(
   "utf8",
 );
 
-test("NumberStepper layout is additive with stacked as the default", () => {
+void test("NumberStepper layout is additive with stacked as the default", () => {
   assert.match(stepper, /layout\?: "stacked" \| "inline";/, "layout prop is declared");
   assert.match(stepper, /layout = "stacked"/, "stacked stays the default");
   assert.match(stepper, /layout === "inline"/, "the inline branch renders");
 });
 
-test("the stepper value box is fixed-width so digit changes cannot shift the buttons", () => {
+void test("the stepper value box is fixed-width so digit changes cannot shift the buttons", () => {
   assert.match(
     stepper,
     /minWidth=\{tokens\.spacing\[10\]\}/,
@@ -85,7 +85,7 @@ test("the stepper value box is fixed-width so digit changes cannot shift the but
   assert.ok(!stepper.includes("spacing[8]"), "the old narrower value box is gone");
 });
 
-test("PresetValueSelector renders one non-wrapping row of toggle buttons, presets at equal width", () => {
+void test("PresetValueSelector renders one non-wrapping row of toggle buttons, presets at equal width", () => {
   assert.ok(!selector.includes('flexWrap="wrap"'), "the row never wraps");
   assert.match(
     selector,
@@ -105,7 +105,7 @@ test("PresetValueSelector renders one non-wrapping row of toggle buttons, preset
   assert.match(selector, /grow=\{0\.35\}/, "the custom slot keeps its widened share (#327)");
 });
 
-test("the ingredients panels use the inline stepper and the PresetValueSelector", () => {
+void test("the ingredients panels use the inline stepper and the PresetValueSelector", () => {
   for (const [name, source, servingsPattern, scalePattern] of [
     [
       "RecipeDetailPage",
@@ -139,7 +139,7 @@ test("the ingredients panels use the inline stepper and the PresetValueSelector"
   }
 });
 
-test("NumberStepper editable is additive, off by default, and renders a numeric text input", () => {
+void test("NumberStepper editable is additive, off by default, and renders a numeric text input", () => {
   assert.match(stepper, /editable\?: boolean;/, "editable prop is declared");
   assert.match(stepper, /editable = false/, "direct entry is off by default");
   // #181: NOT type="number" — browsers render native spin buttons inside
@@ -161,7 +161,7 @@ test("NumberStepper editable is additive, off by default, and renders a numeric 
   );
 });
 
-test("NumberStepper button names accept accessibility-label overrides, generated names by default", () => {
+void test("NumberStepper button names accept accessibility-label overrides, generated names by default", () => {
   assert.match(
     stepper,
     /decreaseAccessibilityLabel\?: string;/,
@@ -184,7 +184,7 @@ test("NumberStepper button names accept accessibility-label overrides, generated
   );
 });
 
-test("the stepper commits typed entries snapped and clamped, and ignores invalid ones", () => {
+void test("the stepper commits typed entries snapped and clamped, and ignores invalid ones", () => {
   assert.match(stepper, /const parsed = Number\(draft\.trim\(\)\);/, "the entry is parsed");
   assert.match(
     stepper,
@@ -212,7 +212,7 @@ test("the stepper commits typed entries snapped and clamped, and ignores invalid
   );
 });
 
-test("the ingredients panel makes servings directly editable", () => {
+void test("the ingredients panel makes servings directly editable", () => {
   assert.match(
     page,
     /<NumberStepper\s+label="Servings"\s+layout="inline"\s+value=\{view\.servings\}\s+min=\{1\}\s+onChange=\{view\.onServingsChange\}\s+editable\s*\/>/,
@@ -220,7 +220,7 @@ test("the ingredients panel makes servings directly editable", () => {
   );
 });
 
-test("the selector's Custom slot turns into a number input in place", () => {
+void test("the selector's Custom slot turns into a number input in place", () => {
   assert.match(page, /const CUSTOM_SCALE_LABEL = "Custom";/, "the custom button label is Custom");
   assert.match(
     page,
@@ -241,7 +241,7 @@ test("the selector's Custom slot turns into a number input in place", () => {
   assert.match(selector, /type="number"/, "web renders an input[type=number] for the custom scale");
 });
 
-test("committing a custom scale applies any positive multiplier and ignores invalid entries", () => {
+void test("committing a custom scale applies any positive multiplier and ignores invalid entries", () => {
   assert.match(selector, /const parsed = Number\(customDraft\.trim\(\)\);/, "the entry is parsed");
   assert.match(
     selector,
@@ -256,7 +256,7 @@ test("committing a custom scale applies any positive multiplier and ignores inva
   assert.match(selector, /onSubmitEditing=\{commitCustom\}/, "the custom entry commits on submit");
 });
 
-test("on web, blurring the custom editor to inside the group does not commit (#315)", () => {
+void test("on web, blurring the custom editor to inside the group does not commit (#315)", () => {
   assert.match(
     selector,
     /const groupRef = useRef<TamaguiElement>\(null\);/,
@@ -275,7 +275,7 @@ test("on web, blurring the custom editor to inside the group does not commit (#3
   );
 });
 
-test("on native, a preset press in flight suppresses the blur commit (#315)", () => {
+void test("on native, a preset press in flight suppresses the blur commit (#315)", () => {
   // Native blur carries no relatedTarget, so the press stands in.
   assert.match(
     selector,
@@ -309,7 +309,7 @@ test("on native, a preset press in flight suppresses the blur commit (#315)", ()
   );
 });
 
-test("a non-preset scale renders the Custom button selected with its value; presets leave editing", () => {
+void test("a non-preset scale renders the Custom button selected with its value; presets leave editing", () => {
   assert.match(
     selector,
     /const isPreset = options\.some\(\(option\) => option\.value === value\);/,

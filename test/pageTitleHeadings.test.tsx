@@ -80,7 +80,7 @@ const TITLE_VARIANT_PAGES = ["MealDetailPage", "MealsHubPage", "ShoppingListPage
 function countOccurrences(code: string, needle: any) {
   return code.split(needle).length - 1;
 }
-test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   const code = readCode("src/pages/eciperay/AddRecipeMenuPage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="title"'),
@@ -98,7 +98,7 @@ test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (
     "AddRecipeMenuPage must not keep a subheading usage",
   );
 });
-test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   for (const page of TITLE_VARIANT_PAGES) {
     const code = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.equal(
@@ -118,7 +118,7 @@ test("the #119 meals tranche's page titles take the title variant — xl bold at
     );
   }
 });
-test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   const code = readCode("src/pages/eciperay/MealPlanDetailPage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="title"'),
@@ -142,7 +142,7 @@ test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 
     "Text's title variant must carry the xl/bold treatment the page title rendered with",
   );
 });
-test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   for (const page of ["FeedbackPage", "ProfilePage"]) {
     const code = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.equal(
@@ -162,7 +162,7 @@ test("FeedbackPage and ProfilePage titles take the title variant — xl bold at 
     );
   }
 });
-test("SectionHeading is a level-2 heading under the page title (#317)", () => {
+void test("SectionHeading is a level-2 heading under the page title (#317)", () => {
   const code = readCode("src/widgets/content/SectionHeading.tsx");
   assert.match(
     code,
@@ -175,7 +175,7 @@ test("SectionHeading is a level-2 heading under the page title (#317)", () => {
     "SectionHeading must never render at level 1 — that is the page title's level (#263)",
   );
 });
-test("HomePage stays the exception: heading title, subheading section title (#263)", () => {
+void test("HomePage stays the exception: heading title, subheading section title (#263)", () => {
   const code = readCode("src/pages/eciperay/HomePage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="heading"'),
@@ -187,7 +187,7 @@ test("HomePage stays the exception: heading title, subheading section title (#26
     "HomePage's section title must stay subheading (a genuine level-2 usage)",
   );
 });
-test("the MealsHub composition demotes the nested MealPlansPage title (#263)", () => {
+void test("the MealsHub composition demotes the nested MealPlansPage title (#263)", () => {
   const plansCode = readCode("src/pages/eciperay/MealPlansPage.tsx");
   assert.match(
     plansCode,
@@ -285,7 +285,7 @@ function hubProps(React: any, MealsHubPage: any, activeTab: any) {
     />
   );
 }
-test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", async () => {
+void test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", async () => {
   const { React, MealsHubPage } = await loadRuntime();
   for (const tab of ["meals", "plans"]) {
     const html = await renderToHtml(hubProps(React, MealsHubPage, tab));
@@ -306,7 +306,7 @@ test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", as
     "the nested MealPlansPage title must render at level 2 in the plans tab",
   );
 });
-test("SSR: standalone MealPlansPage keeps its title at level 1 (#263)", async () => {
+void test("SSR: standalone MealPlansPage keeps its title at level 1 (#263)", async () => {
   const { MealPlansPage } = await loadRuntime();
   const html = await renderToHtml(
     <MealPlansPage plans={[hubPlan]} loading={false} onPlanPress={noop} onCreatePlan={noop} />,

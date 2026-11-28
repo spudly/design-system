@@ -74,7 +74,7 @@ async function renderWithVoice(element: any, voice: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("SignInPage renders its heading from the voice object", async () => {
+void test("SignInPage renders its heading from the voice object", async () => {
   const { h, SignInPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "signInPage", { heading: "SENT sign-in heading" });
   const html = await renderWithVoice(
@@ -91,7 +91,7 @@ test("SignInPage renders its heading from the voice object", async () => {
   assert.ok(!html.includes(fixtureVoice.signInPage.heading), "no hard-coded heading renders");
 });
 
-test("SignUpPage renders its heading from the voice object", async () => {
+void test("SignUpPage renders its heading from the voice object", async () => {
   const { h, SignUpPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "signUpPage", { heading: "SENT sign-up heading" });
   const html = await renderWithVoice(
@@ -110,7 +110,7 @@ test("SignUpPage renders its heading from the voice object", async () => {
   assert.ok(!html.includes(fixtureVoice.signUpPage.heading), "no hard-coded heading renders");
 });
 
-test("ForgotPasswordPage renders its heading and description from the voice object", async () => {
+void test("ForgotPasswordPage renders its heading and description from the voice object", async () => {
   const { h, ForgotPasswordPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "forgotPasswordPage", {
     heading: "SENT forgot heading",
@@ -127,7 +127,7 @@ test("ForgotPasswordPage renders its heading and description from the voice obje
   );
 });
 
-test("ResetPasswordPage renders its heading and description from the voice object", async () => {
+void test("ResetPasswordPage renders its heading and description from the voice object", async () => {
   const { h, ResetPasswordPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "resetPasswordPage", {
     heading: "SENT reset heading",

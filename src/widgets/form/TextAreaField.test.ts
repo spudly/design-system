@@ -24,12 +24,12 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
 
-test("TextAreaField is exported and MultilineField is gone (#180)", () => {
+void test("TextAreaField is exported and MultilineField is gone (#180)", () => {
   assert.equal(typeof dist.TextAreaField, "function", "TextAreaField must be exported");
   assert.equal(dist.MultilineField, undefined, "MultilineField must not be exported");
 });
 
-test("TextAreaField keeps the labeled, error-aware field contract", () => {
+void test("TextAreaField keeps the labeled, error-aware field contract", () => {
   const source = readFileSync(join(root, "src", "widgets", "form", "TextAreaField.tsx"), "utf8");
   assert.ok(source.includes('name: "TextAreaField"'), "styled name must be TextAreaField");
   assert.ok(source.includes("htmlFor={id}"), "label must be associated via htmlFor");
@@ -38,7 +38,7 @@ test("TextAreaField keeps the labeled, error-aware field contract", () => {
   assert.ok(source.includes("numberOfLines = 4"), "numberOfLines must default to 4");
 });
 
-test("no source file still references MultilineField (#180)", () => {
+void test("no source file still references MultilineField (#180)", () => {
   const offenders: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

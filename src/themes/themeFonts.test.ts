@@ -48,7 +48,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const { tokens, baseTheme, eciperayTheme, memorizeTheme }: Record<string, any> =
   await loadInternalDist();
 
-test("the base sans stack leads with Raleway on every platform", () => {
+void test("the base sans stack leads with Raleway on every platform", () => {
   const { fontFamily } = tokens.typography;
   assert.ok(
     fontFamily.sans.startsWith("Raleway,"),
@@ -73,7 +73,7 @@ const EXPECTED_FACES = {
   bold: "UiSans-Bold",
 };
 
-test("all themes resolve the sans role to the base Raleway values", () => {
+void test("all themes resolve the sans role to the base Raleway values", () => {
   const base = baseTheme.tokens.typography.fontFamily;
   assert.deepEqual(base.sansNativeFaces, EXPECTED_FACES, "base iOS faces must be the static faces");
   assert.deepEqual(
@@ -102,11 +102,11 @@ test("all themes resolve the sans role to the base Raleway values", () => {
   }
 });
 
-test("the serif verse role is unchanged by the Raleway adoption", () => {
+void test("the serif verse role is unchanged by the Raleway adoption", () => {
   assert.equal(tokens.typography.fontFamily.serif, "Georgia, 'Times New Roman', serif");
 });
 
-test("Storybook loads Raleway so stories render the real typeface", () => {
+void test("Storybook loads Raleway so stories render the real typeface", () => {
   const head = readFileSync(join(here, "../..", ".storybook", "preview-head.html"), "utf8");
   assert.match(head, /family=Raleway/, "preview-head must load Raleway from Google Fonts");
 });

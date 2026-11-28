@@ -38,7 +38,7 @@ function familyOf(font: any) {
   return family?.val ?? family;
 }
 
-test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", async () => {
+void test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", async () => {
   const pkg: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof pkg.createOnDeviceStorybookTamaguiConfig,
@@ -69,7 +69,7 @@ test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", a
   );
 });
 
-test("on-device config registers the UiSans body and Alegreya verse stacks", async () => {
+void test("on-device config registers the UiSans body and Alegreya verse stacks", async () => {
   const pkg: Record<string, any> = await loadInternalDist();
   const config = pkg.createOnDeviceStorybookTamaguiConfig();
 

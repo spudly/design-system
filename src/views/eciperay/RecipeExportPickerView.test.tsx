@@ -76,7 +76,7 @@ const baseProps = {
   onExport: () => { /* noop */ },
   exportLabel: "Export selected (1)",
 };
-test("error state: Select all is disabled, the selection can still be cleared, items stay hidden", async () => {
+void test("error state: Select all is disabled, the selection can still be cleared, items stay hidden", async () => {
   const html = await renderPicker({
     ...baseProps,
     error: "Could not load recipes.",
@@ -90,7 +90,7 @@ test("error state: Select all is disabled, the selection can still be cleared, i
     "Clear selection stays enabled so the existing selection can be dropped",
   );
 });
-test("no error: Select all is enabled and the items render", async () => {
+void test("no error: Select all is enabled and the items render", async () => {
   const html = await renderPicker({
     ...baseProps,
     error: null,

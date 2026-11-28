@@ -108,7 +108,7 @@ const feedbackBase = {
   onSubmit: noop,
 };
 
-test("FeedbackPage renders its copy from the voice object", async () => {
+void test("FeedbackPage renders its copy from the voice object", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "feedbackPage", feedbackSentinels);
   const html = await renderWithVoice(h(FeedbackPage, feedbackBase), voice);
@@ -126,7 +126,7 @@ test("FeedbackPage renders its copy from the voice object", async () => {
   }
 });
 
-test("FeedbackPage renders its submitted thanks and pending submit label from the voice object", async () => {
+void test("FeedbackPage renders its submitted thanks and pending submit label from the voice object", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "feedbackPage", feedbackSentinels);
   const submitted = await renderWithVoice(
@@ -147,7 +147,7 @@ test("FeedbackPage renders its submitted thanks and pending submit label from th
   );
 });
 
-test("FeedbackPage renders its cancel label from the shared voice slot, with the prop winning", async () => {
+void test("FeedbackPage renders its cancel label from the shared voice slot, with the prop winning", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "common", { cancelLabel: "SENT cancel label" });
   const withCancel = await renderWithVoice(
@@ -186,7 +186,7 @@ const consentSentinels = {
 
 const consentBase = { onAccept: noop, onDecline: noop, onWithdraw: noop };
 
-test("ConsentPreferencesPage renders its copy and defaults from the voice object", async () => {
+void test("ConsentPreferencesPage renders its copy and defaults from the voice object", async () => {
   const { h, ConsentPreferencesPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "consentPreferencesPage", consentSentinels);
   const notSet = await renderWithVoice(
@@ -246,7 +246,7 @@ const routeErrorSentinels = {
   homeLabel: "SENT home label",
 };
 
-test("RouteErrorPage renders its defaults from the voice object", async () => {
+void test("RouteErrorPage renders its defaults from the voice object", async () => {
   const { h, RouteErrorPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "routeErrorPage", routeErrorSentinels);
   const notFound = await renderWithVoice(h(RouteErrorPage, { variant: "notFound" }), voice);
@@ -286,7 +286,7 @@ test("RouteErrorPage renders its defaults from the voice object", async () => {
   assert.ok(!caller.includes(routeErrorSentinels.errorTitle), "the voice title is not used");
 });
 
-test("AuthConfirmationPage renders only caller-supplied copy — no voice slots", async () => {
+void test("AuthConfirmationPage renders only caller-supplied copy — no voice slots", async () => {
   const { h, AuthConfirmationPage, fixtureVoice } = await loadRuntime();
   const html = await renderWithVoice(
     h(AuthConfirmationPage, {

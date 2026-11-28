@@ -191,7 +191,7 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   "FieldError.tsx",
 ]);
 
-test("every widget component has a story file titled Widgets/<Name>", () => {
+void test("every widget component has a story file titled Widgets/<Name>", () => {
   const dir = join(root, "src", "widgets");
   const index = read("src/widgets/index.ts");
   const exceptions = COMPONENT_STORY_EXCEPTIONS;
@@ -275,7 +275,7 @@ test("every widget component has a story file titled Widgets/<Name>", () => {
   }
 });
 
-test("every view component has a story file titled Views/<App>/<Name>", () => {
+void test("every view component has a story file titled Views/<App>/<Name>", () => {
   const dir = join(root, "src", "views");
   const index = read("src/views/index.ts");
   // useImeCompositionGuard.ts is an internal hook (the shared IME
@@ -348,7 +348,7 @@ test("every view component has a story file titled Views/<App>/<Name>", () => {
   }
 });
 
-test("every page component has a story file titled Pages/<App>/<Name>", () => {
+void test("every page component has a story file titled Pages/<App>/<Name>", () => {
   const dir = join(root, "src", "pages");
   const index = read("src/pages/index.ts");
   // Internal files with no story of their own (see header):
@@ -410,7 +410,7 @@ test("every page component has a story file titled Pages/<App>/<Name>", () => {
   }
 });
 
-test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", () => {
+void test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", () => {
   for (const area of ["widgets", "views", "pages"]) {
     const dir = join(root, "src", area);
     // #710: page stories live one level down, in the host-app dirs.
@@ -450,7 +450,7 @@ function storyGlobs(configSource: any) {
     .sort();
 }
 
-test("both storybook configs glob the same src story tree", () => {
+void test("both storybook configs glob the same src story tree", () => {
   const web = storyGlobs(read(".storybook/main.ts"));
   const rn = storyGlobs(read("apps/storybook/.rnstorybook/main.ts"));
   assert.deepEqual(
@@ -465,7 +465,7 @@ test("both storybook configs glob the same src story tree", () => {
   );
 });
 
-test("the committed react-native story registry matches its config glob", () => {
+void test("the committed react-native story registry matches its config glob", () => {
   const requires = read("apps/storybook/.rnstorybook/storybook.requires.ts");
   assert.ok(
     requires.includes('directory: "../../src"'),
@@ -481,7 +481,7 @@ test("the committed react-native story registry matches its config glob", () => 
   );
 });
 
-test("package scripts name both storybooks (legacy names kept as aliases)", () => {
+void test("package scripts name both storybooks (legacy names kept as aliases)", () => {
   const rootPkg = JSON.parse(read("package.json"));
   for (const name of ["storybook:react", "build-storybook:react", "storybook:react-native"]) {
     assert.ok(

@@ -254,7 +254,7 @@ export function findOutOfSync(manifest: Manifest, lockfile: Lockfile): OutOfSync
   return outOfSync;
 }
 
-test("satisfies: caret, tilde, exact and range comparators", () => {
+void test("satisfies: caret, tilde, exact and range comparators", () => {
   assert.equal(satisfies("3.0.3", "^3.0.3"), true);
   assert.equal(satisfies("3.1.9", "^3.0.15"), true);
   assert.equal(satisfies("4.0.0", "^3.0.15"), false);
@@ -271,7 +271,7 @@ test("satisfies: caret, tilde, exact and range comparators", () => {
   assert.equal(satisfies("1.3.0", "1.2.x"), false);
 });
 
-test("satisfies: partial comparators desugar the node-semver way", () => {
+void test("satisfies: partial comparators desugar the node-semver way", () => {
   assert.equal(satisfies("1.0.1", ">1"), false);
   assert.equal(satisfies("2.0.0", ">1"), true);
   assert.equal(satisfies("1.2.9", ">1.2"), false);
@@ -282,7 +282,7 @@ test("satisfies: partial comparators desugar the node-semver way", () => {
   assert.equal(satisfies("2.0.0", "<=1"), false);
 });
 
-test("satisfies: hyphen ranges, including partial endpoints", () => {
+void test("satisfies: hyphen ranges, including partial endpoints", () => {
   assert.equal(satisfies("2.0.0", "1.2.3 - 2.3.4"), true);
   assert.equal(satisfies("2.3.4", "1.2.3 - 2.3.4"), true);
   assert.equal(satisfies("2.3.5", "1.2.3 - 2.3.4"), false);
@@ -292,12 +292,12 @@ test("satisfies: hyphen ranges, including partial endpoints", () => {
   assert.equal(satisfies("1.1.9", "1.2 - 2.3"), false);
 });
 
-test("satisfies: prerelease versions are excluded from ordinary ranges", () => {
+void test("satisfies: prerelease versions are excluded from ordinary ranges", () => {
   assert.equal(satisfies("1.3.0-beta.1", "^1.2.3"), false);
   assert.equal(satisfies("1.3.0", "^1.2.3"), true);
 });
 
-test("findOutOfSync skips non-semver specs even with no locked version", () => {
+void test("findOutOfSync skips non-semver specs even with no locked version", () => {
   const manifest: Manifest = {
     dependencies: { local: "file:../local", pinned: "^1.0.0" },
   };
@@ -307,14 +307,14 @@ test("findOutOfSync skips non-semver specs even with no locked version", () => {
   assert.deepEqual(findOutOfSync(manifest, lockfile), []);
 });
 
-test("satisfies: non-semver specs are skipped", () => {
+void test("satisfies: non-semver specs are skipped", () => {
   assert.equal(satisfies("1.0.0", "file:../local"), null);
   assert.equal(satisfies("1.0.0", "workspace:*"), null);
   assert.equal(satisfies("1.0.0", "npm:other@1.0.0"), null);
   assert.equal(satisfies("1.0.0", "*"), null);
 });
 
-test("findOutOfSync flags a locked version below its spec floor", () => {
+void test("findOutOfSync flags a locked version below its spec floor", () => {
   const manifest: Manifest = { dependencies: { posthog: "^4.0.0", left: "^1.0.0" } };
   const lockfile: Lockfile = {
     packages: {
@@ -327,7 +327,7 @@ test("findOutOfSync flags a locked version below its spec floor", () => {
   ]);
 });
 
-test("root package-lock.json is in sync with package.json", () => {
+void test("root package-lock.json is in sync with package.json", () => {
   const manifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as Manifest;
   const lockfile = JSON.parse(
     readFileSync(join(repoRoot, "package-lock.json"), "utf8"),

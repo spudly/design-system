@@ -49,7 +49,7 @@ function makeFrame(height: number, contentEnd: any, strip = true) {
   return encodePng(width, height, rgba);
 }
 
-test("crop trims the blank tail exactly to the content end", () => {
+void test("crop trims the blank tail exactly to the content end", () => {
   const r = cropBlankTailPng(makeFrame(3000, 1200));
   assert.equal(r.rawHeight, 3000);
   assert.equal(r.height, 1200);
@@ -60,14 +60,14 @@ test("crop trims the blank tail exactly to the content end", () => {
   assert.equal(decoded.height, 1200);
 });
 
-test("crop flags a frame whose content runs to the last row", () => {
+void test("crop flags a frame whose content runs to the last row", () => {
   const r = cropBlankTailPng(makeFrame(1200, 1200, false));
   assert.equal(r.removedRows, 0);
   assert.equal(r.bottomRowUniform, false);
   assert.equal(r.truncationSuspect, true);
 });
 
-test("crop flags a frame with no content row at all", () => {
+void test("crop flags a frame with no content row at all", () => {
   // Every row uniform: makeFrame with contentEnd 0 and no strip
   // is a single flat background — the degenerate frame shape a
   // clipped draw produces. Height 0 must be truncation-suspect,
@@ -78,14 +78,14 @@ test("crop flags a frame with no content row at all", () => {
   assert.equal(r.truncationSuspect, true);
 });
 
-test("crop leaves a frame ending on a uniform row unsuspected", () => {
+void test("crop leaves a frame ending on a uniform row unsuspected", () => {
   const r = cropBlankTailPng(makeFrame(1200, 1199, false));
   assert.equal(r.removedRows, 1);
   assert.equal(r.bottomRowUniform, true);
   assert.equal(r.truncationSuspect, false);
 });
 
-test("comparePair reports a size change as a full diff, not an exception", () => {
+void test("comparePair reports a size change as a full diff, not an exception", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-compare-"));
   const baseline = join(dir, "baseline.png");
   const actual = join(dir, "actual.png");
@@ -104,7 +104,7 @@ test("comparePair reports a size change as a full diff, not an exception", () =>
   assert.equal(r.actualSize, "60x480");
 });
 
-test("comparePair passes identical same-size frames", () => {
+void test("comparePair passes identical same-size frames", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-compare-"));
   const baseline = join(dir, "baseline.png");
   const actual = join(dir, "actual.png");

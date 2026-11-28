@@ -63,7 +63,7 @@ async function renderWithVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("AccessTokensPanel renders its chrome from the voice object", async () => {
+void test("AccessTokensPanel renders its chrome from the voice object", async () => {
   const { h, AccessTokensPanel, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.accessTokensPanel;
   const base = {
@@ -94,7 +94,7 @@ test("AccessTokensPanel renders its chrome from the voice object", async () => {
   }
 });
 
-test("AccountDataView renders its defaults from the voice object, and caller props win", async () => {
+void test("AccountDataView renders its defaults from the voice object, and caller props win", async () => {
   const { h, AccountDataView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.accountDataView;
   const base = { onExportData: noop, onDeleteAccount: noop };
@@ -112,7 +112,7 @@ test("AccountDataView renders its defaults from the voice object, and caller pro
   assert.ok(!caller.includes(v.title), "the voice default is displaced by the caller prop");
 });
 
-test("FeedbackPreferenceView renders its defaults from the voice object", async () => {
+void test("FeedbackPreferenceView renders its defaults from the voice object", async () => {
   const { h, FeedbackPreferenceView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.feedbackPreferenceView;
   const base = {
@@ -145,7 +145,7 @@ test("FeedbackPreferenceView renders its defaults from the voice object", async 
   }
 });
 
-test("AuthorDisplayView renders its defaults from the voice object, and caller props win", async () => {
+void test("AuthorDisplayView renders its defaults from the voice object, and caller props win", async () => {
   const { h, AuthorDisplayView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.authorDisplayView;
   const base = {
@@ -162,7 +162,7 @@ test("AuthorDisplayView renders its defaults from the voice object, and caller p
   assert.ok(!caller.includes(v.title), "the voice default is displaced by the caller prop");
 });
 
-test("FamilySharingView renders its defaults from the voice object", async () => {
+void test("FamilySharingView renders its defaults from the voice object", async () => {
   const { h, FamilySharingView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.familySharingView;
   const base = {
@@ -194,7 +194,7 @@ test("FamilySharingView renders its defaults from the voice object", async () =>
   assert.ok(loading.includes(v.loadingLabel), "the loading label renders from the voice object");
 });
 
-test("ShowLessView renders its defaults from the voice object", async () => {
+void test("ShowLessView renders its defaults from the voice object", async () => {
   const { h, ShowLessView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.showLessView;
   const base = {
@@ -213,7 +213,7 @@ test("ShowLessView renders its defaults from the voice object", async () => {
   assert.ok(!failed.includes(v.emptyMessage), "a failed load does not render as empty");
 });
 
-test("SubscriptionView renders its defaults from the voice object", async () => {
+void test("SubscriptionView renders its defaults from the voice object", async () => {
   const { h, SubscriptionView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.subscriptionView;
   const base = { onManage: noop, onRefresh: noop, portalUrl: "https://example.com/portal" };
@@ -228,7 +228,7 @@ test("SubscriptionView renders its defaults from the voice object", async () => 
   assert.ok(pending.includes(v.refreshPendingLabel), "the refresh pending label renders");
 });
 
-test("TransferRecipesView renders its defaults from the voice object", async () => {
+void test("TransferRecipesView renders its defaults from the voice object", async () => {
   const { h, TransferRecipesView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.transferRecipesView;
   const exportPicker = {

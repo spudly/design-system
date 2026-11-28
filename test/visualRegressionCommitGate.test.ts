@@ -74,7 +74,7 @@ function writePair(dir: string, rel: string, baselineBuf: any, captureBuf: any) 
   return { baselinePath, capturePath };
 }
 
-test("gate constant sits between the measured #295 noise ceiling and genuine floor", () => {
+void test("gate constant sits between the measured #295 noise ceiling and genuine floor", () => {
   // e98808e ground truth (issue #296), measured with the repo
   // comparator: highest noise 0.747% (a page #295 did not rework),
   // smallest genuine same-size change 1.025%. The gate must skip
@@ -86,7 +86,7 @@ test("gate constant sits between the measured #295 noise ceiling and genuine flo
   );
 });
 
-test("identical capture is skipped", () => {
+void test("identical capture is skipped", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const base = solidPng(40, 40, 40);
   const { baselinePath, capturePath } = writePair(dir, "t/a.png", base, base);
@@ -95,7 +95,7 @@ test("identical capture is skipped", () => {
   assert.equal(v.ratio, 0);
 });
 
-test("sub-gate noise is skipped (0.2% of pixels)", () => {
+void test("sub-gate noise is skipped (0.2% of pixels)", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(
     dir,
@@ -108,7 +108,7 @@ test("sub-gate noise is skipped (0.2% of pixels)", () => {
   assert.ok(Math.abs(v.ratio - 0.002) < 1e-9);
 });
 
-test("over-gate change is staged (20% of pixels)", () => {
+void test("over-gate change is staged (20% of pixels)", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(
     dir,
@@ -121,7 +121,7 @@ test("over-gate change is staged (20% of pixels)", () => {
   assert.ok(Math.abs(v.ratio - 0.2) < 1e-9);
 });
 
-test("ratio overrides are validated: non-finite or out-of-range values throw", () => {
+void test("ratio overrides are validated: non-finite or out-of-range values throw", () => {
   assert.throws(() => parseCommitGateRatio("banana", "test"), /invalid commit-gate ratio/);
   assert.throws(() => parseCommitGateRatio("   ", "test"), /invalid commit-gate ratio/);
   assert.throws(() => parseCommitGateRatio("1.5", "test"), /invalid commit-gate ratio/);
@@ -131,7 +131,7 @@ test("ratio overrides are validated: non-finite or out-of-range values throw", (
   assert.equal(parseCommitGateRatio("1", "test"), 1);
 });
 
-test("commitGateRatio precedence: CLI value beats env beats the named default", () => {
+void test("commitGateRatio precedence: CLI value beats env beats the named default", () => {
   const saved = process.env.DSVR_COMMIT_MAX_RATIO;
   try {
     delete process.env.DSVR_COMMIT_MAX_RATIO;
@@ -147,7 +147,7 @@ test("commitGateRatio precedence: CLI value beats env beats the named default", 
   }
 });
 
-test("gateRatioFromArgs: absent flag falls through, missing operand throws", () => {
+void test("gateRatioFromArgs: absent flag falls through, missing operand throws", () => {
   const saved = process.env.DSVR_COMMIT_MAX_RATIO;
   try {
     delete process.env.DSVR_COMMIT_MAX_RATIO;
@@ -161,7 +161,7 @@ test("gateRatioFromArgs: absent flag falls through, missing operand throws", () 
   }
 });
 
-test("missing baseline is staged as new", () => {
+void test("missing baseline is staged as new", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(dir, "t/a.png", null, solidPng(40, 40, 40));
   const v = commitGateVerdict(baselinePath, capturePath, 16, COMMIT_GATE_MAX_RATIO);
@@ -190,7 +190,7 @@ function setupStagingFixture() {
   return fx;
 }
 
-test("staging keeps baseline bytes for noise, capture bytes for real changes", () => {
+void test("staging keeps baseline bytes for noise, capture bytes for real changes", () => {
   const fx = setupStagingFixture();
   const logs: string[] = [];
   const summary = stageGatedBaselines({
@@ -225,7 +225,7 @@ test("staging keeps baseline bytes for noise, capture bytes for real changes", (
   }
 });
 
-test("update-mode write path: noise keeps the baseline, a real change rewrites it", () => {
+void test("update-mode write path: noise keeps the baseline, a real change rewrites it", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const base = solidPng(40, 40, 40);
   const config = {

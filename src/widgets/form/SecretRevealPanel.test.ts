@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "SecretRevealPanel.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("SecretRevealPanel reads its text from the voice object", () => {
+void test("SecretRevealPanel reads its text from the voice object", () => {
   assert.match(code, /useVoice\(\)/);
   assert.match(code, /voice\.secretRevealPanel\.title/);
   assert.match(code, /voice\.secretRevealPanel\.copyLabel/);
@@ -23,14 +23,14 @@ test("SecretRevealPanel reads its text from the voice object", () => {
   assert.match(code, /voice\.secretRevealPanel\.dismissLabel/);
 });
 
-test("SecretRevealPanel carries no hard-coded copy defaults", () => {
+void test("SecretRevealPanel carries no hard-coded copy defaults", () => {
   assert.doesNotMatch(code, /"Your secret"/);
   assert.doesNotMatch(code, /"Copy"/);
   assert.doesNotMatch(code, /Copy it now/);
   assert.doesNotMatch(code, />\s*Dismiss\s*</);
 });
 
-test("the title and copyLabel props override the voice slots", () => {
+void test("the title and copyLabel props override the voice slots", () => {
   assert.match(code, /title \?\? voice\.secretRevealPanel\.title/);
   assert.match(code, /copyLabel \?\? voice\.secretRevealPanel\.copyLabel/);
 });

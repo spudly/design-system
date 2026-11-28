@@ -47,7 +47,7 @@ const FIELD_VALUE_BLOCKS = [
 ];
 
 for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
-  test(`${constName} in ${rel} renders field text at the shared fontSize.md (#67)`, () => {
+  void test(`${constName} in ${rel} renders field text at the shared fontSize.md (#67)`, () => {
     const block = styledBlock(codeOf(rel), constName);
     assert.ok(
       block.includes("fontSize: tokens.typography.fontSize.md"),
@@ -60,7 +60,7 @@ for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
   });
 }
 
-test("the recipes page builds its filter bar from the shared field components (#67)", () => {
+void test("the recipes page builds its filter bar from the shared field components (#67)", () => {
   // Since #185 RecipesPage is the single recipes-list page (it also
   // serves Shared-with-me); before that, SharedWithMePage carried an
   // identical copy of this bar and was scanned alongside. Since the

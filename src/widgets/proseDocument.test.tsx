@@ -36,7 +36,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 const componentsBarrel = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
-test("ProseDocument is not a library component — the page carries the model types", async () => {
+void test("ProseDocument is not a library component — the page carries the model types", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     dist.ProseDocument,
@@ -60,7 +60,7 @@ test("ProseDocument is not a library component — the page carries the model ty
     assert.match(types, new RegExp(name), `${name} must be a type export of the page`);
   }
 });
-test("the content model is structured data — spans, blocks, sections", () => {
+void test("the content model is structured data — spans, blocks, sections", () => {
   assert.match(code, /type LegalDocumentSpan =/);
   assert.match(code, /\{ type: "text"; text: string \}/);
   assert.match(code, /\{ type: "strong"; text: string \}/);
@@ -157,7 +157,7 @@ const fixture = {
     },
   ],
 };
-test("SSR: the page renders the document's title, sections, spans, and list semantics", async () => {
+void test("SSR: the page renders the document's title, sections, spans, and list semantics", async () => {
   const { LegalDocumentPage } = await loadRuntime();
   const html = await renderToHtml(<LegalDocumentPage {...fixture} />);
   assert.ok(html.includes("Terms of Service"), "title renders");

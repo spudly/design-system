@@ -29,7 +29,7 @@ function readCode(rel: string) {
 const aiSession = readCode("src/pages/eciperay/AiSessionPage.tsx");
 const recipeDetail = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
 
-test("button-role pressables are keyboard-operable on web (#237, CodeRabbit PR #243)", () => {
+void test("button-role pressables are keyboard-operable on web (#237, CodeRabbit PR #243)", () => {
   // A Tamagui stack carrying role="button" is a div: without
   // tabIndex + an Enter/Space handler it announces as a button that
   // the keyboard cannot reach. The MealPlansPage rows set the
@@ -46,7 +46,7 @@ test("button-role pressables are keyboard-operable on web (#237, CodeRabbit PR #
   assert.match(recipeDetail, /<PresetValueSelector/);
 });
 
-test("busy Cancel is activation-guarded and the Custom scale name carries the multiplier (#237)", () => {
+void test("busy Cancel is activation-guarded and the Custom scale name carries the multiplier (#237)", () => {
   // A disabled native button refuses activation and leaves the
   // tab order, so the Cancel control must expose its disabled
   // state while busy: the page's busy flag drives the ghost

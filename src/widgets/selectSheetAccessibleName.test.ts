@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../..", "src", "widgets", "form", "SelectField.tsx"), "utf8");
 
-test("the touch Sheet carries the field label as its accessible name, with a fallback", () => {
+void test("the touch Sheet carries the field label as its accessible name, with a fallback", () => {
   assert.match(
     source,
     /<Sheet\s+modal\s+dismissOnSnapToBottom\s+aria-label=\{label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel\}/,

@@ -22,7 +22,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "RatingsCard.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("RatingsCard is exported from the built internal components barrel", async () => {
+void test("RatingsCard is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.RatingsCard,
@@ -30,7 +30,7 @@ test("RatingsCard is exported from the built internal components barrel", async 
     "RatingsCard must be exported from the internal components barrel",
   );
 });
-test("the viewer's star input keeps the adapter's clear-on-repress and pending semantics", () => {
+void test("the viewer's star input keeps the adapter's clear-on-repress and pending semantics", () => {
   assert.match(
     code,
     /onChange\(value === star \? null : star\)/,
@@ -93,7 +93,7 @@ const community = {
   stars: "★★★★☆",
   label: "4.6 (9)",
 };
-test("SSR: a pending card's stars are unfocusable and announced disabled (#316)", async () => {
+void test("SSR: a pending card's stars are unfocusable and announced disabled (#316)", async () => {
   const { RatingsCard } = await loadRuntime();
   const html = await renderToHtml(
     <RatingsCard
@@ -129,7 +129,7 @@ test("SSR: a pending card's stars are unfocusable and announced disabled (#316)"
     html.match(new RegExp(`<[a-z]+[^>]*class="[^"]*${opacityClass}[^"]*"[^>]*>`, "g")) ?? [];
   assert.equal(dimmedTags.length, 1, "pending dims exactly one element (no stacked 0.5s)");
 });
-test("SSR: a read-only card renders no focusable star controls (#316)", async () => {
+void test("SSR: a read-only card renders no focusable star controls (#316)", async () => {
   const { RatingsCard } = await loadRuntime();
   const html = await renderToHtml(
     <RatingsCard
@@ -148,7 +148,7 @@ test("SSR: a read-only card renders no focusable star controls (#316)", async ()
   );
   assert.ok(html.includes('aria-label="Rated 4 out of 5 stars"'), "the static display is named");
 });
-test("stale ratings and the empty community state render their copy", () => {
+void test("stale ratings and the empty community state render their copy", () => {
   assert.match(
     code,
     /voice\.ratingsCard\.staleCommunityRatingHint/,

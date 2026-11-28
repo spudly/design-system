@@ -35,7 +35,7 @@ const panelCode = panelSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("RecipeIngredientsPanel is exported from the built internal components barrel", async () => {
+void test("RecipeIngredientsPanel is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/views/index.js");
   assert.equal(
     typeof dist.RecipeIngredientsPanel,
@@ -44,7 +44,7 @@ test("RecipeIngredientsPanel is exported from the built internal components barr
   );
 });
 
-test("RecipeIngredientsPanel's types are type-only exports from the built components barrel", () => {
+void test("RecipeIngredientsPanel's types are type-only exports from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
   for (const name of [
     "RecipeIngredientsPanelProps",
@@ -54,7 +54,7 @@ test("RecipeIngredientsPanel's types are type-only exports from the built compon
   }
 });
 
-test("the servings stepper and scale presets mirror the settled model", () => {
+void test("the servings stepper and scale presets mirror the settled model", () => {
   assert.match(
     panelCode,
     /<NumberStepper\s+label=\{panelVoice\.servingsLabel\}\s+layout="inline"\s+value=\{view\.servings\}\s+min=\{1\}/,
@@ -91,7 +91,7 @@ test("the servings stepper and scale presets mirror the settled model", () => {
   assert.ok(!panelCode.includes("ToggleChipGroup"), "the retired chip group must not come back");
 });
 
-test("rows and substitutions keep their conditional rendering", () => {
+void test("rows and substitutions keep their conditional rendering", () => {
   assert.match(panelCode, /<MarkableRow/, "ingredient rows are the shared MarkableRow");
   assert.match(
     panelCode,

@@ -34,7 +34,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("MainLandmark is exported from the built internal components barrel", async () => {
+void test("MainLandmark is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.MainLandmark,
@@ -43,12 +43,12 @@ test("MainLandmark is exported from the built internal components barrel", async
   );
 });
 
-test("MainLandmarkProps is a type-only export from the built components barrel", () => {
+void test("MainLandmarkProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /MainLandmarkProps/);
 });
 
-test("MainLandmark renders the growing web column with the main role and its children", async () => {
+void test("MainLandmark renders the growing web column with the main role and its children", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   const element = dist.MainLandmark({ children: "Page content" });
   // Capture through the Col MainLandmark composes (#746) to the

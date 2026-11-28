@@ -33,14 +33,14 @@ const imageDef = text.slice(
   text.indexOf("function AvatarFallback"),
 );
 
-test("the initials fallback has a 1px border (#461)", () => {
+void test("the initials fallback has a 1px border (#461)", () => {
   assert.ok(
     fallbackDef.includes('borderWidth={1}'),
     "Avatar Fallback must set borderWidth 1 so non-image avatars render a 1px border (#461)",
   );
 });
 
-test("the fallback border matches the initials text color (#461)", () => {
+void test("the fallback border matches the initials text color (#461)", () => {
   assert.ok(
     fallbackDef.includes('borderColor="$primaryEmphasis"'),
     'Avatar Fallback must set borderColor "$primaryEmphasis" so the border matches the initials text color (#461)',
@@ -51,7 +51,7 @@ test("the fallback border matches the initials text color (#461)", () => {
   );
 });
 
-test("image avatars carry no border (#461)", () => {
+void test("image avatars carry no border (#461)", () => {
   assert.ok(
     !/borderWidth|borderColor/.test(imageDef),
     "StyledImage must not gain a border — image avatars are unchanged (#461)",

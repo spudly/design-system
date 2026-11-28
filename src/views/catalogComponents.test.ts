@@ -50,7 +50,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-test("the catalog views are exported from their built internal barrels", async () => {
+void test("the catalog views are exported from their built internal barrels", async () => {
   const distViews: Record<string, any> = await import("../../dist/views/index.js");
   for (const name of ["CatalogFiltersBar", "CatalogHeader"]) {
     assert.equal(
@@ -61,7 +61,7 @@ test("the catalog views are exported from their built internal barrels", async (
   }
 });
 
-test("the middleman list states are not shipped (PR #320)", async () => {
+void test("the middleman list states are not shipped (PR #320)", async () => {
   const dist: Record<string, any> = await import("../../dist/widgets/index.js");
   for (const name of ["ListErrorState", "ListLoadingFooter", "ListLoadingState", "LoadingGate"]) {
     assert.equal(
@@ -114,7 +114,7 @@ const FILTERS = [
   },
 ];
 
-test("the bar renders caller-supplied filter definitions, never a hardcoded list", async () => {
+void test("the bar renders caller-supplied filter definitions, never a hardcoded list", async () => {
   const html = await renderBar({
     searchPlaceholder: "Search the catalog…",
     search: "",
@@ -131,7 +131,7 @@ test("the bar renders caller-supplied filter definitions, never a hardcoded list
   assert.ok(!html.includes("Status"), "a filter that was not added does not render its control");
 });
 
-test("the open chooser offers only the filters not yet added, under caller labels", async () => {
+void test("the open chooser offers only the filters not yet added, under caller labels", async () => {
   const html = await renderBar({
     searchPlaceholder: "Search the catalog…",
     search: "",
@@ -144,7 +144,7 @@ test("the open chooser offers only the filters not yet added, under caller label
   assert.ok(!html.includes("Add Ingredient filter"), "the chooser omits the already-added filter");
 });
 
-test("CatalogHeader renders its title as the heading over its controls", async () => {
+void test("CatalogHeader renders its title as the heading over its controls", async () => {
   const { createElement: h } = await import("react");
   const { renderToString } = await import("react-dom/server");
   const { TamaguiProvider }: Record<string, any> = await import("tamagui");

@@ -41,13 +41,13 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-test("Voice system is exported from the package root", async () => {
+void test("Voice system is exported from the package root", async () => {
   const { VoiceProvider, useVoice } = await loadRuntime();
   assert.equal(typeof VoiceProvider, "function");
   assert.equal(typeof useVoice, "function");
 });
 
-test("useVoice fails fast with no provider (no silent defaults)", async () => {
+void test("useVoice fails fast with no provider (no silent defaults)", async () => {
   const { React, renderToString, useVoice } = await loadRuntime();
   function Probe() {
     const voice = useVoice();
@@ -56,7 +56,7 @@ test("useVoice fails fast with no provider (no silent defaults)", async () => {
   assert.throws(() => renderToString(React.createElement(Probe)), /no VoiceProvider found/);
 });
 
-test("VoiceProvider supplies exactly the voice object it is given", async () => {
+void test("VoiceProvider supplies exactly the voice object it is given", async () => {
   const { React, renderToString, VoiceProvider, useVoice, fixtureVoice } = await loadRuntime();
   function Probe() {
     const voice = useVoice();
@@ -68,7 +68,7 @@ test("VoiceProvider supplies exactly the voice object it is given", async () => 
   assert.match(html, new RegExp(fixtureVoice.common.cancelLabel.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)));
 });
 
-test("the pseudo-locale fixture transforms the fixture voice's slots", async () => {
+void test("the pseudo-locale fixture transforms the fixture voice's slots", async () => {
   const { fixtureVoice, fixtureVoicePseudoLocale } = await loadRuntime();
   assert.ok(fixtureVoice);
   assert.ok(fixtureVoicePseudoLocale);

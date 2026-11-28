@@ -49,7 +49,7 @@ function contrast(a: any, b: any) {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays teal", () => {
+void test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays teal", () => {
   const track = memorizeTheme.semantic.progressTrack;
   const [r, g, b] = rgb(track);
   assert.ok(r === g && g === b, `progressTrack must be a neutral gray, got ${track}`);
@@ -61,7 +61,7 @@ test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays te
   );
 });
 
-test("registered themes resolve the track per brand and mode", () => {
+void test("registered themes resolve the track per brand and mode", () => {
   const dawn = createTamaguiConfig(memorizeTheme);
   assert.equal(dawn.themes.light.progressTrack.val, memorizeTheme.semantic.progressTrack);
   assert.equal(
@@ -76,7 +76,7 @@ test("registered themes resolve the track per brand and mode", () => {
   assert.equal(base.themes.light.progressTrack.val, baseTheme.semantic.primarySubtle);
 });
 
-test("the fill keeps at least 3:1 contrast against the track in every brand and mode", () => {
+void test("the fill keeps at least 3:1 contrast against the track in every brand and mode", () => {
   for (const theme of [baseTheme, eciperayTheme, memorizeTheme]) {
     const config = createTamaguiConfig(theme);
     for (const mode of ["light", "dark"]) {
@@ -90,7 +90,7 @@ test("the fill keeps at least 3:1 contrast against the track in every brand and 
   }
 });
 
-test("ProgressBar renders its track from $progressTrack", () => {
+void test("ProgressBar renders its track from $progressTrack", () => {
   const src = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../..", "src", "widgets", "feedback", "ProgressBar.tsx"),
     "utf8",

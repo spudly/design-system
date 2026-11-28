@@ -80,7 +80,7 @@ function styledBlock(text: string, name: string) {
   return text.slice(marker, end);
 }
 
-test("no glyphLineHeight construction survives anywhere in src", () => {
+void test("no glyphLineHeight construction survives anywhere in src", () => {
   for (const { path, text } of sources) {
     assert.ok(
       !text.includes("glyphLineHeight"),
@@ -264,7 +264,7 @@ function lineHeightViolations(rawText: any) {
   return violations;
 }
 
-test("lineHeight extractor flags the defect form and ignores scale definitions (self-test)", () => {
+void test("lineHeight extractor flags the defect form and ignores scale definitions (self-test)", () => {
   assert.deepEqual(
     lineHeightViolations("const a = { lineHeight: tokens.typography.fontSize.md };"),
     ['lineHeight value "tokens.typography.fontSize.md" references fontSize'],
@@ -323,7 +323,7 @@ test("lineHeight extractor flags the defect form and ignores scale definitions (
   );
 });
 
-test("no lineHeight value is derived from a font size", () => {
+void test("no lineHeight value is derived from a font size", () => {
   // The scan must actually reach the files that define the lineHeight
   // scales — an empty or misrooted walk fails here, not vacuously.
   assert.ok(sources.length > 10, `scan visited only ${sources.length} source files`);
@@ -342,7 +342,7 @@ test("no lineHeight value is derived from a font size", () => {
   }
 });
 
-test("SearchField glyph is capped in its own fixed box; the row keeps minHeight", () => {
+void test("SearchField glyph is capped in its own fixed box; the row keeps minHeight", () => {
   const file = sources.find(({ posixPath }) => posixPath.endsWith("widgets/form/SearchField.tsx"));
   assert.ok(file, "src/widgets/form/SearchField.tsx not found");
   // Declarations are checked on comment-stripped text so prose in the
@@ -364,7 +364,7 @@ test("SearchField glyph is capped in its own fixed box; the row keeps minHeight"
   );
 });
 
-test("SearchField search icon is drawn shapes, not a text glyph, so it centers by construction (#45)", () => {
+void test("SearchField search icon is drawn shapes, not a text glyph, so it centers by construction (#45)", () => {
   const file = sources.find(({ posixPath }) => posixPath.endsWith("widgets/form/SearchField.tsx"));
   assert.ok(file, "src/widgets/form/SearchField.tsx not found");
   const stripped = stripComments(file.text);
@@ -391,7 +391,7 @@ test("SearchField search icon is drawn shapes, not a text glyph, so it centers b
   );
 });
 
-test("CheckboxField box clips its glyph with hidden overflow", () => {
+void test("CheckboxField box clips its glyph with hidden overflow", () => {
   const file = sources.find(({ posixPath }) =>
     posixPath.endsWith("widgets/form/CheckboxField.tsx"),
   );

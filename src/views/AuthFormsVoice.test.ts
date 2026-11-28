@@ -67,7 +67,7 @@ async function renderWithoutVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("SignInForm renders its copy from the voice object", async () => {
+void test("SignInForm renders its copy from the voice object", async () => {
   const { h, SignInForm, fixtureVoice } = await loadRuntime();
   const props = {
     email: "",
@@ -100,7 +100,7 @@ test("SignInForm renders its copy from the voice object", async () => {
   await assert.rejects(() => renderWithoutVoice(h(SignInForm, props)), /no VoiceProvider found/);
 });
 
-test("SignUpForm renders its copy from the voice object", async () => {
+void test("SignUpForm renders its copy from the voice object", async () => {
   const { h, SignUpForm, fixtureVoice } = await loadRuntime();
   const props = {
     displayName: "",
@@ -133,7 +133,7 @@ test("SignUpForm renders its copy from the voice object", async () => {
   );
 });
 
-test("ForgotPasswordForm renders its copy from the voice object", async () => {
+void test("ForgotPasswordForm renders its copy from the voice object", async () => {
   const { h, ForgotPasswordForm, fixtureVoice } = await loadRuntime();
   const props = { email: "", onEmailChange: noop, onSubmit: noop, signInHref: "/sign-in" };
   const html = await renderWithVoice(h(ForgotPasswordForm, props));
@@ -150,7 +150,7 @@ test("ForgotPasswordForm renders its copy from the voice object", async () => {
   );
 });
 
-test("ResetPasswordForm renders its copy from the voice object", async () => {
+void test("ResetPasswordForm renders its copy from the voice object", async () => {
   const { h, ResetPasswordForm, fixtureVoice } = await loadRuntime();
   const props = { password: "", onPasswordChange: noop, onSubmit: noop };
   const html = await renderWithVoice(h(ResetPasswordForm, props));

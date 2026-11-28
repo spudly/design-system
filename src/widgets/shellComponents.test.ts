@@ -29,7 +29,7 @@ function code(file: string) {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-test("the shell components are exported from the built internal components barrel", async () => {
+void test("the shell components are exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   for (const name of ["SectionHeading", "Toolbar"]) {
     assert.equal(
@@ -40,7 +40,7 @@ test("the shell components are exported from the built internal components barre
   }
 });
 
-test("Toolbar owns the pinned bar's inset, gap, wrap, and hairline divider", () => {
+void test("Toolbar owns the pinned bar's inset, gap, wrap, and hairline divider", () => {
   const toolbar = code("actions/Toolbar.tsx");
   // #746 (Option B): no styled root — the bar renders a Row
   // carrying the frame in props, and ToolbarProps omits the
@@ -68,7 +68,7 @@ test("Toolbar owns the pinned bar's inset, gap, wrap, and hairline divider", () 
   assert.match(toolbar, /export type ToolbarProps = Omit<\s+RowProps,/);
 });
 
-test("SectionHeading is the subheading treatment with no baked-in padding", () => {
+void test("SectionHeading is the subheading treatment with no baked-in padding", () => {
   const heading = code("content/SectionHeading.tsx");
   assert.match(
     heading,
@@ -81,7 +81,7 @@ test("SectionHeading is the subheading treatment with no baked-in padding", () =
   );
 });
 
-test("SectionHeading carries the header role at level 2 (#317)", () => {
+void test("SectionHeading carries the header role at level 2 (#317)", () => {
   const heading = code("content/SectionHeading.tsx");
   assert.match(
     heading,

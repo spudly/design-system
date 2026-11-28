@@ -87,7 +87,7 @@ function findElement(node: any, predicate: (el: any) => boolean): any {
   return undefined;
 }
 
-test("action (#765): the Button forwards the host label + callback, and the callback fires", async () => {
+void test("action (#765): the Button forwards the host label + callback, and the callback fires", async () => {
   const {
     React,
     renderToString,
@@ -127,14 +127,14 @@ test("action (#765): the Button forwards the host label + callback, and the call
   assert.equal(presses, 1, "the action callback fires");
 });
 
-test("SSR: with an action, its label renders as a button beside the home link", async () => {
+void test("SSR: with an action, its label renders as a button beside the home link", async () => {
   const html = await renderRouteError({ action: { label: "Try again", onPress: () => { /* noop */ } } });
   assert.match(html, /Try again/, "the action label renders");
   assert.match(html, /<button/, "the action renders as a button element (callback form)");
   assert.match(html, /href="\//, "the home link still renders");
 });
 
-test("SSR: without an action, no action button renders — rendering is unchanged", async () => {
+void test("SSR: without an action, no action button renders — rendering is unchanged", async () => {
   const html = await renderRouteError({});
   assert.doesNotMatch(html, /Try again/, "no action label renders");
   assert.doesNotMatch(html, /<button/, "no button renders without an action");

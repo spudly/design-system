@@ -37,7 +37,7 @@ function pageCode(name: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-test("ImportReviewPage's Make edits stays a callback — the #248 mutation exemption", () => {
+void test("ImportReviewPage's Make edits stays a callback — the #248 mutation exemption", () => {
   const code = pageCode("ImportReviewPage");
   // Stephen's #248 ruling (2026-10-29): "Make edits" creates a
   // draft and then opens the editor — a mutation whose primary
@@ -57,7 +57,7 @@ test("ImportReviewPage's Make edits stays a callback — the #248 mutation exemp
   );
 });
 
-test("ImportReviewPage declares an optional imageAlt prop", () => {
+void test("ImportReviewPage declares an optional imageAlt prop", () => {
   const code = pageCode("ImportReviewPage");
   assert.match(code, /imageAlt\?: string;/, "the props type must carry optional imageAlt");
   assert.match(
@@ -67,7 +67,7 @@ test("ImportReviewPage declares an optional imageAlt prop", () => {
   );
 });
 
-test("ImportReviewPage applies imageAlt as the hero image's accessible name", () => {
+void test("ImportReviewPage applies imageAlt as the hero image's accessible name", () => {
   const code = pageCode("ImportReviewPage");
   // The hero renders through Thumbnail's banner presentation
   // (the full-width 192px cover shape Thumbnail was extracted
@@ -92,7 +92,7 @@ test("ImportReviewPage applies imageAlt as the hero image's accessible name", ()
   );
 });
 
-test("ImportTextPage names its paste field 'Recipe text'", () => {
+void test("ImportTextPage names its paste field 'Recipe text'", () => {
   const code = pageCode("ImportTextPage");
   assert.match(
     code,
@@ -101,7 +101,7 @@ test("ImportTextPage names its paste field 'Recipe text'", () => {
   );
 });
 
-test("ImportUrlPage wires the URL field's submit-editing to a guarded submit", () => {
+void test("ImportUrlPage wires the URL field's submit-editing to a guarded submit", () => {
   const code = pageCode("ImportUrlPage");
   assert.match(
     code,

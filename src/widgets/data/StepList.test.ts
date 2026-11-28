@@ -26,7 +26,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("StepList is exported from the built internal components barrel", async () => {
+void test("StepList is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.StepList,
@@ -35,7 +35,7 @@ test("StepList is exported from the built internal components barrel", async () 
   );
 });
 
-test("the list owns the active step, first step active by default", () => {
+void test("the list owns the active step, first step active by default", () => {
   assert.match(code, /const \[activeIndex, setActiveIndex\] = useState\(0\);/);
   assert.match(code, /const isActive = i === activeIndex;/);
   assert.match(
@@ -46,7 +46,7 @@ test("the list owns the active step, first step active by default", () => {
   assert.match(code, /accessibilityState: \{ selected: isActive \}/);
 });
 
-test("the numeral presentation is opt-in: a flat row with an orange numeral and period (#721)", () => {
+void test("the numeral presentation is opt-in: a flat row with an orange numeral and period (#721)", () => {
   assert.match(code, /presentation\?: "eyebrow" \| "numeral";/);
   assert.match(code, /presentation = "eyebrow"/, "the eyebrow presentation stays the default");
   assert.match(
@@ -63,13 +63,13 @@ test("the numeral presentation is opt-in: a flat row with an orange numeral and 
   );
 });
 
-test("step activation is keyboard-operable on web (the ListItem pattern)", () => {
+void test("step activation is keyboard-operable on web (the ListItem pattern)", () => {
   assert.match(code, /tabIndex=\{0\}/);
   assert.match(code, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.match(code, /setActiveIndex\(i\)/, "keys and presses activate the same step");
 });
 
-test("the loading state renders skeleton cards in the cards' own geometry (#747, ex-RecipeInstructionsPanel)", () => {
+void test("the loading state renders skeleton cards in the cards' own geometry (#747, ex-RecipeInstructionsPanel)", () => {
   assert.match(code, /loading\?: boolean/, "StepList declares the explicit loading prop");
   assert.match(code, /useLoadingScope\(loading\)/, "StepList reads the internal LoadingScope");
   assert.match(

@@ -33,7 +33,7 @@ const keyboardActivationCode = keyboardActivationSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("MarkableRow is exported from the built internal components barrel", async () => {
+void test("MarkableRow is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.MarkableRow,
@@ -42,7 +42,7 @@ test("MarkableRow is exported from the built internal components barrel", async 
   );
 });
 
-test("a pressable row leads with the visual-direction checkbox box (#721, #713 design)", () => {
+void test("a pressable row leads with the visual-direction checkbox box (#721, #713 design)", () => {
   assert.match(
     code,
     /borderColor="\$primary"/,
@@ -56,7 +56,7 @@ test("a pressable row leads with the visual-direction checkbox box (#721, #713 d
   );
 });
 
-test("a marked row never dims but keeps its press — the mark is a toggle, not a disable", () => {
+void test("a marked row never dims but keeps its press — the mark is a toggle, not a disable", () => {
   assert.ok(!code.includes("opacity={isMarked"), "the row text never dims (#721 fidelity round)");
   assert.match(
     code,
@@ -70,7 +70,7 @@ test("a marked row never dims but keeps its press — the mark is a toggle, not 
   );
 });
 
-test("the press form is keyboard-operable on web (the ListItem pattern)", () => {
+void test("the press form is keyboard-operable on web (the ListItem pattern)", () => {
   assert.match(code, /tabIndex: 0,/);
   assert.match(
     code,
@@ -90,11 +90,11 @@ test("the press form is keyboard-operable on web (the ListItem pattern)", () => 
   assert.match(keyboardActivationCode, /if \(!event\.repeat\) \{\s*onActivate\(\);/);
 });
 
-test("the trailing note renders only when provided", () => {
+void test("the trailing note renders only when provided", () => {
   assert.match(code, /\{trailingNote \? \(/);
 });
 
-test("the subtitle renders only when provided, as hint text under the label (#440)", () => {
+void test("the subtitle renders only when provided, as hint text under the label (#440)", () => {
   assert.match(code, /\{subtitle \? \(/);
   assert.match(code, /<Text variant="hint">\{subtitle\}<\/Text>/);
 });

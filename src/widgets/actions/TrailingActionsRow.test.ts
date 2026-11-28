@@ -24,7 +24,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("TrailingActionsRow is exported from the built internal components barrel", async () => {
+void test("TrailingActionsRow is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.TrailingActionsRow,
@@ -33,16 +33,16 @@ test("TrailingActionsRow is exported from the built internal components barrel",
   );
 });
 
-test("the contract is a leading group plus action children — no styling surface", () => {
+void test("the contract is a leading group plus action children — no styling surface", () => {
   assert.match(code, /leading: ReactNode;/);
   assert.match(code, /children: ReactNode;/);
   assert.ok(!/style|className/.test(code), "no styling props cross the contract");
 });
 
-test("the row wraps with the groups spread to opposite ends (#219)", () => {
+void test("the row wraps with the groups spread to opposite ends (#219)", () => {
   assert.match(code, /<Row wrap gap="s" middle between>/);
 });
 
-test("the actions group keeps the 12px action gap", () => {
+void test("the actions group keeps the 12px action gap", () => {
   assert.match(code, /<Row gap="m" middle>/);
 });

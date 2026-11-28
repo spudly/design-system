@@ -55,7 +55,7 @@ function readCode(rel: string) {
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
-test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
+void test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   assert.match(
     code,
@@ -69,7 +69,7 @@ test("the list variant flexes on native so it bounds its list within the shell f
   );
 });
 
-test("the default variant flexes on native so form shell pages bound their scroll region (#676)", () => {
+void test("the default variant flexes on native so form shell pages bound their scroll region (#676)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   assert.match(
     code,
@@ -104,7 +104,7 @@ test("the default variant flexes on native so form shell pages bound their scrol
   );
 });
 
-test("the container resolves the caller's gap over its own 16px default (#299)", () => {
+void test("the container resolves the caller's gap over its own 16px default (#299)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   // Scoped to the outer Col: the raw caller gap is forwarded to
   // AuthContent (which resolves it the same way before touching
@@ -209,7 +209,7 @@ function renderedFlex(html: string, elementName: any) {
   }
   return null;
 }
-test("SSR: the list variant's column carries NO flex on web (eciperay #526)", async () => {
+void test("SSR: the list variant's column carries NO flex on web (eciperay #526)", async () => {
   const html = await renderShell({
     variant: "list",
   });
@@ -219,7 +219,7 @@ test("SSR: the list variant's column carries NO flex on web (eciperay #526)", as
     "on web the list variant must not generate a flex rule — flex: 1's zero basis collapses the column inside BigFooterShell's space-between shell (the ScreenShell / PR #556 geometry); the bounding flex is native-only",
   );
 });
-test("SSR: the default variant's column carries NO flex on web (#676)", async () => {
+void test("SSR: the default variant's column carries NO flex on web (#676)", async () => {
   const html = await renderShell({});
   assert.equal(
     renderedFlex(html, "ScreenContainer"),
@@ -227,21 +227,21 @@ test("SSR: the default variant's column carries NO flex on web (#676)", async ()
     "on web the default variant must not generate a flex rule — flex: 1's zero basis collapses the column inside BigFooterShell's space-between shell (the ScreenShell / PR #556 geometry); the bounding flex is native-only (#676)",
   );
 });
-test("SSR: the shell's column carries the 16px gap with no caller gap (#299, #547)", async () => {
+void test("SSR: the shell's column carries the 16px gap with no caller gap (#299, #547)", async () => {
   const html = await renderShell(null);
   assert.equal(renderedGap(html, "ScreenContainer"), "16px");
 });
-test("SSR: the shell renders no scroller — the same column carries the 16px gap (#547)", async () => {
+void test("SSR: the shell renders no scroller — the same column carries the 16px gap (#547)", async () => {
   const html = await renderShell({});
   assert.equal(renderedGap(html, "ScreenContainer"), "16px");
 });
-test("SSR: a caller's explicit gap still overrides the shell column's gap (#265/#299)", async () => {
+void test("SSR: a caller's explicit gap still overrides the shell column's gap (#265/#299)", async () => {
   const html = await renderShell({
     gap: 24,
   });
   assert.equal(renderedGap(html, "ScreenContainer"), "24px");
 });
-test("SSR: the auth shell's capped column carries the 16px gap with no caller gap (#299)", async () => {
+void test("SSR: the auth shell's capped column carries the 16px gap with no caller gap (#299)", async () => {
   const html = await renderShell({
     variant: "auth",
   });

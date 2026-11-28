@@ -28,7 +28,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("PresetValueSelector is exported from the built internal components barrel", async () => {
+void test("PresetValueSelector is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.PresetValueSelector,
@@ -37,7 +37,7 @@ test("PresetValueSelector is exported from the built internal components barrel"
   );
 });
 
-test("the selector is a labeled preset row of toggle buttons plus the editable custom slot", () => {
+void test("the selector is a labeled preset row of toggle buttons plus the editable custom slot", () => {
   // The row is programmatically named by its label (the
   // NumberStepper group pattern), so the toggles announce what
   // they set.
@@ -63,7 +63,7 @@ test("the selector is a labeled preset row of toggle buttons plus the editable c
   assert.ok(!code.includes("Chip"), "no chip component survives in the selector");
 });
 
-test("the custom slot keeps the widened share that keeps its label on one line (#327)", () => {
+void test("the custom slot keeps the widened share that keeps its label on one line (#327)", () => {
   // At the old flex 0.25 share the custom slot was ~68px wide at
   // the ~430px Android VR capture width — too narrow for the
   // small Button's horizontal padding plus the "Custom" label,
@@ -74,14 +74,14 @@ test("the custom slot keeps the widened share that keeps its label on one line (
   assert.match(code, /<Row grow shrink gap=/, "the preset row keeps the remaining share");
 });
 
-test("disabled declares, dims, and disables presets, the custom slot, and its editor (#801)", () => {
+void test("disabled declares, dims, and disables presets, the custom slot, and its editor (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
   assert.match(code, /disabled = false/);
   assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
   assert.match(code, /disabled=\{disabled\}/);
   assert.match(code, /if \(disabled\) \{\s*return;/);
 });
-test("PresetValueSelector has a Disabled story (#801)", () => {
+void test("PresetValueSelector has a Disabled story (#801)", () => {
   const stories = readFileSync(
     join(here, "../../..", "src", "widgets", "form", "PresetValueSelector.stories.tsx"),
     "utf8",

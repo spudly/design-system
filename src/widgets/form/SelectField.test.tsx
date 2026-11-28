@@ -23,19 +23,19 @@ function codeOf(rel: string) {
 
 const code = codeOf("src/widgets/form/SelectField.tsx");
 const stories = codeOf("src/widgets/form/SelectField.stories.tsx");
-test("SelectField declares disabled defaulting false (#801)", () => {
+void test("SelectField declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
   assert.match(code, /disabled = false/);
 });
-test("disabled passes to the select primitive and its trigger, dimmed (#801)", () => {
+void test("disabled passes to the select primitive and its trigger, dimmed (#801)", () => {
   assert.match(code, /disabled=\{disabled\}/);
   assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
   assert.match(code, /aria-disabled=\{disabled \|\| undefined\}/);
 });
-test("a disabled select never forwards a value change (#801)", () => {
+void test("a disabled select never forwards a value change (#801)", () => {
   assert.match(code, /if \(disabled\) \{\s*return;/);
 });
-test("SelectField has a Disabled story (#801)", () => {
+void test("SelectField has a Disabled story (#801)", () => {
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled: true/);
 });

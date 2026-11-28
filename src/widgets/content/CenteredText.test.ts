@@ -26,7 +26,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("CenteredText is exported from the built internal components barrel", async () => {
+void test("CenteredText is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.CenteredText,
@@ -35,12 +35,12 @@ test("CenteredText is exported from the built internal components barrel", async
   );
 });
 
-test("CenteredTextProps is a type-only export from the built components barrel", () => {
+void test("CenteredTextProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /CenteredTextProps/);
 });
 
-test("centering is baked in and caller props pass through to Text", async () => {
+void test("centering is baked in and caller props pass through to Text", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   const element = dist.CenteredText({ children: "A subtitle", variant: "hint" });
   assert.equal(element.type, dist.Text);
@@ -50,7 +50,7 @@ test("centering is baked in and caller props pass through to Text", async () => 
   assert.equal(element.props.color, undefined, "no muted ink without the muted flag");
 });
 
-test("the muted flag alone switches the ink to the muted token", async () => {
+void test("the muted flag alone switches the ink to the muted token", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   const element = dist.CenteredText({ children: "Empty", muted: true });
   assert.equal(element.props.textAlign, "center");

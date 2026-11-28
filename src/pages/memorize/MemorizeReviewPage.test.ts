@@ -85,7 +85,7 @@ function baseProps(overrides: Record<string, any> = {}) {
   };
 }
 
-test("MemorizeReviewPage is exported from the built pages barrel", async () => {
+void test("MemorizeReviewPage is exported from the built pages barrel", async () => {
   const { MemorizeReviewPage } = await loadPage();
   assert.equal(typeof MemorizeReviewPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -93,7 +93,7 @@ test("MemorizeReviewPage is exported from the built pages barrel", async () => {
   assert.match(types, /type MemorizeReviewPageProps/);
 });
 
-test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
+void test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
   const { MemorizeReviewPage, Text, EmptyState } = await loadPage();
   const [heading, list] = screenChildren(MemorizeReviewPage(baseProps()));
   assert.equal(heading.type, Text);
@@ -121,7 +121,7 @@ test("the heading carries the due count from the list; the empty state matches t
   assert.equal(withAction.props.actionHref, "/verses");
 });
 
-test("the due list renders through the shared BoundedList in the plain shell", async () => {
+void test("the due list renders through the shared BoundedList in the plain shell", async () => {
   const { MemorizeReviewPage, BigFooterShell, ScreenContainer, BoundedList } = await loadPage();
   const tree = MemorizeReviewPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
@@ -133,7 +133,7 @@ test("the due list renders through the shared BoundedList in the plain shell", a
   assert.equal(list.props.keyExtractor(VERSES[0]), "v1", "rows key off the verse id");
 });
 
-test("row actions are exactly the two review outcomes, reporting the verse id", async () => {
+void test("row actions are exactly the two review outcomes, reporting the verse id", async () => {
   const { MemorizeReviewPage, Card, Text, ButtonRow, Button } = await loadPage();
   const remembered: string[] = [];
   const forgot: string[] = [];
@@ -171,7 +171,7 @@ test("row actions are exactly the two review outcomes, reporting the verse id", 
   assert.deepEqual(forgot, ["v2"], "forgot reports the row's verse id");
 });
 
-test("the rendered tree has no invented dashboard, extra actions, badge, or loading state", async () => {
+void test("the rendered tree has no invented dashboard, extra actions, badge, or loading state", async () => {
   const { MemorizeReviewPage } = await loadPage();
   const tree = MemorizeReviewPage(baseProps());
   const list = screenChildren(tree)[1];

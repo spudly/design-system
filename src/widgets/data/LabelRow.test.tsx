@@ -72,8 +72,8 @@ function renderedSeparation(html: string) {
   return null;
 }
 
-describe("LabelRow", () => {
-  test("renders the label text and forwards htmlFor to the label element", async () => {
+void describe("LabelRow", () => {
+  void test("renders the label text and forwards htmlFor to the label element", async () => {
     const html = await renderRow({ label: "Recipe title", separation: 1, htmlFor: "title-field" });
     assert.ok(html.includes("Recipe title"), "the label text must render");
     assert.ok(
@@ -82,7 +82,7 @@ describe("LabelRow", () => {
     );
   });
 
-  test("renders the action cluster only when an action is given", async () => {
+  void test("renders the action cluster only when an action is given", async () => {
     const { React } = await loadRuntime();
     const withAction = await renderRow({
       label: "Ingredients",
@@ -94,7 +94,7 @@ describe("LabelRow", () => {
     assert.ok(!withoutAction.includes("Revert"), "no action content renders when none is given");
   });
 
-  test("separation 1 renders 4px below the row and separation 2 renders 8px", async () => {
+  void test("separation 1 renders 4px below the row and separation 2 renders 8px", async () => {
     const one = await renderRow({ label: "Name", separation: 1 });
     assert.equal(renderedSeparation(one), "4px");
     const two = await renderRow({ label: "Name", separation: 2 });

@@ -60,7 +60,7 @@ const keyboardActivationSource = readFileSync(join(componentsDir, "keyboardActiv
 const keyboardActivationCode = keyboardActivationSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("CardRow is exported from the built internal components barrel", async () => {
+void test("CardRow is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.CardRow,
@@ -68,11 +68,11 @@ test("CardRow is exported from the built internal components barrel", async () =
     "CardRow must be exported from the internal components barrel",
   );
 });
-test("CardRowProps is a type-only export from the built components barrel", () => {
+void test("CardRowProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /CardRowProps/);
 });
-test("CardRow's contract is title, optional subtitle, press, and an optional labeled action", () => {
+void test("CardRow's contract is title, optional subtitle, press, and an optional labeled action", () => {
   assert.match(cardRowCode, /title: string;/);
   assert.match(cardRowCode, /subtitle\?: string;/);
   assert.match(cardRowCode, /onPress: \(\) => void;/);
@@ -80,7 +80,7 @@ test("CardRow's contract is title, optional subtitle, press, and an optional lab
   assert.match(cardRowCode, /onActionPress\?: \(\) => void;/);
   assert.match(cardRowCode, /actionTone\?: "danger" \| "neutral";/);
 });
-test("CardRow keeps the elevated card and the div-button pressable pattern", () => {
+void test("CardRow keeps the elevated card and the div-button pressable pattern", () => {
   assert.match(
     cardRowCode,
     /<Card variant="elevated" flexDirection="row" alignItems="center" gap="m">/,
@@ -108,7 +108,7 @@ test("CardRow keeps the elevated card and the div-button pressable pattern", () 
   // never the row's own padding.
   assert.doesNotMatch(cardRowCode, /paddingBlockEnd/);
 });
-test("CardRow's keyboard activation ignores held-key repeats (#313)", () => {
+void test("CardRow's keyboard activation ignores held-key repeats (#313)", () => {
   assert.match(
     keyboardActivationCode,
     /repeat\?: boolean/,
@@ -130,7 +130,7 @@ test("CardRow's keyboard activation ignores held-key repeats (#313)", () => {
     "preventDefault runs before the repeat guard",
   );
 });
-test("CardRow's title takes the md semibold treatment and the subtitle the hint variant", () => {
+void test("CardRow's title takes the md semibold treatment and the subtitle the hint variant", () => {
   assert.match(
     cardRowCode,
     /<RowTextContent title=\{title\} subtitle=\{subtitle\} \/>/,
@@ -161,7 +161,7 @@ test("CardRow's title takes the md semibold treatment and the subtitle the hint 
     "RowSubtitleText renders the subtitle text itself",
   );
 });
-test("CardRow's link form renders an anchor on web and a LinkOverlay on native (#248)", () => {
+void test("CardRow's link form renders an anchor on web and a LinkOverlay on native (#248)", () => {
   assert.match(cardRowCode, /href: string;/, "the link form's discriminant is the href");
   assert.match(cardRowCode, /onPress\?: never/, "the two forms are mutually exclusive");
   assert.match(
@@ -190,7 +190,7 @@ test("CardRow's link form renders an anchor on web and a LinkOverlay on native (
     "the shared block marks its visible texts decorative in that form",
   );
 });
-test("CardRow's action accessible name composes the label with the row title (#359)", () => {
+void test("CardRow's action accessible name composes the label with the row title (#359)", () => {
   // In a list of rows a bare "Delete" does not say which row it
   // acts on (the TextActionCardRow convention): the action button
   // announces "Delete {title}" while its visible text stays the
@@ -221,7 +221,7 @@ function loadRuntime() {
   })();
   return runtimePromise;
 }
-test("SSR: two CardRow Delete actions render distinct composed aria-labels (#359)", async () => {
+void test("SSR: two CardRow Delete actions render distinct composed aria-labels (#359)", async () => {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, CardRow } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -239,7 +239,7 @@ test("SSR: two CardRow Delete actions render distinct composed aria-labels (#359
   assert.ok(html.includes(">Delete<"), "the visible action text stays the bare label");
   assert.ok(!/accessibilitylabel/i.test(html), "accessibilitylabel must not leak to the DOM");
 });
-test("CardRow's action renders only when its label and callback are both wired", () => {
+void test("CardRow's action renders only when its label and callback are both wired", () => {
   assert.match(cardRowCode, /\{onActionPress && actionLabel \? \(/);
   assert.match(cardRowCode, /variant="secondary"/);
   assert.match(cardRowCode, /size="sm"/);

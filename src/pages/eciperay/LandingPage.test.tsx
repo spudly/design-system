@@ -69,7 +69,7 @@ function findAllByType(node: any, type: any, out: any[] = []): any[] {
   return out;
 }
 
-test("LandingPage is exported from the built pages barrel", async () => {
+void test("LandingPage is exported from the built pages barrel", async () => {
   const { LandingPage } = await loadRuntime();
   assert.equal(typeof LandingPage, "function");
   const types = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
@@ -81,7 +81,7 @@ test("LandingPage is exported from the built pages barrel", async () => {
   assert.match(types, /type LandingPageInstallBanner/);
 });
 
-test("the shell is BigFooterShell around the plain ScreenContainer; sections in order", async () => {
+void test("the shell is BigFooterShell around the plain ScreenContainer; sections in order", async () => {
   const { LandingPage, BigFooterShell, ScreenContainer } = await loadRuntime();
   const tree = LandingPage({ ...sentinelProps });
   assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell");
@@ -92,7 +92,7 @@ test("the shell is BigFooterShell around the plain ScreenContainer; sections in 
   );
 });
 
-test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
+void test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
   const { LandingPage, Button } = await loadRuntime();
   const stackModule: Record<string, any> =
     await import("../../../dist/widgets/actions/StackedButtonRow.js");
@@ -119,7 +119,7 @@ test("the CTAs cross as {label, href} data into Button's href form, in contract 
   );
 });
 
-test("SSR: no app copy is baked in — only the props' copy renders", async () => {
+void test("SSR: no app copy is baked in — only the props' copy renders", async () => {
   const html = await renderLanding();
   for (const copy of [
     "Your recipes, organized and ready to cook",
@@ -239,7 +239,7 @@ function renderedHeadings(html: string) {
   }
   return headings;
 }
-test("SSR: the three CTAs render as real anchor links with the props' hrefs and labels", async () => {
+void test("SSR: the three CTAs render as real anchor links with the props' hrefs and labels", async () => {
   const html = await renderLanding();
   const anchors = renderedAnchors(html);
   assert.deepEqual(
@@ -271,7 +271,7 @@ test("SSR: the three CTAs render as real anchor links with the props' hrefs and 
     "no CTA may render as a <button> — the CTAs navigate, so they are links",
   );
 });
-test("SSR: the hero is the single level-1 heading and the feature titles are level 2", async () => {
+void test("SSR: the hero is the single level-1 heading and the feature titles are level 2", async () => {
   const html = await renderLanding();
   const headings = renderedHeadings(html);
   assert.deepEqual(
@@ -285,7 +285,7 @@ test("SSR: the hero is the single level-1 heading and the feature titles are lev
     "the three feature titles must render as level-2 headings, in slot order",
   );
 });
-test("SSR: sections render in frame order — hero, CTAs, then the feature slots in order", async () => {
+void test("SSR: sections render in frame order — hero, CTAs, then the feature slots in order", async () => {
   const html = await renderLanding();
   const markers = [
     "Hero Title Sentinel",
@@ -314,7 +314,7 @@ test("SSR: sections render in frame order — hero, CTAs, then the feature slots
   }
 });
 
-test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
+void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
   const { LandingPage } = await loadRuntime();
   const consentModule: Record<string, any> =
     await import("../../../dist/views/shared/ConsentBannerView.js");

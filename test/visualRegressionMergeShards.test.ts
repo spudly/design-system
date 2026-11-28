@@ -76,7 +76,7 @@ function merge(specs: ShardSpec[], expected = specs.length) {
   return { result, outDir, outNarrowDir };
 }
 
-test("clean shards merge to a clean verdict with the full capture union", () => {
+void test("clean shards merge to a clean verdict with the full capture union", () => {
   const { result, outDir, outNarrowDir } = merge([
     { verdict: "clean", standard: ["light/a.png"], narrow: ["light/n-narrow.png"] },
     { verdict: "clean", standard: ["light/b.png"], narrow: [] },
@@ -90,7 +90,7 @@ test("clean shards merge to a clean verdict with the full capture union", () => 
   assert.equal(summary.compared, 2);
 });
 
-test("any regen shard makes the merged verdict regen, with counts summed", () => {
+void test("any regen shard makes the merged verdict regen, with counts summed", () => {
   const { result } = merge([
     { verdict: "clean" },
     { verdict: "regen", missing: 2, diffs: 3 },
@@ -99,7 +99,7 @@ test("any regen shard makes the merged verdict regen, with counts summed", () =>
   assert.deepEqual(result, { verdict: "regen", missing: 3, diffs: 3, shards: 3 });
 });
 
-test("merged summaries concatenate failure lists across shards", () => {
+void test("merged summaries concatenate failure lists across shards", () => {
   const { outDir } = merge([
     { verdict: "regen", failed: ["light/a.png: 1.000% pixels differ"] },
     { verdict: "regen", failed: ["light/b.png: 2.000% pixels differ"] },
@@ -111,7 +111,7 @@ test("merged summaries concatenate failure lists across shards", () => {
   ]);
 });
 
-test("a missing shard artifact refuses the merge", () => {
+void test("a missing shard artifact refuses the merge", () => {
   const { shardsDir, outDir, outNarrowDir } = syntheticShards([{ verdict: "clean" }]);
   assert.throws(
     () => mergeShards({ shardsDir, expected: 2, outDir, outNarrowDir }),
@@ -119,14 +119,14 @@ test("a missing shard artifact refuses the merge", () => {
   );
 });
 
-test("a shard with a non-diff failure refuses the merge", () => {
+void test("a shard with a non-diff failure refuses the merge", () => {
   assert.throws(
     () => merge([{ verdict: "clean" }, { verdict: "other" }]),
     /non-diff compare failure/,
   );
 });
 
-test("an unreadable or unknown shard verdict refuses the merge", () => {
+void test("an unreadable or unknown shard verdict refuses the merge", () => {
   assert.throws(() => merge([{ verdict: "green-ish" }]), /unknown verdict/);
   const { shardsDir, outDir, outNarrowDir } = syntheticShards([{ verdict: "clean" }]);
   writeFileSync(join(shardsDir, "dsvr-shard-0/dsvr-shard-result.json"), "not json");
@@ -136,7 +136,7 @@ test("an unreadable or unknown shard verdict refuses the merge", () => {
   );
 });
 
-test("the same capture produced by two shards refuses the merge", () => {
+void test("the same capture produced by two shards refuses the merge", () => {
   assert.throws(
     () =>
       merge([
@@ -147,7 +147,7 @@ test("the same capture produced by two shards refuses the merge", () => {
   );
 });
 
-test("a shard that captured nothing for a set still merges (empty set, present summary)", () => {
+void test("a shard that captured nothing for a set still merges (empty set, present summary)", () => {
   const { result, outNarrowDir } = merge([
     { verdict: "clean", standard: ["light/a.png"], narrow: [] },
     { verdict: "clean", standard: ["light/b.png"], narrow: [] },

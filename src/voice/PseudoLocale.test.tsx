@@ -66,7 +66,7 @@ async function renderWithVoice(element: any, voice: any) {
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
 
-test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plain en-US", async () => {
+void test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plain en-US", async () => {
   const { RatingsCard, fixtureVoice, fixtureVoicePseudoLocale } = await loadRuntime();
   // A viewer rating must be present: RatingsCard renders the
   // yourRatingLabel slot only when ratings.viewer is truthy.
@@ -95,7 +95,7 @@ test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plai
   );
 });
 
-test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-localized", async () => {
+void test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-localized", async () => {
   const { LegalDocumentPage, legalPrivacyFixture, fixtureVoice, fixtureVoicePseudoLocale } =
     await loadRuntime();
   const page = <LegalDocumentPage {...legalPrivacyFixture} />;

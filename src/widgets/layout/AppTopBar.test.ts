@@ -30,13 +30,13 @@ function codeOf(rel: string): string {
 const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
 const stories = readFileSync(join(root, "src/widgets/layout/AppTopBar.stories.tsx"), "utf8");
 
-test("the nav list can shrink below its intrinsic width so its wrap engages (#564)", () => {
+void test("the nav list can shrink below its intrinsic width so its wrap engages (#564)", () => {
   // #746: Row's wrap/shrink are flexWrap/flexShrink in the
   // subset's vocabulary; minWidth rides the passthrough.
   assert.match(topBar, /<Row\s+wrap\s+shrink\s+middle\s+gap="xs"\s+minWidth=\{0\}/);
 });
 
-test("the web nav item centers its glyph over its label in a column stack (#627)", () => {
+void test("the web nav item centers its glyph over its label in a column stack (#627)", () => {
   // The stack is a Col: `center` centers the cross axis (the
   // glyph over the label), `middle` the main axis.
   assert.match(topBar, /<Col center middle gap="xs">/);
@@ -49,12 +49,12 @@ test("the web nav item centers its glyph over its label in a column stack (#627)
   );
 });
 
-test("a story demonstrates the 6-item nav at phone width (#564)", () => {
+void test("a story demonstrates the 6-item nav at phone width (#564)", () => {
   assert.match(stories, /export const PhoneWidthNav/);
   assert.match(stories, /width=\{390\}/);
 });
 
-test("the phone-width stories cover 430px too and render full-bleed (#564)", () => {
+void test("the phone-width stories cover 430px too and render full-bleed (#564)", () => {
   assert.match(stories, /export const PhoneWidthNav430/);
   assert.match(stories, /width=\{430\}/);
   assert.match(stories, /phoneWidthFrame: true/);

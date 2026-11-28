@@ -49,7 +49,7 @@ function readCode(rel) {
 }
 const banner = readCode("src/widgets/feedback/FixedActionBanner.tsx");
 const actionBar = readCode("src/widgets/actions/ActionBar.tsx");
-test("FixedActionBanner selects viewport pinning and passes no style props (#405)", () => {
+void test("FixedActionBanner selects viewport pinning and passes no style props (#405)", () => {
   assert.match(
     banner,
     /pinning = "viewport"/,
@@ -67,7 +67,7 @@ test("FixedActionBanner selects viewport pinning and passes no style props (#405
     );
   }
 });
-test("ActionBar owns the viewport pinning styles in its pinning computation (#405)", () => {
+void test("ActionBar owns the viewport pinning styles in its pinning computation (#405)", () => {
   // #746 (Option B): the styled pinning variant is computed in
   // code — the same platform-conditional values, selected by
   // the pinning prop behind the isViewport flag.
@@ -97,7 +97,7 @@ test("ActionBar owns the viewport pinning styles in its pinning computation (#40
     "the pinning styles must be selected by ActionBar's pinning computation, not applied unconditionally",
   );
 });
-test("ActionBar's base stays absolute and pinning defaults to container (#405)", () => {
+void test("ActionBar's base stays absolute and pinning defaults to container (#405)", () => {
   assert.match(
     actionBar,
     /: "absolute"/,
@@ -183,7 +183,7 @@ function rootCssValues(html, property) {
 function rootPositionRules(html) {
   return rootCssValues(html, "position");
 }
-test("SSR: the banner root's effective web position is fixed (#405)", async () => {
+void test("SSR: the banner root's effective web position is fixed (#405)", async () => {
   const { FixedActionBanner } = await loadRuntime();
   const html = await renderSsr(
     <FixedActionBanner
@@ -202,7 +202,7 @@ test("SSR: the banner root's effective web position is fixed (#405)", async () =
     `the fixed rule must come last so it wins the cascade, got: ${rules.join(", ")}`,
   );
 });
-test("SSR: the banner root caps height at the viewport and scrolls on web (#405)", async () => {
+void test("SSR: the banner root caps height at the viewport and scrolls on web (#405)", async () => {
   const { FixedActionBanner } = await loadRuntime();
   const html = await renderSsr(
     <FixedActionBanner
@@ -224,7 +224,7 @@ test("SSR: the banner root caps height at the viewport and scrolls on web (#405)
     "the banner root's effective overflow must be auto (the last matching rule wins the cascade)",
   );
 });
-test("SSR: a plain ActionBar root stays absolute (#405)", async () => {
+void test("SSR: a plain ActionBar root stays absolute (#405)", async () => {
   const { ActionBar, Text } = await loadRuntime();
   const html = await renderSsr(
     <ActionBar>

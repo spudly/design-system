@@ -30,7 +30,7 @@ function codeOf(rel: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const code = codeOf("src/widgets/form/StarRatingInput.tsx");
-test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#159)", () => {
+void test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#159)", () => {
   assert.match(code, /tone\?: StarRatingTone/);
   assert.match(code, /allowClear\?: boolean/);
   assert.match(code, /readOnly\?: boolean/);
@@ -38,20 +38,20 @@ test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#1
   assert.match(code, /tone = "default"/);
   assert.match(code, /allowClear = false/);
 });
-test("dark tone renders unselected stars near-white at reduced opacity (#159)", () => {
+void test("dark tone renders unselected stars near-white at reduced opacity (#159)", () => {
   assert.match(code, /tone === "dark"/);
   assert.match(code, /tokens\.colors\.gray\.gray1/);
 });
-test("dark tone renders the label in near-white ink so it stays legible on dark surfaces (#334)", () => {
+void test("dark tone renders the label in near-white ink so it stays legible on dark surfaces (#334)", () => {
   assert.match(
     code,
     /style=\{tone === "dark" \? \{ color: tokens\.colors\.gray\.gray1 \} : undefined\}/,
   );
 });
-test("allowClear clears through onChange(0) only when enabled (#159)", () => {
+void test("allowClear clears through onChange(0) only when enabled (#159)", () => {
   assert.match(code, /onChange\(allowClear && star === value \? 0 : star\)/);
 });
-test("readOnly renders a static image-role display, not radio buttons (#159)", () => {
+void test("readOnly renders a static image-role display, not radio buttons (#159)", () => {
   assert.match(code, /readOnly \? \(/);
   // #235: the role crosses through platformAccessibilityProps (the
   // helper-call object form), which maps image -> img + aria-label
@@ -59,12 +59,12 @@ test("readOnly renders a static image-role display, not radio buttons (#159)", (
   assert.match(code, /accessibilityRole: "image"/);
   assert.match(code, /voice\.starRatingInput\.ratedLabel\(value\)/);
 });
-test("disabled blocks presses and dims the radiogroup (#159)", () => {
+void test("disabled blocks presses and dims the radiogroup (#159)", () => {
   assert.match(code, /if \(disabled\) \{\s*return;/);
   assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
   assert.match(code, /accessibilityState: \{ disabled \}/);
 });
-test("disabled stars leave the focus order on both platforms (#316)", () => {
+void test("disabled stars leave the focus order on both platforms (#316)", () => {
   // Native: `focusable={false}` alongside the Tamagui `disabled`
   // prop, riding a native-only spread (Tamagui's stack types do not
   // declare the RN View prop) — a disabled star is not a focus stop.
@@ -75,14 +75,14 @@ test("disabled stars leave the focus order on both platforms (#316)", () => {
   // tabIndex -1, enabled stars 0 (the Badge / Button pattern).
   assert.match(code, /tabIndex=\{disabled \? -1 : 0\}/);
 });
-test("the disabled announcement is consistent on web (#316)", () => {
+void test("the disabled announcement is consistent on web (#316)", () => {
   // The translator's aria-disabled (from accessibilityState) is
   // restated explicitly on web AFTER the Tamagui `disabled` prop,
   // so a disabled star can never render `aria-disabled="false"`
   // alongside its disabled state.
   assert.match(code, /isWeb \? \{ "aria-disabled": disabled \} : null/);
 });
-test("enabled stars activate from the keyboard on web (#316)", () => {
+void test("enabled stars activate from the keyboard on web (#316)", () => {
   // Focusable enabled stars must be activatable: Enter and Space
   // invoke the same change as a press, held-key repeats ignored,
   // and disabled stars never activate.
@@ -129,7 +129,7 @@ function starTags(html: string) {
   return html.match(/<[a-z]+[^>]*aria-label="Rate [^>]*>/g) ?? [];
 }
 const noop = () => null;
-test("SSR: disabled stars render aria-disabled=true and tabindex=-1, never a contradiction (#316)", async () => {
+void test("SSR: disabled stars render aria-disabled=true and tabindex=-1, never a contradiction (#316)", async () => {
   const { StarRatingInput } = await loadRuntime();
   const html = await renderToHtml(<StarRatingInput value={3} onChange={noop} disabled={true} />);
   const tags = starTags(html);
@@ -141,7 +141,7 @@ test("SSR: disabled stars render aria-disabled=true and tabindex=-1, never a con
     assert.ok(!/ disabled[ =>]/.test(tag), `no native disabled attribute fighting aria: ${tag}`);
   }
 });
-test("SSR: enabled stars stay in the tab order with aria-disabled=false (#316)", async () => {
+void test("SSR: enabled stars stay in the tab order with aria-disabled=false (#316)", async () => {
   const { StarRatingInput } = await loadRuntime();
   const html = await renderToHtml(<StarRatingInput value={3} onChange={noop} />);
   const tags = starTags(html);
@@ -151,7 +151,7 @@ test("SSR: enabled stars stay in the tab order with aria-disabled=false (#316)",
     assert.ok(tag.includes('aria-disabled="false"'), `enabled star announces enabled: ${tag}`);
   }
 });
-test("SSR: readOnly renders no focusable star controls (#316)", async () => {
+void test("SSR: readOnly renders no focusable star controls (#316)", async () => {
   const { StarRatingInput } = await loadRuntime();
   const html = await renderToHtml(<StarRatingInput value={3} onChange={noop} readOnly={true} />);
   assert.equal(starTags(html).length, 0, "no radio star controls in the static display");

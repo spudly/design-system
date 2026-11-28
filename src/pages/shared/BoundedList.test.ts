@@ -84,14 +84,14 @@ const DATA = [{ id: "a" }, { id: "b" }];
 const keyExtractor = (item: { id: string }) => item.id;
 const renderItem = () => null;
 
-test("the FlatList is height-bounded with flex: 1, exactly (#188)", async () => {
+void test("the FlatList is height-bounded with flex: 1, exactly (#188)", async () => {
   const { BoundedList, FlatList } = await loadRuntime();
   const tree = BoundedList({ data: DATA, keyExtractor, renderItem });
   assert.equal(tree.type, FlatList, "BoundedList renders the FlatList itself");
   assert.deepEqual(tree.props.style, { flex: 1 }, "the bounding lands on the FlatList itself");
 });
 
-test("row separation is the spacing scale's step 2, rendered by the list itself", async () => {
+void test("row separation is the spacing scale's step 2, rendered by the list itself", async () => {
   const { BoundedList, View } = await loadRuntime();
   const tree = BoundedList({ data: DATA, keyExtractor, renderItem });
   const Separator = tree.props.ItemSeparatorComponent;
@@ -113,7 +113,7 @@ test("row separation is the spacing scale's step 2, rendered by the list itself"
   assert.equal(none.props.ItemSeparatorComponent, undefined, "separator none renders no separator");
 });
 
-test("the API mirrors the FlatList props the pages use — data, keyExtractor, renderItem", async () => {
+void test("the API mirrors the FlatList props the pages use — data, keyExtractor, renderItem", async () => {
   const { BoundedList } = await loadRuntime();
   const tree = BoundedList({ data: DATA, keyExtractor, renderItem });
   assert.equal(tree.props.data, DATA);
@@ -121,7 +121,7 @@ test("the API mirrors the FlatList props the pages use — data, keyExtractor, r
   assert.equal(tree.props.renderItem, renderItem);
 });
 
-test("the catalog slots and handlers are passed through only when given", async () => {
+void test("the catalog slots and handlers are passed through only when given", async () => {
   const { BoundedList } = await loadRuntime();
   const bare = BoundedList({ data: DATA, keyExtractor, renderItem });
   for (const prop of [
@@ -159,7 +159,7 @@ test("the catalog slots and handlers are passed through only when given", async 
   );
 });
 
-test("BoundedList is internal: not exported from the built pages barrel", async () => {
+void test("BoundedList is internal: not exported from the built pages barrel", async () => {
   const { BoundedList } = await loadRuntime();
   assert.equal(typeof BoundedList, "function", "the internal module loads");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -184,7 +184,7 @@ function findByType(node: any, type: any): any {
   return findByType(node.props?.children, type);
 }
 
-test("the three fixed-shell list pages render BoundedList", async () => {
+void test("the three fixed-shell list pages render BoundedList", async () => {
   const { BoundedList } = await loadRuntime();
   const verses = [
     { id: "v1", reference: "Ether 12:27", text: "And if men come unto me" },

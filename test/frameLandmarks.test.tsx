@@ -64,7 +64,7 @@ function readCode(rel: string) {
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
 const legalPage = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
-test("the shared translation exports web-only landmark props (#366)", () => {
+void test("the shared translation exports web-only landmark props (#366)", () => {
   assert.match(
     a11y,
     /export const bannerRoleProps = isWeb \? \(\{ role: "banner" \} as const\) : \(\{\} as const\);/,
@@ -87,7 +87,7 @@ test("the shared translation exports web-only landmark props (#366)", () => {
     );
   }
 });
-test("the legal page's composition carries its landmarks (#366)", () => {
+void test("the legal page's composition carries its landmarks (#366)", () => {
   assert.match(legalPage, /\{\.\.\.bannerRoleProps\}/, "the header row is banner");
   assert.match(legalPage, /\{\.\.\.mainRoleProps\}/, "the document column is main");
   assert.match(
@@ -96,7 +96,7 @@ test("the legal page's composition carries its landmarks (#366)", () => {
     "BigFooter is the legal page contentinfo (#410)",
   );
 });
-test("no other source file adds a landmark role — no duplicates inside the frames (#366)", () => {
+void test("no other source file adds a landmark role — no duplicates inside the frames (#366)", () => {
   const srcDir = join(root, "src");
   const owners = new Set([
     join(srcDir, "widgets", "accessibility.ts"),
@@ -281,7 +281,7 @@ const legalFixture = {
   ],
 };
 const recipeDetailPage = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
-test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
+void test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
   // One MainLandmark per public-treatment branch: notFound,
   // unavailable, and the guest ready form. The role itself
   // lives in the MainLandmark component — the page spreads no
@@ -295,7 +295,7 @@ test("RecipeDetailPage carries its main landmark on its public states (#473, #75
     "the landmark role is MainLandmark's, not the page's",
   );
 });
-test("SSR: LegalDocumentPage renders exactly one banner, main, and contentinfo (#366)", async () => {
+void test("SSR: LegalDocumentPage renders exactly one banner, main, and contentinfo (#366)", async () => {
   const { LegalDocumentPage } = await loadRuntime();
   const html = await renderToHtml(<LegalDocumentPage {...legalFixture} />);
   assertLandmarks(html, "Body text.");
@@ -361,21 +361,21 @@ const publicRecipeReadyFixture = {
     ],
   },
 };
-test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
   );
   assertGuestRecipeLandmarks(html, "Landmark Soup");
 });
-test("SSR: RecipeDetailPage not-found state renders its card inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage not-found state renders its card inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage state="notFound" footer={eciperayFooterFixture} />,
   );
   assertGuestRecipeLandmarks(html, "Recipe not found");
 });
-test("SSR: RecipeDetailPage unavailable state renders its card inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage unavailable state renders its card inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage state="unavailable" footer={eciperayFooterFixture} />,

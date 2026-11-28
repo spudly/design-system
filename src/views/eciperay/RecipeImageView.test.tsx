@@ -37,7 +37,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-test("the view ships in the built views barrel and stays off the built package root", async () => {
+void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeImageView, "function");
   const { readFileSync } = await import("node:fs");
@@ -87,7 +87,7 @@ const baseProps = {
   onGenerateImageRequest: () => { /* noop */ },
   onRemoveImage: () => { /* noop */ },
 };
-test("empty state: pick / take-photo / generate render, remove does not", async () => {
+void test("empty state: pick / take-photo / generate render, remove does not", async () => {
   const html = await renderView({
     ...baseProps,
   });
@@ -98,7 +98,7 @@ test("empty state: pick / take-photo / generate render, remove does not", async 
   assert.ok(html.includes("Generate with AI"), "the generate action renders");
   assert.ok(!html.includes("Remove image"), "no remove action without a preview");
 });
-test("with a preview: the image and the remove action render", async () => {
+void test("with a preview: the image and the remove action render", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",
@@ -107,7 +107,7 @@ test("with a preview: the image and the remove action render", async () => {
   assert.ok(html.includes("https://example.com/r.jpg"), "the preview renders");
   assert.ok(!html.includes("Choose an image from your library"), "the empty line is gone");
 });
-test("optional intents: no take-photo or generate handler, no such actions", async () => {
+void test("optional intents: no take-photo or generate handler, no such actions", async () => {
   const html = await renderView({
     onPickImageRequest: () => { /* noop */ },
     onRemoveImage: () => { /* noop */ },
@@ -115,7 +115,7 @@ test("optional intents: no take-photo or generate handler, no such actions", asy
   assert.ok(!html.includes("Take photo"), "no take-photo action without its intent");
   assert.ok(!html.includes("Generate with AI"), "no generate action without its intent");
 });
-test("uploading: the pick action reads Uploading… and every action disables", async () => {
+void test("uploading: the pick action reads Uploading… and every action disables", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",
@@ -126,7 +126,7 @@ test("uploading: the pick action reads Uploading… and every action disables", 
   assert.match(buttonAttrs(html, "Remove image"), /aria-disabled="true"/);
   assert.match(buttonAttrs(html, "Generate with AI"), /aria-disabled="true"/);
 });
-test("generating: the generate action reads Generating…; the generate gate disables it alone", async () => {
+void test("generating: the generate action reads Generating…; the generate gate disables it alone", async () => {
   const generating = await renderView({
     ...baseProps,
     isGenerating: true,
@@ -140,7 +140,7 @@ test("generating: the generate action reads Generating…; the generate gate dis
   assert.match(buttonAttrs(gated, "Generate with AI"), /aria-disabled="true"/);
   assert.match(buttonAttrs(gated, "Browse images"), /aria-disabled="false"/);
 });
-test("error: the alert renders and the preview stays", async () => {
+void test("error: the alert renders and the preview stays", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",

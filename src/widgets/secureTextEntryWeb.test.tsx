@@ -38,13 +38,13 @@ function readCode(rel: string) {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const textField = readCode("src/widgets/form/TextField.tsx");
-test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
+void test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
   assert.match(textField, /secureTextEntry,/);
   assert.match(textField, /\n {2}type,/);
   assert.match(textField, /from "tamagui"/);
   assert.match(textField, /isWeb/);
 });
-test("TextField translates secureTextEntry to type=password on web only (#262)", () => {
+void test("TextField translates secureTextEntry to type=password on web only (#262)", () => {
   assert.match(
     textField,
     /isWeb\s*\?\s*\{ type: type \?\? \(secureTextEntry \? "password" : undefined\) \}\s*:\s*\{ secureTextEntry, type \}/,
@@ -82,19 +82,19 @@ async function renderToHtml(element: any) {
     </TamaguiProvider>,
   );
 }
-test("SSR: a secure TextField renders type=password and no leaked RN prop (#262)", async () => {
+void test("SSR: a secure TextField renders type=password and no leaked RN prop (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Password" secureTextEntry={true} />);
   assert.ok(html.includes('type="password"'), `expected type="password" in: ${html}`);
   assert.ok(!/securetextentry/i.test(html), "secureTextEntry must not leak to the DOM");
 });
-test("SSR: a plain TextField does not render type=password (#262)", async () => {
+void test("SSR: a plain TextField does not render type=password (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Email" />);
   assert.ok(!html.includes('type="password"'), `unexpected type="password" in: ${html}`);
   assert.ok(!/securetextentry/i.test(html), "secureTextEntry must not leak to the DOM");
 });
-test("SSR: a caller-supplied type wins over the secure translation (#262)", async () => {
+void test("SSR: a caller-supplied type wins over the secure translation (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Code" secureTextEntry={true} type="text" />);
   assert.ok(html.includes('type="text"'), `expected caller type="text" in: ${html}`);

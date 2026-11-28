@@ -45,7 +45,7 @@ const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
 const shellPage = codeOf("src/pages/eciperay/AppShellPage.tsx");
 const footer = codeOf("src/widgets/content/BigFooter.tsx");
 
-test("BrandMark carries the Eciperay Ecipe-ray geometry, traced from the approved concept (#861)", () => {
+void test("BrandMark carries the Eciperay Ecipe-ray geometry, traced from the approved concept (#861)", () => {
   assert.match(brandMark, /export type BrandMarkName = "eciperay" \| "memorize";/);
   assert.match(brandMark, /export function BrandMark\(/);
   assert.match(brandMark, /viewBox="0 0 256 256"/, "the logo's own 256 grid");
@@ -71,7 +71,7 @@ test("BrandMark carries the Eciperay Ecipe-ray geometry, traced from the approve
   assert.ok(!brandMark.includes("<img"), "the mark is DS artwork, never a host image");
 });
 
-test("BrandMark carries the Memorize mark, ported from Stephen's concept-1 pick in Quiet Dawn (#861)", () => {
+void test("BrandMark carries the Memorize mark, ported from Stephen's concept-1 pick in Quiet Dawn (#861)", () => {
   assert.match(brandMark, /case "memorize":/, "the Memorize case renders");
   assert.match(brandMark, /MEMORIZE_MARK_BOOK = "#0f766e"/, "the deep teal book");
   assert.match(
@@ -89,7 +89,7 @@ test("BrandMark carries the Memorize mark, ported from Stephen's concept-1 pick 
   assert.match(brandMark, /MEMORIZE_FLAME_PATH/, "the central flame is part of the port");
 });
 
-test("BrandLink renders the named mark and keeps the label as its accessible name (#726)", () => {
+void test("BrandLink renders the named mark and keeps the label as its accessible name (#726)", () => {
   assert.match(brandLink, /mark\?: BrandMarkName;/, "the mark crosses as optional data");
   assert.match(
     brandLink,
@@ -114,7 +114,7 @@ test("BrandLink renders the named mark and keeps the label as its accessible nam
   );
 });
 
-test("the header brand path forwards the mark as data (#726)", () => {
+void test("the header brand path forwards the mark as data (#726)", () => {
   assert.match(topBar, /mark\?: BrandMarkName;/, "AppTopBar's brand identity names the mark");
   assert.match(topBar, /\{ mark: brand\.mark \}/, "AppTopBar forwards the mark to BrandLink");
   assert.match(
@@ -124,7 +124,7 @@ test("the header brand path forwards the mark as data (#726)", () => {
   );
 });
 
-test("BigFooter's brand block takes the same mark treatment (#726)", () => {
+void test("BigFooter's brand block takes the same mark treatment (#726)", () => {
   assert.match(footer, /mark\?: BrandMarkName;/, "the footer brand identity names the mark");
   assert.match(footer, /brand\.mark !== undefined/, "the footer renders the mark only when named");
   assert.match(footer, /<BrandMark mark=\{brand\.mark\} size=\{40\} \/>/);
@@ -135,7 +135,7 @@ test("BigFooter's brand block takes the same mark treatment (#726)", () => {
   );
 });
 
-test("stories pin the marked Eciperay brand and the wordmark-only Memorize brand (#726)", () => {
+void test("stories pin the marked Eciperay brand and the wordmark-only Memorize brand (#726)", () => {
   const brandLinkStories = readFileSync(join(root, "src/widgets/actions/BrandLink.stories.tsx"), "utf8");
   assert.match(brandLinkStories, /export const WithMark/);
   assert.match(brandLinkStories, /mark: "eciperay"/);
@@ -171,7 +171,7 @@ async function renderToHtml(element: any) {
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
 
-test("SSR: the marked BrandLink is still a real anchor home, named by its label (#726)", async () => {
+void test("SSR: the marked BrandLink is still a real anchor home, named by its label (#726)", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Eciperay" href="/" mark="eciperay" />);
   assert.ok(/<a [^>]*href="\//.test(html), "the marked wordmark is an anchor carrying the href");
@@ -179,7 +179,7 @@ test("SSR: the marked BrandLink is still a real anchor home, named by its label 
   assert.ok(!/<button/.test(html), "the marked wordmark must not render as a button");
 });
 
-test("SSR: a brand with no mark renders its wordmark alone (#726)", async () => {
+void test("SSR: a brand with no mark renders its wordmark alone (#726)", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Memorize" href="/" />);
   assert.ok(/<a [^>]*href="\//.test(html), "the wordmark is an anchor carrying the href");

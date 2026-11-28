@@ -41,7 +41,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("MessageCard is exported from the built internal components barrel", async () => {
+void test("MessageCard is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.MessageCard,
@@ -50,18 +50,18 @@ test("MessageCard is exported from the built internal components barrel", async 
   );
 });
 
-test("MessageCardProps is a type-only export from the built components barrel", () => {
+void test("MessageCardProps is a type-only export from the built components barrel", () => {
   const barrel = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(barrel, /export \{[^}]*type MessageCardProps[^}]*\}/);
 });
 
-test("MessageCard's contract is its two strings, and its shell fills and centers", () => {
+void test("MessageCard's contract is its two strings, and its shell fills and centers", () => {
   assert.match(code, /export type MessageCardProps = \{\s+title: string;\s+message: string;\s+\};/);
   assert.match(code, /<Col grow shrink center middle backgroundColor="\$surface" p="l">/);
   assert.ok(!/interface\s/.test(code), "type aliases only");
 });
 
-test("the card carries the centered heading over the centered muted line", () => {
+void test("the card carries the centered heading over the centered muted line", () => {
   assert.match(code, /<Card>/);
   assert.match(code, /<Col center gap="s">/);
   assert.match(code, /<Text variant="heading" textAlign="center">/);

@@ -30,7 +30,7 @@ const source = readFileSync(
   "utf8",
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("Thumbnail is exported from the built internal components barrel", async () => {
+void test("Thumbnail is exported from the built internal components barrel", async () => {
   const dist: Record<string, any> = await loadInternalDist();
   assert.equal(
     typeof dist.Thumbnail,
@@ -38,16 +38,16 @@ test("Thumbnail is exported from the built internal components barrel", async ()
     "Thumbnail must be exported from the internal components barrel",
   );
 });
-test("ThumbnailProps is a type-only export from the built components barrel", () => {
+void test("ThumbnailProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ThumbnailProps/);
 });
-test("the contract is a URL, a presentation variant, and an optional accessible name", () => {
+void test("the contract is a URL, a presentation variant, and an optional accessible name", () => {
   assert.match(code, /src: string;/);
   assert.match(code, /variant\?: "hero" \| "banner" \| "row";/);
   assert.match(code, /accessibilityLabel\?: string;/);
 });
-test("the hero frame is aspect-preserving: the measured image ratio, clamped, with a 4:3 fallback (#721)", () => {
+void test("the hero frame is aspect-preserving: the measured image ratio, clamped, with a 4:3 fallback (#721)", () => {
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray1\}/);
   assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
   assert.match(code, /overflow="hidden"/);
@@ -73,24 +73,24 @@ test("the hero frame is aspect-preserving: the measured image ratio, clamped, wi
     "the image still cover-fills the frame (#573) and reports its natural dimensions on load",
   );
 });
-test("the banner is the full-width 192px cover image with large rounded corners", () => {
+void test("the banner is the full-width 192px cover image with large rounded corners", () => {
   assert.match(code, /height: 192,/);
   assert.match(code, /objectFit: "cover",\s+borderRadius: tokens\.radii\.lg,/);
 });
-test("the row thumbnail is the 64px cover square on its gray well", () => {
+void test("the row thumbnail is the 64px cover square on its gray well", () => {
   assert.match(
     code,
     /width: "\$16",\s+height: "\$16",\s+objectFit: "cover",\s+borderRadius: tokens\.radii\.md,\s+backgroundColor: tokens\.colors\.gray\.gray1,/,
   );
 });
-test("a named image is exposed through the accessibility translator (Avatar's pattern)", () => {
+void test("a named image is exposed through the accessibility translator (Avatar's pattern)", () => {
   assert.match(
     code,
     /const a11yProps = accessibilityLabel\s+\? platformAccessibilityProps\(\{\s+accessible: true,\s+accessibilityRole: "image",\s+accessibilityLabel,\s+\}\)\s+: decorativeImageProps;/,
     "the label must route through platformAccessibilityProps so web gets role=img + aria-label, not a leaked accessibilityLabel attribute; an unnamed image takes the decorative props instead",
   );
 });
-test("a decorative image's alt is web-only (native exposure, #339)", () => {
+void test("a decorative image's alt is web-only (native exposure, #339)", () => {
   assert.match(
     code,
     /const decorativeImageProps = isWeb \? \(\{ alt: "" \} as const\) : \(\{\} as const\);/,
@@ -129,7 +129,7 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-test('SSR: an unnamed Thumbnail renders decorative on web — alt="" and no accessible name', async () => {
+void test('SSR: an unnamed Thumbnail renders decorative on web — alt="" and no accessible name', async () => {
   const { Thumbnail } = await loadRuntime();
   const html = await renderToHtml(<Thumbnail src="https://example.com/row.png" variant="row" />);
   assert.match(

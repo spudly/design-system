@@ -56,7 +56,7 @@ const expected = [
   },
 ];
 
-test("all six full-page demo stories exist, in the correct theme per app", () => {
+void test("all six full-page demo stories exist, in the correct theme per app", () => {
   for (const { file, title, theme, stories } of expected) {
     const text = readPageFile(file);
     assert.ok(text, `src/pages/${file} not found — the #44 page stories are missing`);
@@ -77,7 +77,7 @@ test("all six full-page demo stories exist, in the correct theme per app", () =>
   }
 });
 
-test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)", () => {
+void test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)", () => {
   const text = readPageFile("eciperay/EciperayPages.stories.tsx");
   assert.ok(text, "src/pages/eciperay/EciperayPages.stories.tsx not found");
   for (const retired of ["RecipesBrowse", "SharedWithMe"]) {
@@ -88,7 +88,7 @@ test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)", () 
   }
 });
 
-test("page fixtures are static: no network, no clocks, no external images", () => {
+void test("page fixtures are static: no network, no clocks, no external images", () => {
   const text = readPageFile("shared/fixtures.ts");
   assert.ok(text, "src/pages/shared/fixtures.ts not found");
   for (const banned of ["fetch(", "http://", "https://", "Date.now", "new Date("]) {
