@@ -113,7 +113,7 @@ export function Alert({
   // SectionHeading glyph-ink pattern).
   const primaryEmphasisVariable = theme.primaryEmphasis;
   const iconInk =
-    severity === "info" && typeof primaryEmphasisVariable?.val === "string"
+    severity === "info" && typeof primaryEmphasisVariable.val === "string"
       ? primaryEmphasisVariable.val
       : styles.text;
   const isAlert = severity === "error" || severity === "warning";

@@ -245,7 +245,7 @@ export function BigFooter({ footer }: BigFooterProps) {
   // useVariantGlyphInk precedent), so the on-primary role is read from the
   // active theme and passed to the glyph explicitly.
   const theme = useTheme();
-  const socialInk = typeof theme.onPrimary?.val === "string" ? theme.onPrimary.val : "#ffffff";
+  const socialInk = typeof theme.onPrimary.val === "string" ? theme.onPrimary.val : "#ffffff";
   // The brand wordmark anchor (#688): the DS renders the
   // wordmark itself, its accessible name the brand label. When
   // the brand names a graphic mark (#726), the DS-owned mark

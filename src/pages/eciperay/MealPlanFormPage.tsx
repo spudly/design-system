@@ -321,7 +321,7 @@ export function MealPlanFormPage({
             isSearching={isSearching}
             searchError={searchError}
             onSelectResult={(key) => {
-              onSelectEntry?.(key);
+              onSelectEntry(key);
             }}
             selectedItems={selectedEntries.map((entry) => ({
               id: entry.key,

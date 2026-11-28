@@ -317,7 +317,7 @@ export function MealFormPage({
                       label={`${entryLabel} — Name`}
                       value={ingredient.name}
                       onChangeText={(value) => {
-                        onIngredientChange?.(ingredient.id, { name: value });
+                        onIngredientChange(ingredient.id, { name: value });
                       }}
                       placeholder="Ingredient name"
                     />
@@ -325,7 +325,7 @@ export function MealFormPage({
                       label={`${entryLabel} — Quantity`}
                       value={ingredient.quantity}
                       onChangeText={(value) => {
-                        onIngredientChange?.(ingredient.id, { quantity: value });
+                        onIngredientChange(ingredient.id, { quantity: value });
                       }}
                       placeholder="Quantity"
                     />
@@ -333,7 +333,7 @@ export function MealFormPage({
                       label={`${entryLabel} — Unit`}
                       value={ingredient.unit}
                       onChangeText={(value) => {
-                        onIngredientChange?.(ingredient.id, { unit: value });
+                        onIngredientChange(ingredient.id, { unit: value });
                       }}
                       placeholder="Unit (e.g. cups)"
                     />
@@ -341,7 +341,7 @@ export function MealFormPage({
                       label={`${entryLabel} — Servings`}
                       value={ingredient.servings}
                       onChangeText={(value) => {
-                        onIngredientChange?.(ingredient.id, { servings: value });
+                        onIngredientChange(ingredient.id, { servings: value });
                       }}
                       placeholder="Servings this entry covers"
                     />
@@ -349,7 +349,7 @@ export function MealFormPage({
                       label={`${entryLabel} — Servings to eat`}
                       value={ingredient.servingsToEat}
                       onChangeText={(value) => {
-                        onIngredientChange?.(ingredient.id, { servingsToEat: value });
+                        onIngredientChange(ingredient.id, { servingsToEat: value });
                       }}
                       placeholder="Servings to eat this entry covers"
                     />

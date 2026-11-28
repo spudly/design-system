@@ -73,7 +73,7 @@ export function SectionHeading({ children, icon }: SectionHeadingProps) {
   // back to the base theme's primary step.
   const primaryVariable = theme.primary;
   const glyphInk =
-    typeof primaryVariable?.val === "string" ? primaryVariable.val : tokens.colors.primary.primary8;
+    typeof primaryVariable.val === "string" ? primaryVariable.val : tokens.colors.primary.primary8;
   return (
     <Row middle gap="s">
       <Glyph size={22} color={glyphInk} />

@@ -292,7 +292,7 @@ export function SkeletonBone({ width, height, aspectRatio, borderRadius }: Skele
   // the same color on web and native renderers alike. The
   // fallback is the base theme's border value (gray3).
   const fill =
-    typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
+    typeof theme.borderColor.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   return (
     <BoneBase
       style={{ width, height, aspectRatio, borderRadius, opacity, backgroundColor: fill }}
