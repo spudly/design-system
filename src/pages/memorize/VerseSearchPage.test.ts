@@ -29,6 +29,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+const onQueryChange = (_v: string) => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -149,7 +150,6 @@ test("the search row wires the field and the button to the one search callback",
   const onSearch = () => {
     searches += 1;
   };
-  const onQueryChange = (_v: string) => { /* noop */ };
   const tree = VerseSearchPage(baseProps({ onSearch, onQueryChange }));
   const [field, button] = screenChildren(tree)[2].props.children;
   assert.equal(field.type, SearchField, "the search row renders the DS SearchField");

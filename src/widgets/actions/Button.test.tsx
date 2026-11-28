@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+const noop = () => null;
 
 describe("buttonGhostProp", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -339,7 +340,6 @@ describe("buttonIcon", () => {
    * element before the label).
    */
 
-  const noop = () => null;
   test("SSR: icon + label renders the label in a real button, with no leaked RN attributes (#178)", async () => {
     const { Button } = await loadRuntime();
     const html = await renderToHtml(
@@ -668,7 +668,6 @@ describe("buttonWebAria", () => {
       </TamaguiProvider>,
     );
   }
-  const noop = () => null;
   test("SSR: a labeled Button renders aria-label and no leaked RN attributes (#235)", async () => {
     const { Button } = await loadRuntime();
     const html = await renderToHtml(

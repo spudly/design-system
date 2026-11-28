@@ -591,7 +591,6 @@ describe("autocompletePickerReview", () => {
     assert.ok(end !== -1, "the status region closes");
     return html.slice(at, end);
   }
-  const noop = () => null;
   function pickerProps(overrides = {}) {
     return {
       searchText: "",

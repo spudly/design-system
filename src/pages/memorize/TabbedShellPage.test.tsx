@@ -44,6 +44,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+const onTabSelect = () => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -135,7 +136,6 @@ const sentinelTabs = (_React: any) => [
 ];
 test("the slot renders only the active tab's content, keyed by the active surface", async () => {
   const { React, TabbedShellPage, distViews } = await loadRuntime();
-  const onTabSelect = () => { /* noop */ };
   const tree = TabbedShellPage({
     title: "Memorize",
     tabsLabel: "Memorize sections",

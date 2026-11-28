@@ -35,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { Suspense } from "react";
 
 import "../../../test/registerSvgStub.js";
+const onReload = () => { /* noop */ };
 
 const distViews: Record<string, any> = await import("../../../dist/views/index.js");
 const distWidgets: Record<string, any> = await import("../../../dist/widgets/index.js");
@@ -81,7 +82,6 @@ test("the slot composes the internal boundary around a Suspense", () => {
 });
 
 test("a caller-supplied onReload is forwarded to the boundary", () => {
-  const onReload = () => { /* noop */ };
   const element = distViews.LazySlot({ children: "surface content", onReload });
   assert.equal(element.props.onReload, onReload);
 });

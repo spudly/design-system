@@ -26,6 +26,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+const onLogCookPress = () => { /* noop */ };
 
 // Collect, in document order, every element in a tree whose
 // type is the given component.
@@ -56,7 +57,6 @@ async function loadRow() {
 
 test("HomePage renders the shared RecipeRow for each recipe, forwarding items and the log-cook callback (#657)", async () => {
   const { HomePage, RecipeRow } = await loadRow();
-  const onLogCookPress = () => { /* noop */ };
   const tree = HomePage({
     title: "Home",
     subtitle: "Welcome back",

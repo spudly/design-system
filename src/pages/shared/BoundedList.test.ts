@@ -45,6 +45,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+const header = () => null;
+const onEndReached = () => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -135,8 +137,6 @@ test("the catalog slots and handlers are passed through only when given", async 
   ]) {
     assert.ok(!(prop in bare.props), `${prop} must not reach the FlatList when not given`);
   }
-  const header = () => null;
-  const onEndReached = () => { /* noop */ };
   const full = BoundedList({
     data: DATA,
     keyExtractor,
