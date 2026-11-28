@@ -55,7 +55,7 @@ const hook = readCode(join(pagesDir, "shared", "useCatalogPagination.ts"));
 const recipesPage = readCode(join(pagesDir, "eciperay", "RecipesPage.tsx"));
 const boundedList = readCode(join(pagesDir, "shared", "BoundedList.tsx"));
 
-test("the shared hook declares the catalog pagination contract", () => {
+void test("the shared hook declares the catalog pagination contract", () => {
   assert.match(hook, /export type CatalogPaginationOptions = \{/);
   assert.match(hook, /onLoadMore\?: \(\(\) => void\) \| undefined;/);
   assert.match(hook, /isFetchingNextPage\?: boolean;/);
@@ -75,7 +75,7 @@ test("the shared hook declares the catalog pagination contract", () => {
   assert.ok(!/\binterface\b/.test(hook), "the hook must use type aliases, not interfaces");
 });
 
-test("the mount gate: the handler is undefined unless pagination may run", () => {
+void test("the mount gate: the handler is undefined unless pagination may run", () => {
   assert.match(
     hook,
     /onEndReached: canPaginate && onLoadMore \? handleEndReached : undefined,/,
@@ -83,7 +83,7 @@ test("the mount gate: the handler is undefined unless pagination may run", () =>
   );
 });
 
-test("the fetch guard: the mounted handler swallows requests during a fetch", () => {
+void test("the fetch guard: the mounted handler swallows requests during a fetch", () => {
   assert.match(
     hook,
     /const handleEndReached = \(\) => \{\s*if \(!paginationArmedRef\.current\) \{\s*suppressedEndRef\.current = true;\s*return;\s*\}\s*suppressedEndRef\.current = false;\s*fireEndReached\(\);\s*\};/,
@@ -96,7 +96,7 @@ test("the fetch guard: the mounted handler swallows requests during a fetch", ()
   );
 });
 
-test("the re-arm: a no-new-rows fetch completion at the end re-fires onLoadMore", () => {
+void test("the re-arm: a no-new-rows fetch completion at the end re-fires onLoadMore", () => {
   // The fetch-start snapshot: the item count is captured on the
   // rising edge of isFetchingNextPage.
   assert.match(
@@ -123,7 +123,7 @@ test("the re-arm: a no-new-rows fetch completion at the end re-fires onLoadMore"
   assert.match(hook, /wasFetchingRef\.current = isFetchingNextPage;/);
 });
 
-test("the end latch is live: scroll metrics set and clear it with the shared threshold", () => {
+void test("the end latch is live: scroll metrics set and clear it with the shared threshold", () => {
   // The scroll handler recomputes the latch from the native
   // scroll metrics: distance from the end within the threshold
   // fraction of the visible length — the list's own test. A
@@ -148,7 +148,7 @@ test("the end latch is live: scroll metrics set and clear it with the shared thr
 // implements both modes (DiscoverPage, the former public-variant
 // wrapper, was removed in #784) — so the per-page pins below run
 // against RecipesPage's two modes.
-test("the unified catalog page calls the shared hook for both modes (#547)", () => {
+void test("the unified catalog page calls the shared hook for both modes (#547)", () => {
   assert.match(
     recipesPage,
     /import \{ useCatalogPagination \} from "\.\.\/shared\/useCatalogPagination\.js";/,
@@ -185,7 +185,7 @@ test("the unified catalog page calls the shared hook for both modes (#547)", () 
   );
 });
 
-test("the unified page wires the hook's handlers to its lists and its web sentinel (#547)", () => {
+void test("the unified page wires the hook's handlers to its lists and its web sentinel (#547)", () => {
   // Signed-in mode wires the COMBINED handlers (#559): the list
   // signal fans out to both sections' pagination instances.
   assert.match(recipesPage, /onEndReached=\{handleListEndReached\}/);
@@ -221,7 +221,7 @@ test("the unified page wires the hook's handlers to its lists and its web sentin
   );
 });
 
-test("each mode counts the rows its continuation extends", () => {
+void test("each mode counts the rows its continuation extends", () => {
   // The public mode's continuation extends its one list; the
   // signed-in mode's continuations extend their own sections,
   // so each instance counts its own section's rows (#415, #559).
@@ -233,7 +233,7 @@ test("each mode counts the rows its continuation extends", () => {
   assert.match(recipesPage, /itemCount: ownRecipes\.length,/);
 });
 
-test("each mode's mount gate matches its states", () => {
+void test("each mode's mount gate matches its states", () => {
   // Signed-in: the two instances gate on their OWN section's
   // states only (#559 decoupled the discovery gate from the
   // own section's first load).
@@ -251,14 +251,14 @@ test("each mode's mount gate matches its states", () => {
   );
 });
 
-test("RecipesPage no longer wires the plain stalling handler", () => {
+void test("RecipesPage no longer wires the plain stalling handler", () => {
   assert.ok(
     !recipesPage.includes("onEndReached={onLoadMore}"),
     "plain onEndReached={onLoadMore} is the #285 stall — it must not return",
   );
 });
 
-test("both modes keep the loading-more footer on isFetchingNextPage", () => {
+void test("both modes keep the loading-more footer on isFetchingNextPage", () => {
   const footerPattern =
     /ListFooterComponent=\{isFetchingNextPage \? <LoadingDiscoveryRows \/> : undefined\}/g;
   assert.equal(
@@ -278,7 +278,7 @@ test("both modes keep the loading-more footer on isFetchingNextPage", () => {
   );
 });
 
-test("the web sentinel rechecks when pagination opens and when a fetch completes (PR #556)", () => {
+void test("the web sentinel rechecks when pagination opens and when a fetch completes (PR #556)", () => {
   // The sentinel tracks its own visibility: the observer's
   // verdict (and the fallback's near-bottom computation) lands
   // in a ref, because no new observer callback arrives while
@@ -338,7 +338,7 @@ test("the web sentinel rechecks when pagination opens and when a fetch completes
 
 // #570: the initial-fire guard — a mount-time end-reached fire
 // (zero/unknown layout, no scroll) must not fetch page two.
-test("the initial-fire guard: no onLoadMore before any scroll or layout signal (#570a)", () => {
+void test("the initial-fire guard: no onLoadMore before any scroll or layout signal (#570a)", () => {
   assert.match(hook, /const paginationArmedRef = useRef\(false\);/);
   assert.match(
     hook,
@@ -351,7 +351,7 @@ test("the initial-fire guard: no onLoadMore before any scroll or layout signal (
   );
 });
 
-test("arming: a real scroll or content exceeding the viewport arms pagination (#570b)", () => {
+void test("arming: a real scroll or content exceeding the viewport arms pagination (#570b)", () => {
   assert.match(
     hook,
     /if \(contentOffset\.y > 0 \|\| contentSize\.height > layoutMeasurement\.height\) \{\s*paginationArmedRef\.current = true;\s*\}/,
@@ -380,7 +380,7 @@ test("arming: a real scroll or content exceeding the viewport arms pagination (#
   // single onLoadMore call inside the armed handler).
 });
 
-test("BoundedList forwards the layout signals to the hook (#570)", () => {
+void test("BoundedList forwards the layout signals to the hook (#570)", () => {
   assert.match(boundedList, /onLayout\?: \(\(event: LayoutChangeEvent\) => void\) \| undefined;/);
   assert.match(
     boundedList,
@@ -393,7 +393,7 @@ test("BoundedList forwards the layout signals to the hook (#570)", () => {
   );
 });
 
-test("the pages wire the guard signals through their lists and sentinel (#570)", () => {
+void test("the pages wire the guard signals through their lists and sentinel (#570)", () => {
   assert.match(
     recipesPage,
     /const handleListLayout = \(event: LayoutChangeEvent\) => \{\s*discoveryLayout\(event\);\s*ownPagination\.onLayout\(event\);\s*\};/,
@@ -412,7 +412,7 @@ test("the pages wire the guard signals through their lists and sentinel (#570)",
   assert.match(recipesPage, /onScrollSignal: ownPagination\.onScrollSignal,/);
 });
 
-test("the web sentinel distinguishes mount-time from post-scroll visibility (#570)", () => {
+void test("the web sentinel distinguishes mount-time from post-scroll visibility (#570)", () => {
   assert.match(recipesPage, /const hasScrolledRef = useRef\(false\);/);
   assert.match(
     recipesPage,
@@ -431,7 +431,7 @@ test("the web sentinel distinguishes mount-time from post-scroll visibility (#57
   );
 });
 
-test("a suppressed end signal is re-evaluated when layout arms pagination (#570e)", () => {
+void test("a suppressed end signal is re-evaluated when layout arms pagination (#570e)", () => {
   // The list's sentinel records the content length it fired
   // for and may not fire again for that length: if content
   // first fits (fire swallowed) and the viewport later shrinks
@@ -446,7 +446,7 @@ test("a suppressed end signal is re-evaluated when layout arms pagination (#570e
   );
 });
 
-test("the no-new-rows re-arm is untouched by the guard: it still chains exactly once (#570d)", () => {
+void test("the no-new-rows re-arm is untouched by the guard: it still chains exactly once (#570d)", () => {
   // The re-arm effect carries no arming condition — an armed
   // end latch plus an unchanged count re-fires exactly once
   // per completion (the re-arm test above pins its shape).
