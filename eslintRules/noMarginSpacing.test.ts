@@ -45,7 +45,7 @@ function messageIds(code: string, filename = "src/widgets/Example.tsx") {
   return linter.verify(code, spacingConfig, { filename }).map((message) => message.messageId);
 }
 
-test("the margin-prop set covers the full margin family", () => {
+void test("the margin-prop set covers the full margin family", () => {
   const marginNames = [
     "margin",
     "marginTop",
@@ -68,7 +68,7 @@ test("the margin-prop set covers the full margin family", () => {
   }
 });
 
-test("the margin-prop set excludes padding, gap, offsets and scroll margins", () => {
+void test("the margin-prop set excludes padding, gap, offsets and scroll margins", () => {
   const otherNames = [
     "padding",
     "paddingTop",
@@ -84,7 +84,7 @@ test("the margin-prop set excludes padding, gap, offsets and scroll margins", ()
   }
 });
 
-test("margin props are banned on any element, token values included", () => {
+void test("margin props are banned on any element, token values included", () => {
   assert.deepEqual(messageIds(`<YStack marginBottom="$4" />`), ["marginProp"]);
   assert.deepEqual(messageIds(`<Text marginTop={8} />`), ["marginProp"]);
   assert.deepEqual(messageIds(`<Card marginBlockEnd="$3" />`), ["marginProp"]);
@@ -93,7 +93,7 @@ test("margin props are banned on any element, token values included", () => {
   assert.deepEqual(messageIds(`<YStack marginVertical="$4" />`), ["marginProp"]);
 });
 
-test("margin keys inside style objects are banned", () => {
+void test("margin keys inside style objects are banned", () => {
   assert.deepEqual(messageIds(`<Image style={{ marginBottom: 16, height: 192 }} />`), [
     "marginKey",
   ]);
@@ -104,20 +104,20 @@ test("margin keys inside style objects are banned", () => {
   ]);
 });
 
-test("margin keys inside media, variant and pseudo style objects are banned", () => {
+void test("margin keys inside media, variant and pseudo style objects are banned", () => {
   assert.deepEqual(messageIds(`<View $gtSm={{ marginTop: 8 }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<Card hoverStyle={{ margin: 4 }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View pressStyle={{ opacity: 0.8 }} />`), []);
 });
 
-test("margin keys in spread objects are banned; unseen objects are out of sight", () => {
+void test("margin keys in spread objects are banned; unseen objects are out of sight", () => {
   assert.deepEqual(messageIds(`<View {...{ marginTop: 8 }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View {...(cond ? { marginBlockEnd: 4 } : {})} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View {...spacingProps} />`), []);
   assert.deepEqual(messageIds(`<View style={sharedStyle} />`), []);
 });
 
-test("margin keys inside objects spread into a style object are banned", () => {
+void test("margin keys inside objects spread into a style object are banned", () => {
   assert.deepEqual(messageIds(`<View style={{ ...{ marginTop: 8 } }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View style={{ ...(cond ? { marginTop: 8 } : {}) }} />`), [
     "marginKey",
@@ -126,30 +126,30 @@ test("margin keys inside objects spread into a style object are banned", () => {
   assert.deepEqual(messageIds(`<View style={{ ...sharedStyle }} />`), []);
 });
 
-test("inline objects on non-style attributes are data, not styling", () => {
+void test("inline objects on non-style attributes are data, not styling", () => {
   assert.deepEqual(messageIds(`<Widget options={{ marginTop: 8 }} />`), []);
   assert.deepEqual(messageIds(`<Widget data={{ margin: 4 }} />`), []);
   assert.deepEqual(messageIds(`<View contentContainerStyle={{ marginTop: 8 }} />`), ["marginKey"]);
 });
 
-test("margin keys inside style arrays are banned", () => {
+void test("margin keys inside style arrays are banned", () => {
   assert.deepEqual(messageIds(`<View style={[{ marginTop: 8 }]} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View style={[baseStyle, { marginTop: 8 }]} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View style={[baseStyle]} />`), []);
 });
 
-test("style-bearing properties nested in spread objects are inspected; data properties are not", () => {
+void test("style-bearing properties nested in spread objects are inspected; data properties are not", () => {
   assert.deepEqual(messageIds(`<View {...{ style: { marginTop: 8 } }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View {...{ hoverStyle: { margin: 4 } }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View {...{ options: { marginTop: 8 } }} />`), []);
 });
 
-test("namespaced attribute names are skipped, not crashed on", () => {
+void test("namespaced attribute names are skipped, not crashed on", () => {
   assert.deepEqual(messageIds(`<svg xlink:href="#icon" />`), []);
   assert.deepEqual(messageIds(`<svg xlink:href="#icon" marginTop={8} />`), ["marginProp"]);
 });
 
-test("computed property keys are classified only when statically known", () => {
+void test("computed property keys are classified only when statically known", () => {
   // A member-expression key has no static name — no crash, no report.
   assert.deepEqual(messageIds(`<View style={{ [styles.key]: 8 }} />`), []);
   // A computed identifier is a variable name, not the key itself:
@@ -159,7 +159,7 @@ test("computed property keys are classified only when statically known", () => {
   assert.deepEqual(messageIds(`<View style={{ ["marginTop"]: 8 }} />`), ["marginKey"]);
 });
 
-test("visible objects on either side of a logical style expression are inspected", () => {
+void test("visible objects on either side of a logical style expression are inspected", () => {
   assert.deepEqual(messageIds(`<View style={fallback || { marginTop: 8 }} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View style={{ marginTop: 8 } || fallback} />`), ["marginKey"]);
   assert.deepEqual(messageIds(`<View style={maybe ?? { marginTop: 8 }} />`), ["marginKey"]);
@@ -167,23 +167,23 @@ test("visible objects on either side of a logical style expression are inspected
   assert.deepEqual(messageIds(`<View style={{ marginTop: 8 } && fallback} />`), []);
 });
 
-test("margin keys inside arrays spread into style arrays are banned", () => {
+void test("margin keys inside arrays spread into style arrays are banned", () => {
   assert.deepEqual(messageIds(`<View style={[...[{ marginTop: 8 }]]} />`), ["marginKey"]);
 });
 
-test("marginTrim is not a margin: it trims children's margins, it adds none", () => {
+void test("marginTrim is not a margin: it trims children's margins, it adds none", () => {
   assert.deepEqual(messageIds(`<View marginTrim="block" />`), []);
   assert.deepEqual(messageIds(`<View style={{ marginTrim: "block" }} />`), []);
 });
 
-test("gap, padding and positioning offsets are untouched", () => {
+void test("gap, padding and positioning offsets are untouched", () => {
   assert.deepEqual(messageIds(`<YStack gap="$3" padding="$4" />`), []);
   assert.deepEqual(messageIds(`<YStack paddingBlockEnd="$3" />`), []);
   assert.deepEqual(messageIds(`<View position="absolute" top={8} right={8} />`), []);
   assert.deepEqual(messageIds(`<Text variant="heading" color="$primary" />`), []);
 });
 
-test("the rule only applies where the config scopes it (components and pages)", () => {
+void test("the rule only applies where the config scopes it (components and pages)", () => {
   for (const filename of ["src/tokens/example.tsx", "src/icons/example.tsx"]) {
     const messages = linter.verify(`<YStack marginTop="$4" />`, spacingConfig, { filename });
     const ruleReports = messages.filter(
@@ -193,7 +193,7 @@ test("the rule only applies where the config scopes it (components and pages)", 
   }
 });
 
-test("eslint.config.ts wires the rule at error for components and pages, off for stories", async () => {
+void test("eslint.config.ts wires the rule at error for components and pages, off for stories", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const componentsBlock = config.find(
@@ -222,7 +222,7 @@ test("eslint.config.ts wires the rule at error for components and pages, off for
   }
 });
 
-test("dormant today: the real config reports nothing for violating components or pages", async () => {
+void test("dormant today: the real config reports nothing for violating components or pages", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   for (const filename of ["src/widgets/Example.tsx", "src/pages/ExamplePage.tsx"]) {
