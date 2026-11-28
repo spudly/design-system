@@ -78,7 +78,7 @@ const family = {
   Dropdown: dropdown,
   DropdownButton: dropdownButton,
 };
-test("Dropdown, DropdownButton, and useDropdownClose are exported from the internal components barrel", () => {
+void test("Dropdown, DropdownButton, and useDropdownClose are exported from the internal components barrel", () => {
   assert.equal(
     typeof dist.Dropdown,
     "function",
@@ -96,7 +96,7 @@ test("Dropdown, DropdownButton, and useDropdownClose are exported from the inter
     "DropdownButton must be exported from the internal components barrel",
   );
 });
-test("Dropdown is a shell with one children slot and no items view-model", () => {
+void test("Dropdown is a shell with one children slot and no items view-model", () => {
   assert.match(dropdown, /trigger: ReactNode/);
   assert.match(dropdown, /children\?: ReactNode/);
   assert.doesNotMatch(
@@ -111,14 +111,14 @@ test("Dropdown is a shell with one children slot and no items view-model", () =>
   );
   assert.doesNotMatch(dropdown, /\bMenuItem\b/, "no item types survive the redirect");
 });
-test("Dropdown resolves controlled vs uncontrolled open state and reports changes", () => {
+void test("Dropdown resolves controlled vs uncontrolled open state and reports changes", () => {
   assert.match(dropdown, /open\?: boolean/);
   assert.match(dropdown, /defaultOpen\?: boolean/);
   assert.match(dropdown, /onOpenChange\?: \(open: boolean\) => void/);
   assert.match(dropdown, /const open = openProp \?\? internalOpen/);
   assert.match(dropdown, /onOpenChange\?\.\(next\)/);
 });
-test("anchoring is the semantic side/align subset composed into the Popover placement", () => {
+void test("anchoring is the semantic side/align subset composed into the Popover placement", () => {
   assert.match(dropdown, /type DropdownSide = "top" \| "bottom"/);
   assert.match(dropdown, /export type DropdownAlign = "start" \| "end"/);
   assert.match(dropdown, /placement=\{`\$\{side\}-\$\{align\}`\}/);
@@ -129,7 +129,7 @@ test("anchoring is the semantic side/align subset composed into the Popover plac
     "raw Popper placement strings must not leak",
   );
 });
-test("the trigger is composed through Popover.Trigger so the primitive registers it (focus return), with its own press toggle disabled", () => {
+void test("the trigger is composed through Popover.Trigger so the primitive registers it (focus return), with its own press toggle disabled", () => {
   // An Anchor-only shell never registers a trigger with the Popover,
   // so the primitive's close-focus-restoration has no element to
   // return focus to. The Trigger composition registers it; the
@@ -145,7 +145,7 @@ test("the trigger is composed through Popover.Trigger so the primitive registers
   assert.match(dropdownButton, /onPressIn=\{onPressIn\}/);
   assert.match(dropdownButton, /onFocus=\{onFocus\}/);
 });
-test("refs reach the rendered button on the React 18 peer (forwardRef, not ref-as-prop), and close-focus keeps the previous-focus fallback for programmatic opens", () => {
+void test("refs reach the rendered button on the React 18 peer (forwardRef, not ref-as-prop), and close-focus keeps the previous-focus fallback for programmatic opens", () => {
   // The peer range starts at React 18, where a plain function
   // component never receives `ref` through its props — a
   // props-carried ref is dropped silently, and with it the
@@ -170,7 +170,7 @@ test("refs reach the rendered button on the React 18 peer (forwardRef, not ref-a
   assert.match(dropdownButton, /onPress=\{handlePress\}/);
   assert.match(dropdownButton, /target\?\.focus\?\.\(\);\s*context\?\.toggle\(\)/);
 });
-test("close-on-select is the context affordance (the spec's ExitContext descendant)", () => {
+void test("close-on-select is the context affordance (the spec's ExitContext descendant)", () => {
   assert.match(
     dropdown,
     /const DropdownContext = createContext<DropdownContextValue \| null>\(null\)/,
@@ -179,7 +179,7 @@ test("close-on-select is the context affordance (the spec's ExitContext descenda
   assert.match(dropdown, /return context\?\.close \?\? \(\(\) => undefined\)/);
   assert.match(dropdown, /<DropdownContext\.Provider value=\{contextValue\}>/);
 });
-test("the context carries the connected-surface geometry: side, align, and both measured widths (#474)", () => {
+void test("the context carries the connected-surface geometry: side, align, and both measured widths (#474)", () => {
   assert.match(dropdown, /side: DropdownSide/);
   assert.match(dropdown, /align: DropdownAlign/);
   assert.match(dropdown, /triggerWidth: number \| null/);
@@ -193,7 +193,7 @@ test("the context carries the connected-surface geometry: side, align, and both 
   // reopened panel lays out, its far corner counts as not touching.
   assert.match(dropdown, /setPanelWidth\(null\)/);
 });
-test("only the corners that touch are squared: the aligned corner always, the far corner only when it actually touches (#474)", () => {
+void test("only the corners that touch are squared: the aligned corner always, the far corner only when it actually touches (#474)", () => {
   assert.match(dropdown, /export function touchingCornerRadii\(/);
   assert.match(dropdown, /if \(farTouches\)/);
   assert.match(dropdown, /tokens\.radii\.zero/);
@@ -223,7 +223,7 @@ test("only the corners that touch are squared: the aligned corner always, the fa
   // Closed, the trigger computes no override at all.
   assert.match(dropdownButton, /open && context !== null/);
 });
-test("touchingCornerRadii squares only the corners that touch, for every edge/alignment combination (#474)", async () => {
+void test("touchingCornerRadii squares only the corners that touch, for every edge/alignment combination (#474)", async () => {
   // Behavioral, against the built module (the source scans above
   // cannot catch the helper returning the wrong corners).
   const { touchingCornerRadii } = await import("../../../dist/widgets/form/Dropdown.js");
@@ -254,7 +254,7 @@ test("touchingCornerRadii squares only the corners that touch, for every edge/al
     });
   }
 });
-test("farCornerTouches judges each element's far corner against the other's span, across the three width geometries (#474)", async () => {
+void test("farCornerTouches judges each element's far corner against the other's span, across the three width geometries (#474)", async () => {
   // Behavioral, against the built module. The panel and the
   // trigger each compose the two helpers with their own width
   // first: the panel farCornerTouches(panelWidth, triggerWidth),
@@ -324,12 +324,12 @@ test("farCornerTouches judges each element's far corner against the other's span
     borderBottomRightRadius: 0,
   });
 });
-test("the panel is a styled Popover.Content frame with the a11y label routed through the translator", () => {
+void test("the panel is a styled Popover.Content frame with the a11y label routed through the translator", () => {
   assert.match(dropdown, /styled\(Popover\.Content, \{/);
   assert.match(dropdown, /name: "DropdownContent"/);
   assert.match(dropdown, /platformAccessibilityProps\(\{ accessibilityLabel \}\)/);
 });
-test("DropdownButton is props-described: label/icon in, DS Button + CollapsibleIcon rendered", () => {
+void test("DropdownButton is props-described: label/icon in, DS Button + CollapsibleIcon rendered", () => {
   assert.match(dropdownButton, /from "\.\.\/actions\/Button\.js"/);
   assert.match(
     dropdownButton,
@@ -339,11 +339,11 @@ test("DropdownButton is props-described: label/icon in, DS Button + CollapsibleI
   assert.match(dropdownButton, /label: string/);
   assert.match(dropdownButton, /icon: IconName/);
 });
-test("an icon-only DropdownButton requires its accessibility label at the type level", () => {
+void test("an icon-only DropdownButton requires its accessibility label at the type level", () => {
   assert.match(dropdownButton, /label\?: undefined/);
   assert.match(dropdownButton, /accessibilityLabel: string/);
 });
-test("DropdownButton wires haspopup + expanded state and toggles through the Dropdown context", () => {
+void test("DropdownButton wires haspopup + expanded state and toggles through the Dropdown context", () => {
   assert.match(dropdownButton, /useDropdownContext\(\)/);
   assert.match(dropdownButton, /const open = context\?\.open \?\? false/);
   assert.match(dropdownButton, /accessibilityState=\{\{ expanded: open \}\}/);
@@ -358,7 +358,7 @@ test("DropdownButton wires haspopup + expanded state and toggles through the Dro
   // prop could leak through.
   assert.doesNotMatch(dropdownButton, /styled\(|<XStack|<YStack|<View/);
 });
-test("the family follows the DS hard rules: aliases only, no margins, no direct native imports, no styling props", () => {
+void test("the family follows the DS hard rules: aliases only, no margins, no direct native imports, no styling props", () => {
   for (const [name, code] of Object.entries(family)) {
     assert.doesNotMatch(code, /\binterface\s/, `${name} must use type aliases, not interfaces`);
     assert.doesNotMatch(
@@ -408,7 +408,7 @@ async function renderToHtml(element: any) {
     </TamaguiProvider>,
   );
 }
-test("SSR: a closed dropdown renders its trigger collapsed and no panel content", async () => {
+void test("SSR: a closed dropdown renders its trigger collapsed and no panel content", async () => {
   const { Dropdown, DropdownButton } = await loadRuntime();
   const html = await renderToHtml(
     <Dropdown trigger=<DropdownButton label="Recipe actions" /> accessibilityLabel="Recipe actions">
@@ -421,7 +421,7 @@ test("SSR: a closed dropdown renders its trigger collapsed and no panel content"
   assert.ok(!html.includes("PANEL CONTENT"), "a closed dropdown must not render its panel content");
   assert.ok(!html.includes("accessibilitylabel"), "no raw RN accessibility attributes may leak");
 });
-test("SSR: an open dropdown's trigger reports aria-expanded=true", async () => {
+void test("SSR: an open dropdown's trigger reports aria-expanded=true", async () => {
   const { Dropdown, DropdownButton } = await loadRuntime();
   const html = await renderToHtml(
     <Dropdown
