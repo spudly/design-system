@@ -38,6 +38,16 @@ import { StepNavControls } from "../shared/StepNavControls.js";
  *   label and the body through StepOverlay's accessory slot:
  *   heading and lines cross pre-composed (the host scales and
  *   formats), rendered by ScaledIngredientsView.
+ * - Per-step ingredients (#919): a step may carry its own
+ *   panel, which wins over the page-level panel for that
+ *   step — an explicit null on a step hides the panel for
+ *   that step, and a step without the field falls back to
+ *   the page-level panel, so a recipe with no per-step
+ *   panels renders the full list on every step exactly as
+ *   before. A host-supplied "mise en place" group for the
+ *   unreferenced ingredients of a partially linked recipe
+ *   is just the first step's own panel — nothing here
+ *   swallows a panel supplied for a step's position.
  * - Bounds follow the same page convention as the meal page:
  *   the back control is omitted on the first step, Next
  *   disables on the last, and an out-of-range index renders
@@ -74,6 +84,15 @@ export type CookingModePageStep = {
   /** The step's number within the recipe (1-based). */
   stepNumber: number;
   body: string;
+  /** This step's own scaled-ingredients panel (#919): when
+   * the field is present on the active step it wins over
+   * the page-level `ingredients` panel — pass a panel to
+   * show only the ingredients this step uses, or an
+   * explicit null to hide the panel for this step. When
+   * the field is absent, the page-level panel renders, so
+   * a recipe with no per-step panels renders exactly the
+   * full-list panel on every step, as before. */
+  ingredients?: CookingModePageIngredients | null;
 };
 
 export type CookingModePageIngredients = {
@@ -109,7 +128,10 @@ export type CookingModePageProps = {
    * (see the header's loading note) and no step content;
    * `steps` may be empty in this state. */
   loading?: boolean;
-  /** The scaled-ingredients panel; omit (or pass null) to hide it. */
+  /** The page-level scaled-ingredients panel; omit (or
+   * pass null) to hide it. A step's own `ingredients`
+   * field, when present, overrides this panel for that
+   * step (#919). */
   ingredients?: CookingModePageIngredients | null;
   /** The cook-log form as data (#871): when present, the page
    * renders the DS RatingForm (dark variant) itself in place
@@ -174,6 +196,12 @@ export function CookingModePage(props: CookingModePageProps) {
     return null;
   }
 
+  // Per-step ingredients (#919): the active step's own
+  // panel wins when the field is present — an explicit
+  // null hides the panel for that step — and the
+  // page-level panel is the fallback when it is absent.
+  const activeIngredients = current.ingredients !== undefined ? current.ingredients : ingredients;
+
   return (
     <FullScreenShell>
       <StepOverlay
@@ -182,8 +210,8 @@ export function CookingModePage(props: CookingModePageProps) {
         body={current.body}
         onDone={onDone}
         accessory={
-          ingredients ? (
-            <ScaledIngredientsView heading={ingredients.heading} lines={ingredients.lines} />
+          activeIngredients ? (
+            <ScaledIngredientsView heading={activeIngredients.heading} lines={activeIngredients.lines} />
           ) : undefined
         }
       >

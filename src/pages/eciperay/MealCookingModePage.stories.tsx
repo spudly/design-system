@@ -66,6 +66,45 @@ export const NoFooter: Story = {
   ),
 };
 
+/**
+ * The opt-in per-step ingredients panel (#919, Option A):
+ * the active step carries its own panel, rendered between
+ * the step label and the body; steps that carry none (the
+ * fixture's other steps, and every step in the stories
+ * above) render no panel, exactly as before.
+ */
+const STEP_INGREDIENT_STEPS = [
+  {
+    stepNumber: 1,
+    recipeTitle: "Creamy Tuscan Garlic Chicken",
+    body: "Sear the chicken in a hot pan with a little olive oil until deeply golden.",
+    ingredients: {
+      heading: "For this step",
+      lines: ["4 chicken breasts", "1 tbsp olive oil"],
+    },
+  },
+  {
+    stepNumber: 2,
+    recipeTitle: "Creamy Tuscan Garlic Chicken",
+    body: "Add the garlic and sun-dried tomatoes and cook until fragrant.",
+  },
+];
+
+export const WithStepIngredients: Story = {
+  render: () => (
+    <>
+      <MealCookingModePage
+        mealTitle={mealCookingFixture.mealTitle}
+        steps={STEP_INGREDIENT_STEPS}
+        stepIndex={0}
+        onPrev={() => undefined}
+        onNext={() => undefined}
+        onDone={() => undefined}
+      />
+    </>
+  ),
+};
+
 export const FirstStep: Story = {
   render: () => (
     <>
