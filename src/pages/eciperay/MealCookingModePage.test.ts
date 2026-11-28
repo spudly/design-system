@@ -152,8 +152,8 @@ test("a meal step carries the same opt-in ingredients panel (#919)", () => {
     "the accessory renders the active step's panel when one is supplied",
   );
   assert.match(stories, /export const WithStepIngredients/);
-  const story = stories.slice(stories.indexOf("export const WithStepIngredients"));
-  assert.ok(story.includes("ingredients: {"), "the story's step carries a panel");
+  const fixture = stories.slice(stories.indexOf("const STEP_INGREDIENT_STEPS"));
+  assert.ok(fixture.includes("ingredients: {"), "the story's step carries a panel");
 });
 
 test("the LoadError story pins the error state from the first frame (eciperay#338)", () => {
