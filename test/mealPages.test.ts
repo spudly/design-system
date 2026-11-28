@@ -70,7 +70,7 @@ const PAGES = [
   "MealsHubPage",
 ];
 
-test("all six B3b pages are exported from the pages barrel", () => {
+void test("all six B3b pages are exported from the pages barrel", () => {
   const index = readFileSync(join(root, "src", "pages", "index.ts"), "utf8");
   for (const name of PAGES) {
     assert.ok(index.includes(name), `${name} must be exported from src/pages/index.ts`);
@@ -81,7 +81,7 @@ test("all six B3b pages are exported from the pages barrel", () => {
   }
 });
 
-test("every B3b page is controlled: no own state, no app or react-native imports, no fetching", () => {
+void test("every B3b page is controlled: no own state, no app or react-native imports, no fetching", () => {
   for (const name of PAGES) {
     const page = pageSource(name);
     assert.ok(!page.includes("useState"), `${name} must not own state`);
@@ -91,7 +91,7 @@ test("every B3b page is controlled: no own state, no app or react-native imports
   }
 });
 
-test("MealFormPage is controlled per field and submits as a bare intent", () => {
+void test("MealFormPage is controlled per field and submits as a bare intent", () => {
   const mealForm = pageSource("MealFormPage");
   for (const prop of [
     "onTitleChange",
@@ -121,7 +121,7 @@ test("MealFormPage is controlled per field and submits as a bare intent", () => 
   );
 });
 
-test("MealPlanFormPage is controlled per field and submits as a bare intent", () => {
+void test("MealPlanFormPage is controlled per field and submits as a bare intent", () => {
   const planForm = pageSource("MealPlanFormPage");
   for (const prop of [
     "onTitleChange",
@@ -152,7 +152,7 @@ test("MealPlanFormPage is controlled per field and submits as a bare intent", ()
   );
 });
 
-test("MealFormPage servings-to-eat controls render alongside servings-to-cook (#659)", () => {
+void test("MealFormPage servings-to-eat controls render alongside servings-to-cook (#659)", () => {
   const page = pageSource("MealFormPage");
   for (const prop of ["servingsToEatByRecipeId", "onServingsToEatChange"]) {
     assert.ok(page.includes(prop), `MealFormPage must take ${prop}`);
@@ -183,7 +183,7 @@ test("MealFormPage servings-to-eat controls render alongside servings-to-cook (#
   );
 });
 
-test("MealPlanFormPage servings-to-eat controls render alongside servings-to-cook (#659)", () => {
+void test("MealPlanFormPage servings-to-eat controls render alongside servings-to-cook (#659)", () => {
   const page = pageSource("MealPlanFormPage");
   for (const prop of ["servingsToEatByRecipeId", "onRecipeServingsToEatChange"]) {
     assert.ok(page.includes(prop), `MealPlanFormPage must take ${prop}`);
@@ -214,7 +214,7 @@ test("MealPlanFormPage servings-to-eat controls render alongside servings-to-coo
   );
 });
 
-test("MealFormPage ingredient servings-to-eat round-trips blank and divergent values (#659)", () => {
+void test("MealFormPage ingredient servings-to-eat round-trips blank and divergent values (#659)", () => {
   const page = pageSource("MealFormPage");
   assert.ok(page.includes("servingsToEat: string"), "the ingredient type carries servingsToEat");
   assert.ok(
@@ -245,7 +245,7 @@ test("MealFormPage ingredient servings-to-eat round-trips blank and divergent va
   );
 });
 
-test("meal form steppers floor servings and quantity at 1 (#362)", () => {
+void test("meal form steppers floor servings and quantity at 1 (#362)", () => {
   for (const name of ["MealFormPage", "MealPlanFormPage"]) {
     const source = pageSource(name);
     const steppers = source.split("<NumberStepper").slice(1);
@@ -260,7 +260,7 @@ test("meal form steppers floor servings and quantity at 1 (#362)", () => {
   }
 });
 
-test("ShoppingListPage check-off is controlled per line with real checkbox semantics", () => {
+void test("ShoppingListPage check-off is controlled per line with real checkbox semantics", () => {
   const page = pageSource("ShoppingListPage");
   assert.ok(page.includes("isChecked"), "each line carries its checked state in");
   assert.ok(page.includes("onToggleLine"), "toggles report out through onToggleLine");
@@ -281,7 +281,7 @@ test("ShoppingListPage check-off is controlled per line with real checkbox seman
   assert.ok(page.includes("quantityLabel"), "quantities cross pre-composed");
 });
 
-test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", () => {
+void test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", () => {
   const page = pageSource("MealCookingModePage");
   for (const prop of ["stepIndex", "onPrev", "onNext", "onDone"]) {
     assert.ok(page.includes(prop), `MealCookingModePage must take ${prop}`);
@@ -309,7 +309,7 @@ test("MealCookingModePage progression is controlled and bounded by the PrevNextN
   );
 });
 
-test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", () => {
+void test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", () => {
   const page = pageSource("MealCookingModePage");
   // The header's numerator is the combined index (stepIndex + 1)
   // and its denominator is the combined total (steps.length) —
@@ -354,7 +354,7 @@ test("MealCookingModePage header numbers steps by their combined position, not t
   );
 });
 
-test("MealDetailPage members are view-models with pre-composed subtitles", () => {
+void test("MealDetailPage members are view-models with pre-composed subtitles", () => {
   const page = pageSource("MealDetailPage");
   assert.ok(page.includes("subtitle"), "member subtitles cross pre-composed");
   assert.ok(page.includes("isUnavailable"), "unavailable members render their suffix from a flag");
@@ -369,7 +369,7 @@ test("MealDetailPage members are view-models with pre-composed subtitles", () =>
   }
 });
 
-test("MealDetailPage direct ingredients render as plain rows in their own section (#440)", () => {
+void test("MealDetailPage direct ingredients render as plain rows in their own section (#440)", () => {
   const page = pageSource("MealDetailPage");
   assert.ok(page.includes("MealDetailPageIngredient"), "direct ingredients cross as view-models");
   assert.ok(
@@ -392,7 +392,7 @@ test("MealDetailPage direct ingredients render as plain rows in their own sectio
   assert.ok(!ingredientsBlock.includes("onPress"), "ingredient rows carry no press callback");
 });
 
-test("MealFormPage direct ingredients are controlled entries with an opt-in section (#440)", () => {
+void test("MealFormPage direct ingredients are controlled entries with an opt-in section (#440)", () => {
   const page = pageSource("MealFormPage");
   for (const prop of [
     "ingredients",
@@ -421,7 +421,7 @@ test("MealFormPage direct ingredients are controlled entries with an opt-in sect
   );
 });
 
-test("MealsHubPage composes MealPlansPage for the plans tab and reports the tab intent", () => {
+void test("MealsHubPage composes MealPlansPage for the plans tab and reports the tab intent", () => {
   const page = pageSource("MealsHubPage");
   assert.ok(page.includes("MealPlansPage"), "the plans tab hosts the DS MealPlansPage");
   assert.ok(page.includes("onSelectTab"), "the tab switch reports out as an intent");
@@ -447,7 +447,7 @@ test("MealsHubPage composes MealPlansPage for the plans tab and reports the tab 
   assert.ok(!page.includes("TextLink"), "MealsHubPage must not render a TextLink");
 });
 
-test("stories cover the captured states for each B3b page", () => {
+void test("stories cover the captured states for each B3b page", () => {
   const expectedStories = {
     MealFormPage: ["Default", "NoSelection", "SaveError", "WithDirectIngredients"],
     MealPlanFormPage: ["Default", "NoSelection"],
