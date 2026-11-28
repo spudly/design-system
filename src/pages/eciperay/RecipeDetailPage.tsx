@@ -288,10 +288,12 @@ export type RecipeDetailPageOverviewProps = {
    * second part (#721). The app formats it from its own data —
    * the DS never sums the prep/cook label strings. */
   totalTimeLabel?: string;
-  /** A short cooking hint, app-supplied ("Tip: Let it rest for
-   * juicier meat"): rendered as the italic line under the Start
-   * Cooking action (#721). Omit for no line. */
-  cookingTipLabel?: string;
+  /** Short cooking hints, app-supplied ("Tip: Let it rest for
+   * juicier meat"): each entry renders as its own italic line
+   * under the Start Cooking action, stacked in array order
+   * (#721; plural form #918 — replaces the singular
+   * cookingTipLabel). Omit or pass an empty list for no lines. */
+  cookingTipLabels?: string[];
   /** Transient feedback line ("Version activated"), app-held. */
   actionMessage?: string | null;
   /** The cooking-mode destination (#248: navigation crosses as
@@ -810,7 +812,7 @@ function OverviewPanel({ overview }: { overview: RecipeDetailPageOverviewProps }
  * (see DetailsPanel).
  */
 function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewProps }) {
-  const { cookingHref, cookingTipLabel } = overview;
+  const { cookingHref, cookingTipLabels } = overview;
   return (
     <Col gap="l" p="l">
       <ButtonRow>
@@ -818,11 +820,16 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
           Start Cooking
         </Button>
       </ButtonRow>
-      {cookingTipLabel ? (
-        <CenteredText variant="hint" fontStyle="italic" color="$accent">
-          {cookingTipLabel}
+      {(cookingTipLabels ?? []).map((tip, index) => (
+        <CenteredText
+          key={`${tip}-${index}`}
+          variant="hint"
+          fontStyle="italic"
+          color="$accent"
+        >
+          {tip}
         </CenteredText>
-      ) : null}
+      ))}
     </Col>
   );
 }

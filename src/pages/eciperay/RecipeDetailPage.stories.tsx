@@ -186,7 +186,10 @@ function RecipeDetailPageDemo({
             cookTimeLabel: "30m",
             categoryLabel: "Chicken",
             totalTimeLabel: "45 min",
-            cookingTipLabel: "Tip: Spoon the pan sauce over just before serving.",
+            cookingTipLabels: [
+              "Tip: Spoon the pan sauce over just before serving.",
+              "Tip: Let it rest five minutes for juicier meat.",
+            ],
           }
         : {}),
       servingsLabel: String(servings),
