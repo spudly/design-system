@@ -37,7 +37,7 @@ const preview: Preview = {
       // driver's UPDATE_GLOBALS cannot switch them to dark — the
       // deep link's theme arrives via captureTheme.ts instead (see
       // that module). Null outside capture mode.
-      const themeName = getCaptureThemeOverride() ?? (context.globals.theme as string) ?? "light";
+      const themeName = getCaptureThemeOverride() ?? (context.globals.theme as string | undefined) ?? "light";
       // Capture mode freezes the skeleton pulse (#648) so
       // loading-state captures are reproducible between the shard
       // capture and the merge-verify re-capture: provider-less

@@ -85,7 +85,7 @@ test("the story demonstrates the pinning: bound frame, overflowing content, head
   assert.ok(count, "the story must generate its content lines from a length");
   assert.ok(
     Number(count[1]) >= 25,
-    `the story's content must overflow the 480px frame (got ${count?.[1]} lines)`,
+    `the story's content must overflow the 480px frame (got ${count[1]} lines)`,
   );
   // The story composes a bounded scroller as the shell's
   // children — the self-scrolling page a real consumer

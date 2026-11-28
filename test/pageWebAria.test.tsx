@@ -255,12 +255,11 @@ test("rows translate the disabled state; the generic rows keep the button role i
   ];
   for (const [rel, role, disabled] of cases) {
     const code = readCode(rel);
-    if (role)
-      assert.match(
-        code,
-        role,
-        `${rel}: the press form's button role must go through the translator`,
-      );
+    assert.match(
+      code,
+      role,
+      `${rel}: the press form's button role must go through the translator`,
+    );
     if (disabled)
       assert.match(code, disabled, `${rel}: the disabled state must go through the translator`);
   }

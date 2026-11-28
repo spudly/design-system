@@ -146,7 +146,7 @@ function useStoryIndexLog() {
     let logged = false;
     const timer = setInterval(() => {
       if (logged) return;
-      const entries = view._storyIndex?.entries;
+      const entries = (view._storyIndex as { entries?: Record<string, { id: string; type: string }> }).entries;
       if (!entries) return;
       const stories = Object.values(entries).filter((e) => e.type === "story");
       if (stories.length === 0) return;
@@ -242,24 +242,24 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
   // the fold).
   useEffect(() => {
     if (!appCapture) return;
-    let cancelled = false;
+    const cancelledRef = { current: false };
     let started = false;
     const run = async () => {
-      if (started || cancelled) return;
+      if (started || cancelledRef.current) return;
       started = true;
       try {
         if (!captureFullPageNative) {
           throw new Error("dsvr-capture native module not linked");
         }
         const r = await captureFullPageNative(`dsvr-appcap-${nonce}.png`);
-        if (!cancelled) {
+        if (!cancelledRef.current) {
           // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
           console.log(
             `DSVR APPCAP ${nonce} ${storyId} path=${r.path} ipath=${r.internalPath} w=${r.width} h=${r.height} content=${r.contentHeight} viewport=${r.viewportHeight} root=${r.rootHeight} mode=${r.mode} scrolls=${r.scrollViews} chain=${r.chainDepth} ms=${r.drawMs} settle=${r.settleDraws}`,
           );
         }
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelledRef.current) {
           // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
           console.log(
             `DSVR APPCAP_ERROR ${nonce} ${storyId} ${error instanceof Error ? error.message : String(error)}`,
@@ -275,7 +275,7 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
     view._channel.on(STORY_RENDERED, handler);
     const fallback = setTimeout(() => { void run(); }, 6000);
     return () => {
-      cancelled = true;
+      cancelledRef.current = true;
       view._channel.off(STORY_RENDERED, handler);
       clearTimeout(fallback);
     };

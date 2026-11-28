@@ -613,7 +613,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   const scopedLoading = useLoadingScope();
   const theme = useTheme();
   const skeletonFill =
-    typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
+    typeof theme.borderColor.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   // A skeleton button never activates: it renders disabled (which
   // also withholds the link form's href below) and drops its
   // press handler at the render sites.
@@ -638,16 +638,14 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
               24,
               Math.round(
                 children.length *
-                  (ghostLabelFontSizes[size as keyof typeof ghostLabelFontSizes] ??
-                    ghostLabelFontSizes.md) *
+                  (ghostLabelFontSizes[size as keyof typeof ghostLabelFontSizes]) *
                   0.52,
               ),
             )
           : 56
       }
       height={
-        ghostLabelBoneHeights[size as keyof typeof ghostLabelBoneHeights] ??
-        ghostLabelBoneHeights.md
+        ghostLabelBoneHeights[size as keyof typeof ghostLabelBoneHeights]
       }
       borderRadius={tokens.radii.md}
     />
@@ -730,19 +728,11 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     // frame, and the label must resolve from the same values or
     // the explicit Text props would silently override them
     // (CodeRabbit finding on PR #283).
-    const labelFontSizes = {
-      sm: tokens.typography.fontSize.sm,
-      md: tokens.typography.fontSize.md,
-      lg: tokens.typography.fontSize.lg,
-    } as const;
     const callerType = rest as Pick<
       StyledLinkButtonProps,
       "fontSize" | "fontWeight" | "fontFamily"
     >;
-    const labelFontSize =
-      callerType.fontSize ??
-      labelFontSizes[size as keyof typeof labelFontSizes] ??
-      labelFontSizes.md;
+    const labelFontSize = callerType.fontSize;
     const labelFontWeight = callerType.fontWeight ?? tokens.typography.fontWeight.semibold;
     const labelFontFamily = callerType.fontFamily ?? "$body";
     return (
@@ -834,9 +824,9 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   // number, an element — is a real label. With an icon and no
   // renderable label, the button is icon-only.
   const hasLabel = Children.toArray(children).some((child) => child !== "");
-  const iconOnly = IconGlyph !== null && IconGlyph !== undefined && !hasLabel;
-  const glyphSize = glyphSizes[size as keyof typeof glyphSizes] ?? glyphSizes.md;
-  const iconOnlyBox = iconOnlyBoxes[size as keyof typeof iconOnlyBoxes] ?? iconOnlyBoxes.md;
+  const iconOnly = IconGlyph !== undefined && !hasLabel;
+  const glyphSize = glyphSizes[size as keyof typeof glyphSizes];
+  const iconOnlyBox = iconOnlyBoxes[size as keyof typeof iconOnlyBoxes];
   return (
     <StyledButton
       ref={ref}

@@ -988,7 +988,7 @@ function DetailsPanel({
           block here — the component renders its empty region when
           there is no message. */}
       <StatusMessage message={actionMessage} />
-      {showLifecycle && lifecycle ? (
+      {showLifecycle ? (
         <LifecycleSection
           lifecycle={lifecycle}
           onTweakManuallyPress={overview.onTweakManuallyPress}
