@@ -39,7 +39,7 @@ function familyOf(font: any) {
 }
 
 void test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", async () => {
-  const pkg: Record<string, any> = await loadInternalDist();
+  const pkg: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof pkg.createOnDeviceStorybookTamaguiConfig,
     "function",
@@ -70,7 +70,7 @@ void test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-theme
 });
 
 void test("on-device config registers the UiSans body and Alegreya verse stacks", async () => {
-  const pkg: Record<string, any> = await loadInternalDist();
+  const pkg: Record<string, unknown> = await loadInternalDist();
   const config = pkg.createOnDeviceStorybookTamaguiConfig();
 
   // The stacks fed to the registration: base family for body (every

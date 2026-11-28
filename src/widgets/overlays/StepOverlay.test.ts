@@ -40,7 +40,7 @@ const source = readFileSync(
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("StepOverlay is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.StepOverlay,
     "function",

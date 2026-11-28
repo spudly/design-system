@@ -22,13 +22,13 @@ import { describe, test } from "node:test";
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
     return {
       React,

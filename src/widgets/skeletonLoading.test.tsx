@@ -44,11 +44,11 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../dist/voice/index.js");
-    const loadingScope: Record<string, any> = await import("../../dist/contexts/LoadingScope.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
+    const loadingScope: Record<string, unknown> = await import("../../dist/contexts/LoadingScope.js");
     return {
       React,
       renderToString,
@@ -96,7 +96,7 @@ void test("the skeleton primitives and the clock are exported from the internal 
 });
 void test("LoadingScope and the clock internals stay off every export surface", async () => {
   // Not on the internal surface the other tests load…
-  const internalDist: Record<string, any> = await loadInternalDist();
+  const internalDist: Record<string, unknown> = await loadInternalDist();
   assert.equal(internalDist.LoadingScope, undefined, "LoadingScope is internal — composites only");
   assert.equal(internalDist.useLoadingScope, undefined, "useLoadingScope is internal");
   assert.equal(internalDist.useSkeletonOpacity, undefined, "the clock's reader hook is internal");
@@ -1348,7 +1348,7 @@ void test("T4: the approved spinner survivors keep their Spinners", () => {
 // never the pages barrel: the barrel also pulls the pages that
 // import react-native directly (BoundedList's FlatList), whose
 // Flow-typed sources this harness cannot parse.
-let pagesPromise: Promise<Record<string, any>> | undefined;
+let pagesPromise: Promise<Record<string, unknown>> | undefined;
 function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([
@@ -1360,7 +1360,7 @@ function loadPages() {
       import("../../dist/pages/eciperay/TagsPage.js"),
       import("../../dist/pages/eciperay/RecipeDetailPage.js"),
     ]);
-    return Object.assign({}, ...modules) as Record<string, any>;
+    return Object.assign({}, ...modules) as Record<string, unknown>;
   })();
   return pagesPromise;
 }

@@ -12,17 +12,17 @@
  */
 import { loadInternalDist } from "./internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-export function loadLegalDocumentRuntime(): Promise<Record<string, any>> {
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
+export function loadLegalDocumentRuntime(): Promise<Record<string, unknown>> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../dist/voice/index.js");
-    const { LegalDocumentPage }: Record<string, any> =
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures: Record<string, unknown> = await import("../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js");
+    const { LegalDocumentPage }: Record<string, unknown> =
       await import("../dist/pages/eciperay/LegalDocumentPage.js");
     return {
       React,

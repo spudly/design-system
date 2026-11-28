@@ -28,9 +28,9 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 async function loadPage() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const shell: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
-  const page: Record<string, any> =
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+  const page: Record<string, unknown> =
     await import("../../../dist/pages/memorize/MemorizeSettingsPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, ...page };
 }

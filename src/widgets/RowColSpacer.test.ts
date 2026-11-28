@@ -30,7 +30,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const dist: Record<string, any> = await loadInternalDist();
+const dist: Record<string, unknown> = await loadInternalDist();
 const resolve = dist.resolveLayoutStyle as (
   axis: "row" | "col",
   props: Record<string, unknown>,

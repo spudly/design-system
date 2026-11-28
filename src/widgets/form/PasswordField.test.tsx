@@ -26,16 +26,16 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
     return { React, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...dist };
   })();
   return runtimePromise;

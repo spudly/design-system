@@ -45,7 +45,7 @@ import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme }: Record<string, any> =
+const { tokens, baseTheme, eciperayTheme, memorizeTheme }: Record<string, unknown> =
   await loadInternalDist();
 
 void test("the base sans stack leads with Raleway on every platform", () => {

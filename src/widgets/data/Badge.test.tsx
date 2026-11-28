@@ -97,7 +97,7 @@ void describe("badgeSelectable", () => {
       const reactModule = await import("react");
       const React = reactModule.default;
       const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const distRuntime = await loadInternalDist();
       return {
         React,
@@ -216,7 +216,7 @@ void describe("badgeRemovable", () => {
       const reactModule = await import("react");
       const React = reactModule.default;
       const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const distRuntime = await loadInternalDist();
       return { React, renderToString, TamaguiProvider, ...distRuntime };
     })();
@@ -272,7 +272,7 @@ void describe("badgeRemovable", () => {
 });
 void describe("badgeTagForm", async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   void test("Badge is exported and TagPill is gone (#183)", () => {
     assert.equal(typeof dist.Badge, "function", "Badge must be exported");
     assert.equal(dist.TagPill, undefined, "TagPill must not be exported");

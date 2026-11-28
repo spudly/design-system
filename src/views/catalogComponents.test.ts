@@ -51,7 +51,7 @@ import { test } from "node:test";
 import { loadInternalDist } from "../../test/internalDist.js";
 
 void test("the catalog views are exported from their built internal barrels", async () => {
-  const distViews: Record<string, any> = await import("../../dist/views/index.js");
+  const distViews: Record<string, unknown> = await import("../../dist/views/index.js");
   for (const name of ["CatalogFiltersBar", "CatalogHeader"]) {
     assert.equal(
       typeof distViews[name],
@@ -62,7 +62,7 @@ void test("the catalog views are exported from their built internal barrels", as
 });
 
 void test("the middleman list states are not shipped (PR #320)", async () => {
-  const dist: Record<string, any> = await import("../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js");
   for (const name of ["ListErrorState", "ListLoadingFooter", "ListLoadingState", "LoadingGate"]) {
     assert.equal(
       dist[name],
@@ -75,11 +75,11 @@ void test("the middleman list states are not shipped (PR #320)", async () => {
 async function renderBar(props: Record<string, unknown>): Promise<string> {
   const { createElement: h } = await import("react");
   const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
   const distRuntime = await loadInternalDist();
   const { createTamaguiConfig, baseTheme, CatalogFiltersBar } = distRuntime;
-  const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
+  const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
+  const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
     h(
@@ -147,8 +147,8 @@ void test("the open chooser offers only the filters not yet added, under caller 
 void test("CatalogHeader renders its title as the heading over its controls", async () => {
   const { createElement: h } = await import("react");
   const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-  const dist: Record<string, any> = await loadInternalDist();
+  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+  const dist: Record<string, unknown> = await loadInternalDist();
   const config = dist.createTamaguiConfig(dist.baseTheme);
   const html = renderToString(
     h(

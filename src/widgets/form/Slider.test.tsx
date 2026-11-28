@@ -75,7 +75,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
-const dist: Record<string, any> = await loadInternalDist();
+const dist: Record<string, unknown> = await loadInternalDist();
 function codeOf(rel: string) {
   const source = readFileSync(join(root, rel), "utf8");
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -233,10 +233,10 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distModule: Record<string, any> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const distModule: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
     return {
       React,
       renderToString,

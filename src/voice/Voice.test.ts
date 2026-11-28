@@ -27,15 +27,15 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceModule: Record<string, any> = await import("../../dist/voice/index.js");
-    const voiceFixtures: Record<string, any> = await import("../../dist/voice/fixtures.js");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     return { React, renderToString, ...dist, ...voiceModule, ...voiceFixtures };
   })();
   return runtimePromise;

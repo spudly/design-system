@@ -38,8 +38,8 @@ import "../../../test/registerSvgStub.js";
 
 const onReload = () => { /* noop */ };
 
-const distViews: Record<string, any> = await import("../../../dist/views/index.js");
-const distWidgets: Record<string, any> = await import("../../../dist/widgets/index.js");
+const distViews: Record<string, unknown> = await import("../../../dist/views/index.js");
+const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
 // The built root's type surface (a dist artifact, not source):
 // views must not appear on it.
 const rootTypes = readFileSync(

@@ -49,7 +49,7 @@ const {
   quietDawnTagColorShades,
   createTamaguiConfig,
   createStorybookTamaguiConfig,
-}: Record<string, any> = await loadInternalDist();
+}: Record<string, unknown> = await loadInternalDist();
 
 /** The legacy app palette, in display order (the pre-#207 raw hexes). */
 const legacyPalette = [
@@ -134,7 +134,7 @@ void test("registered Tamagui themes expose the active brand's tag hexes", () =>
 });
 
 void test("the shared tag-color resolver hook ships in the built widgets module", async () => {
-  const hookModule: Record<string, any> = await import("../../dist/widgets/tagColors.js");
+  const hookModule: Record<string, unknown> = await import("../../dist/widgets/tagColors.js");
   assert.equal(typeof hookModule.useTagColorResolver, "function");
 });
 

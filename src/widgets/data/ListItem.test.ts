@@ -50,7 +50,7 @@ const rowTextCode = rowTextSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("ListItem is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.ListItem,
     "function",

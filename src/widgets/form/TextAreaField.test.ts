@@ -22,7 +22,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
 
 void test("TextAreaField is exported and MultilineField is gone (#180)", () => {
   assert.equal(typeof dist.TextAreaField, "function", "TextAreaField must be exported");

@@ -92,7 +92,7 @@ void test("Spinner stays free of react-native-svg and react-native imports (#178
   assert.doesNotMatch(code, /\binterface\s/);
 });
 void test("the dist root still loads in plain Node with the ring in its graph (#178)", async () => {
-  const mod: Record<string, any> = await loadInternalDist();
+  const mod: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof mod.Spinner, "function");
 });
 
@@ -106,8 +106,8 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,

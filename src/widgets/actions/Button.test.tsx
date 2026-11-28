@@ -306,14 +306,14 @@ void describe("buttonIcon", () => {
 
   // Runtime imports are lazy, like the buttonWebAria block in this file, so the
   // source scans still report when the build output is missing.
-  let runtimePromise: Promise<Record<string, any>> | undefined;
+  let runtimePromise: Promise<Record<string, unknown>> | undefined;
   function loadRuntime() {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
       const React = reactModule.default;
       const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-      const dist: Record<string, any> = await loadInternalDist();
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+      const dist: Record<string, unknown> = await loadInternalDist();
       return {
         React,
         renderToString,
@@ -650,8 +650,8 @@ void describe("buttonWebAria", () => {
       const reactModule = await import("react");
       const React = reactModule.default;
       const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-      const dist: Record<string, any> = await loadInternalDist();
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+      const dist: Record<string, unknown> = await loadInternalDist();
       return {
         React,
         renderToString,

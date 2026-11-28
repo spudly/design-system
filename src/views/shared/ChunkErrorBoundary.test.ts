@@ -33,7 +33,7 @@ import { test } from "node:test";
 
 // The boundary itself is a view (#470); the Alert and Button it
 // composes are widgets, so the runtime surface spans both barrels.
-const dist: Record<string, any> = {
+const dist: Record<string, unknown> = {
   ...(await import("../../../dist/widgets/index.js")),
   ...(await import("../../../dist/views/index.js")),
 };

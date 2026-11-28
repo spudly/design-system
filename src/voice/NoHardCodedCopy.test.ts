@@ -52,19 +52,19 @@ import { loadInternalDist } from "../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const baselinePath = join(here, "hardCodedCopyBaseline.json");
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
-    const pages: Record<string, any> = {};
+    const pages: Record<string, unknown> = {};
     for (const name of ["SignInPage", "FeedbackPage"]) {
       Object.assign(pages, await import(`../../dist/pages/eciperay/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
+    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     return {
       h,
       renderToString,

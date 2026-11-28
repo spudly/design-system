@@ -131,8 +131,8 @@ function loadRuntime() {
       ...(await import("../../../dist/tamagui.config.js")),
       ...(await import("../../../dist/widgets/index.js")),
     };
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
     return {
       React,
       renderToString,

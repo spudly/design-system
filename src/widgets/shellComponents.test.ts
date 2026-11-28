@@ -30,7 +30,7 @@ function code(file: string) {
 }
 
 void test("the shell components are exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of ["SectionHeading", "Toolbar"]) {
     assert.equal(
       typeof dist[name],

@@ -20,22 +20,22 @@ import { describe, test } from "node:test";
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const labelRowModule: Record<string, any> =
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const labelRowModule: Record<string, unknown> =
       await import("../../../dist/widgets/data/LabelRow.js");
     return { React, renderToString, TamaguiProvider, ...dist, ...labelRowModule };
   })();
   return runtimePromise;
 }
 
-async function renderRow(props: Record<string, any>) {
+async function renderRow(props: Record<string, unknown>) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, LabelRow } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);

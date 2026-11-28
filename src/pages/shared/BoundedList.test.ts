@@ -69,12 +69,12 @@ register(
     )}`,
 );
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
-    const dist: Record<string, any> = await loadInternalDist();
-    const list: Record<string, any> = await import("../../../dist/pages/shared/BoundedList.js");
-    const rn: Record<string, any> = await import("react-native");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+    const rn: Record<string, unknown> = await import("react-native");
     return { ...dist, BoundedList: list.BoundedList, FlatList: rn.FlatList, View: rn.View };
   })();
   return runtimePromise;
@@ -190,7 +190,7 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     { id: "v1", reference: "Ether 12:27", text: "And if men come unto me" },
     { id: "v2", reference: "Moroni 10:4", text: "And when ye shall receive these things" },
   ];
-  const verseSearch: Record<string, any> =
+  const verseSearch: Record<string, unknown> =
     await import("../../../dist/pages/memorize/VerseSearchPage.js");
   const searchTree = verseSearch.VerseSearchPage({
     query: "weakness",
@@ -203,7 +203,7 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     onAddVerse: () => { /* noop */ },
   });
   assert.ok(findByType(searchTree, BoundedList), "VerseSearchPage must render BoundedList");
-  const review: Record<string, any> =
+  const review: Record<string, unknown> =
     await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
   const reviewTree = review.MemorizeReviewPage({
     verses,
@@ -211,7 +211,7 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     onForgotPress: () => { /* noop */ },
   });
   assert.ok(findByType(reviewTree, BoundedList), "MemorizeReviewPage must render BoundedList");
-  const mine: Record<string, any> = await import("../../../dist/pages/memorize/MyVersesPage.js");
+  const mine: Record<string, unknown> = await import("../../../dist/pages/memorize/MyVersesPage.js");
   const mineTree = mine.MyVersesPage({
     verses: verses.map((v) => ({ ...v, drillHref: `/drill/${v.id}`, status: "learning" })),
     onRemoveVerse: () => { /* noop */ },

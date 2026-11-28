@@ -76,8 +76,8 @@ const ICONS: [string, string | null][] = [
 
 type IconElementData = Record<string, string>;
 
-async function loadIcon(name: string): Promise<Record<string, any>> {
-  return (await import(`../../dist/icons/${name}.js`)) as Record<string, any>;
+async function loadIcon(name: string): Promise<Record<string, unknown>> {
+  return (await import(`../../dist/icons/${name}.js`)) as Record<string, unknown>;
 }
 
 /**

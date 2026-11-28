@@ -94,7 +94,7 @@ void test("the shell is BigFooterShell around the plain ScreenContainer; section
 
 void test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
   const { LandingPage, Button } = await loadRuntime();
-  const stackModule: Record<string, any> =
+  const stackModule: Record<string, unknown> =
     await import("../../../dist/widgets/actions/StackedButtonRow.js");
   const tree = LandingPage({ ...sentinelProps });
   const row = findAllByType(tree, stackModule.StackedButtonRow)[0];
@@ -142,13 +142,13 @@ function loadRuntime() {
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const shellModule: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const shellModule: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
-    const { LandingPage }: Record<string, any> =
+    const { LandingPage }: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/LandingPage.js");
     return {
       React,
@@ -316,9 +316,9 @@ void test("SSR: sections render in frame order — hero, CTAs, then the feature 
 
 void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
   const { LandingPage } = await loadRuntime();
-  const consentModule: Record<string, any> =
+  const consentModule: Record<string, unknown> =
     await import("../../../dist/views/shared/ConsentBannerView.js");
-  const installModule: Record<string, any> =
+  const installModule: Record<string, unknown> =
     await import("../../../dist/views/shared/InstallBannerView.js");
   const bare = LandingPage({ ...sentinelProps });
   assert.equal(

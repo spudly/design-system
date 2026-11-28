@@ -35,7 +35,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 void test("MainLandmark is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.MainLandmark,
     "function",
@@ -49,7 +49,7 @@ void test("MainLandmarkProps is a type-only export from the built components bar
 });
 
 void test("MainLandmark renders the growing web column with the main role and its children", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.MainLandmark({ children: "Page content" });
   // Capture through the Col MainLandmark composes (#746) to the
   // stack it renders: the landmark's contract lives in the

@@ -26,14 +26,14 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
-    const pages: Record<string, any> = {};
+    const pages: Record<string, unknown> = {};
     for (const name of [
       "eciperay/SignInPage",
       "eciperay/SignUpPage",
@@ -42,8 +42,8 @@ function loadRuntime() {
     ]) {
       Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
     return {
       h,
       renderToString,
@@ -58,7 +58,7 @@ function loadRuntime() {
 }
 
 /** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<string, any>) {
+function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<string, unknown>) {
   return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
 }
 

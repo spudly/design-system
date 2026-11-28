@@ -42,7 +42,7 @@ function getConfigMaybe() {
 void test("importing the package's internal modules registers no global Tamagui config", async () => {
   assert.equal(getConfigMaybe(), undefined, "no config before import");
 
-  const pkg: Record<string, any> = await loadInternalDist();
+  const pkg: Record<string, unknown> = await loadInternalDist();
 
   assert.equal(
     getConfigMaybe(),
@@ -63,7 +63,7 @@ void test("importing the package's internal modules registers no global Tamagui 
 });
 
 void test("createTamaguiConfig installs the caller's brand as the global config", async () => {
-  const { createTamaguiConfig, eciperayTheme, memorizeTheme }: Record<string, any> =
+  const { createTamaguiConfig, eciperayTheme, memorizeTheme }: Record<string, unknown> =
     await loadInternalDist();
 
   const config = createTamaguiConfig(eciperayTheme);
@@ -79,7 +79,7 @@ void test("createTamaguiConfig installs the caller's brand as the global config"
 });
 
 void test("resolveFontFamily attaches the declared static faces on native, none on web (#326)", async () => {
-  const { resolveFontFamily, tokens }: Record<string, any> = await loadInternalDist();
+  const { resolveFontFamily, tokens }: Record<string, unknown> = await loadInternalDist();
   const { fontFamily } = tokens.typography;
 
   // The faces Tamagui registers for the base brand on either native

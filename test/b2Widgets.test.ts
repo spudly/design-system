@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url";
 import { loadInternalDist } from "./internalDist.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dist: Record<string, any> = await loadInternalDist();
+const dist: Record<string, unknown> = await loadInternalDist();
 
 function source(name: string) {
   // Widgets live in per-category directories under src/widgets

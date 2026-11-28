@@ -26,7 +26,7 @@
  *   carries the negative control.
  */
 export function makeRenderToHtml(
-  loadRuntime: () => Promise<Record<string, any>>,
+  loadRuntime: () => Promise<Record<string, unknown>>,
 ): (element: any) => Promise<string> {
   return async function renderToHtml(element: any) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();

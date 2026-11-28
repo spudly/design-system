@@ -29,7 +29,7 @@ function codeOf(rel: string) {
 }
 const picker = codeOf("src/widgets/form/AutocompletePicker.tsx");
 void test("AutocompletePicker is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof dist.AutocompletePicker, "function");
 });
 void test("the search contract is controlled: text out, results and searching flag in", () => {
@@ -138,13 +138,13 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { MealFormPage }: Record<string, any> =
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const { MealFormPage }: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/MealFormPage.js");
-    const { MealPlanFormPage }: Record<string, any> =
+    const { MealPlanFormPage }: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/MealPlanFormPage.js");
     return {
       React,
@@ -560,10 +560,10 @@ void describe("autocompletePickerReview", () => {
       const reactModule = await import("react");
       const React = reactModule.default;
       const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-      const dist: Record<string, any> = await loadInternalDist();
-      const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-      const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+      const dist: Record<string, unknown> = await loadInternalDist();
+      const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+      const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
       return {
         React,
         renderToString,

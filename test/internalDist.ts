@@ -21,7 +21,7 @@
  * Loads lazily so a test file's source-scan tests still run when
  * the build output is missing.
  */
-export async function loadInternalDist(): Promise<Record<string, any>> {
+export async function loadInternalDist(): Promise<Record<string, unknown>> {
   const [components, views, themes, tagColors, tokens, config] = await Promise.all([
     import("../dist/widgets/index.js"),
     import("../dist/views/index.js"),

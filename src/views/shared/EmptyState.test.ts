@@ -11,9 +11,9 @@ import { test } from "node:test";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 async function load() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const view: Record<string, any> = await import("../../../dist/views/shared/EmptyState.js");
-  const icons: Record<string, any> = await import("../../../dist/icons/iconRegistry.js");
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const view: Record<string, unknown> = await import("../../../dist/views/shared/EmptyState.js");
+  const icons: Record<string, unknown> = await import("../../../dist/icons/iconRegistry.js");
   return { ...dist, ...view, iconsByName: icons.iconsByName };
 }
 

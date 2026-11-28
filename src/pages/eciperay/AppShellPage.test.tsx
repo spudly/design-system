@@ -117,25 +117,25 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const shellModule: Record<string, any> =
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const shellModule: Record<string, unknown> =
       await import("../../../dist/widgets/content/BigFooter.js");
-    const { AppShellPage }: Record<string, any> =
+    const { AppShellPage }: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/AppShellPage.js");
-    const { TabbedShellPage }: Record<string, any> =
+    const { TabbedShellPage }: Record<string, unknown> =
       await import("../../../dist/pages/memorize/TabbedShellPage.js");
-    const distViews: Record<string, any> = await import("../../../dist/views/index.js");
-    const distWidgets: Record<string, any> = await import("../../../dist/widgets/index.js");
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const distViews: Record<string, unknown> = await import("../../../dist/views/index.js");
+    const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
     return {
       React,
       renderToString,

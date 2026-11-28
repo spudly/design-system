@@ -17,19 +17,19 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const pageModule: Record<string, any> = await import("../../../dist/pages/eciperay/RouteErrorPage.js");
-    const distWidgets: Record<string, any> = await import("../../../dist/widgets/index.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const pageModule: Record<string, unknown> = await import("../../../dist/pages/eciperay/RouteErrorPage.js");
+    const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
     return {
       React,
       renderToString,
@@ -44,7 +44,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderRouteError(props: Record<string, any>) {
+async function renderRouteError(props: Record<string, unknown>) {
   const {
     React,
     renderToString,

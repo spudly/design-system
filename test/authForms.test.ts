@@ -285,7 +285,7 @@ void test("TextLink's muted tone is the muted role on both frames, under an expl
 });
 
 void test("the built dist exports the auth forms and LegalSection", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of [...FORMS, "LegalSection"]) {
     assert.equal(typeof dist[name], "function", `${name} is exported from dist`);
   }

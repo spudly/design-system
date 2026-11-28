@@ -69,7 +69,7 @@ const fieldShellSource = readFileSync(join(componentsDir, "form/FieldShell.tsx")
 const buttonCode = code("actions/Button.tsx");
 
 void test("the layout components are exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of ["ButtonRow", "FieldRow", "Center"]) {
     assert.equal(
       typeof dist[name],
@@ -220,7 +220,7 @@ void test("Button's grow keeps a content-sized basis in both forms (no wrapping-
 });
 
 void test("the filter-bar shells are exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     dist.FilterBar,
     undefined,

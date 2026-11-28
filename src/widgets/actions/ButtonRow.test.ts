@@ -32,7 +32,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 void test("ButtonRow is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.ButtonRow,
     "function",
@@ -52,7 +52,7 @@ void test("ButtonRowProps is a type-only export from the built components barrel
 });
 
 void test("without equal, children pass through unsized", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const first = createElement("span", { key: "a" }, "One");
   const second = createElement("span", { key: "b" }, "Two");
   const element = dist.ButtonRow({ children: [first, second] });
@@ -60,7 +60,7 @@ void test("without equal, children pass through unsized", async () => {
 });
 
 void test("the equal row sizes its buttons itself: flex 1 with the 40% floor", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.ButtonRow({
     equal: true,
     children: [
@@ -82,7 +82,7 @@ void test("the equal row sizes its buttons itself: flex 1 with the 40% floor", a
 });
 
 void test("generated keys are collision-free against caller-supplied keys", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.ButtonRow({
     equal: true,
     children: [
@@ -97,7 +97,7 @@ void test("generated keys are collision-free against caller-supplied keys", asyn
 });
 
 void test("elements lifted out of a fragment are re-keyed under the fragment's scope", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.ButtonRow({
     equal: true,
     children: [
@@ -114,7 +114,7 @@ void test("elements lifted out of a fragment are re-keyed under the fragment's s
 });
 
 void test("non-element children in an equal row are wrapped, not dropped", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.ButtonRow({ equal: true, children: ["Just text", null, false] });
   const items = element.props.children.flat().filter(Boolean);
   assert.equal(items.length, 1);

@@ -31,7 +31,7 @@ function readCode(name: string) {
 const brandLink = readCode("actions/BrandLink.tsx");
 const footer = readCode("content/BigFooter.tsx");
 void test("BrandLink is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.BrandLink,
     "function",
@@ -90,8 +90,8 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
@@ -121,7 +121,7 @@ void test("SSR: BrandLink renders as a real anchor carrying the given href", asy
 });
 void test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
   await loadRuntime();
-  const { BigFooter }: Record<string, any> =
+  const { BigFooter }: Record<string, unknown> =
     await import("../../dist/widgets/content/BigFooter.js");
   const html = await renderToHtml(
     <BigFooter

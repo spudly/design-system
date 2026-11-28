@@ -44,9 +44,9 @@ function findAllByType(node: any, type: any, out: any[] = []): any[] {
 
 async function loadRow() {
   const runtime = await loadRuntime();
-  const rowModule: Record<string, any> = await import("../../../dist/pages/shared/recipeRow.js");
-  const mediaRow: Record<string, any> = await import("../../../dist/widgets/data/MediaRow.js");
-  const formWidgets: Record<string, any> =
+  const rowModule: Record<string, unknown> = await import("../../../dist/pages/shared/recipeRow.js");
+  const mediaRow: Record<string, unknown> = await import("../../../dist/widgets/data/MediaRow.js");
+  const formWidgets: Record<string, unknown> =
     await import("../../../dist/widgets/form/RatingStars.js");
   return {
     ...runtime,
@@ -125,18 +125,18 @@ void test("the shared row renders no log-cook control when the host omits the ca
   );
 });
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const pages: Record<string, any> = await import("../../../dist/pages/eciperay/HomePage.js");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const pages: Record<string, unknown> = await import("../../../dist/pages/eciperay/HomePage.js");
     return {
       React,
       renderToString,
@@ -150,7 +150,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderHome(props: Record<string, any>) {
+async function renderHome(props: Record<string, unknown>) {
   const {
     React,
     renderToString,

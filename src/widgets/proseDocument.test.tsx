@@ -37,7 +37,7 @@ const source = readFileSync(
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 const componentsBarrel = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
 void test("ProseDocument is not a library component — the page carries the model types", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     dist.ProseDocument,
     undefined,

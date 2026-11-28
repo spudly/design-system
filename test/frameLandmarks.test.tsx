@@ -139,17 +139,17 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { LegalDocumentPage }: Record<string, any> =
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { LegalDocumentPage }: Record<string, unknown> =
       await import("../dist/pages/eciperay/LegalDocumentPage.js");
-    const { RecipeDetailPage }: Record<string, any> =
+    const { RecipeDetailPage }: Record<string, unknown> =
       await import("../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, any> =
+    const { eciperayFooterFixture }: Record<string, unknown> =
       await import("../dist/pages/shared/fixtures.js");
     // BigFooter is internal (not in the components barrel, #410/#298):
     // load its dist module directly, like the icons module's tests do.
-    const { BigFooter }: Record<string, any> = await import("../dist/widgets/content/BigFooter.js");
+    const { BigFooter }: Record<string, unknown> = await import("../dist/widgets/content/BigFooter.js");
     return {
       React,
       renderToString,
@@ -169,8 +169,8 @@ async function renderToHtml(element: any) {
   // #539: compositions under test can contain voice-reading widgets
   // (the recipe page's overview panel); supply the fixture voice
   // the same way the whole-page-flow helper does.
-  const { VoiceProvider }: Record<string, any> = await import("../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, any> = await import("../dist/voice/fixtures.js");
+  const { VoiceProvider }: Record<string, unknown> = await import("../dist/voice/index.js");
+  const { fixtureVoice }: Record<string, unknown> = await import("../dist/voice/fixtures.js");
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">

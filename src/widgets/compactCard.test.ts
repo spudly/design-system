@@ -28,7 +28,7 @@ const source = readFileSync(join(root, "src", "widgets", "layout", "Card.tsx"), 
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("CompactCard is gone — the treatment lives on Card as a variant", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.Card,
     "function",

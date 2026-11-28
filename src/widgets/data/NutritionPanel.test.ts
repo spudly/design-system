@@ -25,7 +25,7 @@ const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "Nu
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("NutritionPanel is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.NutritionPanel,
     "function",

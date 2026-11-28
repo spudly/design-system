@@ -59,7 +59,7 @@ const mediaRow = page.slice(page.indexOf("const textBlockStyle"), page.indexOf("
 const ratingStars = page.slice(page.indexOf("const STAR_STEPS"));
 
 void test("the page-local row and star control are not exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of ["MediaRow", "RatingStars"]) {
     assert.equal(
       dist[name],

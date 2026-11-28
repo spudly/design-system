@@ -31,7 +31,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { eciperayTheme, memorizeTheme, createTamaguiConfig }: Record<string, any> =
+const { eciperayTheme, memorizeTheme, createTamaguiConfig }: Record<string, unknown> =
   await loadInternalDist();
 
 function rgb(hex: any) {

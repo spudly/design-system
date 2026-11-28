@@ -48,7 +48,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 void test("ScrollRegion is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.ScrollRegion,
     "function",
@@ -83,22 +83,22 @@ void test("native keeps the region's single ScrollView; the web path renders no 
 
 // Runtime imports are lazy, like the other contract tests, so the
 // source scans still run when the build output is missing.
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const { loadInternalDist } = await import("../../../test/internalDist.js");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { ScrollRegion }: Record<string, any> =
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { ScrollRegion }: Record<string, unknown> =
       await import("../../../dist/widgets/layout/ScrollRegion.js");
-    const { BigFooterShell }: Record<string, any> =
+    const { BigFooterShell }: Record<string, unknown> =
       await import("../../../dist/widgets/content/BigFooter.js");
-    const { RecipeDetailPage }: Record<string, any> =
+    const { RecipeDetailPage }: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, any> =
+    const { eciperayFooterFixture }: Record<string, unknown> =
       await import("../../../dist/pages/shared/fixtures.js");
     return {
       React,

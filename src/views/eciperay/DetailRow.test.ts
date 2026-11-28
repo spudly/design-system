@@ -27,7 +27,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 void test("DetailRow is exported from the built internal views barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.DetailRow,
     "function",
@@ -41,7 +41,7 @@ void test("DetailRowProps is a type-only export from the built views barrel", ()
 });
 
 void test("DetailRow renders a space-between hairline row with its text treatments", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
   const element = dist.DetailRow({ label: "Calories", value: "1,800" });
   // #746: the row is a Row — space-between is its `between`
   // alignment prop and the $2 vertical padding is the subset's

@@ -53,10 +53,10 @@ register(
 );
 
 async function loadPage() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const shell: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, any> = await import("../../../dist/pages/shared/BoundedList.js");
-  const page: Record<string, any> = await import("../../../dist/pages/memorize/VerseSearchPage.js");
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/VerseSearchPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
 }
 
@@ -85,7 +85,7 @@ const RESULTS = [
   },
 ];
 
-function baseProps(overrides: Record<string, any> = {}) {
+function baseProps(overrides: Record<string, unknown> = {}) {
   return {
     query: "weakness",
     onQueryChange: (_v: string) => { /* noop */ },

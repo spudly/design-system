@@ -216,14 +216,14 @@ function loadRuntime() {
     const reactModule = await import("react");
     const React = reactModule.default;
     const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the two pages under test are loaded from
     // their own modules — both are plain component compositions.
-    const { MealPlansPage }: Record<string, any> =
+    const { MealPlansPage }: Record<string, unknown> =
       await import("../dist/pages/eciperay/MealPlansPage.js");
-    const { MealsHubPage }: Record<string, any> =
+    const { MealsHubPage }: Record<string, unknown> =
       await import("../dist/pages/eciperay/MealsHubPage.js");
     return {
       React,
