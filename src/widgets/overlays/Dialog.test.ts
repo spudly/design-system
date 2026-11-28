@@ -6,12 +6,12 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-describe("dialogFocusContainment", () => {
+void describe("dialogFocusContainment", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const source = readFileSync(join(here, "../../..", "src", "widgets", "overlays", "Dialog.tsx"), "utf8");
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("Dialog is exported from the built internal components barrel", async () => {
+  void test("Dialog is exported from the built internal components barrel", async () => {
     const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
     assert.equal(
       typeof dist.Dialog,
@@ -20,7 +20,7 @@ describe("dialogFocusContainment", () => {
     );
   });
 
-  test("an open web dialog registers a capture-phase Tab containment listener (#391)", () => {
+  void test("an open web dialog registers a capture-phase Tab containment listener (#391)", () => {
     assert.match(code, /document\.addEventListener\("keydown", handleTabContainment, true\);/);
     assert.match(code, /document\.removeEventListener\("keydown", handleTabContainment, true\);/);
     assert.match(code, /if \(!open \|\| !isWeb \|\| typeof document === "undefined"\) \{/);
@@ -28,7 +28,7 @@ describe("dialogFocusContainment", () => {
     assert.match(code, /\}, \[open\]\);/);
   });
 
-  test("Tab is swallowed only when the dialog content holds no effectively tabbable element (#391)", () => {
+  void test("Tab is swallowed only when the dialog content holds no effectively tabbable element (#391)", () => {
     // Effective tabbability, not selector shape (Copilot + CodeRabbit
     // review on PR #392): hidden inputs, disabled controls,
     // negative-tabindex-only controls, and unrendered elements are
@@ -82,7 +82,7 @@ describe("dialogFocusContainment", () => {
     assert.doesNotMatch(code, /stopPropagation/);
   });
 
-  test("only the topmost modal intercepts Tab — a covered dialog stands down (#391)", () => {
+  void test("only the topmost modal intercepts Tab — a covered dialog stands down (#391)", () => {
     // Stacked dialogs: a text-only dialog left open beneath a newer
     // modal must not swallow Tab for the dialog above it (Copilot +
     // CodeRabbit review on PR #392). DS layers are arbitrated by
@@ -105,13 +105,13 @@ describe("dialogFocusContainment", () => {
     assert.match(code, /if \(covered\) \{\s+return;\s+\}/);
   });
 
-  test("focus outside the dialog is pulled back onto the landing wrapper inside it (#391)", () => {
+  void test("focus outside the dialog is pulled back onto the landing wrapper inside it (#391)", () => {
     assert.match(code, /content\.closest\("dialog"\)/);
     assert.match(code, /frame\.querySelector\('\[tabindex="-1"\]'\)/);
     assert.match(code, /landing\.focus\(\)/);
   });
 
-  test("a details with no summary child counts as a Tab stop, and the fallback landing is focusable (#391)", () => {
+  void test("a details with no summary child counts as a Tab stop, and the fallback landing is focusable (#391)", () => {
     // Copilot review on PR #392 (head fbf5aea): a details without
     // an explicit summary gets a UA fallback summary that is a
     // real Tab stop but not in the DOM, so the details element
@@ -132,7 +132,7 @@ describe("dialogFocusContainment", () => {
     );
   });
 
-  test("a covered dialog stands down for the DS layer above it — the registry arbitrates, not focus (#394)", () => {
+  void test("a covered dialog stands down for the DS layer above it — the registry arbitrates, not focus (#394)", () => {
     // Issue #394 (Stephen's Option A ruling): which presented
     // DS layer is active is decided by the modal registry from
     // recorded presentation — ancestry and presentation order.
@@ -185,7 +185,7 @@ describe("dialogFocusContainment", () => {
     assert.match(code, /!registeredModalRoots\(\)\.has\(foreignModal\)/);
   });
 
-  test("the f0fd374 review round: invisible ARIA-only frames, editable details, stray summaries (#391)", () => {
+  void test("the f0fd374 review round: invisible ARIA-only frames, editable details, stray summaries (#391)", () => {
     // Copilot review on PR #392 (head f0fd374), three findings:
     // (1) a later foreign <dialog aria-modal> with
     // visibility:hidden still has client rects but covers
@@ -209,7 +209,7 @@ describe("dialogFocusContainment", () => {
     assert.match(code, /if \(!\(parent instanceof HTMLDetailsElement\)\) \{\s+return false;\s+\}/);
   });
 
-  test("summary and image-map stops follow the native rules (#391)", () => {
+  void test("summary and image-map stops follow the native rules (#391)", () => {
     // Copilot review on PR #392 (head 3bbf165): only the FIRST
     // summary child of a details is its disclosure control and a
     // native Tab stop; a later summary is plain content unless it
@@ -225,12 +225,12 @@ describe("dialogFocusContainment", () => {
   });
 });
 
-describe("dialogFocusRestore", () => {
+void describe("dialogFocusRestore", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const source = readFileSync(join(here, "../../..", "src", "widgets", "overlays", "Dialog.tsx"), "utf8");
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("Dialog is exported from the built internal components barrel", async () => {
+  void test("Dialog is exported from the built internal components barrel", async () => {
     const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
     assert.equal(
       typeof dist.Dialog,
@@ -239,7 +239,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("the restore target is tracked from committed focusin events outside the dialog, web only (#385)", () => {
+  void test("the restore target is tracked from committed focusin events outside the dialog, web only (#385)", () => {
     assert.match(code, /const restoreTargetRef = useRef<HTMLElement \| null>\(null\);/);
     assert.match(code, /document\.addEventListener\("focusin", handleFocusIn\);/);
     assert.match(code, /document\.removeEventListener\("focusin", handleFocusIn\);/);
@@ -263,7 +263,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("focus returns to the tracked element on the open -> closed transition, when it is still available (#385)", () => {
+  void test("focus returns to the tracked element on the open -> closed transition, when it is still available (#385)", () => {
     assert.match(code, /const wasOpen = wasOpenRef\.current;/);
     assert.match(code, /wasOpenRef\.current = open;/);
     assert.match(code, /document\.contains\(restoreTarget\)/);
@@ -280,7 +280,7 @@ describe("dialogFocusRestore", () => {
     assert.equal((code.match(/restoreTargetRef\.current = null;/g) ?? []).length, 4);
   });
 
-  test("a nested blur to the body clears the saved restore candidate (#385)", () => {
+  void test("a nested blur to the body clears the saved restore candidate (#385)", () => {
     // Focus moves A -> B and B's onFocus immediately calls B.blur():
     // the focusin handler observes document.activeElement === body,
     // and no control holds focus, so the previously tracked A must
@@ -297,7 +297,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("stale deferred retries are invalidated by newer restores, reopening, and intervening focus (#385)", () => {
+  void test("stale deferred retries are invalidated by newer restores, reopening, and intervening focus (#385)", () => {
     assert.match(code, /const restoreGenRef = useRef\(0\);/);
     assert.match(code, /const restoreGen = \+\+restoreGenRef\.current;/);
     assert.match(code, /if \(restoreGenRef\.current !== restoreGen\) \{/);
@@ -305,7 +305,7 @@ describe("dialogFocusRestore", () => {
     assert.match(code, /currentTarget !== lastRestoreTargetRef\.current/);
   });
 
-  test("the focusin tracker reads the current active element, not the possibly stale event target (#385)", () => {
+  void test("the focusin tracker reads the current active element, not the possibly stale event target (#385)", () => {
     // If a host's onFocus for A synchronously focuses B, B's focusin
     // reaches the document listener first and A's original event then
     // resumes bubbling: trusting event.target ends the tracker on
@@ -320,7 +320,7 @@ describe("dialogFocusRestore", () => {
     assert.doesNotMatch(code, /trackTarget\(event\.target/);
   });
 
-  test("a restore yields to focus a host placed outside the dialog in the closing commit (#385)", () => {
+  void test("a restore yields to focus a host placed outside the dialog in the closing commit (#385)", () => {
     assert.match(code, /const activeElement = document\.activeElement as HTMLElement \| null;/);
     assert.match(code, /activeElement !== document\.body && activeElement !== restoreTarget/);
     assert.match(code, /content\.contains\(activeElement\)/);
@@ -332,7 +332,7 @@ describe("dialogFocusRestore", () => {
     assert.match(code, /restoreTargetRef\.current = activeElement;/);
   });
 
-  test("a tracked target that loses focus to the body while closed stops being a candidate (#385)", () => {
+  void test("a tracked target that loses focus to the body while closed stops being a candidate (#385)", () => {
     assert.match(code, /document\.addEventListener\("focusout", handleFocusOut\);/);
     assert.match(code, /document\.removeEventListener\("focusout", handleFocusOut\);/);
     assert.match(code, /event\.target !== restoreTargetRef\.current/);
@@ -344,7 +344,7 @@ describe("dialogFocusRestore", () => {
     assert.doesNotMatch(code, /target !== document\.activeElement/);
   });
 
-  test("an explicit blur to the body in the same task as an opening retires the target (#385)", () => {
+  void test("an explicit blur to the body in the same task as an opening retires the target (#385)", () => {
     // The blur is recorded synchronously in the focusout handler,
     // before the deferred staleness check can be outraced by the
     // opening commit (Copilot review on PR #386, head 39e9223:
@@ -367,7 +367,7 @@ describe("dialogFocusRestore", () => {
     assert.equal((code.match(/blurredTargetRef\.current = null;/g) ?? []).length, 3);
   });
 
-  test("unmount while open schedules a deferred restore that a StrictMode replay setup cancels (#385)", () => {
+  void test("unmount while open schedules a deferred restore that a StrictMode replay setup cancels (#385)", () => {
     assert.match(code, /pendingRestoreTimerRef\.current = setTimeout\(\(\) => \{/);
     assert.match(code, /clearTimeout\(pendingRestoreTimerRef\.current\);/);
     assert.match(code, /if \(!isWeb \|\| !wasOpenRef\.current\) \{/);
@@ -388,7 +388,7 @@ describe("dialogFocusRestore", () => {
     assert.equal((code.match(/unmountRestoreRef\.current = true;/g) ?? []).length, 1);
   });
 
-  test("the restore re-asserts on a deferred tick only while focus sits on the body (#385)", () => {
+  void test("the restore re-asserts on a deferred tick only while focus sits on the body (#385)", () => {
     assert.match(code, /requestAnimationFrame\(reassert\);/);
     assert.match(code, /reassertTimerRef\.current = setTimeout\(\(\) => \{/);
     assert.match(
@@ -397,7 +397,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("a successful restore retains its target, and unmount leaves no live retries behind (#385)", () => {
+  void test("a successful restore retains its target, and unmount leaves no live retries behind (#385)", () => {
     // Retention: an already-focused opener emits no focusin when
     // focus() lands on it, so the tracker must be repopulated by the
     // restore itself (Copilot review on PR #386, head aeea1fb).
@@ -411,7 +411,7 @@ describe("dialogFocusRestore", () => {
     assert.match(code, /if \(!fromUnmount\) \{/);
   });
 
-  test("closing-commit focus is retained even when the opener is missing or detached (#385)", () => {
+  void test("closing-commit focus is retained even when the opener is missing or detached (#385)", () => {
     // The yield-to-host-placement retention must run before the
     // target-validity guard: a missing (null) or detached (no
     // longer contained) opener goes through that guard, and if it
@@ -429,7 +429,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("the 350 ms retry does not reclaim an opener intentionally blurred after the frame retry (#385)", () => {
+  void test("the 350 ms retry does not reclaim an opener intentionally blurred after the frame retry (#385)", () => {
     // An intentional blur of the restored opener retires the target
     // through the staleness check; the long retry then has nothing
     // it may reclaim. The overlay's own focus reset still recovers:
@@ -442,7 +442,7 @@ describe("dialogFocusRestore", () => {
     );
   });
 
-  test("the restore retains its target before focusing, so a synchronous redirect supersedes it (#385)", () => {
+  void test("the restore retains its target before focusing, so a synchronous redirect supersedes it (#385)", () => {
     // Retention repopulates the tracker for the no-focusin case
     // (the opener already held focus), but it must be in place
     // before focus() runs: a host focus handler that synchronously
@@ -457,7 +457,7 @@ describe("dialogFocusRestore", () => {
     assert.ok(retainIndex < focusIndex, "retention must precede the restore focus() call");
   });
 
-  test("rejected shapes stay out: no render-time capture, no autofocus-event handlers (#385)", () => {
+  void test("rejected shapes stay out: no render-time capture, no autofocus-event handlers (#385)", () => {
     assert.doesNotMatch(code, /if \(isWeb && open/);
     assert.doesNotMatch(code, /onOpenAutoFocus/);
     assert.doesNotMatch(code, /onCloseAutoFocus/);
@@ -467,21 +467,21 @@ describe("dialogFocusRestore", () => {
 const strip = (source: string) =>
   source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-describe("dialogModalRegistry", () => {
+void describe("dialogModalRegistry", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const read = (relative: any) => strip(readFileSync(join(here, "../../..", relative), "utf8"));
   const registry = read("src/widgets/modalRegistry.ts");
   const dialog = read("src/widgets/overlays/Dialog.tsx");
   const overlay = read("src/widgets/overlays/StepOverlay.tsx");
 
-  test("the modal registry is internal — not exported from the built internal components barrel (#394)", async () => {
+  void test("the modal registry is internal — not exported from the built internal components barrel (#394)", async () => {
     const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
     assert.equal("registerModalLayer" in dist, false, "the registry must not be public API");
     assert.equal("ModalLayerContext" in dist, false, "the layer context must not be public API");
     assert.equal("isActiveModalLayer" in dist, false, "arbitration must not be public API");
   });
 
-  test("a layer presented from within another is above it, regardless of stamps (#394 case 1)", () => {
+  void test("a layer presented from within another is above it, regardless of stamps (#394 case 1)", () => {
     // Ancestry is recorded from composition: each layer carries
     // the token of the layer it was presented from within, and
     // the comparison walks that chain into a presentation path.
@@ -504,7 +504,7 @@ describe("dialogModalRegistry", () => {
     assert.doesNotMatch(registry, /isDescendantLayer/);
   });
 
-  test("unrelated layers stack in presentation order — focus is never consulted (#394 cases 2 and 3)", () => {
+  void test("unrelated layers stack in presentation order — focus is never consulted (#394 cases 2 and 3)", () => {
     // A layer presented later covers unrelated earlier layers:
     // the StepOverlay mounted over an open Dialog is above it
     // wherever focus happens to rest, the body included.
@@ -519,7 +519,7 @@ describe("dialogModalRegistry", () => {
     assert.doesNotMatch(registry, /document\./);
   });
 
-  test("Dialog registers while open and provides its layer token to its children (#394)", () => {
+  void test("Dialog registers while open and provides its layer token to its children (#394)", () => {
     // The registration carries the component's OWN layerToken —
     // the symbol it provides to descendants — so a nested layer
     // recording that token as its parent resolves to this layer
@@ -531,7 +531,7 @@ describe("dialogModalRegistry", () => {
     assert.match(dialog, /<ModalLayerContext\.Provider value=\{layerToken\}>/);
   });
 
-  test("StepOverlay registers in the same registry and its Tab wrap stands down while covered (#394)", () => {
+  void test("StepOverlay registers in the same registry and its Tab wrap stands down while covered (#394)", () => {
     assert.match(overlay, /registerModalLayer\(layerToken, parentLayerToken\)/);
     assert.match(overlay, /unregisterModalLayer\(layer\)/);
     assert.match(overlay, /<ModalLayerContext\.Provider value=\{layerToken\}>/);
@@ -576,7 +576,7 @@ describe("dialogModalRegistry", () => {
     assert.match(overlay, /'\[role="dialog"\]\[aria-modal="true"\], dialog:modal'/);
   });
 
-  test("the foreign-frame scan skips the frames the registry already arbitrates (#394)", () => {
+  void test("the foreign-frame scan skips the frames the registry already arbitrates (#394)", () => {
     assert.match(registry, /export function registeredModalFrames\(\): Set<Element> \{/);
     assert.match(dialog, /const dsFrames = registeredModalFrames\(\);/);
     // DS layer roots are likewise reported, so Dialog's retained
@@ -591,7 +591,7 @@ describe("dialogModalRegistry", () => {
   // itself — the token-identity break CodeRabbit caught on
   // PR #398 (registrations minting their own symbols) passes
   // every source pin and fails here.
-  test("registry behavior: simultaneously-open nested layers — the inner layer is active (#394 case 1)", async () => {
+  void test("registry behavior: simultaneously-open nested layers — the inner layer is active (#394 case 1)", async () => {
     const registry: Record<string, any> = await import("../../../dist/widgets/modalRegistry.js");
     const parentToken = Symbol("parent");
     const childToken = Symbol("child");
@@ -623,7 +623,7 @@ describe("dialogModalRegistry", () => {
     }
   });
 
-  test("registry behavior: a Dialog inside a StepOverlay is above it; a covering StepOverlay is above a Dialog (#394 cases A and B)", async () => {
+  void test("registry behavior: a Dialog inside a StepOverlay is above it; a covering StepOverlay is above a Dialog (#394 cases A and B)", async () => {
     const registry: Record<string, any> = await import("../../../dist/widgets/modalRegistry.js");
     const overlayToken = Symbol("overlay");
     const dialogToken = Symbol("dialog");
@@ -653,7 +653,7 @@ describe("dialogModalRegistry", () => {
     }
   });
 
-  test("registry behavior: a re-presented ancestor cannot cycle the stacking order (CodeRabbit, PR #398)", async () => {
+  void test("registry behavior: a re-presented ancestor cannot cycle the stacking order (CodeRabbit, PR #398)", async () => {
     const registry: Record<string, any> = await import("../../../dist/widgets/modalRegistry.js");
     const parentToken = Symbol("parent");
     const childToken = Symbol("child");
