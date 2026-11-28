@@ -51,16 +51,41 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
-  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/MyVersesPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
+  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+  const list: Record<string, unknown> = (await import("../../../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
+  const page: Record<string, unknown> = (await import("../../../dist/pages/memorize/MyVersesPage.js")) as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MyVersesPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+interface TestProps {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+}
+
+interface TestElement {
+  type: TestComponent;
+  props: TestProps;
+}
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
 const VERSES = [
@@ -85,7 +110,7 @@ function baseProps(overrides: Record<string, unknown> = {}) {
   return { verses: VERSES, onRemoveVerse: (_id: string) => { /* noop */ }, ...overrides };
 }
 
-function renderRow(tree: any, item: any) {
+function renderRow(tree: TestElement, item: unknown): TestElement {
   const list = screenChildren(tree)[1];
   const rowElement = list.props.renderItem({ item });
   return rowElement.type(rowElement.props);
@@ -105,7 +130,7 @@ void test("the heading is the app screen's own; the shell is the plain ScreenCon
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the shell is the plain ScreenContainer (#547)",
   );
@@ -142,7 +167,7 @@ void test("a row's badge text is the status and its tone follows the app's rule"
   const tree = MyVersesPage(baseProps());
   const memorized = renderRow(tree, VERSES[0]);
   assert.equal(memorized.type, Card, "a verse row is a card");
-  const [reference, badge, text] = memorized.props.children;
+  const [reference, badge, text] = childElements(memorized);
   assert.equal(reference.type, Text);
   assert.equal(reference.props.variant, "subheading");
   assert.equal(reference.props.children, "Ether 12:27");
@@ -153,7 +178,7 @@ void test("a row's badge text is the status and its tone follows the app's rule"
   assert.equal(text.props.children, VERSES[0].text);
 
   const learning = renderRow(tree, VERSES[1]);
-  const learningBadge = learning.props.children[1];
+  const learningBadge = childElements(learning)[1];
   assert.equal(learningBadge.props.children, "learning");
   assert.equal(learningBadge.props.tone, "info", "learning maps to the info tone");
 });
@@ -162,12 +187,12 @@ void test("the next-review line renders only when the app composed one", async (
   const { MyVersesPage, Text } = await loadPage();
   const tree = MyVersesPage(baseProps());
   const withLabel = renderRow(tree, VERSES[0]);
-  const hint = withLabel.props.children[3];
+  const hint = childElements(withLabel)[3];
   assert.equal(hint.type, Text);
   assert.equal(hint.props.variant, "hint");
   assert.equal(hint.props.children, "Next review: Friday");
   const withoutLabel = renderRow(tree, VERSES[1]);
-  assert.equal(withoutLabel.props.children[3], null, "no label renders no hint line");
+  assert.equal(childElements(withoutLabel)[3], null, "no label renders no hint line");
 });
 
 void test("row controls split on the navigation rule: Drill is a link, Remove an intent", async () => {
@@ -179,9 +204,9 @@ void test("row controls split on the navigation rule: Drill is a link, Remove an
     }),
   );
   const row = renderRow(tree, VERSES[0]);
-  const actions = row.props.children[4];
+  const actions = childElements(row)[4];
   assert.equal(actions.type, ButtonRow);
-  const [drill, remove] = actions.props.children;
+  const [drill, remove] = childElements(actions);
   assert.equal(drill.type, Button);
   assert.equal(drill.props.children, "Drill");
   assert.equal(drill.props.size, "sm");
@@ -207,7 +232,7 @@ void test("the rendered tree has no loading state or render-slot content", async
   const { MyVersesPage } = await loadPage();
   const tree = MyVersesPage(baseProps());
   const types: string[] = [];
-  const walk = (node: any): void => {
+  const walk = (node: TestNode): void => {
     if ((node === null || node === undefined) || typeof node !== "object") return;
     if (Array.isArray(node)) {
       for (const child of node) walk(child);

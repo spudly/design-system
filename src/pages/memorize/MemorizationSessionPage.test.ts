@@ -37,19 +37,44 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
   const page: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizationSessionPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, ...page };
+    (await import("../../../dist/pages/memorize/MemorizationSessionPage.js")) as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, ...page } as Record<string, unknown> & { MemorizationSessionPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+interface TestProps {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+}
+
+interface TestElement {
+  type: TestComponent;
+  props: TestProps;
+}
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
-function textOf(element: any): string {
+function textOf(element: TestElement): string {
   const children = element.props.children;
   return (Array.isArray(children) ? children : [children]).map(String).join("");
 }
@@ -95,7 +120,7 @@ void test("the not-found branch renders the missing-verse line and a Back button
     },
   });
   assert.equal(tree.type, BigFooterShell);
-  assert.equal(tree.props.children.type, ScreenContainer);
+  assert.equal((tree.props.children as TestElement).type, ScreenContainer);
   const [line, back] = screenChildren(tree);
   assert.equal(line.type, Text);
   assert.equal(line.props.children, "Verse not found.", "the missing-verse line matches the app's");
@@ -146,13 +171,13 @@ void test("the passage renders as VerseText, blanks as BlankWord reporting their
     }),
   );
   const card = screenChildren(tree)[4];
-  const verseText = card.props.children;
+  const verseText = card.props.children as TestElement;
   assert.equal(verseText.type, VerseText, "the passage renders in VerseText");
-  const wordEls = verseText.props.children;
+  const wordEls = childElements(verseText);
   assert.equal(wordEls.length, WORDS.length);
   for (const el of wordEls) assert.equal(el.type, Text, "each word renders as verse text");
   assert.equal(textOf(wordEls[0]), "For ", "a plain word renders its text");
-  const firstBlank = wordEls[1].props.children[0];
+  const firstBlank = childElements(wordEls[1])[0];
   assert.equal(firstBlank.type, BlankWord, "a blanked word renders via BlankWord");
   assert.equal(firstBlank.props.word, "God", "a blank carries its word");
   assert.equal(firstBlank.props.revealed, false, "the revealed flag crosses from props");
@@ -160,7 +185,7 @@ void test("the passage renders as VerseText, blanks as BlankWord reporting their
   assert.equal(firstBlank.props.total, 2, "BlankWord numbers blanks against the round's total");
   firstBlank.props.onReveal();
   assert.deepEqual(revealed, [1], "a blank press reports the word's index in the words array");
-  const secondBlank = wordEls[3].props.children[0];
+  const secondBlank = childElements(wordEls[3])[0];
   assert.equal(secondBlank.type, BlankWord);
   assert.equal(secondBlank.props.revealed, true);
   assert.equal(secondBlank.props.index, 1, "the second blank's ordinal");
@@ -208,7 +233,7 @@ void test("the rendered tree has no demo inventions, loading state, or text entr
   const tree = MemorizationSessionPage(readyProps({ feedback: "retry" }));
   const types: string[] = [];
   const labels: string[] = [];
-  const walk = (node: any): void => {
+  const walk = (node: TestNode): void => {
     if ((node === null || node === undefined) || typeof node !== "object") {
       if (typeof node === "string") labels.push(node);
       return;

@@ -51,20 +51,45 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+  const list: Record<string, unknown> = (await import("../../../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
   const page: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
+    (await import("../../../dist/pages/memorize/MemorizeReviewPage.js")) as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MemorizeReviewPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+interface TestProps {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+}
+
+interface TestElement {
+  type: TestComponent;
+  props: TestProps;
+}
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
-function textOf(element: any): string {
+function textOf(element: TestElement): string {
   const children = element?.props?.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
@@ -126,7 +151,7 @@ void test("the due list renders through the shared BoundedList in the plain shel
   const tree = MemorizeReviewPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
-  assert.equal(tree.props.children.type, ScreenContainer, "the tab screens share the app's shell");
+  assert.equal((tree.props.children as TestElement).type, ScreenContainer, "the tab screens share the app's shell");
   const list = screenChildren(tree)[1];
   assert.equal(list.type, BoundedList, "the due list renders through BoundedList (#119, #547)");
   assert.equal(list.props.data, VERSES, "the list data is the verses as-is");
@@ -147,14 +172,14 @@ void test("row actions are exactly the two review outcomes, reporting the verse 
   const rowElement = list.props.renderItem({ item: VERSES[1] });
   const row = rowElement.type(rowElement.props);
   assert.equal(row.type, Card, "a due row is a card");
-  const [reference, text, actions] = row.props.children;
+  const [reference, text, actions] = childElements(row);
   assert.equal(reference.type, Text);
   assert.equal(reference.props.variant, "subheading");
   assert.equal(reference.props.children, "Moroni 10:4");
   assert.equal(text.props.variant, "verse");
   assert.equal(text.props.children, VERSES[1].text);
   assert.equal(actions.type, ButtonRow);
-  const [rememberedBtn, forgotBtn] = actions.props.children;
+  const [rememberedBtn, forgotBtn] = childElements(actions);
   assert.equal(rememberedBtn.type, Button);
   assert.equal(
     rememberedBtn.props.children,
@@ -178,7 +203,7 @@ void test("the rendered tree has no invented dashboard, extra actions, badge, or
   const rowElement = list.props.renderItem({ item: VERSES[0] });
   const types: string[] = [];
   const labels: string[] = [];
-  const walk = (node: any): void => {
+  const walk = (node: TestNode): void => {
     if ((node === null || node === undefined) || typeof node !== "object") {
       if (typeof node === "string") labels.push(node);
       return;

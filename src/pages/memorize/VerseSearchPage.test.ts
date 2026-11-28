@@ -54,19 +54,44 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
-  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/VerseSearchPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
+  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+  const list: Record<string, unknown> = (await import("../../../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
+  const page: Record<string, unknown> = (await import("../../../dist/pages/memorize/VerseSearchPage.js")) as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { VerseSearchPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+interface TestProps {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+}
+
+interface TestElement {
+  type: TestComponent;
+  props: TestProps;
+}
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
-function textOf(element: any): string {
+function textOf(element: TestElement): string {
   const children = element?.props?.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
@@ -99,7 +124,7 @@ function baseProps(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function renderRow(tree: any, item: any) {
+function renderRow(tree: TestElement, item: unknown): TestElement {
   const list = screenChildren(tree).at(-1);
   const rowElement = list.props.renderItem({ item });
   return rowElement.type(rowElement.props);
@@ -119,7 +144,7 @@ void test("the heading is the app screen's own; the shell is the plain ScreenCon
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the shell is the plain ScreenContainer (#547)",
   );
@@ -152,7 +177,7 @@ void test("the search row wires the field and the button to the one search callb
     searches += 1;
   };
   const tree = VerseSearchPage(baseProps({ onSearch, onQueryChange }));
-  const [field, button] = screenChildren(tree)[2].props.children;
+  const [field, button] = childElements(screenChildren(tree)[2]);
   assert.equal(field.type, SearchField, "the search row renders the DS SearchField");
   assert.equal(field.props.value, "weakness", "the field is controlled by the query props");
   assert.equal(field.props.onChangeText, onQueryChange);
@@ -170,18 +195,16 @@ void test("the search row wires the field and the button to the one search callb
   assert.equal(searches, 1, "the Search button fires the same onSearch");
 
   const demoTree = VerseSearchPage(baseProps({ usingDemo: true }));
-  const demoField = screenChildren(demoTree)[2].props.children[0];
+  const demoField = childElements(screenChildren(demoTree)[2])[0];
   assert.equal(
     demoField.props.placeholder,
     "e.g. Ether 12:27 or “weakness”",
     "demo mode selects the weakness placeholder (#276)",
   );
 
-  const blankBtn = screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2].props
-    .children[1];
+  const blankBtn = childElements(screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2])[1];
   assert.equal(blankBtn.props.disabled, true, "a blank query disables Search, as the app's does");
-  const busyBtn = screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2].props
-    .children[1];
+  const busyBtn = childElements(screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2])[1];
   assert.equal(busyBtn.props.disabled, true, "searching disables Search, as the app's does");
 });
 
@@ -276,7 +299,7 @@ void test("result rows mirror the app card and the add action reports the verse 
   const tree = VerseSearchPage(baseProps({ onAddVerse: (id: string) => added.push(id) }));
   const row = renderRow(tree, RESULTS[0]);
   assert.equal(row.type, Card, "a result row is a card");
-  const [reference, text, button] = row.props.children;
+  const [reference, text, button] = childElements(row);
   assert.equal(reference.type, Text);
   assert.equal(reference.props.variant, "subheading");
   assert.equal(reference.props.children, "Ether 12:27");
@@ -293,7 +316,7 @@ void test("an added result renders the disabled Added confirmation, not the Add 
   const { VerseSearchPage } = await loadPage();
   const tree = VerseSearchPage(baseProps());
   const row = renderRow(tree, RESULTS[1]);
-  const button = row.props.children[2];
+  const button = childElements(row)[2];
   assert.equal(button.props.children, "Added");
   assert.equal(button.props.size, "sm");
   assert.equal(button.props.variant, "secondary");
