@@ -82,14 +82,14 @@ function codeOf(rel: string) {
 }
 const slider = codeOf("src/widgets/form/Slider.tsx");
 const stories = codeOf("src/widgets/form/Slider.stories.tsx");
-test("Slider is exported from the internal components barrel", () => {
+void test("Slider is exported from the internal components barrel", () => {
   assert.equal(
     typeof dist.Slider,
     "function",
     "Slider must be exported from the internal components barrel",
   );
 });
-test("the contract is scalar and controlled; the Tamagui array API stays inside", () => {
+void test("the contract is scalar and controlled; the Tamagui array API stays inside", () => {
   assert.match(slider, /export type SliderProps = \{/);
   assert.match(slider, /value: number/);
   assert.match(slider, /onValueChange: \(value: number\) => void/);
@@ -98,7 +98,7 @@ test("the contract is scalar and controlled; the Tamagui array API stays inside"
   assert.match(slider, /onValueChange\(next\)/);
   assert.doesNotMatch(slider, /value: number\[\]/, "the array form must not leak into the props");
 });
-test("range props carry the spec's shape with the Tamagui defaults", () => {
+void test("range props carry the spec's shape with the Tamagui defaults", () => {
   assert.match(slider, /min\?: number/);
   assert.match(slider, /max\?: number/);
   assert.match(slider, /step\?: number/);
@@ -109,21 +109,21 @@ test("range props carry the spec's shape with the Tamagui defaults", () => {
   assert.match(slider, /max=\{max\}/);
   assert.match(slider, /step=\{step\}/);
 });
-test("out-of-contract range values are normalized, never forwarded", () => {
+void test("out-of-contract range values are normalized, never forwarded", () => {
   // The primitive divides by (max - min) and by step, so the raw
   // props must not reach it: finite bounds, max > min, positive step.
   assert.match(slider, /const min = Number\.isFinite\(minProp\) \? minProp : 0/);
   assert.match(slider, /Number\.isFinite\(maxProp\) && maxProp > min \? maxProp : min \+ 1/);
   assert.match(slider, /Number\.isFinite\(stepProp\) && stepProp > 0 \? stepProp : 1/);
 });
-test("field chrome: label by id, error text with its generated id", () => {
+void test("field chrome: label by id, error text with its generated id", () => {
   assert.match(slider, /label\?: string/);
   assert.match(slider, /error\?: string/);
   assert.match(slider, /<Label htmlFor=\{id\}/);
   assert.match(slider, /const errorId = `\$\{id\}-error`/);
   assert.match(slider, /<FieldError error=\{error\} id=\{errorId\} \/>/);
 });
-test("the thumb carries the label as its accessible name and the error wiring", () => {
+void test("the thumb carries the label as its accessible name and the error wiring", () => {
   // The thumb is the focusable slider-role element, so the field's
   // accessible name and error description land on it — the name
   // through the shared translator (#235), never as raw RN props.
@@ -136,7 +136,7 @@ test("the thumb carries the label as its accessible name and the error wiring", 
   assert.match(slider, /aria-describedby=\{error \? errorId : undefined\}/);
   assert.match(slider, /index=\{0\}/);
 });
-test("the thumb carries native increment/decrement adjust actions, native only", () => {
+void test("the thumb carries native increment/decrement adjust actions, native only", () => {
   // The primitive declares no accessibilityActions, so VoiceOver /
   // TalkBack adjust gestures need these on the thumb. Web is
   // excluded (the empty branch): the primitive handles the arrow
@@ -153,13 +153,13 @@ test("the thumb carries native increment/decrement adjust actions, native only",
   assert.match(slider, /onValueChange\(Math\.min\(max, Math\.max\(min, value \+ delta\)\)\)/);
   assert.match(slider, /\{\.\.\.nativeAdjustProps\}/);
 });
-test("disabled passes through to the primitive and dims the control", () => {
+void test("disabled passes through to the primitive and dims the control", () => {
   assert.match(slider, /disabled\?: boolean/);
   assert.match(slider, /disabled = false/);
   assert.match(slider, /disabled=\{disabled\}/);
   assert.match(slider, /opacity=\{disabled \? 0\.5 : 1\}/);
 });
-test("ticks are a { value, label } view-model positioned by clamped percentage", () => {
+void test("ticks are a { value, label } view-model positioned by clamped percentage", () => {
   assert.match(slider, /type SliderTick = \{/);
   assert.match(slider, /ticks\?: SliderTick\[\]/);
   assert.match(
@@ -171,12 +171,12 @@ test("ticks are a { value, label } view-model positioned by clamped percentage",
   assert.match(slider, /percent <= 0 \? "0%" : percent >= 100 \? "-100%" : "-50%"/);
   assert.match(slider, /<Text variant="hint">\{tick\.label\}<\/Text>/);
 });
-test("the spec's form-library integration does not carry over", () => {
+void test("the spec's form-library integration does not carry over", () => {
   assert.doesNotMatch(slider, /\bmeta\?:/, "FieldMeta is a form-library pattern, not a DS prop");
   assert.doesNotMatch(slider, /withFieldGroup/, "DS fields carry their own label + error");
   assert.doesNotMatch(slider, /SliderGroup/, "the field-group decorator has no DS counterpart");
 });
-test("the styled parts are token-driven and the thumb target is 44px around a 24px knob", () => {
+void test("the styled parts are token-driven and the thumb target is 44px around a 24px knob", () => {
   assert.match(slider, /name: "SliderTrack"/);
   assert.match(slider, /name: "SliderTrackActive"/);
   assert.match(slider, /name: "SliderThumb"/);
@@ -207,7 +207,7 @@ test("the styled parts are token-driven and the thumb target is 44px around a 24
   assert.match(slider, /height: 44/);
   assert.match(slider, /width: tokens\.spacing\[6\]/);
 });
-test("Slider follows the DS hard rules: aliases only, no margins, no direct native imports, no styling props", () => {
+void test("Slider follows the DS hard rules: aliases only, no margins, no direct native imports, no styling props", () => {
   assert.doesNotMatch(slider, /\binterface\s/, "Slider must use type aliases, not interfaces");
   assert.doesNotMatch(
     slider,
@@ -267,7 +267,7 @@ async function renderToHtml(element: any) {
     </TamaguiProvider>,
   );
 }
-test("SSR: the thumb renders slider semantics with the label as its name", async () => {
+void test("SSR: the thumb renders slider semantics with the label as its name", async () => {
   const { Slider } = await loadRuntime();
   const html = await renderToHtml(
     <Slider label="Rating" min={1} max={10} value={5} onValueChange={() => null} />,
@@ -284,16 +284,16 @@ test("SSR: the thumb renders slider semantics with the label as its name", async
     "the native adjust actions must not leak to the DOM on web",
   );
 });
-test("the thumb is marked accessible so iOS exposes it to VoiceOver", () => {
+void test("the thumb is marked accessible so iOS exposes it to VoiceOver", () => {
   // Without accessible=true the native thumb is not an accessibility
   // element on iOS and VoiceOver can skip it — and its adjust actions.
   // The translator forwards the flag on native and strips it on web.
   assert.match(slider, /accessible: true/);
 });
-test("the thumb itself reports the disabled state", () => {
+void test("the thumb itself reports the disabled state", () => {
   assert.match(slider, /accessibilityState: \{ disabled \}/);
 });
-test("SSR: a disabled slider's thumb carries aria-disabled", async () => {
+void test("SSR: a disabled slider's thumb carries aria-disabled", async () => {
   const { Slider } = await loadRuntime();
   const html = await renderToHtml(
     <Slider label="Volume" disabled={true} value={40} onValueChange={() => null} />,
@@ -302,14 +302,14 @@ test("SSR: a disabled slider's thumb carries aria-disabled", async () => {
   assert.ok(thumb, html);
   assert.ok(thumb[0].includes('aria-disabled="true"'), thumb[0]);
 });
-test("on native the error text rides in the accessible name", () => {
+void test("on native the error text rides in the accessible name", () => {
   // The composition lives in the component source (SSR renders the web
   // platform only): "<name>: <error>" when both exist, the error alone
   // when the slider is unnamed.
   assert.match(slider, /const nativeAccessibleName = error/);
   assert.match(slider, /`\$\{accessibleName\}: \$\{error\}`/);
 });
-test("SSR: the track renders at the spacing[3] height, not the primitive's 6px", async () => {
+void test("SSR: the track renders at the spacing[3] height, not the primitive's 6px", async () => {
   // Regression test for the #482 review finding: a styled-config
   // height on the Track is overridden by the primitive's internal
   // 6px track height, so the height must ride the call-site prop —
@@ -328,7 +328,7 @@ test("SSR: the track renders at the spacing[3] height, not the primitive's 6px",
     .map((r) => /(?:^|;)height:([^;]+)/.exec(r!)?.[1]);
   assert.deepEqual(heights, ["12px"], `track height must be 12px, got ${JSON.stringify(heights)}`);
 });
-test("SSR: the active track's right end renders square, its left end round", async () => {
+void test("SSR: the active track's right end renders square, its left end round", async () => {
   // Regression test for the #517 review finding: the fill's rounded
   // right corner showed against the knob as a notch of unfilled
   // track when the knob sat toward the left. Only the rendered CSS
@@ -381,11 +381,11 @@ test("SSR: the active track's right end renders square, its left end round", asy
     "the fill's left end must keep the track's full rounding",
   );
 });
-test("the stories demo syncs with the value arg after mount", () => {
+void test("the stories demo syncs with the value arg after mount", () => {
   assert.match(stories, /useEffect\(\(\) => \{/);
   assert.match(stories, /if \(props\.value !== undefined\)/);
 });
-test("SSR: the web name stays the plain label when an error is set", async () => {
+void test("SSR: the web name stays the plain label when an error is set", async () => {
   const { Slider } = await loadRuntime();
   const html = await renderToHtml(
     <Slider label="Volume" error="Too loud." value={40} onValueChange={() => null} />,
@@ -394,7 +394,7 @@ test("SSR: the web name stays the plain label when an error is set", async () =>
   assert.ok(html.includes('aria-label="Volume"'), html);
   assert.ok(!html.includes("Volume: Too loud."), html);
 });
-test("SSR: a bare slider takes its accessible name from accessibilityLabel", async () => {
+void test("SSR: a bare slider takes its accessible name from accessibilityLabel", async () => {
   const { Slider } = await loadRuntime();
   const html = await renderToHtml(
     <Slider accessibilityLabel="Portion size" value={3} onValueChange={() => null} />,
@@ -405,7 +405,7 @@ test("SSR: a bare slider takes its accessible name from accessibilityLabel", asy
     "accessibilityLabel must name a slider that has no visible label",
   );
 });
-test("SSR: tick labels and the error render, the error wired to the thumb", async () => {
+void test("SSR: tick labels and the error render, the error wired to the thumb", async () => {
   const { Slider } = await loadRuntime();
   const html = await renderToHtml(
     <Slider
