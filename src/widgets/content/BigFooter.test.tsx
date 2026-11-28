@@ -12,7 +12,7 @@ function readCode(rel: string): string {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const bigFooter = readCode("src/widgets/content/BigFooter.tsx");
-test("BigFooter renders all sections from the one footer data object", () => {
+void test("BigFooter renders all sections from the one footer data object", () => {
   assert.match(bigFooter, /export type BigFooterData = \{/);
   assert.match(bigFooter, /brand: BigFooterBrand;/);
   assert.match(bigFooter, /columns: BigFooterColumn\[\];/);
@@ -37,7 +37,7 @@ test("BigFooter renders all sections from the one footer data object", () => {
   }
   assert.ok(!bigFooter.includes('onPress'), "footer navigation is links, never press callbacks");
 });
-test("store and social entries are real links with accessible names", () => {
+void test("store and social entries are real links with accessible names", () => {
   // Store links (#466): a real anchor wrapping the store's
   // official badge, named by the label — never a plain Button.
   assert.match(bigFooter, /<StyledBigFooterStoreAnchor/);
@@ -61,7 +61,7 @@ test("store and social entries are real links with accessible names", () => {
   }
   assert.match(bigFooter, /icon: BigFooterSocialIcon/);
 });
-test("the mobile stack breakpoint is named and the shell is sticky in flow", () => {
+void test("the mobile stack breakpoint is named and the shell is sticky in flow", () => {
   assert.match(bigFooter, /const BIG_FOOTER_STACK_BREAKPOINT = 640;/);
   assert.match(bigFooter, /style=\{\{ flexBasis: BIG_FOOTER_COLUMN_BASIS \}\}/);
   assert.match(bigFooter, /<Row wrap/);
@@ -96,7 +96,7 @@ test("the mobile stack breakpoint is named and the shell is sticky in flow", () 
   assert.ok(!bigFooter.includes('flexBasis="auto"'), "the bounded content region is gone (#547)");
   assert.ok(!/position="(fixed|absolute)"/.test(bigFooter), "the footer is in flow, never pinned");
 });
-test("BigFooter is internal — not exported from the components barrel or the package (#298)", () => {
+void test("BigFooter is internal — not exported from the components barrel or the package (#298)", () => {
   const barrel = readCode("src/widgets/index.ts");
   assert.ok(
     !barrel.includes("BigFooter"),
@@ -114,7 +114,7 @@ test("BigFooter is internal — not exported from the components barrel or the p
   );
   assert.ok(!barrel.includes("PublicFrameFooter"), "PublicFrameFooter is removed from the barrel");
 });
-test("every page component renders BigFooter through the shell from a footer prop", () => {
+void test("every page component renders BigFooter through the shell from a footer prop", () => {
   const pagesDir = join(root, "src", "pages");
   const exceptions = new Set([
     "BoundedList.tsx",
@@ -173,7 +173,7 @@ test("every page component renders BigFooter through the shell from a footer pro
     );
   }
 });
-test("the shell reserves viewport height only when a footer is supplied", () => {
+void test("the shell reserves viewport height only when a footer is supplied", () => {
   // No footer data (default modes): no footer band and no
   // full-viewport inner shell, so a page composed inside a
   // frame that owns the layout (a hub page composing a nested
@@ -190,7 +190,7 @@ test("the shell reserves viewport height only when a footer is supplied", () => 
   );
   assert.match(bigFooter, /padding: tokens\.spacing\[3\]/, "social links keep a ≥44px target");
 });
-test("native scroll ownership is an explicit shell mode, independent of footer data (PR #556)", () => {
+void test("native scroll ownership is an explicit shell mode, independent of footer data (PR #556)", () => {
   // The mode type is a type alias (Stephen's code style) with
   // the three owners: the shell's ScrollView (default), the
   // page content's own list/scroll region, or an enclosing
@@ -225,7 +225,7 @@ test("native scroll ownership is an explicit shell mode, independent of footer d
     /if \(scrollMode === "nested"\) \{\s*return \(\s*<Col grow position="relative">\s*\{children\}/,
   );
 });
-test("overlay pages get a viewport-bounded region with or without footer data (#729)", () => {
+void test("overlay pages get a viewport-bounded region with or without footer data (#729)", () => {
   // The cooking-mode pages' content is StepOverlay — absolute
   // inset 0, no intrinsic height — so the shell must bound its
   // region to the viewport even when the host supplies no
@@ -270,7 +270,7 @@ test("overlay pages get a viewport-bounded region with or without footer data (#
     assert.ok(code.includes("export const NoFooter"), `${entry} must carry a NoFooter story`);
   }
 });
-test("list and self-scrolling pages put the shell in content mode (PR #556)", () => {
+void test("list and self-scrolling pages put the shell in content mode (PR #556)", () => {
   // Every page whose content owns native scrolling — the
   // BoundedList catalog/verse pages and the ScrollRegion /
   // ScrollShell pages — renders its shell in "content" mode,
@@ -305,7 +305,7 @@ test("list and self-scrolling pages put the shell in content mode (PR #556)", ()
   assert.match(signUp, /<BigFooterShell footer=\{footer\}>/);
   assert.ok(!signUp.includes("scrollMode"), "SignUpPage stays in the default shell mode");
 });
-test("composed pages keep exactly one native scroll owner (PR #556 round 2)", () => {
+void test("composed pages keep exactly one native scroll owner (PR #556 round 2)", () => {
   // MealsHubPage plans tab: the hub shell is a content-mode
   // bounded frame, so MealPlansPage's own shell ScrollView is
   // the tab's single native scroller and the pinned header
@@ -341,7 +341,7 @@ test("composed pages keep exactly one native scroll owner (PR #556 round 2)", ()
     "EditVersionPage's not-editable branch keeps the default shell — it renders no form",
   );
 });
-test("on native the shell renders one ScrollView and no BigFooter (#547)", () => {
+void test("on native the shell renders one ScrollView and no BigFooter (#547)", () => {
   // BigFooter is web-only (Stephen's #547 addendum): native uses
   // bottom navigation instead, so the native branch renders no
   // BigFooter at all. Native has no document scroll, so the
@@ -369,7 +369,7 @@ test("on native the shell renders one ScrollView and no BigFooter (#547)", () =>
     "the shell renders BigFooter once per web branch, on web only (#547, #729)",
   );
 });
-test("composed pages and stories render exactly one footer", () => {
+void test("composed pages and stories render exactly one footer", () => {
   // AiSessionPage: ALL states (loading skeleton, start and
   // in-session) render through the shell — the start state used
   // to return early without it. The three branches are mutually
@@ -420,7 +420,7 @@ test("composed pages and stories render exactly one footer", () => {
     "the RecipeDetailPage stories supply the footer to the page itself — the page owns it (#473)",
   );
 });
-test("the eciperay story fixture carries the Legal column convention as data", () => {
+void test("the eciperay story fixture carries the Legal column convention as data", () => {
   const fixtures = readCode("src/pages/shared/fixtures.ts");
   assert.ok(fixtures.includes("eciperayFooterFixture"), "eciperay footer fixture exists");
   assert.ok(
@@ -501,7 +501,7 @@ const footerData = {
     },
   ],
 };
-test("SSR: BigFooter renders brand, columns, store and social links as anchors", async () => {
+void test("SSR: BigFooter renders brand, columns, store and social links as anchors", async () => {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -527,7 +527,7 @@ test("SSR: BigFooter renders brand, columns, store and social links as anchors",
     "the social anchor carries its accessible name as aria-label",
   );
 });
-test("SSR: an exported page renders its footer from the footer prop", async () => {
+void test("SSR: an exported page renders its footer from the footer prop", async () => {
   const {
     renderToString,
     TamaguiProvider,
@@ -564,7 +564,7 @@ test("SSR: an exported page renders its footer from the footer prop", async () =
     "the page footer's legal link is an anchor",
   );
 });
-describe("bigFooterBrandWordmark", () => {
+void describe("bigFooterBrandWordmark", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   function readCode(rel: string) {
     return readFileSync(join(root, rel), "utf8")
@@ -572,7 +572,7 @@ describe("bigFooterBrandWordmark", () => {
       .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
-  test("BigFooterBrand carries no logo slot — brand identity is data only (#688)", () => {
+  void test("BigFooterBrand carries no logo slot — brand identity is data only (#688)", () => {
     assert.match(footer, /export type BigFooterBrand = \{/);
     assert.ok(!footer.includes('logo?:'), "the brand type must not carry a logo slot (#688)");
     assert.ok(
@@ -584,7 +584,7 @@ describe("bigFooterBrandWordmark", () => {
       "the DS-owned logo box height is gone with the slot (#688)",
     );
   });
-  test("the brand anchor renders the DS-owned text wordmark (#688)", () => {
+  void test("the brand anchor renders the DS-owned text wordmark (#688)", () => {
     assert.match(footer, /\{brand\.label\}/);
     // The brand anchor keeps the label as its accessible name and
     // stays a real link to the brand href.
@@ -628,7 +628,7 @@ describe("bigFooterBrandWordmark", () => {
     storeLinks: [],
     socialLinks: [],
   };
-  test("SSR: the text wordmark renders inside the brand link, named by the brand label (#688)", async () => {
+  void test("SSR: the text wordmark renders inside the brand link, named by the brand label (#688)", async () => {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
       await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
@@ -646,7 +646,7 @@ describe("bigFooterBrandWordmark", () => {
     assert.ok(html.includes(">Eciperay<"), "the text wordmark renders");
   });
 });
-describe("bigFooterPrimary", () => {
+void describe("bigFooterPrimary", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   function readCode(rel: string) {
     return readFileSync(join(root, rel), "utf8")
@@ -654,7 +654,7 @@ describe("bigFooterPrimary", () => {
       .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
-  test("the footer band fills with $footerBackground and carries no top divider (#465, #857)", () => {
+  void test("the footer band fills with $footerBackground and carries no top divider (#465, #857)", () => {
     // #857: the band's fill is the footerBackground semantic token,
     // which each theme sets to its button (primary) color.
     assert.match(footer, /backgroundColor="\$footerBackground"/);
@@ -664,7 +664,7 @@ describe("bigFooterPrimary", () => {
     );
     assert.ok(!footer.includes('borderTopWidth'), "the solid primary band carries no divider line");
   });
-  test("the brand wordmark and social links ink in $onPrimary (#465)", () => {
+  void test("the brand wordmark and social links ink in $onPrimary (#465)", () => {
     const styledBlocks = footer.match(/color: "\$onPrimary"/g) ?? [];
     assert.equal(
       styledBlocks.length,
@@ -673,11 +673,11 @@ describe("bigFooterPrimary", () => {
     );
     assert.ok(!footer.includes('color: "$primary"'), "no frame inks in $primary on the primary fill");
   });
-  test("column titles and column links ink in $onPrimary (#465)", () => {
+  void test("column titles and column links ink in $onPrimary (#465)", () => {
     assert.match(footer, /<Text variant="label" color="\$onPrimary">/);
     assert.match(footer, /<TextLink[\s\S]*?color="\$onPrimary"/);
   });
-  test("social glyphs receive the resolved on-primary ink explicitly (#465)", () => {
+  void test("social glyphs receive the resolved on-primary ink explicitly (#465)", () => {
     // react-native-svg cannot inherit the anchor's text color on
     // native, so the glyph color is the theme's onPrimary role
     // resolved through useTheme — never currentColor inheritance.
@@ -688,7 +688,7 @@ describe("bigFooterPrimary", () => {
     );
     assert.match(footer, /<IconGlyph size=\{24\} color=\{socialInk\} \/>/);
   });
-  test("store links are official badges, not secondary Buttons (#465 superseded by #466)", () => {
+  void test("store links are official badges, not secondary Buttons (#465 superseded by #466)", () => {
     // #465 kept store links as secondary Buttons on the primary
     // band; #466 superseded that: each store link is now a real
     // anchor wrapping its store's official badge artwork.
@@ -697,7 +697,7 @@ describe("bigFooterPrimary", () => {
     assert.match(footer, /STORE_BADGES/);
   });
 });
-describe("bigFooterSideColumn", () => {
+void describe("bigFooterSideColumn", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   function readCode(rel: string) {
     return readFileSync(join(root, rel), "utf8")
@@ -705,7 +705,7 @@ describe("bigFooterSideColumn", () => {
       .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
-  test("the side column renders after the link columns, inside the same row (#467)", () => {
+  void test("the side column renders after the link columns, inside the same row (#467)", () => {
     const columnsAt = footer.indexOf("columns.map((column)");
     const sideAt = footer.indexOf('testID="big-footer-side-column"');
     assert.ok(columnsAt !== -1, "link columns render");
@@ -713,7 +713,7 @@ describe("bigFooterSideColumn", () => {
     const brandAt = footer.indexOf("<StyledBigFooterBrandAnchor");
     assert.ok(brandAt !== -1 && brandAt < columnsAt, "brand wordmark stays above the row");
   });
-  test("store links sit above socials in the side column, socials pinned to its bottom (#467)", () => {
+  void test("store links sit above socials in the side column, socials pinned to its bottom (#467)", () => {
     const sideAt = footer.indexOf('testID="big-footer-side-column"');
     const sideBlock = footer.slice(sideAt);
     const storeAt = sideBlock.indexOf("<StyledBigFooterStoreAnchor");
@@ -727,11 +727,11 @@ describe("bigFooterSideColumn", () => {
       "the side column pins its social row to the bottom via space-between (Col's between)",
     );
   });
-  test("the side column renders only when it has content (#467)", () => {
+  void test("the side column renders only when it has content (#467)", () => {
     assert.match(footer, /storeLinks\.length > 0 \|\| socialLinks\.length > 0 \?/);
   });
 });
-describe("bigFooterStoreBadges", () => {
+void describe("bigFooterStoreBadges", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   function readCode(rel: string) {
     return readFileSync(join(root, rel), "utf8")
@@ -741,14 +741,14 @@ describe("bigFooterStoreBadges", () => {
   const footer = readCode("src/widgets/content/BigFooter.tsx");
   const appStoreBadge = readCode("src/icons/AppStoreBadge.tsx");
   const googlePlayBadge = readCode("src/icons/GooglePlayBadge.tsx");
-  test("BigFooterStoreLink requires the store discriminator (#466)", () => {
+  void test("BigFooterStoreLink requires the store discriminator (#466)", () => {
     assert.match(footer, /export type BigFooterStore = "app-store" \| "google-play";/);
     assert.match(footer, /store: BigFooterStore;/);
     const fixtures = readCode("src/pages/shared/fixtures.ts");
     assert.match(fixtures, /store: "app-store"/);
     assert.match(fixtures, /store: "google-play"/);
   });
-  test("each store value maps to its matching badge component (#466)", () => {
+  void test("each store value maps to its matching badge component (#466)", () => {
     assert.match(footer, /"app-store": AppStoreBadge/);
     assert.match(footer, /"google-play": GooglePlayBadge/);
     assert.match(footer, /const Badge = STORE_BADGES\[link\.store\];/);
@@ -762,7 +762,7 @@ describe("bigFooterStoreBadges", () => {
       /<StyledBigFooterStoreAnchor[\s\S]*?<Badge \/>\s*<\/StyledBigFooterStoreAnchor>/,
     );
   });
-  test("the badges are bundled SVG artwork at the stores' required sizes (#466)", () => {
+  void test("the badges are bundled SVG artwork at the stores' required sizes (#466)", () => {
     // Apple's badge: 120x40 minimum, black field, white border,
     // Apple logo, and the two-line lockup.
     assert.match(appStoreBadge, /export function AppStoreBadge\(\)/);
@@ -787,7 +787,7 @@ describe("bigFooterStoreBadges", () => {
     assert.ok(googlePlayBadge.includes("Google Play"), "Google badge names Google Play");
     assert.match(googlePlayBadge, /from "react-native-svg"/);
   });
-  test("a store link is a real anchor with href and the label as its accessible name (#466)", () => {
+  void test("a store link is a real anchor with href and the label as its accessible name (#466)", () => {
     assert.match(footer, /<StyledBigFooterStoreAnchor/);
     assert.match(footer, /accessibilityRole: "link",\s*accessibilityLabel: link\.label/);
     assert.match(footer, /href=\{link\.href\}/);
@@ -830,7 +830,7 @@ describe("bigFooterStoreBadges", () => {
     columns: [],
     socialLinks: [],
   };
-  test("SSR: each store link renders as an anchor with its href and accessible name (#466)", async () => {
+  void test("SSR: each store link renders as an anchor with its href and accessible name (#466)", async () => {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
       await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
@@ -867,7 +867,7 @@ describe("bigFooterStoreBadges", () => {
       );
     }
   });
-  test("SSR: an empty storeLinks array renders no store section (#466)", async () => {
+  void test("SSR: an empty storeLinks array renders no store section (#466)", async () => {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
       await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
@@ -887,7 +887,7 @@ describe("bigFooterStoreBadges", () => {
     assert.ok(!html.includes("Get it on Google Play"), "no Google Play badge renders");
   });
 });
-test("the shell renders the full AppTopBar from header data (#857) and the footer uses the footerBackground token", () => {
+void test("the shell renders the full AppTopBar from header data (#857) and the footer uses the footerBackground token", () => {
   assert.match(bigFooter, /export type BigFooterShellHeader = \{/);
   assert.match(bigFooter, /header\?: BigFooterShellHeader \| undefined;/);
   assert.match(bigFooter, /<AppTopBar/);
