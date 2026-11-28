@@ -58,7 +58,7 @@ const onTabSelect = () => { /* noop */ };
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("TabbedShellPage is exported from the built pages barrel", async () => {
+void test("TabbedShellPage is exported from the built pages barrel", async () => {
   const { TabbedShellPage } = await loadRuntime();
   assert.equal(typeof TabbedShellPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -70,7 +70,7 @@ test("TabbedShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type TabbedShellPageInstallBanner/);
 });
 
-test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
+void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
   const { React, TabbedShellPage, BigFooterShell, ScreenContainer } = await loadRuntime();
   const footer = { note: "host footer" } as any;
   const tree = TabbedShellPage({
@@ -144,7 +144,7 @@ const sentinelTabs = (_React: any) => [
     content: <span>TAGS SURFACE</span>,
   },
 ];
-test("the slot renders only the active tab's content, keyed by the active surface", async () => {
+void test("the slot renders only the active tab's content, keyed by the active surface", async () => {
   const { React, TabbedShellPage, distViews } = await loadRuntime();
   const tree = TabbedShellPage({
     title: "Memorize",
@@ -186,7 +186,7 @@ test("the slot renders only the active tab's content, keyed by the active surfac
   assert.equal(slot.key, "tags");
   assert.equal(slot.props.children.props.children, "TAGS SURFACE");
 });
-test("an override surface replaces tab content with no tab selected; contentKey wins", async () => {
+void test("an override surface replaces tab content with no tab selected; contentKey wins", async () => {
   const { React, TabbedShellPage } = await loadRuntime();
   const override = <span>DRILL SURFACE</span>;
   const tree = TabbedShellPage({
@@ -213,7 +213,7 @@ test("an override surface replaces tab content with no tab selected; contentKey 
     "the host's contentKey wins",
   );
 });
-test("SSR: title, tab bar, and the active surface render; the inactive surface does not", async () => {
+void test("SSR: title, tab bar, and the active surface render; the inactive surface does not", async () => {
   const { React, TabbedShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <TabbedShellPage
@@ -229,7 +229,7 @@ test("SSR: title, tab bar, and the active surface render; the inactive surface d
   assert.match(html, /VERSES SURFACE/, "the active tab's content renders");
   assert.doesNotMatch(html, /SEARCH SURFACE/, "the inactive tab's content does not render");
 });
-test("SSR: a pending surface shows the loading state; a failed one the boundary fallback", async () => {
+void test("SSR: a pending surface shows the loading state; a failed one the boundary fallback", async () => {
   const { TabbedShellPage } = await loadRuntime();
   const pendingHtml = await renderToHtml(
     <TabbedShellPage
@@ -279,7 +279,7 @@ test("SSR: a pending surface shows the loading state; a failed one the boundary 
   assert.match(failedHtml, /role="tablist"/, "the tab bar renders around the failure");
   assert.doesNotMatch(failedHtml, /SEARCH SURFACE/, "the failed content never renders");
 });
-test("SSR: the link form renders real hrefs and the host's page content", async () => {
+void test("SSR: the link form renders real hrefs and the host's page content", async () => {
   const { TabbedShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <TabbedShellPage
@@ -308,7 +308,7 @@ test("SSR: the link form renders real hrefs and the host's page content", async 
   assert.match(html, /aria-current="page"/, "the current page's tab is marked current");
   assert.match(html, /CURRENT PAGE SURFACE/, "the host's page renders through the slot");
 });
-test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
+void test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
   const { React, TabbedShellPage, distViews, distWidgets } = await loadRuntime();
   const bare = TabbedShellPage({
     title: "Memorize",
@@ -350,7 +350,7 @@ test("notice (#765): absent by default; when present it forwards message + actio
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
 });
-test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
+void test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
   const { React, TabbedShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <TabbedShellPage
@@ -369,7 +369,7 @@ test("SSR: a notice renders its message and action above the content; content st
   assert.match(html, /role="status"/, "the notice keeps the polite live-region semantics");
   assert.match(html, /VERSES SURFACE/, "the tab content stays mounted under the notice");
 });
-test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
+void test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
   const { React, TabbedShellPage, distViews } = await loadRuntime();
   const bare = TabbedShellPage({
     title: "Memorize",

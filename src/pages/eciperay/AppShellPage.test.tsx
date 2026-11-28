@@ -64,7 +64,7 @@ function FailingContent(): never {
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("AppShellPage is exported from the built pages barrel", async () => {
+void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
   assert.equal(typeof AppShellPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -77,7 +77,7 @@ test("AppShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type AppShellPageInstallBanner/);
 });
 
-test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
+void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
   const { AppShellPage, BigFooterShell, ScreenContainer } = await loadRuntime();
   const footer = { note: "host footer" } as any;
   const tree = AppShellPage({
@@ -97,7 +97,7 @@ test("the shell is BigFooterShell in content scroll mode around the plain Screen
   );
 });
 
-test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
+void test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
   const { TabbedShellPage, distWidgets } = await loadRuntime();
   const tree = TabbedShellPage({
     title: "Memorize",
@@ -182,7 +182,7 @@ const sentinelNav = [
     href: "/profile",
   },
 ];
-test("the slot renders the page content, keyed by the active nav item; contentKey wins", async () => {
+void test("the slot renders the page content, keyed by the active nav item; contentKey wins", async () => {
   const { AppShellPage, distViews, distWidgets } = await loadRuntime();
   const surface = <span>PAGE SURFACE</span>;
   const tree = AppShellPage({
@@ -224,7 +224,7 @@ test("the slot renders the page content, keyed by the active nav item; contentKe
     "the host's contentKey wins",
   );
 });
-test("SSR: brand and nav render as real links; exactly the active item is current", async () => {
+void test("SSR: brand and nav render as real links; exactly the active item is current", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -262,7 +262,7 @@ test("SSR: brand and nav render as real links; exactly the active item is curren
   assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
   assert.doesNotMatch(html, /contentinfo/, "no footer data — no footer band");
 });
-test("search data forwards from the page to the top bar; SSR renders the landmark field", async () => {
+void test("search data forwards from the page to the top bar; SSR renders the landmark field", async () => {
   const { AppShellPage } = await loadRuntime();
   const search = {
     label: "Search recipes",
@@ -327,7 +327,7 @@ test("search data forwards from the page to the top bar; SSR renders the landmar
   );
   assert.doesNotMatch(bareHtml, /role="search"/, "no search data — no landmark renders");
 });
-test("SSR: footer data renders the one BigFooter band", async () => {
+void test("SSR: footer data renders the one BigFooter band", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -363,7 +363,7 @@ test("SSR: footer data renders the one BigFooter band", async () => {
   assert.match(html, /contentinfo/, "the footer band renders");
   assert.match(html, /Product/, "the footer columns render");
 });
-test("SSR: a pending surface shows the loading state; a failed one stays in the slot", async () => {
+void test("SSR: a pending surface shows the loading state; a failed one stays in the slot", async () => {
   const { AppShellPage } = await loadRuntime();
   const pendingHtml = await renderToHtml(
     <AppShellPage
@@ -403,7 +403,7 @@ test("SSR: a pending surface shows the loading state; a failed one stays in the 
   assert.match(failedHtml, /Eciperay/, "the shell brand renders around the failure");
   assert.match(failedHtml, /href="\/recipes"/, "the nav renders around the failure");
 });
-test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
+void test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
   const { AppShellPage, distViews, distWidgets } = await loadRuntime();
   const bare = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
@@ -457,7 +457,7 @@ test("notice (#765): absent by default; when present it forwards message + actio
     "a notice without an action renders no Button",
   );
 });
-test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
+void test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -477,7 +477,7 @@ test("SSR: a notice renders its message and action above the content; content st
   assert.match(html, /role="status"/, "the notice keeps the polite live-region semantics");
   assert.match(html, /PAGE SURFACE/, "the page content stays mounted under the notice");
 });
-test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
+void test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
   const { AppShellPage, distViews } = await loadRuntime();
   const bare = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
@@ -544,7 +544,7 @@ test("banners (#879): absent by default; when present the shell renders the bann
   assert.equal(declines, 1, "the decline callback fires");
   assert.equal(dismissals, 1, "the dismiss callback fires");
 });
-test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
+void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
   const { AppShellPage, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider, fixtureVoice } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
