@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-describe("tagsPageCreateForm", () => {
+void describe("tagsPageCreateForm", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const tagsPage = readFileSync(join(root, "src", "pages", "eciperay", "TagsPage.tsx"), "utf8");
   const createFormEnd = tagsPage.indexOf("{loading ?");
@@ -17,7 +17,7 @@ describe("tagsPageCreateForm", () => {
   );
   const picker = readFileSync(join(root, "src", "widgets", "form", "ColorPickerField.tsx"), "utf8");
 
-  test("TagsPage create-form row wraps so Add stays visible (#219)", () => {
+  void test("TagsPage create-form row wraps so Add stays visible (#219)", () => {
     assert.match(
       row,
       /<Row wrap gap="s" middle between>\s*\{leading\}/,
@@ -37,7 +37,7 @@ describe("tagsPageCreateForm", () => {
     );
   });
 
-  test("ColorPickerField root can shrink inside a flex row (#219)", () => {
+  void test("ColorPickerField root can shrink inside a flex row (#219)", () => {
     assert.match(
       picker,
       /<Col gap="s" grow shrink minWidth=\{0\}>/,
@@ -51,7 +51,7 @@ describe("tagsPageCreateForm", () => {
   });
 });
 
-describe("tagsPageErrorSurface", () => {
+void describe("tagsPageErrorSurface", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
   function readCode(path: string) {
@@ -64,7 +64,7 @@ describe("tagsPageErrorSurface", () => {
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
   const pagesBarrel = readCode("src/pages/index.ts");
 
-  test("handlers report failure through their result; no error-string prop (#374)", () => {
+  void test("handlers report failure through their result; no error-string prop (#374)", () => {
     assert.match(
       page,
       /export type TagsPageOperationResult = unknown;/,
@@ -86,7 +86,7 @@ describe("tagsPageErrorSurface", () => {
     );
   });
 
-  test("the page tracks the failed operation in its own state (#374)", () => {
+  void test("the page tracks the failed operation in its own state (#374)", () => {
     assert.match(
       page,
       /const \[failedOperation, setFailedOperation\] = useState<TagsPageFailedOperation \| null>\(\s*initialFailedOperation,\s*\);/,
@@ -102,7 +102,7 @@ describe("tagsPageErrorSurface", () => {
     assert.match(page, /catch \{\s*setFailedOperation\(operation\);/);
   });
 
-  test("failed create, edit and delete each show their own message (#374)", () => {
+  void test("failed create, edit and delete each show their own message (#374)", () => {
     assert.match(page, /create: "Couldn't create the tag\. Please try again\.",/);
     assert.match(page, /update: "Couldn't save the tag changes\. Please try again\.",/);
     assert.match(page, /delete: "Couldn't delete the tag\. Please try again\.",/);
@@ -123,7 +123,7 @@ describe("tagsPageErrorSurface", () => {
     );
   });
 
-  test("the error renders as a dismissible error Alert and success/dismiss clear it (#374)", () => {
+  void test("the error renders as a dismissible error Alert and success/dismiss clear it (#374)", () => {
     assert.match(page, /import \{ Alert \} from "\.\.\/\.\.\/widgets\/feedback\/Alert\.js";/);
     assert.match(
       page,
@@ -144,7 +144,7 @@ describe("tagsPageErrorSurface", () => {
     assert.match(page, /result === false \? operation : null/);
   });
 
-  test("the FailingSaves story wires every handler to report failure (#374)", () => {
+  void test("the FailingSaves story wires every handler to report failure (#374)", () => {
     assert.match(stories, /export const FailingSaves: Story = \{/);
     assert.match(stories, /onCreate=\{\(\) => false\}/);
     assert.match(stories, /onDelete=\{\(\) => false\}/);
@@ -200,7 +200,7 @@ describe("tagsPageErrorSurface", () => {
     "--skipLibCheck",
   ];
 
-  test(
+  void test(
     "handlers returning arbitrary values stay assignable to the handler props (#374, PR #377)",
     { timeout: 180_000 },
     () => {
@@ -223,7 +223,7 @@ describe("tagsPageErrorSurface", () => {
   );
 });
 
-describe("tagsPageRowEligibility", () => {
+void describe("tagsPageRowEligibility", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
   function readCode(path: string) {
@@ -235,7 +235,7 @@ describe("tagsPageRowEligibility", () => {
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
 
-  test("eligibility rides on the tag data as optional booleans (#375)", () => {
+  void test("eligibility rides on the tag data as optional booleans (#375)", () => {
     assert.match(page, /canEdit\?: boolean;/, "TagsPageTag gains an optional canEdit flag");
     assert.match(page, /canDelete\?: boolean;/, "TagsPageTag gains an optional canDelete flag");
     assert.doesNotMatch(
@@ -245,7 +245,7 @@ describe("tagsPageRowEligibility", () => {
     );
   });
 
-  test("Edit renders only for edit-eligible rows when the host supplies onStartEdit (#375)", () => {
+  void test("Edit renders only for edit-eligible rows when the host supplies onStartEdit (#375)", () => {
     assert.match(
       page,
       /\{onStartEdit && tag\.canEdit !== false \? \(\s*<Button\s+ghost\s+size="sm"\s+accessibilityLabel=\{`Edit tag \$\{tag\.name\}`\}/,
@@ -253,7 +253,7 @@ describe("tagsPageRowEligibility", () => {
     );
   });
 
-  test("Delete renders only for delete-eligible rows (#375)", () => {
+  void test("Delete renders only for delete-eligible rows (#375)", () => {
     assert.match(
       page,
       /\{tag\.canDelete !== false \? \(\s*<Button\s+ghost\s+size="sm"\s+variant="danger"\s+accessibilityLabel=\{`Delete tag \$\{tag\.name\}`\}/,
@@ -271,7 +271,7 @@ describe("tagsPageRowEligibility", () => {
     );
   });
 
-  test("an edit-ineligible row never swaps to the edit form (#375)", () => {
+  void test("an edit-ineligible row never swaps to the edit form (#375)", () => {
     assert.match(
       page,
       /editingTagId === tag\.id && tag\.canEdit !== false \? \(/,
@@ -279,7 +279,7 @@ describe("tagsPageRowEligibility", () => {
     );
   });
 
-  test("the WithTags story renders a preset-style row without Edit/Delete (#375)", () => {
+  void test("the WithTags story renders a preset-style row without Edit/Delete (#375)", () => {
     assert.match(
       stories,
       /canEdit: false, canDelete: false/,
@@ -335,7 +335,7 @@ describe("tagsPageRowEligibility", () => {
     "--skipLibCheck",
   ];
 
-  test(
+  void test(
     "tags with and without eligibility flags stay assignable to TagsPageTag (#375)",
     { timeout: 180_000 },
     () => {
