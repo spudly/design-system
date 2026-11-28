@@ -88,12 +88,12 @@ const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
 // cannot pass the scan.
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("MealPlanDetailPage source is readable and non-trivial", () => {
+void test("MealPlanDetailPage source is readable and non-trivial", () => {
   assert.ok(code.length > 1000, "expected the full MealPlanDetailPage source");
   assert.match(code, /export function MealPlanDetailPage/);
 });
 
-test("the props are a loading | ready union, with no not-found member", () => {
+void test("the props are a loading | ready union, with no not-found member", () => {
   assert.match(
     code,
     /export type MealPlanDetailPageProps =\s+\{ state: "loading"; footer\?: BigFooterData \} \| MealPlanDetailPageReadyProps;/,
@@ -116,7 +116,7 @@ test("the props are a loading | ready union, with no not-found member", () => {
   );
 });
 
-test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
+void test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
   assert.match(code, /<ScreenContainer>/, "the detail must render the default (scrolling) shell");
   assert.doesNotMatch(
     code,
@@ -130,7 +130,7 @@ test("the shell is the scrolling ScreenContainer, with no FlatList", () => {
   );
 });
 
-test("the view-model and href contract matches the declared props", () => {
+void test("the view-model and href contract matches the declared props", () => {
   assert.match(code, /title: string;/);
   assert.match(code, /entries: MealPlanDetailPageEntry\[\];/);
   assert.match(code, /shoppingListHref: string;/);
@@ -144,7 +144,7 @@ test("the view-model and href contract matches the declared props", () => {
   );
 });
 
-test("the actions are the app screen's — no plan delete; entry editing is opt-in (eciperay #646)", () => {
+void test("the actions are the app screen's — no plan delete; entry editing is opt-in (eciperay #646)", () => {
   assert.match(code, />Shopping list<\/Button>/, "the primary action must be the shopping list");
   assert.match(code, />\s*Edit\s*<\/Button>/, "the secondary action must be Edit");
   assert.doesNotMatch(
@@ -169,7 +169,7 @@ test("the actions are the app screen's — no plan delete; entry editing is opt-
   }
 });
 
-test("entry rows are links carrying the entry href, by kind", () => {
+void test("entry rows are links carrying the entry href, by kind", () => {
   assert.match(
     code,
     /<ListItem[\s\S]*?href=\{entry\.href\}/,
@@ -184,7 +184,7 @@ test("entry rows are links carrying the entry href, by kind", () => {
   assert.match(code, /href: string;/, "entries must carry their pre-composed href");
 });
 
-test("entries render through ListItem, with the kind prefix and availability as content", () => {
+void test("entries render through ListItem, with the kind prefix and availability as content", () => {
   assert.match(
     code,
     /<ListItem/,
@@ -204,7 +204,7 @@ test("entries render through ListItem, with the kind prefix and availability as 
   assert.match(code, /title=\{entry\.title\}/, "the row must receive the entry's title");
 });
 
-test("the goals section follows the app's visibility and hint rules", () => {
+void test("the goals section follows the app's visibility and hint rules", () => {
   assert.match(
     code,
     /\{showGoals \? \(/,
@@ -233,7 +233,7 @@ test("the goals section follows the app's visibility and hint rules", () => {
   );
 });
 
-test("an entry-less plan renders the bare Entries section, with no empty message", () => {
+void test("an entry-less plan renders the bare Entries section, with no empty message", () => {
   assert.match(code, /<SectionCard title="Entries">/, "the entries section must always render");
   assert.doesNotMatch(
     code,
@@ -242,7 +242,7 @@ test("an entry-less plan renders the bare Entries section, with no empty message
   );
 });
 
-test("there is deliberately no app-content render slot", () => {
+void test("there is deliberately no app-content render slot", () => {
   assert.doesNotMatch(
     code,
     /render\w+\?:/,
@@ -255,13 +255,13 @@ test("there is deliberately no app-content render slot", () => {
   );
 });
 
-test("the component is exported from the pages barrel index", () => {
+void test("the component is exported from the pages barrel index", () => {
   assert.match(index, /MealPlanDetailPage/);
   assert.match(index, /type MealPlanDetailPageProps/);
   assert.match(index, /from "\.\/eciperay\/MealPlanDetailPage\.js"/);
 });
 
-test("the goals section has an explicit visibility control (#78)", () => {
+void test("the goals section has an explicit visibility control (#78)", () => {
   assert.match(
     code,
     /goalsSectionVisibility\?: "auto" \| "shown" \| "hidden";/,
@@ -294,7 +294,7 @@ test("the goals section has an explicit visibility control (#78)", () => {
   );
 });
 
-test("stories exercise the default, empty, loading, and no-goals states", () => {
+void test("stories exercise the default, empty, loading, and no-goals states", () => {
   for (const name of ["Default", "Empty", "Loading", "NoGoals"]) {
     assert.match(
       stories,
@@ -304,7 +304,7 @@ test("stories exercise the default, empty, loading, and no-goals states", () => 
   }
 });
 
-test("the page carries no styling of its own (#119)", () => {
+void test("the page carries no styling of its own (#119)", () => {
   // Compact split form (the pageWebAria pattern): the banned list
   // cannot grow one-per-line without tripping the line caps.
   const banned =
@@ -324,7 +324,7 @@ test("the page carries no styling of its own (#119)", () => {
   );
 });
 
-test("the weekly-totals band is an optional view-model prop (#414)", () => {
+void test("the weekly-totals band is an optional view-model prop (#414)", () => {
   assert.match(
     code,
     /weeklyTotals\?: MealPlanDetailPageWeeklyTotals \| null;/,
@@ -345,7 +345,7 @@ test("the weekly-totals band is an optional view-model prop (#414)", () => {
   assert.match(index, /type MealPlanDetailPageWeeklyTotalsRow/);
 });
 
-test("the band renders both row kinds labelled, paired per field (#414)", () => {
+void test("the band renders both row kinds labelled, paired per field (#414)", () => {
   assert.match(
     code,
     /weeklyTotalsBand\.length > 0 \? \(/,
@@ -378,7 +378,7 @@ test("the band renders both row kinds labelled, paired per field (#414)", () => 
   );
 });
 
-test("the band is absent when weeklyTotals is omitted, null, or empty (#414)", () => {
+void test("the band is absent when weeklyTotals is omitted, null, or empty (#414)", () => {
   assert.match(
     code,
     /const weeklyTotalsBand = weeklyTotals\s+\? \[/,
@@ -399,7 +399,7 @@ test("the band is absent when weeklyTotals is omitted, null, or empty (#414)", (
   assert.match(stories, /averages: \[/, "the story fixture must carry per-day-average rows");
 });
 
-test("the page composes through the purpose-named layout components (#119)", () => {
+void test("the page composes through the purpose-named layout components (#119)", () => {
   assert.match(
     code,
     /<Col gap="xxl">/,
@@ -413,7 +413,7 @@ test("the page composes through the purpose-named layout components (#119)", () 
   );
 });
 
-test("the week view is an optional view-model prop (#660)", () => {
+void test("the week view is an optional view-model prop (#660)", () => {
   assert.match(
     code,
     /weekView\?: MealPlanDetailPageWeekView \| null;/,
@@ -426,7 +426,7 @@ test("the week view is an optional view-model prop (#660)", () => {
   assert.match(index, /type MealPlanDetailPageWeekView,/);
 });
 
-test("the week view renders one column per supplied day, with totals below (#660)", () => {
+void test("the week view renders one column per supplied day, with totals below (#660)", () => {
   assert.match(code, /weekView && weekView\.days\.length > 0 \? weekView\.days : null/);
   assert.match(code, /<WeekDayColumns>/);
   assert.match(code, /<WeekDayColumn/);
