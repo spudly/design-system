@@ -556,7 +556,8 @@ test("the overview follows the recipe-detail visual direction (#721)", () => {
   // the pill, the cooking tip line — all app-supplied strings.
   assert.match(code, /categoryLabel\?: string;/);
   assert.match(code, /totalTimeLabel\?: string;/);
-  assert.match(code, /cookingTipLabel\?: string;/);
+  assert.match(code, /cookingTipLabels\?: string\[\];/);
+  assert.ok(!code.includes("cookingTipLabel?:"), "the singular tip prop is removed (#918)");
   // The metadata pill under the hero: the reusable MetadataBadge
   // widget (extracted from this page file at Stephen's PR #730
   // review), parts composed in the direction's order.
@@ -574,11 +575,17 @@ test("the overview follows the recipe-detail visual direction (#721)", () => {
     code,
     /<Button variant="primary" grow borderRadius=\{tokens\.radii\.full\} href=\{cookingHref\}>/,
   );
-  // The tip line centered under the action, italic, in the
-  // muted-green accent ink, only when supplied.
+  // The tip lines centered under the action, italic, in the
+  // muted-green accent ink — one line per entry of the plural
+  // prop, in array order; an absent/empty list renders nothing.
   assert.match(
     code,
-    /\{cookingTipLabel \? \(\s+<CenteredText variant="hint" fontStyle="italic" color="\$accent">\s+\{cookingTipLabel\}\s+<\/CenteredText>\s+\) : null\}/,
+    /\(cookingTipLabels \?\? \[\]\)\.map\(\(tip, index\) =>/,
+  );
+  assert.match(
+    storiesCode,
+    /cookingTipLabels: \[/,
+    "the story passes multiple tips through the plural prop",
   );
   // Ingredients heading carries the list icon; instructions use
   // StepList's numeral presentation.
