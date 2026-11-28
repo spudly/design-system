@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { CookingModePage } from "./CookingModePage.js";
 
@@ -118,6 +119,84 @@ export const CookLogFormOpen: Story = {
           onSkip: () => undefined,
           isPending: false,
         }}
+        onPrev={() => undefined}
+        onNext={() => undefined}
+        onDone={() => undefined}
+      />
+    </>
+  ),
+};
+
+/**
+ * Per-step ingredients (#919): each step carries its own
+ * panel and no page-level panel is passed, so the panel
+ * changes as the step index moves — step 1 carries the
+ * host's "mise en place" group, step 2 only its own
+ * ingredients. The story holds the index, as the host
+ * screen does, so prev/next swap the panel with the step.
+ */
+const perStepIngredients = [
+  {
+    stepNumber: 1,
+    body: "Heat the oil in a large skillet over medium heat.",
+    ingredients: {
+      heading: "Mise en place",
+      lines: ["2 tbsp olive oil", "1 tsp smoked paprika"],
+    },
+  },
+  {
+    stepNumber: 2,
+    body: "Add the chicken and cook until browned on all sides, about 8 minutes.",
+    ingredients: {
+      heading: "For this step",
+      lines: ["2 lb chicken thighs"],
+    },
+  },
+  {
+    stepNumber: 3,
+    body: "Stir in the sauce and simmer until thickened.",
+    ingredients: null,
+  },
+];
+
+function PerStepCooking() {
+  const [stepIndex, setStepIndex] = useState(1);
+  return (
+    <CookingModePage
+      recipeTitle="Skillet Chicken"
+      steps={perStepIngredients}
+      stepIndex={stepIndex}
+      onPrev={() => {
+        setStepIndex((current) => Math.max(0, current - 1));
+      }}
+      onNext={() => {
+        setStepIndex((current) => Math.min(perStepIngredients.length - 1, current + 1));
+      }}
+      onDone={() => undefined}
+    />
+  );
+}
+
+export const PerStepIngredients: Story = {
+  render: () => (
+    <>
+      <PerStepCooking />
+    </>
+  ),
+};
+
+/**
+ * The explicit-null case (#919): the active step carries
+ * `ingredients: null`, so no panel renders for it even
+ * though the other steps carry panels of their own.
+ */
+export const StepPanelHidden: Story = {
+  render: () => (
+    <>
+      <CookingModePage
+        recipeTitle="Skillet Chicken"
+        steps={perStepIngredients}
+        stepIndex={2}
         onPrev={() => undefined}
         onNext={() => undefined}
         onDone={() => undefined}

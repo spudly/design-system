@@ -114,6 +114,46 @@ test("the step branch is unchanged when the prop is absent (#871)", () => {
   assert.match(stepBranch, /onDone=\{onDone\}/, "the step branch keeps its Done pill callback");
 });
 
+test("a step carries its own optional ingredients panel (#919)", () => {
+  const step = typeBlock(page, "CookingModePageStep");
+  assert.ok(
+    step.includes("ingredients?: CookingModePageIngredients | null;"),
+    "CookingModePageStep must declare ingredients?: CookingModePageIngredients | null",
+  );
+  assert.ok(step.includes("stepNumber: number;"), "the step keeps its number");
+  assert.ok(step.includes("body: string;"), "the step keeps its body");
+});
+
+test("the active step's panel wins, with the page-level panel as fallback (#919)", () => {
+  assert.ok(
+    page.includes("current.ingredients !== undefined ? current.ingredients : ingredients"),
+    "resolution: a present step field (panel or explicit null) wins; an absent field falls back to the page-level panel",
+  );
+  assert.match(
+    page,
+    /heading=\{activeIngredients\.heading\} lines=\{activeIngredients\.lines\}/,
+    "the accessory renders the resolved panel through ScaledIngredientsView",
+  );
+});
+
+test("the per-step stories pin the changing panel and the explicit-null hide (#919)", () => {
+  assert.match(stories, /export const PerStepIngredients/);
+  const perStep = stories.slice(stories.indexOf("const perStepIngredients"));
+  assert.ok(perStep.includes("ingredients: null"), "one step carries an explicit null panel");
+  assert.ok(perStep.includes("Mise en place"), "the first step carries the host's mise en place group");
+  assert.match(stories, /export const StepPanelHidden/);
+  const hidden = stories.slice(stories.indexOf("export const StepPanelHidden"));
+  assert.ok(hidden.includes("stepIndex={2}"), "the hidden-panel story sits on the explicit-null step");
+  const fallback = stories.slice(
+    stories.indexOf("export const WithIngredientsPanel"),
+    stories.indexOf("export const NoFooter"),
+  );
+  assert.ok(
+    fallback.includes("ingredients={{"),
+    "the fallback story passes only the page-level panel — the no-references full-panel case",
+  );
+});
+
 test("the CookLogFormOpen story passes cookLogForm data over a valid step (#871)", () => {
   assert.match(stories, /export const CookLogFormOpen/);
   const story = stories.slice(stories.indexOf("export const CookLogFormOpen"));

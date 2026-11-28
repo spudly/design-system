@@ -135,6 +135,27 @@ test("the error state renders the page-level error Alert instead of the step UI 
   );
 });
 
+test("a meal step carries the same opt-in ingredients panel (#919)", () => {
+  const step = typeBlock(page, "MealCookingModePageStep");
+  assert.ok(
+    step.includes("ingredients?: CookingModePageIngredients | null;"),
+    "MealCookingModePageStep must declare ingredients?: CookingModePageIngredients | null",
+  );
+  assert.match(
+    page,
+    /import \{ ScaledIngredientsView \} from "\.\.\/\.\.\/views\/eciperay\/ScaledIngredientsView\.js";/,
+    "the meal page renders the panel through the same ScaledIngredientsView",
+  );
+  assert.match(
+    page,
+    /heading=\{current\.ingredients\.heading\} lines=\{current\.ingredients\.lines\}/,
+    "the accessory renders the active step's panel when one is supplied",
+  );
+  assert.match(stories, /export const WithStepIngredients/);
+  const story = stories.slice(stories.indexOf("export const WithStepIngredients"));
+  assert.ok(story.includes("ingredients: {"), "the story's step carries a panel");
+});
+
 test("the LoadError story pins the error state from the first frame (eciperay#338)", () => {
   assert.match(stories, /export const LoadError/);
   const story = stories.slice(stories.indexOf("export const LoadError"));

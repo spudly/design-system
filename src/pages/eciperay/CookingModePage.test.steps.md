@@ -15,7 +15,8 @@ release's changed components. The full index lives in
 ## CookingModePage
 
 Open in `Pages/Eciperay/CookingModePage`: WithIngredientsPanel,
-FirstStep, LastStep, NoFooter, CookLogFormOpen.
+FirstStep, LastStep, NoFooter, CookLogFormOpen,
+PerStepIngredients, StepPanelHidden.
 
 1. WithIngredientsPanel: the scaled-ingredients panel renders
    between the "Step 2 of 3" label and the step body — heading
@@ -36,6 +37,14 @@ FirstStep, LastStep, NoFooter, CookLogFormOpen.
    notes field, and Skip/Save actions visible and reachable, no
    step label/body/nav and no Done pill. (The Save disabled-look
    while pending is covered by RatingForm's own steps.)
+6. PerStepIngredients (#919): the panel is the active step's
+   own — step 2 shows "For this step" with only the chicken;
+   pressing Back swaps it for step 1's "Mise en place" group,
+   and pressing Next twice reaches step 3, whose explicit
+   null panel renders no panel at all (also pinned statically
+   by StepPanelHidden). WithIngredientsPanel remains the
+   no-references fallback: the page-level panel renders on
+   every step.
 
 **Run when:** `src/pages/eciperay/CookingModePage.tsx`, its stories,
 `src/widgets/overlays/StepOverlay.tsx`, `src/views/eciperay/ScaledIngredientsView.tsx`,

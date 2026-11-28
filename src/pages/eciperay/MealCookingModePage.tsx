@@ -5,6 +5,8 @@ import { Button } from "../../widgets/actions/Button.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { StepOverlay } from "../../widgets/overlays/StepOverlay.js";
 import { Text } from "../../widgets/data/Text.js";
+import { ScaledIngredientsView } from "../../views/eciperay/ScaledIngredientsView.js";
+import type { CookingModePageIngredients } from "./CookingModePage.js";
 import { StepNavControls } from "../shared/StepNavControls.js";
 
 /**
@@ -35,6 +37,14 @@ import { StepNavControls } from "../shared/StepNavControls.js";
  *   the step line and passes its navigation (StepDots,
  *   PrevNextNav) as the shell's children; the recipe cooking
  *   view's parts family stays app-side (G9).
+ * - Per-step ingredients (#919, Option A): a step may
+ *   carry its own scaled-ingredients panel — the same
+ *   CookingModePageIngredients shape CookingModePage
+ *   takes — rendered between the step label and the body
+ *   through StepOverlay's accessory slot, only when
+ *   supplied. The prop is opt-in: this page has no
+ *   page-level panel, so steps without one render exactly
+ *   as before.
  * - Bounds are the page's presentation of its props: on the
  *   first step the back button is omitted (the DS
  *   PrevNextNav convention the app adapter encodes — the DS
@@ -99,6 +109,15 @@ export type MealCookingModePageStep = {
   stepNumber: number;
   recipeTitle: string;
   body: string;
+  /** This step's own scaled-ingredients panel (#919,
+   * Option A — the CookingModePage shape): opt-in, rendered
+   * through StepOverlay's accessory slot via
+   * ScaledIngredientsView only when supplied. Omit it (or
+   * pass null) and no panel renders for the step — meal
+   * hosts that pass nothing see no change. Unlike
+   * CookingModePage there is no page-level panel here to
+   * fall back to: this page never had one. */
+  ingredients?: CookingModePageIngredients | null;
 };
 
 export type MealCookingModePageReadyProps = {
@@ -170,6 +189,11 @@ export function MealCookingModePage(props: MealCookingModePageProps) {
         stepLabel={`Step ${stepIndex + 1} of ${steps.length} · ${current.recipeTitle}`}
         body={current.body}
         onDone={onDone}
+        accessory={
+          current.ingredients ? (
+            <ScaledIngredientsView heading={current.ingredients.heading} lines={current.ingredients.lines} />
+          ) : undefined
+        }
       >
         <StepNavControls
           count={steps.length}

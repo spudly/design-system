@@ -19,7 +19,7 @@ NoNotesOrNutrition; `Pages/Eciperay/MealsHubPage`: Default,
 PlansTab, Empty; `Pages/Eciperay/ShoppingListPage`: Default,
 Loading, Empty; `Pages/Eciperay/HomePage`: WithRecipes, Empty,
 Loading; `Pages/Eciperay/MealCookingModePage`: Default,
-FirstStep, LastStep, LoadError.
+FirstStep, LastStep, LoadError, WithStepIngredients.
 
 1. MealDetailPage Default: xl bold title, muted notes and
    nutrition lines, Cook meal / Edit side by side, then the
@@ -60,6 +60,12 @@ FirstStep, LastStep, LoadError.
    button's presence only: the story's `onDone` is a no-op,
    so pressing it does not leave the error state in
    Storybook.
+8. MealCookingModePage WithStepIngredients (#919): the
+   active step's own ingredients panel renders between the
+   step label and the step body — "For this step" heading
+   plus its two lines on the translucent panel. Steps that
+   carry no panel (Default, FirstStep, LastStep) render no
+   panel, exactly as before.
 
 **Run when:** any of the five pages' sources or stories, or a
 changeset naming any of them. Run only the numbered cases for
