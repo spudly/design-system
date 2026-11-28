@@ -242,7 +242,7 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
   // the fold).
   useEffect(() => {
     if (!appCapture) return;
-    const cancelledRef = { current: false };
+    const cancelledRef: { current: boolean } = { current: false };
     let started = false;
     const run = async () => {
       if (started || cancelledRef.current) return;
