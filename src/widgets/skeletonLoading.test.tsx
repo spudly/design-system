@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import test from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
 // #278 Phase 2: the skeleton loading system — BoxSkeleton /
@@ -61,7 +63,7 @@ function loadRuntime() {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
     renderToString,
     TamaguiProvider,

@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 /**
@@ -159,7 +161,7 @@ function loadRuntime() {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
     renderToString,
     TamaguiProvider,
@@ -575,7 +577,7 @@ void describe("autocompletePickerReview", () => {
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const {
       renderToString,
       TamaguiProvider,

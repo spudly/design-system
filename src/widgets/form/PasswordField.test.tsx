@@ -24,6 +24,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 let runtimePromise: Promise<Record<string, unknown>> | undefined;
@@ -41,7 +43,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
     renderToString,
     TamaguiProvider,

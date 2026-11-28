@@ -25,10 +25,11 @@
  *   scroller cannot pass undetected; test/wholePageFlow.test.ts
  *   carries the negative control.
  */
+import type { ReactNode } from "react";
 export function makeRenderToHtml(
   loadRuntime: () => Promise<Record<string, unknown>>,
-): (element: any) => Promise<string> {
-  return async function renderToHtml(element: any) {
+): (element: ReactNode) => Promise<string> {
+  return async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
     // #539: compositions under test can contain voice-reading widgets;

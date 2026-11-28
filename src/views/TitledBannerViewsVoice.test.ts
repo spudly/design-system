@@ -28,6 +28,8 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
 let runtimePromise: Promise<Record<string, unknown>> | undefined;
@@ -44,7 +46,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function render(element: any, withVoice = true): Promise<string> {
+async function render(element: ReactNode, withVoice = true): Promise<string> {
   const {
     h,
     renderToString,

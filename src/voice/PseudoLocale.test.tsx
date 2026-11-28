@@ -24,6 +24,8 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
 let runtimePromise: Promise<Record<string, unknown>> | undefined;
@@ -53,7 +55,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any, voice: any) {
+async function renderWithVoice(element: ReactNode, voice: any) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);

@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
@@ -323,7 +325,7 @@ void describe("buttonIcon", () => {
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
     return renderToString(
@@ -661,7 +663,7 @@ void describe("buttonWebAria", () => {
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
     return renderToString(

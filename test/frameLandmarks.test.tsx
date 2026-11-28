@@ -53,6 +53,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -163,7 +165,7 @@ function loadRuntime() {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   // #539: compositions under test can contain voice-reading widgets

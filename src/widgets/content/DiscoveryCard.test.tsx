@@ -19,6 +19,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
@@ -40,7 +42,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(

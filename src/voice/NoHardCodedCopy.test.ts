@@ -47,6 +47,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -78,7 +80,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: any): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);

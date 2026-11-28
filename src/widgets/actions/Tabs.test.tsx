@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 function assertNoDanglingAriaControls(html: string) {
@@ -59,7 +61,7 @@ void describe("tabsAriaControls", () => {
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
     const html = renderToString(
@@ -170,7 +172,7 @@ void describe("tabsIcon", () => {
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
     const html = renderToString(

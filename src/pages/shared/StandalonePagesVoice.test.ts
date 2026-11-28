@@ -27,6 +27,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 let runtimePromise: Promise<Record<string, unknown>> | undefined;
@@ -65,7 +67,7 @@ function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<str
   return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
 }
 
-async function renderWithVoice(element: any, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: any): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
