@@ -60,7 +60,7 @@ const textLink = readCode("src/widgets/actions/TextLink.tsx");
 const backLink = readCode("src/widgets/actions/BackLink.tsx");
 const tabs = readCode("src/widgets/actions/Tabs.tsx");
 const index = readCode("src/widgets/index.ts");
-test("Button: one shared frame config feeds the button and anchor frames (#248)", () => {
+void test("Button: one shared frame config feeds the button and anchor frames (#248)", () => {
   assert.match(button, /const buttonFrameConfig = \{/);
   assert.match(button, /styled\(TamaguiButton, \{\s*name: "Button",\s*\.\.\.buttonFrameConfig,/);
   assert.match(button, /styled\(Anchor, \{\s*name: "ButtonLink",\s*\.\.\.buttonFrameConfig,/);
@@ -69,7 +69,7 @@ test("Button: one shared frame config feeds the button and anchor frames (#248)"
     /import \{ Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme \} from "tamagui";/,
   );
 });
-test("Button: the href form is a distinct props shape — href required, onPress and icon excluded (#248)", () => {
+void test("Button: the href form is a distinct props shape — href required, onPress and icon excluded (#248)", () => {
   assert.match(button, /type ButtonLinkProps = /);
   assert.match(button, /href: string;/);
   assert.match(button, /onPress\?: never;/);
@@ -79,7 +79,7 @@ test("Button: the href form is a distinct props shape — href required, onPress
     /export type ButtonProps =\s*\(ButtonOwnProps & \{ href\?: undefined \} & ButtonIconShapes\) \| ButtonLinkProps;/,
   );
 });
-test("Button: the link frame is a web flex frame, like BackLink's (#248)", () => {
+void test("Button: the link frame is a web flex frame, like BackLink's (#248)", () => {
   // The Anchor is text-based (display: inline on web by default),
   // which ignores the frame's width in normal flow; both href
   // anchors pin a web flex display (CodeRabbit findings on
@@ -88,7 +88,7 @@ test("Button: the link frame is a web flex frame, like BackLink's (#248)", () =>
   assert.match(button, /alignItems: "web:center",/);
   assert.match(button, /justifyContent: "web:center",/);
 });
-test("Button: the toggle form carries `selected` to the frame and the platform pressed state (#119 dedupe)", () => {
+void test("Button: the toggle form carries `selected` to the frame and the platform pressed state (#119 dedupe)", () => {
   // The chip retirement: Button's press form gains the semantic
   // selected state the retired ToggleChipGroup carried.
   assert.match(button, /selected: \{\s+true: \{/);
@@ -105,7 +105,7 @@ test("Button: the toggle form carries `selected` to the frame and the platform p
     "native mirrors the selected state",
   );
 });
-test("Button: both forms accept the semantic `grow` layout flag (#119 dedupe)", () => {
+void test("Button: both forms accept the semantic `grow` layout flag (#119 dedupe)", () => {
   assert.match(button, /grow\?: boolean;/);
   assert.equal(
     button.match(
@@ -115,7 +115,7 @@ test("Button: both forms accept the semantic `grow` layout flag (#119 dedupe)", 
     "grow applies on both the press form and the href form, with a content-sized basis (flex: 1's zero basis collapses a growing button in a wrapping row on native — PR #314's Start Cooking)",
   );
 });
-test("href anchors suppress the UA link underline the button forms never had (#248)", () => {
+void test("href anchors suppress the UA link underline the button forms never had (#248)", () => {
   // A web <a> is underlined by the UA stylesheet unless the styled
   // anchor resets it; the button/tab/back callback forms render
   // non-anchor elements and carry no underline, and the forms are
@@ -128,7 +128,7 @@ test("href anchors suppress the UA link underline the button forms never had (#2
   assert.match(tabs, /textDecorationLine: "none",/);
   assert.match(textLink, /textDecorationLine: "underline",/);
 });
-test("Button: href is destructured by the wrapper and withheld while disabled (#248)", () => {
+void test("Button: href is destructured by the wrapper and withheld while disabled (#248)", () => {
   assert.match(button, /const isLink = href !== undefined;/);
   assert.match(button, /accessibilityRole: accessibilityRole \?\? \(isLink \? "link" : "button"\)/);
   // Withheld while `effectiveDisabled` — the caller's disabled OR
@@ -137,7 +137,7 @@ test("Button: href is destructured by the wrapper and withheld while disabled (#
   assert.match(button, /\{\.\.\.\(effectiveDisabled \? \{\} : \{ href \}\)\}/);
   assert.match(button, /<StyledLinkButton/);
 });
-test("TextLink: href form renders a styled Anchor over the shared frame; the forms are exclusive (#248)", () => {
+void test("TextLink: href form renders a styled Anchor over the shared frame; the forms are exclusive (#248)", () => {
   assert.match(textLink, /const textLinkFrameConfig = \{/);
   assert.match(
     textLink,
@@ -148,7 +148,7 @@ test("TextLink: href form renders a styled Anchor over the shared frame; the for
   assert.match(textLink, /if \(href !== undefined\) \{/);
   assert.match(textLink, /<StyledTextAnchor \{\.\.\.a11yProps\} href=\{href\}/);
 });
-test("BackLink: href is optional and renders the row inside a styled Anchor (#248)", () => {
+void test("BackLink: href is optional and renders the row inside a styled Anchor (#248)", () => {
   assert.match(backLink, /styled\(Anchor, \{\s*name: "BackLinkAnchor",/);
   // The Anchor is text-based (display: inline on web by default),
   // so the styled frame must pin a web flex display or the row's
@@ -163,7 +163,7 @@ test("BackLink: href is optional and renders the row inside a styled Anchor (#24
   // its translator call survive (see also src/widgets/actions/BackLink.test.ts).
   assert.match(backLink, /platformAccessibilityProps\(\{ accessibilityRole: "link" \}\)/);
 });
-test("Tabs: link variant items carry hrefs, the variant takes no change callback (#248)", () => {
+void test("Tabs: link variant items carry hrefs, the variant takes no change callback (#248)", () => {
   assert.match(tabs, /type LinkTabItem = \{/);
   assert.match(tabs, /href: string;/);
   assert.match(tabs, /variant: "link";/);
@@ -222,7 +222,7 @@ function anchorDecoration(html: string) {
   }
   return null;
 }
-test("SSR: href anchors render text-decoration-line:none; TextLink keeps its underline (#248)", async () => {
+void test("SSR: href anchors render text-decoration-line:none; TextLink keeps its underline (#248)", async () => {
   const { Button, BackLink, Tabs, TextLink } = await loadRuntime();
   const buttonHtml = await renderToHtml(<Button href="/recipes">Browse recipes</Button>);
   assert.equal(anchorDecoration(buttonHtml), "none", "Button link anchor");
@@ -250,7 +250,7 @@ test("SSR: href anchors render text-decoration-line:none; TextLink keeps its und
   const textLinkHtml = await renderToHtml(<TextLink href="/terms">Terms of Service</TextLink>);
   assert.equal(anchorDecoration(textLinkHtml), "underline", "TextLink anchor (by design)");
 });
-test("SSR: a Button with href renders a real anchor, not a button (#248)", async () => {
+void test("SSR: a Button with href renders a real anchor, not a button (#248)", async () => {
   const { Button } = await loadRuntime();
   const html = await renderToHtml(<Button href="/recipes">Browse recipes</Button>);
   assert.match(
@@ -261,7 +261,7 @@ test("SSR: a Button with href renders a real anchor, not a button (#248)", async
   assert.ok(!html.includes("<button"), "the href form must not render a <button>");
   assert.ok(html.includes('role="link"'), "the href form carries link semantics");
 });
-test("SSR: a formatted href label keeps its whitespace inside one text container (#248)", async () => {
+void test("SSR: a formatted href label keeps its whitespace inside one text container (#248)", async () => {
   const { Button } = await loadRuntime();
   const html = await renderToHtml(
     <Button href="/recipes">
@@ -277,7 +277,7 @@ test("SSR: a formatted href label keeps its whitespace inside one text container
   // wrapping).
   assert.match(html, /<a[^>]*><span[^>]*><span>Save<\/span> <span>recipe<\/span><\/span><\/a>/);
 });
-test("SSR: a caller fontSize override reaches the link label text (#248)", async () => {
+void test("SSR: a caller fontSize override reaches the link label text (#248)", async () => {
   const { Button } = await loadRuntime();
   const html = await renderToHtml(
     <Button href="/recipes" fontSize={20}>
@@ -299,14 +299,14 @@ test("SSR: a caller fontSize override reaches the link label text (#248)", async
     `expected the label's font-size class to resolve to 20px in: ${html.slice(0, 400)}`,
   );
 });
-test("SSR: a Button with onPress renders a button and no stray href (#248)", async () => {
+void test("SSR: a Button with onPress renders a button and no stray href (#248)", async () => {
   const { Button } = await loadRuntime();
   const html = await renderToHtml(<Button onPress={noop}>Save recipe</Button>);
   assert.ok(html.includes("<button"), "the callback form renders a <button>");
   assert.ok(!/<button[^>]*href=/.test(html), "the href must never leak onto the button element");
   assert.ok(!/<a[\s>]/.test(html), "the callback form renders no anchor");
 });
-test("SSR: a disabled href Button renders no href but announces aria-disabled (#248)", async () => {
+void test("SSR: a disabled href Button renders no href but announces aria-disabled (#248)", async () => {
   const { Button } = await loadRuntime();
   const html = await renderToHtml(
     <Button href="/recipes" disabled={true}>
@@ -320,7 +320,7 @@ test("SSR: a disabled href Button renders no href but announces aria-disabled (#
   );
   assert.ok(html.includes('aria-disabled="true"'), "the disabled state is still announced");
 });
-test("SSR: TextLink's href form is an anchor; its callback form is not (#248)", async () => {
+void test("SSR: TextLink's href form is an anchor; its callback form is not (#248)", async () => {
   const { TextLink } = await loadRuntime();
   const linked = await renderToHtml(
     <TextLink href="/forgot-password">Forgot your password?</TextLink>,
@@ -330,7 +330,7 @@ test("SSR: TextLink's href form is an anchor; its callback form is not (#248)", 
   assert.ok(!/<a[\s>]/.test(pressed), "the callback form must not render an anchor");
   assert.ok(pressed.includes('role="link"'), "the callback form keeps link semantics");
 });
-test("SSR: BackLink's href form is an anchor carrying the label; its callback form is not (#248)", async () => {
+void test("SSR: BackLink's href form is an anchor carrying the label; its callback form is not (#248)", async () => {
   const { BackLink } = await loadRuntime();
   const linked = await renderToHtml(<BackLink href="/recipes" label="Back to recipes" />);
   assert.match(linked, /<a[^>]*href="\/recipes"/);
@@ -339,7 +339,7 @@ test("SSR: BackLink's href form is an anchor carrying the label; its callback fo
   assert.ok(!/<a[\s>]/.test(pressed), "the callback form must not render an anchor");
   assert.ok(pressed.includes("Back"), "the default label renders");
 });
-test("SSR: Tabs' link variant renders anchors and marks the current tab; the button variant keeps tab semantics (#248)", async () => {
+void test("SSR: Tabs' link variant renders anchors and marks the current tab; the button variant keeps tab semantics (#248)", async () => {
   const { Tabs } = await loadRuntime();
   const linked = await renderToHtml(
     <Tabs
