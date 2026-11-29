@@ -48,7 +48,40 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ComponentType, ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
+
+type TamaguiProviderType = ComponentType<{
+  config?: unknown;
+  defaultTheme?: string;
+  children?: ReactNode;
+}>;
+type VoiceProviderType = ComponentType<{ voice?: unknown; children?: ReactNode }>;
+type CatalogFiltersBarType = ComponentType<Record<string, unknown>>;
+type CatalogHeaderType = ComponentType<{ title: string; children?: ReactNode }>;
+type CreateElement = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: unknown[]
+) => ReactNode;
+type RenderToString = (element: ReactNode) => string;
+
+type DistRuntime = {
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  CatalogFiltersBar: CatalogFiltersBarType;
+  CatalogHeader: CatalogHeaderType;
+};
+
+function toDistRuntime(dist: Record<string, unknown>): DistRuntime {
+  return {
+    createTamaguiConfig: dist.createTamaguiConfig as DistRuntime["createTamaguiConfig"],
+    baseTheme: dist.baseTheme,
+    CatalogFiltersBar: dist.CatalogFiltersBar as CatalogFiltersBarType,
+    CatalogHeader: dist.CatalogHeader as CatalogHeaderType,
+  };
+}
 
 void test("the catalog views are exported from their built internal barrels", async () => {
   const distViews: Record<string, unknown> = await import("../../dist/views/index.js");
@@ -73,13 +106,20 @@ void test("the middleman list states are not shipped (PR #320)", async () => {
 });
 
 async function renderBar(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = await import("react");
-  const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-  const distRuntime = await loadInternalDist();
+  const { createElement: h } = (await import("react")) as unknown as {
+    createElement: CreateElement;
+  };
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: RenderToString;
+  };
+  const tamaguiModule: Record<string, unknown> = await import("tamagui");
+  const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
+  const distRuntime = toDistRuntime(await loadInternalDist());
   const { createTamaguiConfig, baseTheme, CatalogFiltersBar } = distRuntime;
-  const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+  const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
+  const VoiceProvider = voiceModule.VoiceProvider as VoiceProviderType;
+  const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+  const fixtureVoice = voiceFixtures.fixtureVoice;
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
     h(
@@ -145,10 +185,15 @@ void test("the open chooser offers only the filters not yet added, under caller 
 });
 
 void test("CatalogHeader renders its title as the heading over its controls", async () => {
-  const { createElement: h } = await import("react");
-  const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-  const dist: Record<string, unknown> = await loadInternalDist();
+  const { createElement: h } = (await import("react")) as unknown as {
+    createElement: CreateElement;
+  };
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: RenderToString;
+  };
+  const tamaguiModule: Record<string, unknown> = await import("tamagui");
+  const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
+  const dist = toDistRuntime(await loadInternalDist());
   const config = dist.createTamaguiConfig(dist.baseTheme);
   const html = renderToString(
     h(
