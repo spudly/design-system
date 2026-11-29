@@ -65,10 +65,9 @@ function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): T
 
 async function loadRow(): Promise<RowRuntime> {
   const runtime = await loadRuntime();
-  const rowModule: Record<string, unknown> = await import("../../../dist/pages/shared/recipeRow.js");
-  const mediaRow: Record<string, unknown> = await import("../../../dist/widgets/data/MediaRow.js");
-  const formWidgets: Record<string, unknown> =
-    await import("../../../dist/widgets/form/RatingStars.js");
+  const rowModule = (await import("../../../dist/pages/shared/recipeRow.js")) as Record<string, unknown>;
+  const mediaRow = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<string, unknown>;
+  const formWidgets = (await import("../../../dist/widgets/form/RatingStars.js")) as Record<string, unknown>;
   return {
     ...runtime,
     RecipeRow: rowModule.RecipeRow as TestComponent,
@@ -154,11 +153,11 @@ function loadRuntime(): Promise<TestRuntime> {
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
     const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    const pages: Record<string, unknown> = await import("../../../dist/pages/eciperay/HomePage.js");
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const pages = (await import("../../../dist/pages/eciperay/HomePage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

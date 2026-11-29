@@ -48,7 +48,7 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 void test("ScrollRegion is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.ScrollRegion,
     "function",
@@ -91,17 +91,13 @@ function loadRuntime() {
     const { renderToString } = (await import("react-dom/server")) as {
       renderToString: (node: unknown) => string;
     };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const { loadInternalDist } = await import("../../../test/internalDist.js");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { ScrollRegion }: Record<string, unknown> =
-      await import("../../../dist/widgets/layout/ScrollRegion.js");
-    const { BigFooterShell }: Record<string, unknown> =
-      await import("../../../dist/widgets/content/BigFooter.js");
-    const { RecipeDetailPage }: Record<string, unknown> =
-      await import("../../../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, unknown> =
-      await import("../../../dist/pages/shared/fixtures.js");
+    const { ScrollRegion } = (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
+    const { BigFooterShell } = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } = (await import("../../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

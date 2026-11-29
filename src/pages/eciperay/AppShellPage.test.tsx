@@ -162,18 +162,15 @@ function loadRuntime(): Promise<TestRuntime> {
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
     const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const shellModule: Record<string, unknown> =
-      await import("../../../dist/widgets/content/BigFooter.js");
-    const { AppShellPage }: Record<string, unknown> =
-      await import("../../../dist/pages/eciperay/AppShellPage.js");
-    const { TabbedShellPage }: Record<string, unknown> =
-      await import("../../../dist/pages/memorize/TabbedShellPage.js");
-    const distViews: Record<string, unknown> = await import("../../../dist/views/index.js");
-    const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { AppShellPage } = (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
+    const { TabbedShellPage } = (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
+    const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
+    const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+    const { VoiceProvider } = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const { fixtureVoice } = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

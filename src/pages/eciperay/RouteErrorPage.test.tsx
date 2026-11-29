@@ -43,13 +43,13 @@ function loadRuntime(): Promise<TestRuntime> {
     const React = reactModule.default as TestRuntime["React"];
     const { renderToString } = (await import("react-dom/server")) as { renderToString: TestRuntime["renderToString"] };
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
     const TamaguiProvider = tamaguiModule.TamaguiProvider;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    const pageModule: Record<string, unknown> = await import("../../../dist/pages/eciperay/RouteErrorPage.js");
-    const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const pageModule = (await import("../../../dist/pages/eciperay/RouteErrorPage.js")) as Record<string, unknown>;
+    const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

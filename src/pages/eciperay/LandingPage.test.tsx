@@ -111,8 +111,7 @@ void test("the shell is BigFooterShell around the plain ScreenContainer; section
 
 void test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
   const { LandingPage, Button } = await loadRuntime();
-  const stackModule: Record<string, unknown> =
-    await import("../../../dist/widgets/actions/StackedButtonRow.js");
+  const stackModule = (await import("../../../dist/widgets/actions/StackedButtonRow.js")) as Record<string, unknown>;
   const tree = LandingPage({ ...sentinelProps });
   const row = findAllByType(tree, stackModule.StackedButtonRow)[0];
   assert.ok(row, "the CTAs render in the StackedButtonRow widget");
@@ -160,14 +159,13 @@ function loadRuntime(): Promise<TestRuntime> {
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
     const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const shellModule: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
-    const pageModule: Record<string, unknown> =
-      await import("../../../dist/pages/eciperay/LandingPage.js");
+    const pageModule = (await import("../../../dist/pages/eciperay/LandingPage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -337,10 +335,8 @@ void test("SSR: sections render in frame order — hero, CTAs, then the feature 
 
 void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
   const { LandingPage } = await loadRuntime();
-  const consentModule: Record<string, unknown> =
-    await import("../../../dist/views/shared/ConsentBannerView.js");
-  const installModule: Record<string, unknown> =
-    await import("../../../dist/views/shared/InstallBannerView.js");
+  const consentModule = (await import("../../../dist/views/shared/ConsentBannerView.js")) as Record<string, unknown>;
+  const installModule = (await import("../../../dist/views/shared/InstallBannerView.js")) as Record<string, unknown>;
   const bare = LandingPage({ ...sentinelProps });
   assert.equal(
     findAllByType(bare, consentModule.ConsentBannerView).length,
