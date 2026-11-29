@@ -22,9 +22,42 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+type TamaguiProviderType = ComponentType<{
+  config?: unknown;
+  defaultTheme?: string;
+  children?: ReactNode;
+}>;
+type ThumbnailType = ComponentType<{
+  src: string;
+  variant?: "hero" | "banner" | "row";
+  accessibilityLabel?: string;
+}>;
+type RenderToString = (element: ReactNode) => string;
+type Runtime = {
+  renderToString: RenderToString;
+  TamaguiProvider: TamaguiProviderType;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  Thumbnail: ThumbnailType;
+};
+
+function toRuntime(
+  renderToString: RenderToString,
+  TamaguiProvider: TamaguiProviderType,
+  dist: Record<string, unknown>,
+): Runtime {
+  return {
+    renderToString,
+    TamaguiProvider,
+    createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+    baseTheme: dist.baseTheme,
+    Thumbnail: dist.Thumbnail as ThumbnailType,
+  };
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(
@@ -103,20 +136,16 @@ void test("a decorative image's alt is web-only (native exposure, #339)", () => 
 // Runtime imports are lazy (inside the SSR test) so the
 // source-scan tests above still run and report when the build
 // output is missing or broken.
-let runtimePromise;
-function loadRuntime() {
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      ...distRuntime,
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: RenderToString;
     };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
+    const distRuntime = await loadInternalDist();
+    return toRuntime(renderToString, TamaguiProvider, distRuntime);
   })();
   return runtimePromise;
 }
