@@ -58,16 +58,31 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
+type TestElement = { type: unknown; props: Record<string, unknown> };
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+type TestRuntime = {
+  React: { createElement: unknown };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  ScreenContainer: TestComponent;
+  Button: TestComponent;
+  BigFooterShell: TestComponent;
+  LandingPage: TestComponent;
+};
+
 // Collect, in document order, every element in a tree whose
 // type is the given component.
-function findAllByType(node: any, type: any, out: any[] = []): any[] {
+function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
   if (node === null || typeof node !== "object") return out;
   if (Array.isArray(node)) {
     for (const child of node) findAllByType(child, type, out);
     return out;
   }
-  if (node.type === type) out.push(node);
-  findAllByType(node.props?.children, type, out);
+  const element = node as TestElement;
+  if (element.type === type) out.push(element);
+  findAllByType(element.props.children, type, out);
   return out;
 }
 
@@ -88,7 +103,7 @@ void test("the shell is BigFooterShell around the plain ScreenContainer; section
   const tree = LandingPage({ ...sentinelProps });
   assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the view renders inside the ScreenContainer page shell",
   );
@@ -103,7 +118,7 @@ void test("the CTAs cross as {label, href} data into Button's href form, in cont
   assert.ok(row, "the CTAs render in the StackedButtonRow widget");
   const buttons = findAllByType(row, Button);
   assert.deepEqual(
-    buttons.map((b: any) => ({
+    buttons.map((b) => ({
       href: b.props.href,
       variant: b.props.variant,
       label: b.props.children,
@@ -137,12 +152,13 @@ void test("SSR: no app copy is baked in — only the props' copy renders", async
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
@@ -150,15 +166,18 @@ function loadRuntime() {
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
-    const { LandingPage }: Record<string, unknown> =
+    const pageModule: Record<string, unknown> =
       await import("../../../dist/pages/eciperay/LandingPage.js");
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      BigFooterShell: shellModule.BigFooterShell,
-      LandingPage,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      ScreenContainer: dist.ScreenContainer as TestComponent,
+      Button: dist.Button as TestComponent,
+      BigFooterShell: shellModule.BigFooterShell as TestComponent,
+      LandingPage: pageModule.LandingPage as TestComponent,
     };
   })();
   return runtimePromise;
@@ -269,7 +288,7 @@ void test("SSR: the three CTAs render as real anchor links with the props' hrefs
     assert.match(anchor.tag, /role="link"/, "each CTA anchor must carry the link role");
   }
   assert.ok(
-    !/<button/.test(html),
+    !html.includes("<button"),
     "no CTA may render as a <button> — the CTAs navigate, so they are links",
   );
 });
