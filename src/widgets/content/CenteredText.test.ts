@@ -26,6 +26,12 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+type CenteredTextComponent = (props: {
+  children: string;
+  variant?: string;
+  muted?: boolean;
+}) => { type: unknown; props: Record<string, unknown> };
+
 void test("CenteredText is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -42,7 +48,8 @@ void test("CenteredTextProps is a type-only export from the built components bar
 
 void test("centering is baked in and caller props pass through to Text", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const element = dist.CenteredText({ children: "A subtitle", variant: "hint" });
+  const CenteredText = dist.CenteredText as CenteredTextComponent;
+  const element = CenteredText({ children: "A subtitle", variant: "hint" });
   assert.equal(element.type, dist.Text);
   assert.equal(element.props.textAlign, "center");
   assert.equal(element.props.variant, "hint", "Text variants pass through");
@@ -52,7 +59,8 @@ void test("centering is baked in and caller props pass through to Text", async (
 
 void test("the muted flag alone switches the ink to the muted token", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const element = dist.CenteredText({ children: "Empty", muted: true });
+  const CenteredText = dist.CenteredText as CenteredTextComponent;
+  const element = CenteredText({ children: "Empty", muted: true });
   assert.equal(element.props.textAlign, "center");
   assert.equal(element.props.color, "$textMuted");
 });

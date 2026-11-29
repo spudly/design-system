@@ -47,8 +47,14 @@ function readCode(rel: string): string {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-function readJson(rel: string) {
-  return JSON.parse(readFileSync(join(root, rel), "utf8"));
+type PackageJson = {
+  exports: Record<string, { types: string; default: string }>;
+  main: string;
+  types: string;
+};
+
+function readJson(rel: string): PackageJson {
+  return JSON.parse(readFileSync(join(root, rel), "utf8")) as PackageJson;
 }
 
 /** Every name a barrel module exports: `export { a, type B }` lists plus `export const/function/type` declarations. */
