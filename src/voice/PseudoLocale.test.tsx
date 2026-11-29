@@ -62,13 +62,12 @@ function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
     const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
-    const pagesFixtures: Record<string, unknown> = await import("../../dist/pages/shared/fixtures.js");
-    const legalPageModule: Record<string, unknown> =
-      await import("../../dist/pages/eciperay/LegalDocumentPage.js");
+    const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
+    const pagesFixtures = (await import("../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+    const legalPageModule = (await import("../../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     return {
       renderToString,
       TamaguiProvider: tamaguiModule.TamaguiProvider as TestRuntime["TamaguiProvider"],

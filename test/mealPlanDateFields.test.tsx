@@ -130,12 +130,11 @@ function loadRuntime(): Promise<Runtime> {
     const reactModule = await import("react");
     const React: unknown = reactModule.default;
     const { renderToString } = (await import("react-dom/server")) as { renderToString: Runtime["renderToString"] };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { MealPlanFormPage }: Record<string, unknown> =
-      await import("../dist/pages/eciperay/MealPlanFormPage.js");
-    const voiceFixtures: Record<string, unknown> = await import("../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js");
+    const { MealPlanFormPage } = (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

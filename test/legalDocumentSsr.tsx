@@ -40,10 +40,9 @@ export function loadLegalDocumentRuntime(): Promise<LegalDocumentRuntime> {
       TamaguiProvider: LegalDocumentRuntime["TamaguiProvider"];
     };
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js");
-    const legalModule: Record<string, unknown> =
-      await import("../dist/pages/eciperay/LegalDocumentPage.js");
+    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const legalModule = (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     const { LegalDocumentPage } = legalModule;
     return {
       React,

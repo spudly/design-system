@@ -84,7 +84,7 @@ function toDistRuntime(dist: Record<string, unknown>): DistRuntime {
 }
 
 void test("the catalog views are exported from their built internal barrels", async () => {
-  const distViews: Record<string, unknown> = await import("../../dist/views/index.js");
+  const distViews = (await import("../../dist/views/index.js")) as Record<string, unknown>;
   for (const name of ["CatalogFiltersBar", "CatalogHeader"]) {
     assert.equal(
       typeof distViews[name],
@@ -95,7 +95,7 @@ void test("the catalog views are exported from their built internal barrels", as
 });
 
 void test("the middleman list states are not shipped (PR #320)", async () => {
-  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js");
+  const dist = (await import("../../dist/widgets/index.js")) as Record<string, unknown>;
   for (const name of ["ListErrorState", "ListLoadingFooter", "ListLoadingState", "LoadingGate"]) {
     assert.equal(
       dist[name],
@@ -112,13 +112,13 @@ async function renderBar(props: Record<string, unknown>): Promise<string> {
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: RenderToString;
   };
-  const tamaguiModule: Record<string, unknown> = await import("tamagui");
+  const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
   const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
   const distRuntime = toDistRuntime(await loadInternalDist());
   const { createTamaguiConfig, baseTheme, CatalogFiltersBar } = distRuntime;
-  const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
+  const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
   const VoiceProvider = voiceModule.VoiceProvider as VoiceProviderType;
-  const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+  const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
   const fixtureVoice = voiceFixtures.fixtureVoice;
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
@@ -191,7 +191,7 @@ void test("CatalogHeader renders its title as the heading over its controls", as
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: RenderToString;
   };
-  const tamaguiModule: Record<string, unknown> = await import("tamagui");
+  const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
   const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
   const dist = toDistRuntime(await loadInternalDist());
   const config = dist.createTamaguiConfig(dist.baseTheme);

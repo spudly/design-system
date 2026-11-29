@@ -157,17 +157,14 @@ function loadRuntime(): Promise<Runtime> {
     const { renderToString } = (await import("react-dom/server")) as {
       renderToString: Runtime["renderToString"];
     };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { LegalDocumentPage }: Record<string, unknown> =
-      await import("../dist/pages/eciperay/LegalDocumentPage.js");
-    const { RecipeDetailPage }: Record<string, unknown> =
-      await import("../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, unknown> =
-      await import("../dist/pages/shared/fixtures.js");
+    const { LegalDocumentPage } = (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } = (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
     // BigFooter is internal (not in the components barrel, #410/#298):
     // load its dist module directly, like the icons module's tests do.
-    const { BigFooter }: Record<string, unknown> = await import("../dist/widgets/content/BigFooter.js");
+    const { BigFooter } = (await import("../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

@@ -137,7 +137,7 @@ function loadRuntime(): Promise<Runtime> {
     const { renderToString } = (await import("react-dom/server")) as {
       renderToString: Runtime["renderToString"];
     };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     // #298: the package root is pages-only; the internal surface
     // is loaded from its dist modules directly (this .mjs test is
     // not part of the compiled test suite, so it cannot use the
@@ -145,11 +145,11 @@ function loadRuntime(): Promise<Runtime> {
     const dist: Record<string, unknown> = {
       ...((await import("../../../dist/tokens/index.js")) as Record<string, unknown>),
       ...((await import("../../../dist/themes/index.js")) as Record<string, unknown>),
-      ...(await import("../../../dist/tamagui.config.js")),
-      ...(await import("../../../dist/widgets/index.js")),
+      ...((await import("../../../dist/tamagui.config.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/widgets/index.js")) as Record<string, unknown>),
     };
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

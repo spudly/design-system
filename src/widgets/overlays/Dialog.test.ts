@@ -12,7 +12,7 @@ void describe("dialogFocusContainment", () => {
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
   void test("Dialog is exported from the built internal components barrel", async () => {
-    const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     assert.equal(
       typeof dist.Dialog,
       "function",
@@ -231,7 +231,7 @@ void describe("dialogFocusRestore", () => {
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
   void test("Dialog is exported from the built internal components barrel", async () => {
-    const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     assert.equal(
       typeof dist.Dialog,
       "function",
@@ -477,7 +477,7 @@ type ModalRegistryRuntime = {
 };
 
 const loadRegistry = async (): Promise<ModalRegistryRuntime> => {
-  const raw: Record<string, unknown> = await import("../../../dist/widgets/modalRegistry.js");
+  const raw = (await import("../../../dist/widgets/modalRegistry.js")) as Record<string, unknown>;
   return {
     registerModalLayer: raw.registerModalLayer as ModalRegistryRuntime["registerModalLayer"],
     unregisterModalLayer: raw.unregisterModalLayer as ModalRegistryRuntime["unregisterModalLayer"],
@@ -494,7 +494,7 @@ void describe("dialogModalRegistry", () => {
   const overlay = read("src/widgets/overlays/StepOverlay.tsx");
 
   void test("the modal registry is internal — not exported from the built internal components barrel (#394)", async () => {
-    const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     assert.equal("registerModalLayer" in dist, false, "the registry must not be public API");
     assert.equal("ModalLayerContext" in dist, false, "the layer context must not be public API");
     assert.equal("isActiveModalLayer" in dist, false, "arbitration must not be public API");
