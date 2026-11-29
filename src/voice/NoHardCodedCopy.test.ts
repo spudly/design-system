@@ -47,40 +47,89 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const baselinePath = join(here, "hardCodedCopyBaseline.json");
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+/** The fixture-voice slots this test reads or overrides. */
+type FixtureVoice = {
+  signInPage: { heading: string };
+  feedbackPage: { title: string } & Record<string, unknown>;
+  alert: { dismissLabel: string };
+} & Record<string, unknown>;
+
+/** The built-output surface this test renders. */
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  VoiceProvider: ComponentType<{ voice: FixtureVoice; children?: ReactNode }>;
+  fixtureVoice: FixtureVoice;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  SignInPage: ComponentType<{
+    email: string;
+    password: string;
+    onEmailChange: (value: string) => void;
+    onPasswordChange: (value: string) => void;
+    onSubmit: () => void;
+  }>;
+  FeedbackPage: ComponentType<{
+    message: string;
+    onMessageChange: (value: string) => void;
+    replyEmail: string;
+    onReplyEmailChange: (value: string) => void;
+    isBug: boolean;
+    onIsBugChange: (checked: boolean) => void;
+    onSubmit: () => void;
+  }>;
+  Alert: ComponentType<{
+    severity?: "info";
+    message?: string;
+    dismissible?: boolean;
+    onDismiss?: () => void;
+  }>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
     const pages: Record<string, unknown> = {};
     for (const name of ["SignInPage", "FeedbackPage"]) {
       Object.assign(pages, await import(`../../dist/pages/eciperay/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
+    const fixturesModule: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     return {
       h,
       renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
-      ...pages,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      VoiceProvider: voiceModule.VoiceProvider as Runtime["VoiceProvider"],
+      fixtureVoice: fixturesModule.fixtureVoice as FixtureVoice,
+      createTamaguiConfig: distRuntime.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: distRuntime.baseTheme,
+      SignInPage: pages.SignInPage as Runtime["SignInPage"],
+      FeedbackPage: pages.FeedbackPage as Runtime["FeedbackPage"],
+      Alert: distRuntime.Alert as Runtime["Alert"],
     };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: ReactNode, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: FixtureVoice): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
