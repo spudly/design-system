@@ -103,13 +103,13 @@ export type BoundedListProps<Item> = {
   contentInset?: "page" | "none";
   /** Header rendered above the rows, scrolling with them (the
    * catalog lists' filter bars). */
-  ListHeaderComponent?: ComponentType<any> | ReactElement | undefined;
+  ListHeaderComponent?: ComponentType<Record<string, unknown>> | ReactElement | undefined;
   /** Content rendered when the list is empty (the catalog lists'
    * loading spinner / empty state). */
-  ListEmptyComponent?: ComponentType<any> | ReactElement | undefined;
+  ListEmptyComponent?: ComponentType<Record<string, unknown>> | ReactElement | undefined;
   /** Footer rendered below the rows (the catalog lists' next-page
    * spinner). */
-  ListFooterComponent?: ComponentType<any> | ReactElement | undefined;
+  ListFooterComponent?: ComponentType<Record<string, unknown>> | ReactElement | undefined;
   /** Pagination: called when the list scrolls near its end. */
   onEndReached?: ((info: { distanceFromEnd: number }) => void) | undefined;
   /** How close to the end (in visible lengths) `onEndReached` fires. */

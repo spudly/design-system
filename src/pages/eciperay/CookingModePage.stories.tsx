@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
@@ -173,7 +174,7 @@ function PerStepCooking() {
       onNext={() => {
         setStepIndex((current) => Math.min(perStepIngredients.length - 1, current + 1));
       }}
-      onDone={() => undefined}
+      onDone={() => { /* noop */ }}
     />
   );
 }
@@ -198,9 +199,9 @@ export const StepPanelHidden: Story = {
         recipeTitle="Skillet Chicken"
         steps={perStepIngredients}
         stepIndex={2}
-        onPrev={() => undefined}
-        onNext={() => undefined}
-        onDone={() => undefined}
+        onPrev={() => { /* noop */ }}
+        onNext={() => { /* noop */ }}
+        onDone={() => { /* noop */ }}
       />
     </>
   ),

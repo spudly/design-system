@@ -99,9 +99,9 @@ export const WithStepIngredients: Story = {
         mealTitle={mealCookingFixture.mealTitle}
         steps={STEP_INGREDIENT_STEPS}
         stepIndex={0}
-        onPrev={() => undefined}
-        onNext={() => undefined}
-        onDone={() => undefined}
+        onPrev={() => { /* noop */ }}
+        onNext={() => { /* noop */ }}
+        onDone={() => { /* noop */ }}
       />
     </>
   ),

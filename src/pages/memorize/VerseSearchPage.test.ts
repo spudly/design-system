@@ -54,9 +54,9 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-  const list: Record<string, unknown> = (await import("../../../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
-  const page: Record<string, unknown> = (await import("../../../dist/pages/memorize/VerseSearchPage.js")) as Record<string, unknown>;
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/VerseSearchPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { VerseSearchPage: TestComponent };
 }
 
@@ -92,7 +92,7 @@ function screenChildren(tree: TestElement): TestElement[] {
 }
 
 function textOf(element: TestElement): string {
-  const children = element?.props?.children;
+  const children = element.props.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
     .join("")
@@ -216,7 +216,7 @@ void test("the error alert carries the app-composed message", async () => {
   assert.equal(alert.props.severity, "error");
   assert.equal(alert.props.children, "Search failed", "the error message renders verbatim");
   // #856: the error alert carries a Retry action wired to onSearch.
-  assert.equal(alert.props.actions?.length, 1, "the error alert carries one recovery action");
+  assert.equal(alert.props.actions.length, 1, "the error alert carries one recovery action");
   assert.equal(alert.props.actions[0].label, "Retry");
   let retries = 0;
   const retryAlert = screenChildren(

@@ -51,10 +51,10 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-  const list: Record<string, unknown> = (await import("../../../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
   const page: Record<string, unknown> =
-    (await import("../../../dist/pages/memorize/MemorizeReviewPage.js")) as Record<string, unknown>;
+    await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MemorizeReviewPage: TestComponent };
 }
 
@@ -90,7 +90,7 @@ function screenChildren(tree: TestElement): TestElement[] {
 }
 
 function textOf(element: TestElement): string {
-  const children = element?.props?.children;
+  const children = element.props.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
     .join("");
@@ -213,7 +213,7 @@ void test("the rendered tree has no invented dashboard, extra actions, badge, or
       return;
     }
     if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props?.children);
+    walk(node.props.children);
   };
   walk(tree);
   walk(rowElement.type(rowElement.props));
