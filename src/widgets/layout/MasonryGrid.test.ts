@@ -33,9 +33,23 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = await import(
+type MasonryModule = {
+  masonryColumnCount: (
+    containerWidth: number,
+    options?: {
+      minColumnWidth?: number;
+      minColumns?: number;
+      maxColumns?: number;
+      gap?: string;
+    },
+  ) => number;
+  distributeMasonryItems: <Item>(items: readonly Item[], columnCount: number) => Item[][];
+  MasonryGrid: unknown;
+};
+
+const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = (await import(
   join(here, "../../..", "dist", "widgets", "index.js")
-);
+)) as MasonryModule;
 
 function codeOf(rel: string) {
   const source = readFileSync(join(here, "../../..", rel), "utf8");
