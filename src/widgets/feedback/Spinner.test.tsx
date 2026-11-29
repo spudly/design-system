@@ -102,24 +102,39 @@ void test("the dist root still loads in plain Node with the ring in its graph (#
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time —
 // pageWebAria.test.ts's pattern.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  Spinner: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Spinner: dist.Spinner as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
