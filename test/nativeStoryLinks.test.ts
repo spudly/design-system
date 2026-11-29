@@ -153,9 +153,16 @@ void test("premise: fixtures and stories still pass root-relative hrefs (#300)",
 // Behavioral checks execute the real module through jiti — its
 // import-freedom (pinned above) is what makes that possible in
 // plain node, with no react-native runtime present.
-let modulePromise;
-function loadStoryLinks() {
-  modulePromise ??= createJiti(import.meta.url).import(join(root, "apps/storybook/storyLinks.ts"));
+type OpenURL = (url: string) => Promise<void>;
+type StoryLinksModule = {
+  resolveStoryLink: (url: string, browseUrl: string) => string;
+  createStoryLinkOpenURL: (openURL: OpenURL, browseUrl: string) => OpenURL;
+};
+let modulePromise: Promise<StoryLinksModule> | undefined;
+function loadStoryLinks(): Promise<StoryLinksModule> {
+  modulePromise ??= createJiti(import.meta.url).import<StoryLinksModule>(
+    join(root, "apps/storybook/storyLinks.ts"),
+  );
   return modulePromise;
 }
 
