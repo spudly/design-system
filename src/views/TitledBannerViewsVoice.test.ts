@@ -32,16 +32,65 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = {
+  changedListBanner: { revertLabel: string };
+  consentBannerView: { acceptLabel: string; declineLabel: string };
+  installBannerView: { dismissLabel: string };
+  recipeExportPickerView: {
+    searchPlaceholder: string;
+    emptyMessage: string;
+    exportPendingLabel: string;
+  };
+};
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  ChangedListBanner: TestComponent;
+  ConsentBannerView: TestComponent;
+  InstallBannerView: TestComponent;
+  RecipeExportPickerView: TestComponent;
+  ConfirmActionView: TestComponent;
+  LegalSection: TestComponent;
+  CatalogHeader: TestComponent;
+  AppTopBar: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
+    const dist: Record<string, unknown> = await loadInternalDist();
     const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
     const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...distRuntime };
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      ChangedListBanner: dist.ChangedListBanner as TestComponent,
+      ConsentBannerView: dist.ConsentBannerView as TestComponent,
+      InstallBannerView: dist.InstallBannerView as TestComponent,
+      RecipeExportPickerView: dist.RecipeExportPickerView as TestComponent,
+      ConfirmActionView: dist.ConfirmActionView as TestComponent,
+      LegalSection: dist.LegalSection as TestComponent,
+      CatalogHeader: dist.CatalogHeader as TestComponent,
+      AppTopBar: dist.AppTopBar as TestComponent,
+    };
   })();
   return runtimePromise;
 }
