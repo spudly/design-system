@@ -23,15 +23,47 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const toolsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "tools", "visualRegression");
-const { cropBlankTailPng } = await import(join(toolsDir, "crop.mjs"));
-const { comparePair } = await import(join(toolsDir, "compare.mjs"));
-const { encodePng, decodePng } = await import(join(toolsDir, "png.mjs"));
+
+type CropResult = {
+  png: Buffer;
+  rawWidth: number;
+  rawHeight: number;
+  width: number;
+  height: number;
+  removedRows: number;
+  bottomRowUniform: boolean;
+  truncationSuspect: boolean;
+};
+type CompareResult = {
+  ok: boolean;
+  ratio: number;
+  sizeMismatch?: boolean;
+  baselineSize?: string;
+  actualSize?: string;
+};
+type CropModule = { cropBlankTailPng: (buf: Buffer) => CropResult };
+type CompareModule = {
+  comparePair: (
+    config: { threshold: number; maxRatio: number },
+    baselinePath: string,
+    actualPath: string,
+    diffPath: string,
+  ) => CompareResult;
+};
+type PngModule = {
+  encodePng: (width: number, height: number, rgba: Buffer) => Buffer;
+  decodePng: (buf: Buffer) => { width: number; height: number; rgba: Buffer };
+};
+
+const { cropBlankTailPng } = (await import(join(toolsDir, "crop.mjs"))) as CropModule;
+const { comparePair } = (await import(join(toolsDir, "compare.mjs"))) as CompareModule;
+const { encodePng, decodePng } = (await import(join(toolsDir, "png.mjs"))) as PngModule;
 
 // A synthetic frame: textured "content" rows up to contentEnd,
 // then uniform page background, then a 20px uniform system strip
 // in a slightly different shade (the stacked-bands shape real
 // frames end with — both bands must trim).
-function makeFrame(height: number, contentEnd: any, strip = true) {
+function makeFrame(height: number, contentEnd: number, strip = true): Buffer {
   const width = 60;
   const rgba = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y++) {
