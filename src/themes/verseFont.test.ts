@@ -31,8 +31,26 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
+type FontFamily = {
+  verse: string;
+  verseNative: string;
+  verseNativeAndroid: string;
+  sans: string;
+  sansNative: string;
+};
+
+type ThemeSurface = { tokens: { typography: { fontFamily: FontFamily } } };
+
+type DistSurface = {
+  tokens: { typography: { fontFamily: FontFamily } };
+  baseTheme: ThemeSurface;
+  eciperayTheme: ThemeSurface;
+  memorizeTheme: ThemeSurface;
+  createTamaguiConfig: (theme: ThemeSurface) => { fonts: { verse: { family: string } } };
+};
+
 const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
-  await loadInternalDist();
+  (await loadInternalDist()) as unknown as DistSurface;
 
 void test("the base verse role is the serif stack on every platform", () => {
   const { fontFamily } = tokens.typography;
