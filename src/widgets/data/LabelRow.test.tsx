@@ -17,25 +17,56 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import type { ComponentType, ReactNode } from "react";
+
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type LabelRowProps = {
+  label: string;
+  separation: number;
+  htmlFor?: string;
+  action?: ReactNode;
+};
+
+/** The built-output surface this test renders. */
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  LabelRow: ComponentType<LabelRowProps>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const React = await import("react");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const labelRowModule: Record<string, unknown> =
       await import("../../../dist/widgets/data/LabelRow.js");
-    return { React, renderToString, TamaguiProvider, ...dist, ...labelRowModule };
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      LabelRow: labelRowModule.LabelRow as Runtime["LabelRow"],
+    };
   })();
   return runtimePromise;
 }
 
-async function renderRow(props: Record<string, unknown>) {
+async function renderRow(props: LabelRowProps) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, LabelRow } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
