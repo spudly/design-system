@@ -44,8 +44,6 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
-
 const header = () => null;
 const onEndReached = () => { /* noop */ };
 
@@ -69,13 +67,39 @@ register(
     )}`,
 );
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type ListElement = {
+  type: unknown;
+  props: {
+    style?: unknown;
+    data?: unknown;
+    keyExtractor?: unknown;
+    renderItem?: unknown;
+    ItemSeparatorComponent: (props: Record<string, unknown>) => ListElement;
+    ListHeaderComponent?: unknown;
+    onEndReached?: unknown;
+    onEndReachedThreshold?: unknown;
+    keyboardShouldPersistTaps?: unknown;
+    contentContainerStyle?: unknown;
+    children?: unknown;
+  } & Record<string, unknown>;
+};
+
+type Runtime = {
+  BoundedList: (props: Record<string, unknown>) => ListElement;
+  FlatList: unknown;
+  View: unknown;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const dist: Record<string, unknown> = await loadInternalDist();
     const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
     const rn: Record<string, unknown> = await import("react-native");
-    return { ...dist, BoundedList: list.BoundedList, FlatList: rn.FlatList, View: rn.View };
+    return {
+      BoundedList: list.BoundedList as Runtime["BoundedList"],
+      FlatList: rn.FlatList,
+      View: rn.View,
+    };
   })();
   return runtimePromise;
 }
@@ -171,17 +195,18 @@ void test("BoundedList is internal: not exported from the built pages barrel", a
 
 // Depth-first search for an element of the given type anywhere
 // in an element tree (children may be nested in arrays).
-function findByType(node: any, type: any): any {
+function findByType(node: unknown, type: unknown): ListElement | undefined {
   if (node === null || typeof node !== "object") return undefined;
   if (Array.isArray(node)) {
-    for (const child of node) {
+    for (const child of node as unknown[]) {
       const found = findByType(child, type);
       if (found !== undefined) return found;
     }
     return undefined;
   }
-  if (node.type === type) return node;
-  return findByType(node.props?.children, type);
+  const element = node as ListElement;
+  if (element.type === type) return element;
+  return findByType(element.props.children, type);
 }
 
 void test("the three fixed-shell list pages render BoundedList", async () => {
@@ -190,8 +215,9 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     { id: "v1", reference: "Ether 12:27", text: "And if men come unto me" },
     { id: "v2", reference: "Moroni 10:4", text: "And when ye shall receive these things" },
   ];
-  const verseSearch: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/VerseSearchPage.js");
+  const verseSearch = (await import("../../../dist/pages/memorize/VerseSearchPage.js")) as {
+    VerseSearchPage: (props: Record<string, unknown>) => unknown;
+  };
   const searchTree = verseSearch.VerseSearchPage({
     query: "weakness",
     onQueryChange: () => { /* noop */ },
@@ -203,15 +229,18 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     onAddVerse: () => { /* noop */ },
   });
   assert.ok(findByType(searchTree, BoundedList), "VerseSearchPage must render BoundedList");
-  const review: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
+  const review = (await import("../../../dist/pages/memorize/MemorizeReviewPage.js")) as {
+    MemorizeReviewPage: (props: Record<string, unknown>) => unknown;
+  };
   const reviewTree = review.MemorizeReviewPage({
     verses,
     onRememberedPress: () => { /* noop */ },
     onForgotPress: () => { /* noop */ },
   });
   assert.ok(findByType(reviewTree, BoundedList), "MemorizeReviewPage must render BoundedList");
-  const mine: Record<string, unknown> = await import("../../../dist/pages/memorize/MyVersesPage.js");
+  const mine = (await import("../../../dist/pages/memorize/MyVersesPage.js")) as {
+    MyVersesPage: (props: Record<string, unknown>) => unknown;
+  };
   const mineTree = mine.MyVersesPage({
     verses: verses.map((v) => ({ ...v, drillHref: `/drill/${v.id}`, status: "learning" })),
     onRemoveVerse: () => { /* noop */ },
