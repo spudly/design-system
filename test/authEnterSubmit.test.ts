@@ -33,7 +33,7 @@ const textFieldBlocks = (source: string) =>
   source
     .split(/<(?:TextField|PasswordField)/)
     .slice(1)
-    .map((chunk: any) => chunk.split("/>")[0]);
+    .map((chunk: string) => chunk.split("/>")[0]);
 
 for (const { name, fields } of AUTH_FORMS) {
   void test(`${name}: every field submits on Enter/return, held while loading`, () => {

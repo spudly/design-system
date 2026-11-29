@@ -103,7 +103,7 @@ void test("eslint.config.ts wires the rule at error, with the recorded allowlist
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const componentsBlock = config.find(
-    (block: any) =>
+    (block: Linter.Config) =>
       block.files?.includes("src/widgets/**/*.tsx") &&
       block.rules?.["design-system/no-direct-stacks"] !== undefined,
   );
@@ -125,7 +125,7 @@ void test("eslint.config.ts wires the rule at error, with the recorded allowlist
     "src/widgets/form/SearchField.tsx",
   ]) {
     const allowBlock = config.find(
-      (block: any) => block.files?.includes(allowlisted) && block.rules,
+      (block: Linter.Config) => block.files?.includes(allowlisted) && block.rules,
     );
     assert.ok(allowBlock, `a config block must allowlist ${allowlisted}`);
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist

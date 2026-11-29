@@ -62,9 +62,16 @@ void test("importing the package's internal modules registers no global Tamagui 
   }
 });
 
+type TamaguiConfigLike = {
+  themes: { light: { primary: { val: string }; background: { val: string } } };
+};
+type CreateTamaguiConfig = (theme: unknown) => TamaguiConfigLike;
+
 void test("createTamaguiConfig installs the caller's brand as the global config", async () => {
-  const { createTamaguiConfig, eciperayTheme, memorizeTheme }: Record<string, unknown> =
-    await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const createTamaguiConfig = dist.createTamaguiConfig as CreateTamaguiConfig;
+  const eciperayTheme: unknown = dist.eciperayTheme;
+  const memorizeTheme: unknown = dist.memorizeTheme;
 
   const config = createTamaguiConfig(eciperayTheme);
   assert.equal(getConfigMaybe(), config);
@@ -79,7 +86,12 @@ void test("createTamaguiConfig installs the caller's brand as the global config"
 });
 
 void test("resolveFontFamily attaches the declared static faces on native, none on web (#326)", async () => {
-  const { resolveFontFamily, tokens }: Record<string, unknown> = await loadInternalDist();
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const resolveFontFamily = dist.resolveFontFamily as (
+    fontFamily: unknown,
+    platform: string,
+  ) => unknown;
+  const tokens = dist.tokens as { typography: { fontFamily: { sans: string } } };
   const { fontFamily } = tokens.typography;
 
   // The faces Tamagui registers for the base brand on either native
