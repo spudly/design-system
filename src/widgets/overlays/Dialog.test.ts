@@ -467,9 +467,28 @@ void describe("dialogFocusRestore", () => {
 const strip = (source: string) =>
   source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
+/** The built modal-registry surface the behavioral tests below drive. */
+type ModalLayerHandle = object;
+type ModalRegistryRuntime = {
+  registerModalLayer: (token: symbol, parentToken: symbol | null) => ModalLayerHandle;
+  unregisterModalLayer: (layer: ModalLayerHandle) => void;
+  isActiveModalLayer: (layer: ModalLayerHandle) => boolean;
+  isAboveModalLayer: (layer: ModalLayerHandle, other: ModalLayerHandle) => boolean;
+};
+
+const loadRegistry = async (): Promise<ModalRegistryRuntime> => {
+  const raw: Record<string, unknown> = await import("../../../dist/widgets/modalRegistry.js");
+  return {
+    registerModalLayer: raw.registerModalLayer as ModalRegistryRuntime["registerModalLayer"],
+    unregisterModalLayer: raw.unregisterModalLayer as ModalRegistryRuntime["unregisterModalLayer"],
+    isActiveModalLayer: raw.isActiveModalLayer as ModalRegistryRuntime["isActiveModalLayer"],
+    isAboveModalLayer: raw.isAboveModalLayer as ModalRegistryRuntime["isAboveModalLayer"],
+  };
+};
+
 void describe("dialogModalRegistry", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  const read = (relative: any) => strip(readFileSync(join(here, "../../..", relative), "utf8"));
+  const read = (relative: string) => strip(readFileSync(join(here, "../../..", relative), "utf8"));
   const registry = read("src/widgets/modalRegistry.ts");
   const dialog = read("src/widgets/overlays/Dialog.tsx");
   const overlay = read("src/widgets/overlays/StepOverlay.tsx");
@@ -592,7 +611,7 @@ void describe("dialogModalRegistry", () => {
   // PR #398 (registrations minting their own symbols) passes
   // every source pin and fails here.
   void test("registry behavior: simultaneously-open nested layers — the inner layer is active (#394 case 1)", async () => {
-    const registry: Record<string, unknown> = await import("../../../dist/widgets/modalRegistry.js");
+    const registry = await loadRegistry();
     const parentToken = Symbol("parent");
     const childToken = Symbol("child");
     // Child effects run before parent effects on a simultaneous
@@ -624,7 +643,7 @@ void describe("dialogModalRegistry", () => {
   });
 
   void test("registry behavior: a Dialog inside a StepOverlay is above it; a covering StepOverlay is above a Dialog (#394 cases A and B)", async () => {
-    const registry: Record<string, unknown> = await import("../../../dist/widgets/modalRegistry.js");
+    const registry = await loadRegistry();
     const overlayToken = Symbol("overlay");
     const dialogToken = Symbol("dialog");
     // Case A: the Dialog is composed inside the overlay and
@@ -654,7 +673,7 @@ void describe("dialogModalRegistry", () => {
   });
 
   void test("registry behavior: a re-presented ancestor cannot cycle the stacking order (CodeRabbit, PR #398)", async () => {
-    const registry: Record<string, unknown> = await import("../../../dist/widgets/modalRegistry.js");
+    const registry = await loadRegistry();
     const parentToken = Symbol("parent");
     const childToken = Symbol("child");
     const unrelatedToken = Symbol("unrelated");
