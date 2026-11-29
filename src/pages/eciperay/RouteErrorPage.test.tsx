@@ -17,14 +17,34 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestElement = {
+  type: unknown;
+  props: { children?: unknown; onPress?: () => void };
+};
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+type TestRuntime = {
+  React: {
+    createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+  };
+  renderToString: (element: unknown) => string;
+  TamaguiProvider: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: unknown;
+  fixtureVoice: unknown;
+  RouteErrorPage: TestComponent;
+  distWidgets: { Button: unknown };
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as TestRuntime["React"];
+    const { renderToString } = (await import("react-dom/server")) as { renderToString: TestRuntime["renderToString"] };
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const TamaguiProvider = tamaguiModule.TamaguiProvider;
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
     const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
@@ -39,7 +59,7 @@ function loadRuntime() {
       ...voiceFixtures,
       ...pageModule,
       distWidgets,
-    };
+    } as unknown as TestRuntime;
   })();
   return runtimePromise;
 }
@@ -71,7 +91,7 @@ async function renderRouteError(props: Record<string, unknown>) {
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
 
-function findElement(node: any, predicate: (el: any) => boolean): any {
+function findElement(node: unknown, predicate: (el: TestElement) => boolean): TestElement | undefined {
   if (node === null || typeof node !== "object") return undefined;
   if (Array.isArray(node)) {
     for (const child of node) {
@@ -81,8 +101,9 @@ function findElement(node: any, predicate: (el: any) => boolean): any {
     return undefined;
   }
   if ("props" in node) {
-    if (predicate(node)) return node;
-    return findElement(node.props?.children, predicate);
+    const element = node as TestElement;
+    if (predicate(element)) return element;
+    return findElement(element.props.children, predicate);
   }
   return undefined;
 }
@@ -104,8 +125,8 @@ void test("action (#765): the Button forwards the host label + callback, and the
   const onPress = () => {
     presses += 1;
   };
-  let captured: any;
-  function Capture() {
+  let captured: TestElement | undefined;
+  function Capture(): TestElement {
     captured = RouteErrorPage({
       variant: "error",
       action: { label: "Try again", onPress },
@@ -119,10 +140,11 @@ void test("action (#765): the Button forwards the host label + callback, and the
       React.createElement(VoiceProvider, { voice: fixtureVoice }, React.createElement(Capture)),
     ),
   );
-  const button = findElement(captured, (el: any) => el.type === distWidgets.Button);
+  const button = findElement(captured, (el) => el.type === distWidgets.Button);
   assert.ok(button, "an action renders a DS Button");
   assert.equal(button.props.children, "Try again", "the host-supplied label is forwarded");
   assert.equal(button.props.onPress, onPress, "the host callback is forwarded to the Button");
+  assert.ok(button.props.onPress, "the Button carries an onPress");
   button.props.onPress();
   assert.equal(presses, 1, "the action callback fires");
 });
