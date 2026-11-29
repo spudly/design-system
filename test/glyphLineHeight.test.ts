@@ -166,7 +166,7 @@ function stripComments(text: string) {
 }
 
 /** The balanced `{ ... }` block starting at `start` (which must be `{`). */
-function balancedBlock(text: string, start: any) {
+function balancedBlock(text: string, start: number) {
   let depth = 0;
   for (let i = start; i < text.length; i += 1) {
     if (text[i] === "{") depth += 1;
@@ -191,7 +191,7 @@ function balancedBlock(text: string, start: any) {
  * a plain value inside a JSX tag, so walking on would consume the
  * NEXT attribute and blame its fontSize on this lineHeight.
  */
-function valueExpression(text: string, start: any): string {
+function valueExpression(text: string, start: number): string {
   const quote = text[start];
   if (quote === '"' || quote === "'") {
     let end = start + 1;
@@ -238,7 +238,7 @@ function valueExpression(text: string, start: any): string {
  * block is the value; anything else is a plain value expression,
  * captured across lines by valueExpression.
  */
-function lineHeightViolations(rawText: any) {
+function lineHeightViolations(rawText: string) {
   const text = stripComments(rawText);
   const violations = [];
   const pattern = /lineHeight\s*(:|=)\s*/g;
