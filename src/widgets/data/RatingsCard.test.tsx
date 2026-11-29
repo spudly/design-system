@@ -53,12 +53,27 @@ void test("the viewer's star input keeps the adapter's clear-on-repress and pend
 // Runtime (SSR) pins for #316 at the card surface: a pending
 // rating's stars are out of the tab order and announced disabled;
 // a handler-less (read-only) card renders no star controls at all.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  RatingsCard: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
@@ -66,15 +81,17 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      RatingsCard: dist.RatingsCard as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const {
     renderToString,
     TamaguiProvider,
