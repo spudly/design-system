@@ -110,12 +110,26 @@ void test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  TextField: TestComponent;
+  MealPlanFormPage: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as { renderToString: Runtime["renderToString"] };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const { MealPlanFormPage }: Record<string, unknown> =
@@ -125,11 +139,13 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      MealPlanFormPage,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      TextField: dist.TextField as TestComponent,
+      MealPlanFormPage: MealPlanFormPage as TestComponent,
     };
   })();
   return runtimePromise;
@@ -158,7 +174,7 @@ function inputTags(html: string) {
  * The placeholder color an input actually gets on web: the
  * `::placeholder` rule for the input's own `_ptc-*` class.
  */
-function placeholderColorOf(html: string, inputTag: any) {
+function placeholderColorOf(html: string, inputTag: string) {
   const ptc = inputTag.match(/_ptc-(\d+)/);
   assert.ok(ptc, `expected a placeholder-color class on the input: ${inputTag}`);
   const rule = new RegExp(String.raw`\._ptc-${ptc[1]}::placeholder\{color:([^;]+);`).exec(html);
