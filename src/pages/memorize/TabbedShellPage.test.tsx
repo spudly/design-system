@@ -74,7 +74,7 @@ void test("TabbedShellPage is exported from the built pages barrel", async () =>
 
 void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
   const { React, TabbedShellPage, BigFooterShell, ScreenContainer } = await loadRuntime();
-  const footer = { note: "host footer" } as any;
+  const footer = { note: "host footer" };
   const tree = TabbedShellPage({
     title: "Memorize",
     tabs: sentinelTabs(React),
@@ -86,7 +86,7 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the content renders inside the plain ScreenContainer (#547)",
   );
@@ -95,12 +95,44 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
 // Runtime imports are lazy, like LandingPage.test.ts: the page
 // is loaded from its own module (the pages barrel is not
 // Node-importable).
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+type TestProps = {
+  children?: TestNode;
+  onPress: () => void;
+  onAccept: () => void;
+  onDismiss: () => void;
+  [key: string]: unknown;
+};
+
+type TestElement = {
+  type: unknown;
+  key: string | null;
+  props: TestProps;
+};
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  BigFooterShell: unknown;
+  ScreenContainer: unknown;
+  TabbedShellPage: TestComponent;
+  distViews: Record<string, unknown>;
+  distWidgets: Record<string, unknown>;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
@@ -113,15 +145,21 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
       BigFooterShell: shellModule.BigFooterShell,
-      TabbedShellPage,
+      ScreenContainer: dist.ScreenContainer,
+      TabbedShellPage: TabbedShellPage as TestComponent,
       distViews,
       distWidgets,
     };
   })();
   return runtimePromise;
+}
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
+  return screen.props.children as TestElement[];
 }
 async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
@@ -134,7 +172,7 @@ async function renderToHtml(element: ReactNode) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-const sentinelTabs = (_React: any) => [
+const sentinelTabs = (_React: unknown) => [
   {
     id: "verses",
     label: "My verses",
@@ -156,7 +194,7 @@ void test("the slot renders only the active tab's content, keyed by the active s
     onTabSelect,
   });
   assert.equal(tree.props.footer, undefined, "no footer data — no footer band (#410)");
-  const [, title, tabBar, , slot] = tree.props.children.props.children;
+  const [, title, tabBar, , slot] = screenChildren(tree);
   // #437: the header is the shared AppTopBar view, with the
   // shell's title as its brand (no href — the title navigates
   // nowhere).
@@ -186,7 +224,7 @@ void test("the slot renders only the active tab's content, keyed by the active s
   // one surface clears when another is selected).
   assert.equal(slot.type, distViews.LazySlot);
   assert.equal(slot.key, "tags");
-  assert.equal(slot.props.children.props.children, "TAGS SURFACE");
+  assert.equal((slot.props.children as TestElement).props.children, "TAGS SURFACE");
 });
 void test("an override surface replaces tab content with no tab selected; contentKey wins", async () => {
   const { React, TabbedShellPage } = await loadRuntime();
@@ -198,7 +236,9 @@ void test("an override surface replaces tab content with no tab selected; conten
     onTabSelect: () => { /* noop */ },
     children: override,
   });
-  const [, , tabBar, , slot] = tree.props.children.props.children;
+  const overrideChildren = screenChildren(tree);
+  const tabBar = overrideChildren[2];
+  const slot = overrideChildren[4];
   assert.equal(tabBar.props.value, "", "no tab is selected while the override shows");
   assert.equal(slot.key, "override");
   assert.equal(slot.props.children, override);
@@ -210,7 +250,7 @@ void test("an override surface replaces tab content with no tab selected; conten
     contentKey: "verse-42",
   });
   assert.equal(
-    keyed.props.children.props.children[4].key,
+    screenChildren(keyed)[4].key,
     "verse-42",
     "the host's contentKey wins",
   );
@@ -319,7 +359,7 @@ void test("notice (#765): absent by default; when present it forwards message + 
     onTabSelect: () => { /* noop */ },
   });
   assert.equal(
-    bare.props.children.props.children[3],
+    screenChildren(bare)[3],
     null,
     "no notice data — no notice renders between the tab bar and the content",
   );
@@ -337,9 +377,9 @@ void test("notice (#765): absent by default; when present it forwards message + 
       action: { label: "Try again", onPress },
     },
   });
-  const noticeEl = withNotice.props.children.props.children[3];
+  const noticeEl = screenChildren(withNotice)[3];
   assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children;
+  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
   assert.equal(
     messageEl.type,
     distViews.StatusMessage,
@@ -379,7 +419,7 @@ void test("banners (#879): absent by default; when present the shell renders the
     activeTabId: "verses",
     onTabSelect: () => { /* noop */ },
   });
-  const bareChildren = bare.props.children.props.children;
+  const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[5], null, "no consent banner data — no consent banner renders");
   let accepts = 0;
@@ -409,7 +449,7 @@ void test("banners (#879): absent by default; when present the shell renders the
     consentBanner,
     installBanner,
   });
-  const children = withBanners.props.children.props.children;
+  const children = screenChildren(withBanners);
   assert.equal(
     children[0].type,
     distViews.InstallBannerView,
