@@ -44,10 +44,24 @@ const pageCode = pageSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig, tokens } =
-  await loadInternalDist();
+type ThemeModeVars = {
+  textMuted: { val: string };
+  background: { val: string };
+  surface: { val: string };
+  [key: string]: { val: string };
+};
+type TamaguiConfigShape = { themes: Record<string, ThemeModeVars> };
 
-function luminance(hex: any) {
+const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig, tokens } =
+  (await loadInternalDist()) as unknown as {
+    baseTheme: unknown;
+    eciperayTheme: unknown;
+    memorizeTheme: unknown;
+    createTamaguiConfig: (theme: unknown) => TamaguiConfigShape;
+    tokens: { colors: { gray: { gray7: string } } };
+  };
+
+function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5]
     .map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
     .map((v) => {
@@ -57,7 +71,7 @@ function luminance(hex: any) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(a: any, b: any) {
+function contrast(a: string, b: string) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
