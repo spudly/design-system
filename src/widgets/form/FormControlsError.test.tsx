@@ -18,21 +18,57 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestComponent = ComponentType<Record<string, unknown>>;
+type TestRuntime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+  TextField: TestComponent;
+  SearchField: TestComponent;
+  Switch: TestComponent;
+  NumberStepper: TestComponent;
+  StarRatingInput: TestComponent;
+  CheckboxSelectList: TestComponent;
+  PresetValueSelector: TestComponent;
+  AutocompletePicker: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const React = reactModule.default as unknown;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    return { React, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...dist };
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      TextField: dist.TextField as TestComponent,
+      SearchField: dist.SearchField as TestComponent,
+      Switch: dist.Switch as TestComponent,
+      NumberStepper: dist.NumberStepper as TestComponent,
+      StarRatingInput: dist.StarRatingInput as TestComponent,
+      CheckboxSelectList: dist.CheckboxSelectList as TestComponent,
+      PresetValueSelector: dist.PresetValueSelector as TestComponent,
+      AutocompletePicker: dist.AutocompletePicker as TestComponent,
+    };
   })();
   return runtimePromise;
 }
