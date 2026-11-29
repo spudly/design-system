@@ -58,24 +58,43 @@ void test("TextField translates secureTextEntry to type=password on web only (#2
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TextFieldProps = { label: string; secureTextEntry?: boolean; type?: string };
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  TextField: import("react").ComponentType<TextFieldProps>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      TextField: dist.TextField as Runtime["TextField"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
@@ -88,13 +107,13 @@ void test("SSR: a secure TextField renders type=password and no leaked RN prop (
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Password" secureTextEntry={true} />);
   assert.ok(html.includes('type="password"'), `expected type="password" in: ${html}`);
-  assert.ok(!/securetextentry/i.test(html), "secureTextEntry must not leak to the DOM");
+  assert.ok(!html.toLowerCase().includes("securetextentry"), "secureTextEntry must not leak to the DOM");
 });
 void test("SSR: a plain TextField does not render type=password (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Email" />);
   assert.ok(!html.includes('type="password"'), `unexpected type="password" in: ${html}`);
-  assert.ok(!/securetextentry/i.test(html), "secureTextEntry must not leak to the DOM");
+  assert.ok(!html.toLowerCase().includes("securetextentry"), "secureTextEntry must not leak to the DOM");
 });
 void test("SSR: a caller-supplied type wins over the secure translation (#262)", async () => {
   const { TextField } = await loadRuntime();
