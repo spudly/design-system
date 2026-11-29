@@ -20,7 +20,16 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const toolsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "tools", "visualRegression");
-const { parseStoryIndex, launchAndReadStoryIndex } = await import(join(toolsDir, "device.mjs"));
+type StoryIndexEntry = { id: string };
+type DeviceModule = {
+  parseStoryIndex: (logs: string) => StoryIndexEntry[];
+  launchAndReadStoryIndex: (config: {
+    packageName: string;
+    indexTimeoutMs: number;
+  }) => Promise<StoryIndexEntry[] | null>;
+};
+const deviceModule = (await import(join(toolsDir, "device.mjs"))) as DeviceModule;
+const { parseStoryIndex, launchAndReadStoryIndex } = deviceModule;
 
 void test("parseStoryIndex extracts story ids in order", () => {
   const logs = [
@@ -77,7 +86,7 @@ fi
 exit 0
 `;
 
-function installFakeAdb(indexOnLaunch: any) {
+function installFakeAdb(indexOnLaunch: number) {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-fake-adb-"));
   const shim = join(dir, "adb");
   writeFileSync(shim, FAKE_ADB);
