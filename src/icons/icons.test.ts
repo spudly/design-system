@@ -76,8 +76,26 @@ const ICONS: [string, string | null][] = [
 
 type IconElementData = Record<string, string>;
 
-async function loadIcon(name: string): Promise<Record<string, unknown>> {
-  return (await import(`../../dist/icons/${name}.js`)) as Record<string, unknown>;
+type ElementNode = {
+  type: unknown;
+  props: {
+    elements?: IconElementData[];
+    viewBox?: string;
+    fill?: string;
+    strokeLinecap?: string;
+    strokeLinejoin?: string;
+    rotate?: string;
+    transition?: string;
+    children?: ElementNode;
+  };
+};
+
+type IconComponent = (props: { isOpen?: boolean; elements?: IconElementData[] }) => ElementNode;
+
+type IconModule = Record<string, IconComponent>;
+
+async function loadIcon(name: string): Promise<IconModule> {
+  return (await import(`../../dist/icons/${name}.js`)) as IconModule;
 }
 
 /**
@@ -92,10 +110,10 @@ async function elementsOf(name: string): Promise<IconElementData[]> {
   const component = mod[name];
   assert.equal(typeof component, "function", `${name} is not exported as a component`);
   const element = component({});
-  assert.equal(element?.type, Icon, `${name} does not render through the base Icon`);
-  const elements = element.props?.elements;
+  assert.equal(element.type, Icon, `${name} does not render through the base Icon`);
+  const elements = element.props.elements;
   assert.ok(Array.isArray(elements) && elements.length > 0, `${name} passes no glyph data to Icon`);
-  return elements as IconElementData[];
+  return elements;
 }
 
 async function dataOf(name: string): Promise<string> {
@@ -213,14 +231,18 @@ void test("printer and share-2 use the official Feather element data (#187)", as
 void test("the base Icon renders an SVG with Feather stroke treatment (#246)", async () => {
   const { Icon } = await loadIcon("Icon");
   const element = Icon({ elements: [{ kind: "line", x1: "5", y1: "12", x2: "19", y2: "12" }] });
-  assert.equal(element?.props?.viewBox, "0 0 24 24", "Icon lost its 24x24 viewBox");
-  assert.equal(element?.props?.fill, "none", "Icon lost its no-fill treatment");
-  assert.equal(element?.props?.strokeLinecap, "round", "Icon lost its round line caps");
-  assert.equal(element?.props?.strokeLinejoin, "round", "Icon lost its round line joins");
+  assert.equal(element.props.viewBox, "0 0 24 24", "Icon lost its 24x24 viewBox");
+  assert.equal(element.props.fill, "none", "Icon lost its no-fill treatment");
+  assert.equal(element.props.strokeLinecap, "round", "Icon lost its round line caps");
+  assert.equal(element.props.strokeLinejoin, "round", "Icon lost its round line joins");
 });
 
 void test("the icons module is internal — no ./icons subpath export (#246, #298)", () => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+    exports: Record<string, unknown>;
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+  };
   assert.equal(pkg.exports["./icons"], undefined, "package.json must not export ./icons (#298)");
   assert.deepEqual(
     Object.keys(pkg.exports),
@@ -245,14 +267,14 @@ void test("CollapsibleIcon is one chevron-right glyph that rotates 90deg when op
     // rotated down while open, animated on the DS "fast" transition
     // (the `animation` prop never animates on web, #457).
     assert.equal(
-      element?.props?.rotate,
+      element.props.rotate,
       rotate,
       `CollapsibleIcon rotate is wrong for isOpen=${isOpen}`,
     );
-    assert.equal(element?.props?.transition, "fast", "CollapsibleIcon lost its fast transition");
-    const child = element?.props?.children;
+    assert.equal(element.props.transition, "fast", "CollapsibleIcon lost its fast transition");
+    const child = element.props.children;
     assert.equal(child?.type, Icon, "CollapsibleIcon does not render through the base Icon");
-    const data = JSON.stringify(child.props?.elements);
+    const data = JSON.stringify(child?.props.elements);
     // One glyph in both states: the Feather chevron-right data. The
     // old two-icon switch (#250) is gone — neither state chevron's
     // data is embedded.
