@@ -148,20 +148,44 @@ void test("stories pin the marked Eciperay brand and the wordmark-only Memorize 
   assert.match(topBarStories, /brand: \{ label: "Memorize", href: "\/" \}/);
 });
 
-let runtimePromise;
-function loadRuntime() {
+type BrandLinkProps = { label: string; href: string; mark?: "eciperay" | "memorize" };
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  BrandLink: import("react").ComponentType<BrandLinkProps>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
-    return { React, renderToString, TamaguiProvider, ...dist };
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      BrandLink: dist.BrandLink as Runtime["BrandLink"],
+    };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -176,14 +200,14 @@ async function renderToHtml(element: ReactNode) {
 void test("SSR: the marked BrandLink is still a real anchor home, named by its label (#726)", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Eciperay" href="/" mark="eciperay" />);
-  assert.ok(/<a [^>]*href="\//.test(html), "the marked wordmark is an anchor carrying the href");
+  assert.match(html, /<a [^>]*href="\//, "the marked wordmark is an anchor carrying the href");
   assert.ok(html.includes("Eciperay"), "the wordmark label renders beside the mark");
-  assert.ok(!/<button/.test(html), "the marked wordmark must not render as a button");
+  assert.ok(!html.includes("<button"), "the marked wordmark must not render as a button");
 });
 
 void test("SSR: a brand with no mark renders its wordmark alone (#726)", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Memorize" href="/" />);
-  assert.ok(/<a [^>]*href="\//.test(html), "the wordmark is an anchor carrying the href");
+  assert.match(html, /<a [^>]*href="\//, "the wordmark is an anchor carrying the href");
   assert.ok(html.includes("Memorize"), "the wordmark label renders");
 });
