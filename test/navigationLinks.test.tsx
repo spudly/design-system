@@ -178,19 +178,27 @@ void test("Tabs: link variant items carry hrefs, the variant takes no change cal
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+type TestRuntime = {
+  React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent; fixtureVoice: unknown; createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown; Button: TestComponent; BackLink: TestComponent; Tabs: TestComponent; TextLink: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui"); const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js"); const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js");
     return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      ...dist,
+      React, renderToString, TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"], fixtureVoice: fixturesModule.fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme,
+      Button: dist.Button as TestComponent, BackLink: dist.BackLink as TestComponent, Tabs: dist.Tabs as TestComponent, TextLink: dist.TextLink as TestComponent,
     };
   })();
   return runtimePromise;
@@ -198,16 +206,10 @@ function loadRuntime() {
 async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
-  // #539: BackLink reads its default label from the voice object;
-  // supply the fixture voice the same way Storybook does.
-  const { VoiceProvider } = await import("../dist/voice/index.js");
-  const { fixtureVoice } = await import("../dist/voice/fixtures.js");
+  // #539: BackLink reads its default label from the voice object; supply the fixture voice the same way Storybook does.
+  const { React, VoiceProvider, fixtureVoice } = await loadRuntime();
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {inner}
-    </TamaguiProvider>,
-  );
+  return renderToString(<TamaguiProvider config={config} defaultTheme="light">{inner}</TamaguiProvider>);
 }
 const noop = () => null;
 
