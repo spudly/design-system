@@ -39,13 +39,33 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = Record<string, Record<string, unknown>>;
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  FeedbackPage: TestComponent;
+  ConsentPreferencesPage: TestComponent;
+  RouteErrorPage: TestComponent;
+  AuthConfirmationPage: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
+    const dist: Record<string, unknown> = await loadInternalDist();
     const pages: Record<string, unknown> = {};
     for (const name of [
       "eciperay/FeedbackPage",
@@ -60,22 +80,30 @@ function loadRuntime() {
     return {
       h,
       renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
-      ...pages,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      FeedbackPage: pages.FeedbackPage as TestComponent,
+      ConsentPreferencesPage: pages.ConsentPreferencesPage as TestComponent,
+      RouteErrorPage: pages.RouteErrorPage as TestComponent,
+      AuthConfirmationPage: pages.AuthConfirmationPage as TestComponent,
     };
   })();
   return runtimePromise;
 }
 
 /** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<string, unknown>) {
+function sentinelVoice(
+  fixtureVoice: FixtureVoice,
+  section: string,
+  overrides: Record<string, unknown>,
+): FixtureVoice {
   return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
 }
 
-async function renderWithVoice(element: ReactNode, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: unknown): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
