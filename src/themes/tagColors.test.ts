@@ -34,6 +34,33 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
+type TagColorValues = Record<string, string>;
+
+type TagColorShades = Record<string, { dark: string; light: string }>;
+
+type ThemeSurface = { tagColors: TagColorValues };
+
+type TamaguiConfigSurface = {
+  themes: Record<string, Record<string, { val: string }>>;
+};
+
+type DistSurface = {
+  tagColorNames: string[];
+  defaultTagColorName: string;
+  warmHarvestTagColors: TagColorValues;
+  quietDawnTagColors: TagColorValues;
+  baseTheme: ThemeSurface;
+  eciperayTheme: ThemeSurface;
+  memorizeTheme: ThemeSurface;
+  tagColorNameForHex: (hex: string) => string;
+  resolveTagColorValue: (name: string, values?: TagColorValues) => string;
+  resolveTagColorShade: (name: string, mode: string, shades: TagColorShades) => string;
+  warmHarvestTagColorShades: TagColorShades;
+  quietDawnTagColorShades: TagColorShades;
+  createTamaguiConfig: (theme: ThemeSurface) => TamaguiConfigSurface;
+  createStorybookTamaguiConfig: () => TamaguiConfigSurface;
+};
+
 const {
   tagColorNames,
   defaultTagColorName,
@@ -49,7 +76,7 @@ const {
   quietDawnTagColorShades,
   createTamaguiConfig,
   createStorybookTamaguiConfig,
-}: Record<string, unknown> = await loadInternalDist();
+} = (await loadInternalDist()) as unknown as DistSurface;
 
 /** The legacy app palette, in display order (the pre-#207 raw hexes). */
 const legacyPalette = [
