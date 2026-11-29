@@ -36,7 +36,7 @@ const panelCode = panelSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("RecipeIngredientsPanel is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/views/index.js");
+  const dist: Record<string, unknown> = await import("../../../dist/views/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.RecipeIngredientsPanel,
     "function",

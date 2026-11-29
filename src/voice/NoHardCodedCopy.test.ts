@@ -111,8 +111,8 @@ function loadRuntime(): Promise<Runtime> {
     for (const name of ["SignInPage", "FeedbackPage"]) {
       Object.assign(pages, await import(`../../dist/pages/eciperay/${name}.js`));
     }
-    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
-    const fixturesModule: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const fixturesModule: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
       h,
       renderToString,

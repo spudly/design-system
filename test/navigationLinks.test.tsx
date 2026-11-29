@@ -193,7 +193,7 @@ function loadRuntime(): Promise<TestRuntime> {
     const React = reactModule.default as unknown as TestRuntime["React"];
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui"); const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js"); const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js") as Record<string, unknown> as Record<string, unknown>; const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js");
     return {
       React, renderToString, TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
       VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"], fixtureVoice: fixturesModule.fixtureVoice,

@@ -93,7 +93,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+    const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
     const rn: Record<string, unknown> = await import("react-native");
     return {
       BoundedList: list.BoundedList as Runtime["BoundedList"],

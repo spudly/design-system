@@ -75,8 +75,8 @@ function loadRuntime(): Promise<Runtime> {
     ]) {
       Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
       h,
       renderToString,

@@ -51,7 +51,7 @@ const cardGrid = readCode("src/widgets/layout/CardGrid.tsx");
 const ELIMINATED = ["Hero", "CtaRow", "FeatureCard"];
 
 void test("the landing components are not library components anymore", async () => {
-  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js") as Record<string, unknown>;
   for (const name of ELIMINATED) {
     assert.equal(
       dist[name],

@@ -108,8 +108,8 @@ function loadRuntime(): Promise<TestRuntime> {
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the components under test; tests ship no page code
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
       React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
       VoiceProvider: VoiceProvider as TestComponent, fixtureVoice,

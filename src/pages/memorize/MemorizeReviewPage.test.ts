@@ -51,8 +51,8 @@ register(
 
 async function loadPage() {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
   const page: Record<string, unknown> =
     await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MemorizeReviewPage: TestComponent };

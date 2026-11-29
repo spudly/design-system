@@ -29,7 +29,7 @@ const source = readFileSync(
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("PresetValueSelector is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.PresetValueSelector,
     "function",

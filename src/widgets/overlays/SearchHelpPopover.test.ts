@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
-const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
 
 function codeOf(rel: string): string {
   const source = readFileSync(join(root, rel), "utf8");

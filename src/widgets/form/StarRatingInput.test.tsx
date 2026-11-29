@@ -126,8 +126,8 @@ function loadRuntime(): Promise<Runtime> {
     };
     const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
     return {
       React,
       renderToString,

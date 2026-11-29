@@ -69,12 +69,12 @@ type WidgetsRuntime = {
   Spinner: unknown;
 };
 
-const distViewsRaw: Record<string, unknown> = await import("../../../dist/views/index.js");
+const distViewsRaw: Record<string, unknown> = await import("../../../dist/views/index.js") as Record<string, unknown>;
 const distViews: ViewsRuntime = {
   LazySlot: distViewsRaw.LazySlot as ViewsRuntime["LazySlot"],
   ChunkErrorBoundary: distViewsRaw.ChunkErrorBoundary,
 };
-const distWidgetsRaw: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+const distWidgetsRaw: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
 const distWidgets: WidgetsRuntime = {
   SkeletonPanel: distWidgetsRaw.SkeletonPanel,
   BoxSkeleton: distWidgetsRaw.BoxSkeleton,

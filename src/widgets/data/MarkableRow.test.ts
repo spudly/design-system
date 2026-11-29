@@ -34,7 +34,7 @@ const keyboardActivationCode = keyboardActivationSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("MarkableRow is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.MarkableRow,
     "function",
