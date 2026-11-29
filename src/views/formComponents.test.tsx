@@ -89,24 +89,36 @@ void test("FieldStack does not survive the #477 consolidation", () => {
 // export tests above still run and report when the build
 // output is missing or broken, instead of the whole file
 // failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestRuntime = {
+  React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown;
+  VoiceProvider: TestComponent; fixtureVoice: unknown;
+  LabeledField: TestComponent; TextField: TestComponent; FieldLabel: TestComponent; LabeledGroup: TestComponent;
+  Text: TestComponent; RevertAction: TestComponent; ChangedListBanner: TestComponent; FormHeading: TestComponent;
+  Col: TestComponent; EqualColumns: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the components under test; tests ship no page code
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
+    const dist: Record<string, unknown> = await loadInternalDist();
     const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
     const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
+      React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent, fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme,
+      LabeledField: dist.LabeledField as TestComponent, TextField: dist.TextField as TestComponent,
+      FieldLabel: dist.FieldLabel as TestComponent, LabeledGroup: dist.LabeledGroup as TestComponent,
+      Text: dist.Text as TestComponent, RevertAction: dist.RevertAction as TestComponent,
+      ChangedListBanner: dist.ChangedListBanner as TestComponent, FormHeading: dist.FormHeading as TestComponent,
+      Col: dist.Col as TestComponent, EqualColumns: dist.EqualColumns as TestComponent,
     };
   })();
   return runtimePromise;
