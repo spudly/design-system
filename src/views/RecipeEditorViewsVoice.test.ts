@@ -31,16 +31,75 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type StringVoiceSection = Record<string, string>;
+
+type IngredientRowVoice = {
+  quantityPlaceholder: string;
+  unitPlaceholder: string;
+  namePlaceholder: string;
+  removeLabel: string;
+  quantityLabel: (position: number) => string;
+  unitLabel: (position: number) => string;
+  nameLabel: (position: number) => string;
+  removeIngredientLabel: (position: number) => string;
+};
+
+type InstructionRowVoice = {
+  removeLabel: string;
+  stepLabel: (position: number) => string;
+  removeStepLabel: (position: number) => string;
+};
+
+type FixtureVoice = {
+  recipeImageView: StringVoiceSection;
+  recipeIngredientListView: StringVoiceSection;
+  recipeIngredientRowView: IngredientRowVoice;
+  recipeInstructionListView: StringVoiceSection;
+  recipeInstructionRowView: InstructionRowVoice;
+};
+
+type TestRuntime = {
+  h: (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  fixtureVoicePseudoLocale: FixtureVoice;
+  RecipeImageView: TestComponent;
+  RecipeIngredientListView: TestComponent;
+  RecipeInstructionListView: TestComponent;
+  ScaledIngredientsView: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
+    const reactModule = await import("react");
+    const h = reactModule.createElement as TestRuntime["h"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
     const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js");
     const fixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, ...fixtures, ...distRuntime };
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: distRuntime.baseTheme,
+      fixtureVoice: fixtures.fixtureVoice as FixtureVoice,
+      fixtureVoicePseudoLocale: fixtures.fixtureVoicePseudoLocale as FixtureVoice,
+      RecipeImageView: distRuntime.RecipeImageView as TestComponent,
+      RecipeIngredientListView: distRuntime.RecipeIngredientListView as TestComponent,
+      RecipeInstructionListView: distRuntime.RecipeInstructionListView as TestComponent,
+      ScaledIngredientsView: distRuntime.ScaledIngredientsView as TestComponent,
+    };
   })();
   return runtimePromise;
 }
