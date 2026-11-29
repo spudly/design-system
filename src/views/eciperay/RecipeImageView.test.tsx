@@ -49,15 +49,28 @@ void test("the view ships in the built views barrel and stays off the built pack
   );
   assert.doesNotMatch(rootTypes, /\bRecipeImageView\b/, "the view stays off the public surface");
 });
+type CreateElementFn = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: unknown[]
+) => unknown;
+type RenderToStringFn = (node: unknown) => string;
+type CreateConfigFn = (theme: unknown) => Record<string, unknown>;
+type ViewFn = (props: Record<string, unknown>) => unknown;
+
 async function renderView(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = await import("react");
-  const { renderToString } = await import("react-dom/server");
+  const { createElement: h } = (await import("react")) as { createElement: CreateElementFn };
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: RenderToStringFn;
+  };
   // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the view under test; tests ship no page code
-  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
   const distRuntime = await loadInternalDist();
-  const { createTamaguiConfig, baseTheme, RecipeImageView } = distRuntime;
-  const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-  const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+  const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
+  const baseTheme = distRuntime.baseTheme;
+  const RecipeImageView = distRuntime.RecipeImageView as ViewFn;
+  const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
     h(
