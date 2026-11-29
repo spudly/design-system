@@ -135,12 +135,28 @@ void test("no other source file adds a landmark role — no duplicates inside th
 
 // Runtime imports are lazy, like the other contract tests, so the
 // source scans still run when the build output is missing.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  LegalDocumentPage: TestComponent;
+  RecipeDetailPage: TestComponent;
+  eciperayFooterFixture: unknown;
+  BigFooter: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const { LegalDocumentPage }: Record<string, unknown> =
@@ -155,24 +171,30 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      LegalDocumentPage,
-      RecipeDetailPage,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      LegalDocumentPage: LegalDocumentPage as TestComponent,
+      RecipeDetailPage: RecipeDetailPage as TestComponent,
       eciperayFooterFixture,
-      BigFooter,
+      BigFooter: BigFooter as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
+async function renderToHtml(element: ReactNode): Promise<string> {
+  const { React, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } =
+    await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   // #539: compositions under test can contain voice-reading widgets
   // (the recipe page's overview panel); supply the fixture voice
   // the same way the whole-page-flow helper does.
-  const { VoiceProvider }: Record<string, unknown> = await import("../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, unknown> = await import("../dist/voice/fixtures.js");
+  const { VoiceProvider } = (await import("../dist/voice/index.js")) as {
+    VoiceProvider: TestComponent;
+  };
+  const { fixtureVoice } = (await import("../dist/voice/fixtures.js")) as {
+    fixtureVoice: unknown;
+  };
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
@@ -206,7 +228,7 @@ function mainContentRange(html: string) {
   const tagPattern = new RegExp(String.raw`</?${tagName}(?=[\s>])[^>]*>`, "g");
   tagPattern.lastIndex = openStart;
   let depth = 0;
-  let match;
+  let match: RegExpExecArray | null;
   while ((match = tagPattern.exec(html)) !== null) {
     if (match[0].startsWith("</")) depth -= 1;
     else if (!match[0].endsWith("/>")) depth += 1;
@@ -218,7 +240,7 @@ function mainContentRange(html: string) {
   }
   return null;
 }
-function assertLandmarks(html: string, insideMain: any) {
+function assertLandmarks(html: string, insideMain: string) {
   assert.equal(countRole(html, "banner"), 1, "exactly one banner landmark");
   assert.equal(countRole(html, "main"), 1, "exactly one main landmark");
   assert.equal(countRole(html, "contentinfo"), 1, "exactly one contentinfo landmark");
