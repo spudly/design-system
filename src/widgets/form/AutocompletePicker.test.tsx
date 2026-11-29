@@ -160,12 +160,10 @@ function loadRuntime(): Promise<TestRuntime> {
     const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const { MealFormPage }: Record<string, unknown> =
-      await import("../../../dist/pages/eciperay/MealFormPage.js");
-    const { MealPlanFormPage }: Record<string, unknown> =
-      await import("../../../dist/pages/eciperay/MealPlanFormPage.js");
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const { MealFormPage } = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
+    const { MealPlanFormPage } = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -586,12 +584,10 @@ void describe("autocompletePickerReview", () => {
       const renderToString = serverModule.renderToString as (element: ReactNode) => string;
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const dist: Record<string, unknown> = await loadInternalDist();
-      const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-      const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
-      const mealFormModule: Record<string, unknown> =
-        await import("../../../dist/pages/eciperay/MealFormPage.js");
-      const mealPlanModule: Record<string, unknown> =
-        await import("../../../dist/pages/eciperay/MealPlanFormPage.js");
+      const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+      const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+      const mealFormModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
+      const mealPlanModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
       return {
         React,
         renderToString,

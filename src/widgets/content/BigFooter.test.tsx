@@ -452,14 +452,11 @@ function loadRuntime(): Promise<TestRuntime> {
     const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
     const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const configModule: Record<string, unknown> =
-      await import("../../../dist/tamagui.config.js");
-    const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-    const footerModule: Record<string, unknown> =
-      await import("../../../dist/widgets/content/BigFooter.js");
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, unknown> =
-      await import("../../../dist/voice/fixtures.js");
+    const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
+    const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
+    const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -548,8 +545,7 @@ void test("SSR: an exported page renders its footer from the footer prop", async
     VoiceProvider,
     fixtureVoice,
   } = await loadRuntime();
-  const signInModule: Record<string, unknown> =
-    await import("../../../dist/pages/eciperay/SignInPage.js");
+  const signInModule = (await import("../../../dist/pages/eciperay/SignInPage.js")) as Record<string, unknown>;
   const SignInPage = signInModule.SignInPage as TestComponent;
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -612,11 +608,9 @@ void describe("bigFooterBrandWordmark", () => {
       const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
       const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const tamaguiModule: Record<string, unknown> = await import("tamagui");
-      const configModule: Record<string, unknown> =
-        await import("../../../dist/tamagui.config.js");
-      const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-      const footerModule: Record<string, unknown> =
-        await import("../../../dist/widgets/content/BigFooter.js");
+      const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
+      const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
+      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
       return {
         React,
         renderToString,
@@ -814,11 +808,9 @@ void describe("bigFooterStoreBadges", () => {
       const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
       const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const tamaguiModule: Record<string, unknown> = await import("tamagui");
-      const configModule: Record<string, unknown> =
-        await import("../../../dist/tamagui.config.js");
-      const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-      const footerModule: Record<string, unknown> =
-        await import("../../../dist/widgets/content/BigFooter.js");
+      const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
+      const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
+      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
       return {
         React,
         renderToString,

@@ -23,12 +23,12 @@
  */
 export async function loadInternalDist(): Promise<Record<string, unknown>> {
   const [components, views, themes, tagColors, tokens, config] = await Promise.all([
-    import("../dist/widgets/index.js"),
-    import("../dist/views/index.js"),
-    import("../dist/themes/index.js"),
-    import("../dist/themes/tagColors.js"),
-    import("../dist/tokens/index.js"),
-    import("../dist/tamagui.config.js"),
+    import("../dist/widgets/index.js") as Promise<Record<string, unknown>>,
+    import("../dist/views/index.js") as Promise<Record<string, unknown>>,
+    import("../dist/themes/index.js") as Promise<Record<string, unknown>>,
+    import("../dist/themes/tagColors.js") as Promise<Record<string, unknown>>,
+    import("../dist/tokens/index.js") as Promise<Record<string, unknown>>,
+    import("../dist/tamagui.config.js") as Promise<Record<string, unknown>>,
   ]);
   return { ...tokens, ...themes, ...tagColors, ...config, ...views, ...components };
 }
