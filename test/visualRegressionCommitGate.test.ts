@@ -21,6 +21,43 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+type GateVerdict = { action: string; ratio: number };
+type StageSummary = {
+  captured: number;
+  staged: number;
+  new: number;
+  changed: number;
+  skipped: number;
+  skippedStrict: number;
+};
+type CommitGateModule = {
+  COMMIT_GATE_MAX_RATIO: number;
+  commitGateRatio: (rawCli: string) => number;
+  commitGateVerdict: (
+    baselinePath: string,
+    capturePath: string,
+    colorThreshold: number,
+    gateRatio: number,
+  ) => GateVerdict;
+  gateRatioFromArgs: (args: string[], flag: string) => number;
+  parseCommitGateRatio: (raw: string, source: string) => number;
+  stageGatedBaselines: (opts: {
+    baselinesDir: string;
+    capturesDirs: string[];
+    outDir: string;
+    colorThreshold: number;
+    gateRatio: number;
+    log: (line: string) => void;
+  }) => StageSummary;
+  updateBaselineThroughGate: (
+    baselinePath: string,
+    capturePath: string,
+    config: { threshold: number; commitMaxRatio: number; baselinesDir: string },
+    summary: { updated: number; skipped: number },
+  ) => void;
+};
+type PngModule = { encodePng: (width: number, height: number, rgba: Buffer) => Buffer };
+
 const {
   COMMIT_GATE_MAX_RATIO,
   commitGateRatio,
@@ -29,13 +66,15 @@ const {
   parseCommitGateRatio,
   stageGatedBaselines,
   updateBaselineThroughGate,
-} = await import(join(repoRoot, "tools/visualRegression/commitGate.mjs"));
-const { encodePng } = await import(join(repoRoot, "tools/visualRegression/png.mjs"));
+} = (await import(join(repoRoot, "tools/visualRegression/commitGate.mjs"))) as CommitGateModule;
+const { encodePng } = (await import(
+  join(repoRoot, "tools/visualRegression/png.mjs")
+)) as PngModule;
 
 const W = 100;
 const H = 100; // 10,000 px: 1% = 100 px
 
-function solidPng(r: any, g: any, b: any) {
+function solidPng(r: number, g: number, b: number) {
   const rgba = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     rgba[i * 4] = r;
@@ -60,7 +99,7 @@ function flippedPng(count: number) {
   return encodePng(W, H, rgba);
 }
 
-function writePair(dir: string, rel: string, baselineBuf: any, captureBuf: any) {
+function writePair(dir: string, rel: string, baselineBuf: Buffer | null, captureBuf: Buffer | null) {
   const baselinePath = join(dir, "baselines", rel);
   const capturePath = join(dir, "captures", rel);
   if (baselineBuf) {
@@ -180,7 +219,7 @@ function setupStagingFixture() {
     real: flippedPng(2000),
     fresh: solidPng(90, 90, 90),
   };
-  const pairs = [
+  const pairs: [string, Buffer | null, Buffer | null][] = [
     ["t/noise.png", fx.base, flippedPng(20)],
     ["t/real.png", fx.base, fx.real],
     ["t/fresh.png", null, fx.fresh],
@@ -199,7 +238,9 @@ void test("staging keeps baseline bytes for noise, capture bytes for real change
     outDir: fx.outDir,
     colorThreshold: 16,
     gateRatio: COMMIT_GATE_MAX_RATIO,
-    log: (line: any) => logs.push(line),
+    log: (line: string) => {
+      logs.push(line);
+    },
   });
 
   // skippedStrict: the noise pair (0.2%) is over the strict
@@ -214,7 +255,7 @@ void test("staging keeps baseline bytes for noise, capture bytes for real change
   });
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the run above always logs the per-run summary line last
   assert.match(logs.at(-1)!, /3 capture\(s\) gated: 2 staged/, "per-run summary line is logged");
-  const stagedBytes = [
+  const stagedBytes: [string, Buffer][] = [
     ["t/noise.png", fx.base], // noise keeps baseline bytes
     ["t/real.png", fx.real], // real change takes capture bytes
     ["t/fresh.png", fx.fresh], // new baseline is staged
