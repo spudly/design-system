@@ -45,8 +45,27 @@ import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme }: Record<string, unknown> =
-  await loadInternalDist();
+type FontFamilySurface = {
+  sans: string;
+  sansNative: string;
+  sansNativeAndroid: string;
+  serif: string;
+  sansNativeFaces: Record<string, string>;
+  sansNativeAndroidFaces: Record<string, string>;
+};
+
+type TypographySurface = { fontFamily: FontFamilySurface };
+
+type ThemeSurface = { tokens: { typography: TypographySurface } };
+
+type DistSurface = {
+  tokens: { typography: TypographySurface };
+  baseTheme: ThemeSurface;
+  eciperayTheme: ThemeSurface;
+  memorizeTheme: ThemeSurface;
+};
+
+const { tokens, baseTheme, eciperayTheme, memorizeTheme } = (await loadInternalDist()) as unknown as DistSurface;
 
 void test("the base sans stack leads with Raleway on every platform", () => {
   const { fontFamily } = tokens.typography;
@@ -81,10 +100,11 @@ void test("all themes resolve the sans role to the base Raleway values", () => {
     EXPECTED_FACES,
     "base Android faces must be the static faces",
   );
-  for (const [name, theme] of [
+  const themePairs: [string, ThemeSurface][] = [
     ["eciperayTheme", eciperayTheme],
     ["memorizeTheme", memorizeTheme],
-  ]) {
+  ];
+  for (const [name, theme] of themePairs) {
     const family = theme.tokens.typography.fontFamily;
     assert.equal(family.sans, base.sans, `${name} web stack must be the base Raleway stack`);
     assert.equal(family.sansNative, "UiSans", `${name} native name must be UiSans`);
