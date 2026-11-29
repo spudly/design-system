@@ -40,25 +40,109 @@ function* sourceFiles(dir: string): Generator<string> {
 // Runtime imports are lazy (inside the SSR tests) so the
 // source-scan tests still run and report when the build output is
 // missing or broken.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  getDefaultSkeletonClockOpacity: () => number;
+  setDefaultSkeletonClockFrozen: (frozen: boolean) => void;
+  useLoadingScope: (override?: boolean) => boolean;
+  AccessTokensPanel: TestComponent;
+  BoxSkeleton: TestComponent;
+  Button: TestComponent;
+  CandidateList: TestComponent;
+  Card: TestComponent;
+  CardRow: TestComponent;
+  CheckboxSelectList: TestComponent;
+  CircleSkeleton: TestComponent;
+  CommentItem: TestComponent;
+  DiscoveryCard: TestComponent;
+  ListItem: TestComponent;
+  LoadingScope: TestComponent;
+  LogEntryCard: TestComponent;
+  MasonryGrid: TestComponent;
+  NutritionGoalsForm: TestComponent;
+  NutritionPanel: TestComponent;
+  PreviewCard: TestComponent;
+  RatingsCard: TestComponent;
+  RecipeCommentsView: TestComponent;
+  RecipeIngredientsPanel: TestComponent;
+  RecipeOverviewPanel: TestComponent;
+  SecretRevealPanel: TestComponent;
+  SectionCard: TestComponent;
+  SkeletonClock: TestComponent;
+  StepList: TestComponent;
+  SubscriptionView: TestComponent;
+  TagList: TestComponent;
+  TextSkeleton: TestComponent;
+  TokenRow: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
     const loadingScope: Record<string, unknown> = await import("../../dist/contexts/LoadingScope.js");
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
+    const bag: Record<string, unknown> = {
       ...dist,
       ...loadingScope,
       ...voiceFixtures,
       ...voiceModule,
+    };
+    return {
+      ...bag,
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: bag.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: bag.baseTheme,
+      VoiceProvider: bag.VoiceProvider as TestComponent,
+      fixtureVoice: bag.fixtureVoice,
+      getDefaultSkeletonClockOpacity: bag.getDefaultSkeletonClockOpacity as TestRuntime["getDefaultSkeletonClockOpacity"],
+      setDefaultSkeletonClockFrozen: bag.setDefaultSkeletonClockFrozen as TestRuntime["setDefaultSkeletonClockFrozen"],
+      useLoadingScope: bag.useLoadingScope as TestRuntime["useLoadingScope"],
+      AccessTokensPanel: bag.AccessTokensPanel as TestComponent,
+      BoxSkeleton: bag.BoxSkeleton as TestComponent,
+      Button: bag.Button as TestComponent,
+      CandidateList: bag.CandidateList as TestComponent,
+      Card: bag.Card as TestComponent,
+      CardRow: bag.CardRow as TestComponent,
+      CheckboxSelectList: bag.CheckboxSelectList as TestComponent,
+      CircleSkeleton: bag.CircleSkeleton as TestComponent,
+      CommentItem: bag.CommentItem as TestComponent,
+      DiscoveryCard: bag.DiscoveryCard as TestComponent,
+      ListItem: bag.ListItem as TestComponent,
+      LoadingScope: bag.LoadingScope as TestComponent,
+      LogEntryCard: bag.LogEntryCard as TestComponent,
+      MasonryGrid: bag.MasonryGrid as TestComponent,
+      NutritionGoalsForm: bag.NutritionGoalsForm as TestComponent,
+      NutritionPanel: bag.NutritionPanel as TestComponent,
+      PreviewCard: bag.PreviewCard as TestComponent,
+      RatingsCard: bag.RatingsCard as TestComponent,
+      RecipeCommentsView: bag.RecipeCommentsView as TestComponent,
+      RecipeIngredientsPanel: bag.RecipeIngredientsPanel as TestComponent,
+      RecipeOverviewPanel: bag.RecipeOverviewPanel as TestComponent,
+      SecretRevealPanel: bag.SecretRevealPanel as TestComponent,
+      SectionCard: bag.SectionCard as TestComponent,
+      SkeletonClock: bag.SkeletonClock as TestComponent,
+      StepList: bag.StepList as TestComponent,
+      SubscriptionView: bag.SubscriptionView as TestComponent,
+      TagList: bag.TagList as TestComponent,
+      TextSkeleton: bag.TextSkeleton as TestComponent,
+      TokenRow: bag.TokenRow as TestComponent,
     };
   })();
   return runtimePromise;
@@ -189,7 +273,7 @@ void test("freezing the shared default clock pins provider-less bones at 0.72 (#
   );
   setDefaultSkeletonClockFrozen(true);
   const realDateNow = Date.now;
-  let resumedOpacity: number | undefined;
+  let resumedOpacity = Number.NaN;
   try {
     // Server rendering always reads the pinned server snapshot
     // (getServerOpacity), so SSR can only prove the snapshot is
@@ -219,7 +303,7 @@ void test("freezing the shared default clock pins provider-less bones at 0.72 (#
     }
   }
   assert.ok(
-    resumedOpacity !== undefined && resumedOpacity < 0.6,
+    resumedOpacity < 0.6,
     `unfreezing resumes the pulse instead of leaving bones pinned (got ${resumedOpacity})`,
   );
 });
