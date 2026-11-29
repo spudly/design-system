@@ -96,23 +96,47 @@ void test("enabled stars activate from the keyboard on web (#316)", () => {
 // Runtime (SSR, against the built output) pins for #316, mirroring
 // the buttonWebAria harness: the source pins above hold the shape,
 // these hold what web actually renders.
-let runtimePromise;
-function loadRuntime() {
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: import("react").ComponentType<{ voice?: unknown; children?: ReactNode }>;
+  fixtureVoice: unknown;
+  StarRatingInput: import("react").ComponentType<{
+    value?: number;
+    onChange?: () => null;
+    disabled?: boolean;
+    readOnly?: boolean;
+  }>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
     const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as Runtime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      StarRatingInput: dist.StarRatingInput as Runtime["StarRatingInput"],
     };
   })();
   return runtimePromise;
