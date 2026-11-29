@@ -10,16 +10,45 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-async function load() {
+type ElementNode = {
+  type: unknown;
+  props: {
+    children?: unknown;
+    href?: string;
+    onPress?: () => void;
+  };
+};
+
+type EmptyStateProps = {
+  title: string;
+  body?: string;
+  icon?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  onAction?: () => unknown;
+};
+
+type Surface = {
+  EmptyState: (props: EmptyStateProps) => ElementNode;
+  Button: unknown;
+  iconsByName: Record<string, unknown>;
+};
+
+async function load(): Promise<Surface> {
   const dist: Record<string, unknown> = await loadInternalDist();
   const view: Record<string, unknown> = await import("../../../dist/views/shared/EmptyState.js");
   const icons: Record<string, unknown> = await import("../../../dist/icons/iconRegistry.js");
-  return { ...dist, ...view, iconsByName: icons.iconsByName };
+  return {
+    EmptyState: view.EmptyState as Surface["EmptyState"],
+    Button: dist.Button,
+    iconsByName: icons.iconsByName as Record<string, unknown>,
+  };
 }
 
-function childrenOf(tree: any): any[] {
-  const children = tree.props.children;
-  return (Array.isArray(children) ? children : [children]).filter((c) => c !== null && c !== false);
+function childrenOf(tree: ElementNode): ElementNode[] {
+  const children: unknown = tree.props.children;
+  const list: unknown[] = Array.isArray(children) ? children : [children];
+  return list.filter((c) => c !== null && c !== false) as ElementNode[];
 }
 
 void test("EmptyState renders its icon glyph above the title (#856)", async () => {
