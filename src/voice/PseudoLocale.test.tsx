@@ -24,38 +24,68 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestVoice = {
+  ratingsCard: {
+    communityRatingLabel: string;
+    noCommunityRatingsLabel: string;
+    yourRatingLabel: string;
+  };
+  legalDocumentPage: {
+    lastUpdatedLabel: (lastUpdated: string) => string;
+  };
+};
+type TestRuntime = {
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: ComponentType<Record<string, unknown>>;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: ComponentType<{ voice: TestVoice; children: ReactNode }>;
+  fixtureVoice: TestVoice;
+  fixtureVoicePseudoLocale: TestVoice;
+  RatingsCard: ComponentType<{
+    ratings: {
+      community: null;
+      viewer: { value: number; isPending: boolean };
+    };
+    onViewerRatingChange: undefined;
+  }>;
+  LegalDocumentPage: ComponentType<Record<string, unknown>>;
+  legalPrivacyFixture: Record<string, unknown> & { lastUpdated: string };
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
     const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
     const pagesFixtures: Record<string, unknown> = await import("../../dist/pages/shared/fixtures.js");
-    const { LegalDocumentPage }: Record<string, unknown> =
+    const legalPageModule: Record<string, unknown> =
       await import("../../dist/pages/eciperay/LegalDocumentPage.js");
     return {
-      React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
-      ...pagesFixtures,
-      LegalDocumentPage,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice as TestVoice,
+      fixtureVoicePseudoLocale: voiceFixtures.fixtureVoicePseudoLocale as TestVoice,
+      RatingsCard: dist.RatingsCard as TestRuntime["RatingsCard"],
+      LegalDocumentPage: legalPageModule.LegalDocumentPage as TestRuntime["LegalDocumentPage"],
+      legalPrivacyFixture: pagesFixtures.legalPrivacyFixture as TestRuntime["legalPrivacyFixture"],
     };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: ReactNode, voice: any) {
+async function renderWithVoice(element: ReactNode, voice: TestVoice) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
