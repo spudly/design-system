@@ -86,9 +86,11 @@ void test("native keeps the region's single ScrollView; the web path renders no 
 let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: (node: unknown) => string;
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const { loadInternalDist } = await import("../../../test/internalDist.js");
     const dist: Record<string, unknown> = await loadInternalDist();
