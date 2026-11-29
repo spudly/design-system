@@ -134,12 +134,30 @@ void test("stories cover the picker's captured states", () => {
     assert.ok(story.includes(`export const ${name}`), `missing the ${name} story`);
   }
 });
-let runtimePromise;
-function loadRuntime() {
+
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  AutocompletePicker: TestComponent;
+  MealFormPage: TestComponent;
+  MealPlanFormPage: TestComponent;
+  SearchField: TestComponent;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
@@ -151,12 +169,15 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      MealFormPage,
-      MealPlanFormPage,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      AutocompletePicker: dist.AutocompletePicker as TestComponent,
+      MealFormPage: MealFormPage as TestComponent,
+      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      SearchField: dist.SearchField as TestComponent,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice,
     };
   })();
   return runtimePromise;
@@ -178,7 +199,7 @@ async function renderToHtml(element: ReactNode) {
   );
 }
 const noop = () => null;
-function pickerProps(overrides = {}) {
+function pickerProps(overrides: Record<string, unknown> = {}) {
   return {
     searchText: "",
     onSearchTextChange: noop,
@@ -556,23 +577,33 @@ void describe("autocompletePickerReview", () => {
     assert.match(mealPlanStory, /selectedEntries: initialSelectedEntries/);
     assert.match(mealPlanStory, /quantityByKey: initialQuantityByKey/);
   });
-  let runtimePromise;
-  function loadRuntime() {
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
+      const React = reactModule.default as Record<string, unknown>;
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+      const renderToString = serverModule.renderToString as (element: ReactNode) => string;
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const dist: Record<string, unknown> = await loadInternalDist();
       const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
       const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+      const mealFormModule: Record<string, unknown> =
+        await import("../../../dist/pages/eciperay/MealFormPage.js");
+      const mealPlanModule: Record<string, unknown> =
+        await import("../../../dist/pages/eciperay/MealPlanFormPage.js");
       return {
         React,
         renderToString,
-        TamaguiProvider,
-        ...dist,
-        ...voiceFixtures,
-        ...voiceModule,
+        TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
+        AutocompletePicker: dist.AutocompletePicker as TestComponent,
+        MealFormPage: mealFormModule.MealFormPage as TestComponent,
+        MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
+        SearchField: dist.SearchField as TestComponent,
+        VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+        fixtureVoice: voiceFixtures.fixtureVoice,
       };
     })();
     return runtimePromise;
@@ -669,7 +700,7 @@ void describe("autocompletePickerReview", () => {
   });
   void test("SSR: a disabled SearchField's clear control reports aria-disabled; an enabled one does not", async () => {
     const { SearchField } = await loadRuntime();
-    const renderField = (extra: any) =>
+    const renderField = (extra: Record<string, unknown>) =>
       renderToHtml(<SearchField value="pep" onChangeText={noop} aria-label="Search" {...extra} />);
     const disabledHtml = await renderField({
       disabled: true,
