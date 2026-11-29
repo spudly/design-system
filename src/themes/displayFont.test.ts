@@ -44,8 +44,21 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
-  await loadInternalDist();
+type TestFontFamily = {
+  display: string; sans: string; serif: string; verse: string; displayNative: string; sansNative: string;
+  displayNativeAndroid: string; sansNativeAndroid: string; displayNativeFaces: string[] | undefined;
+  sansNativeFaces: string[] | undefined; displayNativeAndroidFaces: string[] | undefined; sansNativeAndroidFaces: string[] | undefined;
+};
+type TestTypography = { fontFamily: TestFontFamily; fontWeight: Record<string, number>; displayFontWeight: Record<string, number> };
+type TestTheme = { tokens: { typography: TestTypography } };
+type TestFont = { family: string; weight: Record<string, { val: string } | string> };
+type TestDist = {
+  tokens: { typography: TestTypography }; baseTheme: TestTheme; eciperayTheme: TestTheme; memorizeTheme: TestTheme;
+  createTamaguiConfig: (theme: TestTheme) => { fonts: { display: TestFont; heading: TestFont; body: TestFont } };
+};
+
+const dist: TestDist = (await loadInternalDist()) as unknown as TestDist;
+const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } = dist;
 
 void test("the base display role mirrors the sans role on every platform", () => {
   const { fontFamily } = tokens.typography;
