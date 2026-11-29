@@ -5,6 +5,21 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ComponentType, ReactNode } from "react";
+
+type TestComponent = ComponentType<Record<string, unknown>>;
+type TestRuntime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  BigFooter: TestComponent;
+  BigFooterShell: TestComponent;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+};
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 function readCode(rel: string): string {
   return readFileSync(join(root, rel), "utf8")
@@ -429,35 +444,32 @@ void test("the eciperay story fixture carries the Legal column convention as dat
   );
   assert.ok(fixtures.includes("memorizeFooterFixture"), "memorize footer fixture exists");
 });
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const { createTamaguiConfig, baseTheme }: Record<string, unknown> =
-      await import("../../../dist/tamagui.config.js").then(async (configModule) => {
-        const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-        return {
-          ...configModule,
-          ...themes,
-        };
-      });
-    const { BigFooter, BigFooterShell }: Record<string, unknown> =
+    const React = reactModule.default as unknown;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const configModule: Record<string, unknown> =
+      await import("../../../dist/tamagui.config.js");
+    const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
+    const footerModule: Record<string, unknown> =
       await import("../../../dist/widgets/content/BigFooter.js");
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js");
+    const voiceFixtures: Record<string, unknown> =
+      await import("../../../dist/voice/fixtures.js");
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      createTamaguiConfig,
-      baseTheme,
-      BigFooter,
-      BigFooterShell,
-      VoiceProvider,
-      fixtureVoice,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: themes.baseTheme ?? configModule.baseTheme,
+      BigFooter: footerModule.BigFooter as TestComponent,
+      BigFooterShell: footerModule.BigFooterShell as TestComponent,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice,
     };
   })();
   return runtimePromise;
@@ -536,8 +548,9 @@ void test("SSR: an exported page renders its footer from the footer prop", async
     VoiceProvider,
     fixtureVoice,
   } = await loadRuntime();
-  const { SignInPage }: Record<string, unknown> =
+  const signInModule: Record<string, unknown> =
     await import("../../../dist/pages/eciperay/SignInPage.js");
+  const SignInPage = signInModule.SignInPage as TestComponent;
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
@@ -591,30 +604,29 @@ void describe("bigFooterBrandWordmark", () => {
     assert.match(footer, /accessibilityLabel: brand\.label/);
     assert.match(footer, /href=\{brand\.href\}/);
   });
-  let runtimePromise: Promise<Record<string, unknown>> | undefined;
-  function loadRuntime() {
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const { createTamaguiConfig, baseTheme }: Record<string, unknown> =
-        await import("../../../dist/tamagui.config.js").then(async (configModule) => {
-          const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-          return {
-            ...configModule,
-            ...themes,
-          };
-        });
-      const { BigFooter }: Record<string, unknown> =
+      const React = reactModule.default as unknown;
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+      const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+      const tamaguiModule: Record<string, unknown> = await import("tamagui");
+      const configModule: Record<string, unknown> =
+        await import("../../../dist/tamagui.config.js");
+      const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
+      const footerModule: Record<string, unknown> =
         await import("../../../dist/widgets/content/BigFooter.js");
       return {
         React,
         renderToString,
-        TamaguiProvider,
-        createTamaguiConfig,
-        baseTheme,
-        BigFooter,
+        TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+        createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: themes.baseTheme ?? configModule.baseTheme,
+        BigFooter: footerModule.BigFooter as TestComponent,
+        BigFooterShell: footerModule.BigFooterShell as TestComponent,
+        VoiceProvider: undefined as unknown as TestComponent,
+        fixtureVoice: undefined,
       };
     })();
     return runtimePromise;
@@ -794,30 +806,29 @@ void describe("bigFooterStoreBadges", () => {
     assert.ok(!footer.includes('<Button'), "no plain text Button renders a store link (#466)");
     assert.match(footer, /storeLinks\.length > 0 \? \(/);
   });
-  let runtimePromise: Promise<Record<string, unknown>> | undefined;
-  function loadRuntime() {
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const { createTamaguiConfig, baseTheme }: Record<string, unknown> =
-        await import("../../../dist/tamagui.config.js").then(async (configModule) => {
-          const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
-          return {
-            ...configModule,
-            ...themes,
-          };
-        });
-      const { BigFooter }: Record<string, unknown> =
+      const React = reactModule.default as unknown;
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+      const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+      const tamaguiModule: Record<string, unknown> = await import("tamagui");
+      const configModule: Record<string, unknown> =
+        await import("../../../dist/tamagui.config.js");
+      const themes: Record<string, unknown> = await import("../../../dist/themes/index.js");
+      const footerModule: Record<string, unknown> =
         await import("../../../dist/widgets/content/BigFooter.js");
       return {
         React,
         renderToString,
-        TamaguiProvider,
-        createTamaguiConfig,
-        baseTheme,
-        BigFooter,
+        TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+        createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: themes.baseTheme ?? configModule.baseTheme,
+        BigFooter: footerModule.BigFooter as TestComponent,
+        BigFooterShell: footerModule.BigFooterShell as TestComponent,
+        VoiceProvider: undefined as unknown as TestComponent,
+        fixtureVoice: undefined,
       };
     })();
     return runtimePromise;
