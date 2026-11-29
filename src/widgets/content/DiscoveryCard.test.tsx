@@ -24,25 +24,51 @@ import type { ReactNode } from "react";
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type DiscoveryCardAction = { id: string; label: string; onSelect: () => void };
+
+type DiscoveryCardProps = {
+  title: string;
+  subtitle: string;
+  href: string;
+  actions?: DiscoveryCardAction[];
+};
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  DiscoveryCard: import("react").ComponentType<DiscoveryCardProps>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...distRuntime,
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      DiscoveryCard: dist.DiscoveryCard as Runtime["DiscoveryCard"],
     };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
