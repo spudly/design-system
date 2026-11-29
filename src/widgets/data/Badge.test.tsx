@@ -93,19 +93,23 @@ void describe("badgeSelectable", () => {
   // Runtime imports are lazy (inside the SSR tests) so the
   // source-scan tests above still run and report when the build
   // output is missing or broken.
-  let runtimePromise;
-  function loadRuntime() {
+  type TestComponent = (props: Record<string, unknown>) => ReactNode;
+  type TestRuntime = {
+    React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Badge: TestComponent;
+  };
+
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
+      const React = reactModule.default as unknown as TestRuntime["React"];
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const distRuntime = await loadInternalDist();
+      const dist: Record<string, unknown> = await loadInternalDist();
       return {
-        React,
-        renderToString,
-        TamaguiProvider,
-        ...distRuntime,
+        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Badge: dist.Badge as TestComponent,
       };
     })();
     return runtimePromise;
@@ -113,11 +117,7 @@ void describe("badgeSelectable", () => {
   async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
+    const html = renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
     const styleEnd = html.lastIndexOf("</style>");
     return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
   }
@@ -212,26 +212,31 @@ void describe("badgeRemovable", () => {
       "a disabled removable badge dims",
     );
   });
-  let runtimePromise;
-  function loadRuntime() {
+  type TestComponent = (props: Record<string, unknown>) => ReactNode;
+  type TestRuntime = {
+    React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Badge: TestComponent;
+  };
+
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
+      const React = reactModule.default as unknown as TestRuntime["React"];
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const distRuntime = await loadInternalDist();
-      return { React, renderToString, TamaguiProvider, ...distRuntime };
+      const dist: Record<string, unknown> = await loadInternalDist();
+      return {
+        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Badge: dist.Badge as TestComponent,
+      };
     })();
     return runtimePromise;
   }
   async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
+    const html = renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
     const styleEnd = html.lastIndexOf("</style>");
     return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
   }
