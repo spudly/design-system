@@ -62,9 +62,28 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+type Radii = Partial<
+  Record<
+    "borderTopLeftRadius" | "borderTopRightRadius" | "borderBottomLeftRadius" | "borderBottomRightRadius",
+    number
+  >
+>;
+type TouchingCornerRadiiFn = (touchingEdge: "top" | "bottom", align: "start" | "end", farTouches: boolean) => Radii;
+type FarCornerTouchesFn = (ownWidth: number | null, otherWidth: number | null) => boolean;
+type TestComponent = ComponentType<Record<string, unknown>>;
+type TestRuntime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  Dropdown: TestComponent;
+  DropdownButton: TestComponent;
+};
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
@@ -228,7 +247,9 @@ void test("only the corners that touch are squared: the aligned corner always, t
 void test("touchingCornerRadii squares only the corners that touch, for every edge/alignment combination (#474)", async () => {
   // Behavioral, against the built module (the source scans above
   // cannot catch the helper returning the wrong corners).
-  const { touchingCornerRadii } = await import("../../../dist/widgets/form/Dropdown.js");
+  const dropdownModule: Record<string, unknown> =
+    await import("../../../dist/widgets/form/Dropdown.js");
+  const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
   // Far corner does not touch: only the aligned corner on the
   // touching edge.
   assert.deepEqual(touchingCornerRadii("top", "start", false), {
@@ -261,7 +282,10 @@ void test("farCornerTouches judges each element's far corner against the other's
   // trigger each compose the two helpers with their own width
   // first: the panel farCornerTouches(panelWidth, triggerWidth),
   // the trigger farCornerTouches(triggerWidth, panelWidth).
-  const { touchingCornerRadii, farCornerTouches } = await import("../../../dist/widgets/form/Dropdown.js");
+  const dropdownModule: Record<string, unknown> =
+    await import("../../../dist/widgets/form/Dropdown.js");
+  const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
+  const farCornerTouches = dropdownModule.farCornerTouches as FarCornerTouchesFn;
   // The predicate itself: an element's far corner touches iff its
   // own width is no greater than the other's (1px tolerance), and
   // never before both widths are measured.
@@ -384,19 +408,23 @@ void test("the family follows the DS hard rules: aliases only, no margins, no di
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const React = reactModule.default as unknown;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const distModule: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...distModule,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      createTamaguiConfig: distModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: distModule.baseTheme,
+      Dropdown: distModule.Dropdown as TestComponent,
+      DropdownButton: distModule.DropdownButton as TestComponent,
     };
   })();
   return runtimePromise;
