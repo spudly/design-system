@@ -17,7 +17,23 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { mergeShards } = await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.mjs"));
+
+type MergeResult = { verdict: string; missing: number; diffs: number; shards: number };
+type MergeShardsArgs = {
+  shardsDir: string;
+  expected: number;
+  outDir: string;
+  outNarrowDir: string;
+};
+type MergeShardsFn = (args: MergeShardsArgs) => MergeResult;
+type CaptureSummary = { captured: number; compared: number; failed: string[] };
+
+const { mergeShards } = (await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.mjs"))) as {
+  mergeShards: MergeShardsFn;
+};
+
+const parseSummary = (path: string): CaptureSummary =>
+  JSON.parse(readFileSync(path, "utf8")) as CaptureSummary;
 
 type ShardSpec = {
   verdict: string;
@@ -85,7 +101,7 @@ void test("clean shards merge to a clean verdict with the full capture union", (
   assert.ok(existsSync(join(outDir, "actual/light/a.png")));
   assert.ok(existsSync(join(outDir, "actual/light/b.png")));
   assert.ok(existsSync(join(outNarrowDir, "actual/light/n-narrow.png")));
-  const summary = JSON.parse(readFileSync(join(outDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outDir, "summary.json"));
   assert.equal(summary.captured, 2);
   assert.equal(summary.compared, 2);
 });
@@ -104,7 +120,7 @@ void test("merged summaries concatenate failure lists across shards", () => {
     { verdict: "regen", failed: ["light/a.png: 1.000% pixels differ"] },
     { verdict: "regen", failed: ["light/b.png: 2.000% pixels differ"] },
   ]);
-  const summary = JSON.parse(readFileSync(join(outDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outDir, "summary.json"));
   assert.deepEqual(summary.failed, [
     "light/a.png: 1.000% pixels differ",
     "light/b.png: 2.000% pixels differ",
@@ -153,6 +169,6 @@ void test("a shard that captured nothing for a set still merges (empty set, pres
     { verdict: "clean", standard: ["light/b.png"], narrow: [] },
   ]);
   assert.equal(result.verdict, "clean");
-  const summary = JSON.parse(readFileSync(join(outNarrowDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outNarrowDir, "summary.json"));
   assert.equal(summary.captured, 0);
 });
