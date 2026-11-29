@@ -204,19 +204,31 @@ void test("CardRow's action accessible name composes the label with the row titl
 // or broken, instead of the whole file failing at import time (the
 // buttonWebAria block pattern in Button.test.ts).
 const noop = () => null;
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => unknown;
+type TestRuntime = {
+  React: { createElement: unknown };
+  renderToString: (element: unknown) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  CardRow: TestComponent;
+};
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      CardRow: dist.CardRow as TestComponent,
     };
   })();
   return runtimePromise;
