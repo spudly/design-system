@@ -25,18 +25,39 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type FixtureVoice = Record<string, Record<string, string>>;
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: import("react").ReactNode) => string;
+  VoiceProvider: import("react").ComponentType<{
+    voice: FixtureVoice;
+    children?: import("react").ReactNode;
+  }>;
+  useVoice: () => FixtureVoice;
+  fixtureVoice: FixtureVoice;
+  fixtureVoicePseudoLocale: FixtureVoice;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const voiceModule: Record<string, unknown> = await import("../../dist/voice/index.js");
     const voiceFixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js");
-    return { React, renderToString, ...dist, ...voiceModule, ...voiceFixtures };
+    return {
+      React,
+      renderToString,
+      VoiceProvider: voiceModule.VoiceProvider as Runtime["VoiceProvider"],
+      useVoice: voiceModule.useVoice as Runtime["useVoice"],
+      fixtureVoice: voiceFixtures.fixtureVoice as FixtureVoice,
+      fixtureVoicePseudoLocale: voiceFixtures.fixtureVoicePseudoLocale as FixtureVoice,
+    };
   })();
   return runtimePromise;
 }
