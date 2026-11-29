@@ -13,6 +13,11 @@ import { view } from "./.rnstorybook/storybook.requires";
 // into the websocket configuration Chromatic's docs require. When the
 // variables are unset (ordinary local browsing) websockets stay off
 // and the UI behaves exactly as before.
+const asyncStorage = AsyncStorage as unknown as {
+  getItem: (key: string) => Promise<string | null>;
+  setItem: (key: string, value: string) => Promise<void>;
+};
+
 const StorybookUIRoot = view.getStorybookUI({
   enableWebsockets: process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === "true",
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty-string env var must fall back to the default host; ?? would keep "".
@@ -23,8 +28,8 @@ const StorybookUIRoot = view.getStorybookUI({
   onDeviceUI: process.env.EXPO_PUBLIC_STORYBOOK_DISABLE_UI !== "true",
   shouldPersistSelection: true,
   storage: {
-    getItem: (key: string) => AsyncStorage.getItem(key),
-    setItem: (key: string, value: string) => AsyncStorage.setItem(key, value),
+    getItem: (key: string) => asyncStorage.getItem(key),
+    setItem: (key: string, value: string) => asyncStorage.setItem(key, value),
   },
 });
 

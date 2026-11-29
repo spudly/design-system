@@ -61,7 +61,7 @@ const NAMES: [string, string][] = [
 ];
 
 void test("runtime: the registry's name set is exactly the dispositioned seventeen, in order", async () => {
-  const loaded: Record<string, unknown> = await import("../../dist/icons/iconRegistry.js");
+  const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   assert.deepEqual(
     [...loaded.iconNames],
     NAMES.map(([name]) => name),
@@ -75,9 +75,9 @@ void test("runtime: the registry's name set is exactly the dispositioned sevente
 });
 
 void test("runtime: every name resolves to its per-icon component (identity)", async () => {
-  const loaded: Record<string, unknown> = await import("../../dist/icons/iconRegistry.js");
+  const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   for (const [name, component] of NAMES) {
-    const mod: Record<string, unknown> = await import(`../../dist/icons/${component}.js`);
+    const mod = (await import(`../../dist/icons/${component}.js`)) as Record<string, unknown>;
     assert.equal(
       typeof loaded.iconsByName[name],
       "function",
@@ -92,7 +92,7 @@ void test("runtime: every name resolves to its per-icon component (identity)", a
 });
 
 void test("runtime: the registry module exposes none of the #246 banned identifiers", async () => {
-  const loaded: Record<string, unknown> = await import("../../dist/icons/iconRegistry.js");
+  const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   for (const banned of ["FeatherIcon", "featherIconNames", "featherIconElements", "tabIcons"]) {
     assert.equal(loaded[banned], undefined, `the registry still exposes ${banned}`);
   }

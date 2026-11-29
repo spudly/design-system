@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 function thumbClass(html: string, prefix: string): string {
@@ -16,12 +18,25 @@ function thumbClass(html: string, prefix: string): string {
 }
 
 async function renderSwitch(checked: boolean): Promise<string> {
-  const reactModule = await import("react");
+  const reactModule = (await import("react")) as unknown as {
+    default: {
+      createElement: (
+        type: unknown,
+        props: Record<string, unknown> | null,
+        ...children: ReactNode[]
+      ) => ReactNode;
+    };
+  };
   const React = reactModule.default;
-  const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: (element: ReactNode) => string;
+  };
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
   const dist: Record<string, unknown> = await loadInternalDist();
-  const config = dist.createTamaguiConfig(dist.baseTheme);
+  const createTamaguiConfig = dist.createTamaguiConfig as (
+    theme: unknown,
+  ) => Record<string, unknown>;
+  const config = createTamaguiConfig(dist.baseTheme);
   return renderToString(
     React.createElement(
       TamaguiProvider,

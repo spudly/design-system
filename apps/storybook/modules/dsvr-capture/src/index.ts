@@ -48,7 +48,9 @@ type DsvrCaptureNativeModule = {
   captureFullPage(fileName: string): Promise<FullPageCaptureResult>;
 }
 
-const nativeModule = requireNativeModule<DsvrCaptureNativeModule>("DsvrCapture");
+const nativeModule = (
+  requireNativeModule as unknown as (name: string) => DsvrCaptureNativeModule
+)("DsvrCapture");
 
 export function captureFullPage(fileName: string): Promise<FullPageCaptureResult> {
   return nativeModule.captureFullPage(fileName);
