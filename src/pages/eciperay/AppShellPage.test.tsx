@@ -81,7 +81,7 @@ void test("AppShellPage is exported from the built pages barrel", async () => {
 
 void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
   const { AppShellPage, BigFooterShell, ScreenContainer } = await loadRuntime();
-  const footer = { note: "host footer" } as any;
+  const footer = { note: "host footer" };
   const tree = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
     navItems: sentinelNav,
@@ -93,7 +93,7 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the content renders inside the plain ScreenContainer (#547)",
   );
@@ -107,7 +107,7 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
     activeTabId: "verses",
     onTabSelect: () => { /* noop */ },
   });
-  const header = tree.props.children.props.children[1];
+  const header = ((tree.props.children as TestElement).props.children as TestElement[])[1];
   assert.equal(
     header.type,
     distWidgets.AppTopBar,
@@ -119,12 +119,48 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+type TestProps = {
+  children?: TestNode;
+  onPress: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
+  onDismiss: () => void;
+  [key: string]: unknown;
+};
+
+type TestElement = {
+  type: unknown;
+  key: string | null;
+  props: TestProps;
+};
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  BigFooterShell: unknown;
+  ScreenContainer: unknown;
+  AppShellPage: TestComponent;
+  TabbedShellPage: TestComponent;
+  distViews: Record<string, unknown>;
+  distWidgets: Record<string, unknown>;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: { consentBannerView: { acceptLabel: string; declineLabel: string } };
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
@@ -141,18 +177,25 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
       BigFooterShell: shellModule.BigFooterShell,
-      AppShellPage,
-      TabbedShellPage,
+      ScreenContainer: dist.ScreenContainer,
+      AppShellPage: AppShellPage as TestComponent,
+      TabbedShellPage: TabbedShellPage as TestComponent,
       distViews,
       distWidgets,
-      VoiceProvider,
-      fixtureVoice,
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: fixtureVoice as TestRuntime["fixtureVoice"],
     };
   })();
   return runtimePromise;
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
+  return screen.props.children as TestElement[];
 }
 async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
@@ -198,7 +241,7 @@ void test("the slot renders the page content, keyed by the active nav item; cont
     children: surface,
   });
   assert.equal(tree.props.footer, undefined, "no footer data — no footer band (#410)");
-  const [, topBarEl, , slot] = tree.props.children.props.children;
+  const [, topBarEl, , slot] = screenChildren(tree);
   assert.equal(topBarEl.type, distWidgets.AppTopBar, "the header is the shared top-bar widget");
   assert.deepEqual(topBarEl.props.brand, {
     label: "Eciperay",
@@ -221,7 +264,7 @@ void test("the slot renders the page content, keyed by the active nav item; cont
     children: surface,
   });
   assert.equal(
-    keyed.props.children.props.children[3].key,
+    screenChildren(keyed)[3].key,
     "recipe-42",
     "the host's contentKey wins",
   );
@@ -283,7 +326,7 @@ void test("search data forwards from the page to the top bar; SSR renders the la
     search,
     children: <span>PAGE SURFACE</span>,
   });
-  const [, topBarEl] = tree.props.children.props.children;
+  const [, topBarEl] = screenChildren(tree);
   assert.deepEqual(topBarEl.props.search, search, "the page forwards search data to the bar");
   const bare = AppShellPage({
     brand: {
@@ -295,7 +338,7 @@ void test("search data forwards from the page to the top bar; SSR renders the la
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    bare.props.children.props.children[1].props.search,
+    screenChildren(bare)[1].props.search,
     undefined,
     "no search data — no search in the bar",
   );
@@ -414,7 +457,7 @@ void test("notice (#765): absent by default; when present it forwards message + 
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    bare.props.children.props.children[2],
+    screenChildren(bare)[2],
     null,
     "no notice data — no notice renders between the top bar and the content",
   );
@@ -432,9 +475,9 @@ void test("notice (#765): absent by default; when present it forwards message + 
     },
     children: <span>PAGE SURFACE</span>,
   });
-  const noticeEl = withNotice.props.children.props.children[2];
+  const noticeEl = screenChildren(withNotice)[2];
   assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children;
+  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
   assert.equal(
     messageEl.type,
     distViews.StatusMessage,
@@ -454,7 +497,7 @@ void test("notice (#765): absent by default; when present it forwards message + 
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    messageOnly.props.children.props.children[2].props.children[1],
+    (screenChildren(messageOnly)[2].props.children as TestElement[])[1],
     null,
     "a notice without an action renders no Button",
   );
@@ -487,7 +530,7 @@ void test("banners (#879): absent by default; when present the shell renders the
     activeItemId: "recipes",
     children: <span>PAGE SURFACE</span>,
   });
-  const bareChildren = bare.props.children.props.children;
+  const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[4], null, "no consent banner data — no consent banner renders");
   let accepts = 0;
@@ -520,7 +563,7 @@ void test("banners (#879): absent by default; when present the shell renders the
     installBanner,
     children: <span>PAGE SURFACE</span>,
   });
-  const children = withBanners.props.children.props.children;
+  const children = screenChildren(withBanners);
   const installEl = children[0];
   const consentEl = children[4];
   assert.equal(
