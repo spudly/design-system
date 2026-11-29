@@ -33,13 +33,54 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { Suspense } from "react";
+import type { ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
 
 const onReload = () => { /* noop */ };
 
-const distViews: Record<string, unknown> = await import("../../../dist/views/index.js");
-const distWidgets: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+/** Structural shape of the element tree LazySlot returns. */
+type FallbackElement = {
+  type: unknown;
+  props: { children?: ReactNode };
+};
+type SuspenseElement = {
+  type: unknown;
+  props: { children: ReactNode; fallback: FallbackElement };
+};
+type BoundaryElement = {
+  type: unknown;
+  props: { onReload?: (() => void) | undefined; children: SuspenseElement };
+};
+type LazySlotProps = {
+  children: ReactNode;
+  onReload?: () => void;
+};
+
+/** The built-output surfaces this test reads. */
+type ViewsRuntime = {
+  LazySlot: (props: LazySlotProps) => BoundaryElement;
+  ChunkErrorBoundary: unknown;
+};
+type WidgetsRuntime = {
+  SkeletonPanel: unknown;
+  BoxSkeleton: unknown;
+  TextSkeleton: unknown;
+  Spinner: unknown;
+};
+
+const distViewsRaw: Record<string, unknown> = await import("../../../dist/views/index.js");
+const distViews: ViewsRuntime = {
+  LazySlot: distViewsRaw.LazySlot as ViewsRuntime["LazySlot"],
+  ChunkErrorBoundary: distViewsRaw.ChunkErrorBoundary,
+};
+const distWidgetsRaw: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+const distWidgets: WidgetsRuntime = {
+  SkeletonPanel: distWidgetsRaw.SkeletonPanel,
+  BoxSkeleton: distWidgetsRaw.BoxSkeleton,
+  TextSkeleton: distWidgetsRaw.TextSkeleton,
+  Spinner: distWidgetsRaw.Spinner,
+};
 // The built root's type surface (a dist artifact, not source):
 // views must not appear on it.
 const rootTypes = readFileSync(
@@ -76,7 +117,9 @@ void test("the slot composes the internal boundary around a Suspense", () => {
   assert.ok(fallback, "the Suspense carries a fallback");
   assert.equal(fallback.type, distWidgets.SkeletonPanel, "the fallback is a skeleton panel");
   const bones = fallback.props.children;
-  const boneTypes = new Set((Array.isArray(bones) ? bones : [bones]).map((b: any) => b?.type));
+  const boneTypes = new Set(
+    (Array.isArray(bones) ? bones : [bones]).map((b) => (b as { type?: unknown } | null)?.type),
+  );
   assert.ok(boneTypes.has(distWidgets.BoxSkeleton), "the fallback renders box skeletons");
   assert.ok(boneTypes.has(distWidgets.TextSkeleton), "the fallback renders text skeletons");
   assert.ok(!boneTypes.has(distWidgets.Spinner), "the fallback renders no spinner");
