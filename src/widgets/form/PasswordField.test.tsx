@@ -28,22 +28,46 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  PasswordField: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
     const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js");
-    return { React, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...dist };
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: VoiceProvider as TestComponent,
+      fixtureVoice,
+      PasswordField: dist.PasswordField as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: ReactNode) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const {
     renderToString,
     TamaguiProvider,
