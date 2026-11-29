@@ -308,19 +308,24 @@ void describe("buttonIcon", () => {
 
   // Runtime imports are lazy, like the buttonWebAria block in this file, so the
   // source scans still report when the build output is missing.
-  let runtimePromise: Promise<Record<string, unknown>> | undefined;
-  function loadRuntime() {
+  type TestComponent = (props: Record<string, unknown>) => ReactNode;
+  type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  type TestRuntime = {
+    React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Button: TestComponent;
+  };
+
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
+      const React = reactModule.default as unknown as TestRuntime["React"];
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const dist: Record<string, unknown> = await loadInternalDist();
       return {
-        React,
-        renderToString,
-        TamaguiProvider,
-        ...dist,
+        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Button: dist.Button as TestComponent,
       };
     })();
     return runtimePromise;
@@ -328,11 +333,7 @@ void describe("buttonIcon", () => {
   async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
-    return renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
+    return renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
   }
 
   /**
@@ -646,19 +647,24 @@ void describe("buttonWebAria", () => {
   // Runtime imports are lazy (inside the SSR tests) so the source-scan
   // tests above still run and report when the build output is missing
   // or broken, instead of the whole file failing at import time.
-  let runtimePromise;
-  function loadRuntime() {
+  type TestComponent = (props: Record<string, unknown>) => ReactNode;
+  type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  type TestRuntime = {
+    React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Button: TestComponent; BlankWord: TestComponent;
+  };
+
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
+      const React = reactModule.default as unknown as TestRuntime["React"];
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
       const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
       const dist: Record<string, unknown> = await loadInternalDist();
       return {
-        React,
-        renderToString,
-        TamaguiProvider,
-        ...dist,
+        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Button: dist.Button as TestComponent, BlankWord: dist.BlankWord as TestComponent,
       };
     })();
     return runtimePromise;
@@ -666,11 +672,7 @@ void describe("buttonWebAria", () => {
   async function renderToHtml(element: ReactNode) {
     const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
     const config = createTamaguiConfig(baseTheme);
-    return renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
+    return renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
   }
   void test("SSR: a labeled Button renders aria-label and no leaked RN attributes (#235)", async () => {
     const { Button } = await loadRuntime();
