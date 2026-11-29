@@ -141,19 +141,36 @@ void test("the container resolves the caller's gap over its own 16px default (#2
 // Runtime imports are lazy (inside the SSR tests) so the source scan
 // above still runs and reports when the build output is missing or
 // broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  ScreenContainer: import("react").ComponentType<Record<string, unknown>>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      ScreenContainer: dist.ScreenContainer as Runtime["ScreenContainer"],
     };
   })();
   return runtimePromise;
@@ -169,13 +186,13 @@ async function renderToHtml(element: ReactNode) {
 }
 
 /** The generated CSS declarations for one class in the SSR style block. */
-function declarationsFor(html: string, className: any) {
+function declarationsFor(html: string, className: string) {
   const match = new RegExp(String.raw`\.${className}\{([^}]*)\}`).exec(html);
   return match ? match[1] : "";
 }
 
 /** The gap value (e.g. "16px") the named element's classes generate, or null. */
-function renderedGap(html: string, elementName: any) {
+function renderedGap(html: string, elementName: string) {
   const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
   assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
   for (const className of element[1].split(/\s+/)) {
@@ -185,7 +202,7 @@ function renderedGap(html: string, elementName: any) {
   }
   return null;
 }
-async function renderShell(props: any) {
+async function renderShell(props: Record<string, unknown> | null) {
   const { ScreenContainer } = await loadRuntime();
   const child = (label: string) => <div key={label}>{label}</div>;
   return renderToHtml(
@@ -196,7 +213,7 @@ async function renderShell(props: any) {
   );
 }
 /** The flex declaration (e.g. "1 0px") the named element's classes generate, or null. */
-function renderedFlex(html: string, elementName: any) {
+function renderedFlex(html: string, elementName: string) {
   const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
   assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
   for (const className of element[1].split(/\s+/)) {
