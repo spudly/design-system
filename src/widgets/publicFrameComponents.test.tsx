@@ -119,7 +119,7 @@ function loadRuntime(): Promise<Runtime> {
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const { BigFooter }: Record<string, unknown> =
-      await import("../../dist/widgets/content/BigFooter.js");
+      await import("../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
     return {
       React,
       renderToString,

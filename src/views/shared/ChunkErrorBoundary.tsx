@@ -41,6 +41,7 @@ export type ChunkErrorBoundaryState = {
  * The button's label is its accessible name; the Alert announces
  * itself with the error live region.
  */
+// eslint-disable-next-line no-restricted-syntax -- React error boundaries must be class components: getDerivedStateFromError/componentDidCatch exist only on classes, so the plain-function rule cannot apply here
 export class ChunkErrorBoundary extends Component<
   ChunkErrorBoundaryProps,
   ChunkErrorBoundaryState

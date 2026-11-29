@@ -115,7 +115,7 @@ void test("no page story keeps a flat Pages/<Page> title (#70)", () => {
   }
 });
 
-test("the demo collections keep the two category titles (#70)", () => {
+void test("the demo collections keep the two category titles (#70)", () => {
   for (const [file, title] of demoCollections) {
     assert.equal(
       declaredTitle(readPagesFile(file)),

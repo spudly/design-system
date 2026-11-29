@@ -30,7 +30,7 @@ function codeOf(rel: string) {
 }
 
 /** Extract one styled(...) block starting at its const declaration. */
-function styledBlock(code: string, constName: any) {
+function styledBlock(code: string, constName: string) {
   const start = code.indexOf(`const ${constName} = styled(`);
   assert.ok(start !== -1, `${constName} styled definition not found`);
   const end = code.indexOf("});", start);

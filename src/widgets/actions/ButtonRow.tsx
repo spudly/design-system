@@ -98,7 +98,7 @@ export function ButtonRow({ children, equal = false, ...rest }: ButtonRowProps) 
       </Row>
     );
   }
-  const items = flattenRowChildren(children);
+  const items = flattenRowChildren(children as ReactNode);
   // Generated keys must stay distinct from every caller-supplied key
   // in the row (a caller key of `button-1` on the first button and no
   // key on the second would otherwise give both siblings `button-1`),

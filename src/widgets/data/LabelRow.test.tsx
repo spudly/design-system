@@ -53,7 +53,7 @@ function loadRuntime(): Promise<Runtime> {
     const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
     const labelRowModule: Record<string, unknown> =
-      await import("../../../dist/widgets/data/LabelRow.js");
+      await import("../../../dist/widgets/data/LabelRow.js") as Record<string, unknown>;
     return {
       React,
       renderToString,

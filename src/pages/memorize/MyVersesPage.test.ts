@@ -239,7 +239,7 @@ void test("the rendered tree has no loading state or render-slot content", async
       return;
     }
     if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props?.children);
+    walk(node.props.children);
   };
   walk(tree);
   walk(renderRow(tree, VERSES[0]));

@@ -243,7 +243,7 @@ void test("the rendered tree has no demo inventions, loading state, or text entr
       return;
     }
     if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props?.children);
+    walk(node.props.children);
   };
   walk(tree);
   for (const banned of ["ProgressBar", "Spinner", "TextField", "TextInput", "FlatList"]) {

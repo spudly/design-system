@@ -52,7 +52,7 @@ type AlertAction = {
   onPress: () => void;
 };
 
-export type AlertProps = ColProps & {
+export type AlertProps = Omit<ColProps, "children"> & {
   severity?: AlertSeverity;
   /** Plain-text message. Use `children` instead for rich content; children win when both are given. */
   message?: string;

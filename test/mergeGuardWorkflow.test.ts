@@ -62,7 +62,7 @@ const scriptPath = join(workdir, "merge-guard.cjs");
 writeFileSync(scriptPath, guardScript());
 
 /** Run the extracted guard against a fixture PR body. */
-function runGuard(body: any) {
+function runGuard(body: string) {
   const bodyPath = join(workdir, `body-${Math.random().toString(36).slice(2)}.md`);
   writeFileSync(bodyPath, body);
   return spawnSync(process.execPath, [scriptPath], {

@@ -240,9 +240,9 @@ function loadRuntime(): Promise<Runtime> {
     // react-native), so the two pages under test are loaded from
     // their own modules — both are plain component compositions.
     const plansModule: Record<string, unknown> =
-      await import("../dist/pages/eciperay/MealPlansPage.js");
+      await import("../dist/pages/eciperay/MealPlansPage.js") as Record<string, unknown>;
     const hubModule: Record<string, unknown> =
-      await import("../dist/pages/eciperay/MealsHubPage.js");
+      await import("../dist/pages/eciperay/MealsHubPage.js") as Record<string, unknown>;
     return {
       React,
       renderToString,

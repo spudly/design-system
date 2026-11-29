@@ -107,5 +107,5 @@ export function FullBleed({ children }: FullBleedProps) {
       {children}
     </Col>
   );
-  /* eslint-enable design-system/no-margin-spacing */
+  /* eslint-enable design-system/no-margin-spacing -- end of the full-bleed breakout block */
 }

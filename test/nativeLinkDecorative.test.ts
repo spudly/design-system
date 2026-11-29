@@ -44,7 +44,7 @@ function codeOf(rel: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-function count(code: string, literal: any) {
+function count(code: string, literal: string) {
   return code.split(literal).length - 1;
 }
 

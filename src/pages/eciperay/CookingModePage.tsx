@@ -200,7 +200,7 @@ export function CookingModePage(props: CookingModePageProps) {
   // panel wins when the field is present — an explicit
   // null hides the panel for that step — and the
   // page-level panel is the fallback when it is absent.
-  const activeIngredients = current.ingredients !== undefined ? current.ingredients : ingredients;
+  const activeIngredients = current.ingredients === undefined ? ingredients : current.ingredients;
 
   return (
     <FullScreenShell>

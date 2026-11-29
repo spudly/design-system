@@ -51,7 +51,7 @@ export function InstallBannerView({
   return (
     <FixedActionBanner
       position="top"
-      {...(pinning !== undefined ? { pinning } : null)}
+      {...(pinning === undefined ? null : { pinning })}
       message={
         <Row middle wrap gap="s">
           <Text>{message}</Text>
