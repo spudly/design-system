@@ -16,9 +16,25 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } = await import(
-  join(repoRoot, "tools/visualRegression/verifyScope.mjs")
-);
+type VerifyScopeDecision = {
+  mode: string;
+  reasons: string[];
+  standard: string[];
+  narrow: string[];
+  stagedCount: number;
+  totalCount: number;
+};
+type VerifyScopeModule = {
+  computeVerifyScope: (args: {
+    baselinesDir: string;
+    stagedDir: string;
+    captureTotal?: number;
+  }) => VerifyScopeDecision;
+  parseBaselineRel: (rel: string) => { storyId: string; narrow: boolean } | null;
+  VERIFY_SCOPE_MAX_STAGED_RATIO: number;
+};
+const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } =
+  (await import(join(repoRoot, "tools/visualRegression/verifyScope.mjs"))) as VerifyScopeModule;
 
 // A synthetic baselines/staged pair: `total` committed baselines
 // under one theme, with the staged tree a byte copy except for the
@@ -133,7 +149,7 @@ void test("a staged set exactly at the ratio stays scoped", () => {
 });
 
 void test("the CLI rejects an omitted --capture-total instead of reading it as 0", () => {
-  let error: any = null;
+  let error: { status?: number; stderr?: Buffer } | null = null;
   try {
     execFileSync(
       "node",
@@ -147,7 +163,7 @@ void test("the CLI rejects an omitted --capture-total instead of reading it as 0
       { stdio: "pipe" },
     );
   } catch (error_) {
-    error = error_;
+    error = error_ as { status?: number; stderr?: Buffer };
   }
   assert.ok(error, "CLI must fail without --capture-total");
   assert.equal(error.status, 1);
@@ -155,7 +171,7 @@ void test("the CLI rejects an omitted --capture-total instead of reading it as 0
 });
 
 void test("the CLI rejects a --capture-total flag with no operand", () => {
-  let error: any = null;
+  let error: { status?: number; stderr?: Buffer } | null = null;
   try {
     execFileSync(
       "node",
@@ -170,7 +186,7 @@ void test("the CLI rejects a --capture-total flag with no operand", () => {
       { stdio: "pipe" },
     );
   } catch (error_) {
-    error = error_;
+    error = error_ as { status?: number; stderr?: Buffer };
   }
   assert.ok(error, "CLI must fail when --capture-total has no operand");
   assert.equal(error.status, 1);
