@@ -229,12 +229,26 @@ void test("Slider follows the DS hard rules: aliases only, no margins, no direct
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  Slider: TestComponent;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distModule: Record<string, unknown> = await loadInternalDist();
     const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js");
@@ -242,10 +256,12 @@ function loadRuntime() {
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      VoiceProvider,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: distModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: distModule.baseTheme,
+      Slider: distModule.Slider as TestComponent,
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
       fixtureVoice,
-      ...distModule,
     };
   })();
   return runtimePromise;
@@ -353,7 +369,7 @@ void test("SSR: the active track's right end renders square, its left end round"
   for (const m of html.matchAll(/\._([a-zA-Z0-9_-]+)[^{]*\{([^}]*)\}/g)) {
     if (!classes.has(m[1])) continue;
     for (const decl of m[2].split(";")) {
-      const [prop, val] = decl.split(":").map((s) => s?.trim());
+      const [prop, val] = decl.split(":").map((s) => s.trim());
       if (!prop || !val) continue;
       if (prop === "border-radius") {
         for (const corner of corners) effective.set(corner, val);
