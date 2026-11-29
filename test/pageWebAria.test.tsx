@@ -325,19 +325,45 @@ void test("field/primitive wrappers destructure caller RN props out of rest and 
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+type TestRuntime = {
+  React: { createElement: CreateElement };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  ChecklistRow: TestComponent; ProgressBar: TestComponent;
+  TextField: TestComponent; CheckboxField: TestComponent;
+  TextLink: TestComponent; BackLink: TestComponent;
+  OptionCard: TestComponent; Alert: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
     const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js");
+    const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js");
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: fixturesModule.fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      ChecklistRow: dist.ChecklistRow as TestComponent, ProgressBar: dist.ProgressBar as TestComponent,
+      TextField: dist.TextField as TestComponent, CheckboxField: dist.CheckboxField as TestComponent,
+      TextLink: dist.TextLink as TestComponent, BackLink: dist.BackLink as TestComponent,
+      OptionCard: dist.OptionCard as TestComponent, Alert: dist.Alert as TestComponent,
     };
   })();
   return runtimePromise;
@@ -348,8 +374,7 @@ async function renderToHtml(element: ReactNode) {
   // #539: pages/widgets under test can contain voice-reading widgets
   // (BackLink, StepOverlay); supply the fixture voice the same way
   // Storybook does.
-  const { VoiceProvider } = await import("../dist/voice/index.js");
-  const { fixtureVoice } = await import("../dist/voice/fixtures.js");
+  const { React, VoiceProvider, fixtureVoice } = await loadRuntime();
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
