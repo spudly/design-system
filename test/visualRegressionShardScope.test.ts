@@ -13,9 +13,23 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { planShardCount, splitScope, MAX_SHARDS, SHARD_SERIAL_MAX_CAPTURES } = await import(
-  join(repoRoot, "tools/visualRegression/shardScope.mjs")
-);
+
+type ScopeDecision = {
+  mode: string;
+  reasons: string[];
+  standard: string[];
+  narrow: string[];
+};
+
+type ShardScopeModule = {
+  planShardCount: (decision: ScopeDecision, options?: { forceSerial?: boolean }) => number;
+  splitScope: (decision: ScopeDecision, index: number, count: number) => ScopeDecision;
+  MAX_SHARDS: number;
+  SHARD_SERIAL_MAX_CAPTURES: number;
+};
+
+const { planShardCount, splitScope, MAX_SHARDS, SHARD_SERIAL_MAX_CAPTURES } =
+  (await import(join(repoRoot, "tools/visualRegression/shardScope.mjs"))) as ShardScopeModule;
 
 function decision(standardCount: number, narrowCount: number, mode = "full") {
   return {
@@ -107,5 +121,7 @@ void test("splitScope rejects invalid shard coordinates and malformed decisions"
   assert.throws(() => splitScope(d, 0, 0));
   assert.throws(() => splitScope(d, 4, 4));
   assert.throws(() => splitScope(d, -1, 4));
-  assert.throws(() => splitScope({ mode: "full", reasons: [] }, 0, 2));
+  assert.throws(() =>
+    splitScope({ mode: "full", reasons: [] } as unknown as ScopeDecision, 0, 2),
+  );
 });
