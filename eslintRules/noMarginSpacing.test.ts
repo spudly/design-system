@@ -197,7 +197,7 @@ void test("eslint.config.ts wires the rule at error for components and pages, of
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const componentsBlock = config.find(
-    (block: any) => block.files?.includes("src/widgets/**/*.tsx") && block.rules,
+    (block) => block.files?.includes("src/widgets/**/*.tsx") && block.rules,
   );
   assert.ok(componentsBlock, "a config block must target src/widgets/**/*.tsx");
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
@@ -207,14 +207,14 @@ void test("eslint.config.ts wires the rule at error for components and pages, of
     "the design-system plugin must be registered",
   );
   const pagesBlock = config.find(
-    (block: any) => block.files?.includes("src/pages/**/*.tsx") && block.rules,
+    (block) => block.files?.includes("src/pages/**/*.tsx") && block.rules,
   );
   assert.ok(pagesBlock, "a config block must target src/pages/**/*.tsx");
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
   assert.equal(pagesBlock.rules!["design-system/no-margin-spacing"], "error");
   for (const storiesGlob of ["src/pages/**/*.stories.tsx", "src/widgets/**/*.stories.tsx"]) {
     const storiesBlock = config.find(
-      (block: any) => block.files?.includes(storiesGlob) && block.rules,
+      (block) => block.files?.includes(storiesGlob) && block.rules,
     );
     assert.ok(storiesBlock, `a config block must target ${storiesGlob}`);
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
