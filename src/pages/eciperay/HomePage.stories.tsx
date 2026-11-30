@@ -161,42 +161,19 @@ export const LoadingOverlay: Story = {
 
 /**
  * The cook-log form open (#930): the host passes `cookLogForm`
- * data for the first row, and the page renders the light
- * RatingForm as that row's accessory, replacing its star
+ * data for the fixture's first row, and the page renders the
+ * light RatingForm as that row's accessory, replacing its star
  * log-cook control — the #687 pattern from RecipesPage.
  */
 export const WithCookLogForm: Story = {
   render: () => (
-    <>
-      <HomePage
-        footer={eciperayFooterFixture}
-        {...homeFixture}
-        recipes={[
-          {
-            id: "tuscan-chicken",
-            href: "/recipes/tuscan-chicken",
-            title: "Tuscan Chicken",
-            subtitle: "4 servings · 45 min",
-            rating: 4,
-          },
-          {
-            id: "fudgy-brownies",
-            href: "/recipes/fudgy-brownies",
-            title: "Fudgy Brownies",
-            subtitle: "12 servings · 35 min",
-          },
-        ]}
-        onLogCookPress={noop}
-        cookLogForm={{
-          recipeId: "tuscan-chicken",
-          onSubmit: noop,
-          onSkip: noop,
-          isPending: false,
-        }}
-        browseHref="/recipes"
-        addHref="/recipes/new"
-        sharedWithMeHref="/shared-with-me"
-      />
-    </>
+    <HomePage
+      {...homeFixture}
+      onLogCookPress={noop}
+      cookLogForm={{ recipeId: "tuscan-chicken", onSubmit: noop, onSkip: noop, isPending: false }}
+      browseHref="/recipes"
+      addHref="/recipes/new"
+      sharedWithMeHref="/shared-with-me"
+    />
   ),
 };

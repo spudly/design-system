@@ -252,8 +252,8 @@ void test("SSR: omitting onLogCookPress renders no log-cook control (#657)", asy
 
 void test("HomePage renders the cook-log form as the matching row's accessory from the cookLogForm data prop (#930)", async () => {
   const { HomePage, RecipeRow, RatingForm } = await loadRow();
-  const onSubmit = () => { /* noop */ };
-  const onSkip = () => { /* noop */ };
+  const onSubmit = onLogCookPress;
+  const onSkip = onLogCookPress;
   const baseProps = {
     title: "Home",
     subtitle: "Welcome back",
