@@ -1,5 +1,19 @@
 # @spudly/ui
 
+## 14.2.0
+
+### Minor Changes
+
+- ecd45fb: CookingModePage steps can now carry their own scaled-ingredients panel: a step's optional `ingredients` panel wins over the page-level panel for that step, an explicit `null` hides the panel for that step, and steps without the field fall back to the page-level panel — so hosts can show only the ingredients the current step uses while unlinked recipes keep the full-list panel on every step. MealCookingModePage steps gain the same opt-in panel, rendered only when supplied.
+- 2a792dd: RecipeDetailPage now supports multiple recipe tips: the overview's singular `cookingTipLabel` prop is replaced by `cookingTipLabels?: string[]`, rendering each tip as its own italic line under Start Cooking in array order.
+
+### Patch Changes
+
+- c923fdc: Internal lint cleanup with no component behavior change: source files were reordered to the enforced import order and useless `undefined` values removed by the auto-fixer as part of restoring TypeScript linting. All components render and behave exactly as before.
+- 3cd50bf: Internal lint cleanup with no component behavior change: empty arrow-function handlers were given explicit `/* noop */` comment bodies so the restored TypeScript linting passes with zero `@typescript-eslint/no-empty-function` errors. All components render and behave exactly as before.
+- c56c2ad: Internal lint cleanup with no component behavior change: targeted `max-lines` suppressions were added at the top of cohesive story, test, and fixture files so the restored TypeScript linting's file-length debt can be burned down in batches. All components render and behave exactly as before.
+- e61bd48: Internal lint cleanup: brace-wrapped void-returning arrow handlers so the restored TypeScript lint rules report no confusing void expressions. No user-visible behavior change.
+
 ## 14.1.0
 
 ### Minor Changes
