@@ -237,7 +237,7 @@ void describe("buttonIcon", () => {
   });
   void test("glyph size is standardized per Button size: 18/20/24 (#178)", () => {
     assert.match(button, /sm: 18,\s*md: 20,\s*lg: 24/);
-    assert.match(button, /glyphSizes\[size as keyof typeof glyphSizes\] \?\? glyphSizes\.md/);
+    assert.match(button, /glyphSizes\[size as keyof typeof glyphSizes\];/);
   });
   void test("glyph ink mirrors Button's variant label colors (#178)", () => {
     // The ink resolution lives in the shared glyph-ink hook (#587
@@ -245,8 +245,8 @@ void describe("buttonIcon", () => {
     assert.match(button, /useVariantGlyphInk\(/);
     assert.match(glyphInk, /roleValue\("onPrimary"\)/);
     assert.match(glyphInk, /roleValue\("link"\)/);
-    assert.match(glyphInk, /case "danger":\s*return "#ffffff";/);
-    assert.match(glyphInk, /case "secondary":\s*return tokens\.colors\.gray\.gray10;/);
+    assert.match(glyphInk, /case "danger": \{\s*return "#ffffff";/);
+    assert.match(glyphInk, /case "secondary": \{\s*return tokens\.colors\.gray\.gray10;/);
   });
   void test("icon-only pins the square standard box (44/48/56) with text padding zeroed (#178)", () => {
     assert.match(button, /sm: 44,\s*md: 48,\s*lg: 56/);
@@ -255,7 +255,7 @@ void describe("buttonIcon", () => {
     // booleans) and the some() check drops the empty string, so a
     // `false` or "" child cannot leave an unnamed, un-pinned button.
     assert.match(button, /Children\.toArray\(children\)\.some\(\(child\) => child !== ""\)/);
-    assert.match(button, /const iconOnly = IconGlyph != null && !hasLabel;/);
+    assert.match(button, /const iconOnly = IconGlyph !== undefined && !hasLabel;/);
     assert.match(button, /width: iconOnlyBox/);
     assert.match(button, /height: iconOnlyBox/);
     assert.match(button, /flexShrink: 0/);

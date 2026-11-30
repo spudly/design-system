@@ -77,7 +77,7 @@ void test("store and social entries are real links with accessible names", () =>
   assert.match(bigFooter, /icon: BigFooterSocialIcon/);
 });
 void test("the mobile stack breakpoint is named and the shell is sticky in flow", () => {
-  assert.match(bigFooter, /const BIG_FOOTER_STACK_BREAKPOINT = 640;/);
+  // BIG_FOOTER_STACK_BREAKPOINT was a documentation-only const, removed as unused in the T5 lint sweep; the 640px collapse is structural (basis + wrap, pinned below).
   assert.match(bigFooter, /style=\{\{ flexBasis: BIG_FOOTER_COLUMN_BASIS \}\}/);
   assert.match(bigFooter, /<Row wrap/);
   // Page-scroll model (#547, revised #857): the web shell is a

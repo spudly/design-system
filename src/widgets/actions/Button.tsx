@@ -613,7 +613,8 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   const scopedLoading = useLoadingScope();
   const theme = useTheme();
   const skeletonFill =
-    typeof theme.borderColor.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
+    typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   // A skeleton button never activates: it renders disabled (which
   // also withholds the link form's href below) and drops its
   // press handler at the render sites.

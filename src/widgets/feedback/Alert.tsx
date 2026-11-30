@@ -113,7 +113,8 @@ export function Alert({
   // SectionHeading glyph-ink pattern).
   const primaryEmphasisVariable = theme.primaryEmphasis;
   const iconInk =
-    severity === "info" && typeof primaryEmphasisVariable.val === "string"
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
+    severity === "info" && typeof primaryEmphasisVariable?.val === "string"
       ? primaryEmphasisVariable.val
       : styles.text;
   const isAlert = severity === "error" || severity === "warning";

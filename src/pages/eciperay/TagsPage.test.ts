@@ -210,7 +210,7 @@ void describe("tagsPageErrorSurface", () => {
         execFileSync(
           process.execPath,
           [
-            join(root, "node_modules/typescript/bin/tsc"),
+            join(root, "node_modules/typescript/bin/tsc6"),
             ...handlerCompatTscArgs,
             join(tmp, "case.ts"),
           ],
@@ -256,7 +256,7 @@ void describe("tagsPageRowEligibility", () => {
   void test("Delete renders only for delete-eligible rows (#375)", () => {
     assert.match(
       page,
-      /\{tag\.canDelete !== false \? \(\s*<Button\s+ghost\s+size="sm"\s+variant="danger"\s+accessibilityLabel=\{`Delete tag \$\{tag\.name\}`\}/,
+      /\{tag\.canDelete === false \? null : \(\s*<Button\s+ghost\s+size="sm"\s+variant="danger"\s+accessibilityLabel=\{`Delete tag \$\{tag\.name\}`\}/,
       "the Delete action is gated on tag.canDelete !== false (absent = eligible)",
     );
     // Delete must not be gated on the edit flag (or vice versa):
@@ -345,7 +345,7 @@ void describe("tagsPageRowEligibility", () => {
         execFileSync(
           process.execPath,
           [
-            join(root, "node_modules/typescript/bin/tsc"),
+            join(root, "node_modules/typescript/bin/tsc6"),
             ...eligibilityTscArgs,
             join(tmp, "case.ts"),
           ],
