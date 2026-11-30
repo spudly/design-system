@@ -54,11 +54,11 @@ void describe("recipesPageAccessory", () => {
   void test("the form renders once, under the row its recipeId names", () => {
     assert.match(
       code,
-      /cookLogForm && cookLogForm\.recipeId === item\.id/,
+      /cookLogForm\?\.recipeId === item\.id/,
       "renderItem must resolve the row's accessory from the cookLogForm data, defaulting to null",
     );
     assert.equal(
-      code.split("cookLogForm.recipeId === item.id").length - 1,
+      code.split("cookLogForm?.recipeId === item.id").length - 1,
       1,
       "the form must render at exactly one row (a second call site could double-render the form)",
     );
@@ -186,12 +186,12 @@ void describe("recipesPageBoundedList", () => {
     );
     assert.match(
       code,
-      /case "loadingOwn":\s*return <LoadingOwnRows \/>;/,
+      /case \"loadingOwn\": \{\s*return <LoadingOwnRows \/>;\s*\}/,
       "the own section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
       code,
-      /case "loadingDiscovery":\s*return <LoadingDiscoveryRows variant="section" \/>;/,
+      /case \"loadingDiscovery\": \{\s*return <LoadingDiscoveryRows variant=\"section\" \/>;\s*\}/,
       "the discovery section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
@@ -289,7 +289,7 @@ void describe("recipesPageCollapsedFilters", () => {
     assert.match(code, /\{\.\.\.\(onActiveFiltersChange \? \{ onActiveFiltersChange \} : \{\}\)\}/);
     assert.match(
       code,
-      /\{\.\.\.\(filterChooserOpen !== undefined \? \{ filterChooserOpen \} : \{\}\)\}/,
+      /\{\.\.\.\(filterChooserOpen === undefined \? \{\} : \{ filterChooserOpen \}\)\}/,
     );
     assert.match(
       code,
@@ -764,7 +764,7 @@ void describe("recipesPageUnified", () => {
     // Pagination stays inert when the section is absent.
     assert.match(
       code,
-      /itemCount: discoveryRecipes !== undefined \? discoveryRecipes\.length : 0,/,
+      /itemCount: discoveryRecipes === undefined \? 0 : discoveryRecipes\.length,/,
     );
     assert.match(
       code,
@@ -882,11 +882,11 @@ void describe("recipesPageUnified", () => {
     // Each state renders as its own section's row.
     assert.match(
       code,
-      /case "ownError":\s*return <Alert severity="error">\{row\.message\}<\/Alert>;/,
+      /case \"ownError\": \{\s*return <Alert severity=\"error\">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(
       code,
-      /case "discoveryError":\s*return <Alert severity="error">\{row\.message\}<\/Alert>;/,
+      /case \"discoveryError\": \{\s*return <Alert severity=\"error\">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(code, /case "ownEmpty":/);
     assert.match(
@@ -925,7 +925,7 @@ void describe("recipesPageUnified", () => {
   void test("discovery pagination is decoupled: its gate reads discovery state only (#559)", () => {
     assert.match(
       code,
-      /itemCount: discoveryRecipes !== undefined \? discoveryRecipes\.length : 0,\s*canPaginate:\s*hasDiscovery &&\s*!loadingDiscovery && !discoveryErrorMessage && !discoveryLoadMoreErrorMessage,/,
+      /itemCount: discoveryRecipes === undefined \? 0 : discoveryRecipes\.length,\s*canPaginate:\s*hasDiscovery &&\s*!loadingDiscovery && !discoveryErrorMessage && !discoveryLoadMoreErrorMessage,/,
       "the shared pattern counts discovery rows and gates on the discovery first load + the discovery errors — and on the section being supplied at all (#512) — never on the own section's state (#559)",
     );
   });
@@ -1097,7 +1097,7 @@ void describe("recipesPageDecoupledPagination", () => {
 
   void test("the discovery load-more error is a row after the discovery rows, winning over the loading-more footer", () => {
     assert.match(code, /\| \{ kind: "discoveryLoadMoreError"; message: string \}/);
-    assert.match(code, /case "discoveryLoadMoreError":\s*return "discovery-load-more-error";/);
+    assert.match(code, /case \"discoveryLoadMoreError\": \{\s*return \"discovery-load-more-error\";\s*\}/);
     const recipeAt = code.indexOf('rows.push({ kind: "discoveryRecipe", item });');
     const errorAt = code.indexOf(
       'rows.push({ kind: "discoveryLoadMoreError", message: discoveryLoadMoreErrorMessage });',
@@ -1188,7 +1188,7 @@ void describe("recipesPageDecoupledPagination", () => {
   void test("stories cover the discovery load-more error and own pagination during a discovery error", () => {
     assert.match(stories, /export const DiscoveryLoadMoreError/);
     assert.match(stories, /discoveryLoadMoreErrorMessage="We couldn't load more public recipes\./);
-    assert.match(stories, /onDiscoveryLoadMoreRetry=\{\(\) => undefined\}/);
+    assert.match(stories, /onDiscoveryLoadMoreRetry=\{\(\) => \{ \/\* noop \*\/ \}\}/);
     assert.match(stories, /export const OwnLoadMoreWhileDiscoveryError/);
     assert.match(
       stories,
