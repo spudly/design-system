@@ -18,8 +18,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "widgets", "form", "SuggestionPanel.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("SuggestionPanel is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+void test("SuggestionPanel is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.SuggestionPanel,
     "function",
@@ -27,7 +27,7 @@ test("SuggestionPanel is exported from the built internal components barrel", as
   );
 });
 
-test("the panel renders its heading and one entry per suggestion", () => {
+void test("the panel renders its heading and one entry per suggestion", () => {
   assert.match(code, /backgroundColor="\$primarySubtle"/, "the frame is the primary tint");
   assert.match(code, /\{title\}/, "the heading is the caller's title");
   assert.match(code, /entries\.map\(\(entry\) => \(/, "one block per entry");

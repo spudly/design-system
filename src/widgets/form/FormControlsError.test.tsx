@@ -18,24 +18,62 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ComponentType, ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = ComponentType<Record<string, unknown>>;
+type TestRuntime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+  TextField: TestComponent;
+  SearchField: TestComponent;
+  Switch: TestComponent;
+  NumberStepper: TestComponent;
+  StarRatingInput: TestComponent;
+  CheckboxSelectList: TestComponent;
+  PresetValueSelector: TestComponent;
+  AutocompletePicker: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    return { React, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...dist };
+    const React = reactModule.default as unknown;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      TextField: dist.TextField as TestComponent,
+      SearchField: dist.SearchField as TestComponent,
+      Switch: dist.Switch as TestComponent,
+      NumberStepper: dist.NumberStepper as TestComponent,
+      StarRatingInput: dist.StarRatingInput as TestComponent,
+      CheckboxSelectList: dist.CheckboxSelectList as TestComponent,
+      PresetValueSelector: dist.PresetValueSelector as TestComponent,
+      AutocompletePicker: dist.AutocompletePicker as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
     renderToString,
     TamaguiProvider,
@@ -60,8 +98,8 @@ function assertAlertError(html: string, errorText: string, context: string) {
   );
 }
 
-test("SSR: TextField renders its error through an Alert wired by describedby (#804)", async () => {
-  const { React, TextField } = await loadRuntime();
+void test("SSR: TextField renders its error through an Alert wired by describedby (#804)", async () => {
+  const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
       id="name"
@@ -80,8 +118,8 @@ test("SSR: TextField renders its error through an Alert wired by describedby (#8
   assert.ok(html.includes('id="name-error"'), "TextField: the Alert carries the error id");
 });
 
-test("SSR: SearchField gains the same Alert error treatment (#804)", async () => {
-  const { React, SearchField } = await loadRuntime();
+void test("SSR: SearchField gains the same Alert error treatment (#804)", async () => {
+  const { SearchField } = await loadRuntime();
   const html = await renderToHtml(
     <SearchField
       id="search"
@@ -99,8 +137,8 @@ test("SSR: SearchField gains the same Alert error treatment (#804)", async () =>
   );
 });
 
-test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
-  const { React, Switch } = await loadRuntime();
+void test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
+  const { Switch } = await loadRuntime();
   const html = await renderToHtml(
     <Switch
       id="notify"
@@ -118,8 +156,8 @@ test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
   );
 });
 
-test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
-  const { React, NumberStepper } = await loadRuntime();
+void test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
+  const { NumberStepper } = await loadRuntime();
   const html = await renderToHtml(
     <NumberStepper
       id="servings"
@@ -136,8 +174,8 @@ test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () 
   );
 });
 
-test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async () => {
-  const { React, StarRatingInput } = await loadRuntime();
+void test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async () => {
+  const { StarRatingInput } = await loadRuntime();
   const html = await renderToHtml(
     <StarRatingInput id="rating" label="Rating" value={0} onChange={() => null} error="Rate it." />,
   );
@@ -148,8 +186,8 @@ test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async (
   );
 });
 
-test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", async () => {
-  const { React, CheckboxSelectList } = await loadRuntime();
+void test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", async () => {
+  const { CheckboxSelectList } = await loadRuntime();
   const html = await renderToHtml(
     <CheckboxSelectList
       id="tags"
@@ -166,8 +204,8 @@ test("SSR: CheckboxSelectList gains the same Alert error treatment (#804)", asyn
   );
 });
 
-test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", async () => {
-  const { React, PresetValueSelector } = await loadRuntime();
+void test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", async () => {
+  const { PresetValueSelector } = await loadRuntime();
   const html = await renderToHtml(
     <PresetValueSelector
       id="scale"
@@ -187,8 +225,8 @@ test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", asy
   );
 });
 
-test("SSR: AutocompletePicker's validation error renders through an Alert (#804)", async () => {
-  const { React, AutocompletePicker } = await loadRuntime();
+void test("SSR: AutocompletePicker's validation error renders through an Alert (#804)", async () => {
+  const { AutocompletePicker } = await loadRuntime();
   const html = await renderToHtml(
     <AutocompletePicker
       id="picker"
@@ -208,8 +246,8 @@ test("SSR: AutocompletePicker's validation error renders through an Alert (#804)
   );
 });
 
-test("SSR: no error UI renders when error is unset (#804)", async () => {
-  const { React, SearchField, Switch } = await loadRuntime();
+void test("SSR: no error UI renders when error is unset (#804)", async () => {
+  const { SearchField, Switch } = await loadRuntime();
   const html = await renderToHtml(
     <>
       <SearchField label="Search" value="" onChangeText={() => null} />

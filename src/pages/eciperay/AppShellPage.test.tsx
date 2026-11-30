@@ -50,10 +50,23 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+function PendingContent(): never {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
+  throw new Promise(() => { /* noop */ });
+}
+
+function FailingContent(): never {
+  throw new Error("Failed to fetch dynamically imported module");
+}
+
+
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("AppShellPage is exported from the built pages barrel", async () => {
+void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
   assert.equal(typeof AppShellPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -66,9 +79,9 @@ test("AppShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type AppShellPageInstallBanner/);
 });
 
-test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
+void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
   const { AppShellPage, BigFooterShell, ScreenContainer } = await loadRuntime();
-  const footer = { note: "host footer" } as any;
+  const footer = { note: "host footer" };
   const tree = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
     navItems: sentinelNav,
@@ -80,13 +93,13 @@ test("the shell is BigFooterShell in content scroll mode around the plain Screen
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the content renders inside the plain ScreenContainer (#547)",
   );
 });
 
-test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
+void test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
   const { TabbedShellPage, distWidgets } = await loadRuntime();
   const tree = TabbedShellPage({
     title: "Memorize",
@@ -94,7 +107,7 @@ test("the top bar is one shared chrome: TabbedShellPage renders it too", async (
     activeTabId: "verses",
     onTabSelect: () => { /* noop */ },
   });
-  const header = tree.props.children.props.children[1];
+  const header = ((tree.props.children as TestElement).props.children as TestElement[])[1];
   assert.equal(
     header.type,
     distWidgets.AppTopBar,
@@ -106,41 +119,82 @@ test("the top bar is one shared chrome: TabbedShellPage renders it too", async (
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+type TestProps = {
+  children?: TestNode;
+  onPress: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
+  onDismiss: () => void;
+  [key: string]: unknown;
+};
+
+type TestElement = {
+  type: unknown;
+  key: string | null;
+  props: TestProps;
+};
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  BigFooterShell: unknown;
+  ScreenContainer: unknown;
+  AppShellPage: TestComponent;
+  TabbedShellPage: TestComponent;
+  distViews: Record<string, unknown>;
+  distWidgets: Record<string, unknown>;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: { consentBannerView: { acceptLabel: string; declineLabel: string } };
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const shellModule: Record<string, any> =
-      await import("../../../dist/widgets/content/BigFooter.js");
-    const { AppShellPage }: Record<string, any> =
-      await import("../../../dist/pages/eciperay/AppShellPage.js");
-    const { TabbedShellPage }: Record<string, any> =
-      await import("../../../dist/pages/memorize/TabbedShellPage.js");
-    const distViews: Record<string, any> = await import("../../../dist/views/index.js");
-    const distWidgets: Record<string, any> = await import("../../../dist/widgets/index.js");
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { AppShellPage } = (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
+    const { TabbedShellPage } = (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
+    const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
+    const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+    const { VoiceProvider } = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const { fixtureVoice } = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
       BigFooterShell: shellModule.BigFooterShell,
-      AppShellPage,
-      TabbedShellPage,
+      ScreenContainer: dist.ScreenContainer,
+      AppShellPage: AppShellPage as TestComponent,
+      TabbedShellPage: TabbedShellPage as TestComponent,
       distViews,
       distWidgets,
-      VoiceProvider,
-      fixtureVoice,
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: fixtureVoice as TestRuntime["fixtureVoice"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
+  return screen.props.children as TestElement[];
+}
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -170,7 +224,7 @@ const sentinelNav = [
     href: "/profile",
   },
 ];
-test("the slot renders the page content, keyed by the active nav item; contentKey wins", async () => {
+void test("the slot renders the page content, keyed by the active nav item; contentKey wins", async () => {
   const { AppShellPage, distViews, distWidgets } = await loadRuntime();
   const surface = <span>PAGE SURFACE</span>;
   const tree = AppShellPage({
@@ -184,7 +238,7 @@ test("the slot renders the page content, keyed by the active nav item; contentKe
     children: surface,
   });
   assert.equal(tree.props.footer, undefined, "no footer data — no footer band (#410)");
-  const [, topBarEl, , slot] = tree.props.children.props.children;
+  const [, topBarEl, , slot] = screenChildren(tree);
   assert.equal(topBarEl.type, distWidgets.AppTopBar, "the header is the shared top-bar widget");
   assert.deepEqual(topBarEl.props.brand, {
     label: "Eciperay",
@@ -207,12 +261,12 @@ test("the slot renders the page content, keyed by the active nav item; contentKe
     children: surface,
   });
   assert.equal(
-    keyed.props.children.props.children[3].key,
+    screenChildren(keyed)[3].key,
     "recipe-42",
     "the host's contentKey wins",
   );
 });
-test("SSR: brand and nav render as real links; exactly the active item is current", async () => {
+void test("SSR: brand and nav render as real links; exactly the active item is current", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -250,7 +304,7 @@ test("SSR: brand and nav render as real links; exactly the active item is curren
   assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
   assert.doesNotMatch(html, /contentinfo/, "no footer data — no footer band");
 });
-test("search data forwards from the page to the top bar; SSR renders the landmark field", async () => {
+void test("search data forwards from the page to the top bar; SSR renders the landmark field", async () => {
   const { AppShellPage } = await loadRuntime();
   const search = {
     label: "Search recipes",
@@ -269,7 +323,7 @@ test("search data forwards from the page to the top bar; SSR renders the landmar
     search,
     children: <span>PAGE SURFACE</span>,
   });
-  const [, topBarEl] = tree.props.children.props.children;
+  const [, topBarEl] = screenChildren(tree);
   assert.deepEqual(topBarEl.props.search, search, "the page forwards search data to the bar");
   const bare = AppShellPage({
     brand: {
@@ -281,7 +335,7 @@ test("search data forwards from the page to the top bar; SSR renders the landmar
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    bare.props.children.props.children[1].props.search,
+    screenChildren(bare)[1].props.search,
     undefined,
     "no search data — no search in the bar",
   );
@@ -315,7 +369,7 @@ test("search data forwards from the page to the top bar; SSR renders the landmar
   );
   assert.doesNotMatch(bareHtml, /role="search"/, "no search data — no landmark renders");
 });
-test("SSR: footer data renders the one BigFooter band", async () => {
+void test("SSR: footer data renders the one BigFooter band", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -351,14 +405,8 @@ test("SSR: footer data renders the one BigFooter band", async () => {
   assert.match(html, /contentinfo/, "the footer band renders");
   assert.match(html, /Product/, "the footer columns render");
 });
-test("SSR: a pending surface shows the loading state; a failed one stays in the slot", async () => {
+void test("SSR: a pending surface shows the loading state; a failed one stays in the slot", async () => {
   const { AppShellPage } = await loadRuntime();
-  function PendingContent(): never {
-    throw new Promise(() => { /* noop */ });
-  }
-  function FailingContent(): never {
-    throw new Error("Failed to fetch dynamically imported module");
-  }
   const pendingHtml = await renderToHtml(
     <AppShellPage
       brand={{
@@ -397,7 +445,7 @@ test("SSR: a pending surface shows the loading state; a failed one stays in the 
   assert.match(failedHtml, /Eciperay/, "the shell brand renders around the failure");
   assert.match(failedHtml, /href="\/recipes"/, "the nav renders around the failure");
 });
-test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
+void test("notice (#765): absent by default; when present it forwards message + action and the callback fires", async () => {
   const { AppShellPage, distViews, distWidgets } = await loadRuntime();
   const bare = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
@@ -406,7 +454,7 @@ test("notice (#765): absent by default; when present it forwards message + actio
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    bare.props.children.props.children[2],
+    screenChildren(bare)[2],
     null,
     "no notice data — no notice renders between the top bar and the content",
   );
@@ -424,9 +472,9 @@ test("notice (#765): absent by default; when present it forwards message + actio
     },
     children: <span>PAGE SURFACE</span>,
   });
-  const noticeEl = withNotice.props.children.props.children[2];
+  const noticeEl = screenChildren(withNotice)[2];
   assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children;
+  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
   assert.equal(
     messageEl.type,
     distViews.StatusMessage,
@@ -446,12 +494,12 @@ test("notice (#765): absent by default; when present it forwards message + actio
     children: <span>PAGE SURFACE</span>,
   });
   assert.equal(
-    messageOnly.props.children.props.children[2].props.children[1],
+    (screenChildren(messageOnly)[2].props.children as TestElement[])[1],
     null,
     "a notice without an action renders no Button",
   );
 });
-test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
+void test("SSR: a notice renders its message and action above the content; content stays mounted", async () => {
   const { AppShellPage } = await loadRuntime();
   const html = await renderToHtml(
     <AppShellPage
@@ -471,7 +519,7 @@ test("SSR: a notice renders its message and action above the content; content st
   assert.match(html, /role="status"/, "the notice keeps the polite live-region semantics");
   assert.match(html, /PAGE SURFACE/, "the page content stays mounted under the notice");
 });
-test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
+void test("banners (#879): absent by default; when present the shell renders the banner views with the host data forwarded", async () => {
   const { AppShellPage, distViews } = await loadRuntime();
   const bare = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
@@ -479,7 +527,7 @@ test("banners (#879): absent by default; when present the shell renders the bann
     activeItemId: "recipes",
     children: <span>PAGE SURFACE</span>,
   });
-  const bareChildren = bare.props.children.props.children;
+  const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[4], null, "no consent banner data — no consent banner renders");
   let accepts = 0;
@@ -512,7 +560,7 @@ test("banners (#879): absent by default; when present the shell renders the bann
     installBanner,
     children: <span>PAGE SURFACE</span>,
   });
-  const children = withBanners.props.children.props.children;
+  const children = screenChildren(withBanners);
   const installEl = children[0];
   const consentEl = children[4];
   assert.equal(
@@ -538,7 +586,7 @@ test("banners (#879): absent by default; when present the shell renders the bann
   assert.equal(declines, 1, "the decline callback fires");
   assert.equal(dismissals, 1, "the dismiss callback fires");
 });
-test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
+void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
   const { AppShellPage, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider, fixtureVoice } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);

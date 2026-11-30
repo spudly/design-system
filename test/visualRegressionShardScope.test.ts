@@ -13,9 +13,23 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { planShardCount, splitScope, MAX_SHARDS, SHARD_SERIAL_MAX_CAPTURES } = await import(
-  join(repoRoot, "tools/visualRegression/shardScope.mjs")
-);
+
+type ScopeDecision = {
+  mode: string;
+  reasons: string[];
+  standard: string[];
+  narrow: string[];
+};
+
+type ShardScopeModule = {
+  planShardCount: (decision: ScopeDecision, options?: { forceSerial?: boolean }) => number;
+  splitScope: (decision: ScopeDecision, index: number, count: number) => ScopeDecision;
+  MAX_SHARDS: number;
+  SHARD_SERIAL_MAX_CAPTURES: number;
+};
+
+const { planShardCount, splitScope, MAX_SHARDS, SHARD_SERIAL_MAX_CAPTURES } =
+  (await import(join(repoRoot, "tools/visualRegression/shardScope.mjs"))) as ShardScopeModule;
 
 function decision(standardCount: number, narrowCount: number, mode = "full") {
   return {
@@ -29,7 +43,7 @@ function decision(standardCount: number, narrowCount: number, mode = "full") {
   };
 }
 
-test("planShardCount keeps small scopes on one serial shard", () => {
+void test("planShardCount keeps small scopes on one serial shard", () => {
   assert.equal(planShardCount(decision(0, 0)), 1);
   assert.equal(planShardCount(decision(3, 2)), 1);
   // The threshold counts standard + narrow captures together.
@@ -40,16 +54,16 @@ test("planShardCount keeps small scopes on one serial shard", () => {
   );
 });
 
-test("planShardCount fans wide scopes out to MAX_SHARDS", () => {
+void test("planShardCount fans wide scopes out to MAX_SHARDS", () => {
   assert.equal(planShardCount(decision(SHARD_SERIAL_MAX_CAPTURES + 1, 0)), MAX_SHARDS);
   assert.equal(planShardCount(decision(145, 12)), MAX_SHARDS);
 });
 
-test("planShardCount honors forceSerial (update mode) at any size", () => {
+void test("planShardCount honors forceSerial (update mode) at any size", () => {
   assert.equal(planShardCount(decision(500, 50), { forceSerial: true }), 1);
 });
 
-test("splitScope with one shard returns the decision unchanged", () => {
+void test("splitScope with one shard returns the decision unchanged", () => {
   const d = decision(30, 5);
   assert.equal(
     splitScope(d, 0, 1),
@@ -58,7 +72,7 @@ test("splitScope with one shard returns the decision unchanged", () => {
   );
 });
 
-test("splitScope shards are disjoint and union exactly to the input scope", () => {
+void test("splitScope shards are disjoint and union exactly to the input scope", () => {
   const d = decision(37, 11);
   const standards: string[] = [];
   const narrows: string[] = [];
@@ -74,15 +88,15 @@ test("splitScope shards are disjoint and union exactly to the input scope", () =
   assert.deepEqual([...narrows].sort(), [...d.narrow].sort());
 });
 
-test("splitScope balances shards to within one capture (round-robin)", () => {
+void test("splitScope balances shards to within one capture (round-robin)", () => {
   const sizes = [0, 1, 2, 3].map((i) => splitScope(decision(37, 0), i, 4).standard.length);
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `unbalanced shards: ${sizes}`);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `unbalanced shards: ${sizes.join(', ')}`);
   // Round-robin spreads a sorted family across shards instead of
   // handing shard 0 the whole first chunk.
   assert.deepEqual(splitScope(decision(8, 0), 0, 4).standard, ["story-000", "story-004"]);
 });
 
-test("splitScope depends only on the story set, not the input order", () => {
+void test("splitScope depends only on the story set, not the input order", () => {
   const d = decision(20, 6);
   const shuffled = {
     ...d,
@@ -94,7 +108,7 @@ test("splitScope depends only on the story set, not the input order", () => {
   }
 });
 
-test("splitScope partitions standard and narrow independently", () => {
+void test("splitScope partitions standard and narrow independently", () => {
   // A narrow-heavy scope still shards its narrow list on its own
   // round-robin; the standard split must not consume narrow slots.
   const shard = splitScope(decision(4, 8), 1, 4);
@@ -102,10 +116,12 @@ test("splitScope partitions standard and narrow independently", () => {
   assert.deepEqual(shard.narrow, ["narrow-1", "narrow-5"]);
 });
 
-test("splitScope rejects invalid shard coordinates and malformed decisions", () => {
+void test("splitScope rejects invalid shard coordinates and malformed decisions", () => {
   const d = decision(4, 2);
   assert.throws(() => splitScope(d, 0, 0));
   assert.throws(() => splitScope(d, 4, 4));
   assert.throws(() => splitScope(d, -1, 4));
-  assert.throws(() => splitScope({ mode: "full", reasons: [] } as never, 0, 2));
+  assert.throws(() =>
+    splitScope({ mode: "full", reasons: [] } as unknown as ScopeDecision, 0, 2),
+  );
 });

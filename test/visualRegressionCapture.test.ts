@@ -23,15 +23,47 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const toolsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "tools", "visualRegression");
-const { cropBlankTailPng } = await import(join(toolsDir, "crop.mjs"));
-const { comparePair } = await import(join(toolsDir, "compare.mjs"));
-const { encodePng, decodePng } = await import(join(toolsDir, "png.mjs"));
+
+type CropResult = {
+  png: Buffer;
+  rawWidth: number;
+  rawHeight: number;
+  width: number;
+  height: number;
+  removedRows: number;
+  bottomRowUniform: boolean;
+  truncationSuspect: boolean;
+};
+type CompareResult = {
+  ok: boolean;
+  ratio: number;
+  sizeMismatch?: boolean;
+  baselineSize?: string;
+  actualSize?: string;
+};
+type CropModule = { cropBlankTailPng: (buf: Buffer) => CropResult };
+type CompareModule = {
+  comparePair: (
+    config: { threshold: number; maxRatio: number },
+    baselinePath: string,
+    actualPath: string,
+    diffPath: string,
+  ) => CompareResult;
+};
+type PngModule = {
+  encodePng: (width: number, height: number, rgba: Buffer) => Buffer;
+  decodePng: (buf: Buffer) => { width: number; height: number; rgba: Buffer };
+};
+
+const { cropBlankTailPng } = (await import(join(toolsDir, "crop.mjs"))) as CropModule;
+const { comparePair } = (await import(join(toolsDir, "compare.mjs"))) as CompareModule;
+const { encodePng, decodePng } = (await import(join(toolsDir, "png.mjs"))) as PngModule;
 
 // A synthetic frame: textured "content" rows up to contentEnd,
 // then uniform page background, then a 20px uniform system strip
 // in a slightly different shade (the stacked-bands shape real
 // frames end with — both bands must trim).
-function makeFrame(height: number, contentEnd: any, strip = true) {
+function makeFrame(height: number, contentEnd: number, strip = true): Buffer {
   const width = 60;
   const rgba = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -49,7 +81,7 @@ function makeFrame(height: number, contentEnd: any, strip = true) {
   return encodePng(width, height, rgba);
 }
 
-test("crop trims the blank tail exactly to the content end", () => {
+void test("crop trims the blank tail exactly to the content end", () => {
   const r = cropBlankTailPng(makeFrame(3000, 1200));
   assert.equal(r.rawHeight, 3000);
   assert.equal(r.height, 1200);
@@ -60,14 +92,14 @@ test("crop trims the blank tail exactly to the content end", () => {
   assert.equal(decoded.height, 1200);
 });
 
-test("crop flags a frame whose content runs to the last row", () => {
+void test("crop flags a frame whose content runs to the last row", () => {
   const r = cropBlankTailPng(makeFrame(1200, 1200, false));
   assert.equal(r.removedRows, 0);
   assert.equal(r.bottomRowUniform, false);
   assert.equal(r.truncationSuspect, true);
 });
 
-test("crop flags a frame with no content row at all", () => {
+void test("crop flags a frame with no content row at all", () => {
   // Every row uniform: makeFrame with contentEnd 0 and no strip
   // is a single flat background — the degenerate frame shape a
   // clipped draw produces. Height 0 must be truncation-suspect,
@@ -78,14 +110,14 @@ test("crop flags a frame with no content row at all", () => {
   assert.equal(r.truncationSuspect, true);
 });
 
-test("crop leaves a frame ending on a uniform row unsuspected", () => {
+void test("crop leaves a frame ending on a uniform row unsuspected", () => {
   const r = cropBlankTailPng(makeFrame(1200, 1199, false));
   assert.equal(r.removedRows, 1);
   assert.equal(r.bottomRowUniform, true);
   assert.equal(r.truncationSuspect, false);
 });
 
-test("comparePair reports a size change as a full diff, not an exception", () => {
+void test("comparePair reports a size change as a full diff, not an exception", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-compare-"));
   const baseline = join(dir, "baseline.png");
   const actual = join(dir, "actual.png");
@@ -104,7 +136,7 @@ test("comparePair reports a size change as a full diff, not an exception", () =>
   assert.equal(r.actualSize, "60x480");
 });
 
-test("comparePair passes identical same-size frames", () => {
+void test("comparePair passes identical same-size frames", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-compare-"));
   const baseline = join(dir, "baseline.png");
   const actual = join(dir, "actual.png");

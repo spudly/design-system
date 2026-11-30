@@ -44,10 +44,23 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
-  await loadInternalDist();
+type TestFontFamily = {
+  display: string; sans: string; serif: string; verse: string; displayNative: string; sansNative: string;
+  displayNativeAndroid: string; sansNativeAndroid: string; displayNativeFaces: string[] | undefined;
+  sansNativeFaces: string[] | undefined; displayNativeAndroidFaces: string[] | undefined; sansNativeAndroidFaces: string[] | undefined;
+};
+type TestTypography = { fontFamily: TestFontFamily; fontWeight: Record<string, number>; displayFontWeight: Record<string, number> };
+type TestTheme = { tokens: { typography: TestTypography } };
+type TestFont = { family: string; weight: Record<string, { val: string } | string> };
+type TestDist = {
+  tokens: { typography: TestTypography }; baseTheme: TestTheme; eciperayTheme: TestTheme; memorizeTheme: TestTheme;
+  createTamaguiConfig: (theme: TestTheme) => { fonts: { display: TestFont; heading: TestFont; body: TestFont } };
+};
 
-test("the base display role mirrors the sans role on every platform", () => {
+const dist: TestDist = (await loadInternalDist()) as unknown as TestDist;
+const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } = dist;
+
+void test("the base display role mirrors the sans role on every platform", () => {
   const { fontFamily } = tokens.typography;
   assert.equal(fontFamily.display, fontFamily.sans);
   assert.equal(fontFamily.displayNative, fontFamily.sansNative);
@@ -57,7 +70,7 @@ test("the base display role mirrors the sans role on every platform", () => {
   assert.equal(baseTheme.tokens.typography.fontFamily.display, fontFamily.display);
 });
 
-test("Warm Harvest overrides the display role to the serif stack and nothing else", () => {
+void test("Warm Harvest overrides the display role to the serif stack and nothing else", () => {
   const family = eciperayTheme.tokens.typography.fontFamily;
   assert.equal(family.display, "Georgia, 'Times New Roman', serif");
   assert.equal(family.display, tokens.typography.fontFamily.serif);
@@ -71,7 +84,7 @@ test("Warm Harvest overrides the display role to the serif stack and nothing els
   assert.equal(family.verse, tokens.typography.fontFamily.verse);
 });
 
-test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () => {
+void test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () => {
   const family = memorizeTheme.tokens.typography.fontFamily;
   assert.equal(family.display, tokens.typography.fontFamily.display);
   assert.equal(family.displayNative, "UiSans");
@@ -82,7 +95,7 @@ test("Quiet Dawn keeps the base (sans) display role — no Alegreya titles", () 
   );
 });
 
-test("the registered display font follows the brand config", () => {
+void test("the registered display font follows the brand config", () => {
   // The registered family is platform-resolved (web stack in this
   // environment; a single native name on device), so assert on the
   // leading family rather than one platform's exact form.
@@ -99,6 +112,7 @@ test("the registered display font follows the brand config", () => {
 
   const memorizeConfig = createTamaguiConfig(memorizeTheme);
   assert.ok(
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- boolean assertion disjunction; ?? does not apply to booleans.
     memorizeConfig.fonts.display.family.startsWith("Raleway") ||
       memorizeConfig.fonts.display.family === "UiSans",
     `Memorize config display font must stay on the UI sans, got: ${memorizeConfig.fonts.display.family}`,
@@ -112,7 +126,7 @@ test("the registered display font follows the brand config", () => {
   assert.equal(baseConfig.fonts.display.family, baseConfig.fonts.body.family);
 });
 
-test("display title weights: base steps standard, Warm Harvest at medium, Quiet Dawn inherits", () => {
+void test("display title weights: base steps standard, Warm Harvest at medium, Quiet Dawn inherits", () => {
   const { fontWeight, displayFontWeight } = tokens.typography;
   assert.equal(displayFontWeight.semibold, fontWeight.semibold);
   assert.equal(displayFontWeight.bold, fontWeight.bold);
@@ -128,7 +142,7 @@ function weightStep(font: unknown, key: string): string {
   return typeof weight === "string" ? weight : weight.val;
 }
 
-test("the registered display font's weight scale carries the brand's title steps", () => {
+void test("the registered display font's weight scale carries the brand's title steps", () => {
   const { fontWeight } = tokens.typography;
   const eciperayConfig = createTamaguiConfig(eciperayTheme);
   assert.equal(weightStep(eciperayConfig.fonts.display, "3"), String(fontWeight.medium));

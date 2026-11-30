@@ -38,33 +38,59 @@ const here = dirname(fileURLToPath(import.meta.url));
 // renderItem — they never render the FlatList itself.
 const reactNativeStubUrl =
   "data:text/javascript,export%20function%20FlatList()%7Breturn%20null%3B%7D%0Aexport%20function%20View()%7Breturn%20null%3B%7D%0A";
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
 register(
-  "data:text/javascript," +
+  `data:text/javascript,${ 
     encodeURIComponent(
       `export async function resolve(specifier, context, nextResolve) {\n` +
         `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
         `  return nextResolve(specifier, context);\n` +
         `}`,
-    ),
+    )}`,
 );
 
 async function loadPage() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const shell: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, any> = await import("../../../dist/pages/shared/BoundedList.js");
-  const page: Record<string, any> =
-    await import("../../../dist/pages/memorize/MemorizeReviewPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
+  const page: Record<string, unknown> =
+    await import("../../../dist/pages/memorize/MemorizeReviewPage.js") as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MemorizeReviewPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+type TestProps = {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+};
+
+type TestElement = {
+  type: TestComponent;
+  props: TestProps;
+};
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
-function textOf(element: any): string {
-  const children = element?.props?.children;
+function textOf(element: TestElement): string {
+  const children = element.props.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
     .join("");
@@ -75,7 +101,7 @@ const VERSES = [
   { id: "v2", reference: "Moroni 10:4", text: "And when ye shall receive these things" },
 ];
 
-function baseProps(overrides: Record<string, any> = {}) {
+function baseProps(overrides: Record<string, unknown> = {}) {
   return {
     verses: VERSES,
     onRememberedPress: (_id: string) => { /* noop */ },
@@ -84,7 +110,7 @@ function baseProps(overrides: Record<string, any> = {}) {
   };
 }
 
-test("MemorizeReviewPage is exported from the built pages barrel", async () => {
+void test("MemorizeReviewPage is exported from the built pages barrel", async () => {
   const { MemorizeReviewPage } = await loadPage();
   assert.equal(typeof MemorizeReviewPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -92,7 +118,7 @@ test("MemorizeReviewPage is exported from the built pages barrel", async () => {
   assert.match(types, /type MemorizeReviewPageProps/);
 });
 
-test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
+void test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
   const { MemorizeReviewPage, Text, EmptyState } = await loadPage();
   const [heading, list] = screenChildren(MemorizeReviewPage(baseProps()));
   assert.equal(heading.type, Text);
@@ -120,19 +146,19 @@ test("the heading carries the due count from the list; the empty state matches t
   assert.equal(withAction.props.actionHref, "/verses");
 });
 
-test("the due list renders through the shared BoundedList in the plain shell", async () => {
+void test("the due list renders through the shared BoundedList in the plain shell", async () => {
   const { MemorizeReviewPage, BigFooterShell, ScreenContainer, BoundedList } = await loadPage();
   const tree = MemorizeReviewPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
-  assert.equal(tree.props.children.type, ScreenContainer, "the tab screens share the app's shell");
+  assert.equal((tree.props.children as TestElement).type, ScreenContainer, "the tab screens share the app's shell");
   const list = screenChildren(tree)[1];
   assert.equal(list.type, BoundedList, "the due list renders through BoundedList (#119, #547)");
   assert.equal(list.props.data, VERSES, "the list data is the verses as-is");
   assert.equal(list.props.keyExtractor(VERSES[0]), "v1", "rows key off the verse id");
 });
 
-test("row actions are exactly the two review outcomes, reporting the verse id", async () => {
+void test("row actions are exactly the two review outcomes, reporting the verse id", async () => {
   const { MemorizeReviewPage, Card, Text, ButtonRow, Button } = await loadPage();
   const remembered: string[] = [];
   const forgot: string[] = [];
@@ -146,14 +172,14 @@ test("row actions are exactly the two review outcomes, reporting the verse id", 
   const rowElement = list.props.renderItem({ item: VERSES[1] });
   const row = rowElement.type(rowElement.props);
   assert.equal(row.type, Card, "a due row is a card");
-  const [reference, text, actions] = row.props.children;
+  const [reference, text, actions] = childElements(row);
   assert.equal(reference.type, Text);
   assert.equal(reference.props.variant, "subheading");
   assert.equal(reference.props.children, "Moroni 10:4");
   assert.equal(text.props.variant, "verse");
   assert.equal(text.props.children, VERSES[1].text);
   assert.equal(actions.type, ButtonRow);
-  const [rememberedBtn, forgotBtn] = actions.props.children;
+  const [rememberedBtn, forgotBtn] = childElements(actions);
   assert.equal(rememberedBtn.type, Button);
   assert.equal(
     rememberedBtn.props.children,
@@ -170,24 +196,24 @@ test("row actions are exactly the two review outcomes, reporting the verse id", 
   assert.deepEqual(forgot, ["v2"], "forgot reports the row's verse id");
 });
 
-test("the rendered tree has no invented dashboard, extra actions, badge, or loading state", async () => {
+void test("the rendered tree has no invented dashboard, extra actions, badge, or loading state", async () => {
   const { MemorizeReviewPage } = await loadPage();
   const tree = MemorizeReviewPage(baseProps());
   const list = screenChildren(tree)[1];
   const rowElement = list.props.renderItem({ item: VERSES[0] });
   const types: string[] = [];
   const labels: string[] = [];
-  const walk = (node: any): void => {
-    if (node == null || typeof node !== "object") {
+  const walk = (node: TestNode): void => {
+    if ((node === null || node === undefined) || typeof node !== "object") {
       if (typeof node === "string") labels.push(node);
       return;
     }
     if (Array.isArray(node)) {
-      node.forEach(walk);
+      for (const child of node) walk(child);
       return;
     }
     if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props?.children);
+    walk(node.props.children);
   };
   walk(tree);
   walk(rowElement.type(rowElement.props));

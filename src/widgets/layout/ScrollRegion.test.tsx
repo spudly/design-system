@@ -40,28 +40,29 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { makeRenderToHtml, verticalScrollers } from "../../../test/wholePageFlow.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(
   join(here, "../../..", "src", "widgets", "layout", "ScrollRegion.tsx"),
   "utf8",
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("ScrollRegion is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+void test("ScrollRegion is exported from the built internal components barrel", async () => {
+  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.ScrollRegion,
     "function",
     "ScrollRegion must be exported from the internal components barrel",
   );
 });
-test("ScrollRegionProps is a type-only export from the built components barrel", () => {
+void test("ScrollRegionProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ScrollRegionProps/);
 });
-test("the contract is children only — no styling surface", () => {
+void test("the contract is children only — no styling surface", () => {
   assert.match(code, /export type ScrollRegionProps = \{\s+children: ReactNode;\s+\};/);
 });
-test("native keeps the region's single ScrollView; the web path renders no ScrollView (#547)", () => {
+void test("native keeps the region's single ScrollView; the web path renders no ScrollView (#547)", () => {
   assert.match(
     code,
     /<ScrollView flex=\{1\} keyboardShouldPersistTaps="handled" tabIndex=\{0\}>/,
@@ -82,23 +83,21 @@ test("native keeps the region's single ScrollView; the web path renders no Scrol
 
 // Runtime imports are lazy, like the other contract tests, so the
 // source scans still run when the build output is missing.
-let runtimePromise: Promise<Record<string, any>> | undefined;
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime() {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: (node: unknown) => string;
+    };
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const { loadInternalDist } = await import("../../../test/internalDist.js");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { ScrollRegion }: Record<string, any> =
-      await import("../../../dist/widgets/layout/ScrollRegion.js");
-    const { BigFooterShell }: Record<string, any> =
-      await import("../../../dist/widgets/content/BigFooter.js");
-    const { RecipeDetailPage }: Record<string, any> =
-      await import("../../../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, any> =
-      await import("../../../dist/pages/shared/fixtures.js");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { ScrollRegion } = (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
+    const { BigFooterShell } = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } = (await import("../../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -113,7 +112,7 @@ function loadRuntime() {
   return runtimePromise;
 }
 const renderToHtml = makeRenderToHtml(loadRuntime);
-test("SSR: ScrollRegion inside the page shell renders no web scroller and the footer follows the full content (#547)", async () => {
+void test("SSR: ScrollRegion inside the page shell renders no web scroller and the footer follows the full content (#547)", async () => {
   const { ScrollRegion, BigFooterShell, Text, eciperayFooterFixture } = await loadRuntime();
   const markers = Array.from(
     {
@@ -182,7 +181,7 @@ const publicRecipeReadyFixture = {
     ],
   },
 };
-test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
+void test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
@@ -198,7 +197,7 @@ test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no
     "the footer renders after the page content",
   );
 });
-test("SSR: RecipeDetailPage loading (inlined frame + ScrollRegion) flows as one page (#547, #741)", async () => {
+void test("SSR: RecipeDetailPage loading (inlined frame + ScrollRegion) flows as one page (#547, #741)", async () => {
   // The retired ScreenShell's shape test, carried onto the real
   // composition since #741 inlined the frame into the page: the
   // loading state is the frame + pinned Toolbar + ScrollRegion

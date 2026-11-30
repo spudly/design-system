@@ -45,10 +45,29 @@ import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme }: Record<string, any> =
-  await loadInternalDist();
+type FontFamilySurface = {
+  sans: string;
+  sansNative: string;
+  sansNativeAndroid: string;
+  serif: string;
+  sansNativeFaces: Record<string, string>;
+  sansNativeAndroidFaces: Record<string, string>;
+};
 
-test("the base sans stack leads with Raleway on every platform", () => {
+type TypographySurface = { fontFamily: FontFamilySurface };
+
+type ThemeSurface = { tokens: { typography: TypographySurface } };
+
+type DistSurface = {
+  tokens: { typography: TypographySurface };
+  baseTheme: ThemeSurface;
+  eciperayTheme: ThemeSurface;
+  memorizeTheme: ThemeSurface;
+};
+
+const { tokens, baseTheme, eciperayTheme, memorizeTheme } = (await loadInternalDist()) as unknown as DistSurface;
+
+void test("the base sans stack leads with Raleway on every platform", () => {
   const { fontFamily } = tokens.typography;
   assert.ok(
     fontFamily.sans.startsWith("Raleway,"),
@@ -73,7 +92,7 @@ const EXPECTED_FACES = {
   bold: "UiSans-Bold",
 };
 
-test("all themes resolve the sans role to the base Raleway values", () => {
+void test("all themes resolve the sans role to the base Raleway values", () => {
   const base = baseTheme.tokens.typography.fontFamily;
   assert.deepEqual(base.sansNativeFaces, EXPECTED_FACES, "base iOS faces must be the static faces");
   assert.deepEqual(
@@ -81,10 +100,11 @@ test("all themes resolve the sans role to the base Raleway values", () => {
     EXPECTED_FACES,
     "base Android faces must be the static faces",
   );
-  for (const [name, theme] of [
+  const themePairs: [string, ThemeSurface][] = [
     ["eciperayTheme", eciperayTheme],
     ["memorizeTheme", memorizeTheme],
-  ]) {
+  ];
+  for (const [name, theme] of themePairs) {
     const family = theme.tokens.typography.fontFamily;
     assert.equal(family.sans, base.sans, `${name} web stack must be the base Raleway stack`);
     assert.equal(family.sansNative, "UiSans", `${name} native name must be UiSans`);
@@ -102,11 +122,11 @@ test("all themes resolve the sans role to the base Raleway values", () => {
   }
 });
 
-test("the serif verse role is unchanged by the Raleway adoption", () => {
+void test("the serif verse role is unchanged by the Raleway adoption", () => {
   assert.equal(tokens.typography.fontFamily.serif, "Georgia, 'Times New Roman', serif");
 });
 
-test("Storybook loads Raleway so stories render the real typeface", () => {
+void test("Storybook loads Raleway so stories render the real typeface", () => {
   const head = readFileSync(join(here, "../..", ".storybook", "preview-head.html"), "utf8");
   assert.match(head, /family=Raleway/, "preview-head must load Raleway from Google Fonts");
 });

@@ -431,24 +431,24 @@ export function createTamaguiConfig(theme: {
     fonts: buildBrandFonts(
       {
         sans:
-          theme.tokens?.typography?.fontFamily?.sans ?? baseTheme.tokens.typography.fontFamily.sans,
-        sansNative: theme.tokens?.typography?.fontFamily?.sansNative,
-        sansNativeFaces: theme.tokens?.typography?.fontFamily?.sansNativeFaces,
-        sansNativeAndroid: theme.tokens?.typography?.fontFamily?.sansNativeAndroid,
-        sansNativeAndroidFaces: theme.tokens?.typography?.fontFamily?.sansNativeAndroidFaces,
-        verse: theme.tokens?.typography?.fontFamily?.verse,
-        verseNative: theme.tokens?.typography?.fontFamily?.verseNative,
-        verseNativeAndroid: theme.tokens?.typography?.fontFamily?.verseNativeAndroid,
-        display: theme.tokens?.typography?.fontFamily?.display,
-        displayNative: theme.tokens?.typography?.fontFamily?.displayNative,
-        displayNativeFaces: theme.tokens?.typography?.fontFamily?.displayNativeFaces,
-        displayNativeAndroid: theme.tokens?.typography?.fontFamily?.displayNativeAndroid,
-        displayNativeAndroidFaces: theme.tokens?.typography?.fontFamily?.displayNativeAndroidFaces,
+          theme.tokens?.typography.fontFamily.sans ?? baseTheme.tokens.typography.fontFamily.sans,
+        sansNative: theme.tokens?.typography.fontFamily.sansNative,
+        sansNativeFaces: theme.tokens?.typography.fontFamily.sansNativeFaces,
+        sansNativeAndroid: theme.tokens?.typography.fontFamily.sansNativeAndroid,
+        sansNativeAndroidFaces: theme.tokens?.typography.fontFamily.sansNativeAndroidFaces,
+        verse: theme.tokens?.typography.fontFamily.verse,
+        verseNative: theme.tokens?.typography.fontFamily.verseNative,
+        verseNativeAndroid: theme.tokens?.typography.fontFamily.verseNativeAndroid,
+        display: theme.tokens?.typography.fontFamily.display,
+        displayNative: theme.tokens?.typography.fontFamily.displayNative,
+        displayNativeFaces: theme.tokens?.typography.fontFamily.displayNativeFaces,
+        displayNativeAndroid: theme.tokens?.typography.fontFamily.displayNativeAndroid,
+        displayNativeAndroidFaces: theme.tokens?.typography.fontFamily.displayNativeAndroidFaces,
       },
       // The brand's display title weight steps (#851): the theme's
       // displayFontWeight tokens, forwarded so the registered
       // display font's weight scale carries them.
-      theme.tokens?.typography?.displayFontWeight,
+      theme.tokens?.typography.displayFontWeight,
     ),
     tokens: tamaguiTokens,
     themes: buildTamaguiThemes(theme),
@@ -621,5 +621,6 @@ export type StorybookThemeName =
 type AppConfig = ReturnType<typeof createTamaguiConfig>;
 
 declare module "tamagui" {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/consistent-type-definitions -- declaration merging requires the interface form here; the type-alias conversion breaks Tamagui's own TamaguiCustomConfig interface (TS2300).
   interface TamaguiCustomConfig extends AppConfig {}
 }

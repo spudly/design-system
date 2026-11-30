@@ -50,7 +50,8 @@ function guardScript() {
   const end = lines.findIndex((line, idx) => idx > 0 && line.trim() === "NODE");
   assert.notEqual(end, -1, "merge-guard heredoc end not found in merge-guard.yml");
   const body = lines.slice(1, end);
-  const indent = body.find((line) => line.trim() !== "")!.match(/^\s*/)![0];
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the heredoc body always has a non-blank line and /^\s*/ always matches
+  const indent = /^\s*/.exec((body.find((line) => line.trim() !== "")!))![0];
   return body
     .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
     .join("\n");
@@ -61,7 +62,7 @@ const scriptPath = join(workdir, "merge-guard.cjs");
 writeFileSync(scriptPath, guardScript());
 
 /** Run the extracted guard against a fixture PR body. */
-function runGuard(body: any) {
+function runGuard(body: string) {
   const bodyPath = join(workdir, `body-${Math.random().toString(36).slice(2)}.md`);
   writeFileSync(bodyPath, body);
   return spawnSync(process.execPath, [scriptPath], {
@@ -74,13 +75,13 @@ const CHECKED = "- [x] Changeset added, or not required (docs/CI/test-only)";
 const CI_GREEN_UNCHECKED = "- [ ] CI is green for the exact head commit";
 const CHANGESET_UNCHECKED = "- [ ] Changeset added, or not required (docs/CI/test-only)";
 
-test("an unchecked CI-green item alone passes: it is self-referential", () => {
+void test("an unchecked CI-green item alone passes: it is self-referential", () => {
   const result = runGuard(`## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n${CHECKED}\n`);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Exempt \(self-referential\)/);
 });
 
-test("other unchecked items still fail, and the CI-green item is not listed", () => {
+void test("other unchecked items still fail, and the CI-green item is not listed", () => {
   const result = runGuard(
     `## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n${CHANGESET_UNCHECKED}\n`,
   );
@@ -89,7 +90,7 @@ test("other unchecked items still fail, and the CI-green item is not listed", ()
   assert.doesNotMatch(result.stderr, /CI is green/);
 });
 
-test("struck-through items still count as waived", () => {
+void test("struck-through items still count as waived", () => {
   const result = runGuard(
     `## Pre-merge checklist\n\n${CI_GREEN_UNCHECKED}\n- [ ] ~~Stories updated for component/page changes~~ — not applicable\n${CHECKED}\n`,
   );

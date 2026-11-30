@@ -26,8 +26,8 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("DetailRow is exported from the built internal views barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("DetailRow is exported from the built internal views barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.DetailRow,
     "function",
@@ -35,13 +35,33 @@ test("DetailRow is exported from the built internal views barrel", async () => {
   );
 });
 
-test("DetailRowProps is a type-only export from the built views barrel", () => {
+void test("DetailRowProps is a type-only export from the built views barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
   assert.match(types, /DetailRowProps/);
 });
 
-test("DetailRow renders a space-between hairline row with its text treatments", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+type TestElement = {
+  type: unknown;
+  props: {
+    between?: unknown;
+    borderBottomWidth?: unknown;
+    borderBottomColor?: unknown;
+    py?: unknown;
+    variant?: unknown;
+    fontSize?: unknown;
+    children: TestElement[] | string;
+  };
+};
+
+void test("DetailRow renders a space-between hairline row with its text treatments", async () => {
+  const dist = (await loadInternalDist()) as unknown as {
+    DetailRow: (props: { label: string; value: string }) => TestElement;
+    Text: unknown;
+    tokens: {
+      colors: { gray: { gray2: unknown } };
+      typography: { fontSize: { sm: unknown } };
+    };
+  };
   const element = dist.DetailRow({ label: "Calories", value: "1,800" });
   // #746: the row is a Row — space-between is its `between`
   // alignment prop and the $2 vertical padding is the subset's
@@ -50,7 +70,7 @@ test("DetailRow renders a space-between hairline row with its text treatments", 
   assert.equal(element.props.borderBottomWidth, 1);
   assert.equal(element.props.borderBottomColor, dist.tokens.colors.gray.gray2);
   assert.equal(element.props.py, "s");
-  const [labelEl, valueEl] = element.props.children;
+  const [labelEl, valueEl] = element.props.children as TestElement[];
   assert.equal(labelEl.type, dist.Text);
   assert.equal(labelEl.props.variant, "hint", "the label takes Text's hint treatment");
   assert.equal(labelEl.props.children, "Calories");

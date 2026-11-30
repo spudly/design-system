@@ -61,7 +61,7 @@ function storySource(name: string) {
   return readFileSync(join(root, "src", "pages", "eciperay", `${name}.stories.tsx`), "utf8");
 }
 
-test("all four B3a pages are exported from the pages barrel", () => {
+void test("all four B3a pages are exported from the pages barrel", () => {
   // Source scan of the subpath index: dist/pages is not
   // Node-importable (page components may import react-native),
   // the same reason the other page contract tests scan source.
@@ -75,7 +75,7 @@ test("all four B3a pages are exported from the pages barrel", () => {
   }
 });
 
-test("RecipeFormPage is controlled: no own state, no app or react-native imports", () => {
+void test("RecipeFormPage is controlled: no own state, no app or react-native imports", () => {
   const form = pageSource("RecipeFormPage");
   assert.ok(!form.includes("useState"), "the form view must not own field state");
   assert.ok(!form.includes("@eciperay"), "the form view must not import an app package");
@@ -92,7 +92,7 @@ test("RecipeFormPage is controlled: no own state, no app or react-native imports
   }
 });
 
-test("the image and list sections render from their data props, and the lock replaces the lists", () => {
+void test("the image and list sections render from their data props, and the lock replaces the lists", () => {
   const form = pageSource("RecipeFormPage");
   for (const slot of [
     "renderImageSection",
@@ -146,7 +146,7 @@ test("the image and list sections render from their data props, and the lock rep
   );
 });
 
-test("the diff wash is the fields' semantic `changed` variant, defined in the field widgets", () => {
+void test("the diff wash is the fields' semantic `changed` variant, defined in the field widgets", () => {
   const form = pageSource("RecipeFormPage");
   assert.ok(form.includes('changed={isChanged("title")}'), "title field must pass `changed`");
   assert.ok(
@@ -169,7 +169,7 @@ test("the diff wash is the fields' semantic `changed` variant, defined in the fi
   }
 });
 
-test("tag options cross as view-models and pick by Badge; no status picker remains (#735)", () => {
+void test("tag options cross as view-models and pick by Badge; no status picker remains (#735)", () => {
   const form = pageSource("RecipeFormPage");
   // The chip retirement, as ruled on PR #320: the status picker
   // is a ButtonRow of Button's toggle form; the tag picker is a
@@ -192,7 +192,7 @@ test("tag options cross as view-models and pick by Badge; no status picker remai
   assert.ok(!form.includes("ToggleChipGroup"), "the retired chip group must not come back");
 });
 
-test("the scalar fields' labels are wired to their inputs (web label focus)", () => {
+void test("the scalar fields' labels are wired to their inputs (web label focus)", () => {
   const form = pageSource("RecipeFormPage");
   // Stephen's #320 ruling: a field's web label is a real <label>
   // whose htmlFor names the field's id, so clicking the label
@@ -223,7 +223,7 @@ test("the scalar fields' labels are wired to their inputs (web label focus)", ()
   }
 });
 
-test("the shells mirror the app views' chrome", () => {
+void test("the shells mirror the app views' chrome", () => {
   const edit = pageSource("EditRecipePage");
   assert.ok(edit.includes("Edit Recipe"), "EditRecipePage heading missing");
   assert.ok(edit.includes("{children}"), "EditRecipePage must render its children (the form)");
@@ -247,7 +247,7 @@ test("the shells mirror the app views' chrome", () => {
   assert.ok(version.includes("Back to recipe"), "not-editable back link missing");
 });
 
-test("stories cover the captured states", () => {
+void test("stories cover the captured states", () => {
   const formStories = storySource("RecipeFormPage");
   for (const story of ["Default", "Empty", "ContentLocked", "VersionDiff"]) {
     assert.ok(

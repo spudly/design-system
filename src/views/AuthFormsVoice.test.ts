@@ -22,23 +22,57 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = Record<string, Record<string, string>>;
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  SignInForm: TestComponent;
+  SignUpForm: TestComponent;
+  ForgotPasswordForm: TestComponent;
+  ResetPasswordForm: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...distRuntime };
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      SignInForm: dist.SignInForm as TestComponent,
+      SignUpForm: dist.SignUpForm as TestComponent,
+      ForgotPasswordForm: dist.ForgotPasswordForm as TestComponent,
+      ResetPasswordForm: dist.ResetPasswordForm as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any): Promise<string> {
+async function renderWithVoice(element: ReactNode): Promise<string> {
   const {
     h,
     renderToString,
@@ -58,7 +92,7 @@ async function renderWithVoice(element: any): Promise<string> {
   );
 }
 
-async function renderWithoutVoice(element: any): Promise<string> {
+async function renderWithoutVoice(element: ReactNode): Promise<string> {
   const { h, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -67,7 +101,7 @@ async function renderWithoutVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("SignInForm renders its copy from the voice object", async () => {
+void test("SignInForm renders its copy from the voice object", async () => {
   const { h, SignInForm, fixtureVoice } = await loadRuntime();
   const props = {
     email: "",
@@ -100,7 +134,7 @@ test("SignInForm renders its copy from the voice object", async () => {
   await assert.rejects(() => renderWithoutVoice(h(SignInForm, props)), /no VoiceProvider found/);
 });
 
-test("SignUpForm renders its copy from the voice object", async () => {
+void test("SignUpForm renders its copy from the voice object", async () => {
   const { h, SignUpForm, fixtureVoice } = await loadRuntime();
   const props = {
     displayName: "",
@@ -133,7 +167,7 @@ test("SignUpForm renders its copy from the voice object", async () => {
   );
 });
 
-test("ForgotPasswordForm renders its copy from the voice object", async () => {
+void test("ForgotPasswordForm renders its copy from the voice object", async () => {
   const { h, ForgotPasswordForm, fixtureVoice } = await loadRuntime();
   const props = { email: "", onEmailChange: noop, onSubmit: noop, signInHref: "/sign-in" };
   const html = await renderWithVoice(h(ForgotPasswordForm, props));
@@ -150,7 +184,7 @@ test("ForgotPasswordForm renders its copy from the voice object", async () => {
   );
 });
 
-test("ResetPasswordForm renders its copy from the voice object", async () => {
+void test("ResetPasswordForm renders its copy from the voice object", async () => {
   const { h, ResetPasswordForm, fixtureVoice } = await loadRuntime();
   const props = { password: "", onPasswordChange: noop, onSubmit: noop };
   const html = await renderWithVoice(h(ResetPasswordForm, props));

@@ -16,24 +16,60 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const { sanitizeStoryPart, storyId, storyNameFromExport, parseStoryFile } = await import(
+// The tools/visualRegression modules are plain .mjs with no type
+// declarations, so the dynamic imports are typed here from the
+// modules' actual exports (signatures verified against the sources).
+type ParsedStoryFile = { title: string | null; storyExports: string[] };
+type StoryGraphModule = {
+  sanitizeStoryPart: (part: string) => string;
+  storyId: (title: string, exportName: string) => string;
+  storyNameFromExport: (key: string) => string;
+  parseStoryFile: (text: string) => ParsedStoryFile;
+};
+type ScopeResult = { mode: string; reasons: string[]; standard: string[]; narrow: string[] };
+type ScopeModule = {
+  computeScope: (input: { repoRoot: string; changedFiles: string[]; forceFull?: boolean }) => ScopeResult;
+  isFallbackPath: (file: string) => boolean;
+};
+type CoverageRow = { group: string; theme: string; stories: number; baselines: number };
+type BaselineFiles = Map<string, Set<string>>;
+type CoverageListingModule = {
+  buildCoverageRows: (scope: { standard: string[]; narrow: string[] }, baselineFiles: BaselineFiles) => CoverageRow[];
+  generateCoverageDocs: (repoRoot: string, docs: string) => string;
+  readBaselineFiles: (repoRoot: string) => BaselineFiles;
+  renderCoverageTable: (rows: CoverageRow[]) => string;
+  themeOfStory: (id: string) => string;
+};
+type StoryIndexEntry = { file: string; base: string; exportSlug: string; storyId: string };
+type StoryIndex = { byId: Map<string, StoryIndexEntry>; byFileKey: Map<string, StoryIndexEntry> };
+type CommittedBaseline = { storyId: string; theme: string; narrow: boolean; relPath: string };
+type ParsedBaselineFileName = { base: string; exportSlug: string; narrow: boolean; theme: string };
+type BaselineResolverModule = {
+  baselineRelPath: (index: StoryIndex, storyId: string, theme: string, narrow?: boolean) => string | null;
+  listCommittedBaselines: (repoRoot: string) => { index: StoryIndex; baselines: CommittedBaseline[]; orphans: string[] };
+  parseBaselineFileName: (name: string) => ParsedBaselineFileName | null;
+};
+
+const { sanitizeStoryPart, storyId, storyNameFromExport, parseStoryFile } = (await import(
   join(repoRoot, "tools/visualRegression/storyGraph.mjs")
-);
-const { computeScope, isFallbackPath } = await import(
+)) as unknown as StoryGraphModule;
+const { computeScope, isFallbackPath } = (await import(
   join(repoRoot, "tools/visualRegression/scope.mjs")
-);
+)) as unknown as ScopeModule;
 const {
   buildCoverageRows,
   generateCoverageDocs,
   readBaselineFiles,
   renderCoverageTable,
   themeOfStory,
-} = await import(join(repoRoot, "tools/visualRegression/coverageListing.mjs"));
-const { baselineRelPath, listCommittedBaselines, parseBaselineFileName } = await import(
+} = (await import(
+  join(repoRoot, "tools/visualRegression/coverageListing.mjs")
+)) as unknown as CoverageListingModule;
+const { baselineRelPath, listCommittedBaselines, parseBaselineFileName } = (await import(
   join(repoRoot, "tools/visualRegression/baselineResolver.mjs")
-);
+)) as unknown as BaselineResolverModule;
 
-test("story id derivation mirrors Storybook's sanitize + startCase", () => {
+void test("story id derivation mirrors Storybook's sanitize + startCase", () => {
   assert.equal(sanitizeStoryPart("Pages/Eciperay/RecipesPage"), "pages-eciperay-recipespage");
   assert.equal(storyNameFromExport("CookLogFormOpen"), "Cook Log Form Open");
   assert.equal(storyNameFromExport("Default"), "Default");
@@ -44,7 +80,7 @@ test("story id derivation mirrors Storybook's sanitize + startCase", () => {
   assert.equal(storyId("Pages/Eciperay", "MealPlans"), "pages-eciperay--meal-plans");
 });
 
-test("parseStoryFile reads the meta title, not fixture titles", () => {
+void test("parseStoryFile reads the meta title, not fixture titles", () => {
   const text = [
     'import type { Meta, StoryObj } from "@storybook/react-native";',
     "const meta = {",
@@ -62,7 +98,7 @@ test("parseStoryFile reads the meta title, not fixture titles", () => {
   assert.deepEqual(parsed.storyExports, ["Default", "Empty"]);
 });
 
-test("parseStoryFile falls back to the unique slash-bearing title", () => {
+void test("parseStoryFile falls back to the unique slash-bearing title", () => {
   const text = [
     "export default {",
     '  title: "Widgets/Button",',
@@ -103,7 +139,7 @@ function syntheticRepo() {
   return root;
 }
 
-test("mapper: changed files map to story ids through the import graph", () => {
+void test("mapper: changed files map to story ids through the import graph", () => {
   const root = syntheticRepo();
   const leaf = computeScope({ repoRoot: root, changedFiles: ["src/widgets/Leaf.tsx"] });
   assert.equal(leaf.mode, "scoped");
@@ -139,7 +175,7 @@ test("mapper: changed files map to story ids through the import graph", () => {
   assert.deepEqual(docsOnly.narrow, []);
 });
 
-test("fallback: shared/harness paths force the full set", () => {
+void test("fallback: shared/harness paths force the full set", () => {
   const root = syntheticRepo();
   const triggers = [
     "src/tokens/spacing.ts",
@@ -164,7 +200,7 @@ test("fallback: shared/harness paths force the full set", () => {
   assert.equal(mixed.mode, "full");
 });
 
-test("fallback: deleted src files, unparseable stories, explicit override", () => {
+void test("fallback: deleted src files, unparseable stories, explicit override", () => {
   const root = syntheticRepo();
   const deleted = computeScope({ repoRoot: root, changedFiles: ["src/widgets/Gone.tsx"] });
   assert.equal(deleted.mode, "full");
@@ -176,7 +212,7 @@ test("fallback: deleted src files, unparseable stories, explicit override", () =
   assert.match(broken.reasons[0], /Broken\.stories\.tsx/);
 });
 
-test("coverage listing: rows derive from the scope and the files on disk (#284)", () => {
+void test("coverage listing: rows derive from the scope and the files on disk (#284)", () => {
   const scope = {
     standard: [
       "pages-eciperay-recipespage--default",
@@ -210,7 +246,7 @@ test("coverage listing: rows derive from the scope and the files on disk (#284)"
   assert.match(table, /\| \*\*Total\*\*.*\| +\*\*4\*\* \| +\*\*3\*\* \|/);
 });
 
-test("colocated baselines resolve through the story index (#530)", () => {
+void test("colocated baselines resolve through the story index (#530)", () => {
   const { index, baselines, orphans } = listCommittedBaselines(repoRoot);
   // No orphans: every committed baseline PNG sits under a
   // __snapshots__/ directory and names a story file + export in
@@ -235,7 +271,7 @@ test("colocated baselines resolve through the story index (#530)", () => {
   assert.equal(baselineRelPath(index, "pages-eciperay-nope--default", "light_warmHarvest"), null);
 });
 
-test("isFallbackPath classifies the guardrail list", () => {
+void test("isFallbackPath classifies the guardrail list", () => {
   assert.equal(isFallbackPath("tools/visualRegression/scope.mjs"), true);
   assert.equal(isFallbackPath("src/widgets/actions/Button.tsx"), false);
   assert.equal(isFallbackPath("metro.config.js"), true);
@@ -254,7 +290,7 @@ test("isFallbackPath classifies the guardrail list", () => {
 // set. This runs unconditionally — it does not depend on the
 // baselines being complete, so an orphaned baseline (a renamed
 // or removed story's PNG) is caught on the PR that causes it.
-function assertBaselinesDerivable(scope: any, baselineFiles: any) {
+function assertBaselinesDerivable(scope: ScopeResult, baselineFiles: BaselineFiles) {
   const standard = new Set(scope.standard);
   const narrow = new Set(scope.narrow);
   for (const files of baselineFiles.values()) {
@@ -279,16 +315,16 @@ function assertBaselinesDerivable(scope: any, baselineFiles: any) {
 // PR only (see enforceBaselineGate below): baselines are
 // generated there, so an ordinary PR may legitimately add a
 // story whose baseline does not exist yet.
-function assertScopeCoveredByBaselines(scope: any, baselineFiles: any) {
+function assertScopeCoveredByBaselines(scope: ScopeResult, baselineFiles: BaselineFiles) {
   for (const id of scope.standard) {
     assert.ok(
-      baselineFiles.get(themeOfStory(id)).has(`${id}.png`),
+      baselineFiles.get(themeOfStory(id))?.has(`${id}.png`),
       `missing committed baseline for ${id} (${themeOfStory(id)})`,
     );
   }
   for (const id of scope.narrow) {
     assert.ok(
-      baselineFiles.get("light_warmHarvest").has(`${id}-narrow.png`),
+      baselineFiles.get("light_warmHarvest")?.has(`${id}-narrow.png`),
       `missing committed narrow baseline for ${id}`,
     );
   }
@@ -313,7 +349,7 @@ function assertScopeCoveredByBaselines(scope: any, baselineFiles: any) {
 // the release ships.
 const enforceBaselineGate = process.env.DSVR_ENFORCE_BASELINE_GATE === "true";
 
-test("real repo: derived capture set matches the committed baselines", () => {
+void test("real repo: derived capture set matches the committed baselines", () => {
   // Completeness gate (issue #128): the mapper's story inventory
   // and the committed baselines must agree in BOTH directions —
   // every baseline derivable and the coverage listing in

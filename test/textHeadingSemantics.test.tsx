@@ -35,18 +35,21 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
-test("Text defaults heading variants to the header role with a level (#256)", () => {
+void test("Text defaults heading variants to the header role with a level (#256)", () => {
   const source = readCode("src/widgets/data/Text.tsx");
   assert.match(
     source,
-    /accessibilityRole \?\? \(headingLevel !== undefined \? "header" : undefined\)/,
+    /accessibilityRole \?\? \(headingLevel === undefined \? undefined : "header"\)/,
     "Text must default heading/subheading variants to the RN header role",
   );
   assert.match(
@@ -65,7 +68,7 @@ test("Text defaults heading variants to the header role with a level (#256)", ()
     "the effective role must be the rendered one: rest's web role spreads last, so it is checked before accessibilityRole",
   );
 });
-test("the translator passes aria-level on web and drops it on native (#256)", () => {
+void test("the translator passes aria-level on web and drops it on native (#256)", () => {
   const source = readCode("src/widgets/accessibility.ts");
   assert.match(source, /"aria-level": ariaLevel/, "web path must forward aria-level");
   assert.match(
@@ -77,24 +80,40 @@ test("the translator passes aria-level on web and drops it on native (#256)", ()
 
 // Runtime imports are lazy, like pageWebAria.test.ts, so the
 // source-scan tests above still run when the build output is missing.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  Text: TestComponent;
+  SectionHeading: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Text: dist.Text as TestComponent,
+      SectionHeading: dist.SectionHeading as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -109,7 +128,7 @@ function assertNoLeak(html: string) {
   assert.ok(!/accessibilityrole/i.test(html), "accessibilityrole must not leak to the DOM");
   assert.ok(!html.includes("[object Object]"), "no stringified object in the DOM");
 }
-test("SSR: heading and subheading Text render heading semantics (#256)", async () => {
+void test("SSR: heading and subheading Text render heading semantics (#256)", async () => {
   const { Text } = await loadRuntime();
   const heading = await renderToHtml(<Text variant="heading">Welcome back</Text>);
   assert.ok(
@@ -153,7 +172,7 @@ test("SSR: heading and subheading Text render heading semantics (#256)", async (
   assert.ok(!label.includes("aria-level"), "label must not carry aria-level");
   assertNoLeak(label);
 });
-test("SectionHeading states header role and level 2 explicitly (#317)", () => {
+void test("SectionHeading states header role and level 2 explicitly (#317)", () => {
   const source = readCode("src/widgets/content/SectionHeading.tsx");
   assert.match(
     source,
@@ -161,7 +180,7 @@ test("SectionHeading states header role and level 2 explicitly (#317)", () => {
     "SectionHeading must render its subheading Text with accessibilityRole header and aria-level 2",
   );
 });
-test("SSR: SectionHeading renders as a level-2 heading (#317)", async () => {
+void test("SSR: SectionHeading renders as a level-2 heading (#317)", async () => {
   const { SectionHeading } = await loadRuntime();
   const html = await renderToHtml(<SectionHeading>Ingredients</SectionHeading>);
   assert.ok(html.includes('role="heading"'), `expected role=heading in: ${html.slice(0, 400)}`);
@@ -169,7 +188,7 @@ test("SSR: SectionHeading renders as a level-2 heading (#317)", async () => {
   assert.ok(html.includes("Ingredients"), "the section label must render");
   assertNoLeak(html);
 });
-test("SSR: both role props — a rendered button keeps no aria-level (#256)", async () => {
+void test("SSR: both role props — a rendered button keeps no aria-level (#256)", async () => {
   const { Text } = await loadRuntime();
   // rest's role spreads last at render, so this renders a button —
   // it must not keep the heading variant's aria-level.
@@ -182,7 +201,7 @@ test("SSR: both role props — a rendered button keeps no aria-level (#256)", as
   assert.ok(!html.includes("aria-level"), "a rendered button must not carry aria-level");
   assertNoLeak(html);
 });
-test("SSR: both role props — a rendered heading keeps its level (#256)", async () => {
+void test("SSR: both role props — a rendered heading keeps its level (#256)", async () => {
   const { Text } = await loadRuntime();
   // Reverse the roles: this renders a heading, so it keeps level 1.
   const html = await renderToHtml(
@@ -194,7 +213,7 @@ test("SSR: both role props — a rendered heading keeps its level (#256)", async
   assert.ok(html.includes('aria-level="1"'), "a rendered heading keeps the variant's level");
   assertNoLeak(html);
 });
-test("SSR: a caller-supplied aria-level wins; an explicit undefined keeps the generated level (#256)", async () => {
+void test("SSR: a caller-supplied aria-level wins; an explicit undefined keeps the generated level (#256)", async () => {
   const { Text } = await loadRuntime();
   const explicit = await renderToHtml(
     <Text variant="heading" aria-level={3}>
@@ -220,7 +239,7 @@ test("SSR: a caller-supplied aria-level wins; an explicit undefined keeps the ge
   );
   assertNoLeak(undef);
 });
-test("SSR: body Text has no heading role; a caller role wins (#256)", async () => {
+void test("SSR: body Text has no heading role; a caller role wins (#256)", async () => {
   const { Text } = await loadRuntime();
   const body = await renderToHtml(<Text>Plain text</Text>);
   assert.ok(!body.includes('role="heading"'), `body must not be a heading: ${body.slice(0, 400)}`);

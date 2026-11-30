@@ -77,7 +77,7 @@ function readCode(rel: string) {
 const storyLinks = readCode("apps/storybook/storyLinks.ts");
 const app = readCode("apps/storybook/App.tsx");
 
-test("storyLinks.ts is import-free and exports the resolver + wrapper factory (#300)", () => {
+void test("storyLinks.ts is import-free and exports the resolver + wrapper factory (#300)", () => {
   assert.doesNotMatch(storyLinks, /^\s*import\s/m);
   assert.doesNotMatch(storyLinks, /require\(/);
   assert.match(
@@ -95,12 +95,12 @@ test("storyLinks.ts is import-free and exports the resolver + wrapper factory (#
   assert.match(storyLinks, /path=\$\{encodeURIComponent\(url\)\}/);
 });
 
-test("App.tsx wraps react-native's Linking.openURL at module scope (#300)", () => {
+void test("App.tsx wraps react-native's Linking.openURL at module scope (#300)", () => {
   assert.match(app, /import \{ Linking as RNLinking, LogBox, View \} from "react-native";/);
-  assert.match(app, /import \{ createStoryLinkOpenURL \} from "\.\/storyLinks";/);
+  assert.match(app, /import \{ createStoryLinkOpenURL, type OpenURL \} from "\.\/storyLinks";/);
   assert.match(
     app,
-    /RNLinking\.openURL = createStoryLinkOpenURL\(\s*RNLinking\.openURL\.bind\(RNLinking\),\s*Linking\.createURL\("browse"\),\s*\);/,
+    /rnLinking\.openURL = createStoryLinkOpenURL\(\s*rnLinking\.openURL\.bind\(rnLinking\),\s*ExpoLinking\.createURL\("browse"\),\s*\);/
   );
   // The host's pre-existing deep-link handling still owns what
   // browse/capture URLs mean; browse is recognized in both of
@@ -110,7 +110,7 @@ test("App.tsx wraps react-native's Linking.openURL at module scope (#300)", () =
   assert.match(app, /parsed\.hostname === "browse" \|\| parsed\.path === "browse"\) return null;/);
 });
 
-test("App.tsx logs a routed story press as DS LINK <path> (#300)", () => {
+void test("App.tsx logs a routed story press as DS LINK <path> (#300)", () => {
   assert.match(app, /function logStoryLink\(url: string\)/);
   // The logged value is the routed path parameter — not
   // parsed.path, which IS "browse" in the Expo Go shape and
@@ -125,13 +125,13 @@ test("App.tsx logs a routed story press as DS LINK <path> (#300)", () => {
   assert.equal(app.match(/logStoryLink\(url\);/g)?.length, 2);
 });
 
-test("web Storybook never references the native link routing (#300)", () => {
+void test("web Storybook never references the native link routing (#300)", () => {
   for (const rel of [".storybook/main.ts", ".storybook/preview.tsx"]) {
     assert.doesNotMatch(readCode(rel), /storyLinks/, `${rel} must not load storyLinks`);
   }
 });
 
-test("premise: fixtures and stories still pass root-relative hrefs (#300)", () => {
+void test("premise: fixtures and stories still pass root-relative hrefs (#300)", () => {
   const fixtures = readFileSync(join(root, "src/pages/shared/fixtures.ts"), "utf8");
   assert.match(fixtures, /href: "\//);
   let storyFilesWithAppHrefs = 0;
@@ -153,9 +153,16 @@ test("premise: fixtures and stories still pass root-relative hrefs (#300)", () =
 // Behavioral checks execute the real module through jiti — its
 // import-freedom (pinned above) is what makes that possible in
 // plain node, with no react-native runtime present.
-let modulePromise;
-function loadStoryLinks() {
-  modulePromise ??= createJiti(import.meta.url).import(join(root, "apps/storybook/storyLinks.ts"));
+type OpenURL = (url: string) => Promise<void>;
+type StoryLinksModule = {
+  resolveStoryLink: (url: string, browseUrl: string) => string;
+  createStoryLinkOpenURL: (openURL: OpenURL, browseUrl: string) => OpenURL;
+};
+let modulePromise: Promise<StoryLinksModule> | undefined;
+function loadStoryLinks(): Promise<StoryLinksModule> {
+  modulePromise ??= createJiti(import.meta.url).import<StoryLinksModule>(
+    join(root, "apps/storybook/storyLinks.ts"),
+  );
   return modulePromise;
 }
 
@@ -166,7 +173,7 @@ function loadStoryLinks() {
 const NATIVE_BROWSE = "spudlyds://browse";
 const EXPO_GO_BROWSE = "exp://192.168.1.10:8081/--/browse";
 
-test("resolveStoryLink routes app-style paths to the browse URL (#300)", async () => {
+void test("resolveStoryLink routes app-style paths to the browse URL (#300)", async () => {
   const { resolveStoryLink } = await loadStoryLinks();
   assert.equal(
     resolveStoryLink("/recipes/tuscan-chicken", NATIVE_BROWSE),
@@ -197,7 +204,7 @@ test("resolveStoryLink routes app-style paths to the browse URL (#300)", async (
   );
 });
 
-test("resolveStoryLink passes scheme-bearing URLs through untouched (#300)", async () => {
+void test("resolveStoryLink passes scheme-bearing URLs through untouched (#300)", async () => {
   const { resolveStoryLink } = await loadStoryLinks();
   for (const url of [
     "https://example.com/recipes/mushroom-stroganoff",
@@ -211,7 +218,7 @@ test("resolveStoryLink passes scheme-bearing URLs through untouched (#300)", asy
   }
 });
 
-test("createStoryLinkOpenURL: pass-through keeps the original promise exactly (#300)", async () => {
+void test("createStoryLinkOpenURL: pass-through keeps the original promise exactly (#300)", async () => {
   const { createStoryLinkOpenURL } = await loadStoryLinks();
   const seen: string[] = [];
   const sentinel = Promise.resolve();
@@ -229,7 +236,7 @@ test("createStoryLinkOpenURL: pass-through keeps the original promise exactly (#
   await assert.rejects(failing("mailto:legal@example.com"), /no handler/);
 });
 
-test("createStoryLinkOpenURL: app paths open rewritten; a refusal is absorbed (#300)", async () => {
+void test("createStoryLinkOpenURL: app paths open rewritten; a refusal is absorbed (#300)", async () => {
   const { createStoryLinkOpenURL } = await loadStoryLinks();
   const seen: string[] = [];
   const wrapped = createStoryLinkOpenURL((url: string) => {

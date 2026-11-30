@@ -3,7 +3,6 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Row } from "../layout/Row.js";
 import type { RowProps } from "../layout/Row.js";
-import { tokens } from "../../tokens/index.js";
 
 export type ButtonRowProps = Omit<RowProps, "gap" | "top" | "wrap"> & {
   /**
@@ -99,14 +98,14 @@ export function ButtonRow({ children, equal = false, ...rest }: ButtonRowProps) 
       </Row>
     );
   }
-  const items = flattenRowChildren(children);
+  const items = flattenRowChildren(children as ReactNode);
   // Generated keys must stay distinct from every caller-supplied key
   // in the row (a caller key of `button-1` on the first button and no
   // key on the second would otherwise give both siblings `button-1`),
   // so collect the explicit keys first and skip any that collide.
   const explicitKeys = new Set(
     items.flatMap((item) =>
-      isValidElement(item) && (item as ReactElement).key != null
+      isValidElement(item) && (item as ReactElement).key !== null
         ? [String((item as ReactElement).key)]
         : [],
     ),

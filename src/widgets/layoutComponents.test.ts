@@ -68,8 +68,8 @@ const searchFieldSource = readFileSync(join(componentsDir, "form/SearchField.tsx
 const fieldShellSource = readFileSync(join(componentsDir, "form/FieldShell.tsx"), "utf8");
 const buttonCode = code("actions/Button.tsx");
 
-test("the layout components are exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("the layout components are exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of ["ButtonRow", "FieldRow", "Center"]) {
     assert.equal(
       typeof dist[name],
@@ -133,7 +133,7 @@ test("the layout components are exported from the built internal components barr
   }
 });
 
-test("ButtonRow owns the action bar's gap and wrap; separation from preceding content is the parent's", () => {
+void test("ButtonRow owns the action bar's gap and wrap; separation from preceding content is the parent's", () => {
   // #746 (Option B): no styled root — both branches render a
   // Row carrying the gap, wrap, and top alignment in props.
   assert.match(buttonRowCode, /<Row wrap gap="m" top \{\.\.\.rest\}>/);
@@ -144,7 +144,7 @@ test("ButtonRow owns the action bar's gap and wrap; separation from preceding co
   assert.match(buttonRowCode, /Omit<RowProps, "gap" \| "top" \| "wrap">/);
 });
 
-test("FieldRow owns the search row's gap and stretch — the equal-height contract (#476)", () => {
+void test("FieldRow owns the search row's gap and stretch — the equal-height contract (#476)", () => {
   // #746: FieldRow is a function component rendering Row — the
   // gap/stretch ownership is pinned on the Row it renders.
   assert.match(
@@ -154,7 +154,7 @@ test("FieldRow owns the search row's gap and stretch — the equal-height contra
   assert.match(fieldRowCode, /Omit<RowProps, "gap" \| "stretch">/);
 });
 
-test("FieldRow's field types fill the row height on their grow path (#476)", () => {
+void test("FieldRow's field types fill the row height on their grow path (#476)", () => {
   const searchFieldCode = readFileSync(join(componentsDir, "form/SearchField.tsx"), "utf8");
   const textFieldCode = readFileSync(join(componentsDir, "form/TextField.tsx"), "utf8");
   const selectFieldCode = code("form/SelectField.tsx");
@@ -171,7 +171,7 @@ test("FieldRow's field types fill the row height on their grow path (#476)", () 
   assert.match(selectFieldCode, /<StyledTrigger\s+\{\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)\}/);
 });
 
-test("Center centers a single child on boolean dimensions, with a semantic fill variant", () => {
+void test("Center centers a single child on boolean dimensions, with a semantic fill variant", () => {
   // #746 (Option B): no styled root — the booleans translate to
   // Col's semantic props in code: horizontal is the cross axis
   // (center, or stretch when off), vertical the main axis
@@ -190,7 +190,7 @@ test("Center centers a single child on boolean dimensions, with a semantic fill 
   );
 });
 
-test("no layout component offers step, role, or margin props", () => {
+void test("no layout component offers step, role, or margin props", () => {
   for (const [name, src] of [
     ["ButtonRow", buttonRowCode],
     ["FieldRow", fieldRowCode],
@@ -204,7 +204,7 @@ test("no layout component offers step, role, or margin props", () => {
   }
 });
 
-test("Button's grow keeps a content-sized basis in both forms (no wrapping-row collapse)", () => {
+void test("Button's grow keeps a content-sized basis in both forms (no wrapping-row collapse)", () => {
   const spreads = buttonCode.match(
     /\{\.\.\.\(grow && rest\.flex === undefined\s+\? \{ flexGrow: 1, flexShrink: 0, flexBasis: "auto", maxWidth: "100%" \}\s+: null\)\}/g,
   );
@@ -214,13 +214,13 @@ test("Button's grow keeps a content-sized basis in both forms (no wrapping-row c
     "both Button forms must spread the content-basis grow shape, displaced by a caller-passed flex and capped at the row's width — a zero basis (flex: 1) collapses a growing button in a wrapping row on native (PR #314's Start Cooking)",
   );
   assert.ok(
-    !/\{\.\.\.\(grow \? \{ flex: 1 \}/.test(buttonCode),
+    !buttonCode.includes('{...(grow ? { flex: 1 }'),
     "Button's grow must never spread flex: 1 (zero basis — the wrapping-row collapse)",
   );
 });
 
-test("the filter-bar shells are exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("the filter-bar shells are exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     dist.FilterBar,
     undefined,
@@ -238,7 +238,7 @@ test("the filter-bar shells are exported from the built internal components barr
   );
 });
 
-test("TextField's grow prop flexes the field's root, and only when set (#119)", () => {
+void test("TextField's grow prop flexes the field's root, and only when set (#119)", () => {
   assert.match(
     textFieldSource,
     /grow\?: boolean;/,
@@ -251,7 +251,7 @@ test("TextField's grow prop flexes the field's root, and only when set (#119)", 
   );
 });
 
-test("SearchField's grow prop flexes the field's root, and only when set", () => {
+void test("SearchField's grow prop flexes the field's root, and only when set", () => {
   assert.match(
     searchFieldSource,
     /grow\?: boolean;/,

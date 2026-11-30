@@ -47,14 +47,17 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
-test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
+void test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   assert.match(
     code,
@@ -68,7 +71,7 @@ test("the list variant flexes on native so it bounds its list within the shell f
   );
 });
 
-test("the default variant flexes on native so form shell pages bound their scroll region (#676)", () => {
+void test("the default variant flexes on native so form shell pages bound their scroll region (#676)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   assert.match(
     code,
@@ -103,7 +106,7 @@ test("the default variant flexes on native so form shell pages bound their scrol
   );
 });
 
-test("the container resolves the caller's gap over its own 16px default (#299)", () => {
+void test("the container resolves the caller's gap over its own 16px default (#299)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   // Scoped to the outer Col: the raw caller gap is forwarded to
   // AuthContent (which resolves it the same way before touching
@@ -114,7 +117,7 @@ test("the container resolves the caller's gap over its own 16px default (#299)",
     code.indexOf("style={composedStyle}"),
   );
   assert.ok(
-    !/gap=\{gap\}/.test(outerCol),
+    !outerCol.includes('gap={gap}'),
     "an unconditional gap={gap} passes gap={undefined} when no caller gap exists, clobbering the static 16px gap on web",
   );
   // #746 (Option B): there is no styled static gap to protect —
@@ -130,7 +133,7 @@ test("the container resolves the caller's gap over its own 16px default (#299)",
   );
   assert.match(
     code,
-    /\{\.\.\.\(outerGap\.size !== undefined \? \{ gap: outerGap\.size \} : null\)\}/,
+    /\{\.\.\.\(outerGap\.size === undefined \? null : \{ gap: outerGap\.size \}\)\}/,
     "the resolved gap reaches Col via a conditional spread so a non-scale numeric gap (which rides the style channel) leaves Col's gap unset",
   );
 });
@@ -138,24 +141,41 @@ test("the container resolves the caller's gap over its own 16px default (#299)",
 // Runtime imports are lazy (inside the SSR tests) so the source scan
 // above still runs and reports when the build output is missing or
 // broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  ScreenContainer: import("react").ComponentType<Record<string, unknown>>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      ScreenContainer: dist.ScreenContainer as Runtime["ScreenContainer"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
@@ -166,14 +186,14 @@ async function renderToHtml(element: any) {
 }
 
 /** The generated CSS declarations for one class in the SSR style block. */
-function declarationsFor(html: string, className: any) {
-  const match = html.match(new RegExp(String.raw`\.${className}\{([^}]*)\}`));
+function declarationsFor(html: string, className: string) {
+  const match = new RegExp(String.raw`\.${className}\{([^}]*)\}`).exec(html);
   return match ? match[1] : "";
 }
 
 /** The gap value (e.g. "16px") the named element's classes generate, or null. */
-function renderedGap(html: string, elementName: any) {
-  const element = html.match(new RegExp(`<div name="${elementName}" class="([^"]*)"`));
+function renderedGap(html: string, elementName: string) {
+  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
   assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
   for (const className of element[1].split(/\s+/)) {
     const declarations = declarationsFor(html, className);
@@ -182,7 +202,7 @@ function renderedGap(html: string, elementName: any) {
   }
   return null;
 }
-async function renderShell(props: any) {
+async function renderShell(props: Record<string, unknown> | null) {
   const { ScreenContainer } = await loadRuntime();
   const child = (label: string) => <div key={label}>{label}</div>;
   return renderToHtml(
@@ -193,8 +213,8 @@ async function renderShell(props: any) {
   );
 }
 /** The flex declaration (e.g. "1 0px") the named element's classes generate, or null. */
-function renderedFlex(html: string, elementName: any) {
-  const element = html.match(new RegExp(`<div name="${elementName}" class="([^"]*)"`));
+function renderedFlex(html: string, elementName: string) {
+  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
   assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
   for (const className of element[1].split(/\s+/)) {
     // Tamagui emits one rule block per declaration group under the
@@ -202,13 +222,13 @@ function renderedFlex(html: string, elementName: any) {
     // first (declarationsFor returns the first block only).
     const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
     for (const block of blocks) {
-      const flex = block.match(/\{flex:([^;}]+)/);
+      const flex = /\{flex:([^;}]+)/.exec(block);
       if (flex) return flex[1];
     }
   }
   return null;
 }
-test("SSR: the list variant's column carries NO flex on web (eciperay #526)", async () => {
+void test("SSR: the list variant's column carries NO flex on web (eciperay #526)", async () => {
   const html = await renderShell({
     variant: "list",
   });
@@ -218,7 +238,7 @@ test("SSR: the list variant's column carries NO flex on web (eciperay #526)", as
     "on web the list variant must not generate a flex rule — flex: 1's zero basis collapses the column inside BigFooterShell's space-between shell (the ScreenShell / PR #556 geometry); the bounding flex is native-only",
   );
 });
-test("SSR: the default variant's column carries NO flex on web (#676)", async () => {
+void test("SSR: the default variant's column carries NO flex on web (#676)", async () => {
   const html = await renderShell({});
   assert.equal(
     renderedFlex(html, "ScreenContainer"),
@@ -226,21 +246,21 @@ test("SSR: the default variant's column carries NO flex on web (#676)", async ()
     "on web the default variant must not generate a flex rule — flex: 1's zero basis collapses the column inside BigFooterShell's space-between shell (the ScreenShell / PR #556 geometry); the bounding flex is native-only (#676)",
   );
 });
-test("SSR: the shell's column carries the 16px gap with no caller gap (#299, #547)", async () => {
+void test("SSR: the shell's column carries the 16px gap with no caller gap (#299, #547)", async () => {
   const html = await renderShell(null);
   assert.equal(renderedGap(html, "ScreenContainer"), "16px");
 });
-test("SSR: the shell renders no scroller — the same column carries the 16px gap (#547)", async () => {
+void test("SSR: the shell renders no scroller — the same column carries the 16px gap (#547)", async () => {
   const html = await renderShell({});
   assert.equal(renderedGap(html, "ScreenContainer"), "16px");
 });
-test("SSR: a caller's explicit gap still overrides the shell column's gap (#265/#299)", async () => {
+void test("SSR: a caller's explicit gap still overrides the shell column's gap (#265/#299)", async () => {
   const html = await renderShell({
     gap: 24,
   });
   assert.equal(renderedGap(html, "ScreenContainer"), "24px");
 });
-test("SSR: the auth shell's capped column carries the 16px gap with no caller gap (#299)", async () => {
+void test("SSR: the auth shell's capped column carries the 16px gap with no caller gap (#299)", async () => {
   const html = await renderShell({
     variant: "auth",
   });

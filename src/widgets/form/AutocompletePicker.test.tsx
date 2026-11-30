@@ -5,7 +5,24 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+/**
+ * The status region's own markup: from its role="status" tag
+ * to its closing tag. Announcements must be asserted HERE —
+ * the visible spinner/hint can carry the same words elsewhere
+ * in the page even when the region itself is empty.
+ */
+function statusRegion(html: string) {
+  const at = html.indexOf('role="status"');
+  assert.ok(at !== -1, "the status region is mounted");
+  const end = html.indexOf("</div>", at);
+  assert.ok(end !== -1, "the status region closes");
+  return html.slice(at, end);
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
 function codeOf(rel: string) {
@@ -13,11 +30,11 @@ function codeOf(rel: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const picker = codeOf("src/widgets/form/AutocompletePicker.tsx");
-test("AutocompletePicker is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("AutocompletePicker is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof dist.AutocompletePicker, "function");
 });
-test("the search contract is controlled: text out, results and searching flag in", () => {
+void test("the search contract is controlled: text out, results and searching flag in", () => {
   assert.match(picker, /searchText: string/);
   assert.match(picker, /onSearchTextChange: \(text: string\) => void/);
   assert.match(picker, /searchResults: AutocompletePickerResult\[\]/);
@@ -30,11 +47,11 @@ test("the search contract is controlled: text out, results and searching flag in
   );
   assert.ok(!picker.includes("fetch("), "the picker never fetches — the host runs the search");
 });
-test("while searching, a spinner replaces the results", () => {
+void test("while searching, a spinner replaces the results", () => {
   assert.match(picker, /isSearching \? \(/);
   assert.match(picker, /<Spinner label=\{voice\.autocompletePicker\.searchingLabel\} \/>/);
 });
-test("results render only for a non-empty search, and selected results are not offered again", () => {
+void test("results render only for a non-empty search, and selected results are not offered again", () => {
   assert.match(picker, /searchText\.trim\(\)\.length > 0/);
   assert.match(
     picker,
@@ -43,7 +60,7 @@ test("results render only for a non-empty search, and selected results are not o
   );
   assert.match(picker, /noResultsMessage/, "an empty result set shows the no-results message");
 });
-test("a failed search is its own state: searchError replaces the no-results message (#393)", () => {
+void test("a failed search is its own state: searchError replaces the no-results message (#393)", () => {
   assert.match(picker, /searchError\?: string \| null/);
   assert.match(
     picker,
@@ -65,7 +82,7 @@ test("a failed search is its own state: searchError replaces the no-results mess
     );
   }
 });
-test("selecting a result and removing a selected item report their ids", () => {
+void test("selecting a result and removing a selected item report their ids", () => {
   assert.match(picker, /onSelectResult: \(id: string\) => void/);
   // Selection routes through handleSelectResult (#384: it also
   // returns focus to the search field — see the review-round
@@ -85,7 +102,7 @@ test("selecting a result and removing a selected item report their ids", () => {
     "each chip's × names the item it removes, through the voice formatter (#539)",
   );
 });
-test("selected items render as removable Badge chips inside the field frame, not a list below it (#805)", () => {
+void test("selected items render as removable Badge chips inside the field frame, not a list below it (#805)", () => {
   assert.match(picker, /<StyledFieldFrame testID="autocomplete-picker-field">/);
   assert.match(
     picker,
@@ -103,50 +120,68 @@ test("selected items render as removable Badge chips inside the field frame, not
   );
   assert.ok(!picker.includes("justifyContent=\"space-between\""), "the below-input selected rows are gone");
 });
-test("DS hard rules: type aliases only, no styling props, no react-native import", () => {
+void test("DS hard rules: type aliases only, no styling props, no react-native import", () => {
   assert.ok(!/\binterface\b/.test(picker), "type aliases, never interfaces");
   assert.ok(!picker.includes("react-native"), "no react-native import in the root graph");
   const propsType = picker.slice(picker.indexOf("AutocompletePickerProps"));
   assert.ok(!/style\??:/.test(propsType), "no style prop — the picker owns its styles");
   assert.ok(!propsType.includes("className"), "no className prop");
 });
-test("stories cover the picker's captured states", () => {
+void test("stories cover the picker's captured states", () => {
   const story = readFileSync(join(root, "src/widgets/form/AutocompletePicker.stories.tsx"), "utf8");
   assert.ok(story.includes('title: "Widgets/Form/AutocompletePicker"'));
   for (const name of ["WithResults", "WithSelection", "NoSelection", "Searching", "NoResults", "SearchError"]) {
     assert.ok(story.includes(`export const ${name}`), `missing the ${name} story`);
   }
 });
-let runtimePromise;
-function loadRuntime() {
+
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  AutocompletePicker: TestComponent;
+  MealFormPage: TestComponent;
+  MealPlanFormPage: TestComponent;
+  SearchField: TestComponent;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { MealFormPage }: Record<string, any> =
-      await import("../../../dist/pages/eciperay/MealFormPage.js");
-    const { MealPlanFormPage }: Record<string, any> =
-      await import("../../../dist/pages/eciperay/MealPlanFormPage.js");
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const { MealFormPage } = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
+    const { MealPlanFormPage } = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      MealFormPage,
-      MealPlanFormPage,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      AutocompletePicker: dist.AutocompletePicker as TestComponent,
+      MealFormPage: MealFormPage as TestComponent,
+      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      SearchField: dist.SearchField as TestComponent,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
-    React,
     renderToString,
     TamaguiProvider,
     createTamaguiConfig,
@@ -162,7 +197,7 @@ async function renderToHtml(element: any) {
   );
 }
 const noop = () => null;
-function pickerProps(overrides = {}) {
+function pickerProps(overrides: Record<string, unknown> = {}) {
   return {
     searchText: "",
     onSearchTextChange: noop,
@@ -173,7 +208,7 @@ function pickerProps(overrides = {}) {
     ...overrides,
   };
 }
-test("SSR: results, their details, and the selected chips render for a search", async () => {
+void test("SSR: results, their details, and the selected chips render for a search", async () => {
   const { AutocompletePicker } = await loadRuntime();
   const html = await renderToHtml(
     <AutocompletePicker
@@ -217,7 +252,7 @@ test("SSR: results, their details, and the selected chips render for a search", 
     "a result whose id is already selected must not be offered again",
   );
 });
-test("SSR: the searching state hides the stale results behind the spinner", async () => {
+void test("SSR: the searching state hides the stale results behind the spinner", async () => {
   const { AutocompletePicker } = await loadRuntime();
   const html = await renderToHtml(
     <AutocompletePicker
@@ -236,7 +271,7 @@ test("SSR: the searching state hides the stale results behind the spinner", asyn
   assert.ok(!html.includes("Classic Stuffed Peppers"), "stale results must not render");
   assert.ok(html.includes("Searching"), `expected the searching spinner in: ${html}`);
 });
-test("SSR: a fruitless search shows the no-results message; an empty search shows neither", async () => {
+void test("SSR: a fruitless search shows the no-results message; an empty search shows neither", async () => {
   const { AutocompletePicker } = await loadRuntime();
   const fruitless = await renderToHtml(
     <AutocompletePicker
@@ -261,7 +296,7 @@ test("SSR: a fruitless search shows the no-results message; an empty search show
   assert.ok(!preSearch.includes("Hidden Result"), "results need a search text to render");
   assert.ok(!preSearch.includes("No results found."), "the pre-search state shows no message");
 });
-test("SSR: a failed search shows the error and never the no-results message (#393)", async () => {
+void test("SSR: a failed search shows the error and never the no-results message (#393)", async () => {
   const { AutocompletePicker } = await loadRuntime();
   const html = await renderToHtml(
     <AutocompletePicker
@@ -298,7 +333,7 @@ test("SSR: a failed search shows the error and never the no-results message (#39
     "a failed search must not read as no matches — visibly or in the live region",
   );
 });
-test("SSR: both meal form pages thread searchError to the picker (#393)", async () => {
+void test("SSR: both meal form pages thread searchError to the picker (#393)", async () => {
   const { MealFormPage, MealPlanFormPage } = await loadRuntime();
   const mealHtml = await renderToHtml(<MealFormPage {...mealFormSsrPropsWithSearchError()} />);
   assert.ok(mealHtml.includes("Could not load recipes: network error."));
@@ -389,7 +424,7 @@ function mealPlanFormSsrProps() {
     onSubmit: noop,
   };
 }
-test("SSR: MealFormPage steppers read the selected view-models, not the results (#383)", async () => {
+void test("SSR: MealFormPage steppers read the selected view-models, not the results (#383)", async () => {
   const { MealFormPage } = await loadRuntime();
   const html = await renderToHtml(<MealFormPage {...mealFormSsrProps()} />);
   assert.ok(html.includes("Solo Recipe"), "the selected recipe renders without any results");
@@ -402,7 +437,7 @@ test("SSR: MealFormPage steppers read the selected view-models, not the results 
     "its servings-to-eat stepper renders from the selection (#659)",
   );
 });
-test("SSR: MealPlanFormPage steppers read the selected entries, not the results (#383)", async () => {
+void test("SSR: MealPlanFormPage steppers read the selected entries, not the results (#383)", async () => {
   const { MealPlanFormPage } = await loadRuntime();
   const html = await renderToHtml(<MealPlanFormPage {...mealPlanFormSsrProps()} />);
   assert.ok(html.includes("Quantity · Solo Recipe"), "the quantity stepper renders");
@@ -415,7 +450,7 @@ test("SSR: MealPlanFormPage steppers read the selected entries, not the results 
     "the servings-to-eat stepper renders (#659)",
   );
 });
-describe("autocompletePickerReview", () => {
+void describe("autocompletePickerReview", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = join(here, "../../..");
   function codeOf(rel: string) {
@@ -424,7 +459,7 @@ describe("autocompletePickerReview", () => {
   }
   const picker = codeOf("src/widgets/form/AutocompletePicker.tsx");
   const searchField = codeOf("src/widgets/form/SearchField.tsx");
-  test("SearchField's clear button honors disabled: no press handler, disabled state reported", () => {
+  void test("SearchField's clear button honors disabled: no press handler, disabled state reported", () => {
     assert.match(
       searchField,
       /disabled = false/,
@@ -433,7 +468,7 @@ describe("autocompletePickerReview", () => {
     assert.match(searchField, /disabled=\{disabled\}/, "the input still receives disabled");
     assert.match(
       searchField,
-      /onPress=\{disabled \? undefined : \(\) => onChangeText\(""\)\}/,
+      /onPress=\{disabled \? undefined : \(\) => \{ onChangeText\(""\); \}\}/,
       "a disabled field's clear button carries no press handler, so the clear callback cannot fire",
     );
     assert.match(
@@ -442,7 +477,7 @@ describe("autocompletePickerReview", () => {
       "the clear button reports its disabled state through the platform translator",
     );
   });
-  test("SearchField forwards a ref to its input, and the picker focuses it on selection", () => {
+  void test("SearchField forwards a ref to its input, and the picker focuses it on selection", () => {
     assert.match(searchField, /forwardRef<TamaguiElement, SearchFieldProps>/);
     assert.match(searchField, /ref=\{ref\}/, "the forwarded ref lands on the inner input");
     assert.match(picker, /useRef<TamaguiElement>\(null\)/);
@@ -459,7 +494,7 @@ describe("autocompletePickerReview", () => {
       "result rows select through the focus-returning handler",
     );
   });
-  test("removing a selected item returns focus to the search input through the shared helper", () => {
+  void test("removing a selected item returns focus to the search input through the shared helper", () => {
     assert.match(
       picker,
       /const returnFocusToSearch = \(\) => \{/,
@@ -481,7 +516,7 @@ describe("autocompletePickerReview", () => {
       "no chip calls the raw callback directly, bypassing the focus return",
     );
   });
-  test("the picker mounts a polite live region and its text tracks the search state", () => {
+  void test("the picker mounts a polite live region and its text tracks the search state", () => {
     assert.match(picker, /politeLiveRegionProps/, "the region uses the shared live-region props");
     assert.match(picker, /collapsable=\{false\}/, "the region's node cannot be flattened away");
     assert.match(picker, /statusMessage/, "the region's text is the search-state message");
@@ -510,7 +545,7 @@ describe("autocompletePickerReview", () => {
       "full transparency applies on web only; native keeps the clipped 1×1 region opaque",
     );
   });
-  test("the meal form story hooks seed state from the story's initial values", () => {
+  void test("the meal form story hooks seed state from the story's initial values", () => {
     for (const rel of [
       "src/pages/eciperay/MealFormPage.stories.tsx",
       "src/pages/eciperay/MealPlanFormPage.stories.tsx",
@@ -540,30 +575,37 @@ describe("autocompletePickerReview", () => {
     assert.match(mealPlanStory, /selectedEntries: initialSelectedEntries/);
     assert.match(mealPlanStory, /quantityByKey: initialQuantityByKey/);
   });
-  let runtimePromise;
-  function loadRuntime() {
+  let runtimePromise: Promise<TestRuntime> | undefined;
+  function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
       const reactModule = await import("react");
-      const React = reactModule.default;
-      const { renderToString } = await import("react-dom/server");
-      const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-      const dist: Record<string, any> = await loadInternalDist();
-      const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-      const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+      const React = reactModule.default as Record<string, unknown>;
+      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+      const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+      const dist: Record<string, unknown> = await loadInternalDist();
+      const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+      const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+      const mealFormModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
+      const mealPlanModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
       return {
         React,
         renderToString,
-        TamaguiProvider,
-        ...dist,
-        ...voiceFixtures,
-        ...voiceModule,
+        TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
+        AutocompletePicker: dist.AutocompletePicker as TestComponent,
+        MealFormPage: mealFormModule.MealFormPage as TestComponent,
+        MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
+        SearchField: dist.SearchField as TestComponent,
+        VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+        fixtureVoice: voiceFixtures.fixtureVoice,
       };
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: any) {
+  async function renderToHtml(element: ReactNode) {
     const {
-      React,
       renderToString,
       TamaguiProvider,
       createTamaguiConfig,
@@ -579,39 +621,14 @@ describe("autocompletePickerReview", () => {
     );
   }
 
-  /**
-   * The status region's own markup: from its role="status" tag
-   * to its closing tag. Announcements must be asserted HERE —
-   * the visible spinner/hint can carry the same words elsewhere
-   * in the page even when the region itself is empty.
-   */
-  function statusRegion(html: string) {
-    const at = html.indexOf('role="status"');
-    assert.ok(at !== -1, "the status region is mounted");
-    const end = html.indexOf("</div>", at);
-    assert.ok(end !== -1, "the status region closes");
-    return html.slice(at, end);
-  }
-  const noop = () => null;
-  function pickerProps(overrides = {}) {
-    return {
-      searchText: "",
-      onSearchTextChange: noop,
-      searchResults: [],
-      onSelectResult: noop,
-      selectedItems: [],
-      onRemoveSelectedItem: noop,
-      ...overrides,
-    };
-  }
-  test("SSR: the live region is mounted before any search, with nothing to announce", async () => {
+  void test("SSR: the live region is mounted before any search, with nothing to announce", async () => {
     const { AutocompletePicker } = await loadRuntime();
     const html = await renderToHtml(<AutocompletePicker {...pickerProps()} />);
     assert.ok(html.includes('role="status"'), "the region is mounted in the pre-search state");
     assert.ok(!html.includes("results available"), "no search, no results announcement");
     assert.ok(!html.includes("No results found."), "no search, no no-results announcement");
   });
-  test("SSR: the live region announces the results count and the no-matches message", async () => {
+  void test("SSR: the live region announces the results count and the no-matches message", async () => {
     const { AutocompletePicker } = await loadRuntime();
     const withResults = await renderToHtml(
       <AutocompletePicker
@@ -646,7 +663,7 @@ describe("autocompletePickerReview", () => {
       "the no-results message is inside the region, not just in the visible hint",
     );
   });
-  test("SSR: the live region announces Searching while a search is in flight", async () => {
+  void test("SSR: the live region announces Searching while a search is in flight", async () => {
     const { AutocompletePicker } = await loadRuntime();
     const html = await renderToHtml(
       <AutocompletePicker
@@ -661,7 +678,7 @@ describe("autocompletePickerReview", () => {
       "the searching state is announced inside the region, not just that the region exists",
     );
   });
-  test("SSR: an empty-string searchError is no error — the region announces the no-results message (#393)", async () => {
+  void test("SSR: an empty-string searchError is no error — the region announces the no-results message (#393)", async () => {
     const { AutocompletePicker } = await loadRuntime();
     const html = await renderToHtml(
       <AutocompletePicker
@@ -677,9 +694,9 @@ describe("autocompletePickerReview", () => {
       "an empty-string error falls back to the no-results announcement, not silence",
     );
   });
-  test("SSR: a disabled SearchField's clear control reports aria-disabled; an enabled one does not", async () => {
+  void test("SSR: a disabled SearchField's clear control reports aria-disabled; an enabled one does not", async () => {
     const { SearchField } = await loadRuntime();
-    const renderField = (extra: any) =>
+    const renderField = (extra: Record<string, unknown>) =>
       renderToHtml(<SearchField value="pep" onChangeText={noop} aria-label="Search" {...extra} />);
     const disabledHtml = await renderField({
       disabled: true,

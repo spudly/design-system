@@ -43,7 +43,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 function codeOf(rel: string) {
   const source = readFileSync(join(here, "../../..", rel), "utf8");
@@ -51,16 +54,16 @@ function codeOf(rel: string) {
 }
 const code = codeOf("src/widgets/feedback/Spinner.tsx");
 const stories = codeOf("src/widgets/feedback/Spinner.stories.tsx");
-test("Spinner declares the optional determinate value prop (#178)", () => {
+void test("Spinner declares the optional determinate value prop (#178)", () => {
   assert.match(code, /value\?: number/);
   assert.match(code, /if \(value !== undefined\)/);
   assert.match(code, /<ProgressRing label=\{label\} color=\{color\} value=\{value\}/);
 });
-test("the indeterminate path is the original Tamagui spinner, untouched (#178)", () => {
+void test("the indeterminate path is the original Tamagui spinner, untouched (#178)", () => {
   assert.match(code, /color\.startsWith\("\$"\) \? color\.slice\(1\) : color/);
   assert.match(code, /<TamaguiSpinner color=\{resolvedColor\} aria-label=\{label\}/);
 });
-test("the ring clamps its value and builds the arc from two clipped half-rings (#178)", () => {
+void test("the ring clamps its value and builds the arc from two clipped half-rings (#178)", () => {
   assert.match(code, /Math\.min\(100, Math\.max\(0, value\)\)/);
   // Full track in the theme's progressTrack role, as ProgressBar.
   assert.match(code, /borderColor="\$progressTrack"/);
@@ -78,20 +81,20 @@ test("the ring clamps its value and builds the arc from two clipped half-rings (
   assert.match(code, /Math\.min\(angle, 180\)/);
   assert.match(code, /Math\.max\(angle - 180, 0\)/);
 });
-test("the ring exposes progressbar semantics through the shared translator (#178)", () => {
+void test("the ring exposes progressbar semantics through the shared translator (#178)", () => {
   assert.match(code, /platformAccessibilityProps\(/);
   assert.match(code, /accessibilityRole: accessibilityRole \?\? "progressbar"/);
   assert.match(code, /accessibilityValue: accessibilityValue \?\? \{ min: 0, max: 100, now:/);
   assert.match(code, /accessibilityLabel: accessibilityLabel \?\? label/);
 });
-test("Spinner stays free of react-native-svg and react-native imports (#178)", () => {
+void test("Spinner stays free of react-native-svg and react-native imports (#178)", () => {
   assert.doesNotMatch(code, /from "react-native-svg"/);
   assert.doesNotMatch(code, /from "react-native"/);
   // Stephen's conventions: type aliases only, no interface declarations.
   assert.doesNotMatch(code, /\binterface\s/);
 });
-test("the dist root still loads in plain Node with the ring in its graph (#178)", async () => {
-  const mod: Record<string, any> = await loadInternalDist();
+void test("the dist root still loads in plain Node with the ring in its graph (#178)", async () => {
+  const mod: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof mod.Spinner, "function");
 });
 
@@ -99,24 +102,39 @@ test("the dist root still loads in plain Node with the ring in its graph (#178)"
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time —
 // pageWebAria.test.ts's pattern.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  Spinner: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Spinner: dist.Spinner as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -129,7 +147,7 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-test("SSR: the determinate ring renders its progressbar semantics (#178)", async () => {
+void test("SSR: the determinate ring renders its progressbar semantics (#178)", async () => {
   const { Spinner } = await loadRuntime();
   const html = await renderToHtml(<Spinner value={25} />);
   assert.ok(
@@ -151,7 +169,7 @@ test("SSR: the determinate ring renders its progressbar semantics (#178)", async
     `expected NaN to announce as 0 in: ${nan.slice(0, 600)}`,
   );
 });
-test("stories cover the determinate mode (#178)", () => {
+void test("stories cover the determinate mode (#178)", () => {
   assert.match(stories, /title: "Widgets\/Feedback & Loading\/Spinner"/);
   assert.match(stories, /export const Determinate: Story = \{\s*args: \{ value: 65/);
   assert.match(stories, /export const DeterminateComplete: Story = \{\s*args: \{ value: 100/);

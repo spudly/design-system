@@ -16,9 +16,25 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } = await import(
-  join(repoRoot, "tools/visualRegression/verifyScope.mjs")
-);
+type VerifyScopeDecision = {
+  mode: string;
+  reasons: string[];
+  standard: string[];
+  narrow: string[];
+  stagedCount: number;
+  totalCount: number;
+};
+type VerifyScopeModule = {
+  computeVerifyScope: (args: {
+    baselinesDir: string;
+    stagedDir: string;
+    captureTotal?: number;
+  }) => VerifyScopeDecision;
+  parseBaselineRel: (rel: string) => { storyId: string; narrow: boolean } | null;
+  VERIFY_SCOPE_MAX_STAGED_RATIO: number;
+};
+const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } =
+  (await import(join(repoRoot, "tools/visualRegression/verifyScope.mjs"))) as VerifyScopeModule;
 
 // A synthetic baselines/staged pair: `total` committed baselines
 // under one theme, with the staged tree a byte copy except for the
@@ -41,7 +57,7 @@ function syntheticTrees({ total = 8, changed = [] as string[], added = [] as str
   return { baselines, staged };
 }
 
-test("parseBaselineRel splits story id and narrow suffix", () => {
+void test("parseBaselineRel splits story id and narrow suffix", () => {
   assert.deepEqual(parseBaselineRel("light_warmHarvest/pages-eciperay-recipespage--default.png"), {
     storyId: "pages-eciperay-recipespage--default",
     narrow: false,
@@ -60,7 +76,7 @@ test("parseBaselineRel splits story id and narrow suffix", () => {
   assert.equal(parseBaselineRel("README.md"), null);
 });
 
-test("zero staged files skips the verification pass", () => {
+void test("zero staged files skips the verification pass", () => {
   const { baselines, staged } = syntheticTrees({});
   const decision = computeVerifyScope({ baselinesDir: baselines, stagedDir: staged });
   assert.equal(decision.mode, "skip");
@@ -70,7 +86,7 @@ test("zero staged files skips the verification pass", () => {
   assert.deepEqual(decision.narrow, []);
 });
 
-test("a scoped decision lists only the staged stories", () => {
+void test("a scoped decision lists only the staged stories", () => {
   const rel = "light_warmHarvest/pages-eciperay-page3--default.png";
   const { baselines, staged } = syntheticTrees({ changed: [rel] });
   const decision = computeVerifyScope({ baselinesDir: baselines, stagedDir: staged });
@@ -80,7 +96,7 @@ test("a scoped decision lists only the staged stories", () => {
   assert.deepEqual(decision.narrow, []);
 });
 
-test("a staged standard baseline pulls in its narrow counterpart", () => {
+void test("a staged standard baseline pulls in its narrow counterpart", () => {
   const root = mkdtempSync(join(tmpdir(), "dsvr-verify-scope-"));
   const baselines = join(root, "baselines");
   const staged = join(root, "staged");
@@ -103,7 +119,7 @@ test("a staged standard baseline pulls in its narrow counterpart", () => {
   assert.deepEqual(decision.narrow, ["pages-eciperay-recipespage--default"]);
 });
 
-test("a new baseline with no committed counterpart counts as staged", () => {
+void test("a new baseline with no committed counterpart counts as staged", () => {
   const { baselines, staged } = syntheticTrees({
     added: ["light_quietDawn/pages-memorize-home--default.png"],
   });
@@ -113,7 +129,7 @@ test("a new baseline with no committed counterpart counts as staged", () => {
   assert.deepEqual(decision.standard, ["pages-memorize-home--default"]);
 });
 
-test("a staged set over the ratio falls back to full verification", () => {
+void test("a staged set over the ratio falls back to full verification", () => {
   assert.equal(VERIFY_SCOPE_MAX_STAGED_RATIO, 0.25);
   const changed = [0, 1, 2].map((i) => `light_warmHarvest/pages-eciperay-page${i}--default.png`);
   const { baselines, staged } = syntheticTrees({ changed });
@@ -123,7 +139,7 @@ test("a staged set over the ratio falls back to full verification", () => {
   assert.equal(decision.stagedCount, 3);
 });
 
-test("a staged set exactly at the ratio stays scoped", () => {
+void test("a staged set exactly at the ratio stays scoped", () => {
   const changed = [0, 1].map((i) => `light_warmHarvest/pages-eciperay-page${i}--default.png`);
   const { baselines, staged } = syntheticTrees({ changed });
   const decision = computeVerifyScope({ baselinesDir: baselines, stagedDir: staged });
@@ -132,8 +148,8 @@ test("a staged set exactly at the ratio stays scoped", () => {
   assert.equal(decision.standard.length, 2);
 });
 
-test("the CLI rejects an omitted --capture-total instead of reading it as 0", () => {
-  let error: any = null;
+void test("the CLI rejects an omitted --capture-total instead of reading it as 0", () => {
+  let error: { status?: number; stderr?: Buffer } | null = null;
   try {
     execFileSync(
       "node",
@@ -146,16 +162,16 @@ test("the CLI rejects an omitted --capture-total instead of reading it as 0", ()
       ],
       { stdio: "pipe" },
     );
-  } catch (e) {
-    error = e;
+  } catch (error_) {
+    error = error_ as { status?: number; stderr?: Buffer };
   }
   assert.ok(error, "CLI must fail without --capture-total");
   assert.equal(error.status, 1);
   assert.match(String(error.stderr), /--capture-total <n> are required/);
 });
 
-test("the CLI rejects a --capture-total flag with no operand", () => {
-  let error: any = null;
+void test("the CLI rejects a --capture-total flag with no operand", () => {
+  let error: { status?: number; stderr?: Buffer } | null = null;
   try {
     execFileSync(
       "node",
@@ -169,15 +185,15 @@ test("the CLI rejects a --capture-total flag with no operand", () => {
       ],
       { stdio: "pipe" },
     );
-  } catch (e) {
-    error = e;
+  } catch (error_) {
+    error = error_ as { status?: number; stderr?: Buffer };
   }
   assert.ok(error, "CLI must fail when --capture-total has no operand");
   assert.equal(error.status, 1);
   assert.match(String(error.stderr), /--capture-total <n> are required/);
 });
 
-test("the ratio divides by the capture scope, not the baseline tree", () => {
+void test("the ratio divides by the capture scope, not the baseline tree", () => {
   // A scoped run (#114) captures fewer stories than the full
   // baseline tree holds: 1 staged file is 1/8 of the tree but 1/3
   // of a 3-capture scope — over the threshold, so full verification.

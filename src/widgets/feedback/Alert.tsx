@@ -52,7 +52,7 @@ type AlertAction = {
   onPress: () => void;
 };
 
-export type AlertProps = ColProps & {
+export type AlertProps = Omit<ColProps, "children"> & {
   severity?: AlertSeverity;
   /** Plain-text message. Use `children` instead for rich content; children win when both are given. */
   message?: string;
@@ -111,8 +111,9 @@ export function Alert({
   // info ramp's text is a theme token ($primaryEmphasis), which SVG
   // cannot resolve, so it is read from the active theme (the
   // SectionHeading glyph-ink pattern).
-  const primaryEmphasisVariable = theme["primaryEmphasis"];
+  const primaryEmphasisVariable = theme.primaryEmphasis;
   const iconInk =
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
     severity === "info" && typeof primaryEmphasisVariable?.val === "string"
       ? primaryEmphasisVariable.val
       : styles.text;

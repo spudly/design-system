@@ -34,6 +34,33 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
+type TagColorValues = Record<string, string>;
+
+type TagColorShades = Record<string, { dark: string; light: string }>;
+
+type ThemeSurface = { tagColors: TagColorValues };
+
+type TamaguiConfigSurface = {
+  themes: Record<string, Record<string, { val: string }>>;
+};
+
+type DistSurface = {
+  tagColorNames: string[];
+  defaultTagColorName: string;
+  warmHarvestTagColors: TagColorValues;
+  quietDawnTagColors: TagColorValues;
+  baseTheme: ThemeSurface;
+  eciperayTheme: ThemeSurface;
+  memorizeTheme: ThemeSurface;
+  tagColorNameForHex: (hex: string) => string;
+  resolveTagColorValue: (name: string, values?: TagColorValues) => string;
+  resolveTagColorShade: (name: string, mode: string, shades: TagColorShades) => string;
+  warmHarvestTagColorShades: TagColorShades;
+  quietDawnTagColorShades: TagColorShades;
+  createTamaguiConfig: (theme: ThemeSurface) => TamaguiConfigSurface;
+  createStorybookTamaguiConfig: () => TamaguiConfigSurface;
+};
+
 const {
   tagColorNames,
   defaultTagColorName,
@@ -49,7 +76,7 @@ const {
   quietDawnTagColorShades,
   createTamaguiConfig,
   createStorybookTamaguiConfig,
-}: Record<string, any> = await loadInternalDist();
+} = (await loadInternalDist()) as unknown as DistSurface;
 
 /** The legacy app palette, in display order (the pre-#207 raw hexes). */
 const legacyPalette = [
@@ -67,7 +94,7 @@ const legacyPalette = [
   "#6b7280",
 ];
 
-test("the twelve names cover exactly the legacy palette, as the Warm Harvest values", () => {
+void test("the twelve names cover exactly the legacy palette, as the Warm Harvest values", () => {
   assert.equal(tagColorNames.length, 12);
   assert.deepEqual(
     tagColorNames.map((name: string) => warmHarvestTagColors[name]),
@@ -75,27 +102,27 @@ test("the twelve names cover exactly the legacy palette, as the Warm Harvest val
   );
 });
 
-test("tagColorNameForHex maps every legacy hex to its name, case-insensitively", () => {
+void test("tagColorNameForHex maps every legacy hex to its name, case-insensitively", () => {
   for (const [index, hex] of legacyPalette.entries()) {
     assert.equal(tagColorNameForHex(hex), tagColorNames[index], hex);
     assert.equal(tagColorNameForHex(hex.toUpperCase()), tagColorNames[index], hex);
   }
 });
 
-test("tagColorNameForHex falls back to the default name for unknown stored values", () => {
+void test("tagColorNameForHex falls back to the default name for unknown stored values", () => {
   assert.equal(defaultTagColorName, "gray");
   assert.equal(tagColorNameForHex("#123456"), defaultTagColorName);
   assert.equal(tagColorNameForHex("#b3543f"), defaultTagColorName, "non-palette hex");
   assert.equal(tagColorNameForHex("not-a-color"), defaultTagColorName);
 });
 
-test("resolveTagColorValue resolves names through the given theme's values", () => {
+void test("resolveTagColorValue resolves names through the given theme's values", () => {
   assert.equal(resolveTagColorValue("blue"), "#3b82f6");
   assert.equal(resolveTagColorValue("blue", quietDawnTagColors), quietDawnTagColors.blue);
   assert.equal(resolveTagColorValue("pink", {}), "#ec4899", "missing theme value falls back");
 });
 
-test("stored hexes resolve only through the tagColorNameForHex boundary", () => {
+void test("stored hexes resolve only through the tagColorNameForHex boundary", () => {
   assert.equal(
     resolveTagColorValue(tagColorNameForHex("#3b82f6"), quietDawnTagColors),
     quietDawnTagColors.blue,
@@ -108,7 +135,7 @@ test("stored hexes resolve only through the tagColorNameForHex boundary", () => 
   );
 });
 
-test("both brand themes carry complete, distinct tag color values", () => {
+void test("both brand themes carry complete, distinct tag color values", () => {
   assert.deepEqual(eciperayTheme.tagColors, warmHarvestTagColors);
   assert.deepEqual(memorizeTheme.tagColors, quietDawnTagColors);
   assert.deepEqual(baseTheme.tagColors, warmHarvestTagColors);
@@ -122,7 +149,7 @@ test("both brand themes carry complete, distinct tag color values", () => {
   }
 });
 
-test("registered Tamagui themes expose the active brand's tag hexes", () => {
+void test("registered Tamagui themes expose the active brand's tag hexes", () => {
   const dawn = createTamaguiConfig(memorizeTheme);
   assert.equal(dawn.themes.light.tagBlue.val, quietDawnTagColors.blue);
   assert.equal(dawn.themes.dark.tagPink.val, quietDawnTagColors.pink);
@@ -133,12 +160,12 @@ test("registered Tamagui themes expose the active brand's tag hexes", () => {
   assert.equal(storybook.themes.light_warmHarvest.tagBlue.val, "#3b82f6");
 });
 
-test("the shared tag-color resolver hook ships in the built widgets module", async () => {
-  const hookModule: Record<string, any> = await import("../../dist/widgets/tagColors.js");
+void test("the shared tag-color resolver hook ships in the built widgets module", async () => {
+  const hookModule: Record<string, unknown> = await import("../../dist/widgets/tagColors.js") as Record<string, unknown>;
   assert.equal(typeof hookModule.useTagColorResolver, "function");
 });
 
-test("tag shades resolve per theme and differ dark vs light (#799)", () => {
+void test("tag shades resolve per theme and differ dark vs light (#799)", () => {
   for (const name of tagColorNames) {
     assert.notEqual(warmHarvestTagColorShades[name].dark, warmHarvestTagColorShades[name].light);
     assert.equal(resolveTagColorShade(name, "dark", warmHarvestTagColorShades), warmHarvestTagColorShades[name].dark);

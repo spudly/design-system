@@ -11,7 +11,27 @@ import { setDefaultSkeletonClockFrozen } from "../../src/widgets/feedback/Skelet
 
 import StorybookUIRoot, { view } from "./Storybook";
 import { setCaptureModeActive, setCaptureThemeOverride } from "./captureTheme";
-import { createStoryLinkOpenURL } from "./storyLinks";
+import { createStoryLinkOpenURL, type OpenURL } from "./storyLinks";
+
+// expo-linking's types do not resolve under the side-by-side TS 7 /
+// TS 6 project service (#902 burn-down): every member reads as an
+// error type. Pin the exact surface this host uses behind a typed
+// view of the module; the runtime object is unchanged.
+type ParsedLink = {
+  hostname: string | null;
+  path?: string | null;
+  queryParams?: Record<string, unknown> | null;
+};
+type ExpoLinkingApi = {
+  createURL: (path: string) => string;
+  parse: (url: string) => ParsedLink;
+  getInitialURL: () => Promise<string | null>;
+  addEventListener: (
+    type: "url",
+    listener: (event: { url: string }) => void,
+  ) => { remove: () => void };
+};
+const ExpoLinking = Linking as unknown as ExpoLinkingApi;
 
 // App-side full-content capture module (design-system #137).
 // Required defensively: if the native module is not linked (e.g. a
@@ -20,7 +40,11 @@ import { createStoryLinkOpenURL } from "./storyLinks";
 let captureFullPageNative:
   typeof import("./modules/dsvr-capture/src/index").captureFullPage | null = null;
 try {
-  captureFullPageNative = require("./modules/dsvr-capture/src/index").captureFullPage;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- defensive load of an optionally-linked native module: require() in try/catch is the mechanism; a static import would crash JS-only runtimes.
+  const captureModule = require("./modules/dsvr-capture/src/index") as {
+    captureFullPage: NonNullable<typeof captureFullPageNative>;
+  };
+  captureFullPageNative = captureModule.captureFullPage;
 } catch {
   captureFullPageNative = null;
 }
@@ -35,9 +59,10 @@ try {
 // scheme). Installed at module scope so it is in place before
 // any story renders, in browse and capture mode alike (capture
 // never presses links; the wrap is inert there).
-RNLinking.openURL = createStoryLinkOpenURL(
-  RNLinking.openURL.bind(RNLinking),
-  Linking.createURL("browse"),
+const rnLinking = RNLinking as unknown as { openURL: OpenURL };
+rnLinking.openURL = createStoryLinkOpenURL(
+  rnLinking.openURL.bind(rnLinking),
+  ExpoLinking.createURL("browse"),
 );
 
 // ---------------------------------------------------------------------------
@@ -80,7 +105,7 @@ RNLinking.openURL = createStoryLinkOpenURL(
 type CaptureTarget = { storyId: string; theme?: string; nonce?: string; appCapture: boolean };
 
 function parseCapture(url: string): CaptureTarget | null | undefined {
-  const parsed = Linking.parse(url);
+  const parsed = ExpoLinking.parse(url);
   if (parsed.hostname === "capture") {
     const storyId = (parsed.path ?? "").replace(/^\//, "");
     if (!storyId) return undefined;
@@ -107,10 +132,11 @@ function parseCapture(url: string): CaptureTarget | null | undefined {
 // on-device leaves a visible trace instead of a rejected
 // openURL promise.
 function logStoryLink(url: string) {
-  const parsed = Linking.parse(url);
+  const parsed = ExpoLinking.parse(url);
   const path = parsed.queryParams?.path;
   const isBrowse = parsed.hostname === "browse" || parsed.path === "browse";
   if (isBrowse && typeof path === "string") {
+    // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
     console.log(`DS LINK ${path}`);
   }
 }
@@ -119,14 +145,14 @@ function useCaptureTarget(): CaptureTarget | null {
   const [capture, setCapture] = useState<CaptureTarget | null>(null);
   useEffect(() => {
     let cancelled = false;
-    Linking.getInitialURL().then((url) => {
+    void ExpoLinking.getInitialURL().then((url) => {
       if (!cancelled && url) {
         logStoryLink(url);
         const target = parseCapture(url);
         if (target !== undefined) setCapture(target);
       }
     });
-    const sub = Linking.addEventListener("url", ({ url }) => {
+    const sub = ExpoLinking.addEventListener("url", ({ url }) => {
       logStoryLink(url);
       const target = parseCapture(url);
       if (target !== undefined) setCapture(target);
@@ -144,16 +170,19 @@ function useStoryIndexLog() {
     let logged = false;
     const timer = setInterval(() => {
       if (logged) return;
-      const entries = view._storyIndex?.entries;
+      const entries = (view._storyIndex as { entries?: Record<string, { id: string; type: string }> }).entries;
       if (!entries) return;
       const stories = Object.values(entries).filter((e) => e.type === "story");
       if (stories.length === 0) return;
       logged = true;
+      // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
       console.log(`DSVR INDEX_BEGIN ${stories.length}`);
+      // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
       for (const story of stories) console.log(`DSVR INDEX_ITEM ${story.id}`);
+      // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
       console.log("DSVR INDEX_END");
     }, 500);
-    return () => clearInterval(timer);
+    return () => { clearInterval(timer); };
   }, []);
 }
 
@@ -210,10 +239,11 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
     const fire = () => {
       if (fired) return;
       fired = true;
+      // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
       console.log(`DSVR READY ${nonce} ${storyId}`);
     };
     const handler = (payload?: { storyId?: string }) => {
-      if (!payload || payload.storyId === undefined || payload.storyId === storyId) {
+      if (payload?.storyId === undefined || payload.storyId === storyId) {
         // Let the rendered frame actually paint before signalling.
         setTimeout(fire, 250);
       }
@@ -237,22 +267,28 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
   useEffect(() => {
     if (!appCapture) return;
     let cancelled = false;
+    // Read through a call: TS narrows the captured flag to its
+    // initial false at the closure sites below and reports the
+    // checks as unnecessary conditions (#902 burn-down).
+    const isCancelled = () => cancelled;
     let started = false;
     const run = async () => {
-      if (started || cancelled) return;
+      if (started || isCancelled()) return;
       started = true;
       try {
         if (!captureFullPageNative) {
           throw new Error("dsvr-capture native module not linked");
         }
         const r = await captureFullPageNative(`dsvr-appcap-${nonce}.png`);
-        if (!cancelled) {
+        if (!isCancelled()) {
+          // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
           console.log(
             `DSVR APPCAP ${nonce} ${storyId} path=${r.path} ipath=${r.internalPath} w=${r.width} h=${r.height} content=${r.contentHeight} viewport=${r.viewportHeight} root=${r.rootHeight} mode=${r.mode} scrolls=${r.scrollViews} chain=${r.chainDepth} ms=${r.drawMs} settle=${r.settleDraws}`,
           );
         }
       } catch (error) {
-        if (!cancelled) {
+        if (!isCancelled()) {
+          // eslint-disable-next-line no-console -- VR capture harness signals over the console — the capture driver reads this channel
           console.log(
             `DSVR APPCAP_ERROR ${nonce} ${storyId} ${error instanceof Error ? error.message : String(error)}`,
           );
@@ -260,12 +296,12 @@ function CaptureRoot({ storyId, theme, nonce, appCapture }: Required<CaptureTarg
       }
     };
     const handler = (payload?: { storyId?: string }) => {
-      if (!payload || payload.storyId === undefined || payload.storyId === storyId) {
-        setTimeout(run, 650);
+      if (payload?.storyId === undefined || payload.storyId === storyId) {
+        setTimeout(() => { void run(); }, 650);
       }
     };
     view._channel.on(STORY_RENDERED, handler);
-    const fallback = setTimeout(run, 6000);
+    const fallback = setTimeout(() => { void run(); }, 6000);
     return () => {
       cancelled = true;
       view._channel.off(STORY_RENDERED, handler);
@@ -286,13 +322,23 @@ export default function App() {
   // per weight: a single variable registration left the medium
   // weight to Android's numeric resolution, which rendered it
   // nondeterministically (#326).
-  const [fontsLoaded, fontError] = useFonts({
-    UiSans: require("./assets/fonts/UiSans.ttf"),
-    "UiSans-Medium": require("./assets/fonts/UiSans-Medium.ttf"),
-    "UiSans-SemiBold": require("./assets/fonts/UiSans-SemiBold.ttf"),
-    "UiSans-Bold": require("./assets/fonts/UiSans-Bold.ttf"),
-    Alegreya: require("./assets/fonts/Alegreya.ttf"),
+  // Expo useFonts asset registration: Metro requires static require()
+  // calls for font assets — there is no import form for .ttf modules.
+  /* eslint-disable @typescript-eslint/no-require-imports -- Expo useFonts asset registration: Metro requires static require() calls for font assets; there is no import form for .ttf modules. */
+  // expo-font's types likewise do not resolve under the TS 7 / TS 6
+  // project service (#902 burn-down); pin useFonts' contract here.
+  const [fontsLoaded, fontError] = (
+    useFonts as unknown as (
+      map: Record<string, number>,
+    ) => [boolean, Error | null]
+  )({
+    UiSans: require("./assets/fonts/UiSans.ttf") as number,
+    "UiSans-Medium": require("./assets/fonts/UiSans-Medium.ttf") as number,
+    "UiSans-SemiBold": require("./assets/fonts/UiSans-SemiBold.ttf") as number,
+    "UiSans-Bold": require("./assets/fonts/UiSans-Bold.ttf") as number,
+    Alegreya: require("./assets/fonts/Alegreya.ttf") as number,
   });
+  /* eslint-enable @typescript-eslint/no-require-imports -- end of the useFonts asset-require block above. */
   const capture = useCaptureTarget();
   useStoryIndexLog();
 
@@ -301,14 +347,13 @@ export default function App() {
     LogBox.ignoreAllLogs(capture !== null);
   }, [capture]);
 
-  const ready = fontsLoaded || fontError != null;
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- boolean readiness: fontsLoaded=false must fall through to the fontError check; ?? would keep false.
+  const ready = fontsLoaded || fontError !== null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        {!ready ? (
-          <View style={{ flex: 1 }} />
-        ) : capture ? (
+        {ready ? capture ? (
           <CaptureRoot
             storyId={capture.storyId}
             theme={capture.theme ?? ""}
@@ -317,6 +362,8 @@ export default function App() {
           />
         ) : (
           <StorybookUIRoot />
+        ) : (
+          <View style={{ flex: 1 }} />
         )}
       </SafeAreaProvider>
     </GestureHandlerRootView>

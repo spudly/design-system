@@ -30,26 +30,45 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } = await loadInternalDist();
+type SemanticTheme = {
+  semantic: { progressTrack: string; primarySubtle: string };
+};
 
-function rgb(hex: any) {
+type TamaguiThemeTokens = {
+  primary: { val: string };
+  progressTrack: { val: string };
+};
+
+type Runtime = {
+  baseTheme: SemanticTheme;
+  eciperayTheme: SemanticTheme;
+  memorizeTheme: SemanticTheme;
+  createTamaguiConfig: (theme: SemanticTheme) => {
+    themes: Record<string, TamaguiThemeTokens>;
+  };
+};
+
+const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
+  (await loadInternalDist()) as unknown as Runtime;
+
+function rgb(hex: string): number[] {
   return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 }
 
-function luminance(hex: any) {
+function luminance(hex: string): number {
   const [r, g, b] = rgb(hex).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
 }
 
-function contrast(a: any, b: any) {
+function contrast(a: string, b: string): number {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays teal", () => {
+void test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays teal", () => {
   const track = memorizeTheme.semantic.progressTrack;
   const [r, g, b] = rgb(track);
   assert.ok(r === g && g === b, `progressTrack must be a neutral gray, got ${track}`);
@@ -61,7 +80,7 @@ test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays te
   );
 });
 
-test("registered themes resolve the track per brand and mode", () => {
+void test("registered themes resolve the track per brand and mode", () => {
   const dawn = createTamaguiConfig(memorizeTheme);
   assert.equal(dawn.themes.light.progressTrack.val, memorizeTheme.semantic.progressTrack);
   assert.equal(
@@ -76,7 +95,7 @@ test("registered themes resolve the track per brand and mode", () => {
   assert.equal(base.themes.light.progressTrack.val, baseTheme.semantic.primarySubtle);
 });
 
-test("the fill keeps at least 3:1 contrast against the track in every brand and mode", () => {
+void test("the fill keeps at least 3:1 contrast against the track in every brand and mode", () => {
   for (const theme of [baseTheme, eciperayTheme, memorizeTheme]) {
     const config = createTamaguiConfig(theme);
     for (const mode of ["light", "dark"]) {
@@ -90,13 +109,13 @@ test("the fill keeps at least 3:1 contrast against the track in every brand and 
   }
 });
 
-test("ProgressBar renders its track from $progressTrack", () => {
+void test("ProgressBar renders its track from $progressTrack", () => {
   const src = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../..", "src", "widgets", "feedback", "ProgressBar.tsx"),
     "utf8",
   );
   assert.ok(
-    /backgroundColor: "\$progressTrack"/.test(src),
+    src.includes('backgroundColor: "$progressTrack"'),
     "ProgressBar's track must use the $progressTrack role (#94)",
   );
 });

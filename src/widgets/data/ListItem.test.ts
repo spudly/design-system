@@ -49,8 +49,8 @@ const rowTextCode = rowTextSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("ListItem is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("ListItem is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.ListItem,
     "function",
@@ -58,12 +58,12 @@ test("ListItem is exported from the built internal components barrel", async () 
   );
 });
 
-test("ListItemProps is a type-only export from the built components barrel", () => {
+void test("ListItemProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ListItemProps/);
 });
 
-test("ListItem's contract is caller-supplied content plus a disabled flag and a press", () => {
+void test("ListItem's contract is caller-supplied content plus a disabled flag and a press", () => {
   assert.match(listRowCode, /prefix\?: string;/);
   assert.match(listRowCode, /title: string;/);
   assert.match(listRowCode, /titleSuffix\?: string;/);
@@ -72,7 +72,7 @@ test("ListItem's contract is caller-supplied content plus a disabled flag and a 
   assert.match(listRowCode, /onPress: \(\) => void;/);
 });
 
-test("ListItem keeps the hairline row and composes the title line from its parts", () => {
+void test("ListItem keeps the hairline row and composes the title line from its parts", () => {
   assert.match(
     listRowCode,
     /<Col borderBottomWidth=\{1\} borderBottomColor=\{tokens\.colors\.gray\.gray2\}>/,
@@ -110,7 +110,7 @@ test("ListItem keeps the hairline row and composes the title line from its parts
   );
 });
 
-test("ListItem's link form renders an anchor on web and a LinkOverlay on native; a disabled row renders no link (#248)", () => {
+void test("ListItem's link form renders an anchor on web and a LinkOverlay on native; a disabled row renders no link (#248)", () => {
   assert.match(listRowCode, /href: string;/, "the link form's discriminant is the href");
   assert.match(listRowCode, /onPress\?: never/, "the two forms are mutually exclusive");
   assert.match(
@@ -135,7 +135,7 @@ test("ListItem's link form renders an anchor on web and a LinkOverlay on native;
   );
 });
 
-test("ListItem's enabled row is a keyboard-operable button; the disabled row is marked disabled", () => {
+void test("ListItem's enabled row is a keyboard-operable button; the disabled row is marked disabled", () => {
   assert.match(
     listRowCode,
     /platformAccessibilityProps\(\{ accessibilityState: \{ disabled: true \} \}\)/,

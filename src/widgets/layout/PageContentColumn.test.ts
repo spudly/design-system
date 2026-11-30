@@ -36,29 +36,29 @@ const column = readCode("src/widgets/layout/PageContentColumn.tsx");
 const bigFooter = readCode("src/widgets/content/BigFooter.tsx");
 const appTopBar = readCode("src/widgets/layout/AppTopBar.tsx");
 
-test("the column width is the named 1200 constant (#628, Stephen's amendment)", () => {
+void test("the column width is the named 1200 constant (#628, Stephen's amendment)", () => {
   assert.match(column, /export const PAGE_CONTENT_MAX_WIDTH = 1200;/);
   assert.match(column, /maxWidth=\{PAGE_CONTENT_MAX_WIDTH\}/);
 });
 
-test("on web the column is full-width, capped, and centered", () => {
+void test("on web the column is full-width, capped, and centered", () => {
   assert.match(column, /width="100%"/);
   assert.match(column, /alignSelf="center"/);
 });
 
-test("the column owns no padding (#628: no new padding token)", () => {
-  assert.ok(!/padding/.test(column), "PageContentColumn must not set any padding");
+void test("the column owns no padding (#628: no new padding token)", () => {
+  assert.ok(!column.includes('padding'), "PageContentColumn must not set any padding");
 });
 
-test("on native the column is a plain full-width pass-through stack", () => {
+void test("on native the column is a plain full-width pass-through stack", () => {
   const nativeBranch = column.indexOf("if (!isWeb)");
-  assert.ok(nativeBranch >= 0, "PageContentColumn handles native explicitly");
+  assert.ok(nativeBranch !== -1, "PageContentColumn handles native explicitly");
   const nativeBlock = column.slice(nativeBranch, column.indexOf("return (", nativeBranch));
   assert.match(nativeBlock, /<Col width="100%">\{children\}<\/Col>/);
   assert.ok(!nativeBlock.includes("maxWidth"), "the native stack carries no maxWidth");
 });
 
-test("PageContentColumn is internal — not exported from any barrel (#298)", () => {
+void test("PageContentColumn is internal — not exported from any barrel (#298)", () => {
   const barrel = readCode("src/widgets/index.ts");
   assert.ok(
     !barrel.includes("PageContentColumn"),
@@ -67,19 +67,19 @@ test("PageContentColumn is internal — not exported from any barrel (#298)", ()
   assert.ok(!barrel.includes("FullBleed"), "FullBleed must not be exported from the barrel");
 });
 
-test("FullBleed breaks out with calc(50% - 50vw) margins on web", () => {
+void test("FullBleed breaks out with calc(50% - 50vw) margins on web", () => {
   assert.match(column, /marginLeft: "calc\(50% - 50vw\)"/);
   assert.match(column, /marginRight: "calc\(50% - 50vw\)"/);
 });
 
-test("FullBleed is a pass-through on native", () => {
+void test("FullBleed is a pass-through on native", () => {
   const fullBleedAt = column.indexOf("export function FullBleed");
-  assert.ok(fullBleedAt >= 0, "FullBleed is defined");
+  assert.ok(fullBleedAt !== -1, "FullBleed is defined");
   const fullBleedBlock = column.slice(fullBleedAt);
   assert.match(fullBleedBlock, /if \(!isWeb\) \{\s*return <Col>\{children\}<\/Col>;/);
 });
 
-test("BigFooterShell wraps web content in the column; the footer is NOT inside it", () => {
+void test("BigFooterShell wraps web content in the column; the footer is NOT inside it", () => {
   assert.match(
     bigFooter,
     /import \{ PageContentColumn \} from "\.\.\/layout\/PageContentColumn\.js";/,
@@ -104,7 +104,7 @@ test("BigFooterShell wraps web content in the column; the footer is NOT inside i
   );
 });
 
-test("AppTopBar constrains its content through the same column", () => {
+void test("AppTopBar constrains its content through the same column", () => {
   assert.match(appTopBar, /import \{ PageContentColumn \} from "\.\/PageContentColumn\.js";/);
   assert.match(appTopBar, /<PageContentColumn>\s*<Row/);
   assert.match(appTopBar, /<\/Row>\s*<\/PageContentColumn>/);

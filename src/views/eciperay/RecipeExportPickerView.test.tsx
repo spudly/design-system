@@ -27,14 +27,31 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+type CreateElementFn = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: unknown[]
+) => unknown;
+type RenderToStringFn = (node: unknown) => string;
+type CreateConfigFn = (theme: unknown) => Record<string, unknown>;
+type ViewFn = (props: Record<string, unknown>) => unknown;
+
 async function renderPicker(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = await import("react");
-  const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+  const { createElement: h } = (await import("react")) as { createElement: CreateElementFn };
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: RenderToStringFn;
+  };
+  // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the view under test; tests ship no page code
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
   const distRuntime = await loadInternalDist();
-  const { createTamaguiConfig, baseTheme, RecipeExportPickerView } = distRuntime;
-  const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+  const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
+  const baseTheme = distRuntime.baseTheme;
+  const RecipeExportPickerView = distRuntime.RecipeExportPickerView as ViewFn;
+  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+  const VoiceProvider = voiceModule.VoiceProvider;
+  const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+  const fixtureVoice = voiceFixtures.fixtureVoice;
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
     h(
@@ -49,7 +66,7 @@ async function renderPicker(props: Record<string, unknown>): Promise<string> {
 }
 function buttonAttrs(html: string, label: string): string {
   const idx = html.indexOf(label);
-  assert.ok(idx >= 0, `the "${label}" button renders`);
+  assert.ok(idx !== -1, `the "${label}" button renders`);
   const start = html.lastIndexOf("<button", idx);
   const end = html.indexOf(">", start);
   return html.slice(start, end);
@@ -74,7 +91,7 @@ const baseProps = {
   onExport: () => { /* noop */ },
   exportLabel: "Export selected (1)",
 };
-test("error state: Select all is disabled, the selection can still be cleared, items stay hidden", async () => {
+void test("error state: Select all is disabled, the selection can still be cleared, items stay hidden", async () => {
   const html = await renderPicker({
     ...baseProps,
     error: "Could not load recipes.",
@@ -88,7 +105,7 @@ test("error state: Select all is disabled, the selection can still be cleared, i
     "Clear selection stays enabled so the existing selection can be dropped",
   );
 });
-test("no error: Select all is enabled and the items render", async () => {
+void test("no error: Select all is enabled and the items render", async () => {
   const html = await renderPicker({
     ...baseProps,
     error: null,

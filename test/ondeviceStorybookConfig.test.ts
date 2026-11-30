@@ -32,14 +32,41 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "./internalDist.js";
 
-/** A Tamagui font family's raw value (string or Variable). */
-function familyOf(font: any) {
+/** A Tamagui font's raw family value (string or Variable). */
+type FontLike = {
+  family?: string | { val?: string };
+};
+
+/** The on-device config surface this test pins. */
+type OnDeviceConfig = {
+  themes: Record<string, { background: { val: string } }>;
+  fonts: Record<string, FontLike | undefined>;
+};
+
+/** The internal dist surface this test loads. */
+type OnDeviceDist = {
+  createOnDeviceStorybookTamaguiConfig: () => OnDeviceConfig;
+  memorizeTheme: {
+    semantic: { background: string };
+    tokens: { typography: { fontFamily: { verse: string } } };
+  };
+  baseTheme: {
+    tokens: { typography: { fontFamily: { sans: string } } };
+  };
+};
+
+function familyOf(font: FontLike | undefined): string {
   const family = font?.family;
-  return family?.val ?? family;
+  if (typeof family === "string") return family;
+  return family?.val ?? "";
 }
 
-test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", async () => {
-  const pkg: Record<string, any> = await loadInternalDist();
+async function loadOnDeviceDist(): Promise<OnDeviceDist> {
+  return (await loadInternalDist()) as unknown as OnDeviceDist;
+}
+
+void test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", async () => {
+  const pkg = await loadOnDeviceDist();
   assert.equal(
     typeof pkg.createOnDeviceStorybookTamaguiConfig,
     "function",
@@ -69,8 +96,8 @@ test("createOnDeviceStorybookTamaguiConfig combines all brands as sub-themes", a
   );
 });
 
-test("on-device config registers the UiSans body and Alegreya verse stacks", async () => {
-  const pkg: Record<string, any> = await loadInternalDist();
+void test("on-device config registers the UiSans body and Alegreya verse stacks", async () => {
+  const pkg = await loadOnDeviceDist();
   const config = pkg.createOnDeviceStorybookTamaguiConfig();
 
   // The stacks fed to the registration: base family for body (every

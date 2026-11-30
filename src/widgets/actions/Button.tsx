@@ -1,8 +1,7 @@
 /* eslint-disable max-lines -- single cohesive component (variants, sizes, and states in one definition); splitting it would scatter one component across files (#902 T4) */
 import { Children, forwardRef } from "react";
 import type { ReactNode, Ref } from "react";
-import { Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme } from "tamagui";
-import { isWeb } from "tamagui";
+import { Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme, isWeb  } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
@@ -594,11 +593,11 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     accessibilityState,
     accessibilityValue,
     ...rest
-  } = props as ButtonRenderProps;
+  } = props;
   // The icon slot takes a NAME (#438 Part 4): resolve it to the
   // registry's glyph component here; an absent name renders no
   // glyph, exactly as an absent icon prop did before.
-  const IconGlyph = icon !== undefined ? iconsByName[icon] : undefined;
+  const IconGlyph = icon === undefined ? undefined : iconsByName[icon];
   // Loading (#278): inside an active LoadingScope the button is
   // part of a loading composite, so it renders as a RECTANGLE
   // SKELETON of itself (Stephen on #551) — the same frame at the
@@ -614,6 +613,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   const scopedLoading = useLoadingScope();
   const theme = useTheme();
   const skeletonFill =
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
     typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   // A skeleton button never activates: it renders disabled (which
   // also withholds the link form's href below) and drops its
@@ -639,16 +639,14 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
               24,
               Math.round(
                 children.length *
-                  (ghostLabelFontSizes[size as keyof typeof ghostLabelFontSizes] ??
-                    ghostLabelFontSizes.md) *
+                  (ghostLabelFontSizes[size as keyof typeof ghostLabelFontSizes]) *
                   0.52,
               ),
             )
           : 56
       }
       height={
-        ghostLabelBoneHeights[size as keyof typeof ghostLabelBoneHeights] ??
-        ghostLabelBoneHeights.md
+        ghostLabelBoneHeights[size as keyof typeof ghostLabelBoneHeights]
       }
       borderRadius={tokens.radii.md}
     />
@@ -731,19 +729,11 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     // frame, and the label must resolve from the same values or
     // the explicit Text props would silently override them
     // (CodeRabbit finding on PR #283).
-    const labelFontSizes = {
-      sm: tokens.typography.fontSize.sm,
-      md: tokens.typography.fontSize.md,
-      lg: tokens.typography.fontSize.lg,
-    } as const;
     const callerType = rest as Pick<
       StyledLinkButtonProps,
       "fontSize" | "fontWeight" | "fontFamily"
     >;
-    const labelFontSize =
-      callerType.fontSize ??
-      labelFontSizes[size as keyof typeof labelFontSizes] ??
-      labelFontSizes.md;
+    const labelFontSize = callerType.fontSize;
     const labelFontWeight = callerType.fontWeight ?? tokens.typography.fontWeight.semibold;
     const labelFontFamily = callerType.fontFamily ?? "$body";
     return (
@@ -835,9 +825,9 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   // number, an element — is a real label. With an icon and no
   // renderable label, the button is icon-only.
   const hasLabel = Children.toArray(children).some((child) => child !== "");
-  const iconOnly = IconGlyph != null && !hasLabel;
-  const glyphSize = glyphSizes[size as keyof typeof glyphSizes] ?? glyphSizes.md;
-  const iconOnlyBox = iconOnlyBoxes[size as keyof typeof iconOnlyBoxes] ?? iconOnlyBoxes.md;
+  const iconOnly = IconGlyph !== undefined && !hasLabel;
+  const glyphSize = glyphSizes[size as keyof typeof glyphSizes];
+  const iconOnlyBox = iconOnlyBoxes[size as keyof typeof iconOnlyBoxes];
   return (
     <StyledButton
       ref={ref}
@@ -847,17 +837,17 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
       // `aria-pressed` a toggle button is announced by; native gets
       // `accessibilityState.selected` merged over the state the
       // helper spread above already carries.
-      {...(selected !== undefined
-        ? isWeb
+      {...(selected === undefined
+        ? null
+        : isWeb
           ? { "aria-pressed": selected }
-          : { accessibilityState: { disabled, selected, ...accessibilityState } }
-        : null)}
+          : { accessibilityState: { disabled, selected, ...accessibilityState } })}
       onPress={scopedLoading ? undefined : onPress}
       disabled={effectiveDisabled}
       variant={variant}
       {...(ghost ? { ghost: true } : null)}
       size={size}
-      {...(selected !== undefined ? { selected } : null)}
+      {...(selected === undefined ? null : { selected })}
       // The shared frame treatment (label color, #459 border,
       // danger fill, skeleton fill) — see buttonFrameTreatment.
       {...buttonFrameTreatment({
@@ -925,7 +915,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
  * (#480), so label ink is purely variant/tone-derived and Button
  * owns its styles completely.
  */
-export const Button = forwardRef<TamaguiElement, ButtonProps>(function Button(props, ref) {
+export const Button = forwardRef<TamaguiElement, ButtonProps>((props, ref) => {
   return ButtonImpl(props as ButtonRenderProps, ref);
 });
 
@@ -943,7 +933,7 @@ export const Button = forwardRef<TamaguiElement, ButtonProps>(function Button(pr
 export type ButtonInternalProps = ButtonProps & { internalInk?: string };
 
 export const ButtonInternal = forwardRef<TamaguiElement, ButtonInternalProps>(
-  function ButtonInternal(props, ref) {
+  (props, ref) => {
     return ButtonImpl(props as ButtonRenderProps, ref);
   },
 );

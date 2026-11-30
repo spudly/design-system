@@ -39,10 +39,10 @@ function getConfigMaybe() {
   return config;
 }
 
-test("importing the package's internal modules registers no global Tamagui config", async () => {
+void test("importing the package's internal modules registers no global Tamagui config", async () => {
   assert.equal(getConfigMaybe(), undefined, "no config before import");
 
-  const pkg: Record<string, any> = await loadInternalDist();
+  const pkg: Record<string, unknown> = await loadInternalDist();
 
   assert.equal(
     getConfigMaybe(),
@@ -62,9 +62,16 @@ test("importing the package's internal modules registers no global Tamagui confi
   }
 });
 
-test("createTamaguiConfig installs the caller's brand as the global config", async () => {
-  const { createTamaguiConfig, eciperayTheme, memorizeTheme }: Record<string, any> =
-    await loadInternalDist();
+type TamaguiConfigLike = {
+  themes: { light: { primary: { val: string }; background: { val: string } } };
+};
+type CreateTamaguiConfig = (theme: unknown) => TamaguiConfigLike;
+
+void test("createTamaguiConfig installs the caller's brand as the global config", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const createTamaguiConfig = dist.createTamaguiConfig as CreateTamaguiConfig;
+  const eciperayTheme: unknown = dist.eciperayTheme;
+  const memorizeTheme: unknown = dist.memorizeTheme;
 
   const config = createTamaguiConfig(eciperayTheme);
   assert.equal(getConfigMaybe(), config);
@@ -78,8 +85,13 @@ test("createTamaguiConfig installs the caller's brand as the global config", asy
   assert.equal(memorizeConfig.themes.light.primary.val, "#0f766e");
 });
 
-test("resolveFontFamily attaches the declared static faces on native, none on web (#326)", async () => {
-  const { resolveFontFamily, tokens }: Record<string, any> = await loadInternalDist();
+void test("resolveFontFamily attaches the declared static faces on native, none on web (#326)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const resolveFontFamily = dist.resolveFontFamily as (
+    fontFamily: unknown,
+    platform: string,
+  ) => unknown;
+  const tokens = dist.tokens as { typography: { fontFamily: { sans: string } } };
   const { fontFamily } = tokens.typography;
 
   // The faces Tamagui registers for the base brand on either native

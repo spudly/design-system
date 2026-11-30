@@ -47,15 +47,23 @@ function readCode(rel: string): string {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-function readJson(rel: string) {
-  return JSON.parse(readFileSync(join(root, rel), "utf8"));
+type PackageJson = {
+  exports: Record<string, { types: string; default: string }>;
+  main: string;
+  types: string;
+};
+
+function readJson(rel: string): PackageJson {
+  return JSON.parse(readFileSync(join(root, rel), "utf8")) as PackageJson;
 }
 
 /** Every name a barrel module exports: `export { a, type B }` lists plus `export const/function/type` declarations. */
 function exportNames(code: string): Set<string> {
   const names = new Set<string>();
   for (const match of code.matchAll(/export\s+(?:declare\s+)?(?:type\s+)?\{([^}]*)\}/g)) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
     for (const part of match[1]!.split(",")) {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
       const name = part
         .trim()
         .replace(/^type\s+/, "")
@@ -68,6 +76,7 @@ function exportNames(code: string): Set<string> {
   for (const match of code.matchAll(
     /export\s+(?:declare\s+)?(?:const|let|var|function|class|type|interface)\s+([A-Za-z0-9_$]+)/g,
   )) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
     names.add(match[1]!);
   }
   return names;
@@ -77,6 +86,7 @@ function exportNames(code: string): Set<string> {
 function exportSpecifiers(code: string): Set<string> {
   const specifiers = new Set<string>();
   for (const match of code.matchAll(/export\s+(?:type\s+)?(?:\{[^}]*\}|\*)\s+from\s+"([^"]+)"/g)) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
     specifiers.add(match[1]!);
   }
   return specifiers;
@@ -133,7 +143,7 @@ const internalBarrels: [string, string][] = [
   ["tamagui.config", "src/tamagui.config.ts"],
 ];
 
-test("package.json exports the root only — no subpaths (#298)", () => {
+void test("package.json exports the root only — no subpaths (#298)", () => {
   const pkg = readJson("package.json");
   assert.deepEqual(Object.keys(pkg.exports), ["."], "the root must be the only export entry");
   assert.equal(pkg.exports["."].types, "./dist/index.d.ts");
@@ -142,7 +152,7 @@ test("package.json exports the root only — no subpaths (#298)", () => {
   assert.equal(pkg.types, "./dist/index.d.ts");
 });
 
-test("the root entry re-exports the pages barrel and exactly the #411 additions plus the #539 voice surface", () => {
+void test("the root entry re-exports the pages barrel and exactly the #411 additions plus the #539 voice surface", () => {
   for (const rel of ["src/index.ts", "dist/index.js", "dist/index.d.ts"]) {
     const code = readCode(rel);
     assert.ok(
@@ -192,7 +202,7 @@ test("the root entry re-exports the pages barrel and exactly the #411 additions 
   }
 });
 
-test("the pages barrel has no wildcard re-exports (#298)", () => {
+void test("the pages barrel has no wildcard re-exports (#298)", () => {
   // exportNames collects named exports only: a wildcard re-export
   // added to the barrel would smuggle an internal barrel's names
   // onto the public surface without tripping the checks below, so
@@ -204,7 +214,7 @@ test("the pages barrel has no wildcard re-exports (#298)", () => {
   );
 });
 
-test("the public surface is exactly the pages barrel's names plus the #411 additions and the #539 voice surface", () => {
+void test("the public surface is exactly the pages barrel's names plus the #411 additions and the #539 voice surface", () => {
   assert.ok(pagesNames.size > 0, "the pages barrel exports names");
   // Every pages-barrel name is a page component or one of its
   // view-model types: value exports all end in "Page"; type
@@ -232,7 +242,7 @@ test("the public surface is exactly the pages barrel's names plus the #411 addit
   }
 });
 
-test("no other widget, icon, token, theme, or config name is on the public surface (#298/#411)", () => {
+void test("no other widget, icon, token, theme, or config name is on the public surface (#298/#411)", () => {
   for (const [label, rel] of internalBarrels) {
     const internalNames = exportNames(readCode(rel));
     assert.ok(internalNames.size > 0, `${label} barrel exports names (scan sanity)`);

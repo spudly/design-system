@@ -80,7 +80,7 @@ function styledBlock(text: string, name: string) {
   return text.slice(marker, end);
 }
 
-test("no glyphLineHeight construction survives anywhere in src", () => {
+void test("no glyphLineHeight construction survives anywhere in src", () => {
   for (const { path, text } of sources) {
     assert.ok(
       !text.includes("glyphLineHeight"),
@@ -166,7 +166,7 @@ function stripComments(text: string) {
 }
 
 /** The balanced `{ ... }` block starting at `start` (which must be `{`). */
-function balancedBlock(text: string, start: any) {
+function balancedBlock(text: string, start: number) {
   let depth = 0;
   for (let i = start; i < text.length; i += 1) {
     if (text[i] === "{") depth += 1;
@@ -191,7 +191,7 @@ function balancedBlock(text: string, start: any) {
  * a plain value inside a JSX tag, so walking on would consume the
  * NEXT attribute and blame its fontSize on this lineHeight.
  */
-function valueExpression(text: string, start: any): string {
+function valueExpression(text: string, start: number): string {
   const quote = text[start];
   if (quote === '"' || quote === "'") {
     let end = start + 1;
@@ -238,7 +238,7 @@ function valueExpression(text: string, start: any): string {
  * block is the value; anything else is a plain value expression,
  * captured across lines by valueExpression.
  */
-function lineHeightViolations(rawText: any) {
+function lineHeightViolations(rawText: string) {
   const text = stripComments(rawText);
   const violations = [];
   const pattern = /lineHeight\s*(:|=)\s*/g;
@@ -264,7 +264,7 @@ function lineHeightViolations(rawText: any) {
   return violations;
 }
 
-test("lineHeight extractor flags the defect form and ignores scale definitions (self-test)", () => {
+void test("lineHeight extractor flags the defect form and ignores scale definitions (self-test)", () => {
   assert.deepEqual(
     lineHeightViolations("const a = { lineHeight: tokens.typography.fontSize.md };"),
     ['lineHeight value "tokens.typography.fontSize.md" references fontSize'],
@@ -323,7 +323,7 @@ test("lineHeight extractor flags the defect form and ignores scale definitions (
   );
 });
 
-test("no lineHeight value is derived from a font size", () => {
+void test("no lineHeight value is derived from a font size", () => {
   // The scan must actually reach the files that define the lineHeight
   // scales — an empty or misrooted walk fails here, not vacuously.
   assert.ok(sources.length > 10, `scan visited only ${sources.length} source files`);
@@ -342,7 +342,7 @@ test("no lineHeight value is derived from a font size", () => {
   }
 });
 
-test("SearchField glyph is capped in its own fixed box; the row keeps minHeight", () => {
+void test("SearchField glyph is capped in its own fixed box; the row keeps minHeight", () => {
   const file = sources.find(({ posixPath }) => posixPath.endsWith("widgets/form/SearchField.tsx"));
   assert.ok(file, "src/widgets/form/SearchField.tsx not found");
   // Declarations are checked on comment-stripped text so prose in the
@@ -351,9 +351,9 @@ test("SearchField glyph is capped in its own fixed box; the row keeps minHeight"
   // #746: the glyph box is a function component rendering Row —
   // its fixed height and clipping are pinned on the Row props.
   const glyphBox = stripped.slice(stripped.indexOf("function GlyphBox"));
-  assert.ok(/height=\{44\}/.test(glyphBox), "GlyphBox must render its Row at height 44");
+  assert.ok(glyphBox.includes('height={44}'), "GlyphBox must render its Row at height 44");
   assert.ok(
-    /overflow="hidden"/.test(glyphBox),
+    glyphBox.includes('overflow="hidden"'),
     'GlyphBox must render overflow "hidden" so an exploding glyph clips inside its own box',
   );
   const row = styledBlock(stripped, "SearchField");
@@ -364,7 +364,7 @@ test("SearchField glyph is capped in its own fixed box; the row keeps minHeight"
   );
 });
 
-test("SearchField search icon is drawn shapes, not a text glyph, so it centers by construction (#45)", () => {
+void test("SearchField search icon is drawn shapes, not a text glyph, so it centers by construction (#45)", () => {
   const file = sources.find(({ posixPath }) => posixPath.endsWith("widgets/form/SearchField.tsx"));
   assert.ok(file, "src/widgets/form/SearchField.tsx not found");
   const stripped = stripComments(file.text);
@@ -381,17 +381,17 @@ test("SearchField search icon is drawn shapes, not a text glyph, so it centers b
   // rendering a fixed 24px box. If someone swaps it back to a font
   // glyph, this fails loudly rather than passing vacuously.
   assert.ok(
-    /function SearchGlyph\(\)/.test(stripped),
+    stripped.includes('function SearchGlyph()'),
     "SearchField must define the SearchGlyph drawn-icon component (design-system#45)",
   );
   const glyphFn = stripped.slice(stripped.indexOf("function SearchGlyph()"));
   assert.ok(
-    /width=\{24\}/.test(glyphFn) && /height=\{24\}/.test(glyphFn),
+    glyphFn.includes('width={24}') && glyphFn.includes('height={24}'),
     "SearchGlyph's box must be fixed at 24x24 so StyledGlyphBox's flex centering centers the icon itself (design-system#45)",
   );
 });
 
-test("CheckboxField box clips its glyph with hidden overflow", () => {
+void test("CheckboxField box clips its glyph with hidden overflow", () => {
   const file = sources.find(({ posixPath }) =>
     posixPath.endsWith("widgets/form/CheckboxField.tsx"),
   );
@@ -401,7 +401,7 @@ test("CheckboxField box clips its glyph with hidden overflow", () => {
   const stripped = stripComments(file.text);
   const block = stripped.slice(stripped.indexOf("function CheckboxBox"));
   assert.ok(
-    /overflow="hidden"/.test(block),
+    block.includes('overflow="hidden"'),
     'CheckboxBox must render overflow "hidden" so its glyph cannot paint or measure outside the 24px box',
   );
 });

@@ -27,36 +27,57 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
+const onLogCookPress = () => { /* noop */ };
+
+type TestElement = { type: unknown; props: Record<string, unknown> };
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+type TestRuntime = {
+  React: {
+    createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+  };
+  renderToString: (element: unknown) => string;
+  TamaguiProvider: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: unknown;
+  fixtureVoice: unknown;
+  HomePage: TestComponent;
+};
+type RowRuntime = TestRuntime & {
+  RecipeRow: TestComponent;
+  MediaRow: unknown;
+  RatingStars: unknown;
+};
+
 // Collect, in document order, every element in a tree whose
 // type is the given component.
-function findAllByType(node: any, type: any, out: any[] = []): any[] {
+function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
   if (node === null || typeof node !== "object") return out;
   if (Array.isArray(node)) {
     for (const child of node) findAllByType(child, type, out);
     return out;
   }
-  if (node.type === type) out.push(node);
-  findAllByType(node.props?.children, type, out);
+  const element = node as TestElement;
+  if (element.type === type) out.push(element);
+  findAllByType(element.props.children, type, out);
   return out;
 }
 
-async function loadRow() {
+async function loadRow(): Promise<RowRuntime> {
   const runtime = await loadRuntime();
-  const rowModule: Record<string, any> = await import("../../../dist/pages/shared/recipeRow.js");
-  const mediaRow: Record<string, any> = await import("../../../dist/widgets/data/MediaRow.js");
-  const formWidgets: Record<string, any> =
-    await import("../../../dist/widgets/form/RatingStars.js");
+  const rowModule = (await import("../../../dist/pages/shared/recipeRow.js")) as Record<string, unknown>;
+  const mediaRow = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<string, unknown>;
+  const formWidgets = (await import("../../../dist/widgets/form/RatingStars.js")) as Record<string, unknown>;
   return {
     ...runtime,
-    RecipeRow: rowModule.RecipeRow,
+    RecipeRow: rowModule.RecipeRow as TestComponent,
     MediaRow: mediaRow.MediaRow,
     RatingStars: formWidgets.RatingStars,
   };
 }
 
-test("HomePage renders the shared RecipeRow for each recipe, forwarding items and the log-cook callback (#657)", async () => {
+void test("HomePage renders the shared RecipeRow for each recipe, forwarding items and the log-cook callback (#657)", async () => {
   const { HomePage, RecipeRow } = await loadRow();
-  const onLogCookPress = () => { /* noop */ };
   const tree = HomePage({
     title: "Home",
     subtitle: "Welcome back",
@@ -74,7 +95,7 @@ test("HomePage renders the shared RecipeRow for each recipe, forwarding items an
   const rows = findAllByType(tree, RecipeRow);
   assert.equal(rows.length, RECIPES.length, "one shared row per recipe — no render slot remains");
   assert.deepEqual(
-    rows.map((r: any) => r.props.item),
+    rows.map((r) => r.props.item),
     RECIPES,
     "the host's item data crosses unchanged",
   );
@@ -83,7 +104,7 @@ test("HomePage renders the shared RecipeRow for each recipe, forwarding items an
   }
 });
 
-test("the shared row wires the stars to onLogCookPress with the item id (#657)", async () => {
+void test("the shared row wires the stars to onLogCookPress with the item id (#657)", async () => {
   const { RecipeRow, MediaRow, RatingStars } = await loadRow();
   const logged: string[] = [];
   const tree = RecipeRow({
@@ -93,23 +114,23 @@ test("the shared row wires the stars to onLogCookPress with the item id (#657)",
   assert.equal(tree.type, MediaRow, "the row composes the shared MediaRow");
   assert.equal(tree.props.href, "/recipes/r1");
   assert.equal(tree.props.title, "Tuscan Chicken");
-  const stars = tree.props.subtitleAction;
+  const stars = tree.props.subtitleAction as TestElement;
   assert.equal(stars.type, RatingStars, "the log-cook control is the RatingStars composition");
   assert.equal(
     stars.props.accessibilityLabel,
     "Log a cook of Tuscan Chicken, rated 4 out of 5 stars",
   );
-  stars.props.onPress();
+  (stars.props.onPress as () => void)();
   assert.deepEqual(logged, ["r1"], "pressing the stars logs a cook for the item's id");
   const unrated = RecipeRow({ item: RECIPES[1], onLogCookPress: () => { /* noop */ } });
   assert.equal(
-    unrated.props.subtitleAction.props.accessibilityLabel,
+    (unrated.props.subtitleAction as TestElement).props.accessibilityLabel,
     "Log a cook of Fudgy Brownies",
     "an unrated recipe's icon-only star carries the plain log-cook label",
   );
 });
 
-test("the shared row renders no log-cook control when the host omits the callback or the item cannot log cooks (#657)", async () => {
+void test("the shared row renders no log-cook control when the host omits the callback or the item cannot log cooks (#657)", async () => {
   const { RecipeRow } = await loadRow();
   assert.equal(
     RecipeRow({ item: RECIPES[0] }).props.subtitleAction,
@@ -124,30 +145,34 @@ test("the shared row renders no log-cook control when the host omits the callbac
   );
 });
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const React = (await import("react")).default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const pages: Record<string, any> = await import("../../../dist/pages/eciperay/HomePage.js");
+    const reactModule = await import("react");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const pages = (await import("../../../dist/pages/eciperay/HomePage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
       TamaguiProvider,
-      ...dist,
-      ...voiceModule,
-      ...voiceFixtures,
-      ...pages,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider,
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      HomePage: pages.HomePage as TestComponent,
     };
   })();
   return runtimePromise;
 }
 
-async function renderHome(props: Record<string, any>) {
+async function renderHome(props: Record<string, unknown>) {
   const {
     React,
     renderToString,
@@ -195,7 +220,7 @@ const RECIPES = [
   { id: "r2", href: "/recipes/r2", title: "Fudgy Brownies", subtitle: "12 servings · 35 min" },
 ];
 
-test("SSR: rows render title, subtitle and rating from the items (#657)", async () => {
+void test("SSR: rows render title, subtitle and rating from the items (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
   assert.ok(html.includes("Tuscan Chicken"), "rated row title renders");
   assert.ok(html.includes("4 servings · 45 min"), "rated row subtitle renders");
@@ -210,13 +235,13 @@ test("SSR: rows render title, subtitle and rating from the items (#657)", async 
   );
 });
 
-test("SSR: no Delete and no Log cook text button exists in the rows (#657)", async () => {
+void test("SSR: no Delete and no Log cook text button exists in the rows (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
   assert.doesNotMatch(html, />Delete</);
   assert.doesNotMatch(html, />Log cook</);
 });
 
-test("SSR: omitting onLogCookPress renders no log-cook control (#657)", async () => {
+void test("SSR: omitting onLogCookPress renders no log-cook control (#657)", async () => {
   const html = await renderHome({ recipes: RECIPES });
   assert.ok(html.includes("Tuscan Chicken"), "rows still render as links");
   assert.doesNotMatch(html, /Log a cook of/);

@@ -19,28 +19,56 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type DiscoveryCardAction = { id: string; label: string; onSelect: () => void };
+
+type DiscoveryCardProps = {
+  title: string;
+  subtitle: string;
+  href: string;
+  actions?: DiscoveryCardAction[];
+};
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  DiscoveryCard: import("react").ComponentType<DiscoveryCardProps>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
+    const React = reactModule;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...distRuntime,
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      DiscoveryCard: dist.DiscoveryCard as Runtime["DiscoveryCard"],
     };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -58,8 +86,8 @@ const cardProps = {
   href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
 };
 
-describe("discoveryCardActions", () => {
-  test("a card with actions renders a menu trigger named for the card", async () => {
+void describe("discoveryCardActions", () => {
+  void test("a card with actions renders a menu trigger named for the card", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const html = await renderToHtml(
       <DiscoveryCard
@@ -82,7 +110,7 @@ describe("discoveryCardActions", () => {
     );
   });
 
-  test("the menu trigger is not nested inside the card's anchor", async () => {
+  void test("the menu trigger is not nested inside the card's anchor", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const html = await renderToHtml(
       <DiscoveryCard
@@ -104,7 +132,7 @@ describe("discoveryCardActions", () => {
     );
   });
 
-  test("a card without actions renders no menu trigger", async () => {
+  void test("a card without actions renders no menu trigger", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const plain = await renderToHtml(<DiscoveryCard {...cardProps} />);
     assert.ok(!plain.includes("Actions for"), "no actions must render no menu trigger");

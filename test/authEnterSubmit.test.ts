@@ -33,10 +33,10 @@ const textFieldBlocks = (source: string) =>
   source
     .split(/<(?:TextField|PasswordField)/)
     .slice(1)
-    .map((chunk: any) => chunk.split("/>")[0]);
+    .map((chunk: string) => chunk.split("/>")[0]);
 
 for (const { name, fields } of AUTH_FORMS) {
-  test(`${name}: every field submits on Enter/return, held while loading`, () => {
+  void test(`${name}: every field submits on Enter/return, held while loading`, () => {
     const source = form(name);
     const blocks = textFieldBlocks(source);
     assert.equal(blocks.length, fields, `${name} field count`);
@@ -62,14 +62,14 @@ for (const { name, fields } of AUTH_FORMS) {
     );
   });
 
-  test(`${name}: button activation still submits via onPress`, () => {
+  void test(`${name}: button activation still submits via onPress`, () => {
     const source = form(name);
     // The button itself lives in the shared AuthFormSubmit tail
     // since the #587 phase-2 dedupe; the form wires its intent
     // and loading state into it, and the shared tail's button
     // carries the wiring.
     assert.match(
-      source.replace(/\s+/g, " "),
+      source.replaceAll(/\s+/g, " "),
       /<AuthFormSubmit error=\{error\} loading=\{loading\} onSubmit=\{onSubmit\} submitLabel=\{submitLabel\} \/>/,
       `${name} renders the shared AuthFormSubmit tail with its error, loading, submit intent, and label`,
     );
@@ -79,7 +79,7 @@ for (const { name, fields } of AUTH_FORMS) {
   });
 }
 
-test("TextField: submit-editing is held while an IME composition is active (web)", () => {
+void test("TextField: submit-editing is held while an IME composition is active (web)", () => {
   const source = readFileSync("src/widgets/form/TextField.tsx", "utf8");
   // The guard internals live in the shared hook since the #587
   // phase-2 dedupe; TextField.tsx only wires its handlers in.

@@ -44,10 +44,24 @@ const pageCode = pageSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig, tokens } =
-  await loadInternalDist();
+type ThemeModeVars = {
+  textMuted: { val: string };
+  background: { val: string };
+  surface: { val: string };
+  [key: string]: { val: string };
+};
+type TamaguiConfigShape = { themes: Record<string, ThemeModeVars> };
 
-function luminance(hex: any) {
+const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig, tokens } =
+  (await loadInternalDist()) as unknown as {
+    baseTheme: unknown;
+    eciperayTheme: unknown;
+    memorizeTheme: unknown;
+    createTamaguiConfig: (theme: unknown) => TamaguiConfigShape;
+    tokens: { colors: { gray: { gray7: string } } };
+  };
+
+function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5]
     .map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
     .map((v) => {
@@ -57,13 +71,13 @@ function luminance(hex: any) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(a: any, b: any) {
+function contrast(a: string, b: string) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("StatusMessage is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("StatusMessage is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.StatusMessage,
     "function",
@@ -71,28 +85,28 @@ test("StatusMessage is exported from the built internal components barrel", asyn
   );
 });
 
-test("the root is a polite live region via the codebase's translator props", () => {
+void test("the root is a polite live region via the codebase's translator props", () => {
   assert.match(code, /politeLiveRegionProps/);
   assert.match(code, /<Col\s+collapsable=\{false\}\s+\{\.\.\.politeLiveRegionProps\}/);
   assert.doesNotMatch(code, /accessibilityRole="text"/);
   assert.doesNotMatch(code, /accessibilityRole="status"/);
 });
 
-test("the root renders unconditionally; only the message line is conditional", () => {
+void test("the root renders unconditionally; only the message line is conditional", () => {
   assert.doesNotMatch(code, /if \(!message\)/);
   assert.doesNotMatch(code, /message \? \(\s*<Col/);
   assert.match(code, /return \(\s*<Col\s+collapsable=\{false\}\s+\{\.\.\.politeLiveRegionProps\}/);
   assert.match(code, /\{message \? \(/);
 });
 
-test("the ink is the theme-aware $textMuted token, never a raw ramp step or hex", () => {
+void test("the ink is the theme-aware $textMuted token, never a raw ramp step or hex", () => {
   assert.match(code, /color="\$textMuted"/);
   assert.doesNotMatch(code, /gray7/);
   assert.doesNotMatch(code, /#[0-9a-fA-F]{6}/);
   assert.match(code, /textAlign="center"/);
 });
 
-test("$textMuted keeps AA contrast on background and surface in every theme and mode", () => {
+void test("$textMuted keeps AA contrast on background and surface in every theme and mode", () => {
   for (const theme of [baseTheme, eciperayTheme, memorizeTheme]) {
     const config = createTamaguiConfig(theme);
     for (const mode of ["light", "dark"]) {
@@ -108,7 +122,7 @@ test("$textMuted keeps AA contrast on background and surface in every theme and 
   }
 });
 
-test("the old gray7 ink fails on the dark surface — the gap $textMuted closes", () => {
+void test("the old gray7 ink fails on the dark surface — the gap $textMuted closes", () => {
   const config = createTamaguiConfig(baseTheme);
   const darkSurface = config.themes.dark.surface.val;
   assert.ok(
@@ -118,7 +132,7 @@ test("the old gray7 ink fails on the dark surface — the gap $textMuted closes"
   assert.ok(contrast(config.themes.dark.textMuted.val, darkSurface) >= 4.5);
 });
 
-test("RecipeDetailPage renders StatusMessage unconditionally for its action message", () => {
+void test("RecipeDetailPage renders StatusMessage unconditionally for its action message", () => {
   assert.match(
     pageCode,
     /import \{ StatusMessage \} from "\.\.\/\.\.\/views\/shared\/StatusMessage\.js"/,
@@ -128,7 +142,7 @@ test("RecipeDetailPage renders StatusMessage unconditionally for its action mess
   assert.doesNotMatch(pageCode, /accessibilityRole="text"/);
 });
 
-test("stories cover the message, the mounted-empty region, and the transient toggle", () => {
+void test("stories cover the message, the mounted-empty region, and the transient toggle", () => {
   const stories = readFileSync(
     join(here, "../../..", "src", "views", "shared", "StatusMessage.stories.tsx"),
     "utf8",

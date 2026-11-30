@@ -69,11 +69,20 @@ const STRING_KEYWORDS = new Set([
 const STRING_PREV_CHARS = new Set("([{,;:=!&|?+-*/%<>^~");
 
 /** Scanner state: quote mode plus a stack of open constructs. */
-function createScanner() {
+type Scanner = {
+  quote: "line" | "block" | "single" | "double" | null;
+  stack: string[];
+  prev: string;
+  prevWord: string;
+};
+
+type StepResult = [string, number];
+
+function createScanner(): Scanner {
   return { quote: null, stack: [], prev: "", prevWord: "" };
 }
 
-function noteEmitted(scanner: any, text: string) {
+function noteEmitted(scanner: Scanner, text: string) {
   for (const ch of text) {
     if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") continue;
     if (/[\w$]/.test(ch)) {
@@ -85,7 +94,7 @@ function noteEmitted(scanner: any, text: string) {
   }
 }
 
-function isStringPosition(scanner: any) {
+function isStringPosition(scanner: Scanner) {
   return (
     scanner.prev === "" ||
     STRING_PREV_CHARS.has(scanner.prev) ||
@@ -93,7 +102,7 @@ function isStringPosition(scanner: any) {
   );
 }
 
-function stepComment(scanner: any, ch: any, next: any) {
+function stepComment(scanner: Scanner, ch: string, next: string): StepResult {
   if (scanner.quote === "line") {
     if (ch === "\n") scanner.quote = null;
     return [ch === "\n" ? "\n" : " ", 1];
@@ -105,7 +114,7 @@ function stepComment(scanner: any, ch: any, next: any) {
   return [ch === "\n" ? "\n" : " ", 1];
 }
 
-function stepQuoted(scanner: any, ch: any) {
+function stepQuoted(scanner: Scanner, ch: string): StepResult {
   const quoteChar = scanner.quote === "single" ? "'" : '"';
   if (ch === "\\") return ["  ", 2];
   if (ch === quoteChar || ch === "\n") {
@@ -115,7 +124,7 @@ function stepQuoted(scanner: any, ch: any) {
   return [" ", 1];
 }
 
-function stepTemplateText(scanner: any, ch: any, next: any) {
+function stepTemplateText(scanner: Scanner, ch: string, next: string): StepResult {
   if (ch === "\\") return ["  ", 2];
   if (ch === "`") {
     scanner.stack.pop();
@@ -128,7 +137,7 @@ function stepTemplateText(scanner: any, ch: any, next: any) {
   return [ch === "\n" ? "\n" : " ", 1];
 }
 
-function stepCodeQuote(scanner: any, ch: any, next: any) {
+function stepCodeQuote(scanner: Scanner, ch: string, next: string): StepResult | null {
   if (ch === "/" && next === "/") {
     scanner.quote = "line";
     return ["  ", 2];
@@ -144,7 +153,7 @@ function stepCodeQuote(scanner: any, ch: any, next: any) {
   return null;
 }
 
-function stepCode(scanner: any, ch: any, next: any) {
+function stepCode(scanner: Scanner, ch: string, next: string): StepResult {
   const quoted = stepCodeQuote(scanner, ch, next);
   if (quoted) return quoted;
   if (ch === "`") {
@@ -163,7 +172,7 @@ function stepCode(scanner: any, ch: any, next: any) {
 }
 
 /** One lexer step: [emitted, advance]. Mutates the scanner state. */
-function stepBlanker(scanner: any, ch: any, next: any) {
+function stepBlanker(scanner: Scanner, ch: string, next: string): StepResult {
   if (scanner.quote === "line" || scanner.quote === "block") {
     return stepComment(scanner, ch, next);
   }
@@ -194,9 +203,9 @@ const DECLARATION =
 /** Find interface declarations: [{ name, index }] over blanked code. */
 export function findInterfaceDeclarations(code: string) {
   const blanked = blankNonCode(code);
-  const found = [];
+  const found: { name: string; index: number }[] = [];
   for (const match of blanked.matchAll(DECLARATION)) {
-    found.push({ name: match[1], index: match.index });
+    found.push({ name: match[1] as string, index: match.index });
   }
   return found;
 }
@@ -209,7 +218,7 @@ function* sourceFiles(dir: string): Generator<string> {
   }
 }
 
-test("detector catches declarations in their real forms", () => {
+void test("detector catches declarations in their real forms", () => {
   const cases = [
     ["interface Foo { a: string }", "Foo"],
     ["export interface Foo { a: string }", "Foo"],
@@ -227,7 +236,7 @@ test("detector catches declarations in their real forms", () => {
   }
 });
 
-test("detector scans code inside template interpolations", () => {
+void test("detector scans code inside template interpolations", () => {
   const code =
     // eslint-disable-next-line no-template-curly-in-string -- the snippet under test is data, not a template literal
     "const x = `${(() => { interface NewProps { value: string } return 1; })()}`;";
@@ -236,7 +245,7 @@ test("detector scans code inside template interpolations", () => {
   assert.equal(found[0].name, "NewProps");
 });
 
-test("detector ignores the word in comments, strings and property positions", () => {
+void test("detector ignores the word in comments, strings and property positions", () => {
   const cases = [
     "// interface Foo { a: string }",
     "/* interface Foo { a: string } */",
@@ -253,7 +262,7 @@ test("detector ignores the word in comments, strings and property positions", ()
   }
 });
 
-test("a JSX-text apostrophe does not hide a declaration on the same line", () => {
+void test("a JSX-text apostrophe does not hide a declaration on the same line", () => {
   const hidden = "const el = <Text>Don't miss it</Text>; interface Foo { a: string }";
   const found = findInterfaceDeclarations(hidden);
   assert.equal(found.length, 1);
@@ -262,8 +271,8 @@ test("a JSX-text apostrophe does not hide a declaration on the same line", () =>
   assert.deepEqual(findInterfaceDeclarations(innocent), []);
 });
 
-test("src/ declares no interfaces beyond the Tamagui augmentation exception", () => {
-  const hits = [];
+void test("src/ declares no interfaces beyond the Tamagui augmentation exception", () => {
+  const hits: { file: string; name: string }[] = [];
   for (const file of sourceFiles(join(repoRoot, "src"))) {
     const code = readFileSync(file, "utf8");
     for (const hit of findInterfaceDeclarations(code)) {
@@ -273,7 +282,7 @@ test("src/ declares no interfaces beyond the Tamagui augmentation exception", ()
   assert.deepEqual(hits, [{ file: "src/tamagui.config.ts", name: "TamaguiCustomConfig" }]);
 });
 
-test("the exception sits inside the augmentation block, not just after it", () => {
+void test("the exception sits inside the augmentation block, not just after it", () => {
   const code = readFileSync(join(repoRoot, "src/tamagui.config.ts"), "utf8");
   const blanked = blankNonCode(code);
   const blockStart = blanked.search(/declare\s+module/);

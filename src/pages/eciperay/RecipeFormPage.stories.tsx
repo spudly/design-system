@@ -11,6 +11,8 @@ import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js"
 
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
 
+const noop = () => { /* noop */ };
+
 /**
  * Stories for the real RecipeFormPage component (#124) — the
  * recipe form's view layer, driven by fixture props in a stateful
@@ -98,7 +100,6 @@ function FormHarness({
   const [instructions, setInstructions] = useState<RecipeInstructionRow[]>(
     empty ? [] : instructionRows,
   );
-  const noop = () => { /* noop */ };
   return (
     <RecipeFormPage
       footer={eciperayFooterFixture}

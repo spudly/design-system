@@ -65,7 +65,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
@@ -76,10 +79,10 @@ function readCode(rel: string) {
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
 const TITLE_VARIANT_PAGES = ["MealDetailPage", "MealsHubPage", "ShoppingListPage", "TagsPage"];
-function countOccurrences(code: string, needle: any) {
+function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
 }
-test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   const code = readCode("src/pages/eciperay/AddRecipeMenuPage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="title"'),
@@ -97,7 +100,7 @@ test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (
     "AddRecipeMenuPage must not keep a subheading usage",
   );
 });
-test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   for (const page of TITLE_VARIANT_PAGES) {
     const code = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.equal(
@@ -117,7 +120,7 @@ test("the #119 meals tranche's page titles take the title variant — xl bold at
     );
   }
 });
-test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   const code = readCode("src/pages/eciperay/MealPlanDetailPage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="title"'),
@@ -141,7 +144,7 @@ test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 
     "Text's title variant must carry the xl/bold treatment the page title rendered with",
   );
 });
-test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
+void test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   for (const page of ["FeedbackPage", "ProfilePage"]) {
     const code = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.equal(
@@ -161,7 +164,7 @@ test("FeedbackPage and ProfilePage titles take the title variant — xl bold at 
     );
   }
 });
-test("SectionHeading is a level-2 heading under the page title (#317)", () => {
+void test("SectionHeading is a level-2 heading under the page title (#317)", () => {
   const code = readCode("src/widgets/content/SectionHeading.tsx");
   assert.match(
     code,
@@ -174,7 +177,7 @@ test("SectionHeading is a level-2 heading under the page title (#317)", () => {
     "SectionHeading must never render at level 1 — that is the page title's level (#263)",
   );
 });
-test("HomePage stays the exception: heading title, subheading section title (#263)", () => {
+void test("HomePage stays the exception: heading title, subheading section title (#263)", () => {
   const code = readCode("src/pages/eciperay/HomePage.tsx");
   assert.equal(
     countOccurrences(code, 'variant="heading"'),
@@ -186,7 +189,7 @@ test("HomePage stays the exception: heading title, subheading section title (#26
     "HomePage's section title must stay subheading (a genuine level-2 usage)",
   );
 });
-test("the MealsHub composition demotes the nested MealPlansPage title (#263)", () => {
+void test("the MealsHub composition demotes the nested MealPlansPage title (#263)", () => {
   const plansCode = readCode("src/pages/eciperay/MealPlansPage.tsx");
   assert.match(
     plansCode,
@@ -209,33 +212,50 @@ test("the MealsHub composition demotes the nested MealPlansPage title (#263)", (
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  MealPlansPage: import("react").ComponentType<Record<string, unknown>>;
+  MealsHubPage: import("react").ComponentType<Record<string, unknown>>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the two pages under test are loaded from
     // their own modules — both are plain component compositions.
-    const { MealPlansPage }: Record<string, any> =
-      await import("../dist/pages/eciperay/MealPlansPage.js");
-    const { MealsHubPage }: Record<string, any> =
-      await import("../dist/pages/eciperay/MealsHubPage.js");
+    const plansModule: Record<string, unknown> =
+      await import("../dist/pages/eciperay/MealPlansPage.js") as Record<string, unknown>;
+    const hubModule: Record<string, unknown> =
+      await import("../dist/pages/eciperay/MealsHubPage.js") as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      MealPlansPage,
-      MealsHubPage,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      MealPlansPage: plansModule.MealPlansPage as Runtime["MealPlansPage"],
+      MealsHubPage: hubModule.MealsHubPage as Runtime["MealsHubPage"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -249,9 +269,9 @@ async function renderToHtml(element: any) {
 
 // [{ level, text }] for every rendered heading, in document order.
 function renderedHeadings(html: string) {
-  const headings = [];
+  const headings: { level: number | null; text: string }[] = [];
   const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
-  let match;
+  let match: RegExpExecArray | null;
   while ((match = pattern.exec(html)) !== null) {
     const tag = match[0].slice(0, match[0].indexOf(">") + 1);
     const level = /aria-level="(\d)"/.exec(tag);
@@ -267,7 +287,7 @@ const hubPlan = {
   id: "plan-1",
   title: "Weeknight plan",
 };
-function hubProps(React: any, MealsHubPage: any, activeTab: any) {
+function hubProps(MealsHubPage: Runtime["MealsHubPage"], activeTab: string) {
   return (
     <MealsHubPage
       activeTab={activeTab}
@@ -284,10 +304,10 @@ function hubProps(React: any, MealsHubPage: any, activeTab: any) {
     />
   );
 }
-test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", async () => {
-  const { React, MealsHubPage } = await loadRuntime();
+void test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", async () => {
+  const { MealsHubPage } = await loadRuntime();
   for (const tab of ["meals", "plans"]) {
-    const html = await renderToHtml(hubProps(React, MealsHubPage, tab));
+    const html = await renderToHtml(hubProps(MealsHubPage, tab));
     const headings = renderedHeadings(html);
     assert.deepEqual(
       headings.filter((h) => h.level === 1).map((h) => h.text),
@@ -295,7 +315,7 @@ test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", as
       `${tab} tab must expose only the hub title as a level-1 heading`,
     );
   }
-  const plansHtml = await renderToHtml(hubProps(React, MealsHubPage, "plans"));
+  const plansHtml = await renderToHtml(hubProps(MealsHubPage, "plans"));
   assert.deepEqual(
     renderedHeadings(plansHtml).find((h) => h.text === "Meal plans"),
     {
@@ -305,7 +325,7 @@ test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", as
     "the nested MealPlansPage title must render at level 2 in the plans tab",
   );
 });
-test("SSR: standalone MealPlansPage keeps its title at level 1 (#263)", async () => {
+void test("SSR: standalone MealPlansPage keeps its title at level 1 (#263)", async () => {
   const { MealPlansPage } = await loadRuntime();
   const html = await renderToHtml(
     <MealPlansPage plans={[hubPlan]} loading={false} onPlanPress={noop} onCreatePlan={noop} />,

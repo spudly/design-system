@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import test from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
 // #278 Phase 2: the skeleton loading system — BoxSkeleton /
@@ -13,6 +15,7 @@ import { loadInternalDist } from "../../test/internalDist.js";
 // normalization amendment (the loading prop is `loading`
 // everywhere; `isLoading` no longer exists in the package).
 
+const noop = () => { /* noop */ };
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const readCode = (path: string) =>
@@ -37,30 +40,114 @@ function* sourceFiles(dir: string): Generator<string> {
 // Runtime imports are lazy (inside the SSR tests) so the
 // source-scan tests still run and report when the build output is
 // missing or broken.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type TestRuntime = {
+  React: Record<string, unknown>;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  getDefaultSkeletonClockOpacity: () => number;
+  setDefaultSkeletonClockFrozen: (frozen: boolean) => void;
+  useLoadingScope: (override?: boolean) => boolean;
+  AccessTokensPanel: TestComponent;
+  BoxSkeleton: TestComponent;
+  Button: TestComponent;
+  CandidateList: TestComponent;
+  Card: TestComponent;
+  CardRow: TestComponent;
+  CheckboxSelectList: TestComponent;
+  CircleSkeleton: TestComponent;
+  CommentItem: TestComponent;
+  DiscoveryCard: TestComponent;
+  ListItem: TestComponent;
+  LoadingScope: TestComponent;
+  LogEntryCard: TestComponent;
+  MasonryGrid: TestComponent;
+  NutritionGoalsForm: TestComponent;
+  NutritionPanel: TestComponent;
+  PreviewCard: TestComponent;
+  RatingsCard: TestComponent;
+  RecipeCommentsView: TestComponent;
+  RecipeIngredientsPanel: TestComponent;
+  RecipeOverviewPanel: TestComponent;
+  SecretRevealPanel: TestComponent;
+  SectionCard: TestComponent;
+  SkeletonClock: TestComponent;
+  StepList: TestComponent;
+  SubscriptionView: TestComponent;
+  TagList: TestComponent;
+  TextSkeleton: TestComponent;
+  TokenRow: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../dist/voice/index.js");
-    const loadingScope: Record<string, any> = await import("../../dist/contexts/LoadingScope.js");
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
+    const React = reactModule.default as Record<string, unknown>;
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
+    const loadingScope = (await import("../../dist/contexts/LoadingScope.js")) as Record<string, unknown>;
+    const bag: Record<string, unknown> = {
       ...dist,
       ...loadingScope,
       ...voiceFixtures,
       ...voiceModule,
     };
+    return {
+      ...bag,
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: bag.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: bag.baseTheme,
+      VoiceProvider: bag.VoiceProvider as TestComponent,
+      fixtureVoice: bag.fixtureVoice,
+      getDefaultSkeletonClockOpacity: bag.getDefaultSkeletonClockOpacity as TestRuntime["getDefaultSkeletonClockOpacity"],
+      setDefaultSkeletonClockFrozen: bag.setDefaultSkeletonClockFrozen as TestRuntime["setDefaultSkeletonClockFrozen"],
+      useLoadingScope: bag.useLoadingScope as TestRuntime["useLoadingScope"],
+      AccessTokensPanel: bag.AccessTokensPanel as TestComponent,
+      BoxSkeleton: bag.BoxSkeleton as TestComponent,
+      Button: bag.Button as TestComponent,
+      CandidateList: bag.CandidateList as TestComponent,
+      Card: bag.Card as TestComponent,
+      CardRow: bag.CardRow as TestComponent,
+      CheckboxSelectList: bag.CheckboxSelectList as TestComponent,
+      CircleSkeleton: bag.CircleSkeleton as TestComponent,
+      CommentItem: bag.CommentItem as TestComponent,
+      DiscoveryCard: bag.DiscoveryCard as TestComponent,
+      ListItem: bag.ListItem as TestComponent,
+      LoadingScope: bag.LoadingScope as TestComponent,
+      LogEntryCard: bag.LogEntryCard as TestComponent,
+      MasonryGrid: bag.MasonryGrid as TestComponent,
+      NutritionGoalsForm: bag.NutritionGoalsForm as TestComponent,
+      NutritionPanel: bag.NutritionPanel as TestComponent,
+      PreviewCard: bag.PreviewCard as TestComponent,
+      RatingsCard: bag.RatingsCard as TestComponent,
+      RecipeCommentsView: bag.RecipeCommentsView as TestComponent,
+      RecipeIngredientsPanel: bag.RecipeIngredientsPanel as TestComponent,
+      RecipeOverviewPanel: bag.RecipeOverviewPanel as TestComponent,
+      SecretRevealPanel: bag.SecretRevealPanel as TestComponent,
+      SectionCard: bag.SectionCard as TestComponent,
+      SkeletonClock: bag.SkeletonClock as TestComponent,
+      StepList: bag.StepList as TestComponent,
+      SubscriptionView: bag.SubscriptionView as TestComponent,
+      TagList: bag.TagList as TestComponent,
+      TextSkeleton: bag.TextSkeleton as TestComponent,
+      TokenRow: bag.TokenRow as TestComponent,
+    };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
     renderToString,
     TamaguiProvider,
@@ -82,7 +169,7 @@ async function renderToHtml(element: any) {
 // config span to every SSR render).
 const hiddenBones = (html: string) =>
   (html.match(/name="SkeletonBone" aria-hidden="true"/g) ?? []).length;
-test("the skeleton primitives and the clock are exported from the internal components barrel", async () => {
+void test("the skeleton primitives and the clock are exported from the internal components barrel", async () => {
   const { BoxSkeleton, CircleSkeleton, TextSkeleton, SkeletonClock } = await loadRuntime();
   for (const [name, value] of Object.entries({
     BoxSkeleton,
@@ -93,9 +180,9 @@ test("the skeleton primitives and the clock are exported from the internal compo
     assert.equal(typeof value, "function", `${name} must be exported from the components barrel`);
   }
 });
-test("LoadingScope and the clock internals stay off every export surface", async () => {
+void test("LoadingScope and the clock internals stay off every export surface", async () => {
   // Not on the internal surface the other tests load…
-  const internalDist: Record<string, any> = await loadInternalDist();
+  const internalDist: Record<string, unknown> = await loadInternalDist();
   assert.equal(internalDist.LoadingScope, undefined, "LoadingScope is internal — composites only");
   assert.equal(internalDist.useLoadingScope, undefined, "useLoadingScope is internal");
   assert.equal(internalDist.useSkeletonOpacity, undefined, "the clock's reader hook is internal");
@@ -113,7 +200,7 @@ test("LoadingScope and the clock internals stay off every export surface", async
     "the components barrel must not export LoadingScope",
   );
 });
-test("every bone pulses on the one shared clock — primitives own no loop", () => {
+void test("every bone pulses on the one shared clock — primitives own no loop", () => {
   for (const name of ["BoxSkeleton", "CircleSkeleton", "TextSkeleton"]) {
     const code = readCode(`src/widgets/feedback/${name}.tsx`);
     assert.match(
@@ -140,7 +227,7 @@ test("every bone pulses on the one shared clock — primitives own no loop", () 
     "the provider-less default store live-tracks the reduced-motion preference",
   );
 });
-test("bones are hidden from assistive tech and filled with the theme border role", async () => {
+void test("bones are hidden from assistive tech and filled with the theme border role", async () => {
   const clock = readCode("src/widgets/feedback/SkeletonClock.tsx");
   assert.match(
     clock,
@@ -156,14 +243,14 @@ test("bones are hidden from assistive tech and filled with the theme border role
   const circleHtml = await renderToHtml(<CircleSkeleton size={48} />);
   assert.equal(hiddenBones(circleHtml), 1, "a CircleSkeleton renders exactly 1 hidden bone");
 });
-test("TextSkeleton tolerates non-finite line counts", async () => {
+void test("TextSkeleton tolerates non-finite line counts", async () => {
   const { TextSkeleton } = await loadRuntime();
   const nanHtml = await renderToHtml(<TextSkeleton lines={Number.NaN} />);
   assert.equal(hiddenBones(nanHtml), 1, "a NaN line count falls back to exactly 1 bone");
   const infHtml = await renderToHtml(<TextSkeleton lines={Number.POSITIVE_INFINITY} />);
   assert.equal(hiddenBones(infHtml), 1, "an infinite line count falls back to exactly 1 bone");
 });
-test("a frozen clock renders static, deterministic output", async () => {
+void test("a frozen clock renders static, deterministic output", async () => {
   const { SkeletonClock, TextSkeleton, CircleSkeleton } = await loadRuntime();
   const composition = () => (
     <SkeletonClock frozen={true}>
@@ -176,7 +263,7 @@ test("a frozen clock renders static, deterministic output", async () => {
   assert.equal(first, second, "frozen renders must be byte-identical across renders");
   assert.match(first, /opacity:\s*0\.72/, "the frozen pulse sits at the static mid-opacity");
 });
-test("freezing the shared default clock pins provider-less bones at 0.72 (#648)", async () => {
+void test("freezing the shared default clock pins provider-less bones at 0.72 (#648)", async () => {
   const { BoxSkeleton, setDefaultSkeletonClockFrozen, getDefaultSkeletonClockOpacity } =
     await loadRuntime();
   assert.equal(
@@ -186,7 +273,7 @@ test("freezing the shared default clock pins provider-less bones at 0.72 (#648)"
   );
   setDefaultSkeletonClockFrozen(true);
   const realDateNow = Date.now;
-  let resumedOpacity: number | undefined;
+  let resumedOpacity = Number.NaN;
   try {
     // Server rendering always reads the pinned server snapshot
     // (getServerOpacity), so SSR can only prove the snapshot is
@@ -216,11 +303,11 @@ test("freezing the shared default clock pins provider-less bones at 0.72 (#648)"
     }
   }
   assert.ok(
-    resumedOpacity !== undefined && resumedOpacity < 0.6,
+    resumedOpacity < 0.6,
     `unfreezing resumes the pulse instead of leaving bones pinned (got ${resumedOpacity})`,
   );
 });
-test("LoadingScope carries the loading flag to internal consumers only", async () => {
+void test("LoadingScope carries the loading flag to internal consumers only", async () => {
   const { LoadingScope, useLoadingScope } = await loadRuntime();
   const Probe = () => <span>{useLoadingScope() ? "loading" : "idle"}</span>;
   const active = await renderToHtml(
@@ -242,7 +329,7 @@ test("LoadingScope carries the loading flag to internal consumers only", async (
     "the override prop alone puts the consumer in loading state",
   );
 });
-test("LoadingScope lives in src/contexts — widgets import it from there", () => {
+void test("LoadingScope lives in src/contexts — widgets import it from there", () => {
   assert.ok(
     existsSync(join(root, "src/contexts/LoadingScope.tsx")),
     "the loading-state context's home is src/contexts/LoadingScope.tsx (Stephen on #551)",
@@ -259,7 +346,7 @@ test("LoadingScope lives in src/contexts — widgets import it from there", () =
     );
   }
 });
-test("TextSkeleton lines occupy their size's line box, bone centered", async () => {
+void test("TextSkeleton lines occupy their size's line box, bone centered", async () => {
   // Source pins: the size prop, the line-box table (md is the
   // default: 18 box, 12 bone; 3xl: 34 box, 24 bone), and the
   // centered wrapper — no flat 12px bone row, no inter-line gap.
@@ -282,7 +369,7 @@ test("TextSkeleton lines occupy their size's line box, bone centered", async () 
   assert.ok(lg.includes("height:21px"), "an lg line occupies the 21px line box");
   assert.ok(lg.includes("height:14px"), "the lg bone is 14px");
 });
-test("primitive props are semantic geometry only — no styling props", () => {
+void test("primitive props are semantic geometry only — no styling props", () => {
   const box = read("src/widgets/feedback/BoxSkeleton.tsx");
   assert.match(box, /export type BoxSkeletonProps = \{/);
   assert.match(box, /width\?: number \| `\$\{number\}%`/);
@@ -297,7 +384,7 @@ test("primitive props are semantic geometry only — no styling props", () => {
   assert.match(text, /lines\?: number/);
   assert.doesNotMatch(text, /color|background|style|className|width\?|fontSize/);
 });
-test("the loading prop is `loading` everywhere — `isLoading` is gone from src", () => {
+void test("the loading prop is `loading` everywhere — `isLoading` is gone from src", () => {
   for (const path of sourceFiles(join(root, "src"))) {
     const code = readFileSync(path, "utf8")
       .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -389,7 +476,7 @@ const T1_SCOPE_WIDGETS = [
   "MasonryGrid",
   "CheckboxSelectList",
 ] as const;
-test("T1: every converted list/card widget declares `loading` and reads the LoadingScope", () => {
+void test("T1: every converted list/card widget declares `loading` and reads the LoadingScope", () => {
   for (const name of T1_SCOPE_WIDGETS) {
     const code = readCode(anyPath(name));
     assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
@@ -409,15 +496,14 @@ test("T1: every converted list/card widget declares `loading` and reads the Load
   assert.match(sectionCard, /loading/, "SectionCard must handle the loading flag");
   assert.match(sectionCard, /TextSkeleton/, "SectionCard must skeletonize its title");
 });
-test("T1: CheckboxSelectList's centered spinner is gone", () => {
+void test("T1: CheckboxSelectList's centered spinner is gone", () => {
   const code = readCode("src/widgets/form/CheckboxSelectList.tsx");
   assert.doesNotMatch(code, /Spinner/, "the loading list renders skeleton rows, not a spinner");
   assert.match(code, /LOADING_ROW_KEYS/, "the dummy rows come from a frozen constant");
 });
-test("T1 SSR: loading rows and cards render skeletons, no real content, actions as skeletons", async () => {
+void test("T1 SSR: loading rows and cards render skeletons, no real content, actions as skeletons", async () => {
   const { CardRow, ListItem, DiscoveryCard, CommentItem, LogEntryCard, TokenRow } =
     await loadRuntime();
-  const noop = () => { /* noop */ };
   const cardRow = await renderToHtml(
     <CardRow
       title="Secret Plan"
@@ -515,9 +601,8 @@ test("T1 SSR: loading rows and cards render skeletons, no real content, actions 
     "a loading TokenRow keeps its revoke action, as an inert rectangle skeleton",
   );
 });
-test("T1 SSR: loading PreviewCard and the collections render their dummy items", async () => {
+void test("T1 SSR: loading PreviewCard and the collections render their dummy items", async () => {
   const { PreviewCard, CheckboxSelectList, MasonryGrid, Button } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const preview = await renderToHtml(
     <PreviewCard
       title="Your recipe"
@@ -586,7 +671,7 @@ test("T1 SSR: loading PreviewCard and the collections render their dummy items",
   assert.equal(renderCalls, 0, "a loading MasonryGrid never calls renderItem with dummy data");
   assert.ok(!grid.includes("GridItemBody"), "a loading MasonryGrid shows no real items");
 });
-test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatment", async () => {
+void test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatment", async () => {
   // Source pins: the scope drives the fill (the theme's border
   // role, SkeletonBone's fill), the press handler is dropped,
   // and the disabled skeleton state withholds the link href.
@@ -613,7 +698,6 @@ test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatmen
     "a skeleton button is hidden from assistive tech",
   );
   const { Button, LoadingScope } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const scoped = await renderToHtml(
     <LoadingScope active={true}>
       <Button onPress={noop}>ScopedAction</Button>
@@ -644,7 +728,7 @@ test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatmen
     "a link Button outside any scope keeps its href",
   );
 });
-test("T1: the MasonryGrid skeleton fills its columns and the ListItem skeleton hides its hairline", () => {
+void test("T1: the MasonryGrid skeleton fills its columns and the ListItem skeleton hides its hairline", () => {
   const grid = readCode("src/widgets/layout/MasonryGrid.tsx");
   assert.match(
     grid,
@@ -663,7 +747,7 @@ test("T1: the MasonryGrid skeleton fills its columns and the ListItem skeleton h
     "only the loaded ListItem keeps the visible gray hairline",
   );
 });
-test("T1: structured skeletons mirror the loaded layout (CheckboxSelectList, LogEntryCard)", () => {
+void test("T1: structured skeletons mirror the loaded layout (CheckboxSelectList, LogEntryCard)", () => {
   // CheckboxSelectList: the box bone sits in the CheckboxField's
   // 44x44 touch-target slot, centered — the loaded field's visual
   // box is centered in its 44px target, so the skeleton's bone
@@ -697,7 +781,7 @@ test("T1: structured skeletons mirror the loaded layout (CheckboxSelectList, Log
     "the rating bone renders only when a rating is set, at 72x12",
   );
 });
-test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled box", async () => {
+void test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled box", async () => {
   // Source pins: ghostness comes from the `ghost` prop or the
   // deprecated `ghost` variant; the skeleton frame stays
   // transparent and borderless; the label is replaced by a
@@ -720,7 +804,6 @@ test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled bo
     "the ghost bone is the shared clock's bone",
   );
   const { Button, LoadingScope } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const scopedGhost = await renderToHtml(
     <LoadingScope active={true}>
       <Button ghost={true} size="sm" onPress={noop}>
@@ -771,9 +854,8 @@ test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled bo
   assert.equal(hiddenBones(plainGhost), 0, "an unscoped ghost Button renders no bones");
   assert.ok(plainGhost.includes("PlainGhost"), "an unscoped ghost Button renders its label");
 });
-test("T1 SSR: shells propagate loading through LoadingScope; non-loading is unchanged", async () => {
+void test("T1 SSR: shells propagate loading through LoadingScope; non-loading is unchanged", async () => {
   const { Card, SectionCard, CardRow, CheckboxSelectList, Button } = await loadRuntime();
-  const noop = () => { /* noop */ };
 
   // The Card shell's scope skeletonizes a nested row that was
   // never handed a loading prop — no prop-drilling past the shell.
@@ -902,7 +984,7 @@ const T2_SCOPE_WIDGETS = [
   "SecretRevealPanel",
   "TagList",
 ] as const;
-test("T2: every converted data widget declares `loading` and reads the LoadingScope", () => {
+void test("T2: every converted data widget declares `loading` and reads the LoadingScope", () => {
   for (const name of T2_SCOPE_WIDGETS) {
     const code = readCode(anyPath(name));
     assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
@@ -919,9 +1001,8 @@ test("T2: every converted data widget declares `loading` and reads the LoadingSc
     );
   }
 });
-test("T2 SSR: loading NutritionPanel renders the ready layout's skeleton, no real values", async () => {
+void test("T2 SSR: loading NutritionPanel renders the ready layout's skeleton, no real values", async () => {
   const { NutritionPanel } = await loadRuntime();
-  const noop = () => { /* noop */ };
 
   // The view-model's own loading state: header bone + the label
   // skeleton (title + serving + calories bones, exactly 3 dummy
@@ -1008,9 +1089,8 @@ test("T2 SSR: loading NutritionPanel renders the ready layout's skeleton, no rea
   assert.equal(hiddenBones(idle), 0, "a non-loading NutritionPanel renders no bones");
   assert.ok(idle.includes("520"), "a non-loading NutritionPanel renders its label values");
 });
-test("T2 SSR: loading RatingsCard and TagList render skeletons, no real content", async () => {
+void test("T2 SSR: loading RatingsCard and TagList render skeletons, no real content", async () => {
   const { RatingsCard, TagList } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const ratings = await renderToHtml(
     <RatingsCard
       ratings={{
@@ -1094,9 +1174,8 @@ test("T2 SSR: loading RatingsCard and TagList render skeletons, no real content"
   assert.equal(hiddenBones(idleTags), 0, "a non-loading TagList renders no bones");
   assert.ok(idleTags.includes("VisibleTag"), "a non-loading TagList renders its tags");
 });
-test("T2 SSR: loading SecretRevealPanel and StepList hide their content", async () => {
+void test("T2 SSR: loading SecretRevealPanel and StepList hide their content", async () => {
   const { SecretRevealPanel, StepList } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const secret = await renderToHtml(
     <SecretRevealPanel
       secret="fixture-hidden-value"
@@ -1155,7 +1234,7 @@ test("T2 SSR: loading SecretRevealPanel and StepList hide their content", async 
     "a non-loading StepList renders its steps",
   );
 });
-test("T2 SSR: loading RecipeOverviewPanel mirrors its blocks; no real content", async () => {
+void test("T2 SSR: loading RecipeOverviewPanel mirrors its blocks; no real content", async () => {
   const { RecipeOverviewPanel } = await loadRuntime();
   const overviewProps = {
     imageUrl: "https://example.com/hero.jpg",
@@ -1197,9 +1276,8 @@ test("T2 SSR: loading RecipeOverviewPanel mirrors its blocks; no real content", 
   assert.equal(hiddenBones(idle), 0, "a non-loading overview renders no bones");
   assert.ok(idle.includes("Secret Recipe Title"), "a non-loading overview renders its title");
 });
-test("T2 SSR: loading RecipeIngredientsPanel skeletonizes controls and rows", async () => {
+void test("T2 SSR: loading RecipeIngredientsPanel skeletonizes controls and rows", async () => {
   const { RecipeIngredientsPanel } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const view = {
     servings: 4,
     onServingsChange: noop,
@@ -1300,7 +1378,7 @@ const T4_CONVERTED_PAGES = [
   "RecipeFormPage",
   "RecipesPage",
 ] as const;
-test("T4: every converted page renders skeletons — no Spinner remains in its code", () => {
+void test("T4: every converted page renders skeletons — no Spinner remains in its code", () => {
   for (const name of T4_CONVERTED_PAGES) {
     const code = readCode(`src/pages/eciperay/${name}.tsx`);
     assert.doesNotMatch(code, /Spinner/, `${name} must not render a Spinner (#278 tranche 4)`);
@@ -1338,7 +1416,7 @@ test("T4: every converted page renders skeletons — no Spinner remains in its c
     "RecipeDetailPage's loading state keeps the pinned toolbar's skeleton above its scroll region, mirroring the ready chrome",
   );
 });
-test("T4: the approved spinner survivors keep their Spinners", () => {
+void test("T4: the approved spinner survivors keep their Spinners", () => {
   assert.match(
     readCode("src/pages/eciperay/PayPage.tsx"),
     /<Spinner label=\{voice\.payPage\.openingLabel\} \/>/,
@@ -1356,7 +1434,7 @@ test("T4: the approved spinner survivors keep their Spinners", () => {
 // never the pages barrel: the barrel also pulls the pages that
 // import react-native directly (BoundedList's FlatList), whose
 // Flow-typed sources this harness cannot parse.
-let pagesPromise: Promise<Record<string, any>> | undefined;
+let pagesPromise: Promise<Record<string, unknown>> | undefined;
 function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([
@@ -1368,14 +1446,13 @@ function loadPages() {
       import("../../dist/pages/eciperay/TagsPage.js"),
       import("../../dist/pages/eciperay/RecipeDetailPage.js"),
     ]);
-    return Object.assign({}, ...modules) as Record<string, any>;
+    return Object.assign({}, ...modules) as Record<string, unknown>;
   })();
   return pagesPromise;
 }
-test("T4 SSR: loading MealPlansPage and HomePage render skeleton rows, frames intact", async () => {
-  const {} = await loadRuntime();
+void test("T4 SSR: loading MealPlansPage and HomePage render skeleton rows, frames intact", async () => {
+  await loadRuntime();
   const { MealPlansPage, HomePage } = await loadPages();
-  const noop = () => { /* noop */ };
   const plans = await renderToHtml(
     <MealPlansPage
       plans={[
@@ -1439,10 +1516,9 @@ test("T4 SSR: loading MealPlansPage and HomePage render skeleton rows, frames in
   assert.ok(home.includes("Browse recipes"), "the frame actions stay rendered while loading");
   assert.ok(home.includes("Recently viewed"), "the section heading stays rendered while loading");
 });
-test("T4 SSR: loading MealsHubPage and ShoppingListPage render skeleton rows", async () => {
-  const {} = await loadRuntime();
+void test("T4 SSR: loading MealsHubPage and ShoppingListPage render skeleton rows", async () => {
+  await loadRuntime();
   const { MealsHubPage, ShoppingListPage } = await loadPages();
-  const noop = () => { /* noop */ };
   const hub = await renderToHtml(
     <MealsHubPage
       activeTab="meals"
@@ -1504,10 +1580,9 @@ test("T4 SSR: loading MealsHubPage and ShoppingListPage render skeleton rows", a
   assert.equal(hiddenBones(listIdle), 0, "a non-loading ShoppingListPage renders no bones");
   assert.ok(listIdle.includes("Secret item"), "a non-loading ShoppingListPage renders its lines");
 });
-test("T4 SSR: loading TagsPage renders skeleton rows, the create form stays live", async () => {
-  const {} = await loadRuntime();
+void test("T4 SSR: loading TagsPage renders skeleton rows, the create form stays live", async () => {
+  await loadRuntime();
   const { TagsPage } = await loadPages();
-  const noop = () => { /* noop */ };
   const tags = await renderToHtml(
     <TagsPage
       tags={[
@@ -1537,8 +1612,8 @@ test("T4 SSR: loading TagsPage renders skeleton rows, the create form stays live
   assert.ok(tags.includes("Tag name"), "the create form stays rendered while loading");
   assert.ok(tags.includes("Tags"), "the page title stays rendered while loading");
 });
-test("T4 SSR: the union pages' loading states render their skeleton compositions", async () => {
-  const {} = await loadRuntime();
+void test("T4 SSR: the union pages' loading states render their skeleton compositions", async () => {
+  await loadRuntime();
   const { MealPlanDetailPage, RecipeDetailPage } = await loadPages();
   const plan = await renderToHtml(<MealPlanDetailPage state="loading" />);
   assert.equal(
@@ -1557,7 +1632,7 @@ test("T4 SSR: the union pages' loading states render their skeleton compositions
   assert.ok(detail.includes("Cook History"), "the section headings stay rendered while loading");
   assert.ok(detail.includes("Nutrition"), "the section headings stay rendered while loading");
 });
-test("T4: RecipesPage's loading sections and footers render the skeleton rows", () => {
+void test("T4: RecipesPage's loading sections and footers render the skeleton rows", () => {
   // RecipesPage cannot be SSR'd in this harness — it imports
   // react-native through BoundedList, whose Flow-typed sources
   // the Node loader cannot parse (the same reason the page's
@@ -1566,11 +1641,11 @@ test("T4: RecipesPage's loading sections and footers render the skeleton rows", 
   // renders are the T1-verified DiscoveryCard loading state and
   // the MediaRow-shaped composition below.
   const code = readCode("src/pages/eciperay/RecipesPage.tsx");
-  assert.match(code, /case "loadingOwn":\s*return <LoadingOwnRows \/>;/);
-  assert.match(code, /case "loadingOwnMore":\s*return <LoadingOwnRows \/>;/);
+  assert.match(code, /case "loadingOwn": \{\s*return <LoadingOwnRows \/>;\s*\}/);
+  assert.match(code, /case "loadingOwnMore": \{\s*return <LoadingOwnRows \/>;\s*\}/);
   assert.match(
     code,
-    /case "loadingDiscovery":\s*return <LoadingDiscoveryRows variant="section" \/>;/,
+    /case "loadingDiscovery": \{\s*return <LoadingDiscoveryRows variant="section" \/>;\s*\}/,
   );
   assert.match(
     code,
@@ -1639,7 +1714,7 @@ const T3_PROP_VIEWS = [
 // #698 tranche 4: CandidateList, ChangedListBanner, and
 // LegalSection moved to src/widgets (they own their styling);
 // anyPath above resolves widgets and views alike.
-test("T3: every converted view declares `loading` and reads the LoadingScope", () => {
+void test("T3: every converted view declares `loading` and reads the LoadingScope", () => {
   for (const name of T3_PROP_VIEWS) {
     const code = readCode(anyPath(name));
     assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
@@ -1656,7 +1731,7 @@ test("T3: every converted view declares `loading` and reads the LoadingScope", (
     );
   }
 });
-test("T3: the spinner views' spinners are gone; LazySlot's fallback is a skeleton", () => {
+void test("T3: the spinner views' spinners are gone; LazySlot's fallback is a skeleton", () => {
   for (const name of ["RecipeCommentsView", "SubscriptionView", "LazySlot"]) {
     const code = readCode(viewPath(name));
     assert.doesNotMatch(code, /Spinner/, `${name} must not render a content-loading spinner`);
@@ -1671,7 +1746,7 @@ test("T3: the spinner views' spinners are gone; LazySlot's fallback is a skeleto
     "AccessTokensPanel's plain loading line is gone — the list skeletonizes",
   );
 });
-test("T3 SSR: loading RecipeCommentsView renders comment skeletons, no real content", async () => {
+void test("T3 SSR: loading RecipeCommentsView renders comment skeletons, no real content", async () => {
   const { RecipeCommentsView } = await loadRuntime();
   const loading = await renderToHtml(<RecipeCommentsView comments={[]} loading={true} />);
   assert.equal(hiddenBones(loading), 6, "3 dummy CommentItems x (author bone + 1 body-line bone)");
@@ -1691,9 +1766,8 @@ test("T3 SSR: loading RecipeCommentsView renders comment skeletons, no real cont
   assert.equal(hiddenBones(idle), 0, "a non-loading RecipeCommentsView renders no bones");
   assert.ok(idle.includes("Loved the crust"), "a non-loading view renders its comments");
 });
-test("T3 SSR: loading SubscriptionView and AccessTokensPanel hide their real content", async () => {
+void test("T3 SSR: loading SubscriptionView and AccessTokensPanel hide their real content", async () => {
   const { SubscriptionView, AccessTokensPanel } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const subscription = await renderToHtml(
     <SubscriptionView
       planLabel="Secret Plus plan"
@@ -1728,9 +1802,8 @@ test("T3 SSR: loading SubscriptionView and AccessTokensPanel hide their real con
   assert.ok(!tokens.includes("No tokens yet"), "the empty state does not show while loading");
   assert.match(tokens, /aria-busy/, "a loading AccessTokensPanel marks its region busy");
 });
-test("T3 SSR: loading CandidateList and NutritionGoalsForm render skeletons", async () => {
+void test("T3 SSR: loading CandidateList and NutritionGoalsForm render skeletons", async () => {
   const { CandidateList, NutritionGoalsForm } = await loadRuntime();
-  const noop = () => { /* noop */ };
   const candidates = await renderToHtml(
     <CandidateList
       title="Ready to activate"
@@ -1783,7 +1856,7 @@ test("T3 SSR: loading CandidateList and NutritionGoalsForm render skeletons", as
   );
   assert.match(goals, /aria-busy/, "a loading NutritionGoalsForm marks its region busy");
 });
-test("T5 survivor audit: only the approved survivor files render a Spinner", () => {
+void test("T5 survivor audit: only the approved survivor files render a Spinner", () => {
   // #278 tranche 5: content loading is skeletons. The only non-story
   // sources that may render a Spinner are the three survivor waits
   // Stephen approved in the 2026-11-08 plan — PayPage's external

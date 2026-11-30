@@ -33,23 +33,44 @@ import { test } from "node:test";
 
 // The boundary itself is a view (#470); the Alert and Button it
 // composes are widgets, so the runtime surface spans both barrels.
-const dist: Record<string, any> = {
-  ...(await import("../../../dist/widgets/index.js")),
-  ...(await import("../../../dist/views/index.js")),
+const dist: Record<string, unknown> = {
+  ...(await import("../../../dist/widgets/index.js") as Record<string, unknown>),
+  ...(await import("../../../dist/views/index.js") as Record<string, unknown>),
 };
 
-test("ChunkErrorBoundary is exported from the built views barrel", () => {
+type BoundaryAction = { label: string; onPress: () => void };
+type BoundaryFallback = {
+  type: unknown;
+  props: {
+    severity?: string;
+    children?: unknown;
+    actions?: BoundaryAction[];
+  };
+};
+type BoundaryInstance = {
+  state: { failed: boolean };
+  render: () => BoundaryFallback;
+  handleReload: () => void;
+};
+type BoundaryCtor = {
+  new (props: { children: string; onReload?: () => void }): BoundaryInstance;
+  getDerivedStateFromError: (error: Error) => { failed: boolean };
+};
+const ChunkErrorBoundary = dist.ChunkErrorBoundary as BoundaryCtor;
+type WindowGlobal = { window?: { location: { reload: () => void } } };
+
+void test("ChunkErrorBoundary is exported from the built views barrel", () => {
   assert.equal(typeof dist.ChunkErrorBoundary, "function");
 });
 
-test("a rejected chunk flips the boundary into its failed state", () => {
-  assert.deepEqual(dist.ChunkErrorBoundary.getDerivedStateFromError(new Error("chunk 404")), {
+void test("a rejected chunk flips the boundary into its failed state", () => {
+  assert.deepEqual(ChunkErrorBoundary.getDerivedStateFromError(new Error("chunk 404")), {
     failed: true,
   });
   // A caller-supplied recovery action stands in for the web
   // reload here, so the fallback renders its Alert action in
   // any environment (see the no-action test below).
-  const instance = new dist.ChunkErrorBoundary({
+  const instance = new ChunkErrorBoundary({
     children: "surface content",
     onReload: () => { /* noop */ },
   });
@@ -64,20 +85,20 @@ test("a rejected chunk flips the boundary into its failed state", () => {
   assert.equal(typeof fallback.props.actions[0].onPress, "function");
 });
 
-test("no reload button renders when no recovery action exists", () => {
+void test("no reload button renders when no recovery action exists", () => {
   // The test environment has no `window` (and no caller-supplied
   // onReload here), so there is nothing for a reload button to
   // do: the fallback is the Alert alone, never a dead control.
-  const instance = new dist.ChunkErrorBoundary({ children: "surface content" });
+  const instance = new ChunkErrorBoundary({ children: "surface content" });
   instance.state = { failed: true };
   const fallback = instance.render();
   assert.equal(fallback.type, dist.Alert);
   assert.equal(fallback.props.actions, undefined);
 });
 
-test("recovery is a full reload, replaceable by onReload", () => {
+void test("recovery is a full reload, replaceable by onReload", () => {
   let calls = 0;
-  const instance = new dist.ChunkErrorBoundary({
+  const instance = new ChunkErrorBoundary({
     children: "surface content",
     onReload: () => {
       calls += 1;
@@ -90,7 +111,7 @@ test("recovery is a full reload, replaceable by onReload", () => {
   // The default path: with a web `window` present, handleReload
   // calls window.location.reload() exactly once.
   let reloads = 0;
-  (globalThis as any).window = {
+  (globalThis as WindowGlobal).window = {
     location: {
       reload: () => {
         reloads += 1;
@@ -98,7 +119,7 @@ test("recovery is a full reload, replaceable by onReload", () => {
     },
   };
   try {
-    const webDefault = new dist.ChunkErrorBoundary({ children: "surface content" });
+    const webDefault = new ChunkErrorBoundary({ children: "surface content" });
     webDefault.handleReload();
     assert.equal(reloads, 1, "the default recovery is window.location.reload()");
     // With a window present, the fallback offers the button too.
@@ -108,10 +129,10 @@ test("recovery is a full reload, replaceable by onReload", () => {
     webFallback.props.actions[0].onPress();
     assert.equal(reloads, 2, "the default Alert action reloads the page");
   } finally {
-    delete (globalThis as any).window;
+    delete (globalThis as WindowGlobal).window;
   }
   // Without onReload, the default reload is a no-op (and must not
   // throw) where there is no window to reload.
-  const webLess = new dist.ChunkErrorBoundary({ children: "surface content" });
+  const webLess = new ChunkErrorBoundary({ children: "surface content" });
   webLess.handleReload();
 });

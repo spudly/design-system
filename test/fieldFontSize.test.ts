@@ -30,7 +30,7 @@ function codeOf(rel: string) {
 }
 
 /** Extract one styled(...) block starting at its const declaration. */
-function styledBlock(code: string, constName: any) {
+function styledBlock(code: string, constName: string) {
   const start = code.indexOf(`const ${constName} = styled(`);
   assert.ok(start !== -1, `${constName} styled definition not found`);
   const end = code.indexOf("});", start);
@@ -47,7 +47,7 @@ const FIELD_VALUE_BLOCKS = [
 ];
 
 for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
-  test(`${constName} in ${rel} renders field text at the shared fontSize.md (#67)`, () => {
+  void test(`${constName} in ${rel} renders field text at the shared fontSize.md (#67)`, () => {
     const block = styledBlock(codeOf(rel), constName);
     assert.ok(
       block.includes("fontSize: tokens.typography.fontSize.md"),
@@ -60,7 +60,7 @@ for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
   });
 }
 
-test("the recipes page builds its filter bar from the shared field components (#67)", () => {
+void test("the recipes page builds its filter bar from the shared field components (#67)", () => {
   // Since #185 RecipesPage is the single recipes-list page (it also
   // serves Shared-with-me); before that, SharedWithMePage carried an
   // identical copy of this bar and was scanned alongside. Since the

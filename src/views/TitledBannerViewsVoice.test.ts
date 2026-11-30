@@ -28,23 +28,74 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = {
+  changedListBanner: { revertLabel: string };
+  consentBannerView: { acceptLabel: string; declineLabel: string };
+  installBannerView: { dismissLabel: string };
+  recipeExportPickerView: {
+    searchPlaceholder: string;
+    emptyMessage: string;
+    exportPendingLabel: string;
+  };
+};
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  ChangedListBanner: TestComponent;
+  ConsentBannerView: TestComponent;
+  InstallBannerView: TestComponent;
+  RecipeExportPickerView: TestComponent;
+  ConfirmActionView: TestComponent;
+  LegalSection: TestComponent;
+  CatalogHeader: TestComponent;
+  AppTopBar: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...distRuntime };
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      ChangedListBanner: dist.ChangedListBanner as TestComponent,
+      ConsentBannerView: dist.ConsentBannerView as TestComponent,
+      InstallBannerView: dist.InstallBannerView as TestComponent,
+      RecipeExportPickerView: dist.RecipeExportPickerView as TestComponent,
+      ConfirmActionView: dist.ConfirmActionView as TestComponent,
+      LegalSection: dist.LegalSection as TestComponent,
+      CatalogHeader: dist.CatalogHeader as TestComponent,
+      AppTopBar: dist.AppTopBar as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function render(element: any, withVoice = true): Promise<string> {
+async function render(element: ReactNode, withVoice = true): Promise<string> {
   const {
     h,
     renderToString,
@@ -62,7 +113,7 @@ async function render(element: any, withVoice = true): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("ChangedListBanner renders its Revert action from the voice object", async () => {
+void test("ChangedListBanner renders its Revert action from the voice object", async () => {
   const { h, ChangedListBanner, fixtureVoice } = await loadRuntime();
   const html = await render(h(ChangedListBanner, { label: "3 changes", onRevert: noop }));
   assert.ok(
@@ -71,7 +122,7 @@ test("ChangedListBanner renders its Revert action from the voice object", async 
   );
 });
 
-test("ConsentBannerView renders its defaults from the voice object", async () => {
+void test("ConsentBannerView renders its defaults from the voice object", async () => {
   const { h, ConsentBannerView, fixtureVoice } = await loadRuntime();
   const html = await render(
     h(ConsentBannerView, {
@@ -90,7 +141,7 @@ test("ConsentBannerView renders its defaults from the voice object", async () =>
   );
 });
 
-test("InstallBannerView renders its dismiss default from the voice object", async () => {
+void test("InstallBannerView renders its dismiss default from the voice object", async () => {
   const { h, InstallBannerView, fixtureVoice } = await loadRuntime();
   const html = await render(
     h(InstallBannerView, {
@@ -105,7 +156,7 @@ test("InstallBannerView renders its dismiss default from the voice object", asyn
   );
 });
 
-test("RecipeExportPickerView renders its defaults from the voice object", async () => {
+void test("RecipeExportPickerView renders its defaults from the voice object", async () => {
   const { h, RecipeExportPickerView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeExportPickerView;
   const base = {
@@ -126,7 +177,7 @@ test("RecipeExportPickerView renders its defaults from the voice object", async 
   assert.ok(exporting.includes(v.exportPendingLabel), "the export pending label renders");
 });
 
-test("ConfirmActionView reads no voice slots — its title and labels are caller-supplied", async () => {
+void test("ConfirmActionView reads no voice slots — its title and labels are caller-supplied", async () => {
   const { h, ConfirmActionView } = await loadRuntime();
   // The dialog's content does not SSR-render (it portals in
   // when open), so the runtime form of the exception here is
@@ -145,14 +196,14 @@ test("ConfirmActionView reads no voice slots — its title and labels are caller
   );
 });
 
-test("LegalSection reads no voice slots — its title is caller-supplied", async () => {
+void test("LegalSection reads no voice slots — its title is caller-supplied", async () => {
   const { h, LegalSection } = await loadRuntime();
   const html = await render(h(LegalSection, { title: "Legal" }, h("span", null, "Privacy")), false);
   assert.ok(html.includes("Legal"), "the caller title renders with no provider");
   assert.ok(html.includes("Privacy"), "the caller children render with no provider");
 });
 
-test("CatalogHeader reads no voice slots — its title is caller-supplied", async () => {
+void test("CatalogHeader reads no voice slots — its title is caller-supplied", async () => {
   const { h, CatalogHeader } = await loadRuntime();
   const html = await render(
     h(CatalogHeader, { title: "Recipes" }, h("span", null, "CONTROLS")),
@@ -161,7 +212,7 @@ test("CatalogHeader reads no voice slots — its title is caller-supplied", asyn
   assert.ok(html.includes("Recipes"), "the caller title renders with no provider");
 });
 
-test("AppTopBar reads no voice slots — its brand, nav, and actions are caller-supplied", async () => {
+void test("AppTopBar reads no voice slots — its brand, nav, and actions are caller-supplied", async () => {
   const { h, AppTopBar } = await loadRuntime();
   const html = await render(h(AppTopBar, { brand: { label: "Eciperay" } }), false);
   assert.ok(html.includes("Eciperay"), "the caller brand renders with no provider");

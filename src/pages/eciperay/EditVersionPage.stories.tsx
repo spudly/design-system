@@ -6,6 +6,8 @@ import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js"
 import { EditVersionPage } from "./EditVersionPage.js";
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
 
+const noop = () => { /* noop */ };
+
 /**
  * Stories for the real EditVersionPage shell (#124): the
  * "Edit Draft (vN)" heading, the imported-draft banner, and the
@@ -32,7 +34,6 @@ function useFormProps(): RecipeFormPageProps {
   const [cookTimeMin, setCookTimeMin] = useState(fixture.cookTimeMin);
   const [sourceUrl, setSourceUrl] = useState(fixture.sourceUrl);
   const [tagIds, setTagIds] = useState<string[]>(fixture.tagIds);
-  const noop = () => { /* noop */ };
   return {
     title,
     onTitleChange: setTitle,

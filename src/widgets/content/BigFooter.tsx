@@ -186,7 +186,6 @@ export type BigFooterProps = {
  * config defines no width breakpoints (the LandingPage
  * precedent): the geometry holds on both targets as written.
  */
-const BIG_FOOTER_STACK_BREAKPOINT = 640;
 const BIG_FOOTER_COLUMN_BASIS = 300;
 
 /** The official badge artwork per store (#466): bundled in the DS, never host-supplied. */
@@ -246,6 +245,7 @@ export function BigFooter({ footer }: BigFooterProps) {
   // useVariantGlyphInk precedent), so the on-primary role is read from the
   // active theme and passed to the glyph explicitly.
   const theme = useTheme();
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
   const socialInk = typeof theme.onPrimary?.val === "string" ? theme.onPrimary.val : "#ffffff";
   // The brand wordmark anchor (#688): the DS renders the
   // wordmark itself, its accessible name the brand label. When
@@ -266,13 +266,13 @@ export function BigFooter({ footer }: BigFooterProps) {
   );
   return (
     <Col backgroundColor="$footerBackground" p="xl" gap="xl" {...contentInfoRoleProps}>
-      {brand.mark !== undefined ? (
+      {brand.mark === undefined ? (
+        brandAnchor
+      ) : (
         <Row middle gap="m">
           <BrandMark mark={brand.mark} size={40} />
           {brandAnchor}
         </Row>
-      ) : (
-        brandAnchor
       )}
       <Row wrap gap="xl" stretch>
         {columns.length > 0 ? (
@@ -505,11 +505,11 @@ export function BigFooterShell({
   const headerNode = header ? (
     <AppTopBar
       brand={header.brand}
-      {...(header.navItems !== undefined ? { navItems: header.navItems } : null)}
-      {...(header.navLabel !== undefined ? { navLabel: header.navLabel } : null)}
-      {...(header.activeItemId !== undefined ? { activeItemId: header.activeItemId } : null)}
-      {...(header.search !== undefined ? { search: header.search } : null)}
-      {...(header.actions !== undefined ? { actions: header.actions } : null)}
+      {...(header.navItems === undefined ? null : { navItems: header.navItems })}
+      {...(header.navLabel === undefined ? null : { navLabel: header.navLabel })}
+      {...(header.activeItemId === undefined ? null : { activeItemId: header.activeItemId })}
+      {...(header.search === undefined ? null : { search: header.search })}
+      {...(header.actions === undefined ? null : { actions: header.actions })}
     />
   ) : null;
   if (!isWeb) {

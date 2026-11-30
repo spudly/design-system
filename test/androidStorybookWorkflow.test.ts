@@ -61,19 +61,19 @@ function jobBlock(name: string) {
  * folded scalars match as one string. Fails loudly when absent. */
 function jobCondition(name: string) {
   const block = jobBlock(name);
-  const match = block.match(/\n {4}if:(?: >-\n((?: {6}.*\n?)+)| (.*))/);
+  const match = /\n {4}if:(?: >-\n((?: {6}.*\n?)+)| (.*))/.exec(block);
   assert.ok(match, `job "${name}" has no if: condition`);
   return (match[1] ?? match[2]).replaceAll(/\s+/g, " ").trim();
 }
 
-test("the pull_request trigger includes the labeled activity type", () => {
-  const trigger = workflow.match(/\n {2}pull_request:\n {4}types: \[([^\]]*)\]/);
+void test("the pull_request trigger includes the labeled activity type", () => {
+  const trigger = /\n {2}pull_request:\n {4}types: \[([^\]]*)\]/.exec(workflow);
   assert.ok(trigger, "pull_request trigger must declare an explicit types list");
   const types = trigger[1].split(",").map((t) => t.trim());
   assert.deepEqual(types, ["opened", "synchronize", "reopened", "labeled"]);
 });
 
-test("label-triggered runs never start the heavy jobs, even on a release PR", () => {
+void test("label-triggered runs never start the heavy jobs, even on a release PR", () => {
   for (const job of ["visual-regression", "commit-pr-baselines"]) {
     assert.match(
       jobCondition(job),
@@ -83,7 +83,7 @@ test("label-triggered runs never start the heavy jobs, even on a release PR", ()
   }
 });
 
-test("the sanity job runs on a labeled event only for the android-sanity label", () => {
+void test("the sanity job runs on a labeled event only for the android-sanity label", () => {
   assert.match(
     jobCondition("sanity"),
     /github\.event\.action == 'labeled' && github\.event\.label\.name == 'android-sanity'/,
@@ -91,7 +91,7 @@ test("the sanity job runs on a labeled event only for the android-sanity label",
   );
 });
 
-test("the sanity job keeps its label-presence behavior on ordinary PR events", () => {
+void test("the sanity job keeps its label-presence behavior on ordinary PR events", () => {
   assert.match(
     jobCondition("sanity"),
     /github\.event\.action != 'labeled' && contains\(github\.event\.pull_request\.labels\.\*\.name, 'android-sanity'\)/,
@@ -99,7 +99,7 @@ test("the sanity job keeps its label-presence behavior on ordinary PR events", (
   );
 });
 
-test("phase 2: the visual-regression job is a matrix over the plan job's shards", () => {
+void test("phase 2: the visual-regression job is a matrix over the plan job's shards", () => {
   const block = jobBlock("visual-regression");
   assert.match(block, /needs: plan/, "visual-regression must consume the plan job");
   assert.match(
@@ -120,7 +120,7 @@ test("phase 2: the visual-regression job is a matrix over the plan job's shards"
   );
 });
 
-test("phase 2: merge-verify unions the shards and gates commit-pr-baselines", () => {
+void test("phase 2: merge-verify unions the shards and gates commit-pr-baselines", () => {
   const block = jobBlock("merge-verify");
   assert.match(block, /needs: \[plan, visual-regression\]/);
   assert.match(block, /mergeShards\.mjs/, "merge-verify must union the shard artifacts");
@@ -148,7 +148,7 @@ test("phase 2: merge-verify unions the shards and gates commit-pr-baselines", ()
   );
 });
 
-test("phase 2: the plan job owns bot-head detection and the scope computation", () => {
+void test("phase 2: the plan job owns bot-head detection and the scope computation", () => {
   const plan = jobBlock("plan");
   assert.match(plan, /id: vrbot/, "bot-head detection must live in the plan job");
   assert.match(plan, /scope\.mjs/, "the capture scope must be computed once, in the plan job");
@@ -164,8 +164,8 @@ test("phase 2: the plan job owns bot-head detection and the scope computation", 
   );
 });
 
-test("label-triggered runs get their own per-label concurrency group", () => {
-  const group = workflow.match(/\n {2}group: android-storybook-vr-(.*)/);
+void test("label-triggered runs get their own per-label concurrency group", () => {
+  const group = /\n {2}group: android-storybook-vr-(.*)/.exec(workflow);
   assert.ok(group, "concurrency group not found in android-storybook.yml");
   assert.match(
     group[1],

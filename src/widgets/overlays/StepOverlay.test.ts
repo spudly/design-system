@@ -39,8 +39,8 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("StepOverlay is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("StepOverlay is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.StepOverlay,
     "function",
@@ -48,12 +48,12 @@ test("StepOverlay is exported from the built internal components barrel", async 
   );
 });
 
-test("the shell fills its positioned ancestor on the dark step-10 surface", () => {
+void test("the shell fills its positioned ancestor on the dark step-10 surface", () => {
   assert.match(code, /position="absolute"/);
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray10\}/);
 });
 
-test("the body and navigation scroll in a bounded region; short bodies stay centered (#332)", () => {
+void test("the body and navigation scroll in a bounded region; short bodies stay centered (#332)", () => {
   // The region is a ScrollView the shell bounds with flex, its
   // content container grows to the region's height, and the
   // column inside keeps the centered treatment and the shell's
@@ -94,7 +94,7 @@ test("the body and navigation scroll in a bounded region; short bodies stay cent
   assert.equal((code.match(/backgroundColor=\{tokens\.colors\.gray\.gray10\}/g) ?? []).length, 2);
 });
 
-test("the shell manages focus: dialog semantics and a web mount focus move (#332)", () => {
+void test("the shell manages focus: dialog semantics and a web mount focus move (#332)", () => {
   // Dialog semantics go through the platform split — `dialog`
   // is an ARIA-only role (no RN accessibilityRole member), so
   // the shell spreads dialogRoleProps and never passes the
@@ -102,12 +102,12 @@ test("the shell manages focus: dialog semantics and a web mount focus move (#332
   // #746: the spreads ride a Record cast — ColProps'
   // exactOptionalPropertyTypes rejects the translators'
   // optional-undefined members; the spread itself is unchanged.
-  assert.match(code, /\{\.\.\.\(dialogRoleProps as Record<string, unknown>\)\}/);
+  assert.match(code, /\{\.\.\.\(dialogRoleProps\)\}/);
   assert.ok(!code.includes('accessibilityRole: "dialog"'), "dialog never routes as an RN role");
   // The dialog is named for its title, through the translator.
   assert.match(
     code,
-    /\{\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: title \}\) as Record<string, unknown>\)\}/,
+    /\{\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: title \}\)\)\}/,
   );
   // The shell is the focus target: focusable but never a tab
   // stop, and the mount effect moves web focus into it once.
@@ -134,7 +134,7 @@ test("the shell manages focus: dialog semantics and a web mount focus move (#332
   assert.match(code, /element\.tabIndex >= 0/);
 });
 
-test("the Done pill routes its button semantics through the translator (#237)", () => {
+void test("the Done pill routes its button semantics through the translator (#237)", () => {
   assert.match(
     code,
     /\{\.\.\.platformAccessibilityProps\(\{\s+accessibilityRole: "button",\s+accessibilityLabel: resolvedDoneLabel,\s+\}\)\}/,
@@ -145,7 +145,7 @@ test("the Done pill routes its button semantics through the translator (#237)", 
   assert.match(code, /if \(!event\.repeat\) \{\s+onDone\?\.\(\);\s+\}/);
 });
 
-test("panel mode renders the panel instead of the step content, with no Done pill (#871)", () => {
+void test("panel mode renders the panel instead of the step content, with no Done pill (#871)", () => {
   // The step props become optional and the panel prop joins
   // them: panel mode needs the shell but none of the step
   // content, and its own actions are its exits.
@@ -174,7 +174,7 @@ test("panel mode renders the panel instead of the step content, with no Done pil
   assert.match(code, /\{onDone \? \(\s*<Col\s+position="absolute"/);
 });
 
-test("the header treatment: uppercased eyebrows at 60% over the body at reading size", () => {
+void test("the header treatment: uppercased eyebrows at 60% over the body at reading size", () => {
   assert.equal((code.match(/textTransform="uppercase"/g) ?? []).length, 2);
   assert.equal((code.match(/opacity=\{0\.6\}/g) ?? []).length, 2);
   assert.match(code, /fontSize=\{tokens\.typography\.fontSize\["2xl"\]\}/);

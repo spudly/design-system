@@ -27,16 +27,38 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = Record<string, Record<string, unknown>>;
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  PayPage: TestComponent;
+  AddRecipeMenuPage: TestComponent;
+  ManualEntryPage: TestComponent;
+  LegalDocumentPage: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const pages: Record<string, any> = {};
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider } = (await import("tamagui")) as unknown as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const pages: Record<string, unknown> = {};
     for (const name of [
       "eciperay/PayPage",
       "eciperay/AddRecipeMenuPage",
@@ -45,27 +67,41 @@ function loadRuntime() {
     ]) {
       Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const { VoiceProvider } = (await import("../../../dist/voice/index.js")) as Record<
+      string,
+      unknown
+    >;
+    const { fixtureVoice } = (await import("../../../dist/voice/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       h,
       renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
-      ...pages,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      PayPage: pages.PayPage as TestComponent,
+      AddRecipeMenuPage: pages.AddRecipeMenuPage as TestComponent,
+      ManualEntryPage: pages.ManualEntryPage as TestComponent,
+      LegalDocumentPage: pages.LegalDocumentPage as TestComponent,
     };
   })();
   return runtimePromise;
 }
 
 /** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<string, any>) {
+function sentinelVoice(
+  fixtureVoice: FixtureVoice,
+  section: string,
+  overrides: Record<string, unknown>,
+): FixtureVoice {
   return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
 }
 
-async function renderWithVoice(element: any, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: FixtureVoice): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -91,7 +127,7 @@ const paySentinels = {
   retryLabel: "SENT retry label",
 };
 
-test("PayPage renders its unconfigured copy from the voice object", async () => {
+void test("PayPage renders its unconfigured copy from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(h(PayPage, { status: "unconfigured" }), voice);
@@ -102,7 +138,7 @@ test("PayPage renders its unconfigured copy from the voice object", async () => 
   );
 });
 
-test("PayPage renders its needs-transaction copy and home default from the voice object", async () => {
+void test("PayPage renders its needs-transaction copy and home default from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(
@@ -129,7 +165,7 @@ test("PayPage renders its needs-transaction copy and home default from the voice
   assert.ok(!caller.includes(paySentinels.homeLabel), "the voice home default is not used");
 });
 
-test("PayPage renders its opening label and message from the voice object", async () => {
+void test("PayPage renders its opening label and message from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const html = await renderWithVoice(h(PayPage, { status: "opening" }), voice);
@@ -143,7 +179,7 @@ test("PayPage renders its opening label and message from the voice object", asyn
   );
 });
 
-test("PayPage renders its closed and error copy and retry actions from the voice object", async () => {
+void test("PayPage renders its closed and error copy and retry actions from the voice object", async () => {
   const { h, PayPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "payPage", paySentinels);
   const closed = await renderWithVoice(h(PayPage, { status: "closed", onRetryPress: noop }), voice);
@@ -157,14 +193,14 @@ test("PayPage renders its closed and error copy and retry actions from the voice
   assert.ok(error.includes(paySentinels.retryLabel), "the retry action renders from the voice");
 });
 
-test("AddRecipeMenuPage renders its title from the voice object", async () => {
+void test("AddRecipeMenuPage renders its title from the voice object", async () => {
   const { h, AddRecipeMenuPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "addRecipeMenuPage", { title: "SENT menu title" });
   const html = await renderWithVoice(h(AddRecipeMenuPage, { options: [] }), voice);
   assert.ok(html.includes("SENT menu title"), "the title renders from the voice object");
 });
 
-test("ManualEntryPage renders its heading from the voice object", async () => {
+void test("ManualEntryPage renders its heading from the voice object", async () => {
   const { h, ManualEntryPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "manualEntryPage", { heading: "SENT manual heading" });
   const html = await renderWithVoice(h(ManualEntryPage, null, "Caller child content"), voice);
@@ -172,7 +208,7 @@ test("ManualEntryPage renders its heading from the voice object", async () => {
   assert.ok(html.includes("Caller child content"), "the caller-supplied children still render");
 });
 
-test("LegalDocumentPage renders its last-updated line from the voice object", async () => {
+void test("LegalDocumentPage renders its last-updated line from the voice object", async () => {
   const { h, LegalDocumentPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "legalDocumentPage", {
     lastUpdatedLabel: (date: string) => `SENT updated ${date}`,

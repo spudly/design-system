@@ -52,23 +52,41 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+type TestElement = { type: unknown; props: Record<string, unknown> };
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+type TestRuntime = {
+  React: { createElement: unknown };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  ScreenContainer: TestComponent;
+  Button: TestComponent;
+  BigFooterShell: TestComponent;
+  LandingPage: TestComponent;
+};
 
 // Collect, in document order, every element in a tree whose
 // type is the given component.
-function findAllByType(node: any, type: any, out: any[] = []): any[] {
+function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
   if (node === null || typeof node !== "object") return out;
   if (Array.isArray(node)) {
     for (const child of node) findAllByType(child, type, out);
     return out;
   }
-  if (node.type === type) out.push(node);
-  findAllByType(node.props?.children, type, out);
+  const element = node as TestElement;
+  if (element.type === type) out.push(element);
+  findAllByType(element.props.children, type, out);
   return out;
 }
 
-test("LandingPage is exported from the built pages barrel", async () => {
+void test("LandingPage is exported from the built pages barrel", async () => {
   const { LandingPage } = await loadRuntime();
   assert.equal(typeof LandingPage, "function");
   const types = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
@@ -80,27 +98,26 @@ test("LandingPage is exported from the built pages barrel", async () => {
   assert.match(types, /type LandingPageInstallBanner/);
 });
 
-test("the shell is BigFooterShell around the plain ScreenContainer; sections in order", async () => {
+void test("the shell is BigFooterShell around the plain ScreenContainer; sections in order", async () => {
   const { LandingPage, BigFooterShell, ScreenContainer } = await loadRuntime();
   const tree = LandingPage({ ...sentinelProps });
   assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the view renders inside the ScreenContainer page shell",
   );
 });
 
-test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
+void test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
   const { LandingPage, Button } = await loadRuntime();
-  const stackModule: Record<string, any> =
-    await import("../../../dist/widgets/actions/StackedButtonRow.js");
+  const stackModule = (await import("../../../dist/widgets/actions/StackedButtonRow.js")) as Record<string, unknown>;
   const tree = LandingPage({ ...sentinelProps });
   const row = findAllByType(tree, stackModule.StackedButtonRow)[0];
   assert.ok(row, "the CTAs render in the StackedButtonRow widget");
   const buttons = findAllByType(row, Button);
   assert.deepEqual(
-    buttons.map((b: any) => ({
+    buttons.map((b) => ({
       href: b.props.href,
       variant: b.props.variant,
       label: b.props.children,
@@ -118,7 +135,7 @@ test("the CTAs cross as {label, href} data into Button's href form, in contract 
   );
 });
 
-test("SSR: no app copy is baked in — only the props' copy renders", async () => {
+void test("SSR: no app copy is baked in — only the props' copy renders", async () => {
   const html = await renderLanding();
   for (const copy of [
     "Your recipes, organized and ready to cook",
@@ -134,32 +151,36 @@ test("SSR: no app copy is baked in — only the props' copy renders", async () =
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const shellModule: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
-    const { LandingPage }: Record<string, any> =
-      await import("../../../dist/pages/eciperay/LandingPage.js");
+    const pageModule = (await import("../../../dist/pages/eciperay/LandingPage.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      BigFooterShell: shellModule.BigFooterShell,
-      LandingPage,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      ScreenContainer: dist.ScreenContainer as TestComponent,
+      Button: dist.Button as TestComponent,
+      BigFooterShell: shellModule.BigFooterShell as TestComponent,
+      LandingPage: pageModule.LandingPage as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -237,7 +258,7 @@ function renderedHeadings(html: string) {
   }
   return headings;
 }
-test("SSR: the three CTAs render as real anchor links with the props' hrefs and labels", async () => {
+void test("SSR: the three CTAs render as real anchor links with the props' hrefs and labels", async () => {
   const html = await renderLanding();
   const anchors = renderedAnchors(html);
   assert.deepEqual(
@@ -265,11 +286,11 @@ test("SSR: the three CTAs render as real anchor links with the props' hrefs and 
     assert.match(anchor.tag, /role="link"/, "each CTA anchor must carry the link role");
   }
   assert.ok(
-    !/<button/.test(html),
+    !html.includes("<button"),
     "no CTA may render as a <button> — the CTAs navigate, so they are links",
   );
 });
-test("SSR: the hero is the single level-1 heading and the feature titles are level 2", async () => {
+void test("SSR: the hero is the single level-1 heading and the feature titles are level 2", async () => {
   const html = await renderLanding();
   const headings = renderedHeadings(html);
   assert.deepEqual(
@@ -283,7 +304,7 @@ test("SSR: the hero is the single level-1 heading and the feature titles are lev
     "the three feature titles must render as level-2 headings, in slot order",
   );
 });
-test("SSR: sections render in frame order — hero, CTAs, then the feature slots in order", async () => {
+void test("SSR: sections render in frame order — hero, CTAs, then the feature slots in order", async () => {
   const html = await renderLanding();
   const markers = [
     "Hero Title Sentinel",
@@ -312,12 +333,10 @@ test("SSR: sections render in frame order — hero, CTAs, then the feature slots
   }
 });
 
-test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
+void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
   const { LandingPage } = await loadRuntime();
-  const consentModule: Record<string, any> =
-    await import("../../../dist/views/shared/ConsentBannerView.js");
-  const installModule: Record<string, any> =
-    await import("../../../dist/views/shared/InstallBannerView.js");
+  const consentModule = (await import("../../../dist/views/shared/ConsentBannerView.js")) as Record<string, unknown>;
+  const installModule = (await import("../../../dist/views/shared/InstallBannerView.js")) as Record<string, unknown>;
   const bare = LandingPage({ ...sentinelProps });
   assert.equal(
     findAllByType(bare, consentModule.ConsentBannerView).length,

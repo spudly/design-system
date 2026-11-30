@@ -25,16 +25,29 @@
  *   scroller cannot pass undetected; test/wholePageFlow.test.ts
  *   carries the negative control.
  */
+import type { ComponentType, ReactNode } from "react";
+
+type RenderToStringFn = (node: ReactNode) => string;
+type CreateConfigFn = (theme: unknown) => unknown;
+type ProviderProps = { config?: unknown; defaultTheme?: string; children?: ReactNode };
+type VoiceProviderProps = { voice?: unknown; children?: ReactNode };
+
 export function makeRenderToHtml(
-  loadRuntime: () => Promise<Record<string, any>>,
-): (element: any) => Promise<string> {
-  return async function renderToHtml(element: any) {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
+  loadRuntime: () => Promise<Record<string, unknown>>,
+): (element: ReactNode) => Promise<string> {
+  return async function renderToHtml(element: ReactNode) {
+    const runtime = await loadRuntime();
+    const renderToString = runtime.renderToString as RenderToStringFn;
+    const TamaguiProvider = runtime.TamaguiProvider as ComponentType<ProviderProps>;
+    const createTamaguiConfig = runtime.createTamaguiConfig as CreateConfigFn;
+    const baseTheme: unknown = runtime.baseTheme;
     const config = createTamaguiConfig(baseTheme);
     // #539: compositions under test can contain voice-reading widgets;
     // supply the fixture voice the same way Storybook does.
-    const { VoiceProvider } = await import("../dist/voice/index.js");
-    const { fixtureVoice } = await import("../dist/voice/fixtures.js");
+    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const VoiceProvider = voiceModule.VoiceProvider as ComponentType<VoiceProviderProps>;
+    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const fixtureVoice: unknown = voiceFixtures.fixtureVoice;
     const inner = <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>;
     return renderToString(
       <TamaguiProvider config={config} defaultTheme="light">
@@ -98,7 +111,7 @@ export function verticalScrollers(html: string): string[] {
     }
     if (classScrollers.size > 0) {
       const classes = /class="([^"]*)"/.exec(tag)?.[1];
-      if (classes && classes.split(/\s+/).some((name) => classScrollers.has(name))) {
+      if (classes?.split(/\s+/).some((name) => classScrollers.has(name))) {
         found.push(tag.slice(0, 160));
       }
     }

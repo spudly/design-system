@@ -21,6 +21,43 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+type GateVerdict = { action: string; ratio: number };
+type StageSummary = {
+  captured: number;
+  staged: number;
+  new: number;
+  changed: number;
+  skipped: number;
+  skippedStrict: number;
+};
+type CommitGateModule = {
+  COMMIT_GATE_MAX_RATIO: number;
+  commitGateRatio: (rawCli: string) => number;
+  commitGateVerdict: (
+    baselinePath: string,
+    capturePath: string,
+    colorThreshold: number,
+    gateRatio: number,
+  ) => GateVerdict;
+  gateRatioFromArgs: (args: string[], flag: string) => number;
+  parseCommitGateRatio: (raw: string, source: string) => number;
+  stageGatedBaselines: (opts: {
+    baselinesDir: string;
+    capturesDirs: string[];
+    outDir: string;
+    colorThreshold: number;
+    gateRatio: number;
+    log: (line: string) => void;
+  }) => StageSummary;
+  updateBaselineThroughGate: (
+    baselinePath: string,
+    capturePath: string,
+    config: { threshold: number; commitMaxRatio: number; baselinesDir: string },
+    summary: { updated: number; skipped: number },
+  ) => void;
+};
+type PngModule = { encodePng: (width: number, height: number, rgba: Buffer) => Buffer };
+
 const {
   COMMIT_GATE_MAX_RATIO,
   commitGateRatio,
@@ -29,13 +66,15 @@ const {
   parseCommitGateRatio,
   stageGatedBaselines,
   updateBaselineThroughGate,
-} = await import(join(repoRoot, "tools/visualRegression/commitGate.mjs"));
-const { encodePng } = await import(join(repoRoot, "tools/visualRegression/png.mjs"));
+} = (await import(join(repoRoot, "tools/visualRegression/commitGate.mjs"))) as CommitGateModule;
+const { encodePng } = (await import(
+  join(repoRoot, "tools/visualRegression/png.mjs")
+)) as PngModule;
 
 const W = 100;
 const H = 100; // 10,000 px: 1% = 100 px
 
-function solidPng(r: any, g: any, b: any) {
+function solidPng(r: number, g: number, b: number) {
   const rgba = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     rgba[i * 4] = r;
@@ -60,7 +99,7 @@ function flippedPng(count: number) {
   return encodePng(W, H, rgba);
 }
 
-function writePair(dir: string, rel: string, baselineBuf: any, captureBuf: any) {
+function writePair(dir: string, rel: string, baselineBuf: Buffer | null, captureBuf: Buffer | null) {
   const baselinePath = join(dir, "baselines", rel);
   const capturePath = join(dir, "captures", rel);
   if (baselineBuf) {
@@ -74,7 +113,7 @@ function writePair(dir: string, rel: string, baselineBuf: any, captureBuf: any) 
   return { baselinePath, capturePath };
 }
 
-test("gate constant sits between the measured #295 noise ceiling and genuine floor", () => {
+void test("gate constant sits between the measured #295 noise ceiling and genuine floor", () => {
   // e98808e ground truth (issue #296), measured with the repo
   // comparator: highest noise 0.747% (a page #295 did not rework),
   // smallest genuine same-size change 1.025%. The gate must skip
@@ -86,7 +125,7 @@ test("gate constant sits between the measured #295 noise ceiling and genuine flo
   );
 });
 
-test("identical capture is skipped", () => {
+void test("identical capture is skipped", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const base = solidPng(40, 40, 40);
   const { baselinePath, capturePath } = writePair(dir, "t/a.png", base, base);
@@ -95,7 +134,7 @@ test("identical capture is skipped", () => {
   assert.equal(v.ratio, 0);
 });
 
-test("sub-gate noise is skipped (0.2% of pixels)", () => {
+void test("sub-gate noise is skipped (0.2% of pixels)", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(
     dir,
@@ -108,7 +147,7 @@ test("sub-gate noise is skipped (0.2% of pixels)", () => {
   assert.ok(Math.abs(v.ratio - 0.002) < 1e-9);
 });
 
-test("over-gate change is staged (20% of pixels)", () => {
+void test("over-gate change is staged (20% of pixels)", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(
     dir,
@@ -121,7 +160,7 @@ test("over-gate change is staged (20% of pixels)", () => {
   assert.ok(Math.abs(v.ratio - 0.2) < 1e-9);
 });
 
-test("ratio overrides are validated: non-finite or out-of-range values throw", () => {
+void test("ratio overrides are validated: non-finite or out-of-range values throw", () => {
   assert.throws(() => parseCommitGateRatio("banana", "test"), /invalid commit-gate ratio/);
   assert.throws(() => parseCommitGateRatio("   ", "test"), /invalid commit-gate ratio/);
   assert.throws(() => parseCommitGateRatio("1.5", "test"), /invalid commit-gate ratio/);
@@ -131,7 +170,7 @@ test("ratio overrides are validated: non-finite or out-of-range values throw", (
   assert.equal(parseCommitGateRatio("1", "test"), 1);
 });
 
-test("commitGateRatio precedence: CLI value beats env beats the named default", () => {
+void test("commitGateRatio precedence: CLI value beats env beats the named default", () => {
   const saved = process.env.DSVR_COMMIT_MAX_RATIO;
   try {
     delete process.env.DSVR_COMMIT_MAX_RATIO;
@@ -147,7 +186,7 @@ test("commitGateRatio precedence: CLI value beats env beats the named default", 
   }
 });
 
-test("gateRatioFromArgs: absent flag falls through, missing operand throws", () => {
+void test("gateRatioFromArgs: absent flag falls through, missing operand throws", () => {
   const saved = process.env.DSVR_COMMIT_MAX_RATIO;
   try {
     delete process.env.DSVR_COMMIT_MAX_RATIO;
@@ -161,7 +200,7 @@ test("gateRatioFromArgs: absent flag falls through, missing operand throws", () 
   }
 });
 
-test("missing baseline is staged as new", () => {
+void test("missing baseline is staged as new", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const { baselinePath, capturePath } = writePair(dir, "t/a.png", null, solidPng(40, 40, 40));
   const v = commitGateVerdict(baselinePath, capturePath, 16, COMMIT_GATE_MAX_RATIO);
@@ -180,7 +219,7 @@ function setupStagingFixture() {
     real: flippedPng(2000),
     fresh: solidPng(90, 90, 90),
   };
-  const pairs = [
+  const pairs: [string, Buffer | null, Buffer | null][] = [
     ["t/noise.png", fx.base, flippedPng(20)],
     ["t/real.png", fx.base, fx.real],
     ["t/fresh.png", null, fx.fresh],
@@ -190,7 +229,7 @@ function setupStagingFixture() {
   return fx;
 }
 
-test("staging keeps baseline bytes for noise, capture bytes for real changes", () => {
+void test("staging keeps baseline bytes for noise, capture bytes for real changes", () => {
   const fx = setupStagingFixture();
   const logs: string[] = [];
   const summary = stageGatedBaselines({
@@ -199,7 +238,9 @@ test("staging keeps baseline bytes for noise, capture bytes for real changes", (
     outDir: fx.outDir,
     colorThreshold: 16,
     gateRatio: COMMIT_GATE_MAX_RATIO,
-    log: (line: any) => logs.push(line),
+    log: (line: string) => {
+      logs.push(line);
+    },
   });
 
   // skippedStrict: the noise pair (0.2%) is over the strict
@@ -212,8 +253,9 @@ test("staging keeps baseline bytes for noise, capture bytes for real changes", (
     skipped: 1,
     skippedStrict: 1,
   });
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the run above always logs the per-run summary line last
   assert.match(logs.at(-1)!, /3 capture\(s\) gated: 2 staged/, "per-run summary line is logged");
-  const stagedBytes = [
+  const stagedBytes: [string, Buffer][] = [
     ["t/noise.png", fx.base], // noise keeps baseline bytes
     ["t/real.png", fx.real], // real change takes capture bytes
     ["t/fresh.png", fx.fresh], // new baseline is staged
@@ -224,7 +266,7 @@ test("staging keeps baseline bytes for noise, capture bytes for real changes", (
   }
 });
 
-test("update-mode write path: noise keeps the baseline, a real change rewrites it", () => {
+void test("update-mode write path: noise keeps the baseline, a real change rewrites it", () => {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-gate-"));
   const base = solidPng(40, 40, 40);
   const config = {

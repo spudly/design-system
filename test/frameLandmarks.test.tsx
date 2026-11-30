@@ -53,7 +53,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
@@ -63,7 +66,7 @@ function readCode(rel: string) {
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
 const legalPage = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
-test("the shared translation exports web-only landmark props (#366)", () => {
+void test("the shared translation exports web-only landmark props (#366)", () => {
   assert.match(
     a11y,
     /export const bannerRoleProps = isWeb \? \(\{ role: "banner" \} as const\) : \(\{\} as const\);/,
@@ -86,7 +89,7 @@ test("the shared translation exports web-only landmark props (#366)", () => {
     );
   }
 });
-test("the legal page's composition carries its landmarks (#366)", () => {
+void test("the legal page's composition carries its landmarks (#366)", () => {
   assert.match(legalPage, /\{\.\.\.bannerRoleProps\}/, "the header row is banner");
   assert.match(legalPage, /\{\.\.\.mainRoleProps\}/, "the document column is main");
   assert.match(
@@ -95,7 +98,7 @@ test("the legal page's composition carries its landmarks (#366)", () => {
     "BigFooter is the legal page contentinfo (#410)",
   );
 });
-test("no other source file adds a landmark role — no duplicates inside the frames (#366)", () => {
+void test("no other source file adds a landmark role — no duplicates inside the frames (#366)", () => {
   const srcDir = join(root, "src");
   const owners = new Set([
     join(srcDir, "widgets", "accessibility.ts"),
@@ -132,44 +135,63 @@ test("no other source file adds a landmark role — no duplicates inside the fra
 
 // Runtime imports are lazy, like the other contract tests, so the
 // source scans still run when the build output is missing.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  LegalDocumentPage: TestComponent;
+  RecipeDetailPage: TestComponent;
+  eciperayFooterFixture: unknown;
+  BigFooter: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { LegalDocumentPage }: Record<string, any> =
-      await import("../dist/pages/eciperay/LegalDocumentPage.js");
-    const { RecipeDetailPage }: Record<string, any> =
-      await import("../dist/pages/eciperay/RecipeDetailPage.js");
-    const { eciperayFooterFixture }: Record<string, any> =
-      await import("../dist/pages/shared/fixtures.js");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { LegalDocumentPage } = (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } = (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
     // BigFooter is internal (not in the components barrel, #410/#298):
     // load its dist module directly, like the icons module's tests do.
-    const { BigFooter }: Record<string, any> = await import("../dist/widgets/content/BigFooter.js");
+    const { BigFooter } = (await import("../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      LegalDocumentPage,
-      RecipeDetailPage,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      LegalDocumentPage: LegalDocumentPage as TestComponent,
+      RecipeDetailPage: RecipeDetailPage as TestComponent,
       eciperayFooterFixture,
-      BigFooter,
+      BigFooter: BigFooter as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
+async function renderToHtml(element: ReactNode): Promise<string> {
+  const { React, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } =
+    await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   // #539: compositions under test can contain voice-reading widgets
   // (the recipe page's overview panel); supply the fixture voice
   // the same way the whole-page-flow helper does.
-  const { VoiceProvider }: Record<string, any> = await import("../dist/voice/index.js");
-  const { fixtureVoice }: Record<string, any> = await import("../dist/voice/fixtures.js");
+  const { VoiceProvider } = (await import("../dist/voice/index.js")) as {
+    VoiceProvider: TestComponent;
+  };
+  const { fixtureVoice } = (await import("../dist/voice/fixtures.js")) as {
+    fixtureVoice: unknown;
+  };
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
@@ -198,11 +220,12 @@ function mainContentRange(html: string) {
   assert.ok(roleAt !== -1, "a main landmark renders");
   const openStart = html.lastIndexOf("<", roleAt);
   const openEnd = html.indexOf(">", roleAt);
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the tag regex
   const tagName = /^<([a-zA-Z][\w-]*)/.exec(html.slice(openStart, openEnd))![1];
   const tagPattern = new RegExp(String.raw`</?${tagName}(?=[\s>])[^>]*>`, "g");
   tagPattern.lastIndex = openStart;
   let depth = 0;
-  let match;
+  let match: RegExpExecArray | null;
   while ((match = tagPattern.exec(html)) !== null) {
     if (match[0].startsWith("</")) depth -= 1;
     else if (!match[0].endsWith("/>")) depth += 1;
@@ -214,7 +237,7 @@ function mainContentRange(html: string) {
   }
   return null;
 }
-function assertLandmarks(html: string, insideMain: any) {
+function assertLandmarks(html: string, insideMain: string) {
   assert.equal(countRole(html, "banner"), 1, "exactly one banner landmark");
   assert.equal(countRole(html, "main"), 1, "exactly one main landmark");
   assert.equal(countRole(html, "contentinfo"), 1, "exactly one contentinfo landmark");
@@ -279,7 +302,7 @@ const legalFixture = {
   ],
 };
 const recipeDetailPage = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
-test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
+void test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
   // One MainLandmark per public-treatment branch: notFound,
   // unavailable, and the guest ready form. The role itself
   // lives in the MainLandmark component — the page spreads no
@@ -293,7 +316,7 @@ test("RecipeDetailPage carries its main landmark on its public states (#473, #75
     "the landmark role is MainLandmark's, not the page's",
   );
 });
-test("SSR: LegalDocumentPage renders exactly one banner, main, and contentinfo (#366)", async () => {
+void test("SSR: LegalDocumentPage renders exactly one banner, main, and contentinfo (#366)", async () => {
   const { LegalDocumentPage } = await loadRuntime();
   const html = await renderToHtml(<LegalDocumentPage {...legalFixture} />);
   assertLandmarks(html, "Body text.");
@@ -359,21 +382,21 @@ const publicRecipeReadyFixture = {
     ],
   },
 };
-test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
   );
   assertGuestRecipeLandmarks(html, "Landmark Soup");
 });
-test("SSR: RecipeDetailPage not-found state renders its card inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage not-found state renders its card inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage state="notFound" footer={eciperayFooterFixture} />,
   );
   assertGuestRecipeLandmarks(html, "Recipe not found");
 });
-test("SSR: RecipeDetailPage unavailable state renders its card inside exactly one main, footer outside (#473)", async () => {
+void test("SSR: RecipeDetailPage unavailable state renders its card inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(
     <RecipeDetailPage state="unavailable" footer={eciperayFooterFixture} />,

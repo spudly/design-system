@@ -35,16 +35,38 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = Record<string, Record<string, unknown>>;
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  FeedbackPage: TestComponent;
+  ConsentPreferencesPage: TestComponent;
+  RouteErrorPage: TestComponent;
+  AuthConfirmationPage: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const pages: Record<string, any> = {};
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const pages: Record<string, unknown> = {};
     for (const name of [
       "eciperay/FeedbackPage",
       "eciperay/ConsentPreferencesPage",
@@ -53,27 +75,35 @@ function loadRuntime() {
     ]) {
       Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
       h,
       renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
-      ...pages,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      FeedbackPage: pages.FeedbackPage as TestComponent,
+      ConsentPreferencesPage: pages.ConsentPreferencesPage as TestComponent,
+      RouteErrorPage: pages.RouteErrorPage as TestComponent,
+      AuthConfirmationPage: pages.AuthConfirmationPage as TestComponent,
     };
   })();
   return runtimePromise;
 }
 
 /** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(fixtureVoice: any, section: string, overrides: Record<string, any>) {
+function sentinelVoice(
+  fixtureVoice: FixtureVoice,
+  section: string,
+  overrides: Record<string, unknown>,
+): FixtureVoice {
   return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
 }
 
-async function renderWithVoice(element: any, voice: any): Promise<string> {
+async function renderWithVoice(element: ReactNode, voice: unknown): Promise<string> {
   const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -108,7 +138,7 @@ const feedbackBase = {
   onSubmit: noop,
 };
 
-test("FeedbackPage renders its copy from the voice object", async () => {
+void test("FeedbackPage renders its copy from the voice object", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "feedbackPage", feedbackSentinels);
   const html = await renderWithVoice(h(FeedbackPage, feedbackBase), voice);
@@ -126,7 +156,7 @@ test("FeedbackPage renders its copy from the voice object", async () => {
   }
 });
 
-test("FeedbackPage renders its submitted thanks and pending submit label from the voice object", async () => {
+void test("FeedbackPage renders its submitted thanks and pending submit label from the voice object", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "feedbackPage", feedbackSentinels);
   const submitted = await renderWithVoice(
@@ -147,7 +177,7 @@ test("FeedbackPage renders its submitted thanks and pending submit label from th
   );
 });
 
-test("FeedbackPage renders its cancel label from the shared voice slot, with the prop winning", async () => {
+void test("FeedbackPage renders its cancel label from the shared voice slot, with the prop winning", async () => {
   const { h, FeedbackPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "common", { cancelLabel: "SENT cancel label" });
   const withCancel = await renderWithVoice(
@@ -186,7 +216,7 @@ const consentSentinels = {
 
 const consentBase = { onAccept: noop, onDecline: noop, onWithdraw: noop };
 
-test("ConsentPreferencesPage renders its copy and defaults from the voice object", async () => {
+void test("ConsentPreferencesPage renders its copy and defaults from the voice object", async () => {
   const { h, ConsentPreferencesPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "consentPreferencesPage", consentSentinels);
   const notSet = await renderWithVoice(
@@ -246,7 +276,7 @@ const routeErrorSentinels = {
   homeLabel: "SENT home label",
 };
 
-test("RouteErrorPage renders its defaults from the voice object", async () => {
+void test("RouteErrorPage renders its defaults from the voice object", async () => {
   const { h, RouteErrorPage, fixtureVoice } = await loadRuntime();
   const voice = sentinelVoice(fixtureVoice, "routeErrorPage", routeErrorSentinels);
   const notFound = await renderWithVoice(h(RouteErrorPage, { variant: "notFound" }), voice);
@@ -286,7 +316,7 @@ test("RouteErrorPage renders its defaults from the voice object", async () => {
   assert.ok(!caller.includes(routeErrorSentinels.errorTitle), "the voice title is not used");
 });
 
-test("AuthConfirmationPage renders only caller-supplied copy — no voice slots", async () => {
+void test("AuthConfirmationPage renders only caller-supplied copy — no voice slots", async () => {
   const { h, AuthConfirmationPage, fixtureVoice } = await loadRuntime();
   const html = await renderWithVoice(
     h(AuthConfirmationPage, {

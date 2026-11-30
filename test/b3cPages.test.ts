@@ -20,7 +20,6 @@ import test from "node:test";
  */
 
 const page = (name: string) => readFileSync(`src/pages/eciperay/${name}.tsx`, "utf8");
-const component = (name: string) => readFileSync(`src/widgets/${name}.tsx`, "utf8");
 const view = (name: string) => readFileSync(`src/views/eciperay/${name}.tsx`, "utf8");
 
 const B3C_PAGES = [
@@ -40,14 +39,14 @@ const B3C_PAGES = [
   "AiSessionPage",
 ];
 
-test("every B3c page is exported from the pages barrel", () => {
+void test("every B3c page is exported from the pages barrel", () => {
   const barrel = readFileSync("src/pages/index.ts", "utf8");
   for (const name of B3C_PAGES) {
     assert.match(barrel, new RegExp(String.raw`export \{[^}]*\b${name}\b`), name);
   }
 });
 
-test("B3c pages are controlled views: no data layer, no app imports", () => {
+void test("B3c pages are controlled views: no data layer, no app imports", () => {
   for (const name of B3C_PAGES) {
     const source = page(name);
     assert.doesNotMatch(source, /@eciperay\//, `${name} imports the app`);
@@ -59,13 +58,13 @@ test("B3c pages are controlled views: no data layer, no app imports", () => {
   }
 });
 
-test("B3c pages never set a font-size-derived lineHeight (#162)", () => {
+void test("B3c pages never set a font-size-derived lineHeight (#162)", () => {
   for (const name of B3C_PAGES) {
     assert.doesNotMatch(page(name), /lineHeight/, name);
   }
 });
 
-test("auth pages use the DS auth shell and secure password entry", () => {
+void test("auth pages use the DS auth shell and secure password entry", () => {
   for (const name of ["SignInPage", "SignUpPage", "ForgotPasswordPage", "ResetPasswordPage"]) {
     const source = page(name);
     assert.match(source, /variant="auth"/, `${name} renders the auth shell`);
@@ -90,7 +89,7 @@ test("auth pages use the DS auth shell and secure password entry", () => {
   assert.doesNotMatch(view("ResetPasswordForm"), /\btoken\??:/);
 });
 
-test("SignUpForm footer block is consistently centered (eciperay#294)", () => {
+void test("SignUpForm footer block is consistently centered (eciperay#294)", () => {
   // The form renders the legal notice centered from the legalNotice
   // copy data (#686); the sign-in link that follows it in the same footer
   // block must carry the same alignment or the block reads as
@@ -111,7 +110,7 @@ test("SignUpForm footer block is consistently centered (eciperay#294)", () => {
   );
 });
 
-test("auth pages report bare intents; no credentials logic in the DS", () => {
+void test("auth pages report bare intents; no credentials logic in the DS", () => {
   for (const name of ["SignInPage", "SignUpPage", "ForgotPasswordPage", "ResetPasswordPage"]) {
     const source = page(name);
     assert.match(source, /onSubmit: \(\) => void/, `${name} submits a bare intent`);
@@ -130,7 +129,7 @@ test("auth pages report bare intents; no credentials logic in the DS", () => {
   assert.match(page("ForgotPasswordPage"), /signInHref\?: string;/);
 });
 
-test("auth cross-links render their href destinations (#248)", () => {
+void test("auth cross-links render their href destinations (#248)", () => {
   // The declarations alone don't prove the destinations reach
   // the rendered links — pin the rendered forms too (SignUpForm's
   // is pinned by the footer test above), and pin that no
@@ -154,7 +153,7 @@ test("auth cross-links render their href destinations (#248)", () => {
   }
 });
 
-test("ProfilePage composes its sections from data props in the app view's order (#685)", () => {
+void test("ProfilePage composes its sections from data props in the app view's order (#685)", () => {
   const source = page("ProfilePage");
   // The generic section slots are removed: sections cross as
   // data props only, never as rendered UI.
@@ -181,7 +180,7 @@ test("ProfilePage composes its sections from data props in the app view's order 
   assert.match(source, /onSignOut: \(\) => void/);
 });
 
-test("AccessTokensPanel renders display state only, via the DS TokenRow", () => {
+void test("AccessTokensPanel renders display state only, via the DS TokenRow", () => {
   const source = view("AccessTokensPanel");
   const barrel = readFileSync("src/views/index.ts", "utf8");
   assert.match(barrel, /AccessTokensPanel/);
@@ -196,7 +195,7 @@ test("AccessTokensPanel renders display state only, via the DS TokenRow", () => 
   assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|@eciperay\//);
 });
 
-test("NutritionGoalsForm crosses whole-goals values, numbers or null", () => {
+void test("NutritionGoalsForm crosses whole-goals values, numbers or null", () => {
   const source = view("NutritionGoalsForm");
   const barrel = readFileSync("src/views/index.ts", "utf8");
   assert.match(barrel, /NutritionGoalsForm/);
@@ -205,20 +204,20 @@ test("NutritionGoalsForm crosses whole-goals values, numbers or null", () => {
   assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|@eciperay\//);
 });
 
-test("ImportTextPage holds the batch's one documented local-state exception", () => {
+void test("ImportTextPage holds the batch's one documented local-state exception", () => {
   const source = page("ImportTextPage");
   assert.match(source, /useState\(""\)/, "the textarea state stays local");
   assert.match(source, /onSubmit: \(text: string\) => void/, "text crosses only at submit");
 });
 
-test("ImportReviewPage renders the preview from data, not a slot (#684)", () => {
+void test("ImportReviewPage renders the preview from data, not a slot (#684)", () => {
   const source = page("ImportReviewPage");
   assert.match(source, /preview: RecipePreviewViewProps/);
   assert.match(source, /<RecipePreviewView \{\.\.\.preview\} \/>/);
   assert.doesNotMatch(source, /preview: ReactNode/);
 });
 
-test("AiSessionPage splits view from session logic", () => {
+void test("AiSessionPage splits view from session logic", () => {
   const source = page("AiSessionPage");
   // No app phase type and no API object crosses the boundary.
   assert.doesNotMatch(source, /TweakAiPhase|AiSessionFlowApi|flowApi|\bapi:/);
@@ -234,7 +233,7 @@ test("AiSessionPage splits view from session logic", () => {
   assert.match(source, /onFinalize: \(\) => void/);
 });
 
-test("HomePage renders the shared recipe rows itself and copy through props (#657)", () => {
+void test("HomePage renders the shared recipe rows itself and copy through props (#657)", () => {
   const source = page("HomePage");
   assert.match(source, /RecipeRow/, "the page renders the shared row");
   assert.match(source, /onLogCookPress\?: \(recipeId: string\) => void/);
@@ -243,7 +242,7 @@ test("HomePage renders the shared recipe rows itself and copy through props (#65
   assert.doesNotMatch(source, /RecipeListCard\.js|CookLogForm\.js/);
 });
 
-test("TagsPage takes its palette as a prop and renders DS Badges as colored tags", () => {
+void test("TagsPage takes its palette as a prop and renders DS Badges as colored tags", () => {
   const source = page("TagsPage");
   // #207: the palette crosses as tag color token names, not raw hexes.
   assert.match(source, /colorOptions: TagColorName\[\]/);
@@ -253,7 +252,7 @@ test("TagsPage takes its palette as a prop and renders DS Badges as colored tags
   assert.match(source, /ColorPickerField/);
 });
 
-test("TagsPage supports inline rename through a controlled edit draft (eciperay#254)", () => {
+void test("TagsPage supports inline rename through a controlled edit draft (eciperay#254)", () => {
   const source = page("TagsPage");
   // The edit draft is controlled like the create form, in token names.
   assert.match(source, /editingTagId\?: string \| null/);
@@ -272,13 +271,13 @@ test("TagsPage supports inline rename through a controlled edit draft (eciperay#
   assert.match(source, /accessibilityLabel="Save"/);
 });
 
-test("FeedbackPage is fully controlled; validation crosses as a boolean", () => {
+void test("FeedbackPage is fully controlled; validation crosses as a boolean", () => {
   const source = page("FeedbackPage");
   assert.match(source, /submitDisabled\?: boolean/);
   assert.doesNotMatch(source, /useAnalytics|useAuth|validateUserFeedback|APP_VERSION/);
 });
 
-test("FeedbackPage fields carry explicit accessible names", () => {
+void test("FeedbackPage fields carry explicit accessible names", () => {
   // The fields' visible labels associate on web through their
   // Label elements; the native accessible names cross explicitly,
   // as the email field's always has.

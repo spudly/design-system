@@ -76,8 +76,26 @@ const ICONS: [string, string | null][] = [
 
 type IconElementData = Record<string, string>;
 
-async function loadIcon(name: string): Promise<Record<string, any>> {
-  return (await import(`../../dist/icons/${name}.js`)) as Record<string, any>;
+type ElementNode = {
+  type: unknown;
+  props: {
+    elements?: IconElementData[];
+    viewBox?: string;
+    fill?: string;
+    strokeLinecap?: string;
+    strokeLinejoin?: string;
+    rotate?: string;
+    transition?: string;
+    children?: ElementNode;
+  };
+};
+
+type IconComponent = (props: { isOpen?: boolean; elements?: IconElementData[] }) => ElementNode;
+
+type IconModule = Record<string, IconComponent>;
+
+async function loadIcon(name: string): Promise<IconModule> {
+  return (await import(`../../dist/icons/${name}.js`)) as IconModule;
 }
 
 /**
@@ -92,23 +110,23 @@ async function elementsOf(name: string): Promise<IconElementData[]> {
   const component = mod[name];
   assert.equal(typeof component, "function", `${name} is not exported as a component`);
   const element = component({});
-  assert.equal(element?.type, Icon, `${name} does not render through the base Icon`);
-  const elements = element.props?.elements;
+  assert.equal(element.type, Icon, `${name} does not render through the base Icon`);
+  const elements = element.props.elements;
   assert.ok(Array.isArray(elements) && elements.length > 0, `${name} passes no glyph data to Icon`);
-  return elements as IconElementData[];
+  return elements;
 }
 
 async function dataOf(name: string): Promise<string> {
   return JSON.stringify(await elementsOf(name));
 }
 
-test("each icon component passes its glyph data via the base Icon's elements prop (#246)", async () => {
+void test("each icon component passes its glyph data via the base Icon's elements prop (#246)", async () => {
   for (const [name] of ICONS) {
     await elementsOf(name);
   }
 });
 
-test("each icon carries its glyph's data (official Feather, except the custom Meals plate) (#246)", async () => {
+void test("each icon carries its glyph's data (official Feather, except the custom Meals plate) (#246)", async () => {
   for (const [name, literal] of ICONS) {
     if (!literal) continue;
     const data = await dataOf(name);
@@ -142,9 +160,10 @@ test("each icon carries its glyph's data (official Feather, except the custom Me
   );
 });
 
-test("no icon carries another icon's glyph (#246)", async () => {
+void test("no icon carries another icon's glyph (#246)", async () => {
   const literals = ICONS.filter(([, literal]) => literal).map(
-    ([name, literal]): [string, string] => [name, literal as string],
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the filter above keeps only entries with a literal
+    ([name, literal]): [string, string] => [name, literal!],
   );
   for (const [name] of ICONS) {
     const data = await dataOf(name);
@@ -155,7 +174,7 @@ test("no icon carries another icon's glyph (#246)", async () => {
   }
 });
 
-test("MealsIcon is the custom divided plate, not Feather's coffee glyph", async () => {
+void test("MealsIcon is the custom divided plate, not Feather's coffee glyph", async () => {
   const elements = await elementsOf("MealsIcon");
   const data = JSON.stringify(elements);
   // No rim: the plate is its three portions alone, enlarged to
@@ -177,7 +196,7 @@ test("MealsIcon is the custom divided plate, not Feather's coffee glyph", async 
   assert.ok(!data.includes("M18 8h1a4"), "MealsIcon still carries the coffee handle");
 });
 
-test("printer and share-2 use the official Feather element data (#187)", async () => {
+void test("printer and share-2 use the official Feather element data (#187)", async () => {
   const printer = await dataOf("PrintIcon");
   // printer: tray polyline, body path, output rect.
   assert.ok(printer.includes('"points":"6 9 6 2 18 2 18 9"'), "PrintIcon lost its tray polyline");
@@ -209,17 +228,21 @@ test("printer and share-2 use the official Feather element data (#187)", async (
   );
 });
 
-test("the base Icon renders an SVG with Feather stroke treatment (#246)", async () => {
+void test("the base Icon renders an SVG with Feather stroke treatment (#246)", async () => {
   const { Icon } = await loadIcon("Icon");
   const element = Icon({ elements: [{ kind: "line", x1: "5", y1: "12", x2: "19", y2: "12" }] });
-  assert.equal(element?.props?.viewBox, "0 0 24 24", "Icon lost its 24x24 viewBox");
-  assert.equal(element?.props?.fill, "none", "Icon lost its no-fill treatment");
-  assert.equal(element?.props?.strokeLinecap, "round", "Icon lost its round line caps");
-  assert.equal(element?.props?.strokeLinejoin, "round", "Icon lost its round line joins");
+  assert.equal(element.props.viewBox, "0 0 24 24", "Icon lost its 24x24 viewBox");
+  assert.equal(element.props.fill, "none", "Icon lost its no-fill treatment");
+  assert.equal(element.props.strokeLinecap, "round", "Icon lost its round line caps");
+  assert.equal(element.props.strokeLinejoin, "round", "Icon lost its round line joins");
 });
 
-test("the icons module is internal — no ./icons subpath export (#246, #298)", () => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+void test("the icons module is internal — no ./icons subpath export (#246, #298)", () => {
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+    exports: Record<string, unknown>;
+    dependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+  };
   assert.equal(pkg.exports["./icons"], undefined, "package.json must not export ./icons (#298)");
   assert.deepEqual(
     Object.keys(pkg.exports),
@@ -227,12 +250,12 @@ test("the icons module is internal — no ./icons subpath export (#246, #298)", 
     "the package root is the only export — pages only (#298)",
   );
   assert.ok(
-    pkg.dependencies["react-native-svg"] || pkg.peerDependencies["react-native-svg"],
+    pkg.dependencies["react-native-svg"] ?? pkg.peerDependencies["react-native-svg"],
     "react-native-svg is not declared as a dependency or peer",
   );
 });
 
-test("CollapsibleIcon is one chevron-right glyph that rotates 90deg when open (#455)", async () => {
+void test("CollapsibleIcon is one chevron-right glyph that rotates 90deg when open (#455)", async () => {
   const { CollapsibleIcon } = await loadIcon("CollapsibleIcon");
   const { Icon } = await loadIcon("Icon");
   for (const [isOpen, rotate] of [
@@ -244,14 +267,14 @@ test("CollapsibleIcon is one chevron-right glyph that rotates 90deg when open (#
     // rotated down while open, animated on the DS "fast" transition
     // (the `animation` prop never animates on web, #457).
     assert.equal(
-      element?.props?.rotate,
+      element.props.rotate,
       rotate,
       `CollapsibleIcon rotate is wrong for isOpen=${isOpen}`,
     );
-    assert.equal(element?.props?.transition, "fast", "CollapsibleIcon lost its fast transition");
-    const child = element?.props?.children;
+    assert.equal(element.props.transition, "fast", "CollapsibleIcon lost its fast transition");
+    const child = element.props.children;
     assert.equal(child?.type, Icon, "CollapsibleIcon does not render through the base Icon");
-    const data = JSON.stringify(child.props?.elements);
+    const data = JSON.stringify(child?.props.elements);
     // One glyph in both states: the Feather chevron-right data. The
     // old two-icon switch (#250) is gone — neither state chevron's
     // data is embedded.

@@ -22,8 +22,8 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("TagList is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+void test("TagList is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.TagList,
     "function",
@@ -31,7 +31,7 @@ test("TagList is exported from the built internal components barrel", async () =
   );
 });
 
-test("tags render through Badge's color form, one per tag", () => {
+void test("tags render through Badge's color form, one per tag", () => {
   assert.match(code, /<Badge key=\{tag\.id\} color=\{tag\.color\}>/);
   assert.match(code, /\{tag\.name\}/, "the badge label is the tag's name");
   assert.match(code, /tags\.map\(\(tag\) =>/, "one badge per tag, in order");

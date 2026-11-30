@@ -24,36 +24,67 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ComponentType, ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestVoice = {
+  ratingsCard: {
+    communityRatingLabel: string;
+    noCommunityRatingsLabel: string;
+    yourRatingLabel: string;
+  };
+  legalDocumentPage: {
+    lastUpdatedLabel: (lastUpdated: string) => string;
+  };
+};
+type TestRuntime = {
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: ComponentType<Record<string, unknown>>;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: ComponentType<{ voice: TestVoice; children: ReactNode }>;
+  fixtureVoice: TestVoice;
+  fixtureVoicePseudoLocale: TestVoice;
+  RatingsCard: ComponentType<{
+    ratings: {
+      community: null;
+      viewer: { value: number; isPending: boolean };
+    };
+    onViewerRatingChange: undefined;
+  }>;
+  LegalDocumentPage: ComponentType<Record<string, unknown>>;
+  legalPrivacyFixture: Record<string, unknown> & { lastUpdated: string };
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../dist/voice/index.js");
-    const pagesFixtures: Record<string, any> = await import("../../dist/pages/shared/fixtures.js");
-    const { LegalDocumentPage }: Record<string, any> =
-      await import("../../dist/pages/eciperay/LegalDocumentPage.js");
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
+    const pagesFixtures = (await import("../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+    const legalPageModule = (await import("../../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     return {
-      React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
-      ...pagesFixtures,
-      LegalDocumentPage,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as TestRuntime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice: voiceFixtures.fixtureVoice as TestVoice,
+      fixtureVoicePseudoLocale: voiceFixtures.fixtureVoicePseudoLocale as TestVoice,
+      RatingsCard: dist.RatingsCard as TestRuntime["RatingsCard"],
+      LegalDocumentPage: legalPageModule.LegalDocumentPage as TestRuntime["LegalDocumentPage"],
+      legalPrivacyFixture: pagesFixtures.legalPrivacyFixture as TestRuntime["legalPrivacyFixture"],
     };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any, voice: any) {
+async function renderWithVoice(element: ReactNode, voice: TestVoice) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider } =
     await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
@@ -66,7 +97,7 @@ async function renderWithVoice(element: any, voice: any) {
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
 
-test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plain en-US", async () => {
+void test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plain en-US", async () => {
   const { RatingsCard, fixtureVoice, fixtureVoicePseudoLocale } = await loadRuntime();
   // A viewer rating must be present: RatingsCard renders the
   // yourRatingLabel slot only when ratings.viewer is truthy.
@@ -95,7 +126,7 @@ test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plai
   );
 });
 
-test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-localized", async () => {
+void test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-localized", async () => {
   const { LegalDocumentPage, legalPrivacyFixture, fixtureVoice, fixtureVoicePseudoLocale } =
     await loadRuntime();
   const page = <LegalDocumentPage {...legalPrivacyFixture} />;

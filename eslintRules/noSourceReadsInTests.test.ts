@@ -33,17 +33,17 @@ function messageIds(code: string): (string | undefined)[] {
     .map((message) => message.messageId);
 }
 
-test("direct source reads are flagged", () => {
+void test("direct source reads are flagged", () => {
   assert.deepEqual(messageIds(`readFileSync("src/widgets/data/Badge.tsx", "utf8");`), ["sourceRead"]);
   assert.deepEqual(messageIds(`readFileSync(join(root, "src", "pages", "index.ts"), "utf8");`), [
     "sourceRead",
   ]);
-  assert.deepEqual(messageIds("readFileSync(join(here, `${name}.tsx`), \"utf8\");"), ["sourceRead"]);
+  assert.deepEqual(messageIds(`readFileSync(join(here, \`\${name}.tsx\`), "utf8");`), ["sourceRead"]);
   assert.deepEqual(messageIds(`fs.readFileSync("src/views/index.ts", "utf8");`), ["sourceRead"]);
   assert.deepEqual(messageIds(`existsSync("src/widgets/Retired.tsx");`), ["sourceRead"]);
 });
 
-test("variable-held source paths are flagged", () => {
+void test("variable-held source paths are flagged", () => {
   const code = [
     `const path = join(root, "src/widgets/data/Badge.tsx");`,
     `const src = readFileSync(path, "utf8");`,
@@ -51,7 +51,7 @@ test("variable-held source paths are flagged", () => {
   assert.deepEqual(messageIds(code), ["sourceRead"]);
 });
 
-test("enumerate-then-read over a source directory is flagged", () => {
+void test("enumerate-then-read over a source directory is flagged", () => {
   const code = [
     `const files = readdirSync(join(root, "src", "widgets"));`,
     `for (const file of files) { readFileSync(join(dir, file), "utf8"); }`,
@@ -59,7 +59,7 @@ test("enumerate-then-read over a source directory is flagged", () => {
   assert.deepEqual(messageIds(code), ["dynamicSourceRead", "dynamicSourceRead"]);
 });
 
-test("source-read helper call sites are flagged where the path is known", () => {
+void test("source-read helper call sites are flagged where the path is known", () => {
   const code = [
     `function readCode(rel) { return readFileSync(join(root, rel), "utf8"); }`,
     `const pages = [["Badge", "src/widgets/data/Badge.tsx"]];`,
@@ -69,7 +69,7 @@ test("source-read helper call sites are flagged where the path is known", () => 
   assert.deepEqual(messageIds(code), ["dynamicSourceRead"]);
 });
 
-test("legitimate reads are not flagged: dist output, declarations, data files", () => {
+void test("legitimate reads are not flagged: dist output, declarations, data files", () => {
   assert.deepEqual(
     messageIds(`readFileSync(join(here, "../..", "dist", "widgets", "index.d.ts"), "utf8");`),
     [],
@@ -81,7 +81,7 @@ test("legitimate reads are not flagged: dist output, declarations, data files", 
   assert.deepEqual(messageIds(`readFileSync(join(root, "docs", "manual-tests.md"), "utf8");`), []);
 });
 
-test("non-read calls and reads of runtime values are untouched", () => {
+void test("non-read calls and reads of runtime values are untouched", () => {
   assert.deepEqual(messageIds(`writeFileSync("src/widgets/data/Badge.tsx", "x");`), []);
   assert.deepEqual(messageIds(`readFileSync(0, "utf8");`), []);
   assert.deepEqual(messageIds(`const text = readFileSync(file, "utf8");`), []);

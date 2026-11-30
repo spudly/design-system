@@ -27,8 +27,8 @@ const root = join(here, "../..");
 const source = readFileSync(join(root, "src", "widgets", "layout", "Card.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("CompactCard is gone — the treatment lives on Card as a variant", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("CompactCard is gone — the treatment lives on Card as a variant", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.Card,
     "function",
@@ -45,7 +45,7 @@ test("CompactCard is gone — the treatment lives on Card as a variant", async (
   );
 });
 
-test("the compact variant: surface, medium radius, 12px padding, small shadow, no border", () => {
+void test("the compact variant: surface, medium radius, 12px padding, small shadow, no border", () => {
   // #746 (Option B): the variant treatments are style props the
   // Card's Col root receives — the compact entry carries the
   // border, radius, and shadow; the 12px padding is Col's p "m",
@@ -62,7 +62,7 @@ test("the compact variant: surface, medium radius, 12px padding, small shadow, n
   );
 });
 
-test("the treatment's consumers compose Card's compact variant", () => {
+void test("the treatment's consumers compose Card's compact variant", () => {
   const tagsPage = readFileSync(join(root, "src", "pages", "eciperay", "TagsPage.tsx"), "utf8");
   // Editor and display rows both render a compact Card keyed by
   // the tag; scope this pin to the display branch (the compact

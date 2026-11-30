@@ -31,8 +31,25 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("ButtonRow is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+type TestElement = {
+  key: string | null;
+  type: unknown;
+  props: { children?: unknown; flex?: unknown; minWidth?: unknown };
+};
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function buttonRow(dist: Record<string, unknown>): TestComponent {
+  return dist.ButtonRow as TestComponent;
+}
+
+function flatItems(element: TestElement): TestElement[] {
+  const children: unknown = element.props.children;
+  const list: unknown[] = Array.isArray(children) ? children.flat() : [children];
+  return list as TestElement[];
+}
+
+void test("ButtonRow is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.ButtonRow,
     "function",
@@ -45,67 +62,67 @@ test("ButtonRow is exported from the built internal components barrel", async ()
   );
 });
 
-test("ButtonRowProps is a type-only export from the built components barrel", () => {
+void test("ButtonRowProps is a type-only export from the built components barrel", () => {
   const barrel = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(barrel, /export \{[^}]*type ButtonRowProps[^}]*\}/);
   assert.ok(!barrel.includes("EqualButtonRow"), "the barrel no longer names EqualButtonRow");
 });
 
-test("without equal, children pass through unsized", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("without equal, children pass through unsized", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   const first = createElement("span", { key: "a" }, "One");
   const second = createElement("span", { key: "b" }, "Two");
-  const element = dist.ButtonRow({ children: [first, second] });
+  const element = buttonRow(dist)({ children: [first, second] });
   assert.deepEqual(element.props.children, [first, second]);
 });
 
-test("the equal row sizes its buttons itself: flex 1 with the 40% floor", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const element = dist.ButtonRow({
+void test("the equal row sizes its buttons itself: flex 1 with the 40% floor", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const element = buttonRow(dist)({
     equal: true,
     children: [
       createElement("span", { key: "a" }, "One"),
       createElement("span", { key: "b" }, "Two"),
     ],
   });
-  const items = element.props.children.flat();
+  const items = flatItems(element);
   assert.equal(items.length, 2);
   for (const item of items) {
     assert.equal(item.props.flex, 1, "each button grows to an equal share");
     assert.equal(item.props.minWidth, "40%", "each button keeps the 40% floor");
   }
   assert.deepEqual(
-    items.map((item: any) => item.key),
+    items.map((item) => item.key),
     ["a", "b"],
     "caller keys are preserved",
   );
 });
 
-test("generated keys are collision-free against caller-supplied keys", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const element = dist.ButtonRow({
+void test("generated keys are collision-free against caller-supplied keys", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const element = buttonRow(dist)({
     equal: true,
     children: [
       createElement("span", { key: "button-1" }, "Keyed"),
       createElement("span", null, "Unkeyed"),
     ],
   });
-  const keys = element.props.children.flat().map((item: any) => item.key);
+  const keys = flatItems(element).map((item) => item.key);
   assert.equal(keys[0], "button-1");
   assert.notEqual(keys[1], "button-1", "the generated key must not collide with the caller key");
   assert.ok(keys[1], "the unkeyed button receives a generated key");
 });
 
-test("elements lifted out of a fragment are re-keyed under the fragment's scope", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const element = dist.ButtonRow({
+void test("elements lifted out of a fragment are re-keyed under the fragment's scope", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const element = buttonRow(dist)({
     equal: true,
     children: [
       createElement(Fragment, { key: "left" }, createElement("span", { key: "same" }, "L")),
       createElement(Fragment, { key: "right" }, createElement("span", { key: "same" }, "R")),
     ],
   });
-  const keys = element.props.children.flat().map((item: any) => item.key);
+  const keys = flatItems(element).map((item) => item.key);
   assert.deepEqual(
     keys,
     ["left:same", "right:same"],
@@ -113,10 +130,10 @@ test("elements lifted out of a fragment are re-keyed under the fragment's scope"
   );
 });
 
-test("non-element children in an equal row are wrapped, not dropped", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const element = dist.ButtonRow({ equal: true, children: ["Just text", null, false] });
-  const items = element.props.children.flat().filter(Boolean);
+void test("non-element children in an equal row are wrapped, not dropped", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const element = buttonRow(dist)({ equal: true, children: ["Just text", null, false] });
+  const items = flatItems(element).filter(Boolean);
   assert.equal(items.length, 1);
   assert.equal(items[0].type, Fragment);
   assert.equal(items[0].props.children, "Just text");

@@ -107,7 +107,16 @@ function declaredTitle(source: string) {
 /** One module's parity obligations: exported from its area index, a
  * sibling story file exists, the story's title satisfies the area's
  * organization rule, and it exports at least one story. */
-function assertModuleStory({ dir, index, base, titleDescription, titleMatches, specifier }: any) {
+type ModuleStoryCheck = {
+  dir: string;
+  index: string;
+  base: string;
+  titleDescription: string;
+  titleMatches: (title: string | null) => boolean;
+  specifier?: string;
+};
+
+function assertModuleStory({ dir, index, base, titleDescription, titleMatches, specifier }: ModuleStoryCheck) {
   assert.ok(
     index.includes(`from "${specifier ?? `./${base}.js`}"`),
     `${base} is not exported from its area index.ts`,
@@ -191,7 +200,7 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   "FieldError.tsx",
 ]);
 
-test("every widget component has a story file titled Widgets/<Name>", () => {
+void test("every widget component has a story file titled Widgets/<Name>", () => {
   const dir = join(root, "src", "widgets");
   const index = read("src/widgets/index.ts");
   const exceptions = COMPONENT_STORY_EXCEPTIONS;
@@ -247,7 +256,7 @@ test("every widget component has a story file titled Widgets/<Name>", () => {
           base: subBase,
           specifier: `./${entry.name}/${subBase}.js`,
           titleDescription: `title "Widgets/${category}/${subBase}"`,
-          titleMatches: (t: any) => t === `Widgets/${category}/${subBase}`,
+          titleMatches: (t) => t === `Widgets/${category}/${subBase}`,
         });
       }
       continue;
@@ -270,12 +279,12 @@ test("every widget component has a story file titled Widgets/<Name>", () => {
       index,
       base,
       titleDescription: `title "Widgets/${base}"`,
-      titleMatches: (t: any) => t === `Widgets/${base}`,
+      titleMatches: (t) => t === `Widgets/${base}`,
     });
   }
 });
 
-test("every view component has a story file titled Views/<App>/<Name>", () => {
+void test("every view component has a story file titled Views/<App>/<Name>", () => {
   const dir = join(root, "src", "views");
   const index = read("src/views/index.ts");
   // useImeCompositionGuard.ts is an internal hook (the shared IME
@@ -342,13 +351,13 @@ test("every view component has a story file titled Views/<App>/<Name>", () => {
         base,
         specifier: `./${host}/${base}.js`,
         titleDescription: `title "Views/${hostTitle}/${base}"`,
-        titleMatches: (t: any) => t === `Views/${hostTitle}/${base}`,
+        titleMatches: (t) => t === `Views/${hostTitle}/${base}`,
       });
     }
   }
 });
 
-test("every page component has a story file titled Pages/<App>/<Name>", () => {
+void test("every page component has a story file titled Pages/<App>/<Name>", () => {
   const dir = join(root, "src", "pages");
   const index = read("src/pages/index.ts");
   // Internal files with no story of their own (see header):
@@ -404,13 +413,13 @@ test("every page component has a story file titled Pages/<App>/<Name>", () => {
         base,
         specifier: `./${host}/${base}.js`,
         titleDescription: `a Pages/<App>/${base} title (#70)`,
-        titleMatches: (t: any) => t === `Pages/Eciperay/${base}` || t === `Pages/Memorize/${base}`,
+        titleMatches: (t) => t === `Pages/Eciperay/${base}` || t === `Pages/Memorize/${base}`,
       });
     }
   }
 });
 
-test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", () => {
+void test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", () => {
   for (const area of ["widgets", "views", "pages"]) {
     const dir = join(root, "src", area);
     // #710: page stories live one level down, in the host-app dirs.
@@ -444,13 +453,13 @@ test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and 
 /** The stories glob(s) a Storybook config declares, normalized by
  * stripping the relative prefix so the web and react-native configs
  * can be compared for covering the same tree. */
-function storyGlobs(configSource: any) {
+function storyGlobs(configSource: string) {
   return [...configSource.matchAll(/"([^"]*\.stories\.[^"]*)"/g)]
-    .map((m) => m[1].replace(/^(\.\.\/)+/, ""))
+    .map((m) => (m[1] ?? "").replace(/^(\.\.\/)+/, ""))
     .sort();
 }
 
-test("both storybook configs glob the same src story tree", () => {
+void test("both storybook configs glob the same src story tree", () => {
   const web = storyGlobs(read(".storybook/main.ts"));
   const rn = storyGlobs(read("apps/storybook/.rnstorybook/main.ts"));
   assert.deepEqual(
@@ -465,7 +474,7 @@ test("both storybook configs glob the same src story tree", () => {
   );
 });
 
-test("the committed react-native story registry matches its config glob", () => {
+void test("the committed react-native story registry matches its config glob", () => {
   const requires = read("apps/storybook/.rnstorybook/storybook.requires.ts");
   assert.ok(
     requires.includes('directory: "../../src"'),
@@ -481,8 +490,11 @@ test("the committed react-native story registry matches its config glob", () => 
   );
 });
 
-test("package scripts name both storybooks (legacy names kept as aliases)", () => {
-  const rootPkg = JSON.parse(read("package.json"));
+void test("package scripts name both storybooks (legacy names kept as aliases)", () => {
+  type PackageJson = {
+    scripts: Record<string, string>;
+  };
+  const rootPkg = JSON.parse(read("package.json")) as PackageJson;
   for (const name of ["storybook:react", "build-storybook:react", "storybook:react-native"]) {
     assert.ok(
       rootPkg.scripts[name],
@@ -495,7 +507,7 @@ test("package scripts name both storybooks (legacy names kept as aliases)", () =
       `root package.json dropped the legacy "${legacy}" script — it must keep working (Chromatic builds with the default "build-storybook" script name)`,
     );
   }
-  const appPkg = JSON.parse(read("apps/storybook/package.json"));
+  const appPkg = JSON.parse(read("apps/storybook/package.json")) as PackageJson;
   assert.ok(
     appPkg.scripts["storybook:react-native"],
     'apps/storybook package.json is missing the "storybook:react-native" script (#122 naming)',

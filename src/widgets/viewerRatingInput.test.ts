@@ -40,7 +40,7 @@ const pages = [["RecipeDetailPage", "src/pages/eciperay/RecipeDetailPage.tsx"]];
 for (const [name, rel] of pages) {
   const code = readCode(rel);
 
-  test(`${name} carries no page-local viewer rating input (#330)`, () => {
+  void test(`${name} carries no page-local viewer rating input (#330)`, () => {
     assert.ok(
       !code.includes("ViewerRatingInput"),
       "the page-local ViewerRatingInput copy stays deleted",
@@ -52,7 +52,7 @@ for (const [name, rel] of pages) {
     assert.ok(!code.includes("pointerEvents"), "no pointerEvents wrapper fakes non-interactivity");
   });
 
-  test(`${name} routes the viewer rating through the shared RatingsCard (#330)`, () => {
+  void test(`${name} routes the viewer rating through the shared RatingsCard (#330)`, () => {
     // RatingsCard's adapter owns the readOnly/disabled semantics
     // (pinned in RatingsCard.test.ts); the page only threads its
     // view-model and change handler through.

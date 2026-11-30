@@ -45,14 +45,9 @@ import { fileURLToPath } from "node:url";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../../..", "src", "widgets");
 
 function strip(source: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
-
-function code(file: string) {
-  return strip(readFileSync(join(componentsDir, file), "utf8"));
 }
 
 const page = strip(
@@ -63,8 +58,8 @@ const page = strip(
 const mediaRow = page.slice(page.indexOf("const textBlockStyle"), page.indexOf("const STAR_STEPS"));
 const ratingStars = page.slice(page.indexOf("const STAR_STEPS"));
 
-test("the page-local row and star control are not exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("the page-local row and star control are not exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   for (const name of ["MediaRow", "RatingStars"]) {
     assert.equal(
       dist[name],
@@ -74,7 +69,7 @@ test("the page-local row and star control are not exported from the built intern
   }
 });
 
-test("MediaRow's card owns the row geometry; the text column keeps its 60dp wrap basis", () => {
+void test("MediaRow's card owns the row geometry; the text column keeps its 60dp wrap basis", () => {
   assert.match(
     mediaRow,
     /<Card variant="elevated" flexDirection="row" flexWrap="wrap" alignItems="center" gap="m">/,
@@ -82,13 +77,13 @@ test("MediaRow's card owns the row geometry; the text column keeps its 60dp wrap
   assert.match(mediaRow, /flexBasis: 60/);
 });
 
-test("the media is the shared row Thumbnail; the placeholder well is its geometry in gray2", () => {
+void test("the media is the shared row Thumbnail; the placeholder well is its geometry in gray2", () => {
   assert.match(mediaRow, /<Thumbnail src=\{imageUrl\} variant="row" \/>/);
   assert.match(mediaRow, /width="\$16"\s+height="\$16"/);
   assert.match(mediaRow, /backgroundColor=\{tokens\.colors\.gray\.gray2\}/);
 });
 
-test("MediaRow takes content and slots only — no styling props, no domain fields", () => {
+void test("MediaRow takes content and slots only — no styling props, no domain fields", () => {
   for (const banned of ["spaceBefore", "spaceAfter", "className"]) {
     assert.ok(!mediaRow.includes(banned), `MediaRow must not mention ${banned}`);
   }
@@ -97,7 +92,7 @@ test("MediaRow takes content and slots only — no styling props, no domain fiel
   assert.match(mediaRow, /accessory\?: ReactNode;/);
 });
 
-test("the card and the accessory each sit in the under-row separation block (the row's own 12px)", () => {
+void test("the card and the accessory each sit in the under-row separation block (the row's own 12px)", () => {
   // Scoped to the MediaRow function: the loading dummy rows
   // (#278 tranche 4) mirror the same wrapper outside it.
   // #746: the under-row 12px is a Spacer closing each block
@@ -109,7 +104,7 @@ test("the card and the accessory each sit in the under-row separation block (the
   assert.equal(mediaRowFn.split('<Spacer y="m" />').length - 1, 2);
 });
 
-test("RatingStars' pressable target is ≥44dp and carries the button role", () => {
+void test("RatingStars' pressable target is ≥44dp and carries the button role", () => {
   assert.match(ratingStars, /minWidth=\{44\}\s+minHeight=\{44\}/);
   assert.match(ratingStars, /accessibilityRole: "button"/);
   assert.ok(
@@ -118,7 +113,7 @@ test("RatingStars' pressable target is ≥44dp and carries the button role", () 
   );
 });
 
-test("RatingStars' button form requires its accessible name in the type", () => {
+void test("RatingStars' button form requires its accessible name in the type", () => {
   assert.match(
     ratingStars,
     /\(RatingStarsBase & \{ onPress: \(\) => void; accessibilityLabel: string \}\)/,
@@ -127,7 +122,7 @@ test("RatingStars' button form requires its accessible name in the type", () => 
   assert.match(ratingStars, /if \(!props\.onPress\)/);
 });
 
-test("RatingStars' button is keyboard-operable on web (the CardRow pattern)", () => {
+void test("RatingStars' button is keyboard-operable on web (the CardRow pattern)", () => {
   assert.match(ratingStars, /tabIndex=\{0\}/);
   assert.match(ratingStars, /onKeyDown=\{handleKeyDown\}/);
   assert.match(ratingStars, /event\.key === "Enter" \|\| event\.key === " "/);
@@ -138,7 +133,7 @@ test("RatingStars' button is keyboard-operable on web (the CardRow pattern)", ()
   );
 });
 
-test("the bar's inlined remove pairing pairs the field with its end-aligned ghost Remove button at a 4px gap (#740)", () => {
+void test("the bar's inlined remove pairing pairs the field with its end-aligned ghost Remove button at a 4px gap (#740)", () => {
   const bar = readFileSync(
     join(here, "../../..", "src", "views", "eciperay", "CatalogFiltersBar.tsx"),
     "utf8",

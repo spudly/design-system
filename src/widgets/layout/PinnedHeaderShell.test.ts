@@ -33,8 +33,8 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("PinnedHeaderShell is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("PinnedHeaderShell is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.PinnedHeaderShell,
     "function",
@@ -42,7 +42,7 @@ test("PinnedHeaderShell is exported from the built internal components barrel", 
   );
 });
 
-test("the shell paints the page background and insets the header block", () => {
+void test("the shell paints the page background and insets the header block", () => {
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray1\}/);
   // #746: the header block is a Col with the 16px side inset
   // (px "l"); its 16px top inset is composed as a Spacer — no
@@ -53,7 +53,7 @@ test("the shell paints the page background and insets the header block", () => {
   assert.match(code, /<Spacer y="l" \/>/);
 });
 
-test("the bounded root frame is native-only — web grows in document flow (#705)", () => {
+void test("the bounded root frame is native-only — web grows in document flow (#705)", () => {
   // #746: the platform split is Col's grow (web) vs grow shrink
   // (native, flex: 1's translation), spread conditionally.
   assert.match(code, /isWeb \? \{ grow: true \} : \{ grow: true, shrink: true \}/);
@@ -63,7 +63,7 @@ test("the bounded root frame is native-only — web grows in document flow (#705
   );
 });
 
-test("the shell renders no scroller — the content region scrolls itself (#188)", () => {
+void test("the shell renders no scroller — the content region scrolls itself (#188)", () => {
   assert.ok(!code.includes("ScrollView"), "PinnedHeaderShell must not render a ScrollView");
   assert.ok(!code.includes("ScrollRegion"), "PinnedHeaderShell must not nest a scroll region");
   assert.match(code, /header: ReactNode;/);
@@ -75,17 +75,17 @@ const storyCode = storySource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("the story demonstrates the pinning: bound frame, overflowing content, header outside the scroller (#723)", () => {
+void test("the story demonstrates the pinning: bound frame, overflowing content, header outside the scroller (#723)", () => {
   // The frame's height binds, so the content region has a
   // definite height to overflow.
   assert.match(storyCode, /height=\{480\}/);
   // The content decisively overflows the frame — with too few
   // lines nothing scrolls and the pinning is unobservable.
-  const count = storyCode.match(/length: (\d+)/);
+  const count = /length: (\d+)/.exec(storyCode);
   assert.ok(count, "the story must generate its content lines from a length");
   assert.ok(
     Number(count[1]) >= 25,
-    `the story's content must overflow the 480px frame (got ${count?.[1]} lines)`,
+    `the story's content must overflow the 480px frame (got ${count[1]} lines)`,
   );
   // The story composes a bounded scroller as the shell's
   // children — the self-scrolling page a real consumer
@@ -93,7 +93,7 @@ test("the story demonstrates the pinning: bound frame, overflowing content, head
   // header prop, outside that scroller.
   assert.match(storyCode, /<ScrollView flex=\{1\} minHeight=\{0\}>/);
   const headerIndex = storyCode.indexOf("header={");
-  assert.ok(headerIndex >= 0, "the story must compose the shell's header prop");
+  assert.ok(headerIndex !== -1, "the story must compose the shell's header prop");
   assert.ok(
     headerIndex < storyCode.indexOf("<ScrollView"),
     "the header must be composed outside the story's scroller",

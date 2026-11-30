@@ -46,7 +46,7 @@ const searchField = readCode("src/widgets/form/SearchField.tsx");
 const guard = readCode("src/views/shared/useImeCompositionGuard.ts");
 const fieldShell = readCode("src/widgets/form/FieldShell.tsx");
 
-test("SearchField destructures the submit/composition handlers out of rest (#562)", () => {
+void test("SearchField destructures the submit/composition handlers out of rest (#562)", () => {
   assert.match(searchField, /\n {4}onSubmitEditing,/);
   assert.match(searchField, /\n {4}onCompositionStart,/);
   assert.match(searchField, /\n {4}onCompositionEnd,/);
@@ -54,7 +54,7 @@ test("SearchField destructures the submit/composition handlers out of rest (#562
   assert.match(guard, /\bisWeb\b/, "the guard is gated on the web platform flag");
 });
 
-test("SearchField tracks composition state with a monotonic grace window (#562)", () => {
+void test("SearchField tracks composition state with a monotonic grace window (#562)", () => {
   assert.match(guard, /composingRef = useRef\(false\)/);
   assert.match(
     guard,
@@ -68,7 +68,7 @@ test("SearchField tracks composition state with a monotonic grace window (#562)"
   );
 });
 
-test("the submit wrapper suppresses only while composing or inside the grace window (#562)", () => {
+void test("the submit wrapper suppresses only while composing or inside the grace window (#562)", () => {
   assert.match(
     guard,
     /isWeb &&\s*\(composingRef\.current \|\| performance\.now\(\) - compositionEndedAtRef\.current < 100\)/,
@@ -81,12 +81,12 @@ test("the submit wrapper suppresses only while composing or inside the grace win
   );
 });
 
-test("the caller's composition handlers are always invoked (#562)", () => {
+void test("the caller's composition handlers are always invoked (#562)", () => {
   assert.match(guard, /onCompositionStart\?\.\(event\)/);
   assert.match(guard, /onCompositionEnd\?\.\(event\)/);
 });
 
-test("the guarded handlers are wired onto the inner input (#562)", () => {
+void test("the guarded handlers are wired onto the inner input (#562)", () => {
   // The spread pair is built once in the shared guard hook
   // (#587 phase 2, tranche 10); the field only spreads it in.
   assert.match(
@@ -113,7 +113,7 @@ test("the guarded handlers are wired onto the inner input (#562)", () => {
   assert.match(searchField, /\{\.\.\.compositionProps\}/);
 });
 
-test("SearchField passes its callbacks to the shared guard hook and binds the returned handlers (#587)", () => {
+void test("SearchField passes its callbacks to the shared guard hook and binds the returned handlers (#587)", () => {
   // The guard call itself lives in FieldShell (#587 phase 3):
   // SearchField hands its callbacks to the shell, and the shell
   // passes them to the hook and binds the returned handlers.

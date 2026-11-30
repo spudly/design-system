@@ -42,12 +42,12 @@ function readCode(rel: string) {
 const screenContainer = readCode("src/widgets/layout/ScreenContainer.tsx");
 const formScreenLayout = readCode("src/widgets/layout/FormScreenLayout.tsx");
 
-test("FormScreenLayout's cap is the geometry the auth shell mirrors (#265)", () => {
+void test("FormScreenLayout's cap is the geometry the auth shell mirrors (#265)", () => {
   assert.match(formScreenLayout, /maxWidth=\{480\}/);
   assert.match(formScreenLayout, /<Col width="100%" center px="l" py="xxl"/);
 });
 
-test("the auth outer layer stays full-width, paints the surface, and centers its child (#265)", () => {
+void test("the auth outer layer stays full-width, paints the surface, and centers its child (#265)", () => {
   assert.match(
     screenContainer,
     /variant === "auth"\s*\?\s*\{ backgroundColor: "\$surface" as const, center: true \}/,
@@ -57,11 +57,11 @@ test("the auth outer layer stays full-width, paints the surface, and centers its
     screenContainer.indexOf("<Col\n"),
     screenContainer.indexOf("style={composedStyle}"),
   );
-  assert.ok(!/maxWidth/.test(outerCol), "the surface-painting outer layer must not be capped");
-  assert.ok(!/alignSelf/.test(outerCol), "centering must not rely on alignSelf");
+  assert.ok(!outerCol.includes('maxWidth'), "the surface-painting outer layer must not be capped");
+  assert.ok(!outerCol.includes('alignSelf'), "centering must not rely on alignSelf");
 });
 
-test("the auth content column is capped at 480px and rendered only for the auth variant (#265)", () => {
+void test("the auth content column is capped at 480px and rendered only for the auth variant (#265)", () => {
   assert.match(screenContainer, /function AuthContent\(/);
   const innerBlock = screenContainer.slice(screenContainer.indexOf("function AuthContent"));
   assert.match(innerBlock, /name="ScreenContainerAuthContent"/);
@@ -84,7 +84,7 @@ test("the auth content column is capped at 480px and rendered only for the auth 
   );
 });
 
-test("only the four auth pages use the auth variant (#265)", () => {
+void test("only the four auth pages use the auth variant (#265)", () => {
   for (const page of ["SignInPage", "SignUpPage", "ForgotPasswordPage", "ResetPasswordPage"]) {
     const code = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.match(code, /variant="auth"/, `${page} must use the auth shell`);

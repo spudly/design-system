@@ -21,8 +21,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "views", "eciperay", "LogEntryCard.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("LogEntryCard is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/views/index.js");
+void test("LogEntryCard is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await import("../../../dist/views/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.LogEntryCard,
     "function",
@@ -30,7 +30,7 @@ test("LogEntryCard is exported from the built internal components barrel", async
   );
 });
 
-test("the delete action renders only with its callback and carries its composed name", () => {
+void test("the delete action renders only with its callback and carries its composed name", () => {
   assert.match(code, /onDeletePress \? \(/, "no callback, no delete action");
   assert.match(
     code,
@@ -40,7 +40,7 @@ test("the delete action renders only with its callback and carries its composed 
   assert.match(code, /onPress=\{onDeletePress\}/, "pressing delete reports through the callback");
 });
 
-test("the header carries the date and the star rating with its accessible name", () => {
+void test("the header carries the date and the star rating with its accessible name", () => {
   assert.match(code, /\{dateLabel\}/);
   assert.match(code, /accessibilityLabel=\{`\$\{starRating\} stars`\}/);
   assert.match(code, /"★"\.repeat\(starRating\)/, "the stars render from the rating count");

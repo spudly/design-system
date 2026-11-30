@@ -30,19 +30,19 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const dist: Record<string, any> = await loadInternalDist();
+const dist: Record<string, unknown> = await loadInternalDist();
 const resolve = dist.resolveLayoutStyle as (
   axis: "row" | "col",
   props: Record<string, unknown>,
 ) => Record<string, unknown>;
 
-test("Row, Col, Spacer, and the layout resolver are exported from the barrel", () => {
+void test("Row, Col, Spacer, and the layout resolver are exported from the barrel", () => {
   for (const name of ["Row", "Col", "Spacer", "resolveLayoutStyle", "layoutSizeValues"]) {
     assert.notEqual(dist[name], undefined, `${name} must be exported`);
   }
 });
 
-test("row axis: left/center/right justify, top/middle/bottom align", () => {
+void test("row axis: left/center/right justify, top/middle/bottom align", () => {
   assert.equal(resolve("row", { left: true }).justifyContent, "flex-start");
   assert.equal(resolve("row", { center: true }).justifyContent, "center");
   assert.equal(resolve("row", { right: true }).justifyContent, "flex-end");
@@ -51,7 +51,7 @@ test("row axis: left/center/right justify, top/middle/bottom align", () => {
   assert.equal(resolve("row", { bottom: true }).alignItems, "flex-end");
 });
 
-test("col axis: top/middle/bottom justify, left/center/right align", () => {
+void test("col axis: top/middle/bottom justify, left/center/right align", () => {
   assert.equal(resolve("col", { top: true }).justifyContent, "flex-start");
   assert.equal(resolve("col", { middle: true }).justifyContent, "center");
   assert.equal(resolve("col", { bottom: true }).justifyContent, "flex-end");
@@ -60,7 +60,7 @@ test("col axis: top/middle/bottom justify, left/center/right align", () => {
   assert.equal(resolve("col", { right: true }).alignItems, "flex-end");
 });
 
-test("distribution props set justify-content and align-content together", () => {
+void test("distribution props set justify-content and align-content together", () => {
   for (const [prop, value] of [
     ["between", "space-between"],
     ["around", "space-around"],
@@ -76,7 +76,7 @@ test("distribution props set justify-content and align-content together", () => 
   assert.equal(resolve("row", { baseline: true }).alignItems, "baseline");
 });
 
-test("conflict precedence: distribution > center/middle > end > start; stretch/baseline top the cross axis", () => {
+void test("conflict precedence: distribution > center/middle > end > start; stretch/baseline top the cross axis", () => {
   assert.equal(
     resolve("row", { left: true, right: true, center: true, between: true }).justifyContent,
     "space-between",
@@ -87,7 +87,7 @@ test("conflict precedence: distribution > center/middle > end > start; stretch/b
   assert.equal(resolve("row", { middle: true, baseline: true }).alignItems, "baseline");
 });
 
-test("grow/shrink booleans and numbers, wrap, and the t-shirt gap scale", () => {
+void test("grow/shrink booleans and numbers, wrap, and the t-shirt gap scale", () => {
   assert.equal(resolve("row", { grow: true }).flexGrow, 1);
   assert.equal(resolve("row", { grow: false }).flexGrow, 0);
   assert.equal(resolve("col", { grow: 0.35, shrink: true }).flexGrow, 0.35);
@@ -99,7 +99,7 @@ test("grow/shrink booleans and numbers, wrap, and the t-shirt gap scale", () => 
   assert.deepEqual(resolve("row", {}), {});
 });
 
-test("padding props resolve uniformly per direction on both axes", () => {
+void test("padding props resolve uniformly per direction on both axes", () => {
   assert.equal(resolve("row", { p: "m" }).padding, 12);
   assert.equal(resolve("row", { px: "l" }).paddingHorizontal, 16);
   assert.equal(resolve("row", { py: "xs" }).paddingVertical, 4);

@@ -34,8 +34,8 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test("MainLandmark is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("MainLandmark is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.MainLandmark,
     "function",
@@ -43,18 +43,24 @@ test("MainLandmark is exported from the built internal components barrel", async
   );
 });
 
-test("MainLandmarkProps is a type-only export from the built components barrel", () => {
+void test("MainLandmarkProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /MainLandmarkProps/);
 });
 
-test("MainLandmark renders the growing web column with the main role and its children", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const element = dist.MainLandmark({ children: "Page content" });
+type ElementLike = { props: Record<string, unknown> };
+type MainLandmarkComponent = (props: { children: string }) => ElementLike;
+type ColComponent = (props: Record<string, unknown>) => ElementLike;
+
+void test("MainLandmark renders the growing web column with the main role and its children", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const MainLandmark = dist.MainLandmark as MainLandmarkComponent;
+  const Col = dist.Col as ColComponent;
+  const element = MainLandmark({ children: "Page content" });
   // Capture through the Col MainLandmark composes (#746) to the
   // stack it renders: the landmark's contract lives in the
   // resolved stack props.
-  const stack = dist.Col(element.props);
+  const stack = Col(element.props);
   assert.equal(stack.props.flexGrow, 1, "the web column grows with its content (#547)");
   assert.equal(stack.props.flex, undefined, "web must not pin flex: 1's zero basis");
   assert.equal(stack.props.role, "main", "the web main role rides the shared translation");

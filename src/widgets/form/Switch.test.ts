@@ -5,13 +5,76 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-describe("switchStories", () => {
+function thumbClass(html: string, prefix: string): string {
+  const thumb = /name="SwitchThumb"[^>]*class="([^"]*)"/.exec(html);
+  assert.ok(thumb, "rendered output must contain the SwitchThumb element");
+  const found = thumb[1].split(" ").find((name) => name.startsWith(prefix));
+  assert.ok(found, `the thumb element must carry a ${prefix} class`);
+  return found;
+}
+
+async function renderSwitch(checked: boolean): Promise<string> {
+  const reactModule = (await import("react")) as unknown as {
+    default: {
+      createElement: (
+        type: unknown,
+        props: Record<string, unknown> | null,
+        ...children: ReactNode[]
+      ) => ReactNode;
+    };
+  };
+  const React = reactModule.default;
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: (element: ReactNode) => string;
+  };
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const createTamaguiConfig = dist.createTamaguiConfig as (
+    theme: unknown,
+  ) => Record<string, unknown>;
+  const config = createTamaguiConfig(dist.baseTheme);
+  return renderToString(
+    React.createElement(
+      TamaguiProvider,
+      { config },
+      React.createElement(dist.Switch, {
+        label: "Email notifications",
+        checked,
+        onCheckedChange: () => { /* noop */ },
+      }),
+    ),
+  );
+}
+
+function resolvedThumbOffset(html: string): number {
+  const txClass = thumbClass(html, "_tx-");
+  const rules = [
+    ...html.matchAll(new RegExp(String.raw`\.${txClass.replace("-", String.raw`\-`)}\{--t-x:(-?\d+)px\}`, "g")),
+  ];
+  assert.ok(rules.length > 0, `rendered CSS must define --t-x for ${txClass}`);
+  return Number(rules.at(-1)[1]);
+}
+
+function resolvedThumbAlignSelf(html: string): string {
+  const asClass = thumbClass(html, "_as-");
+  const rules = [
+    ...html.matchAll(
+      new RegExp(String.raw`\.${asClass.replace("-", String.raw`\-`)}\{align-self:([a-z-]+)\}`, "g"),
+    ),
+  ];
+  assert.ok(rules.length > 0, `rendered CSS must define align-self for ${asClass}`);
+  return rules.at(-1)[1];
+}
+
+void describe("switchStories", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
 
-  test("SwitchDemo does not hard-code a description (#220)", () => {
+  void test("SwitchDemo does not hard-code a description (#220)", () => {
     const demo = stories.slice(
       stories.indexOf("function SwitchDemo"),
       stories.indexOf("export const Off"),
@@ -23,12 +86,12 @@ describe("switchStories", () => {
     );
   });
 
-  test("Off and On stories pass their description explicitly (#220)", () => {
+  void test("Off and On stories pass their description explicitly (#220)", () => {
     assert.match(stories, /checked=\{false\} description="Get a reminder when verses are due\."/);
     assert.match(stories, /checked=\{true\} description="Get a reminder when verses are due\."/);
   });
 
-  test("SwitchDemo stateful props win over the props spread (#231)", () => {
+  void test("SwitchDemo stateful props win over the props spread (#231)", () => {
     const demo = stories.slice(
       stories.indexOf("function SwitchDemo"),
       stories.indexOf("export const Off"),
@@ -55,7 +118,7 @@ describe("switchStories", () => {
     );
   });
 
-  test("WithoutDescription story passes no description (#220)", () => {
+  void test("WithoutDescription story passes no description (#220)", () => {
     const start = stories.indexOf("export const WithoutDescription");
     const story = stories.slice(start, stories.indexOf("export const", start + 10));
     assert.match(story, /label="Dark mode"/);
@@ -67,7 +130,7 @@ describe("switchStories", () => {
   });
 });
 
-describe("switchThumb", () => {
+void describe("switchThumb", () => {
   // Behavioral (#750, superseding the #484 source pins): SSR-render the
   // built Switch in both states and read the thumb's resolved horizontal
   // offset out of the rendered output. Tamagui compiles `x` to a `--t-x`
@@ -75,54 +138,10 @@ describe("switchThumb", () => {
   // when two rules target that class the later one wins (the cascade),
   // so the resolved offset is the LAST `--t-x` rule for the thumb's
   // class in the rendered stylesheet.
-  function thumbClass(html: string, prefix: string): string {
-    const thumb = /name="SwitchThumb"[^>]*class="([^"]*)"/.exec(html);
-    assert.ok(thumb, "rendered output must contain the SwitchThumb element");
-    const found = thumb[1].split(" ").find((name) => name.startsWith(prefix));
-    assert.ok(found, `the thumb element must carry a ${prefix} class`);
-    return found;
-  }
 
-  function resolvedThumbOffset(html: string): number {
-    const txClass = thumbClass(html, "_tx-");
-    const rules = [
-      ...html.matchAll(new RegExp(`\\.${txClass.replace("-", "\\-")}\\{--t-x:(-?\\d+)px\\}`, "g")),
-    ];
-    assert.ok(rules.length > 0, `rendered CSS must define --t-x for ${txClass}`);
-    return Number(rules[rules.length - 1][1]);
-  }
 
-  function resolvedThumbAlignSelf(html: string): string {
-    const asClass = thumbClass(html, "_as-");
-    const rules = [
-      ...html.matchAll(
-        new RegExp(`\\.${asClass.replace("-", "\\-")}\\{align-self:([a-z-]+)\\}`, "g"),
-      ),
-    ];
-    assert.ok(rules.length > 0, `rendered CSS must define align-self for ${asClass}`);
-    return rules[rules.length - 1][1];
-  }
 
-  async function renderSwitch(checked: boolean): Promise<string> {
-    const React = (await import("react")).default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const config = dist.createTamaguiConfig(dist.baseTheme);
-    return renderToString(
-      React.createElement(
-        TamaguiProvider,
-        { config },
-        React.createElement(dist.Switch, {
-          label: "Email notifications",
-          checked,
-          onCheckedChange: () => { /* noop */ },
-        }),
-      ),
-    );
-  }
-
-  test("the rendered thumb sits at offset 0 when off and travels 20px when on (#750)", async () => {
+  void test("the rendered thumb sits at offset 0 when off and travels 20px when on (#750)", async () => {
     const off = resolvedThumbOffset(await renderSwitch(false));
     const on = resolvedThumbOffset(await renderSwitch(true));
     assert.equal(off, 0, "off: the thumb's resolved --t-x must be 0px");
@@ -130,7 +149,7 @@ describe("switchThumb", () => {
     assert.equal(on - off, 20, "toggling must move the thumb by the 20px travel");
   });
 
-  test("the rendered thumb's alignment origin is flex-start in both states (#750)", async () => {
+  void test("the rendered thumb's alignment origin is flex-start in both states (#750)", async () => {
     // Tamagui's Thumb HOC sets alignSelf from the INITIAL checked state
     // (flex-end when mounted checked, paired with its own compensating
     // x). The Switch pins flex-start so the direct x offset has the
@@ -150,22 +169,22 @@ describe("switchThumb", () => {
   });
 });
 
-describe("switchDisabled (#801)", () => {
+void describe("switchDisabled (#801)", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const source = readFileSync(join(root, "src", "widgets", "form", "Switch.tsx"), "utf8");
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
-  test("Switch declares disabled defaulting false and dims the row (#801)", () => {
+  void test("Switch declares disabled defaulting false and dims the row (#801)", () => {
     assert.match(code, /disabled\?: boolean/);
     assert.match(code, /disabled = false/);
     assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
   });
-  test("disabled passes to the switch primitive and blocks toggling (#801)", () => {
+  void test("disabled passes to the switch primitive and blocks toggling (#801)", () => {
     assert.match(code, /disabled=\{disabled\}/);
     assert.match(code, /aria-disabled=\{disabled \|\| undefined\}/);
     assert.match(code, /if \(disabled\) \{\s*return;/);
   });
-  test("Switch has a Disabled story (#801)", () => {
+  void test("Switch has a Disabled story (#801)", () => {
     assert.match(stories, /export const Disabled/);
     assert.match(stories, /disabled/);
   });

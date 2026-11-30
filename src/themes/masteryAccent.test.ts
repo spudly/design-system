@@ -31,14 +31,21 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { eciperayTheme, memorizeTheme, createTamaguiConfig }: Record<string, any> =
-  await loadInternalDist();
+type BrandTheme = { semantic: { accent: string; background: string } };
+type TamaguiConfigShape = { themes: { light: { accent: { val: string } } } };
 
-function rgb(hex: any) {
+const { eciperayTheme, memorizeTheme, createTamaguiConfig } =
+  (await loadInternalDist()) as unknown as {
+    eciperayTheme: BrandTheme;
+    memorizeTheme: BrandTheme;
+    createTamaguiConfig: (theme: BrandTheme) => TamaguiConfigShape;
+  };
+
+function rgb(hex: string) {
   return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 }
 
-function luminance(hex: any) {
+function luminance(hex: string) {
   const [r, g, b] = rgb(hex).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -46,12 +53,12 @@ function luminance(hex: any) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(a: any, b: any) {
+function contrast(a: string, b: string) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("each brand theme's semantic accent is its brief value", () => {
+void test("each brand theme's semantic accent is its brief value", () => {
   assert.equal(
     memorizeTheme.semantic.accent,
     "#b45309",
@@ -64,7 +71,7 @@ test("each brand theme's semantic accent is its brief value", () => {
   );
 });
 
-test("the registered Memorize light theme carries the gold accent", () => {
+void test("the registered Memorize light theme carries the gold accent", () => {
   const config = createTamaguiConfig(memorizeTheme);
   assert.equal(
     config.themes.light.accent.val,
@@ -73,7 +80,7 @@ test("the registered Memorize light theme carries the gold accent", () => {
   );
 });
 
-test("the white mastery label keeps AA contrast on each theme's accent", () => {
+void test("the white mastery label keeps AA contrast on each theme's accent", () => {
   for (const [name, theme] of [
     ["Memorize", memorizeTheme],
     ["Eciperay", eciperayTheme],

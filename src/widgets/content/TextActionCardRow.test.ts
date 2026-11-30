@@ -39,8 +39,8 @@ const rowTextCode = rowTextSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("TextActionCardRow is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+void test("TextActionCardRow is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.TextActionCardRow,
     "function",
@@ -48,7 +48,7 @@ test("TextActionCardRow is exported from the built internal components barrel", 
   );
 });
 
-test("the trailing action renders as a ghost Button, never a link (#248 ruling, #464)", () => {
+void test("the trailing action renders as a ghost Button, never a link (#248 ruling, #464)", () => {
   // The action's accessible name composes the row's title (the
   // TagsPage convention — "Delete tag X"): in a list of rows,
   // a bare "Delete" does not say which row it acts on. The
@@ -60,19 +60,19 @@ test("the trailing action renders as a ghost Button, never a link (#248 ruling, 
   assert.ok(!code.includes("TextLink"), "the row must not render a TextLink");
 });
 
-test("the contract is a discriminated content shape: an href link and a press action", () => {
+void test("the contract is a discriminated content shape: an href link and a press action", () => {
   assert.match(code, /href: string;/);
   assert.match(code, /onActionPress: \(\) => void;/);
   assert.ok(!/\bonPress: \(\) => void;/.test(code), "the row itself never presses — it navigates");
 });
 
-test("web renders a real anchor carrying the link role and the title as its label", () => {
+void test("web renders a real anchor carrying the link role and the title as its label", () => {
   assert.match(code, /<Anchor/);
   assert.match(code, /accessibilityRole: "link",\s+accessibilityLabel: title,/);
   assert.match(code, /display="web:flex"/);
 });
 
-test("native renders decorative texts under a LinkOverlay with the composed label", () => {
+void test("native renders decorative texts under a LinkOverlay with the composed label", () => {
   assert.match(
     code,
     /<RowTextContent title=\{title\} subtitle=\{subtitle\} decorative \/>/,
@@ -87,7 +87,7 @@ test("native renders decorative texts under a LinkOverlay with the composed labe
   assert.match(code, /accessibilityRole="link"/);
 });
 
-test("the frame is the elevated Card in row form; the row owns no outer separation", () => {
+void test("the frame is the elevated Card in row form; the row owns no outer separation", () => {
   assert.match(code, /<Card variant="elevated" flexDirection="row" alignItems="center" gap="m">/);
   assert.ok(
     !/paddingBlockEnd|margin/.test(code),

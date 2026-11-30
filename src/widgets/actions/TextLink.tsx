@@ -45,7 +45,7 @@ type StyledTextLinkProps = GetProps<typeof StyledTextLink>;
  * TextLinkProps below (and destructured by the wrapper, so an href
  * can never leak onto the callback form's element).
  */
-type TextLinkOwnProps = Omit<StyledTextLinkProps, "onPress" | "href"> & {
+type TextLinkOwnProps = Omit<StyledTextLinkProps, "onPress" | "href" | "children"> & {
   children: ReactNode;
   /**
    * The link's color treatment: `default` is the link color;

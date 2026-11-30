@@ -23,7 +23,7 @@ import test from "node:test";
 const source = readFileSync("src/widgets/feedback/Alert.tsx", "utf8");
 const stories = readFileSync("src/widgets/feedback/Alert.stories.tsx", "utf8");
 
-test("Alert is exported from the components barrel and the old components are removed", () => {
+void test("Alert is exported from the components barrel and the old components are removed", () => {
   const barrel = readFileSync("src/widgets/index.ts", "utf8");
   assert.match(barrel, /export \{ Alert, type AlertProps \}/);
   assert.doesNotMatch(barrel, /\bInlineAlert\b|\bDismissibleBanner\b|\bBannerAction\b/);
@@ -31,7 +31,7 @@ test("Alert is exported from the components barrel and the old components are re
   assert.equal(existsSync("src/widgets/DismissibleBanner.tsx"), false);
 });
 
-test("severity set is the union with InlineAlert's semantic ramps", () => {
+void test("severity set is the union with InlineAlert's semantic ramps", () => {
   for (const sev of ["info", "success", "warning", "error"]) {
     assert.ok(source.includes(`${sev}: {`), `${sev} severity missing`);
   }
@@ -42,13 +42,13 @@ test("severity set is the union with InlineAlert's semantic ramps", () => {
   assert.match(source, /severity = "info"/);
 });
 
-test("live region follows severity: alert role for error/warning, polite otherwise", () => {
+void test("live region follows severity: alert role for error/warning, polite otherwise", () => {
   assert.match(source, /severity === "error" \|\| severity === "warning"/);
   assert.match(source, /accessibilityRole: "alert"/);
   assert.match(source, /politeLiveRegionProps/);
 });
 
-test("dismiss renders only when dismissible with a handler, with the banner treatment", () => {
+void test("dismiss renders only when dismissible with a handler, with the banner treatment", () => {
   assert.match(source, /dismissible = false/);
   assert.match(source, /const showDismiss = dismissible && onDismiss !== undefined/);
   assert.match(source, /fontSize=\{tokens\.typography\.fontSize\["2xl"\]\}/);
@@ -60,14 +60,14 @@ test("dismiss renders only when dismissible with a handler, with the banner trea
   assert.match(source, /minHeight=\{44\}/);
 });
 
-test("content takes children over message, and actions render as secondary buttons", () => {
+void test("content takes children over message, and actions render as secondary buttons", () => {
   assert.match(source, /const content = children \?\? message/);
   assert.match(source, /message\?: string/);
   assert.match(source, /actions\?: AlertAction\[\]/);
   assert.match(source, /variant="secondary" onPress=\{action\.onPress\}/);
 });
 
-test("stories cover the severities, the dismissible forms, and actions", () => {
+void test("stories cover the severities, the dismissible forms, and actions", () => {
   for (const name of [
     "Info",
     "Success",
@@ -82,7 +82,7 @@ test("stories cover the severities, the dismissible forms, and actions", () => {
   assert.match(stories, /title: "Widgets\/Feedback & Loading\/Alert"/);
 });
 
-test("in-repo consumers render Alert, not the removed components", () => {
+void test("in-repo consumers render Alert, not the removed components", () => {
   for (const file of [
     "src/views/eciperay/AccessTokensPanel.tsx",
     "src/widgets/feedback/FixedActionBanner.tsx",

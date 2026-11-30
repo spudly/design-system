@@ -44,7 +44,10 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = await loadInternalDist();
 // The Props type check reads the built dist type surface (a
@@ -66,15 +69,15 @@ const COMPONENTS = [
 const VIEWS = new Set(["RevertAction"]);
 const homeOf = (name: string) => (VIEWS.has(name) ? "views" : "widgets");
 for (const name of COMPONENTS) {
-  test(`${name} is exported from the built internal dist surface`, () => {
+  void test(`${name} is exported from the built internal dist surface`, () => {
     assert.equal(typeof dist[name], "function", `${name} must be a runtime export`);
   });
-  test(`${name}Props is a type-only export from its built internal barrel`, () => {
+  void test(`${name}Props is a type-only export from its built internal barrel`, () => {
     const barrel = readDistTypes(`dist/${homeOf(name)}/index.d.ts`);
     assert.match(barrel, new RegExp(String.raw`export \{[^}]*type ${name}Props[^}]*\}`));
   });
 }
-test("FieldStack does not survive the #477 consolidation", () => {
+void test("FieldStack does not survive the #477 consolidation", () => {
   assert.equal(
     dist.FieldStack,
     undefined,
@@ -86,28 +89,41 @@ test("FieldStack does not survive the #477 consolidation", () => {
 // export tests above still run and report when the build
 // output is missing or broken, instead of the whole file
 // failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestRuntime = {
+  React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown;
+  VoiceProvider: TestComponent; fixtureVoice: unknown;
+  LabeledField: TestComponent; TextField: TestComponent; FieldLabel: TestComponent; LabeledGroup: TestComponent;
+  Text: TestComponent; RevertAction: TestComponent; ChangedListBanner: TestComponent; FormHeading: TestComponent;
+  Col: TestComponent; EqualColumns: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
+    const React = reactModule.default as unknown as TestRuntime["React"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the components under test; tests ship no page code
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      VoiceProvider,
-      fixtureVoice,
-      ...distRuntime,
+      React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent, fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme,
+      LabeledField: dist.LabeledField as TestComponent, TextField: dist.TextField as TestComponent,
+      FieldLabel: dist.FieldLabel as TestComponent, LabeledGroup: dist.LabeledGroup as TestComponent,
+      Text: dist.Text as TestComponent, RevertAction: dist.RevertAction as TestComponent,
+      ChangedListBanner: dist.ChangedListBanner as TestComponent, FormHeading: dist.FormHeading as TestComponent,
+      Col: dist.Col as TestComponent, EqualColumns: dist.EqualColumns as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -118,11 +134,11 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-async function renderWithVoice(element: any) {
+async function renderWithVoice(element: ReactNode) {
   const { VoiceProvider, fixtureVoice } = await loadRuntime();
   return renderToHtml(<VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>);
 }
-test("SSR: a LabeledField's label is a real label element whose `for` matches the field's id", async () => {
+void test("SSR: a LabeledField's label is a real label element whose `for` matches the field's id", async () => {
   const { LabeledField, TextField } = await loadRuntime();
   const html = await renderToHtml(
     <LabeledField label="Title" fieldId="recipe-title">
@@ -141,7 +157,7 @@ test("SSR: a LabeledField's label is a real label element whose `for` matches th
   );
   assert.match(html, /<input[^>]*id="recipe-title"/, "the field control carries the same id");
 });
-test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a named group", async () => {
+void test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a named group", async () => {
   const { FieldLabel, LabeledGroup, Text } = await loadRuntime();
   const labelHtml = await renderToHtml(<FieldLabel htmlFor="some-field">Title</FieldLabel>);
   assert.match(labelHtml, /<label[^>]*for="some-field"[^>]*>(?:<[^>]+>)?Title/);
@@ -153,7 +169,7 @@ test("SSR: FieldLabel with htmlFor renders a label element; a LabeledGroup is a 
   assert.match(groupHtml, /role="group"/, "the group carries the group role on web");
   assert.match(groupHtml, /aria-label="Tags"/, "the group is named by its label");
 });
-test("SSR: a LabeledField renders its error below the field, keyed by the field's error id", async () => {
+void test("SSR: a LabeledField renders its error below the field, keyed by the field's error id", async () => {
   const { LabeledField, TextField } = await loadRuntime();
   const html = await renderWithVoice(
     <LabeledField label="Title" fieldId="recipe-title" error="Title is required">
@@ -163,17 +179,17 @@ test("SSR: a LabeledField renders its error below the field, keyed by the field'
   assert.ok(html.includes("Title is required"), "the error line renders");
   assert.ok(html.includes('id="recipe-title-error"'), "the error carries the field's error id");
   assert.ok(
-    html.indexOf("Tuscan") === -1 &&
+    !html.includes("Tuscan") &&
       html.indexOf('id="recipe-title"') < html.indexOf("Title is required"),
     "the error renders below the field",
   );
 });
-test("SSR: RevertAction renders the revert affordance naming its label (#464)", async () => {
+void test("SSR: RevertAction renders the revert affordance naming its label (#464)", async () => {
   const { RevertAction } = await loadRuntime();
   const html = await renderToHtml(<RevertAction label="Ingredients" onPress={() => null} />);
   assert.ok(html.includes("Revert to: Ingredients"), "the affordance names what it reverts");
 });
-test("SSR: ChangedListBanner offers its revert only when given one", async () => {
+void test("SSR: ChangedListBanner offers its revert only when given one", async () => {
   const { ChangedListBanner } = await loadRuntime();
   const withRevert = await renderWithVoice(
     <ChangedListBanner label="3 changes" onRevert={() => null} />,
@@ -183,7 +199,7 @@ test("SSR: ChangedListBanner offers its revert only when given one", async () =>
   const withoutRevert = await renderWithVoice(<ChangedListBanner label="3 changes" />);
   assert.ok(!withoutRevert.includes("Revert"), "no revert action renders without one");
 });
-test("SSR: FormHeading renders its title and optional subtitle; the form Col renders its children", async () => {
+void test("SSR: FormHeading renders its title and optional subtitle; the form Col renders its children", async () => {
   const { FormHeading, Col, Text } = await loadRuntime();
   const headingHtml = await renderToHtml(
     <FormHeading subtitle="Imported from a link">Recipe details</FormHeading>,
@@ -198,7 +214,7 @@ test("SSR: FormHeading renders its title and optional subtitle; the form Col ren
   );
   assert.ok(stackHtml.includes("First field") && stackHtml.includes("Second field"));
 });
-test("SSR: EqualColumns renders every child", async () => {
+void test("SSR: EqualColumns renders every child", async () => {
   const { EqualColumns, Text } = await loadRuntime();
   const html = await renderToHtml(
     <EqualColumns>

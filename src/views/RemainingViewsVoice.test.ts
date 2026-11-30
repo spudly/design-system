@@ -23,23 +23,63 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type FixtureVoice = Record<string, Record<string, string>>;
+
+type Runtime = {
+  h: typeof import("react").createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  RecipeCommentsView: TestComponent;
+  RecipeSharingView: TestComponent;
+  NutritionGoalsForm: TestComponent;
+  RatingForm: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...distRuntime };
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider } = (await import("tamagui")) as unknown as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider } = (await import("../../dist/voice/index.js")) as Record<
+      string,
+      unknown
+    >;
+    const { fixtureVoice } = (await import("../../dist/voice/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      RecipeCommentsView: dist.RecipeCommentsView as TestComponent,
+      RecipeSharingView: dist.RecipeSharingView as TestComponent,
+      NutritionGoalsForm: dist.NutritionGoalsForm as TestComponent,
+      RatingForm: dist.RatingForm as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any): Promise<string> {
+async function renderWithVoice(element: ReactNode): Promise<string> {
   const {
     h,
     renderToString,
@@ -62,7 +102,7 @@ async function renderWithVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("RecipeCommentsView renders its defaults from the voice object", async () => {
+void test("RecipeCommentsView renders its defaults from the voice object", async () => {
   const { h, RecipeCommentsView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeCommentsView;
   const base = { comments: [], draft: "", onDraftChange: noop, onPost: noop };
@@ -78,7 +118,7 @@ test("RecipeCommentsView renders its defaults from the voice object", async () =
   }
 });
 
-test("RecipeSharingView renders its defaults from the voice object", async () => {
+void test("RecipeSharingView renders its defaults from the voice object", async () => {
   const { h, RecipeSharingView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeSharingView;
   const base = {
@@ -112,7 +152,7 @@ test("RecipeSharingView renders its defaults from the voice object", async () =>
   assert.ok(pending.includes(v.savePendingLabel), "the save pending label renders");
 });
 
-test("NutritionGoalsForm renders its copy from the voice object", async () => {
+void test("NutritionGoalsForm renders its copy from the voice object", async () => {
   const { h, NutritionGoalsForm, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.nutritionGoalsForm;
   const goals = {
@@ -144,7 +184,7 @@ test("NutritionGoalsForm renders its copy from the voice object", async () => {
   }
 });
 
-test("RatingForm renders its defaults and save action from the voice object", async () => {
+void test("RatingForm renders its defaults and save action from the voice object", async () => {
   const { h, RatingForm, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.ratingForm;
   const html = await renderWithVoice(

@@ -34,7 +34,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
@@ -42,16 +45,16 @@ function readCode(rel: string) {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const textField = readCode("src/widgets/form/TextField.tsx");
-test("TextField destructures autoComplete out of rest (#321)", () => {
+void test("TextField destructures autoComplete out of rest (#321)", () => {
   assert.match(textField, /\n {2}autoComplete,/);
   assert.match(textField, /from "tamagui"/);
   assert.match(textField, /isWeb/);
 });
-test("TextField maps both RN password tokens to the HTML tokens (#321)", () => {
+void test("TextField maps both RN password tokens to the HTML tokens (#321)", () => {
   assert.match(textField, /password: "current-password"/);
   assert.match(textField, /"password-new": "new-password"/);
 });
-test("TextField translates autoComplete on web only; native passes through (#321)", () => {
+void test("TextField translates autoComplete on web only; native passes through (#321)", () => {
   assert.match(
     textField,
     /autoComplete: isWeb\s*\?\s*\(webAutoCompleteByNativeAutoComplete\[autoComplete \?\? ""\] \?\? autoComplete\)\s*:\s*autoComplete/,
@@ -63,7 +66,7 @@ test("TextField translates autoComplete on web only; native passes through (#321
     "the translated props must reach the input",
   );
 });
-test("auth forms keep passing the native password tokens (#321)", () => {
+void test("auth forms keep passing the native password tokens (#321)", () => {
   assert.match(readCode("src/views/eciperay/SignInForm.tsx"), /autoComplete="password"/);
   assert.match(readCode("src/views/eciperay/SignUpForm.tsx"), /autoComplete="password-new"/);
   assert.match(readCode("src/views/eciperay/ResetPasswordForm.tsx"), /autoComplete="password-new"/);
@@ -72,24 +75,41 @@ test("auth forms keep passing the native password tokens (#321)", () => {
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  TextField: import("react").ComponentType<Record<string, unknown>>;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      TextField: dist.TextField as Runtime["TextField"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
@@ -98,7 +118,7 @@ async function renderToHtml(element: any) {
     </TamaguiProvider>,
   );
 }
-test("SSR: autoComplete=password renders current-password on web (#321)", async () => {
+void test("SSR: autoComplete=password renders current-password on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="Password" secureTextEntry={true} autoComplete="password" />,
@@ -112,7 +132,7 @@ test("SSR: autoComplete=password renders current-password on web (#321)", async 
     "the bare RN token must not reach the web input",
   );
 });
-test("SSR: autoComplete=password-new renders new-password on web (#321)", async () => {
+void test("SSR: autoComplete=password-new renders new-password on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="New password" secureTextEntry={true} autoComplete="password-new" />,
@@ -126,7 +146,7 @@ test("SSR: autoComplete=password-new renders new-password on web (#321)", async 
     "the RN token must not reach the web input",
   );
 });
-test("SSR: other autoComplete values pass through unchanged on web (#321)", async () => {
+void test("SSR: other autoComplete values pass through unchanged on web (#321)", async () => {
   const { TextField } = await loadRuntime();
   for (const value of ["email", "username"]) {
     const html = await renderToHtml(<TextField label={value} autoComplete={value} />);
@@ -136,7 +156,7 @@ test("SSR: other autoComplete values pass through unchanged on web (#321)", asyn
     );
   }
 });
-test("SSR: a TextField without autoComplete renders no autocomplete attribute (#321)", async () => {
+void test("SSR: a TextField without autoComplete renders no autocomplete attribute (#321)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Name" />);
   assert.ok(!/autoComplete=/i.test(html), `unexpected autoComplete attribute in: ${html}`);

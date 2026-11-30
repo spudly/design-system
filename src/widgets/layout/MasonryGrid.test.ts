@@ -33,9 +33,23 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = await import(
+type MasonryModule = {
+  masonryColumnCount: (
+    containerWidth: number,
+    options?: {
+      minColumnWidth?: number;
+      minColumns?: number;
+      maxColumns?: number;
+      gap?: string;
+    },
+  ) => number;
+  distributeMasonryItems: <Item>(items: readonly Item[], columnCount: number) => Item[][];
+  MasonryGrid: unknown;
+};
+
+const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = (await import(
   join(here, "../../..", "dist", "widgets", "index.js")
-);
+)) as MasonryModule;
 
 function codeOf(rel: string) {
   const source = readFileSync(join(here, "../../..", rel), "utf8");
@@ -44,7 +58,7 @@ function codeOf(rel: string) {
 
 const code = codeOf("src/widgets/layout/MasonryGrid.tsx");
 
-test("masonryColumnCount fits columns of minColumnWidth plus one gap each", () => {
+void test("masonryColumnCount fits columns of minColumnWidth plus one gap each", () => {
   // Defaults: minColumnWidth 160, gap 12, min 1, max 4.
   // Two columns need 2*160 + 12 = 332px; three need 504; four need 676.
   assert.equal(masonryColumnCount(331), 1);
@@ -55,21 +69,21 @@ test("masonryColumnCount fits columns of minColumnWidth plus one gap each", () =
   assert.equal(masonryColumnCount(676), 4);
 });
 
-test("masonryColumnCount clamps to min/max columns", () => {
+void test("masonryColumnCount clamps to min/max columns", () => {
   assert.equal(masonryColumnCount(4000), 4);
   assert.equal(masonryColumnCount(4000, { maxColumns: 2 }), 2);
   assert.equal(masonryColumnCount(100, { minColumns: 2 }), 2);
   assert.equal(masonryColumnCount(100, { minColumns: 3, maxColumns: 2 }), 3);
 });
 
-test("masonryColumnCount treats an unmeasured width as minColumns", () => {
+void test("masonryColumnCount treats an unmeasured width as minColumns", () => {
   assert.equal(masonryColumnCount(0), 1);
   assert.equal(masonryColumnCount(-50), 1);
   assert.equal(masonryColumnCount(Number.NaN), 1);
   assert.equal(masonryColumnCount(0, { minColumns: 2 }), 2);
 });
 
-test("masonryColumnCount honors custom minColumnWidth and gap", () => {
+void test("masonryColumnCount honors custom minColumnWidth and gap", () => {
   // gap "xs" resolves to 4px: two 100px columns need 204px, three 308px.
   assert.equal(masonryColumnCount(203, { minColumnWidth: 100, gap: "xs" }), 1);
   assert.equal(masonryColumnCount(204, { minColumnWidth: 100, gap: "xs" }), 2);
@@ -80,7 +94,7 @@ test("masonryColumnCount honors custom minColumnWidth and gap", () => {
   assert.equal(masonryColumnCount(224, { minColumnWidth: 100, gap: "xl" }), 2);
 });
 
-test("distributeMasonryItems deals items round-robin across columns", () => {
+void test("distributeMasonryItems deals items round-robin across columns", () => {
   assert.deepEqual(distributeMasonryItems([0, 1, 2, 3, 4, 5, 6], 3), [
     [0, 3, 6],
     [1, 4],
@@ -89,13 +103,13 @@ test("distributeMasonryItems deals items round-robin across columns", () => {
   assert.deepEqual(distributeMasonryItems(["a", "b", "c"], 1), [["a", "b", "c"]]);
 });
 
-test("distributeMasonryItems never returns an empty column", () => {
+void test("distributeMasonryItems never returns an empty column", () => {
   assert.deepEqual(distributeMasonryItems(["a", "b"], 4), [["a"], ["b"]]);
   assert.deepEqual(distributeMasonryItems([], 3), []);
   assert.deepEqual(distributeMasonryItems(["a", "b", "c"], 0), [["a", "b", "c"]]);
 });
 
-test("MasonryGrid and its helpers are exported from the internal components barrel", () => {
+void test("MasonryGrid and its helpers are exported from the internal components barrel", () => {
   assert.equal(typeof MasonryGrid, "function");
   assert.equal(typeof masonryColumnCount, "function");
   assert.equal(typeof distributeMasonryItems, "function");
@@ -103,14 +117,14 @@ test("MasonryGrid and its helpers are exported from the internal components barr
   assert.match(barrel, /MasonryGrid,[\s\S]*from "\.\/layout\/MasonryGrid\.js"/);
 });
 
-test("the component measures its container and derives the column count", () => {
+void test("the component measures its container and derives the column count", () => {
   assert.match(code, /onLayout=/);
   assert.match(code, /masonryColumnCount\(containerWidth/);
   assert.match(code, /distributeMasonryItems\(/);
   assert.doesNotMatch(code, /=\s*3\s*;/); // the source's hard-coded `columns = 3` must not survive
 });
 
-test("spacing is gap-only and props are a type alias", () => {
+void test("spacing is gap-only and props are a type alias", () => {
   assert.match(code, /gap=\{gap\}/);
   assert.doesNotMatch(code, /margin(Top|Bottom|Left|Right|Horizontal|Vertical)?=/);
   assert.match(code, /export type MasonryGridProps<Item> = \{/);

@@ -5,7 +5,11 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-describe("recipesPageAccessory", () => {
+function countOccurrences(haystack: string, literal: string) {
+  return haystack.split(literal).length - 1;
+}
+
+void describe("recipesPageAccessory", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -34,7 +38,7 @@ describe("recipesPageAccessory", () => {
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("the cook-log form prop is declared as data, not a render slot (#687)", () => {
+  void test("the cook-log form prop is declared as data, not a render slot (#687)", () => {
     assert.match(
       code,
       /cookLogForm\?: RecipesPageCookLogForm \| null;/,
@@ -47,14 +51,14 @@ describe("recipesPageAccessory", () => {
     );
   });
 
-  test("the form renders once, under the row its recipeId names", () => {
+  void test("the form renders once, under the row its recipeId names", () => {
     assert.match(
       code,
-      /cookLogForm && cookLogForm\.recipeId === item\.id/,
+      /cookLogForm\?\.recipeId === item\.id/,
       "renderItem must resolve the row's accessory from the cookLogForm data, defaulting to null",
     );
     assert.equal(
-      code.split("cookLogForm.recipeId === item.id").length - 1,
+      code.split("cookLogForm?.recipeId === item.id").length - 1,
       1,
       "the form must render at exactly one row (a second call site could double-render the form)",
     );
@@ -65,7 +69,7 @@ describe("recipesPageAccessory", () => {
     );
   });
 
-  test("a row with accessory content hides its Log cook button; other rows keep it", () => {
+  void test("a row with accessory content hides its Log cook button; other rows keep it", () => {
     assert.match(
       rowCode,
       /const hasAccessory = accessory !== null && accessory !== undefined;/,
@@ -83,7 +87,7 @@ describe("recipesPageAccessory", () => {
     );
   });
 
-  test("the accessory renders under the row's card, inside the list item", () => {
+  void test("the accessory renders under the row's card, inside the list item", () => {
     // Since the #119 recipes-list tranche the row is the page's
     // page-local MediaRow composition: the page hands the
     // accessory over only when it has content, and the under-card
@@ -104,7 +108,7 @@ describe("recipesPageAccessory", () => {
     );
   });
 
-  test("a story exercises the form so Chromatic captures the expanded layout", () => {
+  void test("a story exercises the form so Chromatic captures the expanded layout", () => {
     assert.match(
       stories,
       /export const ExpandedAccessory/,
@@ -118,7 +122,7 @@ describe("recipesPageAccessory", () => {
   });
 });
 
-describe("recipesPageBoundedList", () => {
+void describe("recipesPageBoundedList", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const code = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8")
@@ -126,7 +130,7 @@ describe("recipesPageBoundedList", () => {
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
 
-  test("RecipesPage renders the fixed list shell, non-scrolling", () => {
+  void test("RecipesPage renders the fixed list shell, non-scrolling", () => {
     assert.match(
       code,
       /<ScreenContainer variant="list">/,
@@ -134,7 +138,7 @@ describe("recipesPageBoundedList", () => {
     );
   });
 
-  test("RecipesPage adopts BoundedList with its separator and inset (#119)", () => {
+  void test("RecipesPage adopts BoundedList with its separator and inset (#119)", () => {
     assert.match(
       code,
       /import \{[\s\S]*?BoundedList[\s\S]*?\} from "\.\.\/shared\/BoundedList\.js";/,
@@ -160,7 +164,7 @@ describe("recipesPageBoundedList", () => {
     );
   });
 
-  test("the list takes separating taps while the keyboard is open", () => {
+  void test("the list takes separating taps while the keyboard is open", () => {
     assert.match(
       code,
       /keyboardShouldPersistTaps="handled"/,
@@ -168,7 +172,7 @@ describe("recipesPageBoundedList", () => {
     );
   });
 
-  test("loading keeps the list mounted and shows skeleton rows as the section's own rows", () => {
+  void test("loading keeps the list mounted and shows skeleton rows as the section's own rows", () => {
     // Since #415 the list's data is the unified row sequence: a
     // section's loading flag swaps only that section's rows for
     // its skeleton rows — the DATA is never emptied and the list
@@ -182,12 +186,12 @@ describe("recipesPageBoundedList", () => {
     );
     assert.match(
       code,
-      /case "loadingOwn":\s*return <LoadingOwnRows \/>;/,
+      /case "loadingOwn": \{\s*return <LoadingOwnRows \/>;\s*\}/,
       "the own section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
       code,
-      /case "loadingDiscovery":\s*return <LoadingDiscoveryRows variant="section" \/>;/,
+      /case "loadingDiscovery": \{\s*return <LoadingDiscoveryRows variant="section" \/>;\s*\}/,
       "the discovery section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
@@ -207,7 +211,7 @@ describe("recipesPageBoundedList", () => {
     );
   });
 
-  test("rows render through MediaRow, standalone (no list-item wrapper)", () => {
+  void test("rows render through MediaRow, standalone (no list-item wrapper)", () => {
     assert.match(code, /renderItem=\{\(\{ item: row \}\) => renderRow\(row\)\}/);
     assert.match(code, /const renderRow = \(row: RecipesPageRow\) => \{/);
     assert.match(code, /<RecipeRow/);
@@ -217,7 +221,7 @@ describe("recipesPageBoundedList", () => {
     );
   });
 
-  test("the list stories pin the bounded geometry (#188)", () => {
+  void test("the list stories pin the bounded geometry (#188)", () => {
     // #668: page stories no longer carry a local Viewport frame — the
     // Storybook preview decorator frames them from the dsViewport
     // resolution (toolbar global, then the story's dsViewport
@@ -252,7 +256,7 @@ describe("recipesPageBoundedList", () => {
   });
 });
 
-describe("recipesPageCollapsedFilters", () => {
+void describe("recipesPageCollapsedFilters", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -260,7 +264,7 @@ describe("recipesPageCollapsedFilters", () => {
 
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("the collapsed-filter contract props are declared", () => {
+  void test("the collapsed-filter contract props are declared", () => {
     assert.match(
       code,
       /export type RecipesPageFilterId = "status" \| "ingredient" \| "calories" \| "satiety" \| "sort";/,
@@ -277,7 +281,7 @@ describe("recipesPageCollapsedFilters", () => {
     assert.match(barSource, /onFilterChooserOpenChange\?: \(open: boolean\) => void;/);
   });
 
-  test("the page renders the shared CatalogFiltersBar with its search copy", () => {
+  void test("the page renders the shared CatalogFiltersBar with its search copy", () => {
     assert.match(code, /<CatalogFiltersBar/);
     assert.match(code, /publicSearchPlaceholder : "Search recipes/);
     assert.match(code, /filters=\{catalogFilters\}/);
@@ -285,7 +289,7 @@ describe("recipesPageCollapsedFilters", () => {
     assert.match(code, /\{\.\.\.\(onActiveFiltersChange \? \{ onActiveFiltersChange \} : \{\}\)\}/);
     assert.match(
       code,
-      /\{\.\.\.\(filterChooserOpen !== undefined \? \{ filterChooserOpen \} : \{\}\)\}/,
+      /\{\.\.\.\(filterChooserOpen === undefined \? \{\} : \{ filterChooserOpen \}\)\}/,
     );
     assert.match(
       code,
@@ -293,7 +297,7 @@ describe("recipesPageCollapsedFilters", () => {
     );
   });
 
-  test("the page supplies its five filters as definitions, in chooser order", () => {
+  void test("the page supplies its five filters as definitions, in chooser order", () => {
     // Status: a select over the page's option set, defaulting to
     // "all", joining only when the host wires it.
     assert.match(
@@ -323,7 +327,7 @@ describe("recipesPageCollapsedFilters", () => {
     assert.match(code, /defaultDirValue: "desc",/);
   });
 
-  test("the page carries no filter-bar implementation of its own (#119 dedupe)", () => {
+  void test("the page carries no filter-bar implementation of its own (#119 dedupe)", () => {
     for (const retired of [
       "RecipesFiltersBar",
       "NumberFilter",
@@ -337,7 +341,7 @@ describe("recipesPageCollapsedFilters", () => {
     }
   });
 
-  test("stories cover the initial, chooser-open and filters-added states", () => {
+  void test("stories cover the initial, chooser-open and filters-added states", () => {
     assert.match(stories, /export const Default/);
     assert.match(stories, /export const FilterChooserOpen/);
     assert.match(stories, /export const WithFiltersAdded/);
@@ -347,7 +351,7 @@ describe("recipesPageCollapsedFilters", () => {
   });
 });
 
-describe("recipesPageRowA11y", () => {
+void describe("recipesPageRowA11y", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const page = readFileSync(
     join(here, "../../..", "src", "pages", "eciperay", "RecipesPage.tsx"),
@@ -369,61 +373,57 @@ describe("recipesPageRowA11y", () => {
     rowPage.indexOf("const STAR_STEPS"),
   );
 
-  function count(code: string, literal: any) {
-    return code.split(literal).length - 1;
-  }
-
-  test("both row links exist on both platforms, each carrying the row href", () => {
+  void test("both row links exist on both platforms, each carrying the row href", () => {
     assert.equal(
-      count(mediaRow, 'accessibilityRole: "link"'),
+      countOccurrences(mediaRow, 'accessibilityRole: "link"'),
       2,
       "the two web anchors declare the link role through the translator",
     );
     assert.equal(
-      count(mediaRow, 'accessibilityRole="link"'),
+      countOccurrences(mediaRow, 'accessibilityRole="link"'),
       2,
       "the two native LinkOverlays declare the link role directly",
     );
     assert.equal(
-      count(mediaRow, "href={href}"),
+      countOccurrences(mediaRow, "href={href}"),
       4,
       "both web anchors and both native overlays carry the href",
     );
   });
 
-  test("the media link is named by the title; the text link composes title, subtitle and badge", () => {
+  void test("the media link is named by the title; the text link composes title, subtitle and badge", () => {
     assert.match(
       mediaRow,
       /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
       "the text link's label composes title, subtitle, and the caller-supplied badge (#415) with the comma separator, in that order",
     );
-    assert.equal(count(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
+    assert.equal(countOccurrences(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
     assert.equal(
-      count(mediaRow, "accessibilityLabel={title}"),
+      countOccurrences(mediaRow, "accessibilityLabel={title}"),
       1,
       "the native media overlay's label",
     );
     assert.equal(
-      count(mediaRow, "accessibilityLabel: textLabel"),
+      countOccurrences(mediaRow, "accessibilityLabel: textLabel"),
       1,
       "the web text anchor's label",
     );
     assert.equal(
-      count(mediaRow, "accessibilityLabel={textLabel}"),
+      countOccurrences(mediaRow, "accessibilityLabel={textLabel}"),
       1,
       "the native text overlay's label",
     );
   });
 
-  test("native hit testing falls through the decorative texts; the action keeps its presses", () => {
+  void test("native hit testing falls through the decorative texts; the action keeps its presses", () => {
     // Three pointer-transparent natives: the title text, the
     // subtitle text, and the badge row (#415 — the badge is
     // display-only, so its row falls through like the texts).
-    assert.equal(count(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
-    assert.equal(count(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
   });
 
-  test("the row is never a pressable card; the only press target is the caller's subtitle action", () => {
+  void test("the row is never a pressable card; the only press target is the caller's subtitle action", () => {
     assert.ok(!mediaRow.includes("onPress"), "MediaRow renders no press handler of its own");
     assert.ok(!mediaRow.includes("<Button"), "MediaRow renders no button");
     assert.ok(
@@ -432,14 +432,14 @@ describe("recipesPageRowA11y", () => {
     );
   });
 
-  test("the page wires the row href and fields through unchanged", () => {
+  void test("the page wires the row href and fields through unchanged", () => {
     assert.match(rowPage, /<MediaRow\s+href=\{item\.href\}\s+title=\{item\.title\}/);
     assert.match(rowPage, /subtitle=\{item\.subtitle\}/);
     assert.match(rowPage, /imageUrl=\{item\.imageUrl\}/);
   });
 });
 
-describe("recipesPageRowActions", () => {
+void describe("recipesPageRowActions", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const code = readFileSync(
     join(here, "../../..", "src", "pages", "eciperay", "RecipesPage.tsx"),
@@ -467,17 +467,17 @@ describe("recipesPageRowActions", () => {
     "utf8",
   );
 
-  test("the log-cook callback is optional and keyed by recipe id", () => {
+  void test("the log-cook callback is optional and keyed by recipe id", () => {
     assert.match(code, /onLogCookPress\?: \(recipeId: string\) => void;/);
     assert.match(rowCode, /onLogCookPress\(item\.id\)/);
   });
 
-  test("there is no delete affordance on the list", () => {
+  void test("there is no delete affordance on the list", () => {
     assert.ok(!code.includes("onDelete"), "RecipesPage must not expose a delete callback");
     assert.ok(!code.includes("Delete"), "RecipesPage rows render no delete control");
   });
 
-  test("rows place the RatingStars control in the subtitle flow, rated names carrying the rating", () => {
+  void test("rows place the RatingStars control in the subtitle flow, rated names carrying the rating", () => {
     const dollar = String.raw`\$`;
     assert.match(rowCode, /<RatingStars/);
     assert.match(
@@ -505,7 +505,7 @@ describe("recipesPageRowActions", () => {
     assert.match(mediaRow, /\{subtitleAction\}/);
   });
 
-  test("RatingStars fills by rounding, in the DS star colors", () => {
+  void test("RatingStars fills by rounding, in the DS star colors", () => {
     assert.match(
       ratingStars,
       /Math\.min\(5, Math\.max\(1, Math\.round\(rating\)\)\)/,
@@ -520,7 +520,7 @@ describe("recipesPageRowActions", () => {
     );
   });
 
-  test("the pressable form cancels the click default before firing (the row's links must not also navigate)", () => {
+  void test("the pressable form cancels the click default before firing (the row's links must not also navigate)", () => {
     assert.match(ratingStars, /event\.preventDefault\(\);\s*onPress\(\);/);
     assert.match(ratingStars, /accessibilityRole: "button"/);
     assert.match(
@@ -530,7 +530,7 @@ describe("recipesPageRowActions", () => {
     );
   });
 
-  test("a per-item canLogCook opt-out suppresses the control (#518)", () => {
+  void test("a per-item canLogCook opt-out suppresses the control (#518)", () => {
     assert.match(
       rowCode,
       /canLogCook\?: boolean;/,
@@ -548,7 +548,7 @@ describe("recipesPageRowActions", () => {
     );
   });
 
-  test("the stories suppress the control on the shared (badged) rows only", () => {
+  void test("the stories suppress the control on the shared (badged) rows only", () => {
     assert.equal(
       stories.split("canLogCook: false").length - 1,
       2,
@@ -557,7 +557,7 @@ describe("recipesPageRowActions", () => {
     assert.match(stories, /badgeLabel: "Shared with you",\s+canLogCook: false,/);
   });
 
-  test("the stories exercise the control across rated and unrated rows", () => {
+  void test("the stories exercise the control across rated and unrated rows", () => {
     assert.match(stories, /onLogCookPress/);
     assert.match(stories, /rating: 5/);
     assert.match(stories, /rating: 4\.5/);
@@ -569,7 +569,7 @@ describe("recipesPageRowActions", () => {
   });
 });
 
-describe("recipesPageSharedConfig", () => {
+void describe("recipesPageSharedConfig", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -588,7 +588,7 @@ describe("recipesPageSharedConfig", () => {
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("SharedWithMePage is retired: no file, no stories, no export (#185)", () => {
+  void test("SharedWithMePage is retired: no file, no stories, no export (#185)", () => {
     assert.ok(
       !existsSync(join(pagesDir, "SharedWithMePage.tsx")),
       "SharedWithMePage.tsx must not exist — RecipesPage is the single recipes browse page",
@@ -603,7 +603,7 @@ describe("recipesPageSharedConfig", () => {
     );
   });
 
-  test("there is no shared section: the row model is own + discovery only (#415)", () => {
+  void test("there is no shared section: the row model is own + discovery only (#415)", () => {
     assert.ok(
       !code.includes('"shared'),
       "the row model must not grow a shared row kind — shared items are own-section items with a badge",
@@ -620,7 +620,7 @@ describe("recipesPageSharedConfig", () => {
     }
   });
 
-  test("shared items are own-section items carrying the caller-supplied badge", () => {
+  void test("shared items are own-section items carrying the caller-supplied badge", () => {
     assert.match(
       rowCode,
       /badgeLabel\?: string;/,
@@ -638,7 +638,7 @@ describe("recipesPageSharedConfig", () => {
     );
   });
 
-  test("the own empty state is per-host copy props with the Recipes default unchanged", () => {
+  void test("the own empty state is per-host copy props with the Recipes default unchanged", () => {
     assert.match(code, /ownEmptyTitle\?: string;/, "RecipesPageProps must declare ownEmptyTitle");
     assert.match(code, /ownEmptyBody\?: string;/, "RecipesPageProps must declare ownEmptyBody");
     assert.match(
@@ -653,7 +653,7 @@ describe("recipesPageSharedConfig", () => {
     );
   });
 
-  test("every story item carries its href — shared rows navigate by permalink (#248)", () => {
+  void test("every story item carries its href — shared rows navigate by permalink (#248)", () => {
     assert.ok(
       !code.includes("onRecipePress"),
       "RecipesPage must not declare a row press callback at all (#248)",
@@ -668,7 +668,7 @@ describe("recipesPageSharedConfig", () => {
   });
 });
 
-describe("recipesPageUnified", () => {
+void describe("recipesPageUnified", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -692,11 +692,7 @@ describe("recipesPageUnified", () => {
     rowCode.indexOf("const STAR_STEPS"),
   );
 
-  function count(haystack: string, literal: string) {
-    return haystack.split(literal).length - 1;
-  }
-
-  test("the contract is sectioned: caller-supplied titles, data, and per-section states", () => {
+  void test("the contract is sectioned: caller-supplied titles, data, and per-section states", () => {
     assert.match(code, /ownTitle\?: string;/, "the own section's title is caller-supplied");
     assert.match(code, /ownRecipes\?: RecipesPageItem\[\];/);
     assert.match(code, /loadingOwn\?: boolean;/);
@@ -743,7 +739,7 @@ describe("recipesPageUnified", () => {
     );
   });
 
-  test("the discovery section is host-optional (#512): omitted props produce no discovery rows and inert pagination", () => {
+  void test("the discovery section is host-optional (#512): omitted props produce no discovery rows and inert pagination", () => {
     // Presence is keyed off discoveryRecipes being supplied.
     assert.match(code, /const hasDiscovery = discoveryRecipes !== undefined;/);
     // Every discovery row is built only inside the presence guard.
@@ -768,7 +764,7 @@ describe("recipesPageUnified", () => {
     // Pagination stays inert when the section is absent.
     assert.match(
       code,
-      /itemCount: discoveryRecipes !== undefined \? discoveryRecipes\.length : 0,/,
+      /itemCount: discoveryRecipes === undefined \? 0 : discoveryRecipes\.length,/,
     );
     assert.match(
       code,
@@ -781,7 +777,7 @@ describe("recipesPageUnified", () => {
     );
   });
 
-  test("one row sequence: the own section precedes the discovery section in the one list", () => {
+  void test("one row sequence: the own section precedes the discovery section in the one list", () => {
     assert.match(code, /const rows: RecipesPageRow\[\] = \[\{ kind: "ownHeading" \}\];/);
     const ownAt = code.indexOf('rows.push({ kind: "ownRecipe", item });');
     const discoveryHeadingAt = code.indexOf(
@@ -794,7 +790,7 @@ describe("recipesPageUnified", () => {
     );
     assert.ok(discoveryAt > discoveryHeadingAt, "discovery rows follow their heading");
     assert.equal(
-      count(code, "<BoundedList"),
+      countOccurrences(code, "<BoundedList"),
       2,
       "one BoundedList per native mode (signed-in and public, #547) — web renders whole-page flow with no list at all",
     );
@@ -803,29 +799,29 @@ describe("recipesPageUnified", () => {
     assert.match(code, /<SectionHeading>\{row\.title\}<\/SectionHeading>/);
   });
 
-  test("recipe row keys live in their own namespace, never colliding with heading/state keys", () => {
+  void test("recipe row keys live in their own namespace, never colliding with heading/state keys", () => {
     // A recipe id like "heading", "loading", "error" or "empty" must
     // not produce the section heading's or a state row's key.
     assert.match(code, /return `own-recipe-\$\{row\.item\.id\}`;/);
     assert.match(code, /return `discovery-recipe-\$\{row\.item\.id\}`;/);
     assert.ok(
-      !code.includes("return `own-${row.item.id}`;"),
+      !code.includes(`return \`own-\${row.item.id}\`;`),
       "bare own- recipe keys collide with own-heading/own-loading/own-error/own-empty",
     );
     assert.ok(
-      !code.includes("return `discovery-${row.item.id}`;"),
+      !code.includes(`return \`discovery-\${row.item.id}\`;`),
       "bare discovery- recipe keys collide with the discovery heading/state keys",
     );
   });
 
-  test("exactly one search/filter bar covers the unified collection", () => {
+  void test("exactly one search/filter bar covers the unified collection", () => {
     assert.equal(
-      count(code, "<CatalogFiltersBar"),
+      countOccurrences(code, "<CatalogFiltersBar"),
       1,
       "exactly one CatalogFiltersBar may render — a second bar is the two-surface problem #415 removes",
     );
     assert.equal(
-      count(code, "CatalogFiltersBar"),
+      countOccurrences(code, "CatalogFiltersBar"),
       3,
       "the name appears only as the import, its module path, and the one render — no second bar composition",
     );
@@ -837,7 +833,7 @@ describe("recipesPageUnified", () => {
     assert.match(code, /publicSearchPlaceholder : "Search recipes/);
   });
 
-  test("shared items carry their caller-supplied badge inside the own section", () => {
+  void test("shared items carry their caller-supplied badge inside the own section", () => {
     assert.match(
       rowCode,
       /badgeLabel\?: string;/,
@@ -870,7 +866,7 @@ describe("recipesPageUnified", () => {
     );
   });
 
-  test("section states are independent: each section's state keys off its own props only", () => {
+  void test("section states are independent: each section's state keys off its own props only", () => {
     // The own section's state chain reads only own props, in
     // loading → error → empty → rows order.
     assert.match(
@@ -886,11 +882,11 @@ describe("recipesPageUnified", () => {
     // Each state renders as its own section's row.
     assert.match(
       code,
-      /case "ownError":\s*return <Alert severity="error">\{row\.message\}<\/Alert>;/,
+      /case "ownError": \{\s*return <Alert severity="error">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(
       code,
-      /case "discoveryError":\s*return <Alert severity="error">\{row\.message\}<\/Alert>;/,
+      /case "discoveryError": \{\s*return <Alert severity="error">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(code, /case "ownEmpty":/);
     assert.match(
@@ -905,13 +901,13 @@ describe("recipesPageUnified", () => {
       "the discovery empty row carries the caller's discovery copy",
     );
     assert.equal(
-      count(code, "<Spinner"),
+      countOccurrences(code, "<Spinner"),
       0,
       "no spinner renders (#278 tranche 4): every loading state — the two sections' loading rows, the own load-more row, the native loading-more footer, the web loading-more row, and the public mode's web/native loading + loading-more states — renders skeleton rows",
     );
   });
 
-  test("discovery rows are permalink DiscoveryCards; the view-model is the page's own item type", () => {
+  void test("discovery rows are permalink DiscoveryCards; the view-model is the page's own item type", () => {
     assert.match(
       code,
       /export type RecipesPageDiscoveryItem = \{/,
@@ -926,15 +922,15 @@ describe("recipesPageUnified", () => {
     assert.ok(!code.includes("onRecipePress"), "no press callback may replace the permalink");
   });
 
-  test("discovery pagination is decoupled: its gate reads discovery state only (#559)", () => {
+  void test("discovery pagination is decoupled: its gate reads discovery state only (#559)", () => {
     assert.match(
       code,
-      /itemCount: discoveryRecipes !== undefined \? discoveryRecipes\.length : 0,\s*canPaginate:\s*hasDiscovery &&\s*!loadingDiscovery && !discoveryErrorMessage && !discoveryLoadMoreErrorMessage,/,
+      /itemCount: discoveryRecipes === undefined \? 0 : discoveryRecipes\.length,\s*canPaginate:\s*hasDiscovery &&\s*!loadingDiscovery && !discoveryErrorMessage && !discoveryLoadMoreErrorMessage,/,
       "the shared pattern counts discovery rows and gates on the discovery first load + the discovery errors — and on the section being supplied at all (#512) — never on the own section's state (#559)",
     );
   });
 
-  test("DiscoverPage is removed and RecipesPage is the only browse page exported (#784)", () => {
+  void test("DiscoverPage is removed and RecipesPage is the only browse page exported (#784)", () => {
     assert.ok(
       !index.includes("DiscoverPage"),
       "the pages barrel must not export DiscoverPage or its types",
@@ -943,7 +939,7 @@ describe("recipesPageUnified", () => {
     assert.match(index, /export \{\s*RecipesPage,/);
   });
 
-  test("stories cover the unified states", () => {
+  void test("stories cover the unified states", () => {
     for (const story of [
       "Default",
       "OwnOnly",
@@ -970,7 +966,7 @@ describe("recipesPageUnified", () => {
   });
 });
 
-describe("recipesPageDecoupledPagination", () => {
+void describe("recipesPageDecoupledPagination", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -980,7 +976,7 @@ describe("recipesPageDecoupledPagination", () => {
   // cannot pass the scan.
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  test("the new props mirror the own-section load-more trio (#559)", () => {
+  void test("the new props mirror the own-section load-more trio (#559)", () => {
     assert.match(code, /onOwnLoadMore\?: \(\) => void;/, "the own continuation prop");
     assert.match(
       code,
@@ -1000,7 +996,7 @@ describe("recipesPageDecoupledPagination", () => {
     assert.match(code, /ownLoadMoreRetryLabel\?: string;/);
   });
 
-  test("the own section runs its own pagination instance, gated on own state only", () => {
+  void test("the own section runs its own pagination instance, gated on own state only", () => {
     // Semantic checks (loosened from an exact call-shape pin,
     // PR #563 review): the own instance must use the own
     // continuation and fetch signal, count own rows, and gate
@@ -1025,7 +1021,7 @@ describe("recipesPageDecoupledPagination", () => {
     );
   });
 
-  test("the discovery instance's gate never reads own state", () => {
+  void test("the discovery instance's gate never reads own state", () => {
     const discoveryGate = code.slice(
       code.lastIndexOf("const {", code.indexOf("onLayout: discoveryLayout")),
       code.indexOf("const ownPagination"),
@@ -1040,7 +1036,7 @@ describe("recipesPageDecoupledPagination", () => {
     );
   });
 
-  test("the list and sentinel handlers fan out to both instances", () => {
+  void test("the list and sentinel handlers fan out to both instances", () => {
     assert.match(
       code,
       /const handleListEndReached = \(\) => \{\s*onEndReached\?\.\(\);\s*ownPagination\.onEndReached\?\.\(\);\s*\};/,
@@ -1099,9 +1095,9 @@ describe("recipesPageDecoupledPagination", () => {
     );
   });
 
-  test("the discovery load-more error is a row after the discovery rows, winning over the loading-more footer", () => {
+  void test("the discovery load-more error is a row after the discovery rows, winning over the loading-more footer", () => {
     assert.match(code, /\| \{ kind: "discoveryLoadMoreError"; message: string \}/);
-    assert.match(code, /case "discoveryLoadMoreError":\s*return "discovery-load-more-error";/);
+    assert.match(code, /case "discoveryLoadMoreError": \{\s*return "discovery-load-more-error";\s*\}/);
     const recipeAt = code.indexOf('rows.push({ kind: "discoveryRecipe", item });');
     const errorAt = code.indexOf(
       'rows.push({ kind: "discoveryLoadMoreError", message: discoveryLoadMoreErrorMessage });',
@@ -1124,7 +1120,7 @@ describe("recipesPageDecoupledPagination", () => {
     );
   });
 
-  test("the discovery error row renders with the own row's retry-action treatment", () => {
+  void test("the discovery error row renders with the own row's retry-action treatment", () => {
     // Semantic checks (loosened from an exact Alert JSX pin,
     // PR #563 review): the row kind must render an error Alert
     // carrying its message and the discovery retry wiring —
@@ -1150,7 +1146,7 @@ describe("recipesPageDecoupledPagination", () => {
     assert.match(ownRow, /row\.message/, "the own row carries its message");
   });
 
-  test("the web sentinel tracks availability and dedup per section (#559)", () => {
+  void test("the web sentinel tracks availability and dedup per section (#559)", () => {
     assert.match(code, /type WebScrollSentinelSection = \{/, "the sentinel's section type exists");
     assert.match(
       code,
@@ -1189,10 +1185,10 @@ describe("recipesPageDecoupledPagination", () => {
     );
   });
 
-  test("stories cover the discovery load-more error and own pagination during a discovery error", () => {
+  void test("stories cover the discovery load-more error and own pagination during a discovery error", () => {
     assert.match(stories, /export const DiscoveryLoadMoreError/);
     assert.match(stories, /discoveryLoadMoreErrorMessage="We couldn't load more public recipes\./);
-    assert.match(stories, /onDiscoveryLoadMoreRetry=\{\(\) => undefined\}/);
+    assert.match(stories, /onDiscoveryLoadMoreRetry=\{\(\) => \{ \/\* noop \*\/ \}\}/);
     assert.match(stories, /export const OwnLoadMoreWhileDiscoveryError/);
     assert.match(
       stories,

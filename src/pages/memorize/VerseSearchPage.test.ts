@@ -30,6 +30,8 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 
+const onQueryChange = (_v: string) => { /* noop */ };
+
 const here = dirname(fileURLToPath(import.meta.url));
 
 // BoundedList imports react-native, whose Flow-typed source
@@ -39,36 +41,62 @@ const here = dirname(fileURLToPath(import.meta.url));
 // renderItem — they never render the FlatList itself.
 const reactNativeStubUrl =
   "data:text/javascript,export%20function%20FlatList()%7Breturn%20null%3B%7D%0Aexport%20function%20View()%7Breturn%20null%3B%7D%0A";
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
 register(
-  "data:text/javascript," +
+  `data:text/javascript,${ 
     encodeURIComponent(
       `export async function resolve(specifier, context, nextResolve) {\n` +
         `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
         `  return nextResolve(specifier, context);\n` +
         `}`,
-    ),
+    )}`,
 );
 
 async function loadPage() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const shell: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
-  const list: Record<string, any> = await import("../../../dist/pages/shared/BoundedList.js");
-  const page: Record<string, any> = await import("../../../dist/pages/memorize/VerseSearchPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page };
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
+  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/VerseSearchPage.js") as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { VerseSearchPage: TestComponent };
 }
 
-function screenChildren(tree: any): any[] {
-  const screen = tree.props.children;
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+
+type TestProps = {
+  children?: TestNode;
+  renderItem: (arg: { item: unknown }) => TestElement;
+  keyExtractor: (item: unknown) => string;
+  onPress: () => void;
+  onReveal: () => void;
+  onAction: () => void;
+  actions: { label: string; onPress: () => void }[];
+  [key: string]: unknown;
+};
+
+type TestElement = {
+  type: TestComponent;
+  props: TestProps;
+};
+
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function childElements(element: TestElement): TestElement[] {
+  const children = element.props.children;
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function screenChildren(tree: TestElement): TestElement[] {
+  const screen = tree.props.children as TestElement;
   const children = screen.props.children;
-  return Array.isArray(children) ? children : [children];
+  return (Array.isArray(children) ? children : [children]) as TestElement[];
 }
 
-function textOf(element: any): string {
-  const children = element?.props?.children;
+function textOf(element: TestElement): string {
+  const children = element.props.children;
   return (Array.isArray(children) ? children : [children])
     .map((c) => (typeof c === "string" ? c : ""))
     .join("")
-    .replace(/\s+/g, " ")
+    .replaceAll(/\s+/g, " ")
     .trim();
 }
 
@@ -82,7 +110,7 @@ const RESULTS = [
   },
 ];
 
-function baseProps(overrides: Record<string, any> = {}) {
+function baseProps(overrides: Record<string, unknown> = {}) {
   return {
     query: "weakness",
     onQueryChange: (_v: string) => { /* noop */ },
@@ -96,13 +124,13 @@ function baseProps(overrides: Record<string, any> = {}) {
   };
 }
 
-function renderRow(tree: any, item: any) {
+function renderRow(tree: TestElement, item: unknown): TestElement {
   const list = screenChildren(tree).at(-1);
   const rowElement = list.props.renderItem({ item });
   return rowElement.type(rowElement.props);
 }
 
-test("VerseSearchPage is exported from the built pages barrel", async () => {
+void test("VerseSearchPage is exported from the built pages barrel", async () => {
   const { VerseSearchPage } = await loadPage();
   assert.equal(typeof VerseSearchPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -110,13 +138,13 @@ test("VerseSearchPage is exported from the built pages barrel", async () => {
   assert.match(types, /type VerseSearchPageProps/);
 });
 
-test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
+void test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
   const { VerseSearchPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
   const tree = VerseSearchPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
   assert.equal(
-    tree.props.children.type,
+    (tree.props.children as TestElement).type,
     ScreenContainer,
     "the shell is the plain ScreenContainer (#547)",
   );
@@ -126,7 +154,7 @@ test("the heading is the app screen's own; the shell is the plain ScreenContaine
   assert.equal(heading.props.children, "Search verses");
 });
 
-test("the demo-mode notice carries the app's text verbatim, above the search row", async () => {
+void test("the demo-mode notice carries the app's text verbatim, above the search row", async () => {
   const { VerseSearchPage, Alert, FieldRow } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ usingDemo: true })));
   const notice = children[1];
@@ -142,15 +170,14 @@ test("the demo-mode notice carries the app's text verbatim, above the search row
   assert.equal(noDemo[1], null, "no demo notice renders outside demo mode");
 });
 
-test("the search row wires the field and the button to the one search callback", async () => {
+void test("the search row wires the field and the button to the one search callback", async () => {
   const { VerseSearchPage, SearchField, Button } = await loadPage();
   let searches = 0;
   const onSearch = () => {
     searches += 1;
   };
-  const onQueryChange = (_v: string) => { /* noop */ };
   const tree = VerseSearchPage(baseProps({ onSearch, onQueryChange }));
-  const [field, button] = screenChildren(tree)[2].props.children;
+  const [field, button] = childElements(screenChildren(tree)[2]);
   assert.equal(field.type, SearchField, "the search row renders the DS SearchField");
   assert.equal(field.props.value, "weakness", "the field is controlled by the query props");
   assert.equal(field.props.onChangeText, onQueryChange);
@@ -168,22 +195,20 @@ test("the search row wires the field and the button to the one search callback",
   assert.equal(searches, 1, "the Search button fires the same onSearch");
 
   const demoTree = VerseSearchPage(baseProps({ usingDemo: true }));
-  const demoField = screenChildren(demoTree)[2].props.children[0];
+  const demoField = childElements(screenChildren(demoTree)[2])[0];
   assert.equal(
     demoField.props.placeholder,
     "e.g. Ether 12:27 or “weakness”",
     "demo mode selects the weakness placeholder (#276)",
   );
 
-  const blankBtn = screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2].props
-    .children[1];
+  const blankBtn = childElements(screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2])[1];
   assert.equal(blankBtn.props.disabled, true, "a blank query disables Search, as the app's does");
-  const busyBtn = screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2].props
-    .children[1];
+  const busyBtn = childElements(screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2])[1];
   assert.equal(busyBtn.props.disabled, true, "searching disables Search, as the app's does");
 });
 
-test("the error alert carries the app-composed message", async () => {
+void test("the error alert carries the app-composed message", async () => {
   const { VerseSearchPage, Alert } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ errorMessage: "Search failed" })));
   const alert = children[3];
@@ -191,7 +216,7 @@ test("the error alert carries the app-composed message", async () => {
   assert.equal(alert.props.severity, "error");
   assert.equal(alert.props.children, "Search failed", "the error message renders verbatim");
   // #856: the error alert carries a Retry action wired to onSearch.
-  assert.equal(alert.props.actions?.length, 1, "the error alert carries one recovery action");
+  assert.equal(alert.props.actions.length, 1, "the error alert carries one recovery action");
   assert.equal(alert.props.actions[0].label, "Retry");
   let retries = 0;
   const retryAlert = screenChildren(
@@ -203,7 +228,7 @@ test("the error alert carries the app-composed message", async () => {
   assert.equal(noError[3], null, "no error renders no alert");
 });
 
-test("the busy spinner renders above a results list that stays mounted", async () => {
+void test("the busy spinner renders above a results list that stays mounted", async () => {
   const { VerseSearchPage, Spinner, BoundedList } = await loadPage();
   const children = screenChildren(VerseSearchPage(baseProps({ isSearching: true })));
   const spinner = children[4];
@@ -218,7 +243,7 @@ test("the busy spinner renders above a results list that stays mounted", async (
   assert.equal(idle[5].props.keyExtractor(RESULTS[0]), "v1", "rows key off the verse id");
 });
 
-test("a completed search with no results renders the empty state; the pre-search state does not (#287)", async () => {
+void test("a completed search with no results renders the empty state; the pre-search state does not (#287)", async () => {
   const { VerseSearchPage, EmptyState, BoundedList } = await loadPage();
   const fruitless = screenChildren(
     VerseSearchPage(baseProps({ results: [], hasSearched: true })),
@@ -268,13 +293,13 @@ test("a completed search with no results renders the empty state; the pre-search
   );
 });
 
-test("result rows mirror the app card and the add action reports the verse id", async () => {
+void test("result rows mirror the app card and the add action reports the verse id", async () => {
   const { VerseSearchPage, Card, Text, Button } = await loadPage();
   const added: string[] = [];
   const tree = VerseSearchPage(baseProps({ onAddVerse: (id: string) => added.push(id) }));
   const row = renderRow(tree, RESULTS[0]);
   assert.equal(row.type, Card, "a result row is a card");
-  const [reference, text, button] = row.props.children;
+  const [reference, text, button] = childElements(row);
   assert.equal(reference.type, Text);
   assert.equal(reference.props.variant, "subheading");
   assert.equal(reference.props.children, "Ether 12:27");
@@ -287,11 +312,11 @@ test("result rows mirror the app card and the add action reports the verse id", 
   assert.deepEqual(added, ["v1"], "the add action fires onAddVerse with the verse id");
 });
 
-test("an added result renders the disabled Added confirmation, not the Add button (#242)", async () => {
+void test("an added result renders the disabled Added confirmation, not the Add button (#242)", async () => {
   const { VerseSearchPage } = await loadPage();
   const tree = VerseSearchPage(baseProps());
   const row = renderRow(tree, RESULTS[1]);
-  const button = row.props.children[2];
+  const button = childElements(row)[2];
   assert.equal(button.props.children, "Added");
   assert.equal(button.props.size, "sm");
   assert.equal(button.props.variant, "secondary");

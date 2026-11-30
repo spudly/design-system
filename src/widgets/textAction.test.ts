@@ -48,14 +48,14 @@ const aiSessionPage = readCode("src/pages/eciperay/AiSessionPage.tsx");
 const tagsPage = readCode("src/pages/eciperay/TagsPage.tsx");
 const index = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
 
-test("TextAction is deleted: no file, no stories, no export (#464)", () => {
+void test("TextAction is deleted: no file, no stories, no export (#464)", () => {
   assert.ok(!existsSync(join(root, "src", "widgets", "TextAction.tsx")));
   assert.ok(!existsSync(join(root, "src", "widgets", "TextAction.stories.tsx")));
   assert.ok(!index.includes("TextAction.js"), "the widgets index must not export TextAction");
   assert.ok(!index.includes("TextActionProps"), "TextActionProps must not be exported");
 });
 
-test("no source file renders a TextAction element (#464)", () => {
+void test("no source file renders a TextAction element (#464)", () => {
   const dirs = ["src/widgets", "src/views", "src/pages"];
   for (const dir of dirs) {
     for (const name of readdirSync(join(root, dir))) {
@@ -67,7 +67,7 @@ test("no source file renders a TextAction element (#464)", () => {
   }
 });
 
-test("CommentItem's four actions render as ghost Buttons", () => {
+void test("CommentItem's four actions render as ghost Buttons", () => {
   const uses = commentItem.match(/<Button\s+ghost/g) ?? [];
   assert.ok(uses.length >= 4, `expected at least 4 ghost Buttons, found ${uses.length}`);
   for (const slot of ["saveLabel", "cancelLabel", "editLabel", "deleteLabel"]) {
@@ -87,7 +87,7 @@ test("CommentItem's four actions render as ghost Buttons", () => {
   );
 });
 
-test("TagsPage's row actions render as ghost Buttons with their composed labels (#709)", () => {
+void test("TagsPage's row actions render as ghost Buttons with their composed labels (#709)", () => {
   // Since #709 the display row is inlined into TagsPage: its Edit
   // and Delete actions render directly as ghost Buttons, Delete
   // with the danger variant.
@@ -101,7 +101,7 @@ test("TagsPage's row actions render as ghost Buttons with their composed labels 
   );
 });
 
-test("TagsPage's Edit and Delete row actions keep their composed labels (#709)", () => {
+void test("TagsPage's Edit and Delete row actions keep their composed labels (#709)", () => {
   const dollar = "$";
   assert.ok(
     tagsPage.includes(`accessibilityLabel={\`Delete tag ${dollar}{tag.name}\`}`),
@@ -113,7 +113,7 @@ test("TagsPage's Edit and Delete row actions keep their composed labels (#709)",
   );
 });
 
-test("TextActionCardRow's trailing action renders as a ghost Button, never a link (#248)", () => {
+void test("TextActionCardRow's trailing action renders as a ghost Button, never a link (#248)", () => {
   assert.match(
     textActionCardRow,
     /<Button\s+ghost\s+size="sm"\s+accessibilityLabel=\{`\$\{actionLabel\} \$\{title\}`\}\s+onPress=\{onActionPress\}/,
@@ -121,13 +121,13 @@ test("TextActionCardRow's trailing action renders as a ghost Button, never a lin
   assert.ok(!textActionCardRow.includes("TextLink"), "the row must not render a TextLink");
 });
 
-test("the Revert affordances render as ghost Buttons", () => {
+void test("the Revert affordances render as ghost Buttons", () => {
   assert.match(changedListBanner, /<Button ghost size="sm" onPress=\{onRevert\}>/);
   assert.match(revertAction, /<Button ghost size="sm" onPress=\{onPress\}>/);
   assert.match(revertAction, /Revert to: \$\{label\}/);
 });
 
-test("AiSessionPage's Cancel renders as a ghost Button with its name and disabled state", () => {
+void test("AiSessionPage's Cancel renders as a ghost Button with its name and disabled state", () => {
   assert.match(
     aiSessionPage,
     /<Button\s+ghost\s+size="sm"\s+onPress=\{onCancel\}\s+disabled=\{busy\}\s+accessibilityLabel="Cancel session"/,

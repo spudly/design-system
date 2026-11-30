@@ -51,29 +51,29 @@ const NEW_PAGES = [
   "RouteErrorPage",
 ] as const;
 
-test("Part 3 views are exported from the views barrel and stay off the public surface", () => {
+void test("Part 3 views are exported from the views barrel and stay off the public surface", () => {
   const viewsBarrel = read("src/views/index.ts");
   const pagesBarrel = read("src/pages/index.ts");
   const root = read("src/index.ts");
   for (const name of NEW_VIEWS) {
     assert.match(
       viewsBarrel,
-      new RegExp(`export \\{[^}]*\\b${name}\\b[^}]*\\} from "\\./(?:eciperay|shared|memorize)/${name}\\.js"`),
+      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./(?:eciperay|shared|memorize)/${name}\.js"`),
       `${name} is exported from src/views/index.ts`,
     );
     assert.equal(existsSync(`src/views/eciperay/${name}.tsx`) || existsSync(`src/views/shared/${name}.tsx`), true, `${name}.tsx exists`);
     assert.equal(existsSync(`src/views/eciperay/${name}.stories.tsx`) || existsSync(`src/views/shared/${name}.stories.tsx`), true, `${name} has stories`);
-    assert.doesNotMatch(pagesBarrel, new RegExp(`\\b${name}\\b`), `${name} is not a page export`);
-    assert.doesNotMatch(root, new RegExp(`\\b${name}\\b`), `${name} is not root-exported`);
+    assert.doesNotMatch(pagesBarrel, new RegExp(String.raw`\b${name}\b`), `${name} is not a page export`);
+    assert.doesNotMatch(root, new RegExp(String.raw`\b${name}\b`), `${name} is not root-exported`);
   }
 });
 
-test("Part 3 pages are exported from the pages barrel, with stories", () => {
+void test("Part 3 pages are exported from the pages barrel, with stories", () => {
   const pagesBarrel = read("src/pages/index.ts");
   for (const name of NEW_PAGES) {
     assert.match(
       pagesBarrel,
-      new RegExp(`export \\{[^}]*\\b${name}\\b[^}]*\\} from "\\./eciperay/${name}\\.js"`),
+      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./eciperay/${name}\.js"`),
       `${name} is exported from src/pages/index.ts`,
     );
     assert.equal(existsSync(`src/pages/eciperay/${name}.tsx`), true, `${name}.tsx exists`);
@@ -81,7 +81,7 @@ test("Part 3 pages are exported from the pages barrel, with stories", () => {
   }
 });
 
-test("RecipeDetailPage renders the sharing / comments views and the confirmation dialogs from data props", () => {
+void test("RecipeDetailPage renders the sharing / comments views and the confirmation dialogs from data props", () => {
   const source = read("src/pages/eciperay/RecipeDetailPage.tsx");
   assert.match(source, /sharing\?: RecipeDetailPageSharing \| null/);
   assert.match(source, /comments\?: RecipeDetailPageComments \| null/);
@@ -99,7 +99,7 @@ test("RecipeDetailPage renders the sharing / comments views and the confirmation
   assert.match(source, /<ConfirmActionView \{\.\.\.props\.nutritionNotice\} \/>/);
 });
 
-test("ProfilePage renders its four covered sections from typed data props", () => {
+void test("ProfilePage renders its four covered sections from typed data props", () => {
   const source = read("src/pages/eciperay/ProfilePage.tsx");
   assert.match(source, /subscription\?: ProfilePageSubscription/);
   assert.match(source, /feedbackPreferenceSection\?: ProfilePageFeedbackPreference/);
@@ -111,13 +111,13 @@ test("ProfilePage renders its four covered sections from typed data props", () =
   assert.match(source, /<AccountDataView \{\.\.\.accountData\} loading=\{!!\(loading \|\| accountData\.loading\)\} \/>/);
 });
 
-test("ImportImagePage renders the import-anyway override inside the page", () => {
+void test("ImportImagePage renders the import-anyway override inside the page", () => {
   const source = read("src/pages/eciperay/ImportImagePage.tsx");
   assert.match(source, /onImportAnyway\?: \(\) => void/);
   assert.match(source, /Import anyway/);
 });
 
-test("RecipesPage carries the own-section load-more rows", () => {
+void test("RecipesPage carries the own-section load-more rows", () => {
   const source = read("src/pages/eciperay/RecipesPage.tsx");
   assert.match(source, /isFetchingNextOwnPage\?: boolean/);
   assert.match(source, /ownLoadMoreErrorMessage\?: string \| null/);
@@ -126,7 +126,7 @@ test("RecipesPage carries the own-section load-more rows", () => {
   assert.match(source, /kind: "ownLoadMoreError"/);
 });
 
-test("CookingModePage composes StepOverlay with the ingredients accessory; StepOverlay renders it before the body", () => {
+void test("CookingModePage composes StepOverlay with the ingredients accessory; StepOverlay renders it before the body", () => {
   const page = read("src/pages/eciperay/CookingModePage.tsx");
   assert.match(page, /<StepOverlay/);
   assert.match(page, /accessory=\{/);
@@ -142,16 +142,16 @@ test("CookingModePage composes StepOverlay with the ingredients accessory; StepO
   assert.match(overlay, /accessory\?: ReactNode/);
   const accessoryAt = overlay.indexOf("{accessory ?");
   const bodyAt = overlay.indexOf('fontSize={tokens.typography.fontSize["2xl"]}');
-  assert.ok(accessoryAt >= 0 && bodyAt > accessoryAt, "the accessory renders above the body");
+  assert.ok(accessoryAt !== -1 && bodyAt > accessoryAt, "the accessory renders above the body");
 });
 
-test("ConfirmActionView locks dismissal while pending", () => {
+void test("ConfirmActionView locks dismissal while pending", () => {
   const source = read("src/views/eciperay/ConfirmActionView.tsx");
   assert.match(source, /if \(!next && pending\)/);
   assert.match(source, /confirmTone = "danger"/);
 });
 
-test("review round: explicit error states, href home control, negative step guard, nested scrolling", () => {
+void test("review round: explicit error states, href home control, negative step guard, nested scrolling", () => {
   const comments = read("src/views/eciperay/RecipeCommentsView.tsx");
   assert.match(comments, /error\?: string \| null/);
   assert.match(comments, /<Alert severity="error" message=\{error\} \/>/);

@@ -40,15 +40,16 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-function readCode(rel) {
+function readCode(rel: string): string {
   return readFileSync(join(root, rel), "utf8")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 const banner = readCode("src/widgets/feedback/FixedActionBanner.tsx");
 const actionBar = readCode("src/widgets/actions/ActionBar.tsx");
-test("FixedActionBanner selects viewport pinning and passes no style props (#405)", () => {
+void test("FixedActionBanner selects viewport pinning and passes no style props (#405)", () => {
   assert.match(
     banner,
     /pinning = "viewport"/,
@@ -66,7 +67,7 @@ test("FixedActionBanner selects viewport pinning and passes no style props (#405
     );
   }
 });
-test("ActionBar owns the viewport pinning styles in its pinning computation (#405)", () => {
+void test("ActionBar owns the viewport pinning styles in its pinning computation (#405)", () => {
   // #746 (Option B): the styled pinning variant is computed in
   // code — the same platform-conditional values, selected by
   // the pinning prop behind the isViewport flag.
@@ -96,7 +97,7 @@ test("ActionBar owns the viewport pinning styles in its pinning computation (#40
     "the pinning styles must be selected by ActionBar's pinning computation, not applied unconditionally",
   );
 });
-test("ActionBar's base stays absolute and pinning defaults to container (#405)", () => {
+void test("ActionBar's base stays absolute and pinning defaults to container (#405)", () => {
   assert.match(
     actionBar,
     /: "absolute"/,
@@ -113,39 +114,59 @@ test("ActionBar's base stays absolute and pinning defaults to container (#405)",
     "pinning must default to container so a plain ActionBar keeps its existing contract",
   );
 });
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: typeof import("react");
+  renderToString: (element: import("react").ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: Record<string, Record<string, unknown>>;
+  FixedActionBanner: TestComponent;
+  ActionBar: TestComponent;
+  Text: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider } = await import("tamagui");
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     // #298: the package root is pages-only; the internal surface
     // is loaded from its dist modules directly (this .mjs test is
     // not part of the compiled test suite, so it cannot use the
     // test/internalDist.ts helper the .ts tests share).
-    const dist = {
-      ...(await import("../../../dist/tokens/index.js")),
-      ...(await import("../../../dist/themes/index.js")),
-      ...(await import("../../../dist/tamagui.config.js")),
-      ...(await import("../../../dist/widgets/index.js")),
+    const dist: Record<string, unknown> = {
+      ...((await import("../../../dist/tokens/index.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/themes/index.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/tamagui.config.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/widgets/index.js")) as Record<string, unknown>),
     };
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice as Runtime["fixtureVoice"],
+      FixedActionBanner: dist.FixedActionBanner as TestComponent,
+      ActionBar: dist.ActionBar as TestComponent,
+      Text: dist.Text as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderSsr(element) {
+async function renderSsr(element: import("react").ReactNode): Promise<string> {
   const {
-    React,
     renderToString,
     TamaguiProvider,
     createTamaguiConfig,
@@ -168,11 +189,11 @@ async function renderSsr(element) {
 // same-specificity rules wins. Tamagui emits one class per value; a
 // platform-conditional value emits both rules under one class, and
 // the later rule in the stylesheet wins.
-function rootCssValues(html, property) {
-  const match = html.match(/<div name="ActionBar" class="([^"]*)"/);
+function rootCssValues(html: string, property: string): string[] {
+  const match = /<div name="ActionBar" class="([^"]*)"/.exec(html);
   assert.ok(match, "expected a rendered ActionBar root element");
   const rootClasses = new Set(match[1].split(/\s+/));
-  const values = [];
+  const values: string[] = [];
   for (const rule of html.matchAll(/\.([_a-zA-Z0-9-]+)\{([^}]*)\}/g)) {
     if (!rootClasses.has(rule[1])) continue;
     const declaration = rule[2].match(new RegExp(String.raw`${property}\s*:\s*([^;}]+)`));
@@ -180,10 +201,10 @@ function rootCssValues(html, property) {
   }
   return values;
 }
-function rootPositionRules(html) {
+function rootPositionRules(html: string): string[] {
   return rootCssValues(html, "position");
 }
-test("SSR: the banner root's effective web position is fixed (#405)", async () => {
+void test("SSR: the banner root's effective web position is fixed (#405)", async () => {
   const { FixedActionBanner } = await loadRuntime();
   const html = await renderSsr(
     <FixedActionBanner
@@ -202,7 +223,7 @@ test("SSR: the banner root's effective web position is fixed (#405)", async () =
     `the fixed rule must come last so it wins the cascade, got: ${rules.join(", ")}`,
   );
 });
-test("SSR: the banner root caps height at the viewport and scrolls on web (#405)", async () => {
+void test("SSR: the banner root caps height at the viewport and scrolls on web (#405)", async () => {
   const { FixedActionBanner } = await loadRuntime();
   const html = await renderSsr(
     <FixedActionBanner
@@ -224,7 +245,7 @@ test("SSR: the banner root caps height at the viewport and scrolls on web (#405)
     "the banner root's effective overflow must be auto (the last matching rule wins the cascade)",
   );
 });
-test("SSR: a plain ActionBar root stays absolute (#405)", async () => {
+void test("SSR: a plain ActionBar root stays absolute (#405)", async () => {
   const { ActionBar, Text } = await loadRuntime();
   const html = await renderSsr(
     <ActionBar>

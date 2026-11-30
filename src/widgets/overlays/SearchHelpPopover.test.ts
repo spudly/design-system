@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
-const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
 
 function codeOf(rel: string): string {
   const source = readFileSync(join(root, rel), "utf8");
@@ -34,23 +34,23 @@ function codeOf(rel: string): string {
 
 const widget = codeOf("src/widgets/overlays/SearchHelpPopover.tsx");
 
-test("SearchHelpPopover is exported from the internal components barrel", () => {
+void test("SearchHelpPopover is exported from the internal components barrel", () => {
   assert.equal(typeof dist.SearchHelpPopover, "function");
 });
 
-test("the trigger is a Button with the help icon slot and the host label", () => {
+void test("the trigger is a Button with the help icon slot and the host label", () => {
   assert.match(widget, /icon="help"/);
   assert.match(widget, /<Button/);
   assert.match(widget, /aria-expanded=\{open\}/);
 });
 
-test("the panel is a Popover adapting to a touch Sheet", () => {
+void test("the panel is a Popover adapting to a touch Sheet", () => {
   assert.match(widget, /<Popover/);
   assert.match(widget, /<Adapt platform="touch">/);
   assert.match(widget, /<Sheet/);
 });
 
-test("content is data props: title, optional intro, syntax/description entries", () => {
+void test("content is data props: title, optional intro, syntax/description entries", () => {
   assert.match(widget, /export type SearchHelpEntry = \{/);
   assert.match(widget, /syntax: string;/);
   assert.match(widget, /description: string;/);
@@ -61,11 +61,11 @@ test("content is data props: title, optional intro, syntax/description entries",
   }
 });
 
-test("syntax tokens render in the mono treatment", () => {
+void test("syntax tokens render in the mono treatment", () => {
   assert.match(widget, /fontFamily=\{tokens\.typography\.fontFamily\.mono\}/);
 });
 
-test("type aliases only and no margin spacing", () => {
+void test("type aliases only and no margin spacing", () => {
   assert.ok(!/\binterface\b/.test(widget));
   assert.ok(!/margin(Top|Bottom|Left|Right)?=/.test(widget));
 });

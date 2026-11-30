@@ -93,7 +93,7 @@ const storiesCode = stories
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("RecipeDetailPage is exported from the pages barrel", () => {
+void test("RecipeDetailPage is exported from the pages barrel", () => {
   assert.match(index, /RecipeDetailPage,/, "index.ts must export RecipeDetailPage");
   assert.match(
     index,
@@ -103,14 +103,14 @@ test("RecipeDetailPage is exported from the pages barrel", () => {
   assert.match(code, /export function RecipeDetailPage/);
 });
 
-test("the view imports no app package and runs no data hooks", () => {
+void test("the view imports no app package and runs no data hooks", () => {
   assert.ok(!code.includes("@eciperay"), "the view must not import an app package");
   assert.ok(!code.includes("useQuery"), "the view must not fetch (queries stay app-side)");
   assert.ok(!code.includes("useMutation"), "the view must not mutate (mutations stay app-side)");
   assert.ok(!code.includes("@tanstack"), "no react-query in the view");
 });
 
-test("the fixed-shell frame is inlined with its platform split (#547, #741)", () => {
+void test("the fixed-shell frame is inlined with its platform split (#547, #741)", () => {
   // #741 inlined the retired ScreenShell into this page (its
   // only page consumer): the loading and owner forms render
   // through the page-local frame, which carries the #547 split
@@ -127,7 +127,7 @@ test("the fixed-shell frame is inlined with its platform split (#547, #741)", ()
   );
 });
 
-test("the loading state renders only the spinner shell", () => {
+void test("the loading state renders only the spinner shell", () => {
   assert.match(
     code,
     /export type RecipeDetailPageProps =\s*\| \{ state: "loading"; footer\?: BigFooterData \}\s*\| \{ state: "notFound"; footer\?: BigFooterData \}\s*\| \{ state: "unavailable"; footer\?: BigFooterData \}\s*\| RecipeDetailPageReadyProps;/,
@@ -145,12 +145,12 @@ test("the loading state renders only the spinner shell", () => {
   assert.ok(!code.includes("Spinner"), "the loading state renders skeletons, not a Spinner (#278)");
 });
 
-test("the status/version bar sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
+void test("the status/version bar sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
   // Stephen's ruling: anything not in the visual direction image
   // — including the status badge + version picker — moves below
   // Start Cooking, inside the scroll region (no pinned chrome).
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n  const \{ status, versions)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status, versions)/,
     "",
   );
   const scrollAt = readyCode.indexOf("<ScrollRegion>");
@@ -177,7 +177,7 @@ test("the status/version bar sits below Start Cooking inside a single scroll reg
   );
 });
 
-test("there are no tabs: every section renders in one scroll, in tab order, under its heading (#71)", () => {
+void test("there are no tabs: every section renders in one scroll, in tab order, under its heading (#71)", () => {
   assert.ok(!code.includes("<Tabs"), "the page must not render a tab bar");
   assert.ok(!code.includes("activeTab"), "the tab state left the contract");
   assert.ok(!code.includes("onTabChange"), "the tab-change callback left the contract");
@@ -211,7 +211,7 @@ test("there are no tabs: every section renders in one scroll, in tab order, unde
   // (a separate union state, #278 tranche 4) renders its own
   // headings in the same order but is excised here, as above.
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n  const \{ status, versions)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status, versions)/,
     "",
   );
   let lastAt = -1;
@@ -222,7 +222,7 @@ test("there are no tabs: every section renders in one scroll, in tab order, unde
   }
 });
 
-test("the version picker is the standard SelectField with the same data contract (#72)", () => {
+void test("the version picker is the standard SelectField with the same data contract (#72)", () => {
   assert.match(
     code,
     /<SelectField\s+label="Version"/,
@@ -255,7 +255,7 @@ test("the version picker is the standard SelectField with the same data contract
   );
 });
 
-test("the status badge map covers the four statuses with a fallback", () => {
+void test("the status badge map covers the four statuses with a fallback", () => {
   for (const [status, tone] of [
     ["idea", "neutral"],
     ["evolving", "info"],
@@ -287,7 +287,7 @@ test("the status badge map covers the four statuses with a fallback", () => {
   assert.ok(!code.includes("StatusBadge.tsx"), "no StatusBadge import remains");
 });
 
-test("the cook-log form data replaces the Log a cook button while the form is open (#687)", () => {
+void test("the cook-log form data replaces the Log a cook button while the form is open (#687)", () => {
   assert.match(code, /cookLogForm\?: RecipeDetailPageCookLogForm \| null;/);
   assert.doesNotMatch(code, /renderCookLogForm/, "the renderCookLogForm slot is removed (#687)");
   assert.match(
@@ -300,8 +300,8 @@ test("the cook-log form data replaces the Log a cook button while the form is op
   // remounts (resets) on a version change instead of leaking into
   // another version's onSubmit (CodeRabbit review on #691).
   assert.match(code, /<RatingForm\s+key=\{selectedVersionId\}/);
-  assert.match(code, /form !== null && form !== undefined \?/);
-  const formBranchAt = code.indexOf("form !== null && form !== undefined");
+  assert.match(code, /form \?\? \(/);
+  const formBranchAt = code.indexOf("form ??");
   const buttonAt = code.indexOf("Log a cook", formBranchAt);
   assert.ok(buttonAt > formBranchAt, "the Log a cook button is the else-branch of the form slot");
   // #266: entries also carry an optional Delete action — the history
@@ -310,7 +310,7 @@ test("the cook-log form data replaces the Log a cook button while the form is op
   assert.match(code, /onDeleteCookLogPress\?: \(cookLogId: string\) => void;/);
   assert.match(code, /history\.onDeleteCookLogPress\s*\?\s*\{\s*onDeletePress:/);
   assert.match(code, /history\.onDeleteCookLogPress\?\.\(log\.id\)/);
-  assert.match(storiesCode, /onDeleteCookLogPress: \(\) => undefined/);
+  assert.match(storiesCode, /onDeleteCookLogPress: \(\) => \{\s*\}/);
   // Each entry's Delete button needs an entry-specific accessible name
   // (position + date) — otherwise screen-reader button lists show
   // several identical "Delete" entries. The name is composed here
@@ -322,7 +322,7 @@ test("the cook-log form data replaces the Log a cook button while the form is op
   );
 });
 
-test("the sharing section renders after the lifecycle section and before the tags", () => {
+void test("the sharing section renders after the lifecycle section and before the tags", () => {
   const lifecycleAt = code.indexOf("<LifecycleSection");
   const sharingAt = code.indexOf("{sharingControls}");
   const tagsAt = code.indexOf("<TagList");
@@ -343,7 +343,7 @@ test("the sharing section renders after the lifecycle section and before the tag
   );
 });
 
-test("the comments slot renders in the overview panel after the ratings card", () => {
+void test("the comments slot renders in the overview panel after the ratings card", () => {
   const ratingsAt = code.indexOf("<RatingsCard");
   const commentsAt = code.indexOf("{comments}", ratingsAt);
   assert.ok(ratingsAt !== -1, "the ratings card renders in the overview panel");
@@ -362,7 +362,7 @@ test("the comments slot renders in the overview panel after the ratings card", (
   );
 });
 
-test("optional content is omitted cleanly, never rendered as a shell", () => {
+void test("optional content is omitted cleanly, never rendered as a shell", () => {
   assert.match(code, /\{imageUrl \? <Thumbnail/, "the hero image renders only with an imageUrl");
   assert.match(code, /\{description \? <Text variant="body">/, "description renders when present");
   assert.ok(
@@ -389,7 +389,7 @@ test("optional content is omitted cleanly, never rendered as a shell", () => {
   assert.match(code, /\{tags\.length > 0 \? <TagList/, "the tag row renders only with tags");
 });
 
-test("the create-a-draft action is an exempt callback, offered only with no existing draft (#357)", () => {
+void test("the create-a-draft action is an exempt callback, offered only with no existing draft (#357)", () => {
   // No existing draft = nothing to link to: the host CREATEs the draft (mutation), then navigates — Stephen's #248 ruling (1) exempts it, like onTweakManuallyPress; deliberately no createDraftHref.
   assert.match(code, /onCreateDraftPress\?: \(\) => void;/);
   assert.doesNotMatch(code, /createDraftHref/); // no href form for a draft that does not exist yet
@@ -397,10 +397,10 @@ test("the create-a-draft action is an exempt callback, offered only with no exis
     code,
     /editDraftHref \? \([\s\S]*?href=\{editDraftHref\}[\s\S]*?: onCreateDraftPress \? \(\s*<Button[^>]*onPress=\{onCreateDraftPress\}/,
   );
-  assert.match(storiesCode, /onCreateDraftPress: \(\) => undefined/);
+  assert.match(storiesCode, /onCreateDraftPress: \(\) => \{\s*\}/);
 });
 
-test("the tweak controls split on the #248 ruling: AI is a link, manual is an exempt callback", () => {
+void test("the tweak controls split on the #248 ruling: AI is a link, manual is an exempt callback", () => {
   // Pure navigation remodels to the href form ("Tweak with AI");
   // Stephen's #248 ruling (2026-10-29) EXEMPTS "Tweak manually":
   // its primary job is the mutation (create the draft, then open
@@ -413,12 +413,12 @@ test("the tweak controls split on the #248 ruling: AI is a link, manual is an ex
   assert.doesNotMatch(code, /tweakManuallyHref/);
 });
 
-test("tags render through TagList (Badge's color form lives inside it, #211)", () => {
+void test("tags render through TagList (Badge's color form lives inside it, #211)", () => {
   assert.match(code, /<TagList tags=\{tags\} \/>/, "tags render as a TagList of the page's tags");
   assert.ok(!code.includes("{tag.color}22"), "the page must not re-implement the tag tint inline");
 });
 
-test("the scale option set moved with the ingredients section", () => {
+void test("the scale option set moved with the ingredients section", () => {
   for (const [value, label] of [
     ["0.5", "½×"],
     ["1", "1×"],
@@ -437,7 +437,7 @@ test("the scale option set moved with the ingredients section", () => {
   );
 });
 
-test("nutrition models its three states as a union", () => {
+void test("nutrition models its three states as a union", () => {
   // The union lives with NutritionPanel (the extracted widget);
   // the page's contract name aliases it, so the app's contract
   // is unchanged. The union's members and the state branch are
@@ -450,11 +450,11 @@ test("nutrition models its three states as a union", () => {
   assert.match(nutritionPanel, /nutrition\.state === "unavailable"/, "branches on state");
 });
 
-test("no explicit lineHeight anywhere in the file (#162)", () => {
+void test("no explicit lineHeight anywhere in the file (#162)", () => {
   assert.ok(!code.includes("lineHeight"), "the view must not set lineHeight on any text or glyph");
 });
 
-test("stories exercise the states and the cook-log form slot", () => {
+void test("stories exercise the states and the cook-log form slot", () => {
   for (const name of [
     "Default",
     "Minimal",
@@ -514,7 +514,7 @@ test("stories exercise the states and the cook-log form slot", () => {
   );
 });
 
-test("the activation confirmation mirrors the other confirmations' contract (#532)", () => {
+void test("the activation confirmation mirrors the other confirmations' contract (#532)", () => {
   assert.match(
     code,
     /activationConfirmation\?: RecipeDetailPageConfirmation \| null;/,
@@ -552,7 +552,7 @@ test("the activation confirmation mirrors the other confirmations' contract (#53
   );
 });
 
-test("the overview follows the recipe-detail visual direction (#721)", () => {
+void test("the overview follows the recipe-detail visual direction (#721)", () => {
   // The new optional overview props: category + total time for
   // the pill, the cooking tip line — all app-supplied strings.
   assert.match(code, /categoryLabel\?: string;/);
@@ -613,14 +613,14 @@ test("the overview follows the recipe-detail visual direction (#721)", () => {
   }
 });
 
-test("print/share name the icons module's Feather icons, not text glyphs (#187, #438 Part 4)", () => {
+void test("print/share name the icons module's Feather icons, not text glyphs (#187, #438 Part 4)", () => {
   for (const [name, component] of [
     ["print", "PrintIcon"],
     ["share", "ShareIcon"],
   ] as const) {
     assert.match(
       code,
-      new RegExp(String.raw`icon="${name}"`),
+      new RegExp(`icon="${name}"`),
       "the button's icon slot takes the name as data",
     );
     assert.ok(
@@ -650,7 +650,7 @@ const ratingsCardCode = readFileSync(join(widgetsDir, "data", "RatingsCard.tsx")
 const guestAt = code.indexOf("if (isGuestReadyProps(props))");
 const guestCode = code.slice(guestAt, code.indexOf("const { status, versions"));
 
-test("guest mode: the error states branch before both ready forms (#757)", () => {
+void test("guest mode: the error states branch before both ready forms (#757)", () => {
   const notFoundAt = code.indexOf('props.state === "notFound"');
   const unavailableAt = code.indexOf('props.state === "unavailable"');
   const loadingAt = code.indexOf('props.state === "loading"');
@@ -669,7 +669,7 @@ test("guest mode: the error states branch before both ready forms (#757)", () =>
   );
 });
 
-test("guest mode: the error copy is the web surface's verbatim copy (#757)", () => {
+void test("guest mode: the error copy is the web surface's verbatim copy (#757)", () => {
   for (const copy of [
     'NOT_FOUND_TITLE = "Recipe not found"',
     'NOT_FOUND_MESSAGE = "This recipe may be private or no longer available."',
@@ -680,7 +680,7 @@ test("guest mode: the error copy is the web surface's verbatim copy (#757)", () 
   }
 });
 
-test("guest mode: one ScrollShell inside the landmark, sections in the public tab order (#757)", () => {
+void test("guest mode: one ScrollShell inside the landmark, sections in the public tab order (#757)", () => {
   assert.equal(
     guestCode.split("<ScrollShell").length - 1,
     1,
@@ -711,7 +711,7 @@ test("guest mode: one ScrollShell inside the landmark, sections in the public ta
   assert.ok(guestCode.indexOf("<CtaBar") > scrollAt, "the sections render inside the scroll shell");
 });
 
-test("guest mode: the CTA bar switches on the auth-state variant with verbatim labels (#757)", () => {
+void test("guest mode: the CTA bar switches on the auth-state variant with verbatim labels (#757)", () => {
   assert.match(
     code,
     /export type RecipeDetailPageCtas =\s*\{ variant: "signedOut" \} \| \{ variant: "signedIn"; isClonePending\?: boolean \};/,
@@ -753,7 +753,7 @@ test("guest mode: the CTA bar switches on the auth-state variant with verbatim l
   }
 });
 
-test("guest mode: the shared shapes are reused, not re-declared (#757)", () => {
+void test("guest mode: the shared shapes are reused, not re-declared (#757)", () => {
   assert.match(
     code,
     /export type RecipeDetailPageRatings = RatingsCardRatings;/,
@@ -784,14 +784,14 @@ test("guest mode: the shared shapes are reused, not re-declared (#757)", () => {
   );
 });
 
-test("guest mode: no status badge on the guest overview (#735, #757)", () => {
+void test("guest mode: no status badge on the guest overview (#735, #757)", () => {
   const sectionAt = code.indexOf("function OverviewSection");
   const span = code.slice(sectionAt, code.indexOf("function IngredientsSection"));
   assert.ok(!span.includes("STATUS_BADGES"), "the guest overview must not resolve a status badge");
   assert.ok(!span.includes("status"), "the guest overview carries no status");
 });
 
-test("guest mode: the CTA sizing and message shell are the shared components' (#341, #757)", () => {
+void test("guest mode: the CTA sizing and message shell are the shared components' (#341, #757)", () => {
   assert.ok(
     code.includes('import { ButtonRow } from "../../widgets/actions/ButtonRow.js";'),
     "the page imports the library ButtonRow",
@@ -815,7 +815,7 @@ test("guest mode: the CTA sizing and message shell are the shared components' (#
   );
 });
 
-test("guest mode: the sections render through the shared library panels (#331, #757)", () => {
+void test("guest mode: the sections render through the shared library panels (#331, #757)", () => {
   for (const panel of ["RecipeOverviewPanel", "RecipeIngredientsPanel"]) {
     assert.ok(
       code.includes(`import { ${panel} } from "../../views/eciperay/${panel}.js";`),

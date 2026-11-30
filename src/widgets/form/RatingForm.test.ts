@@ -21,7 +21,7 @@ import test from "node:test";
 const source = readFileSync("src/widgets/form/RatingForm.tsx", "utf8");
 const stories = readFileSync("src/widgets/form/RatingForm.stories.tsx", "utf8");
 
-test("RatingForm is exported from the widgets barrel; CookLogForm is gone", () => {
+void test("RatingForm is exported from the widgets barrel; CookLogForm is gone", () => {
   const barrel = readFileSync("src/widgets/index.ts", "utf8");
   assert.match(barrel, /export \{[^}]*\bRatingForm\b[^}]*\} from "\.\/form\/RatingForm\.js"/);
   assert.match(barrel, /type RatingFormProps/);
@@ -30,7 +30,7 @@ test("RatingForm is exported from the widgets barrel; CookLogForm is gone", () =
   assert.equal(existsSync("src/widgets/CookLogForm.stories.tsx"), false);
 });
 
-test("the submit view-model is generic: rating, not a domain field name", () => {
+void test("the submit view-model is generic: rating, not a domain field name", () => {
   assert.match(source, /type RatingFormValues = \{\n {2}rating: 1 \| 2 \| 3 \| 4 \| 5 \| null;/);
   assert.match(source, /onSubmit: \(values: RatingFormValues\) => void/);
   assert.match(source, /onSubmit\(\{ rating, notes: notes\.trim\(\) \|\| null \}\)/);
@@ -39,7 +39,7 @@ test("the submit view-model is generic: rating, not a domain field name", () => 
   assert.match(source, /isPending: boolean/);
 });
 
-test("heading and notes placeholder are props whose defaults come from the voice object", () => {
+void test("heading and notes placeholder are props whose defaults come from the voice object", () => {
   assert.match(source, /title\?: string/);
   assert.match(source, /notesPlaceholder\?: string/);
   assert.match(source, /titleProp \?\? voice\.ratingForm\.title/);
@@ -49,7 +49,7 @@ test("heading and notes placeholder are props whose defaults come from the voice
   assert.doesNotMatch(source, /from this cook/);
 });
 
-test("rating and notes are uncontrolled internal state", () => {
+void test("rating and notes are uncontrolled internal state", () => {
   assert.match(source, /useState<1 \| 2 \| 3 \| 4 \| 5 \| null>\(null\)/);
   assert.match(source, /useState\(""\)/);
   const propsBlock = source.slice(
@@ -59,19 +59,19 @@ test("rating and notes are uncontrolled internal state", () => {
   assert.doesNotMatch(propsBlock, /(rating|notes)\??:/, "no field values cross as props");
 });
 
-test("toggle-off: pressing the current star clears the rating", () => {
+void test("toggle-off: pressing the current star clears the rating", () => {
   assert.match(source, /current === star \? null/);
   assert.match(source, /value=\{rating \?\? 0\}/);
 });
 
-test("defaults: dark variant, voice secondary label", () => {
+void test("defaults: dark variant, voice secondary label", () => {
   assert.match(source, /variant = "dark"/);
   assert.match(source, /secondaryLabelProp \?\? voice\.ratingForm\.secondaryLabel/);
   assert.match(source, /variant\?: "dark" \| "light"/);
   assert.match(source, /secondaryLabel\?: string/);
 });
 
-test("isPending disables Save (half opacity); the secondary action stays live", () => {
+void test("isPending disables Save (half opacity); the secondary action stays live", () => {
   // #235: the Save action's state crosses through
   // platformAccessibilityProps (the helper-call object form), which
   // maps it to aria-disabled on web instead of leaking it as a raw
@@ -82,19 +82,19 @@ test("isPending disables Save (half opacity); the secondary action stays live", 
   assert.match(source, /onPress=\{onSkip\}/);
 });
 
-test("reuses the DS StarRatingInput as-is; no forked star rendering", () => {
+void test("reuses the DS StarRatingInput as-is; no forked star rendering", () => {
   assert.match(source, /import \{ StarRatingInput \} from "\.\/StarRatingInput\.js"/);
   assert.doesNotMatch(source, /★/, "stars come from StarRatingInput, not a local copy");
 });
 
-test("no app imports, no data layer, no lineHeight (#162)", () => {
+void test("no app imports, no data layer, no lineHeight (#162)", () => {
   assert.doesNotMatch(source, /@eciperay\//);
   assert.doesNotMatch(source, /from "react-native"/);
   assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|AsyncStorage/);
   assert.doesNotMatch(source, /lineHeight/);
 });
 
-test("stories cover both variants and the custom labels in the shared CSF tree", () => {
+void test("stories cover both variants and the custom labels in the shared CSF tree", () => {
   assert.match(stories, /title: "Widgets\/Form\/RatingForm"/);
   assert.match(stories, /export const Dark: Story/);
   assert.match(stories, /export const Light: Story/);
@@ -103,7 +103,7 @@ test("stories cover both variants and the custom labels in the shared CSF tree",
   assert.match(stories, /title="Rate this recipe"/);
 });
 
-test("dark decorative overlays never intercept presses (#450)", () => {
+void test("dark decorative overlays never intercept presses (#450)", () => {
   // The dark variant paints its 10%-surface tint as absolutely-positioned
   // layers sized to their containers. Without pointerEvents="none" the
   // form-wide layer sits over the star row and swallows mouse/touch

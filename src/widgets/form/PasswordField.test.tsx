@@ -24,24 +24,50 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  PasswordField: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    return { React, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...dist };
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: VoiceProvider as TestComponent,
+      fixtureVoice,
+      PasswordField: dist.PasswordField as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const {
     renderToString,
     TamaguiProvider,
@@ -68,12 +94,12 @@ const fieldProps = {
   hidePasswordLabel: "Hide password",
 };
 
-test("PasswordField is exported from the internal widgets barrel (#758)", async () => {
+void test("PasswordField is exported from the internal widgets barrel (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   assert.equal(typeof PasswordField, "function", "PasswordField must be exported");
 });
 
-test("SSR: concealed by default — masked input, toggle named for showing (#758)", async () => {
+void test("SSR: concealed by default — masked input, toggle named for showing (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} />);
   assert.ok(html.includes('type="password"'), `expected a masked input in: ${html}`);
@@ -91,7 +117,7 @@ test("SSR: concealed by default — masked input, toggle named for showing (#758
   assert.ok(html.includes('aria-pressed="false"'), "the toggle announces its unpressed state");
 });
 
-test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async () => {
+void test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} defaultRevealed={true} />);
   assert.ok(!html.includes('type="password"'), `expected an unmasked input in: ${html}`);
@@ -107,7 +133,7 @@ test("SSR: revealed — unmasked input, toggle named for hiding (#758)", async (
   assert.ok(html.includes('aria-pressed="true"'), "the toggle announces its pressed state");
 });
 
-test("SSR: label and error forward to the composed field (#758)", async () => {
+void test("SSR: label and error forward to the composed field (#758)", async () => {
   const { PasswordField } = await loadRuntime();
   const html = await renderToHtml(<PasswordField {...fieldProps} error="Password is required." />);
   assert.ok(html.includes("Password"), "the visible label renders");

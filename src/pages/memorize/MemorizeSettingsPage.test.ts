@@ -27,15 +27,27 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-async function loadPage() {
-  const dist: Record<string, any> = await loadInternalDist();
-  const shell: Record<string, any> = await import("../../../dist/widgets/content/BigFooter.js");
-  const page: Record<string, any> =
-    await import("../../../dist/pages/memorize/MemorizeSettingsPage.js");
-  return { ...dist, BigFooterShell: shell.BigFooterShell, ...page };
+type RenderedElement = {
+  type: unknown;
+  props: Record<string, unknown> & { children?: unknown; footer?: unknown; variant?: unknown };
+};
+
+type PageModule = {
+  MemorizeSettingsPage: (props: Record<string, unknown>) => RenderedElement;
+  BigFooterShell: unknown;
+  ScreenContainer: unknown;
+  Text: unknown;
+};
+
+async function loadPage(): Promise<PageModule> {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+  const page: Record<string, unknown> =
+    await import("../../../dist/pages/memorize/MemorizeSettingsPage.js") as Record<string, unknown>;
+  return { ...dist, BigFooterShell: shell.BigFooterShell, ...page } as PageModule;
 }
 
-test("MemorizeSettingsPage is exported from the built pages barrel", async () => {
+void test("MemorizeSettingsPage is exported from the built pages barrel", async () => {
   const { MemorizeSettingsPage } = await loadPage();
   assert.equal(typeof MemorizeSettingsPage, "function");
   const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
@@ -43,31 +55,32 @@ test("MemorizeSettingsPage is exported from the built pages barrel", async () =>
   assert.match(types, /type MemorizeSettingsPageProps/);
 });
 
-test("the page renders its Settings heading in the plain ScreenContainer shell", async () => {
+void test("the page renders its Settings heading in the plain ScreenContainer shell", async () => {
   const { MemorizeSettingsPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
-  const footer = { note: "host footer" } as any;
+  const footer = { note: "host footer" };
   const tree = MemorizeSettingsPage({ footer });
   assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell");
   assert.equal(tree.props.footer, footer, "the host footer crosses unchanged");
-  const screen = tree.props.children;
+  const screen = tree.props.children as RenderedElement;
   assert.equal(screen.type, ScreenContainer, "the shell is the plain ScreenContainer (#547)");
-  const heading = screen.props.children;
+  const heading = screen.props.children as RenderedElement;
   assert.equal(heading.type, Text);
   assert.equal(heading.props.variant, "heading");
   assert.equal(heading.props.children, "Settings", "the heading is the app screen's own");
 });
 
-test("the page renders nothing else — no Drive, API-key, or loading content survives", async () => {
+void test("the page renders nothing else — no Drive, API-key, or loading content survives", async () => {
   const { MemorizeSettingsPage, ScreenContainer } = await loadPage();
   const tree = MemorizeSettingsPage({});
-  const screen = tree.props.children;
+  const screen = tree.props.children as RenderedElement;
   assert.equal(screen.type, ScreenContainer);
   // The whole rendered content is the single heading element:
   // no cards, fields, buttons, or spinner elements exist in
   // the tree for the removed sections to hide behind.
   assert.ok(!Array.isArray(screen.props.children), "the screen renders exactly one element");
-  const rendered = JSON.stringify(screen.props, (_key, value) =>
-    typeof value === "function" ? undefined : value,
+  const rendered = JSON.stringify(
+    screen.props,
+    (_key: string, value: unknown): unknown => (typeof value === "function" ? undefined : value),
   );
   for (const banned of [
     "Google Drive sync",

@@ -36,7 +36,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
-test("the view ships in the built views barrel and stays off the built package root", async () => {
+
+void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeImageView, "function");
   const { readFileSync } = await import("node:fs");
@@ -48,14 +49,28 @@ test("the view ships in the built views barrel and stays off the built package r
   );
   assert.doesNotMatch(rootTypes, /\bRecipeImageView\b/, "the view stays off the public surface");
 });
+type CreateElementFn = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: unknown[]
+) => unknown;
+type RenderToStringFn = (node: unknown) => string;
+type CreateConfigFn = (theme: unknown) => Record<string, unknown>;
+type ViewFn = (props: Record<string, unknown>) => unknown;
+
 async function renderView(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = await import("react");
-  const { renderToString } = await import("react-dom/server");
-  const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+  const { createElement: h } = (await import("react")) as { createElement: CreateElementFn };
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: RenderToStringFn;
+  };
+  // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the view under test; tests ship no page code
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
   const distRuntime = await loadInternalDist();
-  const { createTamaguiConfig, baseTheme, RecipeImageView } = distRuntime;
-  const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-  const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+  const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
+  const baseTheme = distRuntime.baseTheme;
+  const RecipeImageView = distRuntime.RecipeImageView as ViewFn;
+  const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
   const config = createTamaguiConfig(baseTheme);
   return renderToString(
     h(
@@ -74,7 +89,7 @@ async function renderView(props: Record<string, unknown>): Promise<string> {
 }
 function buttonAttrs(html: string, label: string): string {
   const idx = html.indexOf(label);
-  assert.ok(idx >= 0, `the "${label}" button renders`);
+  assert.ok(idx !== -1, `the "${label}" button renders`);
   const start = html.lastIndexOf("<button", idx);
   const end = html.indexOf(">", start);
   return html.slice(start, end);
@@ -85,7 +100,7 @@ const baseProps = {
   onGenerateImageRequest: () => { /* noop */ },
   onRemoveImage: () => { /* noop */ },
 };
-test("empty state: pick / take-photo / generate render, remove does not", async () => {
+void test("empty state: pick / take-photo / generate render, remove does not", async () => {
   const html = await renderView({
     ...baseProps,
   });
@@ -96,7 +111,7 @@ test("empty state: pick / take-photo / generate render, remove does not", async 
   assert.ok(html.includes("Generate with AI"), "the generate action renders");
   assert.ok(!html.includes("Remove image"), "no remove action without a preview");
 });
-test("with a preview: the image and the remove action render", async () => {
+void test("with a preview: the image and the remove action render", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",
@@ -105,7 +120,7 @@ test("with a preview: the image and the remove action render", async () => {
   assert.ok(html.includes("https://example.com/r.jpg"), "the preview renders");
   assert.ok(!html.includes("Choose an image from your library"), "the empty line is gone");
 });
-test("optional intents: no take-photo or generate handler, no such actions", async () => {
+void test("optional intents: no take-photo or generate handler, no such actions", async () => {
   const html = await renderView({
     onPickImageRequest: () => { /* noop */ },
     onRemoveImage: () => { /* noop */ },
@@ -113,7 +128,7 @@ test("optional intents: no take-photo or generate handler, no such actions", asy
   assert.ok(!html.includes("Take photo"), "no take-photo action without its intent");
   assert.ok(!html.includes("Generate with AI"), "no generate action without its intent");
 });
-test("uploading: the pick action reads Uploading… and every action disables", async () => {
+void test("uploading: the pick action reads Uploading… and every action disables", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",
@@ -124,7 +139,7 @@ test("uploading: the pick action reads Uploading… and every action disables", 
   assert.match(buttonAttrs(html, "Remove image"), /aria-disabled="true"/);
   assert.match(buttonAttrs(html, "Generate with AI"), /aria-disabled="true"/);
 });
-test("generating: the generate action reads Generating…; the generate gate disables it alone", async () => {
+void test("generating: the generate action reads Generating…; the generate gate disables it alone", async () => {
   const generating = await renderView({
     ...baseProps,
     isGenerating: true,
@@ -138,7 +153,7 @@ test("generating: the generate action reads Generating…; the generate gate dis
   assert.match(buttonAttrs(gated, "Generate with AI"), /aria-disabled="true"/);
   assert.match(buttonAttrs(gated, "Browse images"), /aria-disabled="false"/);
 });
-test("error: the alert renders and the preview stays", async () => {
+void test("error: the alert renders and the preview stays", async () => {
   const html = await renderView({
     ...baseProps,
     imagePreviewUri: "https://example.com/r.jpg",

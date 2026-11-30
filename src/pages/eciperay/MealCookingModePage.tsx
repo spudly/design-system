@@ -6,8 +6,9 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { StepOverlay } from "../../widgets/overlays/StepOverlay.js";
 import { Text } from "../../widgets/data/Text.js";
 import { ScaledIngredientsView } from "../../views/eciperay/ScaledIngredientsView.js";
-import type { CookingModePageIngredients } from "./CookingModePage.js";
 import { StepNavControls } from "../shared/StepNavControls.js";
+
+import type { CookingModePageIngredients } from "./CookingModePage.js";
 
 /**
  * MealCookingModePage (#125, B3b): the meal cooking mode's

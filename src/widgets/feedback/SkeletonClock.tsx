@@ -140,10 +140,10 @@ function useWebPrefersReducedMotion(): boolean {
       return;
     }
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduced(query.matches);
+    const onChange = () => { setReduced(query.matches); };
     onChange();
     query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
+    return () => { query.removeEventListener("change", onChange); };
   }, []);
   return reduced;
 }
@@ -240,11 +240,9 @@ export function SkeletonClock({ children, frozen = false }: SkeletonClockProps) 
     () => false,
   );
   const storeRef = useRef<SkeletonClockStore | null>(null);
-  if (storeRef.current === null) {
-    storeRef.current = createSkeletonClockStore(
-      frozen || webPrefersReducedMotion() || isDefaultSkeletonClockFrozen(),
-    );
-  }
+  storeRef.current ??= createSkeletonClockStore(
+    frozen || webPrefersReducedMotion() || isDefaultSkeletonClockFrozen(),
+  );
   useEffect(() => {
     storeRef.current?.setFrozen(frozen || webReducedMotion || defaultFrozen);
   }, [frozen, webReducedMotion, defaultFrozen]);
@@ -294,6 +292,7 @@ export function SkeletonBone({ width, height, aspectRatio, borderRadius }: Skele
   // the same color on web and native renderers alike. The
   // fallback is the base theme's border value (gray3).
   const fill =
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
     typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   return (
     <BoneBase

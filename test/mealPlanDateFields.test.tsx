@@ -41,7 +41,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "./internalDist.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 function readCode(rel: string) {
   return readFileSync(join(root, rel), "utf8")
@@ -74,17 +77,17 @@ function mealPlanFormProps() {
     onSubmit: noop,
   };
 }
-test("TextField destructures placeholderTextColor out of rest (eciperay#334)", () => {
+void test("TextField destructures placeholderTextColor out of rest (eciperay#334)", () => {
   assert.match(textField, /\n {2}placeholderTextColor,/);
 });
-test("TextField defaults placeholderTextColor to $textMuted, caller wins (eciperay#334)", () => {
+void test("TextField defaults placeholderTextColor to $textMuted, caller wins (eciperay#334)", () => {
   assert.match(
     textField,
     /placeholderTextColor=\{\s*placeholderTextColor \?\? \(changed \? tokens\.colors\.warning\.warning10 : "\$textMuted"\)\s*\}/,
     'the input must receive placeholderTextColor ?? (changed ? warning10 : "$textMuted") explicitly',
   );
 });
-test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #673)", () => {
+void test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #673)", () => {
   assert.match(
     mealPlanFormPage,
     /label="Starts on"\s+type="date"\s+keyboardType="numbers-and-punctuation"/,
@@ -107,33 +110,47 @@ test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #673)"
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  TextField: TestComponent;
+  MealPlanFormPage: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const { MealPlanFormPage }: Record<string, any> =
-      await import("../dist/pages/eciperay/MealPlanFormPage.js");
-    const voiceFixtures: Record<string, any> = await import("../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../dist/voice/index.js");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as { renderToString: Runtime["renderToString"] };
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { MealPlanFormPage } = (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      MealPlanFormPage,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      TextField: dist.TextField as TestComponent,
+      MealPlanFormPage: MealPlanFormPage as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const {
-    React,
     renderToString,
     TamaguiProvider,
     createTamaguiConfig,
@@ -156,14 +173,14 @@ function inputTags(html: string) {
  * The placeholder color an input actually gets on web: the
  * `::placeholder` rule for the input's own `_ptc-*` class.
  */
-function placeholderColorOf(html: string, inputTag: any) {
+function placeholderColorOf(html: string, inputTag: string) {
   const ptc = inputTag.match(/_ptc-(\d+)/);
   assert.ok(ptc, `expected a placeholder-color class on the input: ${inputTag}`);
-  const rule = html.match(new RegExp(String.raw`\._ptc-${ptc[1]}::placeholder\{color:([^;]+);`));
+  const rule = new RegExp(String.raw`\._ptc-${ptc[1]}::placeholder\{color:([^;]+);`).exec(html);
   assert.ok(rule, `expected a ::placeholder rule for _ptc-${ptc[1]} in the SSR CSS`);
   return rule[1];
 }
-test("SSR: TextField type=date renders a real date input with its value (eciperay#334)", async () => {
+void test("SSR: TextField type=date renders a real date input with its value (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
@@ -174,6 +191,7 @@ test("SSR: TextField type=date renders a real date input with its value (ecipera
       onChangeText={noop}
     />,
   );
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the rendered fixture always renders this input first
   const input = inputTags(html)[0]!;
   assert.ok(input.includes('type="date"'), `expected type="date" in: ${input}`);
   assert.ok(
@@ -181,15 +199,16 @@ test("SSR: TextField type=date renders a real date input with its value (ecipera
     `the YYYY-MM-DD value contract must be preserved in: ${input}`,
   );
 });
-test("SSR: a plain TextField does not render type=date (eciperay#334)", async () => {
+void test("SSR: a plain TextField does not render type=date (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="Title" value="Plan" placeholder="Plan title" onChangeText={noop} />,
   );
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the rendered fixture always renders this input first
   const input = inputTags(html)[0]!;
   assert.ok(!input.includes('type="date"'), `unexpected type="date" in: ${input}`);
 });
-test("SSR: the default placeholder color is the theme textMuted color (eciperay#334)", async () => {
+void test("SSR: the default placeholder color is the theme textMuted color (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField label="Title" value="" placeholder="Plan title" onChangeText={noop} />,
@@ -197,7 +216,7 @@ test("SSR: the default placeholder color is the theme textMuted color (eciperay#
   const [input] = inputTags(html);
   assert.equal(placeholderColorOf(html, input), "var(--textMuted)");
 });
-test("SSR: a caller placeholderTextColor wins over the default (eciperay#334)", async () => {
+void test("SSR: a caller placeholderTextColor wins over the default (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
@@ -211,7 +230,7 @@ test("SSR: a caller placeholderTextColor wins over the default (eciperay#334)", 
   const [input] = inputTags(html);
   assert.equal(placeholderColorOf(html, input), "#123456");
 });
-test("SSR: a changed TextField defaults its placeholder to warning10 for contrast on the warning wash (eciperay#334)", async () => {
+void test("SSR: a changed TextField defaults its placeholder to warning10 for contrast on the warning wash (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
@@ -225,7 +244,7 @@ test("SSR: a changed TextField defaults its placeholder to warning10 for contras
   const [input] = inputTags(html);
   assert.equal(placeholderColorOf(html, input), "#78350f");
 });
-test("SSR: a caller placeholderTextColor wins on a changed field too (eciperay#334)", async () => {
+void test("SSR: a caller placeholderTextColor wins on a changed field too (eciperay#334)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(
     <TextField
@@ -240,7 +259,7 @@ test("SSR: a caller placeholderTextColor wins on a changed field too (eciperay#3
   const [input] = inputTags(html);
   assert.equal(placeholderColorOf(html, input), "#123456");
 });
-test("SSR: MealPlanFormPage renders exactly two date inputs, Starts on and Ends on (eciperay#334)", async () => {
+void test("SSR: MealPlanFormPage renders exactly two date inputs, Starts on and Ends on (eciperay#334)", async () => {
   const { MealPlanFormPage } = await loadRuntime();
   const html = await renderToHtml(<MealPlanFormPage {...mealPlanFormProps()} />);
   const inputs = inputTags(html);

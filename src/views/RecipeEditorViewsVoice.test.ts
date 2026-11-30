@@ -27,23 +27,84 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type StringVoiceSection = Record<string, string>;
+
+type IngredientRowVoice = {
+  quantityPlaceholder: string;
+  unitPlaceholder: string;
+  namePlaceholder: string;
+  removeLabel: string;
+  quantityLabel: (position: number) => string;
+  unitLabel: (position: number) => string;
+  nameLabel: (position: number) => string;
+  removeIngredientLabel: (position: number) => string;
+};
+
+type InstructionRowVoice = {
+  removeLabel: string;
+  stepLabel: (position: number) => string;
+  removeStepLabel: (position: number) => string;
+};
+
+type FixtureVoice = {
+  recipeImageView: StringVoiceSection;
+  recipeIngredientListView: StringVoiceSection;
+  recipeIngredientRowView: IngredientRowVoice;
+  recipeInstructionListView: StringVoiceSection;
+  recipeInstructionRowView: InstructionRowVoice;
+};
+
+type TestRuntime = {
+  h: (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  fixtureVoicePseudoLocale: FixtureVoice;
+  RecipeImageView: TestComponent;
+  RecipeIngredientListView: TestComponent;
+  RecipeInstructionListView: TestComponent;
+  ScaledIngredientsView: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const reactModule = await import("react");
+    const h = reactModule.createElement as TestRuntime["h"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const fixtures: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, ...fixtures, ...distRuntime };
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const fixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: distRuntime.baseTheme,
+      fixtureVoice: fixtures.fixtureVoice as FixtureVoice,
+      fixtureVoicePseudoLocale: fixtures.fixtureVoicePseudoLocale as FixtureVoice,
+      RecipeImageView: distRuntime.RecipeImageView as TestComponent,
+      RecipeIngredientListView: distRuntime.RecipeIngredientListView as TestComponent,
+      RecipeInstructionListView: distRuntime.RecipeInstructionListView as TestComponent,
+      ScaledIngredientsView: distRuntime.ScaledIngredientsView as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function render(element: any, withVoice = true): Promise<string> {
+async function render(element: ReactNode, withVoice = true): Promise<string> {
   const {
     h,
     renderToString,
@@ -61,7 +122,7 @@ async function render(element: any, withVoice = true): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
+void test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
   const { h, RecipeImageView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeImageView;
   const base = {
@@ -98,7 +159,7 @@ test("RecipeImageView renders its defaults and chrome from the voice object", as
   assert.ok(busy.includes(v.generatingLabel), "the generating label renders");
 });
 
-test("RecipeIngredientListView and its rows render their names from the voice object", async () => {
+void test("RecipeIngredientListView and its rows render their names from the voice object", async () => {
   const { h, RecipeIngredientListView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeIngredientListView;
   const rowVoice = fixtureVoice.recipeIngredientRowView;
@@ -126,7 +187,7 @@ test("RecipeIngredientListView and its rows render their names from the voice ob
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });
 
-test("RecipeInstructionListView and its rows render their names from the voice object", async () => {
+void test("RecipeInstructionListView and its rows render their names from the voice object", async () => {
   const { h, RecipeInstructionListView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.recipeInstructionListView;
   const rowVoice = fixtureVoice.recipeInstructionRowView;
@@ -146,19 +207,20 @@ test("RecipeInstructionListView and its rows render their names from the voice o
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });
 
-test("the en-XA fixture voice pseudo-localizes formatter results, not just plain strings", async () => {
+void test("the en-XA fixture voice pseudo-localizes formatter results, not just plain strings", async () => {
   const { fixtureVoice, fixtureVoicePseudoLocale } = await loadRuntime();
   const plain = fixtureVoice.recipeIngredientRowView.quantityLabel(2);
   const pseudo = fixtureVoicePseudoLocale.recipeIngredientRowView.quantityLabel(2);
   assert.notEqual(pseudo, plain);
   assert.ok(pseudo.includes("⟦"), "the formatter result is pseudo-localized");
   assert.ok(
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- boolean assertion disjunction; ?? does not apply to booleans.
     pseudo.replaceAll("⟦", "").replaceAll("⟧", "").includes(plain) || pseudo.length > plain.length,
     "the pseudo-localized result derives from the plain result",
   );
 });
 
-test("ScaledIngredientsView reads no voice slots — its heading and lines are caller-composed", async () => {
+void test("ScaledIngredientsView reads no voice slots — its heading and lines are caller-composed", async () => {
   const { h, ScaledIngredientsView } = await loadRuntime();
   const html = await render(
     h(ScaledIngredientsView, { heading: "Ingredients · 4 servings", lines: ["1 lb chicken"] }),

@@ -91,7 +91,7 @@ function declaredTitle(source: string) {
   return match ? match[1] : null;
 }
 
-test("every page story is nested under its app's category (#70)", () => {
+void test("every page story is nested under its app's category (#70)", () => {
   for (const [file, title] of categorized) {
     assert.equal(
       declaredTitle(readPagesFile(file)),
@@ -101,12 +101,13 @@ test("every page story is nested under its app's category (#70)", () => {
   }
 });
 
-test("no page story keeps a flat Pages/<Page> title (#70)", () => {
+void test("no page story keeps a flat Pages/<Page> title (#70)", () => {
   for (const [file] of [...categorized, ...demoCollections]) {
     const title = declaredTitle(readPagesFile(file));
     assert.ok(
       title === "Pages/Eciperay" ||
         title === "Pages/Memorize" ||
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- boolean title-match disjunction; ?? does not apply to booleans.
         title?.startsWith("Pages/Eciperay/") ||
         title?.startsWith("Pages/Memorize/"),
       `${file} declares "${title}" — page stories live only under Pages/Eciperay or Pages/Memorize (#70)`,
@@ -114,7 +115,7 @@ test("no page story keeps a flat Pages/<Page> title (#70)", () => {
   }
 });
 
-test("the demo collections keep the two category titles (#70)", () => {
+void test("the demo collections keep the two category titles (#70)", () => {
   for (const [file, title] of demoCollections) {
     assert.equal(
       declaredTitle(readPagesFile(file)),

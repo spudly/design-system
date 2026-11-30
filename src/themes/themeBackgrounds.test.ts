@@ -27,33 +27,43 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const { eciperayTheme, memorizeTheme, createTamaguiConfig }: Record<string, any> =
-  await loadInternalDist();
+type BrandTheme = {
+  semantic: { background: string; surface: string; text: string; textMuted: string };
+};
 
-function rgb(hex: any) {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const { eciperayTheme, memorizeTheme, createTamaguiConfig } = (await loadInternalDist()) as unknown as {
+  eciperayTheme: BrandTheme;
+  memorizeTheme: BrandTheme;
+  createTamaguiConfig: (theme: BrandTheme) => {
+    themes: { light: { background: { val: string } } };
+  };
+};
+
+function rgb(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  return [r ?? 0, g ?? 0, b ?? 0];
 }
 
-function distance(a: any, b: any) {
+function distance(a: string, b: string) {
   const ca = rgb(a);
   const cb = rgb(b);
   return Math.hypot(ca[0] - cb[0], ca[1] - cb[1], ca[2] - cb[2]);
 }
 
-function luminance(hex: any) {
+function luminance(hex: string) {
   const [r, g, b] = rgb(hex).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
 }
 
-function contrast(a: any, b: any) {
+function contrast(a: string, b: string) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-test("each brand theme carries its exact brief background", () => {
+void test("each brand theme carries its exact brief background", () => {
   assert.equal(eciperayTheme.semantic.background, "#faf6f0", "Warm Harvest keeps its warm cream");
   assert.equal(
     memorizeTheme.semantic.background,
@@ -62,7 +72,7 @@ test("each brand theme carries its exact brief background", () => {
   );
 });
 
-test("Quiet Dawn text keeps AA contrast on the brief background", () => {
+void test("Quiet Dawn text keeps AA contrast on the brief background", () => {
   const { background, surface, text, textMuted } = memorizeTheme.semantic;
   assert.ok(contrast(text, background) >= 7, `text contrast ${contrast(text, background)}`);
   assert.ok(
@@ -75,7 +85,7 @@ test("Quiet Dawn text keeps AA contrast on the brief background", () => {
   );
 });
 
-test("the registered Quiet Dawn light theme carries the new background", () => {
+void test("the registered Quiet Dawn light theme carries the new background", () => {
   const config = createTamaguiConfig(memorizeTheme);
   assert.equal(config.themes.light.background.val, "#faf8f2");
 });

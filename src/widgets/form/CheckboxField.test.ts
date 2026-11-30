@@ -27,8 +27,8 @@ const source = readFileSync(
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("CheckboxField is exported from the built internal components barrel; CheckRow is retired", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("CheckboxField is exported from the built internal components barrel; CheckRow is retired", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.CheckboxField,
     "function",
@@ -37,7 +37,7 @@ test("CheckboxField is exported from the built internal components barrel; Check
   assert.equal(dist.CheckRow, undefined, "CheckRow must no longer be exported (#713)");
 });
 
-test("the box is unfilled in both states with a $primary outline and a $primary glyph (#713)", () => {
+void test("the box is unfilled in both states with a $primary outline and a $primary glyph (#713)", () => {
   // #746: the box is a function component rendering Row — the
   // unfilled/$primary treatment is pinned on its props.
   assert.match(
@@ -47,18 +47,18 @@ test("the box is unfilled in both states with a $primary outline and a $primary 
   assert.match(code, /color: "\$primary",\s+fontSize: tokens\.typography\.fontSize\.sm,/);
   assert.ok(!code.includes("$onPrimary"), "the glyph is no longer white on a filled box");
   assert.ok(
-    !/checked \? "\$primary" : "\$textMuted"/.test(code),
+    !code.includes('checked ? "$primary" : "$textMuted"'),
     "the outline no longer changes color between states",
   );
-  assert.ok(!/backgroundColor=\{checked/.test(code), "the box no longer fills when checked");
+  assert.ok(!code.includes('backgroundColor={checked'), "the box no longer fills when checked");
 });
 
-test("the list shape's accessible name composes the detail after the label (the row family's rule)", () => {
+void test("the list shape's accessible name composes the detail after the label (the row family's rule)", () => {
   assert.match(code, /const accessibleName = detail \? `\$\{label\}, \$\{detail\}` : label;/);
   assert.match(code, /"aria-label": accessibilityLabel \?\? accessibleName/);
 });
 
-test("the detail renders as one muted segment after the middle-dot separator", () => {
+void test("the detail renders as one muted segment after the middle-dot separator", () => {
   assert.match(code, /\{detail \? \(/);
   assert.match(code, /· \{detail\}/);
   assert.ok(
@@ -67,7 +67,7 @@ test("the detail renders as one muted segment after the middle-dot separator", (
   );
 });
 
-test("strikethrough is opt-in via strikeWhenChecked (option A); the default does not strike", () => {
+void test("strikethrough is opt-in via strikeWhenChecked (option A); the default does not strike", () => {
   assert.match(code, /const struck = checked && strikeWhenChecked;/);
   assert.match(code, /textDecorationLine=\{struck \? "line-through" : "none"\}/);
   // The nested label carries its own mute: Text's base style
@@ -79,7 +79,7 @@ test("strikethrough is opt-in via strikeWhenChecked (option A); the default does
   );
 });
 
-test("the whole row is the press target in the list shape; the checkbox stays the single a11y stop", () => {
+void test("the whole row is the press target in the list shape; the checkbox stays the single a11y stop", () => {
   assert.match(code, /onPress=\{disabled \? undefined : toggle\}/);
   assert.match(
     code,
@@ -87,11 +87,11 @@ test("the whole row is the press target in the list shape; the checkbox stays th
   );
 });
 
-test("the separator renders the hairline in the list shape", () => {
+void test("the separator renders the hairline in the list shape", () => {
   assert.match(code, /borderBottomWidth: 1, borderBottomColor: tokens\.colors\.gray\.gray2/);
 });
 
-test("the box aligns to the label's first line via a first-line-height container, no padding nudge", () => {
+void test("the box aligns to the label's first line via a first-line-height container, no padding nudge", () => {
   assert.match(
     code,
     /const FIRST_LINE_HEIGHT = tokens\.typography\.fontSize\.md \* tokens\.typography\.lineHeight\.normal;/,
@@ -102,6 +102,6 @@ test("the box aligns to the label's first line via a first-line-height container
   // fix round).
   assert.match(code, /const FIRST_LINE_BOX_CONTAINER_HEIGHT = FIRST_LINE_HEIGHT - 8;/);
   assert.match(code, /<Row\s+height=\{FIRST_LINE_BOX_CONTAINER_HEIGHT\}\s+middle\s+center\s*>/);
-  assert.ok(!/paddingTop/.test(code), "no hand-tuned paddingTop offset (#713)");
-  assert.ok(!/margin/.test(code), "CheckboxField must not carry margins (#119)");
+  assert.ok(!code.includes('paddingTop'), "no hand-tuned paddingTop offset (#713)");
+  assert.ok(!code.includes('margin'), "CheckboxField must not carry margins (#119)");
 });

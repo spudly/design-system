@@ -19,7 +19,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const componentsDir = join(here, "../..", "src", "widgets");
 function readCode(name: string) {
@@ -29,8 +32,8 @@ function readCode(name: string) {
 }
 const brandLink = readCode("actions/BrandLink.tsx");
 const footer = readCode("content/BigFooter.tsx");
-test("BrandLink is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("BrandLink is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.BrandLink,
     "function",
@@ -47,7 +50,7 @@ test("BrandLink is exported from the built internal components barrel", async ()
     assert.equal(dist[name], undefined, `${name} must no longer be exported (#473)`);
   }
 });
-test("BrandLink is a real anchor carrying the href, in the wordmark treatment", () => {
+void test("BrandLink is a real anchor carrying the href, in the wordmark treatment", () => {
   assert.match(brandLink, /fontSize: tokens\.typography\.fontSize\.lg/);
   assert.match(brandLink, /fontWeight: tokens\.typography\.fontWeight\.semibold/);
   assert.match(brandLink, /color: "\$primary"/);
@@ -63,7 +66,7 @@ test("BrandLink is a real anchor carrying the href, in the wordmark treatment", 
     "a component named *Link carrying the link role is a real link — no press callback (Stephen's ruling, PR #311)",
   );
 });
-test("BigFooter is the public pages' footer (#410)", () => {
+void test("BigFooter is the public pages' footer (#410)", () => {
   // BigFooter covers every page-frame use (every page renders it
   // through BigFooterShell), and it stays unexported from the
   // package root.
@@ -83,24 +86,53 @@ test("BigFooter is the public pages' footer (#410)", () => {
     "no press callbacks survive on links (Stephen's ruling)",
   );
 });
-let runtimePromise;
-function loadRuntime() {
+type BrandLinkComponent = import("react").ComponentType<{ label: string; href: string }>;
+type BigFooterDataLike = {
+  brand: { label: string; href: string };
+  columns: { title: string; links: { label: string; href: string }[] }[];
+  storeLinks: never[];
+  socialLinks: never[];
+};
+type BigFooterComponent = import("react").ComponentType<{ footer: BigFooterDataLike }>;
+type ProviderComponent = import("react").ComponentType<{
+  config?: unknown;
+  defaultTheme?: string;
+  children?: ReactNode;
+}>;
+type Runtime = {
+  React: (typeof import("react"))["default"];
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: ProviderComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  BrandLink: BrandLinkComponent;
+  BigFooter: BigFooterComponent;
+};
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
     const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const { BigFooter }: Record<string, unknown> =
+      await import("../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
+      TamaguiProvider: TamaguiProvider as ProviderComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      BrandLink: dist.BrandLink as BrandLinkComponent,
+      BigFooter: BigFooter as BigFooterComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -111,17 +143,15 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-test("SSR: BrandLink renders as a real anchor carrying the given href", async () => {
+void test("SSR: BrandLink renders as a real anchor carrying the given href", async () => {
   const { BrandLink } = await loadRuntime();
   const html = await renderToHtml(<BrandLink label="Eciperay" href="/" />);
   assert.ok(/<a [^>]*href="\//.test(html), "the wordmark is an anchor carrying the href");
   assert.ok(html.includes("Eciperay"), "the wordmark label renders");
-  assert.ok(!/<button/.test(html), "the wordmark must not render as a button");
+  assert.ok(!html.includes("<button"), "the wordmark must not render as a button");
 });
-test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
-  const {} = await loadRuntime();
-  const { BigFooter }: Record<string, any> =
-    await import("../../dist/widgets/content/BigFooter.js");
+void test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
+  const { BigFooter } = await loadRuntime();
   const html = await renderToHtml(
     <BigFooter
       footer={{

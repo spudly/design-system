@@ -14,28 +14,29 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
 const here = dirname(fileURLToPath(import.meta.url));
-function codeOf(rel: string) {{
+function codeOf(rel: string) {
   const source = readFileSync(join(here, "../../..", rel), "utf8");
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}}
+}
 
 const code = codeOf("src/widgets/form/RadioOptionGroup.tsx");
 const stories = codeOf("src/widgets/form/RadioOptionGroup.stories.tsx");
-test("RadioOptionGroup declares disabled defaulting false (#801)", () => {
+void test("RadioOptionGroup declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
   assert.match(code, /disabled = false/);
 });
-test("disabled disables the whole group and every option, dimmed (#801)", () => {
+void test("disabled disables the whole group and every option, dimmed (#801)", () => {
   assert.match(code, /disabled=\{disabled\}/);
   assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
   assert.match(code, /aria-disabled=\{disabled \|\| undefined\}/);
 });
-test("a disabled group never forwards a selection; its labels carry no press handler (#801)", () => {
+void test("a disabled group never forwards a selection; its labels carry no press handler (#801)", () => {
   assert.match(code, /if \(disabled\) \{\s*return;/);
   assert.match(code, /disabled\s*\?\s*undefined/);
 });
-test("RadioOptionGroup has a Disabled story (#801)", () => {
+void test("RadioOptionGroup has a Disabled story (#801)", () => {
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled/);
 });

@@ -20,9 +20,18 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const toolsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "tools", "visualRegression");
-const { parseStoryIndex, launchAndReadStoryIndex } = await import(join(toolsDir, "device.mjs"));
+type StoryIndexEntry = { id: string };
+type DeviceModule = {
+  parseStoryIndex: (logs: string) => StoryIndexEntry[];
+  launchAndReadStoryIndex: (config: {
+    packageName: string;
+    indexTimeoutMs: number;
+  }) => Promise<StoryIndexEntry[] | null>;
+};
+const deviceModule = (await import(join(toolsDir, "device.mjs"))) as DeviceModule;
+const { parseStoryIndex, launchAndReadStoryIndex } = deviceModule;
 
-test("parseStoryIndex extracts story ids in order", () => {
+void test("parseStoryIndex extracts story ids in order", () => {
   const logs = [
     "DSVR INDEX_BEGIN 2",
     "DSVR INDEX_ITEM pages-eciperay-homepage--empty",
@@ -36,7 +45,7 @@ test("parseStoryIndex extracts story ids in order", () => {
   ]);
 });
 
-test("parseStoryIndex dedupes a repeated boot log, first occurrence wins", () => {
+void test("parseStoryIndex dedupes a repeated boot log, first occurrence wins", () => {
   const logs = [
     "DSVR INDEX_ITEM pages-eciperay-recipespage--default",
     "DSVR INDEX_ITEM pages-eciperay-recipespage--empty",
@@ -48,7 +57,7 @@ test("parseStoryIndex dedupes a repeated boot log, first occurrence wins", () =>
   ]);
 });
 
-test("parseStoryIndex returns an empty list when the index never logged", () => {
+void test("parseStoryIndex returns an empty list when the index never logged", () => {
   assert.deepEqual(parseStoryIndex("ReactNativeJS: something else entirely"), []);
 });
 
@@ -77,7 +86,7 @@ fi
 exit 0
 `;
 
-function installFakeAdb(indexOnLaunch: any) {
+function installFakeAdb(indexOnLaunch: number) {
   const dir = mkdtempSync(join(tmpdir(), "dsvr-fake-adb-"));
   const shim = join(dir, "adb");
   writeFileSync(shim, FAKE_ADB);
@@ -101,7 +110,7 @@ function installFakeAdb(indexOnLaunch: any) {
 
 const CONFIG = { packageName: "dev.spudly.designsystem.storybook", indexTimeoutMs: 1500 };
 
-test("launchAndReadStoryIndex relaunches once when the first launch never logs its index", async () => {
+void test("launchAndReadStoryIndex relaunches once when the first launch never logs its index", async () => {
   const restore = installFakeAdb(2);
   try {
     const stories = await launchAndReadStoryIndex(CONFIG);
@@ -111,7 +120,7 @@ test("launchAndReadStoryIndex relaunches once when the first launch never logs i
   }
 });
 
-test("launchAndReadStoryIndex returns the index from a healthy first launch", async () => {
+void test("launchAndReadStoryIndex returns the index from a healthy first launch", async () => {
   const restore = installFakeAdb(1);
   try {
     const stories = await launchAndReadStoryIndex(CONFIG);
@@ -121,7 +130,7 @@ test("launchAndReadStoryIndex returns the index from a healthy first launch", as
   }
 });
 
-test("launchAndReadStoryIndex gives up after the one relaunch when the index never arrives", async () => {
+void test("launchAndReadStoryIndex gives up after the one relaunch when the index never arrives", async () => {
   const restore = installFakeAdb(0);
   try {
     const stories = await launchAndReadStoryIndex(CONFIG);

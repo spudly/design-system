@@ -44,7 +44,7 @@ function codeOf(rel: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
-function count(code: string, literal: any) {
+function count(code: string, literal: string) {
   return code.split(literal).length - 1;
 }
 
@@ -76,7 +76,7 @@ const FAMILY: [string, string, number][] = [
 ];
 
 for (const [rel, flag, expectedCount] of FAMILY) {
-  test(`${rel}: every decorative text is hidden from Android accessibility too`, () => {
+  void test(`${rel}: every decorative text is hidden from Android accessibility too`, () => {
     const code = codeOf(rel);
     const accessibleCount = count(code, `accessible={${flag} ? false : undefined}`);
     const hiddenCount = count(
@@ -101,7 +101,7 @@ for (const [rel, flag, expectedCount] of FAMILY) {
   });
 }
 
-test("TextActionCardRow's native overlay label composes the subtitle; the web anchor keeps its title-only label", () => {
+void test("TextActionCardRow's native overlay label composes the subtitle; the web anchor keeps its title-only label", () => {
   const code = codeOf("src/widgets/content/TextActionCardRow.tsx");
   // The matched source literal itself contains template
   // placeholders; interpolate the "$" signs so this file's lint

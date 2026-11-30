@@ -17,21 +17,22 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "RatingsCard.tsx"), "utf8");
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("RatingsCard is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
-  const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-  const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+void test("RatingsCard is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.RatingsCard,
     "function",
     "RatingsCard must be exported from the internal components barrel",
   );
 });
-test("the viewer's star input keeps the adapter's clear-on-repress and pending semantics", () => {
+void test("the viewer's star input keeps the adapter's clear-on-repress and pending semantics", () => {
   assert.match(
     code,
     /onChange\(value === star \? null : star\)/,
@@ -52,28 +53,45 @@ test("the viewer's star input keeps the adapter's clear-on-repress and pending s
 // Runtime (SSR) pins for #316 at the card surface: a pending
 // rating's stars are out of the tab order and announced disabled;
 // a handler-less (read-only) card renders no star controls at all.
-let runtimePromise;
-function loadRuntime() {
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+
+type Runtime = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  RatingsCard: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const dist: Record<string, any> = await loadInternalDist();
-    const voiceFixtures: Record<string, any> = await import("../../../dist/voice/fixtures.js");
-    const voiceModule: Record<string, any> = await import("../../../dist/voice/index.js");
+    const React: unknown = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: Runtime["renderToString"];
+    };
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider,
-      ...dist,
-      ...voiceFixtures,
-      ...voiceModule,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
+      fixtureVoice: voiceFixtures.fixtureVoice,
+      RatingsCard: dist.RatingsCard as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode): Promise<string> {
   const {
     renderToString,
     TamaguiProvider,
@@ -94,7 +112,7 @@ const community = {
   stars: "★★★★☆",
   label: "4.6 (9)",
 };
-test("SSR: a pending card's stars are unfocusable and announced disabled (#316)", async () => {
+void test("SSR: a pending card's stars are unfocusable and announced disabled (#316)", async () => {
   const { RatingsCard } = await loadRuntime();
   const html = await renderToHtml(
     <RatingsCard
@@ -130,7 +148,7 @@ test("SSR: a pending card's stars are unfocusable and announced disabled (#316)"
     html.match(new RegExp(`<[a-z]+[^>]*class="[^"]*${opacityClass}[^"]*"[^>]*>`, "g")) ?? [];
   assert.equal(dimmedTags.length, 1, "pending dims exactly one element (no stacked 0.5s)");
 });
-test("SSR: a read-only card renders no focusable star controls (#316)", async () => {
+void test("SSR: a read-only card renders no focusable star controls (#316)", async () => {
   const { RatingsCard } = await loadRuntime();
   const html = await renderToHtml(
     <RatingsCard
@@ -149,7 +167,7 @@ test("SSR: a read-only card renders no focusable star controls (#316)", async ()
   );
   assert.ok(html.includes('aria-label="Rated 4 out of 5 stars"'), "the static display is named");
 });
-test("stale ratings and the empty community state render their copy", () => {
+void test("stale ratings and the empty community state render their copy", () => {
   assert.match(
     code,
     /voice\.ratingsCard\.staleCommunityRatingHint/,

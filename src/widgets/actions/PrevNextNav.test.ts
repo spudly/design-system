@@ -28,18 +28,18 @@ function codeOf(rel: string) {
 
 const code = codeOf("src/widgets/actions/PrevNextNav.tsx");
 
-test("PrevNextNav declares backDisabled alongside nextDisabled (#158)", () => {
+void test("PrevNextNav declares backDisabled alongside nextDisabled (#158)", () => {
   assert.match(code, /backDisabled\?: boolean/);
   assert.match(code, /nextDisabled\?: boolean/);
   assert.match(code, /backDisabled = false/);
 });
 
-test("backDisabled is passed to the Back ghost button (#158)", () => {
+void test("backDisabled is passed to the Back ghost button (#158)", () => {
   assert.match(code, /<Button ghost onPress=\{onBack\} disabled=\{backDisabled\}>/);
   assert.match(code, /<Button variant="primary" onPress=\{onNext\} disabled=\{nextDisabled\}>/);
 });
 
-test("omitting onBack still hides the Back button (#158)", () => {
+void test("omitting onBack still hides the Back button (#158)", () => {
   assert.match(code, /\{onBack \? \(/);
   assert.match(
     code,

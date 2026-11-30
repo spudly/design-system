@@ -22,23 +22,85 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { loadInternalDist } from "../../test/internalDist.js";
 
-let runtimePromise: Promise<Record<string, any>> | undefined;
-function loadRuntime() {
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type StringVoiceSection = Record<string, string>;
+
+type FamilySharingVoice = StringVoiceSection & {
+  addedLabel: (date: string) => string;
+  removeLabelFor: (grantLabel: string) => string;
+};
+
+type ShowLessVoice = StringVoiceSection & {
+  undoLabelFor: (recipeTitle: string) => string;
+};
+
+type FixtureVoice = {
+  accessTokensPanel: StringVoiceSection;
+  accountDataView: StringVoiceSection;
+  feedbackPreferenceView: StringVoiceSection;
+  authorDisplayView: StringVoiceSection;
+  familySharingView: FamilySharingVoice;
+  showLessView: ShowLessVoice;
+  subscriptionView: StringVoiceSection;
+  transferRecipesView: StringVoiceSection;
+};
+
+type TestRuntime = {
+  h: (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  fixtureVoice: FixtureVoice;
+  AccessTokensPanel: TestComponent;
+  AccountDataView: TestComponent;
+  FeedbackPreferenceView: TestComponent;
+  AuthorDisplayView: TestComponent;
+  FamilySharingView: TestComponent;
+  ShowLessView: TestComponent;
+  SubscriptionView: TestComponent;
+  TransferRecipesView: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const { createElement: h } = await import("react");
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
+    const reactModule = await import("react");
+    const h = reactModule.createElement as TestRuntime["h"];
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
     const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, any> = await import("../../dist/voice/index.js");
-    const { fixtureVoice }: Record<string, any> = await import("../../dist/voice/fixtures.js");
-    return { h, renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, ...distRuntime };
+    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
+    const fixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    return {
+      h,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: distRuntime.baseTheme,
+      fixtureVoice: fixtures.fixtureVoice as FixtureVoice,
+      AccessTokensPanel: distRuntime.AccessTokensPanel as TestComponent,
+      AccountDataView: distRuntime.AccountDataView as TestComponent,
+      FeedbackPreferenceView: distRuntime.FeedbackPreferenceView as TestComponent,
+      AuthorDisplayView: distRuntime.AuthorDisplayView as TestComponent,
+      FamilySharingView: distRuntime.FamilySharingView as TestComponent,
+      ShowLessView: distRuntime.ShowLessView as TestComponent,
+      SubscriptionView: distRuntime.SubscriptionView as TestComponent,
+      TransferRecipesView: distRuntime.TransferRecipesView as TestComponent,
+    };
   })();
   return runtimePromise;
 }
 
-async function renderWithVoice(element: any): Promise<string> {
+async function renderWithVoice(element: ReactNode): Promise<string> {
   const {
     h,
     renderToString,
@@ -63,7 +125,7 @@ async function renderWithVoice(element: any): Promise<string> {
 
 const noop = () => { /* noop */ };
 
-test("AccessTokensPanel renders its chrome from the voice object", async () => {
+void test("AccessTokensPanel renders its chrome from the voice object", async () => {
   const { h, AccessTokensPanel, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.accessTokensPanel;
   const base = {
@@ -94,7 +156,7 @@ test("AccessTokensPanel renders its chrome from the voice object", async () => {
   }
 });
 
-test("AccountDataView renders its defaults from the voice object, and caller props win", async () => {
+void test("AccountDataView renders its defaults from the voice object, and caller props win", async () => {
   const { h, AccountDataView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.accountDataView;
   const base = { onExportData: noop, onDeleteAccount: noop };
@@ -112,7 +174,7 @@ test("AccountDataView renders its defaults from the voice object, and caller pro
   assert.ok(!caller.includes(v.title), "the voice default is displaced by the caller prop");
 });
 
-test("FeedbackPreferenceView renders its defaults from the voice object", async () => {
+void test("FeedbackPreferenceView renders its defaults from the voice object", async () => {
   const { h, FeedbackPreferenceView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.feedbackPreferenceView;
   const base = {
@@ -145,7 +207,7 @@ test("FeedbackPreferenceView renders its defaults from the voice object", async 
   }
 });
 
-test("AuthorDisplayView renders its defaults from the voice object, and caller props win", async () => {
+void test("AuthorDisplayView renders its defaults from the voice object, and caller props win", async () => {
   const { h, AuthorDisplayView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.authorDisplayView;
   const base = {
@@ -162,7 +224,7 @@ test("AuthorDisplayView renders its defaults from the voice object, and caller p
   assert.ok(!caller.includes(v.title), "the voice default is displaced by the caller prop");
 });
 
-test("FamilySharingView renders its defaults from the voice object", async () => {
+void test("FamilySharingView renders its defaults from the voice object", async () => {
   const { h, FamilySharingView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.familySharingView;
   const base = {
@@ -194,7 +256,7 @@ test("FamilySharingView renders its defaults from the voice object", async () =>
   assert.ok(loading.includes(v.loadingLabel), "the loading label renders from the voice object");
 });
 
-test("ShowLessView renders its defaults from the voice object", async () => {
+void test("ShowLessView renders its defaults from the voice object", async () => {
   const { h, ShowLessView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.showLessView;
   const base = {
@@ -213,7 +275,7 @@ test("ShowLessView renders its defaults from the voice object", async () => {
   assert.ok(!failed.includes(v.emptyMessage), "a failed load does not render as empty");
 });
 
-test("SubscriptionView renders its defaults from the voice object", async () => {
+void test("SubscriptionView renders its defaults from the voice object", async () => {
   const { h, SubscriptionView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.subscriptionView;
   const base = { onManage: noop, onRefresh: noop, portalUrl: "https://example.com/portal" };
@@ -228,7 +290,7 @@ test("SubscriptionView renders its defaults from the voice object", async () => 
   assert.ok(pending.includes(v.refreshPendingLabel), "the refresh pending label renders");
 });
 
-test("TransferRecipesView renders its defaults from the voice object", async () => {
+void test("TransferRecipesView renders its defaults from the voice object", async () => {
   const { h, TransferRecipesView, fixtureVoice } = await loadRuntime();
   const v = fixtureVoice.transferRecipesView;
   const exportPicker = {

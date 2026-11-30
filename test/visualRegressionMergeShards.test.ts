@@ -17,7 +17,23 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { mergeShards } = await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.mjs"));
+
+type MergeResult = { verdict: string; missing: number; diffs: number; shards: number };
+type MergeShardsArgs = {
+  shardsDir: string;
+  expected: number;
+  outDir: string;
+  outNarrowDir: string;
+};
+type MergeShardsFn = (args: MergeShardsArgs) => MergeResult;
+type CaptureSummary = { captured: number; compared: number; failed: string[] };
+
+const { mergeShards } = (await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.mjs"))) as {
+  mergeShards: MergeShardsFn;
+};
+
+const parseSummary = (path: string): CaptureSummary =>
+  JSON.parse(readFileSync(path, "utf8")) as CaptureSummary;
 
 type ShardSpec = {
   verdict: string;
@@ -31,14 +47,15 @@ type ShardSpec = {
 // Build a synthetic downloaded-artifacts tree: one
 // dsvr-shard-<i> directory per spec, in the shape
 // actions/download-artifact + capture-compare.sh pr-shard produce.
+const put = (path: string, bytes: string) => {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, bytes);
+};
+
 function syntheticShards(specs: ShardSpec[]) {
   const root = mkdtempSync(join(tmpdir(), "dsvr-merge-shards-"));
   const shardsDir = join(root, "shards");
-  const put = (path: string, bytes: string) => {
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, bytes);
-  };
-  specs.forEach((spec, i) => {
+  for (const [i, spec] of specs.entries()) {
     const dir = join(shardsDir, `dsvr-shard-${i}`);
     for (const [setName, files] of [
       ["dsvr-out", spec.standard ?? []],
@@ -61,7 +78,7 @@ function syntheticShards(specs: ShardSpec[]) {
       join(dir, "dsvr-shard-result.json"),
       JSON.stringify({ verdict: spec.verdict, missing: spec.missing ?? 0, diffs: spec.diffs ?? 0 }),
     );
-  });
+  }
   return {
     shardsDir,
     outDir: join(root, "out"),
@@ -75,7 +92,7 @@ function merge(specs: ShardSpec[], expected = specs.length) {
   return { result, outDir, outNarrowDir };
 }
 
-test("clean shards merge to a clean verdict with the full capture union", () => {
+void test("clean shards merge to a clean verdict with the full capture union", () => {
   const { result, outDir, outNarrowDir } = merge([
     { verdict: "clean", standard: ["light/a.png"], narrow: ["light/n-narrow.png"] },
     { verdict: "clean", standard: ["light/b.png"], narrow: [] },
@@ -84,12 +101,12 @@ test("clean shards merge to a clean verdict with the full capture union", () => 
   assert.ok(existsSync(join(outDir, "actual/light/a.png")));
   assert.ok(existsSync(join(outDir, "actual/light/b.png")));
   assert.ok(existsSync(join(outNarrowDir, "actual/light/n-narrow.png")));
-  const summary = JSON.parse(readFileSync(join(outDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outDir, "summary.json"));
   assert.equal(summary.captured, 2);
   assert.equal(summary.compared, 2);
 });
 
-test("any regen shard makes the merged verdict regen, with counts summed", () => {
+void test("any regen shard makes the merged verdict regen, with counts summed", () => {
   const { result } = merge([
     { verdict: "clean" },
     { verdict: "regen", missing: 2, diffs: 3 },
@@ -98,19 +115,19 @@ test("any regen shard makes the merged verdict regen, with counts summed", () =>
   assert.deepEqual(result, { verdict: "regen", missing: 3, diffs: 3, shards: 3 });
 });
 
-test("merged summaries concatenate failure lists across shards", () => {
+void test("merged summaries concatenate failure lists across shards", () => {
   const { outDir } = merge([
     { verdict: "regen", failed: ["light/a.png: 1.000% pixels differ"] },
     { verdict: "regen", failed: ["light/b.png: 2.000% pixels differ"] },
   ]);
-  const summary = JSON.parse(readFileSync(join(outDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outDir, "summary.json"));
   assert.deepEqual(summary.failed, [
     "light/a.png: 1.000% pixels differ",
     "light/b.png: 2.000% pixels differ",
   ]);
 });
 
-test("a missing shard artifact refuses the merge", () => {
+void test("a missing shard artifact refuses the merge", () => {
   const { shardsDir, outDir, outNarrowDir } = syntheticShards([{ verdict: "clean" }]);
   assert.throws(
     () => mergeShards({ shardsDir, expected: 2, outDir, outNarrowDir }),
@@ -118,14 +135,14 @@ test("a missing shard artifact refuses the merge", () => {
   );
 });
 
-test("a shard with a non-diff failure refuses the merge", () => {
+void test("a shard with a non-diff failure refuses the merge", () => {
   assert.throws(
     () => merge([{ verdict: "clean" }, { verdict: "other" }]),
     /non-diff compare failure/,
   );
 });
 
-test("an unreadable or unknown shard verdict refuses the merge", () => {
+void test("an unreadable or unknown shard verdict refuses the merge", () => {
   assert.throws(() => merge([{ verdict: "green-ish" }]), /unknown verdict/);
   const { shardsDir, outDir, outNarrowDir } = syntheticShards([{ verdict: "clean" }]);
   writeFileSync(join(shardsDir, "dsvr-shard-0/dsvr-shard-result.json"), "not json");
@@ -135,7 +152,7 @@ test("an unreadable or unknown shard verdict refuses the merge", () => {
   );
 });
 
-test("the same capture produced by two shards refuses the merge", () => {
+void test("the same capture produced by two shards refuses the merge", () => {
   assert.throws(
     () =>
       merge([
@@ -146,12 +163,12 @@ test("the same capture produced by two shards refuses the merge", () => {
   );
 });
 
-test("a shard that captured nothing for a set still merges (empty set, present summary)", () => {
+void test("a shard that captured nothing for a set still merges (empty set, present summary)", () => {
   const { result, outNarrowDir } = merge([
     { verdict: "clean", standard: ["light/a.png"], narrow: [] },
     { verdict: "clean", standard: ["light/b.png"], narrow: [] },
   ]);
   assert.equal(result.verdict, "clean");
-  const summary = JSON.parse(readFileSync(join(outNarrowDir, "summary.json"), "utf8"));
+  const summary = parseSummary(join(outNarrowDir, "summary.json"));
   assert.equal(summary.captured, 0);
 });

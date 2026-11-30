@@ -22,35 +22,71 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { ComponentType, ReactNode } from "react";
+
 import { loadInternalDist } from "../../../test/internalDist.js";
+
+type TamaguiProviderType = ComponentType<{
+  config?: unknown;
+  defaultTheme?: string;
+  children?: ReactNode;
+}>;
+type ThumbnailType = ComponentType<{
+  src: string;
+  variant?: "hero" | "banner" | "row";
+  accessibilityLabel?: string;
+}>;
+type RenderToString = (element: ReactNode) => string;
+type Runtime = {
+  renderToString: RenderToString;
+  TamaguiProvider: TamaguiProviderType;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  Thumbnail: ThumbnailType;
+};
+
+function toRuntime(
+  renderToString: RenderToString,
+  TamaguiProvider: TamaguiProviderType,
+  dist: Record<string, unknown>,
+): Runtime {
+  return {
+    renderToString,
+    TamaguiProvider,
+    createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+    baseTheme: dist.baseTheme,
+    Thumbnail: dist.Thumbnail as ThumbnailType,
+  };
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(
   join(here, "../../..", "src", "widgets", "data", "Thumbnail.tsx"),
   "utf8",
 );
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-test("Thumbnail is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await loadInternalDist();
+void test("Thumbnail is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.Thumbnail,
     "function",
     "Thumbnail must be exported from the internal components barrel",
   );
 });
-test("ThumbnailProps is a type-only export from the built components barrel", () => {
+void test("ThumbnailProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ThumbnailProps/);
 });
-test("the contract is a URL, a presentation variant, and an optional accessible name", () => {
+void test("the contract is a URL, a presentation variant, and an optional accessible name", () => {
   assert.match(code, /src: string;/);
   assert.match(code, /variant\?: "hero" \| "banner" \| "row";/);
   assert.match(code, /accessibilityLabel\?: string;/);
 });
-test("the hero frame is aspect-preserving: the measured image ratio, clamped, with a 4:3 fallback (#721)", () => {
+void test("the hero frame is aspect-preserving: the measured image ratio, clamped, with a 4:3 fallback (#721)", () => {
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray1\}/);
   assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
   assert.match(code, /overflow="hidden"/);
-  assert.ok(!/height: 256,/.test(code), "the fixed 256px hero height is gone (#721)");
+  assert.ok(!code.includes('height: 256,'), "the fixed 256px hero height is gone (#721)");
   assert.match(code, /const HERO_FALLBACK_ASPECT = 4 \/ 3;/);
   assert.match(code, /const HERO_MIN_ASPECT = 0\.75;/);
   assert.match(code, /const HERO_MAX_ASPECT = 2\.25;/);
@@ -72,24 +108,24 @@ test("the hero frame is aspect-preserving: the measured image ratio, clamped, wi
     "the image still cover-fills the frame (#573) and reports its natural dimensions on load",
   );
 });
-test("the banner is the full-width 192px cover image with large rounded corners", () => {
+void test("the banner is the full-width 192px cover image with large rounded corners", () => {
   assert.match(code, /height: 192,/);
   assert.match(code, /objectFit: "cover",\s+borderRadius: tokens\.radii\.lg,/);
 });
-test("the row thumbnail is the 64px cover square on its gray well", () => {
+void test("the row thumbnail is the 64px cover square on its gray well", () => {
   assert.match(
     code,
     /width: "\$16",\s+height: "\$16",\s+objectFit: "cover",\s+borderRadius: tokens\.radii\.md,\s+backgroundColor: tokens\.colors\.gray\.gray1,/,
   );
 });
-test("a named image is exposed through the accessibility translator (Avatar's pattern)", () => {
+void test("a named image is exposed through the accessibility translator (Avatar's pattern)", () => {
   assert.match(
     code,
     /const a11yProps = accessibilityLabel\s+\? platformAccessibilityProps\(\{\s+accessible: true,\s+accessibilityRole: "image",\s+accessibilityLabel,\s+\}\)\s+: decorativeImageProps;/,
     "the label must route through platformAccessibilityProps so web gets role=img + aria-label, not a leaked accessibilityLabel attribute; an unnamed image takes the decorative props instead",
   );
 });
-test("a decorative image's alt is web-only (native exposure, #339)", () => {
+void test("a decorative image's alt is web-only (native exposure, #339)", () => {
   assert.match(
     code,
     /const decorativeImageProps = isWeb \? \(\{ alt: "" \} as const\) : \(\{\} as const\);/,
@@ -100,24 +136,20 @@ test("a decorative image's alt is web-only (native exposure, #339)", () => {
 // Runtime imports are lazy (inside the SSR test) so the
 // source-scan tests above still run and report when the build
 // output is missing or broken.
-let runtimePromise;
-function loadRuntime() {
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = await import("react-dom/server");
-    const { TamaguiProvider }: Record<string, any> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      ...distRuntime,
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: RenderToString;
     };
+    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
+    const distRuntime = await loadInternalDist();
+    return toRuntime(renderToString, TamaguiProvider, distRuntime);
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: any) {
+async function renderToHtml(element: ReactNode) {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -128,7 +160,7 @@ async function renderToHtml(element: any) {
   const styleEnd = html.lastIndexOf("</style>");
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
-test('SSR: an unnamed Thumbnail renders decorative on web — alt="" and no accessible name', async () => {
+void test('SSR: an unnamed Thumbnail renders decorative on web — alt="" and no accessible name', async () => {
   const { Thumbnail } = await loadRuntime();
   const html = await renderToHtml(<Thumbnail src="https://example.com/row.png" variant="row" />);
   assert.match(

@@ -33,8 +33,8 @@ const scrollShellCode = scrollShellSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("ScrollShell is exported from the built internal components barrel", async () => {
-  const dist: Record<string, any> = await import("../../../dist/widgets/index.js");
+void test("ScrollShell is exported from the built internal components barrel", async () => {
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
   assert.equal(
     typeof dist.ScrollShell,
     "function",
@@ -42,12 +42,12 @@ test("ScrollShell is exported from the built internal components barrel", async 
   );
 });
 
-test("ScrollShellProps is a type-only export from the built components barrel", () => {
+void test("ScrollShellProps is a type-only export from the built components barrel", () => {
   const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
   assert.match(types, /ScrollShellProps/);
 });
 
-test("ScrollShell paints the surface and scrolls its inset column through ScrollRegion", () => {
+void test("ScrollShell paints the surface and scrolls its inset column through ScrollRegion", () => {
   assert.match(scrollShellCode, /export type ScrollShellProps = \{\s+children: ReactNode;\s+\};/);
   // The frame is inlined (#741): the shell renders the retired
   // ScreenShell's surface column itself, with its #547 platform
@@ -66,7 +66,7 @@ test("ScrollShell paints the surface and scrolls its inset column through Scroll
   assert.ok(!scrollShellCode.includes("lineHeight"), "the shell must not set lineHeight");
 });
 
-test("ScrollShell caps and centers its column at the public column width (#473)", () => {
+void test("ScrollShell caps and centers its column at the public column width (#473)", () => {
   // The cap moved here from the retired PublicFrameLayout: the
   // shell's column is at most 768px wide and centered, so the
   // public recipe sections keep their measure on desktop while

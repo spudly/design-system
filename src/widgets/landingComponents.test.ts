@@ -50,8 +50,8 @@ const cardGrid = readCode("src/widgets/layout/CardGrid.tsx");
 
 const ELIMINATED = ["Hero", "CtaRow", "FeatureCard"];
 
-test("the landing components are not library components anymore", async () => {
-  const dist: Record<string, any> = await import("../../dist/widgets/index.js");
+void test("the landing components are not library components anymore", async () => {
+  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js") as Record<string, unknown>;
   for (const name of ELIMINATED) {
     assert.equal(
       dist[name],
@@ -77,7 +77,7 @@ test("the landing components are not library components anymore", async () => {
   assert.ok(!componentsBarrel.includes("CtaLink"), "the barrel must not export CtaLink");
 });
 
-test("the hero treatment lives in the page's hero Col: centered, 12px rhythm", () => {
+void test("the hero treatment lives in the page's hero Col: centered, 12px rhythm", () => {
   assert.match(page, /<Text variant="heading" textAlign="center">/);
   assert.match(page, /color="\$textMuted" textAlign="center"/);
   assert.match(page, /<Col center gap="m">/, "the hero renders in a centered Col at gap m (#746)");
@@ -85,13 +85,13 @@ test("the hero treatment lives in the page's hero Col: centered, 12px rhythm", (
   assert.match(page, /heroSubtitle: string;/);
 });
 
-test("the CTA row treatment lives in StackedButtonRow: stacks narrow, rows on web, never wrapping", () => {
+void test("the CTA row treatment lives in StackedButtonRow: stacks narrow, rows on web, never wrapping", () => {
   assert.match(page, /<StackedButtonRow>/, "the CTAs render in StackedButtonRow");
   assert.match(stackedButtonRow, /<Col flexDirection="web:row" gap="m" center middle>/);
   assert.ok(!stackedButtonRow.includes("flexWrap"), "the CTA row never wraps");
 });
 
-test("the feature card and grid treatments live in CardGrid: 260px flex basis, wrapping grid", () => {
+void test("the feature card and grid treatments live in CardGrid: 260px flex basis, wrapping grid", () => {
   assert.match(page, /<CardGrid>/, "the features render in CardGrid");
   assert.match(page, /<Card key=\{feature\.title\}>/, "the page supplies plain cards");
   assert.match(page, /<Text variant="subheading">\{feature\.title\}<\/Text>/);
