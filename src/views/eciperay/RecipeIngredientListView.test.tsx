@@ -8,8 +8,10 @@
  * remove intents; hosts keep their drag containers and bind
  * the handle; no drag library enters the DS. Revised
  * 2026-11-26 on #878: the DS also owns the handle visual —
- * the list renders the DragHandleView grip by default, and a
- * host-supplied `renderDragHandle` still wins over it.
+ * the list renders the DragHandleView grip by default, and
+ * #926 inverts the slot: `renderDragHandle` receives that
+ * DS-rendered grip as its third argument to wrap in the
+ * host's activator — it no longer supplies its own visual.
  *
  * The contracts pinned here:
  * 1. The views are exported from the views barrel (the list
@@ -147,16 +149,21 @@ void test("default drag handle: the DS grip renders when no renderDragHandle is 
   );
   assert.ok(!html.includes("HANDLE"), "no host handle renders");
 });
-void test("host override wins: a supplied renderDragHandle replaces the DS grip (#878)", async () => {
+void test("callback receives the DS grip: renderDragHandle gets the grip as its third argument (#926)", async () => {
   const { createElement: h } = await import("react");
+  const received: unknown[] = [];
   const html = await renderList({
     ...baseProps,
-    renderDragHandle: () => h("span", null, "HANDLE"),
+    renderDragHandle: (_row: unknown, _index: unknown, grip: unknown) => {
+      received.push(grip);
+      return h("span", null, grip as never);
+    },
   });
-  assert.ok(html.includes("HANDLE"), "the host-bound drag handles render");
+  assert.equal(received.length, rows.length, "the callback runs once per row");
+  assert.ok(received.every((grip) => grip !== null && grip !== undefined), "every call receives a grip element");
   assert.ok(
-    !html.includes('aria-label="Drag to reorder"'),
-    "the default DS grip does not render when the host supplies its own handle",
+    html.includes('aria-label="Drag to reorder"'),
+    "the DS grip renders inside the host's wrapper",
   );
 });
 void test("empty list: the empty line renders and the add action stays", async () => {

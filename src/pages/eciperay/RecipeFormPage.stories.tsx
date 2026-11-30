@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
@@ -53,10 +53,10 @@ const instructionRows: RecipeInstructionRow[] = [
 
 /** The drag-handle stand-in the harness binds into each row:
  * in the apps this node is the drag container's activator. */
-function dragHandle(label: string) {
+function dragHandle(label: string, grip: ReactNode) {
   return (
     <Button variant="secondary" size="sm" accessibilityLabel={label} onPress={() => { /* noop */ }}>
-      Drag
+      {grip}
     </Button>
   );
 }
@@ -151,7 +151,7 @@ function FormHarness({
             },
           ]);
         },
-        renderDragHandle: (_row, index) => dragHandle(`Reorder ingredient ${index + 1}`),
+        renderDragHandle: (_row, index, grip) => dragHandle(`Reorder ingredient ${index + 1}`, grip),
       }}
       instructions={{
         rows: instructions,
@@ -167,7 +167,7 @@ function FormHarness({
             { key: `added-${(addedInstructionCount.current += 1)}`, body: "" },
           ]);
         },
-        renderDragHandle: (_row, index) => dragHandle(`Reorder step ${index + 1}`),
+        renderDragHandle: (_row, index, grip) => dragHandle(`Reorder step ${index + 1}`, grip),
       }}
       submitLabel={submitLabel}
       onSubmit={noop}

@@ -18,12 +18,12 @@ Default, WithoutDragHandle, Empty); and in
 `Pages/Eciperay/RecipeFormPage`: Default and Empty.
 
 1. Default: the section label, the rows in order with their
-   fields filled, the host-bound Drag handle on each row, the
+   fields filled, the host activator wrapping the DS grip (#926) on each row, the
    Remove action on each row, and the + Add action in the
    label row render.
-2. WithDefaultDragHandle: no host handle is bound, so each
+2. WithDefaultDragHandle: no host activator is bound, so each
    row renders the design system's own six-dot grip
-   (DragHandleView, #878) in place of the host Drag handle.
+   (DragHandleView, #878) in place of the host-wrapped grip.
 3. Typing in a row field updates only that row; Remove drops
    its row (later rows renumber / keep their values); + Add
    appends an empty row.

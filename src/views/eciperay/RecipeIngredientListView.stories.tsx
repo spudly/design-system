@@ -27,8 +27,9 @@ const seedRows: RecipeIngredientRow[] = [
 
 /** Stateful harness: the list is controlled, so the harness
  * plays the host's part (form state, row keys, add/remove).
- * `hostDragHandle` binds the host-override handle; without
- * it the list renders the default DS grip (#878). */
+ * `hostDragHandle` binds a host activator wrapping the
+ * DS-rendered grip the view passes it (#926); without it
+ * the list renders the bare DS grip (#878). */
 function Harness({
   initial,
   hostDragHandle = true,
@@ -55,14 +56,14 @@ function Harness({
       }}
       {...(hostDragHandle
         ? {
-            renderDragHandle: (_row: RecipeIngredientRow, index: number) => (
+            renderDragHandle: (_row: RecipeIngredientRow, index: number, grip) => (
               <Button
                 variant="secondary"
                 size="sm"
                 accessibilityLabel={`Reorder ingredient ${index + 1}`}
                 onPress={() => { /* noop */ }}
               >
-                Drag
+                {grip}
               </Button>
             ),
           }
@@ -71,8 +72,8 @@ function Harness({
   );
 }
 
-/** The labeled list: rows with host-bound drag handles (the
- * host override), the add action in the label row. */
+/** The labeled list: rows with host activators wrapping
+ * the DS grip (#926), the add action in the label row. */
 export const Default: Story = {
   render: () => (
     <StoryFrame variant="panel">
