@@ -48,6 +48,12 @@
  * the floating feedback bubble + panel a host composes around
  * its own feedback form.
  *
+ * #924 (2026-11-30) adds one more named exception of the same
+ * kind: `DragHandleView` (plus its prop type), the DS-rendered
+ * drag-handle grip from #878, so hosts can render the grip
+ * inside their own drag activators (dnd-kit / DraggableFlatList)
+ * while keeping only the drag bindings host-side.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -83,3 +89,7 @@ export {
   FeedbackBubbleView,
   type FeedbackBubbleViewProps,
 } from "./views/shared/FeedbackBubbleView.js";
+export {
+  DragHandleView,
+  type DragHandleViewProps,
+} from "./views/eciperay/DragHandleView.js";

@@ -128,6 +128,11 @@ const restoredByModule: [string, string[]][] = [
   // exactly this view and its prop type, so hosts can compose the
   // bubble + panel around their own feedback form.
   ["./views/shared/FeedbackBubbleView.js", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
+  // #924 (2026-11-30): the same kind of minimal named exception
+  // for the DS-rendered drag-handle grip — exactly this view and
+  // its prop type, so hosts can render the grip inside their own
+  // drag activators while keeping only the drag bindings.
+  ["./views/eciperay/DragHandleView.js", ["DragHandleView", "DragHandleViewProps"]],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -170,8 +175,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/eciperay/RecipeIngredientRowView.js",
         "./views/eciperay/RecipeInstructionRowView.js",
         "./views/shared/FeedbackBubbleView.js",
+        "./views/eciperay/DragHandleView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, and the #876 feedback-bubble module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, and the #924 drag-handle module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the source and the built declarations carry
@@ -192,6 +198,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "RecipeIngredientRowView",
             "RecipeInstructionRowView",
             "FeedbackBubbleView",
+            "DragHandleView",
           ])
         : restoredNames;
     assert.deepEqual(
