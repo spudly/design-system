@@ -4,7 +4,7 @@ import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFoo
 import { Row } from "../../widgets/layout/Row.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
-import type { IconName } from "../../icons/iconRegistry.js";
+import { tabIconsById as sharedTabIconsById } from "../../views/shared/tabIconsById.js";
 import { AppTopBar } from "../../widgets/layout/AppTopBar.js";
 import { LazySlot } from "../../views/shared/LazySlot.js";
 import { Button } from "../../widgets/actions/Button.js";
@@ -115,23 +115,15 @@ import {
 
 /**
  * The glyph each known tab id renders with (#880): the page —
- * not the host — selects tab icons, mapping the tab's semantic
- * identity (the `id` the host already passes) to a name in the
- * DS's internal icon set. A tab whose id is absent here renders
- * with NO icon — the documented default for unknown ids (e.g.
+ * not the host — selects tab icons, from the one shared map
+ * (`views/shared/tabIconsById`, #933) every DS tab surface
+ * consumes, so this shell and the AppShellPage bottom tab bar
+ * cannot drift. A tab whose id is absent there renders with
+ * NO icon — the documented default for unknown ids (e.g.
  * Memorize's verses / search / review / settings tabs, which
  * render label-only exactly as they did before #880).
  */
-const tabIconsById: Partial<Record<string, IconName>> = {
-  add: "add",
-  feedback: "feedback",
-  home: "home",
-  meals: "meals",
-  profile: "profile",
-  recipes: "recipes",
-  shared: "shared",
-  tags: "tags",
-};
+const tabIconsById = sharedTabIconsById;
 
 export type TabbedShellPageTab = {
   /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. */

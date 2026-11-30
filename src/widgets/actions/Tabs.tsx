@@ -114,6 +114,12 @@ type TabItem = {
    * props omit the slot the way ButtonLinkProps does).
    */
   icon?: IconName;
+  /**
+   * The tab's accessible name when it must differ from the
+   * visible label (#933); omit it and the label names the tab.
+   * Button-variant only, like the icon slot.
+   */
+  accessibilityLabel?: string;
 };
 
 type LinkTabItem = {
@@ -261,6 +267,9 @@ export function Tabs(props: TabsProps) {
               // their panels conditionally on `value` (see the
               // Tabs doc comment) without a controls pairing.
               {...{ "aria-controls": undefined }}
+              {...platformAccessibilityProps({
+                accessibilityLabel: tab.accessibilityLabel,
+              })}
             >
               {Glyph ? (
                 <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />

@@ -22,6 +22,7 @@ import {
   InstallBannerView,
   type InstallBannerViewProps,
 } from "../../views/shared/InstallBannerView.js";
+import { TabBarView, type TabBarViewProps } from "../../views/shared/TabBarView.js";
 
 /**
  * AppShellPage (#437): the routed app shell as a design-system
@@ -122,6 +123,9 @@ export type AppShellPageConsentBanner = ConsentBannerViewProps;
 /** The install banner as data (#879): the InstallBannerView prop shape, aliased per the page-prop rule. */
 export type AppShellPageInstallBanner = InstallBannerViewProps;
 
+/** The bottom tab bar as data (#933): the TabBarView prop shape, aliased per the page-prop rule. */
+export type AppShellPageTabBar = TabBarViewProps;
+
 export type AppShellPageProps = {
   /**
    * The brand wordmark: its label and its home destination.
@@ -183,6 +187,23 @@ export type AppShellPageProps = {
    */
   installBanner?: AppShellPageInstallBanner | null;
   /**
+   * The bottom tab bar as data (#933): when present, the shell
+   * renders TabBarView itself after the content slot, at the
+   * shell's bottom edge — the native tab bar for hosts whose
+   * navigator's own bar carries no DS surface (react-navigation
+   * hosts hide the library bar and render their navigator
+   * inside this shell). Tabs cross as identity data only
+   * (id + label): the view picks each tab's glyph from the
+   * shared #880 map and inks it from the theme; selection is a
+   * bare callback and the active-tab state stays host-side.
+   * Omit (or pass null) — as every web host does — and no bar
+   * renders; the shell is unchanged. The bar is shell layout,
+   * not navigator chrome, so hide-on-keyboard does not apply:
+   * a host that wants it gone while the keyboard is up omits
+   * the prop (keyboard state is host-owned data).
+   */
+  tabBar?: AppShellPageTabBar | null;
+  /**
    * The page footer (#410): caller-supplied BigFooter data, in
    * the standard shape every page takes. Omitted, no footer
    * band renders.
@@ -219,6 +240,7 @@ export function AppShellPage({
   notice,
   consentBanner,
   installBanner,
+  tabBar,
   footer,
   onReload,
   contentKey,
@@ -251,6 +273,7 @@ export function AppShellPage({
           {children}
         </LazySlot>
         {consentBanner ? <ConsentBannerView {...consentBanner} /> : null}
+        {tabBar ? <TabBarView {...tabBar} /> : null}
       </ScreenContainer>
     </BigFooterShell>
   );

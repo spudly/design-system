@@ -102,4 +102,9 @@ export { SignInForm, type SignInFormProps } from "./eciperay/SignInForm.js";
 export { SignUpForm, type SignUpFormProps, type SignUpLegalNoticeSpan } from "./eciperay/SignUpForm.js";
 export { StatusMessage, type StatusMessageProps } from "./shared/StatusMessage.js";
 export { SubscriptionView, type SubscriptionViewProps } from "./eciperay/SubscriptionView.js";
+export {
+  TabBarView,
+  type TabBarViewProps,
+  type TabBarViewTab,
+} from "./shared/TabBarView.js";
 export { TransferRecipesView, type TransferRecipesViewProps } from "./eciperay/TransferRecipesView.js";
