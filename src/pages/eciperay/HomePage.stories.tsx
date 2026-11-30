@@ -158,3 +158,22 @@ export const LoadingOverlay: Story = {
     </View>
   ),
 };
+
+/**
+ * The cook-log form open (#930): the host passes `cookLogForm`
+ * data for the fixture's first row, and the page renders the
+ * light RatingForm as that row's accessory, replacing its star
+ * log-cook control — the #687 pattern from RecipesPage.
+ */
+export const WithCookLogForm: Story = {
+  render: () => (
+    <HomePage
+      {...homeFixture}
+      onLogCookPress={noop}
+      cookLogForm={{ recipeId: "tuscan-chicken", onSubmit: noop, onSkip: noop, isPending: false }}
+      browseHref="/recipes"
+      addHref="/recipes/new"
+      sharedWithMeHref="/shared-with-me"
+    />
+  ),
+};

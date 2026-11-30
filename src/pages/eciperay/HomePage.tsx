@@ -7,6 +7,7 @@ import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
+import { RatingForm } from "../../widgets/form/RatingForm.js";
 import { RecipeRow, type RecipeRowItem } from "../shared/recipeRow.js";
 
 /**
@@ -66,6 +67,34 @@ import { RecipeRow, type RecipeRowItem } from "../shared/recipeRow.js";
  * HomePage's rows and RecipesPage's rows cannot drift. */
 export type HomePageRecipe = RecipeRowItem;
 
+/** The cook-log form's submit view-model (#930, following the
+ * #687 pattern on RecipesPage/RecipeDetailPage and its
+ * CookingModePage extension in #871). */
+export type HomePageCookLogFormValues = {
+  rating: 1 | 2 | 3 | 4 | 5 | null;
+  notes: string | null;
+};
+
+/** The open row's cook-log form (#930): the row it belongs to
+ * plus the form's intents, as data. The page renders the DS
+ * RatingForm (light variant) as that row's accessory; the host
+ * supplies only data and handlers — no host-rendered form UI —
+ * so eciperay's Home surfaces can retire their local cook-log
+ * forms. */
+export type HomePageCookLogForm = {
+  /** The recently-viewed row the form is expanded under. */
+  recipeId: string;
+  onSubmit: (values: HomePageCookLogFormValues) => void;
+  onSkip: () => void;
+  isPending: boolean;
+  /** Defaults to the voice object's ratingForm title (#539). */
+  title?: string;
+  /** Defaults to the voice object's ratingForm notesPlaceholder (#539). */
+  notesPlaceholder?: string;
+  /** Defaults to the voice object's ratingForm secondaryLabel (#539). */
+  secondaryLabel?: string;
+};
+
 export type HomePageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
@@ -92,6 +121,12 @@ export type HomePageProps = {
    * a row's stars fires it with the recipe's id; absent, no
    * log-cook control renders. The mutation stays app-side. */
   onLogCookPress?: (recipeId: string) => void;
+  /** The expanded row's cook-log form (#930), following the
+   * #687 pattern: while a form is open for a row, the page
+   * renders the DS RatingForm as that row's accessory (which
+   * replaces the row's star log-cook control). Absent or null,
+   * no form renders. */
+  cookLogForm?: HomePageCookLogForm | null;
   loading?: boolean;
   /** Navigation destinations (#248: navigation crosses as hrefs,
    * not press callbacks); the host composes them from its routes. */
@@ -117,6 +152,7 @@ export function HomePage({
   emptyMessage,
   recipes,
   onLogCookPress,
+  cookLogForm,
   loading = false,
   browseHref,
   addHref,
@@ -165,9 +201,28 @@ export function HomePage({
             <CenteredText>{emptyMessage}</CenteredText>
           ) : (
             <Col>
-              {recipes.map((recipe) => (
-                <RecipeRow key={recipe.id} item={recipe} onLogCookPress={onLogCookPress} />
-              ))}
+              {recipes.map((recipe) => {
+                const accessory =
+                  cookLogForm && cookLogForm.recipeId === recipe.id ? (
+                    <RatingForm
+                      variant="light"
+                      onSubmit={cookLogForm.onSubmit}
+                      onSkip={cookLogForm.onSkip}
+                      isPending={cookLogForm.isPending}
+                      title={cookLogForm.title}
+                      notesPlaceholder={cookLogForm.notesPlaceholder}
+                      secondaryLabel={cookLogForm.secondaryLabel}
+                    />
+                  ) : null;
+                return (
+                  <RecipeRow
+                    key={recipe.id}
+                    item={recipe}
+                    onLogCookPress={onLogCookPress}
+                    accessory={accessory}
+                  />
+                );
+              })}
             </Col>
           )}
         </Col>

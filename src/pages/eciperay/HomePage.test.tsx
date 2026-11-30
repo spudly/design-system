@@ -47,6 +47,7 @@ type RowRuntime = TestRuntime & {
   RecipeRow: TestComponent;
   MediaRow: unknown;
   RatingStars: unknown;
+  RatingForm: unknown;
 };
 
 // Collect, in document order, every element in a tree whose
@@ -68,11 +69,13 @@ async function loadRow(): Promise<RowRuntime> {
   const rowModule = (await import("../../../dist/pages/shared/recipeRow.js")) as Record<string, unknown>;
   const mediaRow = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<string, unknown>;
   const formWidgets = (await import("../../../dist/widgets/form/RatingStars.js")) as Record<string, unknown>;
+  const ratingForm = (await import("../../../dist/widgets/form/RatingForm.js")) as Record<string, unknown>;
   return {
     ...runtime,
     RecipeRow: rowModule.RecipeRow as TestComponent,
     MediaRow: mediaRow.MediaRow,
     RatingStars: formWidgets.RatingStars,
+    RatingForm: ratingForm.RatingForm,
   };
 }
 
@@ -245,4 +248,55 @@ void test("SSR: omitting onLogCookPress renders no log-cook control (#657)", asy
   const html = await renderHome({ recipes: RECIPES });
   assert.ok(html.includes("Tuscan Chicken"), "rows still render as links");
   assert.doesNotMatch(html, /Log a cook of/);
+});
+
+void test("HomePage renders the cook-log form as the matching row's accessory from the cookLogForm data prop (#930)", async () => {
+  const { HomePage, RecipeRow, RatingForm } = await loadRow();
+  const onSubmit = onLogCookPress;
+  const onSkip = onLogCookPress;
+  const baseProps = {
+    title: "Home",
+    subtitle: "Welcome back",
+    browseLabel: "Browse recipes",
+    addLabel: "Add a recipe",
+    sharedWithMeLabel: "Shared with me",
+    recipesTitle: "Recently viewed",
+    emptyMessage: "Nothing here yet",
+    browseHref: "/recipes",
+    addHref: "/recipes/new",
+    sharedWithMeHref: "/shared-with-me",
+    recipes: RECIPES,
+    onLogCookPress,
+  };
+  const tree = HomePage({
+    ...baseProps,
+    cookLogForm: { recipeId: "r1", onSubmit, onSkip, isPending: false },
+  });
+  const rows = findAllByType(tree, RecipeRow);
+  assert.equal(rows.length, RECIPES.length);
+  const accessory = rows[0].props.accessory as TestElement;
+  assert.equal(accessory.type, RatingForm, "the open row's accessory is the DS RatingForm");
+  assert.equal(accessory.props.variant, "light", "the in-list form takes the light variant (#687)");
+  assert.equal(accessory.props.onSubmit, onSubmit, "the host's submit handler crosses");
+  assert.equal(accessory.props.onSkip, onSkip, "the host's skip handler crosses");
+  assert.equal(accessory.props.isPending, false);
+  assert.equal(rows[1].props.accessory, null, "rows without an open form carry no accessory");
+  const closed = HomePage({ ...baseProps });
+  for (const row of findAllByType(closed, RecipeRow)) {
+    assert.equal(row.props.accessory, null, "no cookLogForm data — no form renders");
+  }
+});
+
+void test("SSR: the cook-log form renders under the open row only (#930)", async () => {
+  const html = await renderHome({
+    recipes: RECIPES,
+    onLogCookPress: () => { /* noop */ },
+    cookLogForm: {
+      recipeId: "r1",
+      onSubmit: () => { /* noop */ },
+      onSkip: () => { /* noop */ },
+      isPending: false,
+    },
+  });
+  assert.match(html, /How did it go\?/, "the rating form's title renders for the open row");
 });
