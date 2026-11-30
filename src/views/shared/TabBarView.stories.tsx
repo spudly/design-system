@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { TabBarView } from "./TabBarView.js";
+import { TabBarView, type TabBarViewTab } from "./TabBarView.js";
 import { StoryFrame } from "./storyFrame.js";
 
 const meta: Meta<typeof TabBarView> = {
@@ -20,7 +20,7 @@ type Story = StoryObj<typeof TabBarView>;
  * UnknownTab story pins the #880 default — an id the map
  * does not know renders label-only.
  */
-const appTabs = [
+const appTabs: TabBarViewTab[] = [
   { id: "home", label: "Home" },
   { id: "recipes", label: "Recipes" },
   { id: "meals", label: "Meals" },

@@ -41,6 +41,12 @@ type TestElement = {
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../..");
 
+const noopTabSelect = () => { /* noop */ };
+
+function screenChildren(tree: TestElement): TestElement[] {
+  return (tree.props.children as TestElement).props.children as TestElement[];
+}
+
 void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.TabBarView, "function");
@@ -51,7 +57,7 @@ void test("the view ships in the built views barrel and stays off the built pack
 void test("identity maps to glyphs through the shared map; unknown ids render label-only", async () => {
   const dist = await loadInternalDist();
   const TabBarView = dist.TabBarView as (props: Record<string, unknown>) => TestElement;
-  const onTabSelect = () => { /* noop */ };
+  const onTabSelect = noopTabSelect;
   const tree = TabBarView({
     tabs: [
       { id: "home", label: "Home" },
@@ -107,8 +113,6 @@ void test("AppShellPage renders the tab bar from its tabBar data and omits it ot
     activeItemId: null,
     children: "PAGE",
   };
-  const screenChildren = (tree: TestElement): TestElement[] =>
-    (tree.props.children as TestElement).props.children as TestElement[];
   const withBar = screenChildren(AppShellPage({ ...base, tabBar }));
   const barEl = withBar.find((el) => el.type === dist.TabBarView);
   assert.ok(barEl, "the shell renders TabBarView when tabBar data is present");
