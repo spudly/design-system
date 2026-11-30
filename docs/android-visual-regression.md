@@ -321,7 +321,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay                              | light_warmHarvest |       2 |         2 |
 | pages-eciperay-addrecipemenupage            | light_warmHarvest |       1 |         1 |
 | pages-eciperay-aisessionpage                | light_warmHarvest |       4 |         4 |
-| pages-eciperay-appshellpage                 | light_warmHarvest |      12 |        11 |
+| pages-eciperay-appshellpage                 | light_warmHarvest |      12 |        12 |
 | pages-eciperay-authconfirmationpage         | light_warmHarvest |       2 |         2 |
 | pages-eciperay-consentpreferencespage       | light_warmHarvest |       3 |         3 |
 | pages-eciperay-cookingmodepage              | light_warmHarvest |       8 |         8 |
@@ -329,7 +329,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-editversionpage              | light_warmHarvest |       2 |         2 |
 | pages-eciperay-feedbackpage                 | light_warmHarvest |       3 |         3 |
 | pages-eciperay-forgotpasswordpage           | light_warmHarvest |       3 |         3 |
-| pages-eciperay-homepage                     | light_warmHarvest |       6 |         5 |
+| pages-eciperay-homepage                     | light_warmHarvest |       6 |         6 |
 | pages-eciperay-importimagepage              | light_warmHarvest |       1 |         1 |
 | pages-eciperay-importreviewpage             | light_warmHarvest |       2 |         2 |
 | pages-eciperay-importtextpage               | light_warmHarvest |       2 |         2 |
@@ -363,7 +363,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **229** |   **227** |
+| **Total**                                   |                   | **229** |   **229** |
 
 <!-- VR-COVERAGE-END -->
 
