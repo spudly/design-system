@@ -126,7 +126,7 @@ void test("a step carries its own optional ingredients panel (#919)", () => {
 
 void test("the active step's panel wins, with the page-level panel as fallback (#919)", () => {
   assert.ok(
-    page.includes("current.ingredients !== undefined ? current.ingredients : ingredients"),
+    page.includes("current.ingredients === undefined ? ingredients : current.ingredients"),
     "resolution: a present step field (panel or explicit null) wins; an absent field falls back to the page-level panel",
   );
   assert.match(

@@ -59,7 +59,7 @@ async function loadPage() {
 
 type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
 
-interface TestProps {
+type TestProps = {
   children?: TestNode;
   renderItem: (arg: { item: unknown }) => TestElement;
   keyExtractor: (item: unknown) => string;
@@ -68,12 +68,12 @@ interface TestProps {
   onAction: () => void;
   actions: { label: string; onPress: () => void }[];
   [key: string]: unknown;
-}
+};
 
-interface TestElement {
+type TestElement = {
   type: TestComponent;
   props: TestProps;
-}
+};
 
 type TestComponent = (props: Record<string, unknown>) => TestElement;
 

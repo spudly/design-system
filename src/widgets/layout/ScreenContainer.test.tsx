@@ -133,7 +133,7 @@ void test("the container resolves the caller's gap over its own 16px default (#2
   );
   assert.match(
     code,
-    /\{\.\.\.\(outerGap\.size !== undefined \? \{ gap: outerGap\.size \} : null\)\}/,
+    /\{\.\.\.\(outerGap\.size === undefined \? null : \{ gap: outerGap\.size \}\)\}/,
     "the resolved gap reaches Col via a conditional spread so a non-scale numeric gap (which rides the style channel) leaves Col's gap unset",
   );
 });

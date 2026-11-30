@@ -57,7 +57,7 @@ void test("on-device preview decorator prefers the capture override over the the
   assert.match(source, /getCaptureThemeOverride/);
   assert.match(
     source,
-    /getCaptureThemeOverride\(\) \?\? \(context\.globals\.theme as string\) \?\? "light"/,
+    /getCaptureThemeOverride\(\) \?\? \(context\.globals\.theme as string \| undefined\) \?\? "light"/,
   );
 });
 

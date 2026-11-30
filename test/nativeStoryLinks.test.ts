@@ -97,10 +97,10 @@ void test("storyLinks.ts is import-free and exports the resolver + wrapper facto
 
 void test("App.tsx wraps react-native's Linking.openURL at module scope (#300)", () => {
   assert.match(app, /import \{ Linking as RNLinking, LogBox, View \} from "react-native";/);
-  assert.match(app, /import \{ createStoryLinkOpenURL \} from "\.\/storyLinks";/);
+  assert.match(app, /import \{ createStoryLinkOpenURL, type OpenURL \} from "\.\/storyLinks";/);
   assert.match(
     app,
-    /RNLinking\.openURL = createStoryLinkOpenURL\(\s*RNLinking\.openURL\.bind\(RNLinking\),\s*Linking\.createURL\("browse"\),\s*\);/,
+    /rnLinking\.openURL = createStoryLinkOpenURL\(\s*rnLinking\.openURL\.bind\(rnLinking\),\s*ExpoLinking\.createURL\("browse"\),\s*\);/
   );
   // The host's pre-existing deep-link handling still owns what
   // browse/capture URLs mean; browse is recognized in both of

@@ -300,8 +300,8 @@ void test("the cook-log form data replaces the Log a cook button while the form 
   // remounts (resets) on a version change instead of leaking into
   // another version's onSubmit (CodeRabbit review on #691).
   assert.match(code, /<RatingForm\s+key=\{selectedVersionId\}/);
-  assert.match(code, /form !== null && form !== undefined \?/);
-  const formBranchAt = code.indexOf("form !== null && form !== undefined");
+  assert.match(code, /form \?\? \(/);
+  const formBranchAt = code.indexOf("form ??");
   const buttonAt = code.indexOf("Log a cook", formBranchAt);
   assert.ok(buttonAt > formBranchAt, "the Log a cook button is the else-branch of the form slot");
   // #266: entries also carry an optional Delete action — the history
@@ -310,7 +310,7 @@ void test("the cook-log form data replaces the Log a cook button while the form 
   assert.match(code, /onDeleteCookLogPress\?: \(cookLogId: string\) => void;/);
   assert.match(code, /history\.onDeleteCookLogPress\s*\?\s*\{\s*onDeletePress:/);
   assert.match(code, /history\.onDeleteCookLogPress\?\.\(log\.id\)/);
-  assert.match(storiesCode, /onDeleteCookLogPress: \(\) => undefined/);
+  assert.match(storiesCode, /onDeleteCookLogPress: \(\) => \{\s*\}/);
   // Each entry's Delete button needs an entry-specific accessible name
   // (position + date) — otherwise screen-reader button lists show
   // several identical "Delete" entries. The name is composed here
@@ -397,7 +397,7 @@ void test("the create-a-draft action is an exempt callback, offered only with no
     code,
     /editDraftHref \? \([\s\S]*?href=\{editDraftHref\}[\s\S]*?: onCreateDraftPress \? \(\s*<Button[^>]*onPress=\{onCreateDraftPress\}/,
   );
-  assert.match(storiesCode, /onCreateDraftPress: \(\) => undefined/);
+  assert.match(storiesCode, /onCreateDraftPress: \(\) => \{\s*\}/);
 });
 
 void test("the tweak controls split on the #248 ruling: AI is a link, manual is an exempt callback", () => {

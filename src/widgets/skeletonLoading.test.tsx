@@ -1641,11 +1641,11 @@ void test("T4: RecipesPage's loading sections and footers render the skeleton ro
   // renders are the T1-verified DiscoveryCard loading state and
   // the MediaRow-shaped composition below.
   const code = readCode("src/pages/eciperay/RecipesPage.tsx");
-  assert.match(code, /case "loadingOwn":\s*return <LoadingOwnRows \/>;/);
-  assert.match(code, /case "loadingOwnMore":\s*return <LoadingOwnRows \/>;/);
+  assert.match(code, /case "loadingOwn": \{\s*return <LoadingOwnRows \/>;\s*\}/);
+  assert.match(code, /case "loadingOwnMore": \{\s*return <LoadingOwnRows \/>;\s*\}/);
   assert.match(
     code,
-    /case "loadingDiscovery":\s*return <LoadingDiscoveryRows variant="section" \/>;/,
+    /case "loadingDiscovery": \{\s*return <LoadingDiscoveryRows variant="section" \/>;\s*\}/,
   );
   assert.match(
     code,

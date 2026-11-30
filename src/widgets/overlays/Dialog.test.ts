@@ -107,7 +107,7 @@ void describe("dialogFocusContainment", () => {
 
   void test("focus outside the dialog is pulled back onto the landing wrapper inside it (#391)", () => {
     assert.match(code, /content\.closest\("dialog"\)/);
-    assert.match(code, /frame\.querySelector\('\[tabindex="-1"\]'\)/);
+    assert.match(code, /frame\.querySelector<HTMLElement>\('\[tabindex="-1"\]'\)/);
     assert.match(code, /landing\.focus\(\)/);
   });
 
@@ -119,7 +119,7 @@ void describe("dialogFocusContainment", () => {
     // the summary is the stop instead.
     assert.match(code, /details, summary, iframe/);
     assert.match(code, /candidate instanceof HTMLDetailsElement/);
-    assert.match(code, /Array\.from\(candidate\.children\)/);
+    assert.match(code, /\[\.\.\.candidate\.children\]/);
     assert.match(code, /child\.tagName === "SUMMARY"/);
     // CodeRabbit review on PR #392 (head fbf5aea): the fallback
     // landing is the content itself when the frame has no wrapper,
@@ -324,7 +324,7 @@ void describe("dialogFocusRestore", () => {
     assert.match(code, /const activeElement = document\.activeElement as HTMLElement \| null;/);
     assert.match(code, /activeElement !== document\.body && activeElement !== restoreTarget/);
     assert.match(code, /content\.contains\(activeElement\)/);
-    assert.match(code, /frame\.contains\(activeElement\)/);
+    assert.match(code, /frame\?\.contains\(activeElement\)/);
     assert.match(code, /if \(!insideOwnDialog\) \{/);
     // The yielded-to control is retained as the restore target, so a
     // later reopening from it (with no focus change to track) still
@@ -531,7 +531,7 @@ void describe("dialogModalRegistry", () => {
     // Unrelated layers differ at the first path level, where
     // the path elements ARE their own stamps — presentation
     // order falls out of the path comparison.
-    assert.match(registry, /const stampA = pathA\[i\]!;/);
+    assert.match(registry, /const stampA = pathA\[i\];/);
     assert.match(registry, /if \(stampA !== stampB\) \{\s+return stampA > stampB;\s+\}/);
     assert.match(registry, /export function isActiveModalLayer\(layer: ModalLayer\): boolean \{/);
     assert.doesNotMatch(registry, /activeElement/);

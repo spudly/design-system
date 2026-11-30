@@ -226,7 +226,7 @@ void test("MealFormPage ingredient servings-to-eat round-trips blank and diverge
     "the eat field carries its placeholder",
   );
   assert.ok(
-    page.includes("onIngredientChange?.(ingredient.id, { servingsToEat: value })"),
+    page.includes("onIngredientChange(ingredient.id, { servingsToEat: value })"),
     "eat edits report through onIngredientChange with a servingsToEat patch",
   );
   const fixture = readFileSync(join(root, "src", "pages", "shared", "fixtures.ts"), "utf8");

@@ -49,7 +49,7 @@ void test("Text defaults heading variants to the header role with a level (#256)
   const source = readCode("src/widgets/data/Text.tsx");
   assert.match(
     source,
-    /accessibilityRole \?\? \(headingLevel !== undefined \? "header" : undefined\)/,
+    /accessibilityRole \?\? \(headingLevel === undefined \? undefined : "header"\)/,
     "Text must default heading/subheading variants to the RN header role",
   );
   assert.match(

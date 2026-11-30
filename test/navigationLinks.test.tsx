@@ -68,7 +68,7 @@ void test("Button: one shared frame config feeds the button and anchor frames (#
   assert.match(button, /styled\(Anchor, \{\s*name: "ButtonLink",\s*\.\.\.buttonFrameConfig,/);
   assert.match(
     button,
-    /import \{ Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme \} from "tamagui";/,
+    /import \{ Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme, isWeb\s+\} from "tamagui";/,
   );
 });
 void test("Button: the href form is a distinct props shape — href required, onPress and icon excluded (#248)", () => {
@@ -98,7 +98,7 @@ void test("Button: the toggle form carries `selected` to the frame and the platf
   assert.match(button, /selected\?: never;/, "the href form takes no selected state");
   assert.match(
     button,
-    /\{\.\.\.\(selected !== undefined\s+\? isWeb\s+\? \{ "aria-pressed": selected \}/,
+    /\{\.\.\.\(selected === undefined\s+\? null\s+: isWeb\s+\? \{ "aria-pressed": selected \}/,
     "web exposes the pressed state when the caller uses the toggle form",
   );
   assert.match(

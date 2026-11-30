@@ -225,10 +225,10 @@ void test("each mode counts the rows its continuation extends", () => {
   // The public mode's continuation extends its one list; the
   // signed-in mode's continuations extend their own sections,
   // so each instance counts its own section's rows (#415, #559).
-  assert.match(recipesPage, /itemCount: publicRecipes !== undefined \? publicRecipes\.length : 0,/);
+  assert.match(recipesPage, /itemCount: publicRecipes === undefined \? 0 : publicRecipes\.length,/);
   assert.match(
     recipesPage,
-    /itemCount: discoveryRecipes !== undefined \? discoveryRecipes\.length : 0,/,
+    /itemCount: discoveryRecipes === undefined \? 0 : discoveryRecipes\.length,/,
   );
   assert.match(recipesPage, /itemCount: ownRecipes\.length,/);
 });
@@ -386,10 +386,10 @@ void test("BoundedList forwards the layout signals to the hook (#570)", () => {
     boundedList,
     /onContentSizeChange\?: \(\(width: number, height: number\) => void\) \| undefined;/,
   );
-  assert.match(boundedList, /\.\.\.\(onLayout !== undefined \? \{ onLayout \} : null\)/);
+  assert.match(boundedList, /\.\.\.\(onLayout === undefined \? null : \{ onLayout \}\)/);
   assert.match(
     boundedList,
-    /\.\.\.\(onContentSizeChange !== undefined \? \{ onContentSizeChange \} : null\)/,
+    /\.\.\.\(onContentSizeChange === undefined \? null : \{ onContentSizeChange \}\)/,
   );
 });
 
@@ -416,7 +416,7 @@ void test("the web sentinel distinguishes mount-time from post-scroll visibility
   assert.match(recipesPage, /const hasScrolledRef = useRef\(false\);/);
   assert.match(
     recipesPage,
-    /const markScrolled = \(\) => \{\s*hasScrolledRef\.current = true;\s*sectionsRef\.current\.forEach\(\(section\) => \{\s*section\.onScrollSignal\?\.\(\);\s*\}\);\s*\};/,
+    /const markScrolled = \(\) => \{\s*hasScrolledRef\.current = true;\s*for \(const section of sectionsRef\.current\) \{\s*section\.onScrollSignal\?\.\(\);\s*\}\s*\};/,
     "a window scroll marks the sentinel scrolled and routes the signal into each section's hook guard",
   );
   assert.match(

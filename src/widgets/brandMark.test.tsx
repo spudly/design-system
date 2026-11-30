@@ -65,7 +65,7 @@ void test("BrandMark carries the Eciperay Ecipe-ray geometry, traced from the ap
     "BrandMark is missing the recipe card's E",
   );
   assert.ok(
-    brandMark.includes("ECIPERAY_CARD_HOLE_CYS = [127.1, 146.0, 165.0, 184.0, 202.9]"),
+    brandMark.includes("ECIPERAY_CARD_HOLE_CYS = [127.1, 146, 165, 184, 202.9]"),
     "BrandMark is missing the card's five binder holes",
   );
   assert.ok(!brandMark.includes("ECIPERAY_SPOON_PATH"), "the retired blue spoon mark is gone");
@@ -128,7 +128,7 @@ void test("the header brand path forwards the mark as data (#726)", () => {
 
 void test("BigFooter's brand block takes the same mark treatment (#726)", () => {
   assert.match(footer, /mark\?: BrandMarkName;/, "the footer brand identity names the mark");
-  assert.match(footer, /brand\.mark !== undefined/, "the footer renders the mark only when named");
+  assert.match(footer, /brand\.mark === undefined/, "the footer renders the mark only when named");
   assert.match(footer, /<BrandMark mark=\{brand\.mark\} size=\{40\} \/>/);
   assert.match(
     footer,

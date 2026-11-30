@@ -197,7 +197,7 @@ void test("close-on-select is the context affordance (the spec's ExitContext des
     /const DropdownContext = createContext<DropdownContextValue \| null>\(null\)/,
   );
   assert.match(dropdown, /export function useDropdownClose\(\): \(\) => void/);
-  assert.match(dropdown, /return context\?\.close \?\? \(\(\) => undefined\)/);
+  assert.match(dropdown, /return context\?\.close \?\? \(\(\) => \{\s*\}\)/);
   assert.match(dropdown, /<DropdownContext\.Provider value=\{contextValue\}>/);
 });
 void test("the context carries the connected-surface geometry: side, align, and both measured widths (#474)", () => {

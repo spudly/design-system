@@ -468,7 +468,7 @@ void describe("autocompletePickerReview", () => {
     assert.match(searchField, /disabled=\{disabled\}/, "the input still receives disabled");
     assert.match(
       searchField,
-      /onPress=\{disabled \? undefined : \(\) => onChangeText\(""\)\}/,
+      /onPress=\{disabled \? undefined : \(\) => \{ onChangeText\(""\); \}\}/,
       "a disabled field's clear button carries no press handler, so the clear callback cannot fire",
     );
     assert.match(
