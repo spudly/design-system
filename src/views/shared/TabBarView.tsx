@@ -66,13 +66,14 @@ export function TabBarView({ tabs, activeTabId, onTabSelect, label }: TabBarView
       <Tabs
         tabs={tabs.map((tab) => {
           const icon = tabIconsById[tab.id];
+          const tabAccessibilityLabel = tab.accessibilityLabel;
           return {
             value: tab.id,
             label: tab.label,
             ...(icon === undefined ? null : { icon }),
-            ...(tab.accessibilityLabel === undefined
+            ...(tabAccessibilityLabel === undefined
               ? null
-              : { accessibilityLabel: tab.accessibilityLabel }),
+              : { accessibilityLabel: tabAccessibilityLabel }),
           };
         })}
         value={activeTabId ?? ""}

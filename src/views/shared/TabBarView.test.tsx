@@ -44,7 +44,10 @@ const root = join(here, "../../..");
 const noopTabSelect = () => { /* noop */ };
 
 function screenChildren(tree: TestElement): TestElement[] {
-  return (tree.props.children as TestElement).props.children as TestElement[];
+  const children = (tree.props.children as TestElement).props.children as unknown[];
+  return children.filter(
+    (el): el is TestElement => typeof el === "object" && el !== null,
+  );
 }
 
 void test("the view ships in the built views barrel and stays off the built package root", async () => {

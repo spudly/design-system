@@ -304,9 +304,13 @@ void test("every view component has a story file titled Views/<App>/<Name>", () 
   // storyFrame.tsx is likewise an internal helper (the shared
   // StoryFrame the view stories compose, #668), not a view
   // component — no story of its own.
+  // tabIconsById.ts is likewise a data module (the shared #880
+  // tab-identity → glyph map TabBarView and TabbedShellPage
+  // compose, #933), not a view component — no story of its own.
   const exceptions = new Set([
     "index.ts",
     "storyFrame.tsx",
+    "tabIconsById.ts",
     "useImeCompositionGuard.ts",
     "useFieldA11y.ts",
     "LabeledListSection.tsx",
