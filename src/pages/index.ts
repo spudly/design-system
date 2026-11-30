@@ -139,7 +139,13 @@ export { ImportTextPage, type ImportTextPageProps } from "./eciperay/ImportTextP
 export { ImportUrlPage, type ImportUrlPageProps } from "./eciperay/ImportUrlPage.js";
 export { ImportImagePage, type ImportImagePageProps } from "./eciperay/ImportImagePage.js";
 export { ImportReviewPage, type ImportReviewPageProps } from "./eciperay/ImportReviewPage.js";
-export { HomePage, type HomePageProps, type HomePageRecipe } from "./eciperay/HomePage.js";
+export {
+  HomePage,
+  type HomePageCookLogForm,
+  type HomePageCookLogFormValues,
+  type HomePageProps,
+  type HomePageRecipe,
+} from "./eciperay/HomePage.js";
 export {
   LandingPage,
   type LandingPageProps,
