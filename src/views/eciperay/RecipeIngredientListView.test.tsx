@@ -160,7 +160,7 @@ void test("callback receives the DS grip: renderDragHandle gets the grip as its 
     },
   });
   assert.equal(received.length, rows.length, "the callback runs once per row");
-  assert.ok(received.every((grip) => grip != null), "every call receives a grip element");
+  assert.ok(received.every((grip) => grip !== null && grip !== undefined), "every call receives a grip element");
   assert.ok(
     html.includes('aria-label="Drag to reorder"'),
     "the DS grip renders inside the host's wrapper",
