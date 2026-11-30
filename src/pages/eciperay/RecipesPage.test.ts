@@ -186,12 +186,12 @@ void describe("recipesPageBoundedList", () => {
     );
     assert.match(
       code,
-      /case \"loadingOwn\": \{\s*return <LoadingOwnRows \/>;\s*\}/,
+      /case "loadingOwn": \{\s*return <LoadingOwnRows \/>;\s*\}/,
       "the own section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
       code,
-      /case \"loadingDiscovery\": \{\s*return <LoadingDiscoveryRows variant=\"section\" \/>;\s*\}/,
+      /case "loadingDiscovery": \{\s*return <LoadingDiscoveryRows variant="section" \/>;\s*\}/,
       "the discovery section's skeleton rows render as that section's rows in the list",
     );
     assert.match(
@@ -882,11 +882,11 @@ void describe("recipesPageUnified", () => {
     // Each state renders as its own section's row.
     assert.match(
       code,
-      /case \"ownError\": \{\s*return <Alert severity=\"error\">\{row\.message\}<\/Alert>;\s*\}/,
+      /case "ownError": \{\s*return <Alert severity="error">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(
       code,
-      /case \"discoveryError\": \{\s*return <Alert severity=\"error\">\{row\.message\}<\/Alert>;\s*\}/,
+      /case "discoveryError": \{\s*return <Alert severity="error">\{row\.message\}<\/Alert>;\s*\}/,
     );
     assert.match(code, /case "ownEmpty":/);
     assert.match(
@@ -1097,7 +1097,7 @@ void describe("recipesPageDecoupledPagination", () => {
 
   void test("the discovery load-more error is a row after the discovery rows, winning over the loading-more footer", () => {
     assert.match(code, /\| \{ kind: "discoveryLoadMoreError"; message: string \}/);
-    assert.match(code, /case \"discoveryLoadMoreError\": \{\s*return \"discovery-load-more-error\";\s*\}/);
+    assert.match(code, /case "discoveryLoadMoreError": \{\s*return "discovery-load-more-error";\s*\}/);
     const recipeAt = code.indexOf('rows.push({ kind: "discoveryRecipe", item });');
     const errorAt = code.indexOf(
       'rows.push({ kind: "discoveryLoadMoreError", message: discoveryLoadMoreErrorMessage });',
