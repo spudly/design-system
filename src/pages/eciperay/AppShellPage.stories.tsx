@@ -278,6 +278,35 @@ export const WithBanners: Story = {
   ),
 };
 
+/** Native tab bar (#933): the shell renders the bottom tab bar itself from the tabBar data. */
+export const WithTabBar: Story = {
+  render: () => (
+    <>
+      <AppShellPage
+        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
+        navItems={eciperayNav}
+        navLabel="Eciperay sections"
+        activeItemId="recipes"
+        footer={eciperayFooterFixture}
+        tabBar={{
+          tabs: [
+            { id: "home", label: "Home" },
+            { id: "recipes", label: "Recipes" },
+            { id: "meals", label: "Meals" },
+            { id: "add", label: "Add" },
+            { id: "profile", label: "Profile" },
+          ],
+          activeTabId: "recipes",
+          onTabSelect: () => { /* noop */ },
+          label: "Eciperay sections",
+        }}
+      >
+        <RecipesContent />
+      </AppShellPage>
+    </>
+  ),
+};
+
 /** A child that fails the way a rejected lazy chunk import does. */
 function FailingContent(): never {
   throw new Error("Failed to fetch dynamically imported module");

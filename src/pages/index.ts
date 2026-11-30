@@ -83,6 +83,7 @@ export {
   type AppShellPageNavItemKind,
   type AppShellPageProps,
   type AppShellPageSearch,
+  type AppShellPageTabBar,
 } from "./eciperay/AppShellPage.js";
 export {
   MemorizeReviewPage,

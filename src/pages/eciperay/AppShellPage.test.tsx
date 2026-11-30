@@ -77,6 +77,7 @@ void test("AppShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type AppShellPageSearch/);
   assert.match(types, /type AppShellPageConsentBanner/);
   assert.match(types, /type AppShellPageInstallBanner/);
+  assert.match(types, /type AppShellPageTabBar/);
 });
 
 void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
