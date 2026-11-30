@@ -32,19 +32,24 @@ export type RecipeIngredientListViewProps = {
   /** Remove intent from a row: its key. */
   onRemove?: (rowKey: string) => void;
   /**
-   * Binds the host's drag handle for a row, overriding the
-   * design system's own grip (Stephen's 2026-11-26 boundary
-   * revision on #878: the DS owns the handle visual — the
-   * DragHandleView grip — and hosts keep drag behavior; no
-   * drag library enters the DS). When provided, the host's
-   * handle wins exactly as before — for web, a component
-   * holding its sortable activator. When omitted, each row
-   * renders the default DS grip (DragHandleView). A native
-   * host whose container IS the list (DraggableFlatList)
-   * renders RecipeIngredientRowView from its own renderItem
-   * instead and passes the handle to the row directly.
+   * Wraps the DS-rendered drag grip for a row in the host's
+   * drag activator (#926; Stephen's 2026-11-26 boundary on
+   * #878, decided 2026-11-30: the DS owns the handle visual
+   * — the DragHandleView grip — and hosts keep drag behavior
+   * only; no drag library enters the DS, and the grip is
+   * never exported for hosts to render themselves). The
+   * callback receives the DS-rendered grip element for the
+   * row as its third argument and returns it wrapped in the
+   * host's activator (web: its sortable activator element;
+   * app: a long-press touchable). This is a wrap-only
+   * contract — the host does not supply its own handle
+   * visual. When omitted, each row renders the bare DS grip
+   * exactly as before. A native host whose container IS the
+   * list (DraggableFlatList) renders the row view from its
+   * own renderItem instead and passes the handle to the row
+   * directly.
    */
-  renderDragHandle?: (row: RecipeIngredientRow, index: number) => ReactNode;
+  renderDragHandle?: (row: RecipeIngredientRow, index: number, grip: ReactNode) => ReactNode;
 };
 
 /**
@@ -57,8 +62,8 @@ export type RecipeIngredientListViewProps = {
  * list chrome, and the drag-handle visual (DragHandleView,
  * rendered by default), emitting field-change / add / remove
  * intents; hosts keep their drag containers and behavior,
- * and may still bind their own handle through
- * `renderDragHandle` instead of the default grip.
+ * and wrap the DS-rendered grip passed to
+ * `renderDragHandle` in their own activator (#926).
  *
  * The list is controlled and owns no state: rows cross as
  * view-models, edits and removals report the row's key, an
@@ -95,7 +100,7 @@ export function RecipeIngredientListView({
           key={row.key}
           row={row}
           index={index}
-          dragHandle={renderDragHandle ? renderDragHandle(row, index) : <DragHandleView />}
+          dragHandle={renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />}
           {...(onFieldChange ? { onFieldChange } : {})}
           {...(onRemove ? { onRemove } : {})}
         />
