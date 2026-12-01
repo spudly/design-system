@@ -962,3 +962,4 @@ void test("behavior: pressing Restore reports the version id, and an open restor
   assert.ok(confirmation, "the page renders the restore confirmation from its data prop");
   assert.equal(confirmation.props.open, true, "the confirmation carries the host's open flag");
   assert.equal(confirmation.props.confirmLabel, "Restore", "the confirmation carries its confirm label");
+});
