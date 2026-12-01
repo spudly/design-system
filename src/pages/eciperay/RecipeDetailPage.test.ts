@@ -821,7 +821,7 @@ function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): Behav
     return out;
   }
   const element = node as BehaviorElement;
-  if ("type" in element && "props" in element && element.props !== null) {
+  if ("type" in element && "props" in element) {
     out.push(element);
     findBehaviorElements(element.props.children, out);
   }
@@ -871,7 +871,7 @@ function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
       ...dist,
       RecipeDetailPage: pages.RecipeDetailPage,
     };
-    runtime.renderToHtml = makeRenderToHtml(async () => runtime);
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
     return runtime;
   })();
   return behaviorRuntimePromise;
@@ -882,7 +882,7 @@ void test("behavior: version rows render in History with summary, date fallback,
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage as never, behaviorOwnerProps({
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
       versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
     })),
   );
@@ -901,7 +901,7 @@ void test("behavior: read-only version history renders rows without Restore acti
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage as never, behaviorOwnerProps({
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
       versionHistory: { versions: behaviorVersions },
     })),
   );
@@ -941,7 +941,7 @@ void test("behavior: pressing Restore reports the version id, and an open restor
   }
   assert.deepEqual(restored, ["version-2", "version-1"], "each Restore press reports its version id");
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage as never, behaviorOwnerProps({
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
       versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
       restoreConfirmation: {
         open: true,
