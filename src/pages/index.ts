@@ -41,6 +41,7 @@ export {
   type RecipeDetailPageViewerRating,
   type RecipeDetailPageOverviewProps,
   type RecipeDetailPageAttribution,
+  type RecipeDetailPageWarnings,
   type RecipeDetailPageIngredientsProps,
   type RecipeDetailPageIngredient,
   type RecipeDetailPageSubstitution,

@@ -21,6 +21,12 @@ export const Default: Story = {
         subtitle="6 servings · 50 min"
         badgeLabel="Shared with you"
       />
+      <MediaRow
+        href="/recipes/3"
+        title="Warning Stew"
+        subtitle="4 servings · 40 min"
+        warningLabel="Has recipe warnings"
+      />
     </YStack>
   ),
 };

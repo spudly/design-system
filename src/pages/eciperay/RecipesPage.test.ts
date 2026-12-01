@@ -394,8 +394,8 @@ void describe("recipesPageRowA11y", () => {
   void test("the media link is named by the title; the text link composes title, subtitle and badge", () => {
     assert.match(
       mediaRow,
-      /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
-      "the text link's label composes title, subtitle, and the caller-supplied badge (#415) with the comma separator, in that order",
+      /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*if \(warningLabel\) labelParts\.push\(warningLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
+      "the text link's label composes title, subtitle, the caller-supplied badge (#415), and the caller-supplied warning label (#948) with the comma separator, in that order",
     );
     assert.equal(countOccurrences(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
     assert.equal(

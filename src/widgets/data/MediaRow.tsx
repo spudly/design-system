@@ -8,6 +8,7 @@ import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Card } from "../layout/Card.js";
 import { LinkOverlay } from "../linkOverlay.js";
+import { WarningIcon } from "../../icons/WarningIcon.js";
 
 import { Badge } from "./Badge.js";
 import { Text } from "./Text.js";
@@ -54,6 +55,17 @@ export type MediaRowProps = {
    * `accent` tone (#852): the brief's sage secondary/tag role
    * under the Eciperay theme, not the terracotta `info` tone. */
   badgeLabel?: string | undefined;
+  /** Optional caller-supplied warning label (the item's
+   * `warningLabel`, #948): when
+   * present, a very small warning indicator (the DS WarningIcon
+   * in the warning ramp's text ink, the Alert treatment) renders
+   * beside the title, and the label folds into the text link's
+   * accessible name after the badge (the badgeLabel treatment),
+   * so the row announces its warning ("Title, Subtitle, Has
+   * recipe warnings"). The glyph itself is decorative — the
+   * label in the accessible name carries the meaning, never the
+   * glyph alone. Absent renders the row exactly as before. */
+  warningLabel?: string | undefined;
   /** Optional image URL; absent renders the placeholder well. */
   imageUrl?: string | null | undefined;
   /** Optional control rendered inline in the subtitle flow
@@ -87,7 +99,7 @@ export type MediaRowProps = {
  * target wraps only an image (or an empty placeholder), so
  * without the label a screen reader meets an unidentified link
  * for every row; the text target's label also carries the
- * subtitle and the badge when present. A subtitleAction is a
+ * subtitle, the badge, and the warning label when present. A subtitleAction is a
  * third press target nested in the text block's subtitle flow.
  *
  * On native the anchors are Texts and cannot carry these view
@@ -107,6 +119,7 @@ export function MediaRow({
   title,
   subtitle,
   badgeLabel,
+  warningLabel,
   imageUrl,
   subtitleAction,
   accessory,
@@ -120,16 +133,35 @@ export function MediaRow({
   // events inside the box-none flow — still takes its own
   // presses. The badge is display-only, so its row is
   // pointer-transparent on native for the same reason.
+  const renderTitleText = (native: boolean) => (
+    <Text
+      fontWeight={tokens.typography.fontWeight.semibold}
+      accessible={native ? false : undefined}
+      importantForAccessibility={native ? "no-hide-descendants" : undefined}
+      pointerEvents={native ? "none" : undefined}
+    >
+      {title}
+    </Text>
+  );
   const renderTextContent = (native: boolean) => (
     <>
-      <Text
-        fontWeight={tokens.typography.fontWeight.semibold}
-        accessible={native ? false : undefined}
-        importantForAccessibility={native ? "no-hide-descendants" : undefined}
-        pointerEvents={native ? "none" : undefined}
-      >
-        {title}
-      </Text>
+      {/* The warning indicator (#948) sits beside the title when
+        the caller supplies a warningLabel: the DS WarningIcon at
+        16px in the warning ramp's text ink (the Alert severity
+        ink), decorative — the label folded into the text link's
+        accessible name below carries the meaning. The row wrapper
+        needs no decorative props of its own: the title text
+        carries them and the icon is decorative by default. On
+        native the row is pointer-transparent like the badge row,
+        so hit testing falls through to the overlay. */}
+      {warningLabel ? (
+        <Row middle gap="xs" pointerEvents={native ? "none" : undefined}>
+          {renderTitleText(native)}
+          <WarningIcon size={16} color={tokens.colors.warning.warning8} />
+        </Row>
+      ) : (
+        renderTitleText(native)
+      )}
       {/* The subtitle line is a wrapping inline flow inside the
         text block: the subtitle text first, the subtitle action
         immediately after it (right after the subtitle's final
@@ -188,6 +220,7 @@ export function MediaRow({
   const labelParts = [title];
   if (subtitle) labelParts.push(subtitle);
   if (badgeLabel) labelParts.push(badgeLabel);
+  if (warningLabel) labelParts.push(warningLabel);
   const textLabel = labelParts.join(", ");
   return (
     <>

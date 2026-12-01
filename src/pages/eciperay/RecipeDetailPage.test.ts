@@ -1127,6 +1127,63 @@ void test("behavior: guest attribution without an href renders as plain text (#9
   assertAttributionTextOnly(html, "guest form");
 });
 
+// ---------------------------------------------------------------------------
+// Warnings behavior tests (#948): rendered-output checks on the
+// SSR HTML — these do NOT read source files. The owner form
+// renders the host-supplied warnings as a warning alert (the
+// heading plus each line) above the overview; absent, null, or
+// empty-lines warnings render nothing.
+// ---------------------------------------------------------------------------
+
+const behaviorWarningsHeading = "Recipe warnings";
+const behaviorWarningLineOne = "Missing photo: this recipe has no hero image yet.";
+const behaviorWarningLineTwo = "Nutrition has not been estimated for the current version.";
+
+void test("behavior: owner warnings render the heading and each line above the overview (#948)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
+      warnings: {
+        heading: behaviorWarningsHeading,
+        lines: [behaviorWarningLineOne, behaviorWarningLineTwo],
+      },
+    })),
+  );
+  assert.ok(html.includes(behaviorWarningsHeading), "the warnings heading renders");
+  assert.ok(html.includes(behaviorWarningLineOne), "the first warning line renders");
+  assert.ok(html.includes(behaviorWarningLineTwo), "the second warning line renders");
+  assert.ok(html.includes('role="alert"'), "the warnings render with the alert role (warning severity)");
+  const warningsIndex = html.indexOf(behaviorWarningsHeading);
+  const overviewIndex = html.indexOf("Tuscan Chicken");
+  assert.ok(
+    warningsIndex !== -1 && overviewIndex !== -1 && warningsIndex < overviewIndex,
+    "the warnings block renders above the overview section",
+  );
+});
+
+void test("behavior: owner overview renders no warnings when they are absent, null, or empty (#948)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  for (const extra of [
+    {},
+    { warnings: null },
+    { warnings: { heading: behaviorWarningsHeading, lines: [] } },
+  ]) {
+    const html = await renderToHtml(
+      React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps(extra)),
+    );
+    assert.ok(
+      !html.includes(behaviorWarningsHeading) &&
+        !html.includes(behaviorWarningLineOne) &&
+        !html.includes(behaviorWarningLineTwo),
+      `no warnings block renders for ${JSON.stringify(extra)}`,
+    );
+  }
+});
+
 void test("behavior: guest overview renders no attribution when it is absent or null (#945)", async () => {
   const runtime = await loadBehaviorRuntime();
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };

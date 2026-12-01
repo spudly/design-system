@@ -66,6 +66,10 @@ const recipeItems: RecipesPageItem[] = [
     title: "Creamy Tuscan Garlic Chicken",
     subtitle: "4 servings · 30 min · Satiety 60",
     rating: 4.5,
+    // #948: this row carries owner warnings — the row renders
+    // the small warning indicator beside its title and folds
+    // this label into its accessible name.
+    warningLabel: "Has recipe warnings",
   },
   {
     id: "stuffed-peppers",
