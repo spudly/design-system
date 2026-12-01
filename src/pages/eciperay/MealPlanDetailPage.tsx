@@ -950,7 +950,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                   >
                     Next day
                   </Button>
-                  {!belowTablet ? (
+                  {belowTablet ? null : (
                     <Button
                       variant="secondary"
                       size="sm"
@@ -962,7 +962,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                     >
                       All days
                     </Button>
-                  ) : null}
+                  )}
                 </ButtonRow>
                 <WeekDayColumns>{renderDay(focusedDay, true)}</WeekDayColumns>
               </>
