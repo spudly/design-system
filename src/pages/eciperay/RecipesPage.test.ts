@@ -18,6 +18,7 @@ void describe("recipesPageAccessory", () => {
   const rowSource =
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8");
   const mediaRow = rowSource.slice(
     rowSource.indexOf("const textBlockStyle"),
@@ -33,6 +34,7 @@ void describe("recipesPageAccessory", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -364,6 +366,7 @@ void describe("recipesPageRowA11y", () => {
   const rowPage = (
     readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -416,10 +419,12 @@ void describe("recipesPageRowA11y", () => {
   });
 
   void test("native hit testing falls through the decorative texts; the action keeps its presses", () => {
-    // Three pointer-transparent natives: the title text, the
-    // subtitle text, and the badge row (#415 — the badge is
-    // display-only, so its row falls through like the texts).
-    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
+    // Four pointer-transparent natives: the title text, the
+    // subtitle text, the badge row (#415 — the badge is
+    // display-only, so its row falls through like the texts),
+    // and the warning row (#948 — the warning glyph is
+    // decorative, so its row falls through like the badge row).
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 4);
     assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
   });
 
@@ -453,6 +458,7 @@ void describe("recipesPageRowActions", () => {
   const rowCode = (
     readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -583,6 +589,7 @@ void describe("recipesPageSharedConfig", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -683,6 +690,7 @@ void describe("recipesPageUnified", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")

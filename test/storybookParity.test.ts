@@ -186,6 +186,11 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // Each has its own stories (Widgets/MediaRow,
   // Widgets/RatingStars), like BigFooter.
   "MediaRow.tsx",
+  // MediaRowTextContent.tsx (#948): MediaRow's text block, split
+  // out for the file-length cap — internal, not exported from
+  // the components barrel, no story of its own (exercised
+  // through the MediaRow stories, like FieldShell).
+  "MediaRowTextContent.tsx",
   "RatingStars.tsx",
   "PageFrame.tsx",
   // FieldShell.tsx (#698 tranche 2): the shared labeled-field shell

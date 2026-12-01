@@ -1,17 +1,14 @@
 import type { ReactNode } from "react";
 import { Anchor, View, isWeb } from "tamagui";
 
-import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { Spacer } from "../layout/Spacer.js";
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Card } from "../layout/Card.js";
 import { LinkOverlay } from "../linkOverlay.js";
-import { WarningIcon } from "../../icons/WarningIcon.js";
 
-import { Badge } from "./Badge.js";
-import { Text } from "./Text.js";
+import { MediaRowTextContent } from "./MediaRowTextContent.js";
 import { Thumbnail } from "./Thumbnail.js";
 
 // Structural flex only: the card's text block expands and may shrink
@@ -124,89 +121,19 @@ export function MediaRow({
   subtitleAction,
   accessory,
 }: MediaRowProps) {
-  // The native rendering (`native` true) makes two adjustments
-  // for the text frame's LinkOverlay: the visible texts are
-  // decorative for accessibility (the overlay's composed label
-  // is the row's one stop) and pointer-transparent, so native
-  // hit testing falls through them to the overlay beneath,
-  // while the subtitle action — which keeps the default pointer
-  // events inside the box-none flow — still takes its own
-  // presses. The badge is display-only, so its row is
-  // pointer-transparent on native for the same reason.
-  const renderTitleText = (native: boolean) => (
-    <Text
-      fontWeight={tokens.typography.fontWeight.semibold}
-      accessible={native ? false : undefined}
-      importantForAccessibility={native ? "no-hide-descendants" : undefined}
-      pointerEvents={native ? "none" : undefined}
-    >
-      {title}
-    </Text>
+  // The text block (MediaRowTextContent) renders the visible
+  // texts decorative for accessibility on native and
+  // pointer-transparent, per the notes there.
+  const textContent = (
+    <MediaRowTextContent
+      title={title}
+      subtitle={subtitle}
+      badgeLabel={badgeLabel}
+      warningLabel={warningLabel}
+      subtitleAction={subtitleAction}
+      native={false}
+    />
   );
-  const renderTextContent = (native: boolean) => (
-    <>
-      {/* The warning indicator (#948) sits beside the title when
-        the caller supplies a warningLabel: the DS WarningIcon at
-        16px in the warning ramp's text ink (the Alert severity
-        ink), decorative — the label folded into the text link's
-        accessible name below carries the meaning. The row wrapper
-        needs no decorative props of its own: the title text
-        carries them and the icon is decorative by default. On
-        native the row is pointer-transparent like the badge row,
-        so hit testing falls through to the overlay. */}
-      {warningLabel ? (
-        <Row middle gap="xs" pointerEvents={native ? "none" : undefined}>
-          {renderTitleText(native)}
-          <WarningIcon size={16} color={tokens.colors.warning.warning8} />
-        </Row>
-      ) : (
-        renderTitleText(native)
-      )}
-      {/* The subtitle line is a wrapping inline flow inside the
-        text block: the subtitle text first, the subtitle action
-        immediately after it (right after the subtitle's final
-        segment). The action flows with the text — when the line
-        is full it wraps onto the next line of the block, at the
-        block's full width — instead of sitting in the card row
-        as a third flex item whose fixed width starved this
-        block (the #205 failure, seen again in PR #120's narrow
-        captures). */}
-      {subtitle || subtitleAction ? (
-        // The 4px top inset rides the style channel: Row's
-        // padding props are uniform per axis (#746).
-        <Row
-          wrap
-          middle
-          gap="xs"
-          style={{ paddingTop: tokens.spacing[1] }}
-          pointerEvents={native ? "box-none" : undefined}
-        >
-          {subtitle ? (
-            <Text
-              variant="hint"
-              accessible={native ? false : undefined}
-              importantForAccessibility={native ? "no-hide-descendants" : undefined}
-              pointerEvents={native ? "none" : undefined}
-            >
-              {subtitle}
-            </Text>
-          ) : null}
-          {subtitleAction}
-        </Row>
-      ) : null}
-      {badgeLabel ? (
-        <Row
-          style={{ paddingTop: tokens.spacing[1] }}
-          accessible={native ? false : undefined}
-          importantForAccessibility={native ? "no-hide-descendants" : undefined}
-          pointerEvents={native ? "none" : undefined}
-        >
-          <Badge tone="accent">{badgeLabel}</Badge>
-        </Row>
-      ) : null}
-    </>
-  );
-  const textContent = renderTextContent(false);
   const media = imageUrl ? (
     <Thumbnail src={imageUrl} variant="row" />
   ) : (
@@ -261,7 +188,14 @@ export function MediaRow({
           ) : (
             <Col style={textBlockStyle} position="relative">
               <LinkOverlay href={href} accessibilityRole="link" accessibilityLabel={textLabel} />
-              {renderTextContent(true)}
+              <MediaRowTextContent
+                title={title}
+                subtitle={subtitle}
+                badgeLabel={badgeLabel}
+                warningLabel={warningLabel}
+                subtitleAction={subtitleAction}
+                native
+              />
             </Col>
           )}
         </Card>
