@@ -11,7 +11,11 @@ import {
   storyImageRecipeHero,
 } from "../../storyFixtures.js";
 
-import { RecipeDetailPage, type RecipeDetailPageProps } from "./RecipeDetailPage.js";
+import {
+  RecipeDetailPage,
+  type RecipeDetailPageAttribution,
+  type RecipeDetailPageProps,
+} from "./RecipeDetailPage.js";
 
 /**
  * Stories for the real RecipeDetailPage component (#49) — not a
@@ -38,6 +42,18 @@ export default meta;
 type Story = StoryObj<typeof RecipeDetailPage>;
 
 const SCALE_MULTIPLIERS = [0.5, 1, 2, 3];
+
+// Attribution fixtures (#945): a URL import's linked source and
+// a cookbook import's text-only identification, as the host
+// composes them from its provenance data.
+const linkAttribution: RecipeDetailPageAttribution = {
+  label: "Recipe from Example Kitchen",
+  href: "https://example.com/recipes/tuscan-chicken",
+};
+
+const textAttribution: RecipeDetailPageAttribution = {
+  label: "From The Weeknight Cookbook by A. Cook",
+};
 
 function scaleValueFor(baseServings: number, servings: number): string {
   const match = SCALE_MULTIPLIERS.find((multiplier) => {
@@ -110,6 +126,7 @@ function RecipeDetailPageDemo({
   restoreConfirmationOpen = false,
   versionHistoryReadOnly = false,
   heroImage = "wide",
+  attribution,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -118,6 +135,9 @@ function RecipeDetailPageDemo({
   withCoverageSections?: boolean;
   restoreConfirmationOpen?: boolean;
   versionHistoryReadOnly?: boolean;
+  /** The overview's attribution line (#945): a linked source
+   * (URL import) or text-only (cookbook import). */
+  attribution?: "link" | "text";
   /** Which fixture image the hero renders (#721): the turkey
    * hero photo (860×472, cropped from the visual direction —
    * the fidelity round's fixture), the portrait placeholder
@@ -211,6 +231,11 @@ function RecipeDetailPageDemo({
             ],
           }
         : {}),
+      ...(attribution === "link"
+        ? { attribution: linkAttribution }
+        : attribution === "text"
+          ? { attribution: textAttribution }
+          : {}),
       servingsLabel: String(servings),
       cookingHref: "/recipes/1/cook",
       onPrintPress: () => { /* noop */ },
@@ -492,6 +517,18 @@ export const VersionsHistoryReadOnly: Story = {
   render: () => <RecipeDetailPageDemo versionHistoryReadOnly />,
 };
 
+export const AttributionWithLink: Story = {
+  // #945: a URL-imported recipe — the attribution line under
+  // the description links back to the original source.
+  render: () => <RecipeDetailPageDemo attribution="link" />,
+};
+
+export const AttributionTextOnly: Story = {
+  // #945: a cookbook-imported recipe — the attribution line is
+  // plain text; no source URL exists to link to.
+  render: () => <RecipeDetailPageDemo attribution="text" />,
+};
+
 export const SharingAndComments: Story = {
   // The #438 Part 3 data-prop sections: the overview renders
   // RecipeSharingView and RecipeCommentsView from the `sharing`
@@ -537,12 +574,16 @@ function RecipeDetailGuestDemo({
   clonePending = false,
   initialMissing = [],
   showCommentsData = false,
+  attribution,
 }: {
   variant?: "full" | "minimal";
   signedIn?: boolean;
   clonePending?: boolean;
   initialMissing?: string[];
   showCommentsData?: boolean;
+  /** The overview's attribution line (#945): a linked source
+   * (URL import). */
+  attribution?: "link";
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -577,6 +618,7 @@ function RecipeDetailGuestDemo({
             cookTimeLabel: "30m",
           }
         : {}),
+      ...(attribution === "link" ? { attribution: linkAttribution } : {}),
       servingsLabel: String(servings),
       ...(isFull
         ? {
@@ -698,6 +740,13 @@ export const SignedOut: Story = {
 export const SignedInNonOwner: Story = {
   parameters: guestParameters,
   render: () => <RecipeDetailGuestDemo signedIn showCommentsData />,
+};
+
+export const SignedOutAttribution: Story = {
+  // #945: the guest overview's attribution line — a URL-imported
+  // recipe's source, linked back to the original.
+  parameters: guestParameters,
+  render: () => <RecipeDetailGuestDemo attribution="link" />,
 };
 
 export const SignedInClonePending: Story = {

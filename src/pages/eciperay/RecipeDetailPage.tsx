@@ -45,6 +45,7 @@ import { StepList } from "../../widgets/data/StepList.js";
 import { SuggestionPanel } from "../../widgets/form/SuggestionPanel.js";
 import { TagList } from "../../widgets/data/TagList.js";
 import { Text } from "../../widgets/data/Text.js";
+import { TextLink } from "../../widgets/actions/TextLink.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { Toolbar } from "../../widgets/actions/Toolbar.js";
 import {
@@ -292,10 +293,29 @@ export type RecipeDetailPageComments = RecipeCommentsViewProps;
 /** A confirmation-dialog view-model (ConfirmActionView's props). */
 export type RecipeDetailPageConfirmation = ConfirmActionViewProps;
 
+/**
+ * The attribution line's data (#945): the recipe's source,
+ * composed by the host from its provenance data (eciperay
+ * #609) — a source name with the original link for a URL
+ * import, cookbook identification text for a cookbook import.
+ * The host composes the finished label; the DS owns only the
+ * rendering — the label renders as a TextLink when `href` is
+ * present and as plain muted text otherwise. Omit the
+ * overview's `attribution` prop (or pass null) and no
+ * attribution line renders.
+ */
+export type RecipeDetailPageAttribution = {
+  label: string;
+  href?: string;
+};
+
 export type RecipeDetailPageOverviewProps = {
   imageUrl?: string | null;
   title: string;
   description?: string | null;
+  /** Source attribution (#945): a small line under the
+   * description. Omit (or pass null) for no attribution line. */
+  attribution?: RecipeDetailPageAttribution | null;
   /** Overview metadata values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
   prepTimeLabel?: string;
@@ -555,6 +575,9 @@ export type RecipeDetailPageGuestOverviewProps = {
   imageUrl?: string | null;
   title: string;
   description?: string | null;
+  /** Provenance attribution (#945): passed through to the
+   * shared overview panel; absent/null renders nothing. */
+  attribution?: RecipeDetailPageAttribution | null;
   /** Overview stat band values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
   prepTimeLabel?: string;
@@ -760,7 +783,8 @@ function LifecycleSection({
 }
 
 function OverviewPanel({ overview }: { overview: RecipeDetailPageOverviewProps }) {
-  const { imageUrl, title, description, servingsLabel, categoryLabel, totalTimeLabel } = overview;
+  const { imageUrl, title, description, attribution, servingsLabel, categoryLabel, totalTimeLabel } =
+    overview;
 
   return (
     <Col gap="l" p="l">
@@ -774,6 +798,21 @@ function OverviewPanel({ overview }: { overview: RecipeDetailPageOverviewProps }
       />
       <Text variant="display">{title}</Text>
       {description ? <Text variant="body">{description}</Text> : null}
+      {attribution ? (
+        attribution.href ? (
+          <TextLink href={attribution.href} fontSize={tokens.typography.fontSize.sm}>
+            {attribution.label}
+          </TextLink>
+        ) : (
+          <Text
+            variant="body"
+            fontSize={tokens.typography.fontSize.sm}
+            color={tokens.colors.gray.gray7}
+          >
+            {attribution.label}
+          </Text>
+        )
+      ) : null}
     </Col>
   );
 }
@@ -1274,6 +1313,7 @@ function OverviewSection({ overview }: { overview: RecipeDetailPageGuestOverview
         {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
         title={overview.title}
         {...(overview.description === undefined ? {} : { description: overview.description })}
+        {...(overview.attribution === undefined ? {} : { attribution: overview.attribution })}
         servingsLabel={overview.servingsLabel}
         {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
         {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}

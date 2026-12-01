@@ -981,3 +981,166 @@ void test("behavior: pressing Restore reports the version id, and an open restor
   assert.equal(confirmation.props.open, true, "the confirmation carries the host's open flag");
   assert.equal(confirmation.props.confirmLabel, "Restore", "the confirmation carries its confirm label");
 });
+
+// ---------------------------------------------------------------------------
+// Attribution behavior tests (#945): rendered-output checks on
+// the SSR HTML — these do NOT read source files. The linked
+// form must render a real anchor whose text is the label (the
+// label is the link's accessible name); the text-only form
+// renders the label with no anchor; an absent or null
+// attribution renders nothing. Both page forms are covered.
+// ---------------------------------------------------------------------------
+
+const behaviorAttributionHref = "https://example.com/recipes/tuscan-chicken";
+const behaviorAttributionLinkLabel = "Recipe from Example Kitchen";
+const behaviorAttributionTextLabel = "From The Weeknight Cookbook by A. Cook";
+
+function behaviorOwnerPropsWithOverview(
+  overviewExtra: Record<string, unknown>,
+): Record<string, unknown> {
+  const props = behaviorOwnerProps();
+  props.overview = {
+    ...(props.overview as Record<string, unknown>),
+    ...overviewExtra,
+  };
+  return props;
+}
+
+function behaviorGuestProps(
+  overviewExtra: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    state: "ready",
+    viewer: "signedOut",
+    overview: {
+      title: "Tuscan Chicken",
+      servingsLabel: "4",
+      tags: [],
+      ...overviewExtra,
+    },
+    ctas: { variant: "signedOut" },
+    onSignUpPress: () => { /* noop */ },
+    onClonePress: () => { /* noop */ },
+    onGetAppPress: () => { /* noop */ },
+    ingredients: {
+      servings: 4,
+      onServingsChange: () => { /* noop */ },
+      scaleValue: "1",
+      onScaleChange: () => { /* noop */ },
+      ingredients: [],
+    },
+    instructions: { instructions: [] },
+  };
+}
+
+function assertAttributionLink(html: string, form: string): void {
+  const hrefIndex = html.indexOf(`href="${behaviorAttributionHref}"`);
+  assert.ok(hrefIndex !== -1, `${form}: the attribution renders an anchor with the source href`);
+  const anchorEnd = html.indexOf("</a>", hrefIndex);
+  assert.ok(
+    html.slice(hrefIndex, anchorEnd).includes(behaviorAttributionLinkLabel),
+    `${form}: the label is the link's text (its accessible name)`,
+  );
+}
+
+function assertAttributionTextOnly(html: string, form: string): void {
+  assert.ok(
+    html.includes(behaviorAttributionTextLabel),
+    `${form}: the text-only attribution label renders`,
+  );
+  assert.ok(
+    !html.includes(behaviorAttributionHref),
+    `${form}: no anchor carries the attribution when no href is passed`,
+  );
+}
+
+function assertNoAttribution(html: string, form: string): void {
+  assert.ok(
+    !html.includes(behaviorAttributionLinkLabel) && !html.includes(behaviorAttributionTextLabel),
+    `${form}: no attribution line renders`,
+  );
+}
+
+void test("behavior: owner attribution with an href renders as a link named by its label (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
+      attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
+    })),
+  );
+  assertAttributionLink(html, "owner form");
+});
+
+void test("behavior: owner attribution without an href renders as plain text (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
+      attribution: { label: behaviorAttributionTextLabel },
+    })),
+  );
+  assertAttributionTextOnly(html, "owner form");
+});
+
+void test("behavior: owner overview renders no attribution when it is absent or null (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  assertNoAttribution(
+    await renderToHtml(React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps())),
+    "owner form (absent)",
+  );
+  assertNoAttribution(
+    await renderToHtml(
+      React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
+        attribution: null,
+      })),
+    ),
+    "owner form (null)",
+  );
+});
+
+void test("behavior: guest attribution with an href renders as a link named by its label (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
+      attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
+    })),
+  );
+  assertAttributionLink(html, "guest form");
+});
+
+void test("behavior: guest attribution without an href renders as plain text (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
+      attribution: { label: behaviorAttributionTextLabel },
+    })),
+  );
+  assertAttributionTextOnly(html, "guest form");
+});
+
+void test("behavior: guest overview renders no attribution when it is absent or null (#945)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  assertNoAttribution(
+    await renderToHtml(React.createElement(runtime.RecipeDetailPage, behaviorGuestProps())),
+    "guest form (absent)",
+  );
+  assertNoAttribution(
+    await renderToHtml(
+      React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
+        attribution: null,
+      })),
+    ),
+    "guest form (null)",
+  );
+});

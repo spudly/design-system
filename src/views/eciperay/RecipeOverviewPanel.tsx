@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- single cohesive view component (overview header blocks and their loading skeletons share one layout definition); splitting it would scatter the panel definition (#902 T4) */
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
 import { tokens } from "../../tokens/index.js";
@@ -10,6 +11,7 @@ import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { SkeletonBone } from "../../widgets/feedback/SkeletonClock.js";
 import { TagList } from "../../widgets/data/TagList.js";
 import { Text } from "../../widgets/data/Text.js";
+import { TextLink } from "../../widgets/actions/TextLink.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { useVoice } from "../../voice/index.js";
@@ -66,10 +68,23 @@ type RecipeOverviewPanelTag = {
   color: TagColorName;
 };
 
+type RecipeOverviewPanelAttribution = {
+  /** The host-composed attribution label (the recipe's source). */
+  label: string;
+  /** The source's URL: when present, the label renders as a
+   * link to it; without it, the label renders as plain text. */
+  href?: string;
+};
+
 export type RecipeOverviewPanelProps = {
   imageUrl?: string | null;
   title: string;
   description?: string | null;
+  /** Source attribution (#945), host-composed from its
+   * provenance data: a small line under the description — a
+   * link when `href` is present, plain muted text otherwise.
+   * Optional: omit (or pass null) and no line renders. */
+  attribution?: RecipeOverviewPanelAttribution | null;
   /** The status badge's tone, resolved by the caller from its
    * status vocabulary. Optional (#735): callers with no status
    * vocabulary omit the pair and no badge renders. */
@@ -100,6 +115,7 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
     imageUrl,
     title,
     description,
+    attribution,
     statusTone,
     statusLabel,
     servingsLabel,
@@ -217,6 +233,23 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
           <Text color={tokens.colors.gray.gray7}>{description}</Text>
           <Spacer y="l" />
         </>
+      ) : null}
+      {attribution ? (
+        attribution.href ? (
+          <>
+            <TextLink href={attribution.href} fontSize={tokens.typography.fontSize.sm}>
+              {attribution.label}
+            </TextLink>
+            <Spacer y="l" />
+          </>
+        ) : (
+          <>
+            <Text fontSize={tokens.typography.fontSize.sm} color={tokens.colors.gray.gray7}>
+              {attribution.label}
+            </Text>
+            <Spacer y="l" />
+          </>
+        )
       ) : null}
       <>
         <Col alignSelf="flex-start">
