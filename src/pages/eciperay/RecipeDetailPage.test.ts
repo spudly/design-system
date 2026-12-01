@@ -71,6 +71,7 @@
  * Comments are stripped before scanning so prose cannot satisfy
  * the patterns.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
