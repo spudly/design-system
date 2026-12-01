@@ -1,5 +1,11 @@
 # @spudly/ui
 
+## 15.1.0
+
+### Minor Changes
+
+- 0d74c8c: RecipeDetailPage gains an optional `attribution` data prop (#945, for eciperay #609 provenance display) on both overview surfaces — `RecipeDetailPageOverviewProps` (owner) and `RecipeDetailPageGuestOverviewProps` (guest). The new exported type is `RecipeDetailPageAttribution = { label: string; href?: string }`: the host composes the label from its provenance data (a source name for a URL import, cookbook identification text for a cookbook import), and the page renders it as a small line under the description — a real link (TextLink's href form) when `href` is present, plain muted text otherwise. Omit the prop (or pass null) and no attribution line renders; existing consumers are unaffected. Verify after adopting: an overview with `attribution: { label, href }` shows the label as a link to the source under the description, an overview with a label only shows it as plain text, and an overview without the prop renders exactly as before, in both the owner and guest forms.
+
 ## 15.0.0
 
 ### Major Changes

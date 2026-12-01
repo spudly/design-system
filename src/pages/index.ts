@@ -40,6 +40,7 @@ export {
   type RecipeDetailPageCommunityRating,
   type RecipeDetailPageViewerRating,
   type RecipeDetailPageOverviewProps,
+  type RecipeDetailPageAttribution,
   type RecipeDetailPageIngredientsProps,
   type RecipeDetailPageIngredient,
   type RecipeDetailPageSubstitution,
