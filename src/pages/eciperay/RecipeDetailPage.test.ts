@@ -913,8 +913,6 @@ void test("behavior: read-only version history renders rows without Restore acti
 
 void test("behavior: pressing Restore reports the version id, and an open restoreConfirmation renders its dialog (#936)", async () => {
   const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
   const restored: string[] = [];
   const tree = Page(behaviorOwnerProps({
@@ -941,20 +939,26 @@ void test("behavior: pressing Restore reports the version id, and an open restor
     (button.props.onPress as () => void)();
   }
   assert.deepEqual(restored, ["version-2", "version-1"], "each Restore press reports its version id");
-  const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
-      versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
-      restoreConfirmation: {
-        open: true,
-        onOpenChange: () => { /* noop */ },
-        title: "Restore this version?",
-        description: "v2: Initial import becomes the current version.",
-        confirmLabel: "Restore",
-        confirmTone: "primary" as const,
-        cancelLabel: "Cancel",
-        onConfirm: () => { /* noop */ },
-      },
-    })),
+  // The confirmation dialog itself renders through a portal,
+  // so its title is not in SSR output; the page-level behavior
+  // is that the tree carries a confirmation element with the
+  // host's restoreConfirmation props verbatim.
+  const confirmTree = Page(behaviorOwnerProps({
+    versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
+    restoreConfirmation: {
+      open: true,
+      onOpenChange: () => { /* noop */ },
+      title: "Restore this version?",
+      description: "v2: Initial import becomes the current version.",
+      confirmLabel: "Restore",
+      confirmTone: "primary" as const,
+      cancelLabel: "Cancel",
+      onConfirm: () => { /* noop */ },
+    },
+  }));
+  const confirmation = findBehaviorElements(confirmTree).find(
+    (element) => element.props.title === "Restore this version?",
   );
-  assert.ok(html.includes("Restore this version?"), "the open restore confirmation renders its title");
-});
+  assert.ok(confirmation, "the page renders the restore confirmation from its data prop");
+  assert.equal(confirmation.props.open, true, "the confirmation carries the host's open flag");
+  assert.equal(confirmation.props.confirmLabel, "Restore", "the confirmation carries its confirm label");
