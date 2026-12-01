@@ -681,6 +681,24 @@ void test("guest mode: one ScrollShell inside the landmark, sections in the publ
   assert.ok(guestCode.indexOf("<CtaBar") > scrollAt, "the sections render inside the scroll shell");
 });
 
+void test("guest mode: the overview carries the plural cooking tips, one italic line each (#939)", () => {
+  // The guest overview gains the same plural tip prop as the
+  // owner overview (#918): app-supplied strings, one centered
+  // italic accent line per entry under the overview panel, in
+  // array order; an absent/empty list renders nothing.
+  assert.match(code, /cookingTipLabels\?: string\[\];/);
+  assert.match(
+    code,
+    /\(cookingTipLabels \?\? \[\]\)\.map\(\(tip, index\) =>/,
+    "the guest overview maps the plural prop to one line per tip",
+  );
+  assert.match(
+    storiesCode,
+    /cookingTipLabels: \[\s*"Tip: Let the chicken rest 5 minutes before slicing\.",/,
+    "the guest story passes multiple tips through the plural prop",
+  );
+});
+
 void test("guest mode: the CTA bar switches on the auth-state variant with verbatim labels (#757)", () => {
   assert.match(
     code,

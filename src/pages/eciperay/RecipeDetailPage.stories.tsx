@@ -578,6 +578,14 @@ function RecipeDetailGuestDemo({
           }
         : {}),
       servingsLabel: String(servings),
+      ...(isFull
+        ? {
+            cookingTipLabels: [
+              "Tip: Let the chicken rest 5 minutes before slicing.",
+              "Tip: Warm the cream before adding it so the sauce stays silky.",
+            ],
+          }
+        : {}),
       // Tag colors are names at the prop boundary (#207): stored
       // hexes convert through `tagColorNameForHex`, as the host's
       // data layer does — the two hex stand-ins below are legacy

@@ -559,6 +559,12 @@ export type RecipeDetailPageGuestOverviewProps = {
   servingsLabel: string;
   prepTimeLabel?: string;
   cookTimeLabel?: string;
+  /** Short cooking hints, app-supplied ("Tip: Let it rest for
+   * juicier meat"): each entry renders as its own italic line
+   * under the overview, stacked in array order (#939 — mirrors
+   * the owner overview's plural cookingTipLabels, #918). Omit
+   * or pass an empty list for no lines. */
+  cookingTipLabels?: string[];
   tags: RecipeDetailPageTag[];
 };
 
@@ -1261,16 +1267,29 @@ function CtaBar({
  * guest form renders no status badge (#735: recipe status is
  * removed entirely). */
 function OverviewSection({ overview }: { overview: RecipeDetailPageGuestOverviewProps }) {
+  const { cookingTipLabels } = overview;
   return (
-    <RecipeOverviewPanel
-      {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
-      title={overview.title}
-      {...(overview.description === undefined ? {} : { description: overview.description })}
-      servingsLabel={overview.servingsLabel}
-      {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
-      {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}
-      tags={overview.tags}
-    />
+    <>
+      <RecipeOverviewPanel
+        {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
+        title={overview.title}
+        {...(overview.description === undefined ? {} : { description: overview.description })}
+        servingsLabel={overview.servingsLabel}
+        {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
+        {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}
+        tags={overview.tags}
+      />
+      {(cookingTipLabels ?? []).map((tip, index) => (
+        <CenteredText
+          key={`${tip}-${index}`}
+          variant="hint"
+          fontStyle="italic"
+          color="$accent"
+        >
+          {tip}
+        </CenteredText>
+      ))}
+    </>
   );
 }
 
