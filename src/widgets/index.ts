@@ -166,6 +166,7 @@ export { StepOverlay, type StepOverlayProps } from "./overlays/StepOverlay.js";
 export { Toolbar, type ToolbarProps } from "./actions/Toolbar.js";
 export { TrailingActionsRow, type TrailingActionsRowProps } from "./actions/TrailingActionsRow.js";
 export {
+  WEEK_DAY_ENTRY_LIMIT,
   WeekDayColumn,
   WeekDayColumns,
   type WeekDayColumnProps,

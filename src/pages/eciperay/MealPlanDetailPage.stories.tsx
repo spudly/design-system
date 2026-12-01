@@ -192,6 +192,41 @@ export const WeekView: Story = {
   ),
 };
 
+export const WeekViewTruncated: Story = {
+  // Tranche 2 (#941): Monday carries six entries — the grid
+  // column shows the DS-fixed limit and a "+2 more" line — and
+  // Wednesday is the active drop target.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="This week"
+        dateRangeLabel="2026-10-19 – 2026-10-25"
+        shoppingListHref="/meal-plans/this-week/shopping-list"
+        editHref="/meal-plans/this-week/edit"
+        entries={detailEntries}
+        weekView={{
+          days: weekDays.map((day, index) => ({
+            ...day,
+            entries:
+              index === 0
+                ? [
+                    ...detailEntries,
+                    ...detailEntries.map((entry) => ({
+                      ...entry,
+                      id: `${entry.id}-extra`,
+                      title: `${entry.title} (second)`,
+                    })),
+                  ]
+                : day.entries,
+            ...(index === 2 ? { isDropTarget: true, isDropActive: true } : {}),
+          })),
+        }}
+      />
+    </>
+  ),
+};
+
 export const NonSevenDay: Story = {
   // A 3-day plan: the week view renders exactly the days the
   // host supplies — no columns are invented to fill a week.
