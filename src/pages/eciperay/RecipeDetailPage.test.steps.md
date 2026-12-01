@@ -25,7 +25,8 @@ release's changed components. The full index lives in
 
 Open in `Pages/Eciperay/RecipeDetailPage`: Default, Minimal, CreateDraft,
 Loading, Ingredients, Instructions, CookHistory, CookLogFormOpen, Nutrition,
-SharingAndComments.
+SharingAndComments, VersionsHistory, RestoreConfirmationOpen,
+VersionsHistoryReadOnly.
 
 1. The overview action row: Print and Share render as **real icons**
    (printer / share-2 from the DS internal icons module) in the same neutral
@@ -44,7 +45,16 @@ SharingAndComments.
    (there is no draft to link to yet; the host creates one, then
    navigates). In Default, where a draft exists, "Edit draft"
    renders as a link carrying the existing draft's href.
-5. SharingAndComments: the Sharing card renders in the overview
+5. VersionsHistory: the History section lists the version rows
+   newest-first — v3 marked "Current" with no Restore action,
+   v2 and v1 each with a Restore button; v1's row falls back to
+   its date label because it has no edit name.
+   RestoreConfirmationOpen: the "Restore this version?"
+   confirmation dialog is open over the page with Restore in
+   the primary treatment. VersionsHistoryReadOnly: the same
+   rows render with no Restore buttons (no restore callback
+   was supplied).
+6. SharingAndComments: the Sharing card renders in the overview
    after the lifecycle section (visibility radio group with the
    Unlisted option selected, share-link row with Rotate and Copy
    buttons), and the Comments card renders under the ratings

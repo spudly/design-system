@@ -107,7 +107,8 @@ function RecipeDetailPageDemo({
   cookLogFormOpen = false,
   createDraft = false,
   withCoverageSections = false,
-  activationConfirmationOpen = false,
+  restoreConfirmationOpen = false,
+  versionHistoryReadOnly = false,
   heroImage = "wide",
 }: {
   variant?: "full" | "minimal";
@@ -115,7 +116,8 @@ function RecipeDetailPageDemo({
   cookLogFormOpen?: boolean;
   createDraft?: boolean;
   withCoverageSections?: boolean;
-  activationConfirmationOpen?: boolean;
+  restoreConfirmationOpen?: boolean;
+  versionHistoryReadOnly?: boolean;
   /** Which fixture image the hero renders (#721): the turkey
    * hero photo (860×472, cropped from the visual direction —
    * the fidelity round's fixture), the portrait placeholder
@@ -127,7 +129,6 @@ function RecipeDetailPageDemo({
   const baseServings = isFull ? 4 : 2;
   const demoIngredients = isFull ? fullIngredients : minimalIngredients;
 
-  const [selectedVersionId, setSelectedVersionId] = useState(isFull ? "version-3" : "version-1");
   const [servings, setServings] = useState(baseServings);
   const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set(initialMissing));
   const [viewerRating, setViewerRating] = useState<number | null>(isFull ? 4 : null);
@@ -148,24 +149,40 @@ function RecipeDetailPageDemo({
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
     status: createDraft ? "perfected" : isFull ? "evolving" : "idea",
-    versions: isFull
-      ? [
-          { id: "version-3", label: "v3 — Active: Sear the chicken harder", versionNumber: 3 },
-          { id: "version-2", label: "v2 — Archived: Initial import", versionNumber: 2 },
-          { id: "version-1", label: "v1 — Archived: First draft", versionNumber: 1 },
-        ]
-      : [{ id: "version-1", label: "v1 — Active", versionNumber: 1 }],
-    selectedVersionId,
-    onSelectVersion: setSelectedVersionId,
-    ...(activationConfirmationOpen
+    versionHistory: {
+      versions: isFull
+        ? [
+            {
+              id: "version-3",
+              versionNumber: 3,
+              changeSummary: "Sear the chicken harder",
+              dateLabel: "Oct 12, 2026",
+              isCurrent: true,
+            },
+            {
+              id: "version-2",
+              versionNumber: 2,
+              changeSummary: "Initial import",
+              dateLabel: "Sep 28, 2026",
+            },
+            { id: "version-1", versionNumber: 1, dateLabel: "Sep 20, 2026" },
+          ]
+        : [{ id: "version-1", versionNumber: 1, dateLabel: "Sep 20, 2026", isCurrent: true }],
+      ...(versionHistoryReadOnly
+        ? {}
+        : {
+            onRestoreVersionPress: () => { /* noop */ },
+          }),
+    },
+    ...(restoreConfirmationOpen
       ? {
-          activationConfirmation: {
+          restoreConfirmation: {
             open: true,
             onOpenChange: () => { /* noop */ },
-            title: "Activate this version?",
+            title: "Restore this version?",
             description:
-              "v4: Add the spinach at the very end becomes the active version. Meal plans, shopping lists, and API reads will serve it.",
-            confirmLabel: "Activate",
+              "v2: Initial import becomes the current version. Meal plans, shopping lists, and API reads will serve it.",
+            confirmLabel: "Restore",
             confirmTone: "primary" as const,
             cancelLabel: "Cancel",
             onConfirm: () => { /* noop */ },
@@ -202,17 +219,11 @@ function RecipeDetailPageDemo({
       ...(isFull && !createDraft ? { editDraftHref: "/recipes/1/edit-draft" } : {}),
       ...(createDraft ? { onCreateDraftPress: () => { /* noop */ } } : {}),
       onDeletePress: () => { /* noop */ },
-      lifecycle: isFull
-        ? {
-            isEditable: true,
-            candidates: [{ id: "version-4", label: "v4: Add the spinach at the very end" }],
-          }
-        : null,
+      lifecycle: isFull ? { isEditable: true } : null,
       onTweakManuallyPress: () => { /* noop */ },
       tweakAiHref: "/recipes/1/tweak-ai",
       onMarkPerfectedPress: () => { /* noop */ },
       onAbandonPress: () => { /* noop */ },
-      onActivateCandidatePress: () => { /* noop */ },
       // Tag colors are names at the prop boundary (#207): stored
       // hexes convert through `tagColorNameForHex`, as the host's
       // data layer does — the two hex stand-ins below are legacy
@@ -460,11 +471,25 @@ export const Nutrition: Story = {
   render: () => <RecipeDetailPageDemo />,
 };
 
-export const ActivationConfirmationOpen: Story = {
-  // #532: the host passes `activationConfirmation` open over a
-  // candidates-bearing overview — the deliberate-confirm
-  // safeguard before a version activation fires.
-  render: () => <RecipeDetailPageDemo activationConfirmationOpen />,
+export const VersionsHistory: Story = {
+  // #936: the history section's version rows — multiple
+  // versions, the current version marked, Restore on the
+  // non-current rows.
+  render: () => <RecipeDetailPageDemo />,
+};
+
+export const RestoreConfirmationOpen: Story = {
+  // #936: the host passes `restoreConfirmation` open over the
+  // page — the deliberate-confirm safeguard before a version
+  // restore fires (modeled on the former activation
+  // confirmation, #532).
+  render: () => <RecipeDetailPageDemo restoreConfirmationOpen />,
+};
+
+export const VersionsHistoryReadOnly: Story = {
+  // #936: no restore callback — the version rows render
+  // without Restore actions.
+  render: () => <RecipeDetailPageDemo versionHistoryReadOnly />,
 };
 
 export const SharingAndComments: Story = {

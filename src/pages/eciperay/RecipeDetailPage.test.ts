@@ -14,12 +14,12 @@
  *    screen's gate replaces the whole screen, and it has no
  *    distinct not-found state to model.
  * 3. Every section renders inside the single ScrollRegion; the
- *    status badge + version picker bar renders below Start
- *    Cooking in the details panel (#721 fidelity round — Stephen's
- *    ruling that anything not in the visual direction image moves
- *    below Start Cooking, superseding the #71 pinned chrome). The
- *    version picker is the standard SelectField (#72) with the
- *    contract the custom sheet widget had.
+ *    status badge bar renders below Start Cooking in the details
+ *    panel (#721 fidelity round — Stephen's ruling that anything
+ *    not in the visual direction image moves below Start Cooking,
+ *    superseding the #71 pinned chrome). The version picker and
+ *    the CandidateList activation contract were removed in #936;
+ *    versions render as history rows with per-row Restore.
  * 4. The sections render in the order the tabs had (overview,
  *    ingredients, instructions, cook history, nutrition), each
  *    section panel opening with its own heading carrying the
@@ -71,6 +71,7 @@
  * Comments are stripped before scanning so prose cannot satisfy
  * the patterns.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -145,12 +146,12 @@ void test("the loading state renders only the spinner shell", () => {
   assert.ok(!code.includes("Spinner"), "the loading state renders skeletons, not a Spinner (#278)");
 });
 
-void test("the status/version bar sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
+void test("the status bar sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
   // Stephen's ruling: anything not in the visual direction image
   // — including the status badge + version picker — moves below
   // Start Cooking, inside the scroll region (no pinned chrome).
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status, versions)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status \} = props;)/,
     "",
   );
   const scrollAt = readyCode.indexOf("<ScrollRegion>");
@@ -173,7 +174,7 @@ void test("the status/version bar sits below Start Cooking inside a single scrol
   assert.ok(
     toolbarAt > readyCode.indexOf("function DetailsPanel") &&
       toolbarAt < readyCode.indexOf("function IngredientsPanel"),
-    "the status/version bar renders inside the details panel's definition",
+    "the status bar renders inside the details panel's definition",
   );
 });
 
@@ -199,7 +200,7 @@ void test("there are no tabs: every section renders in one scroll, in tab order,
   const sequence = [
     '<SectionHeading icon="list">Ingredients</SectionHeading>',
     "<SectionHeading>Instructions</SectionHeading>",
-    "<SectionHeading>Cook History</SectionHeading>",
+    "<SectionHeading>History</SectionHeading>",
     "<OverviewPanel",
     "<IngredientsPanel",
     "<InstructionsPanel",
@@ -211,7 +212,7 @@ void test("there are no tabs: every section renders in one scroll, in tab order,
   // (a separate union state, #278 tranche 4) renders its own
   // headings in the same order but is excised here, as above.
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status, versions)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status \} = props;)/,
     "",
   );
   let lastAt = -1;
@@ -222,37 +223,13 @@ void test("there are no tabs: every section renders in one scroll, in tab order,
   }
 });
 
-void test("the version picker is the standard SelectField with the same data contract (#72)", () => {
-  assert.match(
-    code,
-    /<SelectField\s+label="Version"/,
-    "the version picker must render the DS SelectField, labeled Version",
-  );
-  assert.match(
-    code,
-    /options=\{sorted\.map\(\(version\) => \(\{ value: version\.id, label: version\.label \}\)\)\}/,
-    "the options are the versions in the picker's sorted order, id as value and app label as label",
-  );
-  assert.match(
-    code,
-    /value=\{selected\?\.id \?\? ""\}/,
-    "the field's value is the selected version (with the sorted-first fallback above it)",
-  );
-  assert.match(
-    code,
-    /onValueChange=\{onSelectVersion\}/,
-    "selection changes flow out through the unchanged onSelectVersion callback",
-  );
-  assert.ok(!code.includes("<Modal"), "the custom bottom-sheet widget is gone");
-  assert.ok(
-    !code.includes("version-picker-backdrop"),
-    "the custom sheet's backdrop testID is gone with it",
-  );
-  assert.match(
-    code,
-    /Version \{sorted\[0\]\?\.versionNumber \?\? 1\}/,
-    "the single-version case still collapses to static version text",
-  );
+void test("the version picker and CandidateList activation contract are removed (#936)", () => {
+  assert.ok(!code.includes("onSelectVersion"), "the picker callback left the contract");
+  assert.ok(!code.includes("selectedVersionId"), "the picker selection left the contract");
+  assert.ok(!code.includes("CandidateList"), "the page no longer composes CandidateList");
+  assert.ok(!code.includes("onActivateCandidatePress"), "the activation intent left the contract");
+  assert.ok(!code.includes("activationConfirmation"), "the activation confirmation is replaced by restoreConfirmation");
+  assert.ok(!index.includes("RecipeDetailPageVersion,"), "the picker version type left the barrel");
 });
 
 void test("the status badge map covers the four statuses with a fallback", () => {
@@ -274,8 +251,7 @@ void test("the status badge map covers the four statuses with a fallback", () =>
     "unknown statuses fall back to idea, as the app's normalizer does",
   );
   // #363 (eciperay #278 ruling): the status renders exactly once — the
-  // badge beside the version picker in the below-Start-Cooking bar,
-  // not again in the overview.
+  // badge in the below-Start-Cooking bar, not again in the overview.
   assert.equal((code.match(/<RecipeStatusBadge status=\{status\} \/>/g) ?? []).length, 1);
   assert.match(code, /<Toolbar>[\s\S]*?<RecipeStatusBadge[\s\S]*?<\/Toolbar>/, "badge in toolbar");
   // #483: the status badge renders Badge directly (StatusBadge is removed).
@@ -296,10 +272,11 @@ void test("the cook-log form data replaces the Log a cook button while the form 
     "the form renders from the history data and its presence decides the button swap",
   );
   assert.match(code, /<RatingForm/, "the page renders the DS RatingForm itself");
-  // The form is keyed to the selected version so its local draft
-  // remounts (resets) on a version change instead of leaking into
-  // another version's onSubmit (CodeRabbit review on #691).
-  assert.match(code, /<RatingForm\s+key=\{selectedVersionId\}/);
+  // The form is keyed to the current version so its local draft
+  // remounts (resets) on a current-version change instead of
+  // leaking into another version's onSubmit (CodeRabbit review
+  // on #691, carried from the removed selectedVersionId key).
+  assert.match(code, /<RatingForm\s+key=\{currentVersionId\}/);
   assert.match(code, /form \?\? \(/);
   const formBranchAt = code.indexOf("form ??");
   const buttonAt = code.indexOf("Log a cook", formBranchAt);
@@ -373,13 +350,8 @@ void test("optional content is omitted cleanly, never rendered as a shell", () =
   assert.match(code, /\{editDraftHref \? \(\s*<Button[^>]*href=\{editDraftHref\}/, "Edit draft");
   assert.match(
     code,
-    /lifecycle\.isEditable \|\| lifecycle\.candidates\.length > 0/,
-    "the lifecycle section renders only when editable or candidates exist",
-  );
-  assert.match(
-    code,
-    /onActivateCandidatePress\s*\?\s*\{ onActivatePress: onActivateCandidatePress \}/,
-    "the page passes the activation callback into CandidateList only when provided (the Activate conditional itself is pinned in CandidateList.test.ts)",
+    /lifecycle\.isEditable/,
+    "the lifecycle section renders only when editable (#936: candidates removed)",
   );
   assert.match(
     code,
@@ -464,6 +436,9 @@ void test("stories exercise the states and the cook-log form slot", () => {
     "Instructions",
     "CookHistory",
     "CookLogFormOpen",
+    "VersionsHistory",
+    "RestoreConfirmationOpen",
+    "VersionsHistoryReadOnly",
     "Nutrition",
     // Guest mode (#757): the retired public page's story set,
     // ported — both CTA variants, the message states, the
@@ -514,41 +489,36 @@ void test("stories exercise the states and the cook-log form slot", () => {
   );
 });
 
-void test("the activation confirmation mirrors the other confirmations' contract (#532)", () => {
+void test("the restore confirmation mirrors the other confirmations' contract (#936)", () => {
   assert.match(
     code,
-    /activationConfirmation\?: RecipeDetailPageConfirmation \| null;/,
-    "the ready props carry activationConfirmation in the shared confirmation type",
+    /restoreConfirmation\?: RecipeDetailPageConfirmation \| null;/,
+    "the ready props carry restoreConfirmation in the shared confirmation type",
   );
   assert.match(
     code,
-    /\{props\.activationConfirmation \? \(\s*<ConfirmActionView \{\.\.\.props\.activationConfirmation\} \/>\s*\) : null\}/,
-    "a provided activationConfirmation renders ConfirmActionView beside the page shell",
+    /\{props\.restoreConfirmation \? \(\s*<ConfirmActionView \{\.\.\.props\.restoreConfirmation\} \/>\s*\) : null\}/,
+    "a provided restoreConfirmation renders ConfirmActionView beside the page shell",
   );
-  // It renders alongside the existing three, after the cook-log
-  // delete confirmation and before the nutrition notice.
   const cookLogAt = code.indexOf("<ConfirmActionView {...props.cookLogDeleteConfirmation} />");
-  const activationAt = code.indexOf("<ConfirmActionView {...props.activationConfirmation} />");
+  const restoreAt = code.indexOf("<ConfirmActionView {...props.restoreConfirmation} />");
   const nutritionAt = code.indexOf("<ConfirmActionView {...props.nutritionNotice} />");
-  assert.ok(
-    cookLogAt !== -1 && activationAt > cookLogAt,
-    "activation renders after cook-log delete",
-  );
-  assert.ok(nutritionAt > activationAt, "activation renders before the nutrition notice");
+  assert.ok(cookLogAt !== -1 && restoreAt > cookLogAt, "restore renders after cook-log delete");
+  assert.ok(nutritionAt > restoreAt, "restore renders before the nutrition notice");
   assert.match(
     storiesCode,
-    /export const ActivationConfirmationOpen: Story/,
-    "a story exercises the activation confirmation open over the page",
+    /export const RestoreConfirmationOpen: Story/,
+    "a story exercises the restore confirmation open over the page",
   );
   assert.match(
     storiesCode,
-    /activationConfirmation: \{\s*open: true,/,
+    /restoreConfirmation: \{\s*open: true,/,
     "the story passes the confirmation open, in the host view-model shape",
   );
   assert.match(
     storiesCode,
     /confirmTone: "primary" as const,/,
-    "the story's activation confirmation uses the primary tone (reversible action)",
+    "the story's restore confirmation uses the primary tone (reversible action)",
   );
 });
 
@@ -832,4 +802,164 @@ void test("guest mode: the sections render through the shared library panels (#3
     /label: `Step \$\{step\.stepNumber\}`/,
     "the page composes each step's Step N label (#747)",
   );
+});
+
+// ---------------------------------------------------------------------------
+// Versions-history behavior tests (#936): rendered-output and
+// element-tree checks — these do NOT read source files. The SSR
+// cases render the built page; the callback case walks the
+// element tree the page function returns, expanding the
+// hook-free history panel, and presses the Restore buttons it
+// finds there.
+// ---------------------------------------------------------------------------
+
+type BehaviorElement = { type: unknown; props: Record<string, unknown> };
+
+function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): BehaviorElement[] {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) findBehaviorElements(child, out);
+    return out;
+  }
+  const element = node as BehaviorElement;
+  if ("type" in element && "props" in element) {
+    out.push(element);
+    findBehaviorElements(element.props.children, out);
+  }
+  return out;
+}
+
+const behaviorVersions = [
+  { id: "version-3", versionNumber: 3, changeSummary: "Sear the chicken harder", dateLabel: "Oct 12, 2026", isCurrent: true },
+  { id: "version-2", versionNumber: 2, changeSummary: "Initial import", dateLabel: "Sep 28, 2026" },
+  { id: "version-1", versionNumber: 1, dateLabel: "Sep 20, 2026" },
+];
+
+function behaviorOwnerProps(extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    state: "ready",
+    status: "evolving",
+    overview: { title: "Tuscan Chicken", servingsLabel: "4", cookingHref: "/recipes/1/cook", tags: [] },
+    ingredients: {
+      servings: 4,
+      onServingsChange: () => { /* noop */ },
+      scaleValue: "1",
+      onScaleChange: () => { /* noop */ },
+      ingredients: [],
+    },
+    instructions: { instructions: [] },
+    history: { cookLogs: [] },
+    nutrition: { state: "unavailable", onEstimatePress: () => { /* noop */ } },
+    ...extra,
+  };
+}
+
+let behaviorRuntimePromise: Promise<Record<string, unknown>> | undefined;
+function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
+  behaviorRuntimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const { loadInternalDist } = await import("../../../test/internalDist.js");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const pages = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+      RecipeDetailPage: pages.RecipeDetailPage,
+    };
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return behaviorRuntimePromise;
+}
+
+void test("behavior: version rows render in History with summary, date fallback, and the Current marker (#936)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
+      versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
+    })),
+  );
+  assert.ok(html.includes("History"), "the section is headed History");
+  assert.ok(html.includes("v3 — Sear the chicken harder"), "the current row shows its edit name");
+  assert.ok(html.includes("v2 — Initial import"), "a non-current row shows its edit name");
+  assert.ok(html.includes("v1 — Sep 20, 2026"), "a row without an edit name falls back to its date");
+  assert.ok(html.includes("Current"), "the current version is marked");
+  assert.ok(html.includes("Restore version 2"), "a non-current row carries a Restore action");
+  assert.ok(html.includes("Restore version 1"), "the oldest row carries a Restore action");
+  assert.ok(!html.includes("Restore version 3"), "the current row carries no Restore action");
+});
+
+void test("behavior: read-only version history renders rows without Restore actions (#936)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
+      versionHistory: { versions: behaviorVersions },
+    })),
+  );
+  assert.ok(html.includes("v2 — Initial import"), "rows still render without a restore callback");
+  assert.ok(html.includes("Current"), "the current marker still renders");
+  assert.ok(!html.includes("Restore version"), "no Restore actions render in the read-only form");
+});
+
+void test("behavior: pressing Restore reports the version id, and an open restoreConfirmation renders its dialog (#936)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const restored: string[] = [];
+  const tree = Page(behaviorOwnerProps({
+    versionHistory: {
+      versions: behaviorVersions,
+      onRestoreVersionPress: (versionId: string) => { restored.push(versionId); },
+    },
+  }));
+  const historyPanel = findBehaviorElements(tree).find(
+    (element) => element.props.versionHistory !== undefined,
+  );
+  assert.ok(historyPanel, "the page renders a history panel carrying versionHistory");
+  const panelTree = (historyPanel.type as (props: Record<string, unknown>) => unknown)(historyPanel.props);
+  const rowsElement = findBehaviorElements(panelTree).find(
+    (element) => element.props.versionHistory !== undefined && element !== historyPanel,
+  );
+  assert.ok(rowsElement, "the history panel renders the version rows");
+  const rowsTree = (rowsElement.type as (props: Record<string, unknown>) => unknown)(rowsElement.props);
+  const restoreButtons = findBehaviorElements(rowsTree).filter(
+    (element) => typeof element.props.accessibilityLabel === "string" && element.props.accessibilityLabel.startsWith("Restore version"),
+  );
+  assert.equal(restoreButtons.length, 2, "exactly the two non-current rows carry Restore buttons");
+  for (const button of restoreButtons) {
+    (button.props.onPress as () => void)();
+  }
+  assert.deepEqual(restored, ["version-2", "version-1"], "each Restore press reports its version id");
+  // The confirmation dialog itself renders through a portal,
+  // so its title is not in SSR output; the page-level behavior
+  // is that the tree carries a confirmation element with the
+  // host's restoreConfirmation props verbatim.
+  const confirmTree = Page(behaviorOwnerProps({
+    versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
+    restoreConfirmation: {
+      open: true,
+      onOpenChange: () => { /* noop */ },
+      title: "Restore this version?",
+      description: "v2: Initial import becomes the current version.",
+      confirmLabel: "Restore",
+      confirmTone: "primary" as const,
+      cancelLabel: "Cancel",
+      onConfirm: () => { /* noop */ },
+    },
+  }));
+  const confirmation = findBehaviorElements(confirmTree).find(
+    (element) => element.props.title === "Restore this version?",
+  );
+  assert.ok(confirmation, "the page renders the restore confirmation from its data prop");
+  assert.equal(confirmation.props.open, true, "the confirmation carries the host's open flag");
+  assert.equal(confirmation.props.confirmLabel, "Restore", "the confirmation carries its confirm label");
 });
