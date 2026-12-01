@@ -1099,7 +1099,7 @@ function HistoryPanel({
   versionHistory,
 }: {
   history: RecipeDetailPageHistoryProps;
-  versionHistory?: RecipeDetailPageVersionHistoryProps | null;
+  versionHistory: RecipeDetailPageVersionHistoryProps | null | undefined;
 }) {
   if (history.loading) {
     // Loading (#278, tranche 4): the heading stays and the
