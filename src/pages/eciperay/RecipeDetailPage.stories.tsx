@@ -110,6 +110,7 @@ function RecipeDetailPageDemo({
   restoreConfirmationOpen = false,
   versionHistoryReadOnly = false,
   heroImage = "wide",
+  attribution,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -118,6 +119,9 @@ function RecipeDetailPageDemo({
   withCoverageSections?: boolean;
   restoreConfirmationOpen?: boolean;
   versionHistoryReadOnly?: boolean;
+  /** The overview's attribution line (#945): a linked source
+   * (URL import) or text-only (cookbook import). */
+  attribution?: "link" | "text";
   /** Which fixture image the hero renders (#721): the turkey
    * hero photo (860×472, cropped from the visual direction —
    * the fidelity round's fixture), the portrait placeholder
@@ -211,6 +215,16 @@ function RecipeDetailPageDemo({
             ],
           }
         : {}),
+      ...(attribution === "link"
+        ? {
+            attribution: {
+              label: "Recipe from Example Kitchen",
+              href: "https://example.com/recipes/tuscan-chicken",
+            },
+          }
+        : attribution === "text"
+          ? { attribution: { label: "From The Weeknight Cookbook by A. Cook" } }
+          : {}),
       servingsLabel: String(servings),
       cookingHref: "/recipes/1/cook",
       onPrintPress: () => { /* noop */ },
@@ -492,6 +506,18 @@ export const VersionsHistoryReadOnly: Story = {
   render: () => <RecipeDetailPageDemo versionHistoryReadOnly />,
 };
 
+export const AttributionWithLink: Story = {
+  // #945: a URL-imported recipe — the attribution line under
+  // the description links back to the original source.
+  render: () => <RecipeDetailPageDemo attribution="link" />,
+};
+
+export const AttributionTextOnly: Story = {
+  // #945: a cookbook-imported recipe — the attribution line is
+  // plain text; no source URL exists to link to.
+  render: () => <RecipeDetailPageDemo attribution="text" />,
+};
+
 export const SharingAndComments: Story = {
   // The #438 Part 3 data-prop sections: the overview renders
   // RecipeSharingView and RecipeCommentsView from the `sharing`
@@ -537,12 +563,16 @@ function RecipeDetailGuestDemo({
   clonePending = false,
   initialMissing = [],
   showCommentsData = false,
+  attribution,
 }: {
   variant?: "full" | "minimal";
   signedIn?: boolean;
   clonePending?: boolean;
   initialMissing?: string[];
   showCommentsData?: boolean;
+  /** The overview's attribution line (#945): a linked source
+   * (URL import). */
+  attribution?: "link";
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -575,6 +605,14 @@ function RecipeDetailGuestDemo({
               "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
             prepTimeLabel: "15m",
             cookTimeLabel: "30m",
+          }
+        : {}),
+      ...(attribution === "link"
+        ? {
+            attribution: {
+              label: "Recipe from Example Kitchen",
+              href: "https://example.com/recipes/tuscan-chicken",
+            },
           }
         : {}),
       servingsLabel: String(servings),
@@ -698,6 +736,13 @@ export const SignedOut: Story = {
 export const SignedInNonOwner: Story = {
   parameters: guestParameters,
   render: () => <RecipeDetailGuestDemo signedIn showCommentsData />,
+};
+
+export const SignedOutAttribution: Story = {
+  // #945: the guest overview's attribution line — a URL-imported
+  // recipe's source, linked back to the original.
+  parameters: guestParameters,
+  render: () => <RecipeDetailGuestDemo attribution="link" />,
 };
 
 export const SignedInClonePending: Story = {
