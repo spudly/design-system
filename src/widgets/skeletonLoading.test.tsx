@@ -1629,7 +1629,7 @@ void test("T4 SSR: the union pages' loading states render their skeleton composi
     20,
     "skeleton toolbar (badge 1 + picker 1) + overview (hero 1 + title 1 + description 3 + metadata pill 1) + ingredients (4) + instructions (2) + cook history (3) + nutrition (3)",
   );
-  assert.ok(detail.includes("Cook History"), "the section headings stay rendered while loading");
+  assert.ok(detail.includes("History"), "the section headings stay rendered while loading");
   assert.ok(detail.includes("Nutrition"), "the section headings stay rendered while loading");
 });
 void test("T4: RecipesPage's loading sections and footers render the skeleton rows", () => {

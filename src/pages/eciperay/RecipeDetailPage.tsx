@@ -8,7 +8,6 @@ import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
 import { tokens } from "../../tokens/index.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
-import { CandidateList } from "../../widgets/data/CandidateList.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
@@ -38,7 +37,6 @@ import { MainLandmark } from "../../widgets/layout/MainLandmark.js";
 import { ScrollShell } from "../../widgets/layout/ScrollShell.js";
 import { SectionHeading } from "../../widgets/content/SectionHeading.js";
 import { MessageCard } from "../../widgets/content/MessageCard.js";
-import { SelectField } from "../../widgets/form/SelectField.js";
 import { SkeletonBone } from "../../widgets/feedback/SkeletonClock.js";
 import { Badge } from "../../widgets/data/Badge.js";
 import { MetadataBadge } from "../../widgets/data/MetadataBadge.js";
@@ -75,7 +73,10 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * activation, sharing, ratings, comments), navigation, printing —
  * and drives this view entirely through props: a view-model per
  * section in, intent callbacks out. Nothing here imports an app
- * package or fetches anything.
+ * package or fetches anything. The versions-history surface
+ * (#936) rides as a sibling data prop (`versionHistory`): per-
+ * version rows in the history section with a per-row Restore
+ * intent, confirmed through `restoreConfirmation`.
  *
  * Placement: page components live in src/pages and are exported
  * from the package root (#298) — pages are the package's only
@@ -87,9 +88,9 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * round (Stephen, 2026-11-20) fixed the order to the visual
  * direction's in-image flow — hero, metadata pill, serif title,
  * description, Ingredients, Instructions, Start Cooking, tip
- * line — with everything else (status badge + version
- * picker, servings/scale controls, action rows, substitutions,
- * cook history, nutrition) below Start Cooking, each section
+ * line — with everything else (status badge,
+ * servings/scale controls, action rows, substitutions,
+ * history, nutrition) below Start Cooking, each section
  * under its own heading. The page originally split the sections across
  * a tab layout; #71 replaced the tabs with this single scrollable
  * page, so the per-tab view-models became section view-models and
@@ -103,7 +104,7 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * pattern is deleted: the composition mirrors the ready layout's
  * sections in order — hero box bone, title and description
  * bones, a pill bone for the metadata badge, then bone regions
- * under the real Ingredients / Instructions / Cook History /
+ * under the real Ingredients / Instructions / History /
  * Nutrition headings), and `{ state: "ready", ... }` renders
  * the chrome and panels.
  *
@@ -146,7 +147,7 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * version activation, nutrition notice) are view-modeled the
  * same way through ConfirmActionView, carried on the ready
  * props' `recipeDeleteConfirmation`,
- * `cookLogDeleteConfirmation`, `activationConfirmation`, and
+ * `cookLogDeleteConfirmation`, `restoreConfirmation`, and
  * `nutritionNotice` data props.
  * Ratings, by contrast, ARE view-modeled: the community rating is
  * display data, and the viewer's star input is a controlled input
@@ -157,24 +158,19 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * the app components they replace: the instructions section's
  * active step lives in StepList (the app's InstructionsTab holds
  * it in useState), and the scale row's custom-value editing lives
- * in PresetValueSelector. Neither is business state. The version
- * picker is the standard SelectField (#72 — it replaced a custom
- * bottom-sheet widget whose options appeared at the bottom of the
- * screen, unlike every other select in the system); its open/close
- * state is internal to that component, and the data contract is
- * unchanged (version list in, selected id in, change callback out).
+ * in PresetValueSelector. Neither is business state.
  *
  * The #119 de-styling pass (this tranche) rebuilt the page as a
  * composition of design-system components — ScreenShell + Toolbar
  * chrome over a ScrollRegion, panel Cols, and the widgets
  * extracted from this page's clusters (RatingsCard, NutritionPanel,
- * CandidateList, LogEntryCard, StepList, MarkableRow,
+ * LogEntryCard, StepList, MarkableRow,
  * PresetValueSelector, SuggestionPanel, SectionHeading, StatusMessage)
  * — passing data and callbacks only. The widgets the pass first
  * extracted as this page's local copies shipped as shared
  * components — the deduped set in the #119 dedupe (#320), the
  * five this page's clusters still owned (PanelStack, Toolbar,
- * CandidateList, LogEntryCard, NutritionPanel) in the #119
+ * LogEntryCard, NutritionPanel) in the #119
  * extraction set (#331) — and the page now composes those
  * (PanelStack as a panel Col since #746); the
  * chip components the first extraction leaned on were retired
@@ -191,9 +187,7 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  *   target (48px; they were a 48×40 Button with the glyph as a
  *   child — the glyph now crosses as the button's icon slot, in
  *   the button's own label ink at its standard glyph size).
- * - The single-version picker's static text takes the hint
- *   treatment (it was xs muted text).
- * - The transient action message renders through StatusMessage,
+ - The transient action message renders through StatusMessage,
  *   mounted unconditionally so its polite live region announces
  *   the change (#318); the pass first rendered it as a
  *   conditional static centered line, which never announced.
@@ -225,11 +219,39 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
 // boundary, as with RecipesPage's plain-string filter values).
 // ---------------------------------------------------------------------------
 
-export type RecipeDetailPageVersion = {
+/**
+ * One version-history entry (#936): a past or current version
+ * of the recipe, rendered as a row in the history section.
+ */
+export type RecipeDetailPageVersionHistoryEntry = {
   id: string;
-  /** Full picker label, app-formatted ("v3 — Active: summary"). */
-  label: string;
   versionNumber: number;
+  /** The version's edit name ("Sear the chicken harder").
+   * When absent, the row falls back to `dateLabel`. */
+  changeSummary?: string | null;
+  /** App-formatted date label ("Oct 12, 2026"): the row's
+   * fallback label when there is no `changeSummary`. */
+  dateLabel?: string | null;
+  /** The currently active version: its row is marked Current
+   * and carries no Restore action. */
+  isCurrent?: boolean;
+};
+
+/**
+ * The versions-history data prop (#936), a sibling of
+ * `history` on the owner ready props: the version rows plus
+ * the Restore intent. Omit the prop (or pass null) to hide
+ * the version rows. Omit `onRestoreVersionPress` for the
+ * read-only form — rows render without Restore actions. The
+ * host opens `restoreConfirmation` from this intent and runs
+ * the restore mutation from that dialog's `onConfirm`, so
+ * the callback itself never restores unconfirmed.
+ */
+export type RecipeDetailPageVersionHistoryProps = {
+  versions: RecipeDetailPageVersionHistoryEntry[];
+  onRestoreVersionPress?: (versionId: string) => void;
+  /** Restore mutation in flight: Restore buttons disable. */
+  isRestorePending?: boolean;
 };
 
 export type RecipeDetailPageTag = {
@@ -251,10 +273,6 @@ export type RecipeDetailPageLifecycle = {
   isTweakPending?: boolean;
   /** Status mutation in flight: Mark perfected / Abandon disable. */
   isStatusChangePending?: boolean;
-  /** Activation mutation in flight: Activate buttons disable. */
-  isActivationPending?: boolean;
-  /** Candidate versions awaiting activation, app-formatted labels. */
-  candidates: { id: string; label: string }[];
 };
 
 // The ratings view-model lives with RatingsCard (the widget the
@@ -329,9 +347,9 @@ export type RecipeDetailPageOverviewProps = {
    * version and status allow a draft to be created. */
   onCreateDraftPress?: () => void;
   onDeletePress?: () => void;
-  /** Lifecycle section; renders only when editable or candidates
-   * exist, exactly as the app's OverviewActions returns null
-   * otherwise. Omit (or pass null) to hide the section. */
+  /** Lifecycle section; renders only when editable, exactly
+   * as the app's OverviewActions returns null otherwise.
+   * Omit (or pass null) to hide the section. */
   lifecycle?: RecipeDetailPageLifecycle | null;
   onTweakManuallyPress?: () => void;
   /** The tweak-with-AI destination (#248: navigation crosses as
@@ -340,7 +358,6 @@ export type RecipeDetailPageOverviewProps = {
   tweakAiHref?: string;
   onMarkPerfectedPress?: () => void;
   onAbandonPress?: () => void;
-  onActivateCandidatePress?: (versionId: string) => void;
   tags: RecipeDetailPageTag[];
   /** Engagement ratings card; omit to hide it. */
   ratings?: RecipeDetailPageRatings | null;
@@ -482,9 +499,11 @@ export type RecipeDetailPageOwnerReadyProps = {
    * design system owns no status vocabulary). Unknown values
    * fall back to "idea", as the app's status normalizer does. */
   status: string;
-  versions: RecipeDetailPageVersion[];
-  selectedVersionId: string;
-  onSelectVersion: (versionId: string) => void;
+  /** The versions-history surface (#936): per-version rows in
+   * the history section, each non-current row carrying a
+   * Restore intent when the host supplies the callback. Omit
+   * (or pass null) to hide the version rows. */
+  versionHistory?: RecipeDetailPageVersionHistoryProps | null;
   overview: RecipeDetailPageOverviewProps;
   ingredients: RecipeDetailPageIngredientsProps;
   instructions: RecipeDetailPageInstructionsProps;
@@ -501,16 +520,17 @@ export type RecipeDetailPageOwnerReadyProps = {
   /** The cook-log-delete confirmation; same contract as `recipeDeleteConfirmation`. */
   cookLogDeleteConfirmation?: RecipeDetailPageConfirmation | null;
   /**
-   * The version-activation confirmation (#532): same contract
-   * as `recipeDeleteConfirmation`. The host opens it from
-   * `onActivateCandidatePress` — recording the pressed version
-   * and carrying its label in the title/description — instead
-   * of activating immediately; the activation mutation fires
-   * from the dialog's `onConfirm`. Activation is
-   * non-destructive and reversible, so hosts should pass
-   * `confirmTone: "primary"` in the view-model.
+   * The version-restore confirmation (#936, modeled on the
+   * former activation confirmation #532): same contract as
+   * `recipeDeleteConfirmation`. The host opens it from
+   * `versionHistory.onRestoreVersionPress` — recording the
+   * pressed version and carrying its label in the
+   * title/description — instead of restoring immediately;
+   * the restore mutation fires from the dialog's
+   * `onConfirm`. Restoring is reversible, so hosts should
+   * pass `confirmTone: "primary"` in the view-model.
    */
-  activationConfirmation?: RecipeDetailPageConfirmation | null;
+  restoreConfirmation?: RecipeDetailPageConfirmation | null;
   /**
    * The nutrition-error notice: a single-action
    * ConfirmActionView (no cancel label) the host opens when
@@ -650,8 +670,7 @@ const UNAVAILABLE_TITLE = "Recipe unavailable";
 const UNAVAILABLE_MESSAGE = "This recipe link is invalid or has expired.";
 
 // ---------------------------------------------------------------------------
-// Chrome: status badge + version picker (pinned above the scroll
-// region).
+// Chrome: status badge (below Start Cooking, in the details panel).
 // ---------------------------------------------------------------------------
 
 function RecipeStatusBadge({ status }: { status: string }) {
@@ -659,57 +678,19 @@ function RecipeStatusBadge({ status }: { status: string }) {
   return <Badge tone={badge?.tone ?? "neutral"}>{badge?.label ?? "Idea"}</Badge>;
 }
 
-// The version picker is the standard SelectField (#72): the same
-// version list, current selection, and change callback the custom
-// bottom-sheet widget took, rendered by the control every other
-// select in the system uses. With at most one version there is
-// nothing to select, so the picker collapses to static text, as
-// before. In the toolbar the field grows to fill the bar (its
-// `grow` pattern), so no layout wrapper remains here.
-function VersionPicker({
-  versions,
-  selectedVersionId,
-  onSelectVersion,
-}: {
-  versions: RecipeDetailPageVersion[];
-  selectedVersionId: string;
-  onSelectVersion: (versionId: string) => void;
-}) {
-  const sorted = useMemo(
-    () => [...versions].sort((a, b) => b.versionNumber - a.versionNumber),
-    [versions],
-  );
-  const selected = sorted.find((v) => v.id === selectedVersionId) ?? sorted[0];
-
-  if (sorted.length <= 1) {
-    return <Text variant="hint">Version {sorted[0]?.versionNumber ?? 1}</Text>;
-  }
-
-  return (
-    <SelectField
-      label="Version"
-      value={selected?.id ?? ""}
-      options={sorted.map((version) => ({ value: version.id, label: version.label }))}
-      onValueChange={onSelectVersion}
-      grow
-    />
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Overview section (the page header).
 // ---------------------------------------------------------------------------
 
 /**
- * The lifecycle block of the overview: the tweak / status actions
- * of an editable version, over the activation candidates. Both
- * blocks are design-system compositions (a ButtonRow of Buttons,
- * a CandidateList); their separation — and theirs from the blocks
- * around them — is the overview panel Col's gap. The actions
- * were chips in the page's first extraction; the #119 dedupe
- * retired the chip components (buttons everywhere), so they
- * render as small Buttons — "Mark perfected" in the neutral
- * secondary form, as Button carries no success variant.
+ * The lifecycle block of the overview: the tweak / status
+ * actions of an editable version. It is a design-system
+ * composition (a ButtonRow of Buttons); its separation from
+ * the blocks around it is the overview panel Col's gap. The
+ * actions were chips in the page's first extraction; the #119
+ * dedupe retired the chip components (buttons everywhere), so
+ * they render as small Buttons — "Mark perfected" in the
+ * neutral secondary form, as Button carries no success variant.
  *
  * The tweak controls split on the #248 ruling: "Tweak with AI"
  * navigates, so it is the primary button's href form; "Tweak
@@ -723,65 +704,52 @@ function LifecycleSection({
   tweakAiHref,
   onMarkPerfectedPress,
   onAbandonPress,
-  onActivateCandidatePress,
 }: {
   lifecycle: RecipeDetailPageLifecycle;
   onTweakManuallyPress: (() => void) | undefined;
   tweakAiHref: string | undefined;
   onMarkPerfectedPress: (() => void) | undefined;
   onAbandonPress: (() => void) | undefined;
-  onActivateCandidatePress: ((versionId: string) => void) | undefined;
 }) {
+  if (!lifecycle.isEditable) return null;
   return (
-    <>
-      {lifecycle.isEditable ? (
-        <ButtonRow>
-          {onTweakManuallyPress ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={lifecycle.isTweakPending ?? false}
-              onPress={onTweakManuallyPress}
-            >
-              Tweak manually
-            </Button>
-          ) : null}
-          {tweakAiHref ? (
-            <Button variant="primary" size="sm" href={tweakAiHref}>
-              Tweak with AI
-            </Button>
-          ) : null}
-          {onMarkPerfectedPress ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={lifecycle.isStatusChangePending ?? false}
-              onPress={onMarkPerfectedPress}
-            >
-              Mark perfected
-            </Button>
-          ) : null}
-          {onAbandonPress ? (
-            <Button
-              variant="danger"
-              size="sm"
-              disabled={lifecycle.isStatusChangePending ?? false}
-              onPress={onAbandonPress}
-            >
-              Abandon
-            </Button>
-          ) : null}
-        </ButtonRow>
+    <ButtonRow>
+      {onTweakManuallyPress ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={lifecycle.isTweakPending ?? false}
+          onPress={onTweakManuallyPress}
+        >
+          Tweak manually
+        </Button>
       ) : null}
-      {lifecycle.candidates.length > 0 ? (
-        <CandidateList
-          title="Ready to activate"
-          candidates={lifecycle.candidates}
-          isActivationPending={lifecycle.isActivationPending ?? false}
-          {...(onActivateCandidatePress ? { onActivatePress: onActivateCandidatePress } : {})}
-        />
+      {tweakAiHref ? (
+        <Button variant="primary" size="sm" href={tweakAiHref}>
+          Tweak with AI
+        </Button>
       ) : null}
-    </>
+      {onMarkPerfectedPress ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={lifecycle.isStatusChangePending ?? false}
+          onPress={onMarkPerfectedPress}
+        >
+          Mark perfected
+        </Button>
+      ) : null}
+      {onAbandonPress ? (
+        <Button
+          variant="danger"
+          size="sm"
+          disabled={lifecycle.isStatusChangePending ?? false}
+          onPress={onAbandonPress}
+        >
+          Abandon
+        </Button>
+      ) : null}
+    </ButtonRow>
   );
 }
 
@@ -839,8 +807,8 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
 /**
  * Everything below Start Cooking (#721 fidelity round, Stephen's
  * ruling: anything not in the visual direction image moves below
- * the Start Cooking button): the status badge +
- * version selector, the servings stepper and scale pills, the
+ * the Start Cooking button): the status badge,
+ * the servings stepper and scale pills, the
  * print/share/edit/delete and tweak action rows, the
  * substitutions panel, and the overview's remaining sections
  * (sharing, tags, ratings, comments) in their established order.
@@ -849,16 +817,10 @@ function DetailsPanel({
   overview,
   ingredients: view,
   status,
-  versions,
-  selectedVersionId,
-  onSelectVersion,
 }: {
   overview: RecipeDetailPageOverviewProps;
   ingredients: RecipeDetailPageIngredientsProps;
   status: string;
-  versions: RecipeDetailPageVersion[];
-  selectedVersionId: string;
-  onSelectVersion: (versionId: string) => void;
 }) {
   const {
     actionMessage,
@@ -885,10 +847,7 @@ function DetailsPanel({
   // font-dependent sizes. Do not reintroduce text glyphs or
   // hand-drawn icons for these: icons come from src/icons (see
   // that module's header).
-  const showLifecycle =
-    lifecycle !== undefined &&
-    lifecycle !== null &&
-    (lifecycle.isEditable || lifecycle.candidates.length > 0);
+  const showLifecycle = lifecycle !== undefined && lifecycle !== null && lifecycle.isEditable;
   // The sections render from their data props (#438 Part 3).
   const sharingControls = sharing ? <RecipeSharingView {...sharing} /> : null;
   const comments = commentsData ? <RecipeCommentsView {...commentsData} /> : null;
@@ -907,11 +866,6 @@ function DetailsPanel({
     <Col gap="l" p="l">
       <Toolbar>
         <RecipeStatusBadge status={status} />
-        <VersionPicker
-          versions={versions}
-          selectedVersionId={selectedVersionId}
-          onSelectVersion={onSelectVersion}
-        />
       </Toolbar>
       {/* Servings + scale controls (#73): one compact block, two
           fixed rows, and every value directly enterable — stepping
@@ -995,7 +949,6 @@ function DetailsPanel({
           tweakAiHref={overview.tweakAiHref}
           onMarkPerfectedPress={overview.onMarkPerfectedPress}
           onAbandonPress={overview.onAbandonPress}
-          onActivateCandidatePress={overview.onActivateCandidatePress}
         />
       ) : null}
       {view.loadingSubstitutions ? <Text variant="hint">Finding substitutions…</Text> : null}
@@ -1082,7 +1035,7 @@ function InstructionsPanel({ instructions }: { instructions: RecipeDetailPageIns
 }
 
 // ---------------------------------------------------------------------------
-// History section (cook logs + the form slot).
+// History section (version rows + cook logs + the form slot).
 // ---------------------------------------------------------------------------
 
 // The dummy skeleton cards for the loading cook history (#278):
@@ -1090,12 +1043,63 @@ function InstructionsPanel({ instructions }: { instructions: RecipeDetailPageIns
 // generated per render (the CheckboxSelectList convention).
 const LOADING_COOK_LOG_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
+/**
+ * The version rows of the history section (#936): one row per
+ * version, newest first — "v<versionNumber>" plus the edit
+ * name (`changeSummary`), falling back to the version's date
+ * label, then to the bare version label. The current version
+ * is marked with a Current badge and carries no action; every
+ * non-current row carries a Restore button when the host
+ * supplies `onRestoreVersionPress` (its absence is the
+ * read-only form: rows render without actions). Pressing
+ * Restore reports the version id — the host opens
+ * `restoreConfirmation` and restores from its `onConfirm`.
+ */
+function VersionHistoryRows({
+  versionHistory,
+}: {
+  versionHistory: RecipeDetailPageVersionHistoryProps;
+}) {
+  const sorted = [...versionHistory.versions].sort((a, b) => b.versionNumber - a.versionNumber);
+  if (sorted.length === 0) return null;
+  return (
+    <>
+      {sorted.map((version) => {
+        const detail = version.changeSummary ?? version.dateLabel ?? null;
+        const label = detail ? `v${version.versionNumber} — ${detail}` : `v${version.versionNumber}`;
+        return (
+          <Col key={version.id} gap="s">
+            <Text variant="body">{label}</Text>
+            {version.isCurrent ? (
+              <Badge tone="success">Current</Badge>
+            ) : versionHistory.onRestoreVersionPress ? (
+              <ButtonRow>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={versionHistory.isRestorePending ?? false}
+                  accessibilityLabel={`Restore version ${version.versionNumber}`}
+                  onPress={() => {
+                    versionHistory.onRestoreVersionPress?.(version.id);
+                  }}
+                >
+                  Restore
+                </Button>
+              </ButtonRow>
+            ) : null}
+          </Col>
+        );
+      })}
+    </>
+  );
+}
+
 function HistoryPanel({
   history,
-  selectedVersionId,
+  versionHistory,
 }: {
   history: RecipeDetailPageHistoryProps;
-  selectedVersionId: string;
+  versionHistory?: RecipeDetailPageVersionHistoryProps | null;
 }) {
   if (history.loading) {
     // Loading (#278, tranche 4): the heading stays and the
@@ -1105,7 +1109,7 @@ function HistoryPanel({
     // wires it, as the loaded cards render it).
     return (
       <Col gap="l" p="l">
-        <SectionHeading>Cook History</SectionHeading>
+        <SectionHeading>History</SectionHeading>
         {LOADING_COOK_LOG_KEYS.map((key, index) => (
           <LogEntryCard
             key={key}
@@ -1127,13 +1131,16 @@ function HistoryPanel({
 
   // The form renders from data while the host has it open;
   // its presence replaces the button (#687). The form is keyed
-  // to the selected version: RatingForm keeps its draft in
-  // local state, so a version change remounts it — a draft
-  // entered for one version can never be submitted through
-  // another version's onSubmit (CodeRabbit review on #691).
+  // to the current version: RatingForm keeps its draft in
+  // local state, so a current-version change remounts it — a
+  // draft entered for one version can never be submitted
+  // through another version's onSubmit (CodeRabbit review
+  // on #691, carried from the removed selectedVersionId key).
+  const currentVersionId =
+    versionHistory?.versions.find((version) => version.isCurrent)?.id ?? "current";
   const form = history.cookLogForm ? (
     <RatingForm
-      key={selectedVersionId}
+      key={currentVersionId}
       variant="light"
       onSubmit={history.cookLogForm.onSubmit}
       onSkip={history.cookLogForm.onSkip}
@@ -1146,7 +1153,8 @@ function HistoryPanel({
 
   return (
     <Col gap="l" p="l">
-      <SectionHeading>Cook History</SectionHeading>
+      <SectionHeading>History</SectionHeading>
+      {versionHistory ? <VersionHistoryRows versionHistory={versionHistory} /> : null}
       {form ?? (history.onLogCookPress ? (
         <ButtonRow>
           <Button variant="primary" size="sm" onPress={history.onLogCookPress}>
@@ -1385,7 +1393,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
                 <BoxSkeleton height={96} />
               </Col>
               <Col gap="l" p="l">
-                <SectionHeading>Cook History</SectionHeading>
+                <SectionHeading>History</SectionHeading>
                 <TextSkeleton size="md" lines={3} />
               </Col>
               <Col gap="l" p="l">
@@ -1453,7 +1461,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     );
   }
 
-  const { status, versions, selectedVersionId, onSelectVersion } = props;
+  const { status } = props;
 
   return (
     <BigFooterShell footer={props.footer} scrollMode="content">
@@ -1463,15 +1471,8 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <IngredientsPanel ingredients={props.ingredients} />
           <InstructionsPanel instructions={props.instructions.instructions} />
           <StartCookingPanel overview={props.overview} />
-          <DetailsPanel
-            overview={props.overview}
-            ingredients={props.ingredients}
-            status={status}
-            versions={versions}
-            selectedVersionId={selectedVersionId}
-            onSelectVersion={onSelectVersion}
-          />
-          <HistoryPanel history={props.history} selectedVersionId={selectedVersionId} />
+          <DetailsPanel overview={props.overview} ingredients={props.ingredients} status={status} />
+          <HistoryPanel history={props.history} versionHistory={props.versionHistory} />
           {/* The section headings render inside their panels as the
             panel Col's first block (the canonical SectionHeading
             carries no padding of its own — the panel's inset is
@@ -1489,8 +1490,8 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
       {props.cookLogDeleteConfirmation ? (
         <ConfirmActionView {...props.cookLogDeleteConfirmation} />
       ) : null}
-      {props.activationConfirmation ? (
-        <ConfirmActionView {...props.activationConfirmation} />
+      {props.restoreConfirmation ? (
+        <ConfirmActionView {...props.restoreConfirmation} />
       ) : null}
       {props.nutritionNotice ? <ConfirmActionView {...props.nutritionNotice} /> : null}
     </BigFooterShell>
