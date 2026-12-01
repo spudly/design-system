@@ -1035,7 +1035,7 @@ function behaviorGuestProps(
 
 function assertAttributionLink(html: string, form: string): void {
   const hrefIndex = html.indexOf(`href="${behaviorAttributionHref}"`);
-  assert.ok(hrefIndex >= 0, `${form}: the attribution renders an anchor with the source href`);
+  assert.ok(hrefIndex !== -1, `${form}: the attribution renders an anchor with the source href`);
   const anchorEnd = html.indexOf("</a>", hrefIndex);
   assert.ok(
     html.slice(hrefIndex, anchorEnd).includes(behaviorAttributionLinkLabel),

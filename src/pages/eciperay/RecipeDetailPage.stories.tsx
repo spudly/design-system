@@ -11,7 +11,11 @@ import {
   storyImageRecipeHero,
 } from "../../storyFixtures.js";
 
-import { RecipeDetailPage, type RecipeDetailPageProps } from "./RecipeDetailPage.js";
+import {
+  RecipeDetailPage,
+  type RecipeDetailPageAttribution,
+  type RecipeDetailPageProps,
+} from "./RecipeDetailPage.js";
 
 /**
  * Stories for the real RecipeDetailPage component (#49) — not a
@@ -38,6 +42,18 @@ export default meta;
 type Story = StoryObj<typeof RecipeDetailPage>;
 
 const SCALE_MULTIPLIERS = [0.5, 1, 2, 3];
+
+// Attribution fixtures (#945): a URL import's linked source and
+// a cookbook import's text-only identification, as the host
+// composes them from its provenance data.
+const linkAttribution: RecipeDetailPageAttribution = {
+  label: "Recipe from Example Kitchen",
+  href: "https://example.com/recipes/tuscan-chicken",
+};
+
+const textAttribution: RecipeDetailPageAttribution = {
+  label: "From The Weeknight Cookbook by A. Cook",
+};
 
 function scaleValueFor(baseServings: number, servings: number): string {
   const match = SCALE_MULTIPLIERS.find((multiplier) => {
@@ -216,14 +232,9 @@ function RecipeDetailPageDemo({
           }
         : {}),
       ...(attribution === "link"
-        ? {
-            attribution: {
-              label: "Recipe from Example Kitchen",
-              href: "https://example.com/recipes/tuscan-chicken",
-            },
-          }
+        ? { attribution: linkAttribution }
         : attribution === "text"
-          ? { attribution: { label: "From The Weeknight Cookbook by A. Cook" } }
+          ? { attribution: textAttribution }
           : {}),
       servingsLabel: String(servings),
       cookingHref: "/recipes/1/cook",
@@ -607,14 +618,7 @@ function RecipeDetailGuestDemo({
             cookTimeLabel: "30m",
           }
         : {}),
-      ...(attribution === "link"
-        ? {
-            attribution: {
-              label: "Recipe from Example Kitchen",
-              href: "https://example.com/recipes/tuscan-chicken",
-            },
-          }
-        : {}),
+      ...(attribution === "link" ? { attribution: linkAttribution } : {}),
       servingsLabel: String(servings),
       ...(isFull
         ? {
