@@ -58,6 +58,7 @@ export {
   type RecipeDetailPageCookLogFormValues,
 } from "./eciperay/RecipeDetailPage.js";
 export {
+  MEAL_PLAN_TABLET_BREAKPOINT,
   MealPlanDetailPage,
   type MealPlanDetailPageDay,
   type MealPlanDetailPageEntry,

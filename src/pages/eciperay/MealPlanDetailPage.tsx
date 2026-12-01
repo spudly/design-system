@@ -1,4 +1,7 @@
 /* eslint-disable max-lines -- single cohesive page component (week view, day detail, and nutrition sections driven by one plan state); splitting it would scatter one page across files (#902 T4) */
+import { useState } from "react";
+import { useWindowDimensions } from "react-native";
+
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
@@ -11,7 +14,11 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { WeekDayColumn, WeekDayColumns } from "../../widgets/data/WeekDayColumn.js";
+import {
+  WEEK_DAY_ENTRY_LIMIT,
+  WeekDayColumn,
+  WeekDayColumns,
+} from "../../widgets/data/WeekDayColumn.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";
 
@@ -148,6 +155,22 @@ import { NumberStepper } from "../../widgets/form/NumberStepper.js";
  * presentation, where the week view collapses to one day at a
  * time. All mutations stay host-side: the page reports intents
  * through the callbacks and renders the values it is given.
+ *
+ * Week grid (eciperay #646, tranche 2 — DS #941): the week view
+ * is a fixed 7-column no-wrap grid (WeekDayColumns). Each day
+ * column renders at most WEEK_DAY_ENTRY_LIMIT entries plus a
+ * "+N more" line (DS-fixed limit, decision A); the day view
+ * renders every entry. Day columns are droppable slots: the
+ * day model carries `isDropTarget` / `isDropActive` state
+ * props and the column renders the outline/highlight — no drag
+ * library crosses into the DS (decision A). Breakpoint
+ * ownership is the page's (decision B, against the plan's
+ * lean): below MEAL_PLAN_TABLET_BREAKPOINT the page switches
+ * internally to the day view — the host's focused day when it
+ * supplies one, otherwise an internally tracked day starting
+ * at the first — and day navigation reports through
+ * `onFocusedDayChange` when the host supplies it, else updates
+ * the internal day.
  *
  * De-styled for #119: the page renders no layout primitives and
  * sets no styling props. The loading state is the skeleton
@@ -293,7 +316,21 @@ export type MealPlanDetailPageDay = {
    * aggregates the day's entries is the host's decision); omit
    * to hide the satiety line. */
   satietyLabel?: string;
+  /** Droppable-slot state (#941): the host's drag in progress
+   * can land on this day — the column renders its drop-target
+   * outline. State only; the drag itself stays host-side. */
+  isDropTarget?: boolean;
+  /** Droppable-slot state (#941): a drag is currently over
+   * this day — the column renders highlighted. */
+  isDropActive?: boolean;
 };
+
+/** The tablet breakpoint for the week view (#941, decision
+ * B): at or above this window width the page renders the fixed
+ * 7-column week grid; below it the page switches INTERNALLY to
+ * the day view (one day, previous/next navigation), whether or
+ * not the host drives `focusedDayId`. */
+export const MEAL_PLAN_TABLET_BREAKPOINT = 768;
 
 /** The week view's view-model (#660): the plan's days,
  * pre-grouped by the host. */
@@ -431,6 +468,14 @@ export type MealPlanDetailPageProps =
 const LOADING_ENTRY_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
 export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
+  // Internal day-view state (#941, decision B): below the
+  // tablet breakpoint the page switches to the day view on its
+  // own; when the host does not drive the focus, this state
+  // tracks the internally shown day (null = the first day).
+  const [internalFocusedDayId, setInternalFocusedDayId] = useState<string | null>(null);
+  const { width: windowWidth } = useWindowDimensions();
+  const belowTablet = windowWidth > 0 && windowWidth < MEAL_PLAN_TABLET_BREAKPOINT;
+
   if (props.state === "loading") {
     // Loading (#278, tranche 4): the skeleton mirrors the ready
     // layout's composition — the title at its own size, the
@@ -688,14 +733,24 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // totals strip, then — when the host passes the handlers —
   // its add actions and (outside the day view) its "View day"
   // button.
-  const renderDay = (day: MealPlanDetailPageDay, inDayView: boolean) => (
+  const renderDay = (day: MealPlanDetailPageDay, inDayView: boolean) => {
+    // Week-grid truncation (#941, decision A): in the grid a
+    // column renders at most WEEK_DAY_ENTRY_LIMIT entries and
+    // the column adds its "+N more" line for the rest; the day
+    // view renders every entry.
+    const visibleEntries = inDayView ? day.entries : day.entries.slice(0, WEEK_DAY_ENTRY_LIMIT);
+    const moreCount = day.entries.length - visibleEntries.length;
+    return (
     <WeekDayColumn
       key={day.id}
       label={day.label}
       {...(day.dateLabel ? { dateLabel: day.dateLabel } : {})}
+      {...(moreCount > 0 ? { moreCount } : {})}
+      {...(day.isDropTarget ? { isDropTarget: true } : {})}
+      {...(day.isDropActive ? { isDropActive: true } : {})}
     >
-      {day.entries.length > 0 ? (
-        <Col>{day.entries.map(renderEntry)}</Col>
+      {visibleEntries.length > 0 ? (
+        <Col>{visibleEntries.map(renderEntry)}</Col>
       ) : (
         <Text variant="hint">No entries</Text>
       )}
@@ -747,14 +802,38 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         </ButtonRow>
       ) : null}
     </WeekDayColumn>
-  );
+    );
+  };
 
   // The day view (#646, tranche 1): one focused day with
   // previous/next navigation — also the phone presentation.
   // An unknown focused id falls back to the full rendering.
   const focusedDayIndex =
     weekDays && focusedDayId ? weekDays.findIndex((day) => day.id === focusedDayId) : -1;
-  const focusedDay = focusedDayIndex >= 0 && weekDays ? weekDays[focusedDayIndex] : null;
+  const hostFocusedDay = focusedDayIndex >= 0 && weekDays ? weekDays[focusedDayIndex] : null;
+
+  // Internal breakpoint switch (#941, decision B): below the
+  // tablet breakpoint the week grid gives way to the day view
+  // even when the host drives no focus — the shown day is the
+  // host's focused day when it supplies one, else the
+  // internally tracked day, starting at the first day.
+  const internalDayIndex =
+    weekDays && belowTablet
+      ? Math.max(
+          0,
+          weekDays.findIndex((day) => day.id === internalFocusedDayId),
+        )
+      : -1;
+  const focusedDay =
+    hostFocusedDay ?? (internalDayIndex >= 0 && weekDays ? weekDays[internalDayIndex] : null);
+  const dayViewIndex = focusedDay && weekDays ? weekDays.indexOf(focusedDay) : -1;
+  // Day navigation reports to the host when it supplies the
+  // handler; otherwise it updates the internal day (#941).
+  const handleFocusedDayChange =
+    onFocusedDayChange ??
+    ((dayId: string | null) => {
+      setInternalFocusedDayId(dayId);
+    });
 
   // The app's goals view renders nothing when the plan has
   // neither goal progress nor a nutrition summary — that is the
@@ -847,11 +926,11 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                     variant="secondary"
                     size="sm"
                     accessibilityLabel="Previous day"
-                    disabled={focusedDayIndex <= 0}
+                    disabled={dayViewIndex <= 0}
                     onPress={() => {
-                      const previous = weekDays[focusedDayIndex - 1];
+                      const previous = weekDays[dayViewIndex - 1];
                       if (previous) {
-                        onFocusedDayChange?.(previous.id);
+                        handleFocusedDayChange(previous.id);
                       }
                     }}
                   >
@@ -861,27 +940,29 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                     variant="secondary"
                     size="sm"
                     accessibilityLabel="Next day"
-                    disabled={focusedDayIndex >= weekDays.length - 1}
+                    disabled={dayViewIndex >= weekDays.length - 1}
                     onPress={() => {
-                      const next = weekDays[focusedDayIndex + 1];
+                      const next = weekDays[dayViewIndex + 1];
                       if (next) {
-                        onFocusedDayChange?.(next.id);
+                        handleFocusedDayChange(next.id);
                       }
                     }}
                   >
                     Next day
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    ghost
-                    accessibilityLabel="Show all days"
-                    onPress={() => {
-                      onFocusedDayChange?.(null);
-                    }}
-                  >
-                    All days
-                  </Button>
+                  {!belowTablet ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      ghost
+                      accessibilityLabel="Show all days"
+                      onPress={() => {
+                        handleFocusedDayChange(null);
+                      }}
+                    >
+                      All days
+                    </Button>
+                  ) : null}
                 </ButtonRow>
                 <WeekDayColumns>{renderDay(focusedDay, true)}</WeekDayColumns>
               </>

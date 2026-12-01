@@ -438,3 +438,27 @@ void test("the week view renders one column per supplied day, with totals below 
   assert.match(stories, /export const EmptyDay/);
   assert.match(stories, /weekView=\{\{ days: weekDays \}\}/);
 });
+
+void test("the week grid truncates each day at the DS-fixed limit with a '+N more' count (#941)", () => {
+  assert.match(code, /day\.entries\.slice\(0, WEEK_DAY_ENTRY_LIMIT\)/);
+  assert.match(code, /const moreCount = day\.entries\.length - visibleEntries\.length;/);
+  assert.match(code, /\{\.\.\.\(moreCount > 0 \? \{ moreCount \} : \{\}\)\}/);
+  assert.match(code, /inDayView \? day\.entries : day\.entries\.slice/, "the day view renders every entry — truncation is a grid treatment");
+  assert.match(stories, /export const WeekViewTruncated/);
+});
+
+void test("day columns carry droppable-slot state from the day model (#941)", () => {
+  assert.match(code, /isDropTarget\?: boolean;/);
+  assert.match(code, /isDropActive\?: boolean;/);
+  assert.match(code, /\{\.\.\.\(day\.isDropTarget \? \{ isDropTarget: true \} : \{\}\)\}/);
+  assert.match(code, /\{\.\.\.\(day\.isDropActive \? \{ isDropActive: true \} : \{\}\)\}/);
+});
+
+void test("the page switches internally to the day view below the tablet breakpoint (#941, decision B)", () => {
+  assert.match(code, /export const MEAL_PLAN_TABLET_BREAKPOINT = 768;/);
+  assert.match(code, /windowWidth < MEAL_PLAN_TABLET_BREAKPOINT/);
+  assert.match(code, /useWindowDimensions/);
+  assert.match(code, /internalFocusedDayId/, "an internally tracked day backs the switch when the host drives no focus");
+  assert.match(code, /handleFocusedDayChange/, "day navigation reports to the host handler when present, else updates the internal day");
+  assert.match(index, /MEAL_PLAN_TABLET_BREAKPOINT,/);
+});
