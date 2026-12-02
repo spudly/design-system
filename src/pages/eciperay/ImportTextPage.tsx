@@ -24,6 +24,14 @@ import { Text } from "../../widgets/data/Text.js";
  * only at submit, trimmed-check included: the button disables
  * on blank text, as in the app view.
  *
+ * #956 adds the one seed the share-target flow needs: the host
+ * may pass `initialText` (text shared into the app, eciperay
+ * #749) and it seeds the local state at mount. The state still
+ * stays local and still crosses only at submit, so the
+ * exception above is unchanged — the seed is a starting value,
+ * not a controlled value: later prop changes do not rewrite
+ * text the user is editing.
+ *
  * De-styled for #119: the page renders no layout primitives
  * and sets no styling props. The title is Text's `formTitle`
  * variant (the form-flow title treatment), and the section
@@ -33,13 +41,26 @@ import { Text } from "../../widgets/data/Text.js";
 export type ImportTextPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /**
+   * Optional pre-loaded text (#956): the field starts with this
+   * text — e.g. a recipe shared into the app (eciperay #749) —
+   * seeded into the local state at mount; the user can edit it
+   * before submitting. Omit for the usual empty field.
+   */
+  initialText?: string;
   loading?: boolean;
   error?: string | null;
   onSubmit: (text: string) => void;
 };
 
-export function ImportTextPage({ loading = false, error, onSubmit, footer }: ImportTextPageProps) {
-  const [text, setText] = useState("");
+export function ImportTextPage({
+  initialText,
+  loading = false,
+  error,
+  onSubmit,
+  footer,
+}: ImportTextPageProps) {
+  const [text, setText] = useState(initialText ?? "");
 
   return (
     <BigFooterShell footer={footer}>

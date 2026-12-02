@@ -206,7 +206,11 @@ void test("NutritionGoalsForm crosses whole-goals values, numbers or null", () =
 
 void test("ImportTextPage holds the batch's one documented local-state exception", () => {
   const source = page("ImportTextPage");
-  assert.match(source, /useState\(""\)/, "the textarea state stays local");
+  // #956: the host may seed the field with pre-loaded text
+  // (initialText), but the state itself stays local — the seed
+  // is the useState starting value, not a controlled value.
+  assert.match(source, /useState\(initialText \?\? ""\)/, "the textarea state stays local");
+  assert.match(source, /initialText\?: string/, "the host may seed the field (#956)");
   assert.match(source, /onSubmit: \(text: string\) => void/, "text crosses only at submit");
 });
 
