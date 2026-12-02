@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single cohesive page component (week view, day detail, and nutrition sections driven by one plan state); splitting it would scatter one page across files (#902 T4) */
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { useWindowDimensions } from "react-native";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
@@ -21,6 +21,7 @@ import {
 } from "../../widgets/data/WeekDayColumn.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";
+import { DragHandleView } from "../../views/eciperay/DragHandleView.js";
 
 /**
  * MealPlanDetailPage (#49): Eciperay's meal plan detail screen as
@@ -188,6 +189,23 @@ import { NumberStepper } from "../../widgets/form/NumberStepper.js";
  * `onFocusedDayChange` when the host supplies it, else updates
  * the internal day.
  *
+ * Drag-and-drop render props (eciperay #646, tranche 4 — DS
+ * #965): the page gains four OPTIONAL render props mirroring
+ * the #926 precedent in RecipeIngredientListView. The DS owns
+ * the drag-handle visual — the `DragHandleView` grip — and
+ * hosts keep drag behavior only: `renderEntryDragHandle` and
+ * `renderMemberDragHandle` receive the DS-rendered grip to
+ * wrap in the host's drag activator, while
+ * `renderDayDropTarget` and `renderEntryDropTarget` receive
+ * the rendered day column / entry to wrap in the host's
+ * droppable activator. No drag library crosses into the DS.
+ * Entry-level drop state mirrors the day fields: an entry
+ * carries `isDropTarget` / `isDropActive`, rendered as the
+ * entry's drop outline / highlight, exactly as a day's fields
+ * render on its column. When the host supplies none of the
+ * render props, rendering is exactly as before — no grip
+ * renders by default on this page.
+ *
  * De-styled for #119: the page renders no layout primitives and
  * sets no styling props. The loading state is the skeleton
  * composition described above, the entry rows are the generic
@@ -243,6 +261,16 @@ export type MealPlanDetailPageEntry = {
    * clearly labeled). Rendered above the member list when
    * member editing is active. */
   sharedMealNote?: string;
+  /** Droppable-slot state (#965): the host's drag in progress
+   * can land on this entry — the entry renders its drop-target
+   * outline, mirroring the day fields on
+   * MealPlanDetailPageDay. State only; the drag itself stays
+   * host-side. */
+  isDropTarget?: boolean;
+  /** Droppable-slot state (#965): a drag is currently over
+   * this entry — the entry renders highlighted, mirroring the
+   * day fields. */
+  isDropActive?: boolean;
 };
 
 /** One member of a meal entry (eciperay #646, tranche 1): a
@@ -498,6 +526,43 @@ type MealPlanDetailPageReadyProps = {
    * the per-day "View day" buttons and the day view's
    * previous/next navigation. */
   onFocusedDayChange?: (dayId: string | null) => void;
+  /** Drag-and-drop render props (#965, mirroring #926 in
+   * RecipeIngredientListView) — every prop in this group is
+   * optional; omit them all and the page renders exactly as
+   * before. The DS owns the handle visual (the DragHandleView
+   * grip passed to the handle callbacks); hosts keep drag
+   * behavior and wrap what they are given in their own
+   * activators. No drag library enters the DS. */
+  /** Wrap the DS-rendered drag grip for one entry in the
+   * host's drag activator. The callback receives the entry
+   * and the DS grip element; its result renders above the
+   * entry's row in every layout that renders the entry in
+   * full (flat list, week grid, day view). */
+  renderEntryDragHandle?: (entry: MealPlanDetailPageEntry, grip: ReactNode) => ReactNode;
+  /** Wrap the DS-rendered drag grip for one meal member in
+   * the host's drag activator. The callback receives the
+   * entry, the member, and the DS grip element; its result
+   * renders above the member's row. */
+  renderMemberDragHandle?: (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+    grip: ReactNode,
+  ) => ReactNode;
+  /** Wrap one day's rendered column in the host's droppable
+   * activator. The callback receives the day and the rendered
+   * column (threaded through WeekDayColumn's `renderWrapper`
+   * passthrough) in the week grid, the day view, and the
+   * month grid's cells. The day's own `isDropTarget` /
+   * `isDropActive` outline/highlight still renders on the
+   * column inside the wrapper. */
+  renderDayDropTarget?: (day: MealPlanDetailPageDay, children: ReactNode) => ReactNode;
+  /** Wrap one entry's rendered content in the host's
+   * droppable activator. The callback receives the entry and
+   * its rendered content in every layout that renders the
+   * entry in full (flat list, week grid, day view). The
+   * entry's own `isDropTarget` / `isDropActive`
+   * outline/highlight still renders inside the wrapper. */
+  renderEntryDropTarget?: (entry: MealPlanDetailPageEntry, children: ReactNode) => ReactNode;
 };
 
 export type MealPlanDetailPageProps =
@@ -594,6 +659,10 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     onMemberServingsChange,
     focusedDayId,
     onFocusedDayChange,
+    renderEntryDragHandle,
+    renderMemberDragHandle,
+    renderDayDropTarget,
+    renderEntryDropTarget,
   } = props;
 
   // One entry row's rendering, shared verbatim by the flat list
@@ -621,6 +690,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     member: MealPlanDetailPageEntryMember,
   ) => (
     <Col key={member.id}>
+      {renderMemberDragHandle
+        ? renderMemberDragHandle(entry, member, <DragHandleView />)
+        : null}
       {member.href ? (
         <ListItem
           prefix="Recipe · "
@@ -690,8 +762,20 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // quantity/servings steppers, its meal members, and its
   // add/delete actions. With no editing handlers this is
   // exactly the read-only row above.
-  const renderEntry = (entry: MealPlanDetailPageEntry) => (
-    <Col key={entry.id}>
+  const renderEntry = (entry: MealPlanDetailPageEntry) => {
+    // Entry drop highlight (#965): the entry's own
+    // isDropTarget / isDropActive fields render the same
+    // outline/highlight treatment as a day column's fields.
+    const content = (
+    <Col
+      key={entry.id}
+      {...(entry.isDropActive
+        ? { backgroundColor: "$primarySubtle", borderWidth: 1, borderColor: "$primary" }
+        : entry.isDropTarget
+          ? { borderWidth: 1, borderColor: "$borderColor", borderStyle: "dashed" }
+          : {})}
+    >
+      {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
       {renderEntryRow(entry)}
       {onEntryQuantityChange && entry.quantity !== undefined ? (
         <NumberStepper
@@ -771,7 +855,16 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         </ButtonRow>
       ) : null}
     </Col>
-  );
+    );
+    // The host's wrapper element carries no key of its own, so
+    // the wrapped entry is returned in a keyed fragment — the
+    // entry keeps its list identity in every layout.
+    return renderEntryDropTarget ? (
+      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
+    ) : (
+      content
+    );
+  };
 
   // The week view (#660) renders only when the host supplies at
   // least one day; omitted/null/empty renders the flat list.
@@ -797,6 +890,11 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       {...(moreCount > 0 ? { moreCount } : {})}
       {...(day.isDropTarget ? { isDropTarget: true } : {})}
       {...(day.isDropActive ? { isDropActive: true } : {})}
+      {...(renderDayDropTarget
+        ? {
+            renderWrapper: (children: ReactNode) => renderDayDropTarget(day, children),
+          }
+        : {})}
     >
       {visibleEntries.length > 0 ? (
         <Col>{visibleEntries.map(renderEntry)}</Col>
@@ -886,6 +984,11 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         {...(moreCount > 0 ? { moreCount } : {})}
         {...(day.isDropTarget ? { isDropTarget: true } : {})}
         {...(day.isDropActive ? { isDropActive: true } : {})}
+        {...(renderDayDropTarget
+          ? {
+              renderWrapper: (children: ReactNode) => renderDayDropTarget(day, children),
+            }
+          : {})}
       >
         {visibleEntries.length > 0 ? (
           <Col>

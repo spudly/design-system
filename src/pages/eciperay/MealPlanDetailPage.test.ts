@@ -242,17 +242,19 @@ void test("an entry-less plan renders the bare Entries section, with no empty me
   );
 });
 
-void test("there is deliberately no app-content render slot", () => {
-  assert.doesNotMatch(
-    code,
-    /render\w+\?:/,
-    "a render slot must be a conscious contract change (see the header audit), not drift",
-  );
-  assert.doesNotMatch(
-    code,
-    /ReactNode/,
-    "MealPlanDetailPage takes no ReactNode props — the goals section is view-modeled data",
-  );
+void test("the only render props are the #965 drag-and-drop props", () => {
+  // The header audit pinned the absence of any render slot;
+  // #965 is the conscious contract change that adds exactly
+  // the four drag-and-drop render props (mirroring #926) —
+  // the goals section stays view-modeled data, and no other
+  // render prop may drift in.
+  const renderProps = [...code.matchAll(/render(\w+)\?:/g)].map((match) => match[1]);
+  assert.deepEqual(renderProps.sort(), [
+    "DayDropTarget",
+    "EntryDragHandle",
+    "EntryDropTarget",
+    "MemberDragHandle",
+  ]);
 });
 
 void test("the component is exported from the pages barrel index", () => {
