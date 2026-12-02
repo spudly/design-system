@@ -25,6 +25,22 @@ const previewFixture = {
   ingredients: ["12 oz egg noodles", "1 lb mushrooms", "1 cup sour cream"],
 };
 
+/**
+ * The provenance fixture (#957): the host owns the type list —
+ * a plain type that needs no value, and the cookbook type,
+ * whose value is the cookbook's name typed by hand.
+ */
+const provenanceOptionsFixture = [
+  { id: "original", label: "Original recipe" },
+  { id: "family", label: "Family recipe" },
+  {
+    id: "cookbook",
+    label: "Cookbook",
+    requiresValue: true,
+    valueLabel: "Cookbook name",
+  },
+];
+
 export const Ready: Story = {
   render: () => (
     <>
@@ -52,6 +68,85 @@ export const Ready: Story = {
  * a remote URL raced the VR verify pass (issue #352), so story
  * images are never fetched over the network.
  */
+/**
+ * Provenance with no type selected yet (#957): the type
+ * selection renders inside the review form, and no value
+ * field shows until a type that requires one is picked.
+ */
+export const WithProvenance: Story = {
+  render: () => (
+    <>
+      <ImportReviewPage
+        footer={eciperayFooterFixture}
+        versionLabel="v1"
+        preview={previewFixture}
+        provenanceOptions={provenanceOptionsFixture}
+        provenanceValue=""
+        onProvenanceTypeChange={() => { /* noop */ }}
+        onProvenanceValueChange={() => { /* noop */ }}
+        busy={false}
+        acceptPending={false}
+        editsPending={false}
+        onAccept={() => { /* noop */ }}
+        onStartEdits={() => { /* noop */ }}
+      />
+    </>
+  ),
+};
+
+/**
+ * A selected type that requires no value (#957): the
+ * free-text value field stays hidden.
+ */
+export const WithProvenanceTypeNoValue: Story = {
+  render: () => (
+    <>
+      <ImportReviewPage
+        footer={eciperayFooterFixture}
+        versionLabel="v1"
+        preview={previewFixture}
+        provenanceOptions={provenanceOptionsFixture}
+        provenanceTypeId="family"
+        provenanceValue=""
+        onProvenanceTypeChange={() => { /* noop */ }}
+        onProvenanceValueChange={() => { /* noop */ }}
+        busy={false}
+        acceptPending={false}
+        editsPending={false}
+        onAccept={() => { /* noop */ }}
+        onStartEdits={() => { /* noop */ }}
+      />
+    </>
+  ),
+};
+
+/**
+ * The cookbook type selected (#957): its `requiresValue`
+ * reveals the free-text value field, labeled by the option's
+ * `valueLabel` ("Cookbook name").
+ */
+export const WithProvenanceCookbookValue: Story = {
+  render: () => (
+    <>
+      <ImportReviewPage
+        footer={eciperayFooterFixture}
+        versionLabel="v1"
+        preview={previewFixture}
+        provenanceOptions={provenanceOptionsFixture}
+        provenanceTypeId="cookbook"
+        provenanceValue="The Joy of Cooking"
+        onProvenanceTypeChange={() => { /* noop */ }}
+        onProvenanceValueChange={() => { /* noop */ }}
+        busy={false}
+        acceptPending={false}
+        editsPending={false}
+        onAccept={() => { /* noop */ }}
+        onStartEdits={() => { /* noop */ }}
+      />
+    </>
+  ),
+};
+
 export const WithImage: Story = {
   render: () => (
     <>
