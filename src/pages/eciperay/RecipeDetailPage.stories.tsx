@@ -184,7 +184,6 @@ function RecipeDetailPageDemo({
           },
         }
       : {}),
-    status: createDraft ? "perfected" : isFull ? "evolving" : "idea",
     versionHistory: {
       versions: isFull
         ? [
@@ -263,8 +262,6 @@ function RecipeDetailPageDemo({
       lifecycle: isFull ? { isEditable: true } : null,
       onTweakManuallyPress: () => { /* noop */ },
       tweakAiHref: "/recipes/1/tweak-ai",
-      onMarkPerfectedPress: () => { /* noop */ },
-      onAbandonPress: () => { /* noop */ },
       // Tag colors are names at the prop boundary (#207): stored
       // hexes convert through `tagColorNameForHex`, as the host's
       // data layer does — the two hex stand-ins below are legacy

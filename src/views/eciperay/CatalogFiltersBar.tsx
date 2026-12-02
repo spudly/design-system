@@ -173,12 +173,6 @@ export type CatalogPageFilterProps<FilterId extends string = string> = {
   /** Optional inline search hint (#699), passed through to the
    * bar: see CatalogFiltersBarProps. */
   searchHint?: string;
-  /** Status filter. The control renders only when both the value
-   * and its callback are provided and `showStatusFilter` is not
-   * false. */
-  statusFilter?: string;
-  onStatusFilterChange?: (value: string) => void;
-  showStatusFilter?: boolean;
   ingredient: string;
   onIngredientChange: (value: string) => void;
   minCalories: string;

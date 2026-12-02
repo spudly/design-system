@@ -189,7 +189,6 @@ function RecipesPageDemo({
   withLeadImage?: boolean;
 }) {
   const [search, setSearch] = useState(initialSearch);
-  const [statusFilter, setStatusFilter] = useState("all");
   const [ingredient, setIngredient] = useState("");
   const [minCalories, setMinCalories] = useState("");
   const [maxCalories, setMaxCalories] = useState("");
@@ -261,8 +260,6 @@ function RecipesPageDemo({
           : {})}
         search={search}
         onSearchChange={setSearch}
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
         ingredient={ingredient}
         onIngredientChange={setIngredient}
         minCalories={minCalories}
@@ -331,9 +328,9 @@ export const FilterChooserOpen: Story = {
 
 export const WithFiltersAdded: Story = {
   // The #96 added state: only the added filters' controls render
-  // (here Status and Ingredient), each with its Remove control;
+  // (here Ingredient and Calories), each with its Remove control;
   // the remaining filters stay collapsed behind the button.
-  render: () => <RecipesPageDemo initialActiveFilters={["status", "ingredient"]} />,
+  render: () => <RecipesPageDemo initialActiveFilters={["ingredient", "calories"]} />,
 };
 
 export const ExpandedAccessory: Story = {
