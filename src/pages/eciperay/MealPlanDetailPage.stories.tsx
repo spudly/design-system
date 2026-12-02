@@ -654,6 +654,51 @@ export const MonthViewOverflow: Story = {
   ),
 };
 
+export const DragAndDrop: Story = {
+  // Tranche 4 of eciperay #646 (DS #965): the drag-and-drop
+  // render props. Every entry and meal member renders its
+  // drag handle through the host wrappers below (inert View
+  // wrappers around the DS grip — the host's real activators
+  // carry its drag behavior), every day column and entry is
+  // wrapped in the host's droppable wrapper, Monday is the
+  // active day drop target, and the first entry is the active
+  // entry drop target. The wrappers here are inert: no drag
+  // library enters the DS.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="This week"
+        dateRangeLabel="2026-10-19 – 2026-10-25"
+        shoppingListHref="/meal-plans/this-week/shopping-list"
+        editHref="/meal-plans/this-week/edit"
+        entries={editableEntries}
+        weekView={{
+          days: editableDays.map((day, dayIndex) => ({
+            ...day,
+            ...(dayIndex === 0 ? { isDropTarget: true, isDropActive: true } : {}),
+            entries: day.entries.map((entry, entryIndex) =>
+              dayIndex === 0 && entryIndex === 0
+                ? { ...entry, isDropTarget: true, isDropActive: true }
+                : entry,
+            ),
+          })),
+        }}
+        renderEntryDragHandle={(_entry, grip) => <View>{grip}</View>}
+        renderMemberDragHandle={(_entry, _member, grip) => <View>{grip}</View>}
+        renderDayDropTarget={(_day, children) => (
+          // The wrapper takes the column's equal share of the
+          // grid row (the column's own flex lives inside it).
+          <View flex={1} flexBasis={0} minWidth={0} display="flex" flexDirection="row" alignSelf="stretch">
+            {children}
+          </View>
+        )}
+        renderEntryDropTarget={(_entry, children) => <View>{children}</View>}
+      />
+    </>
+  ),
+};
+
 export const MonthViewDropTarget: Story = {
   // The droppable-slot state on month cells (tranche-4
   // drag-and-drop): one day is the active drop target

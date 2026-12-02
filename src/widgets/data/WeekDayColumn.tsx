@@ -65,6 +65,14 @@ export type WeekDayColumnProps = {
    * this column — it renders highlighted. Implies the target
    * treatment; pass together with `isDropTarget`. */
   isDropActive?: boolean;
+  /** Optional wrapper passthrough (#965): when supplied, the
+   * rendered column is passed through this callback and its
+   * result renders instead — the host wraps the whole column
+   * (e.g. in its droppable activator for MealPlanDetailPage's
+   * `renderDayDropTarget`) without the column's markup being
+   * duplicated at the call site. When omitted, the column
+   * renders exactly as before. */
+  renderWrapper?: (children: ReactNode) => ReactNode;
   /** The day's content: its entry rows, then its totals strip. */
   children: ReactNode;
 };
@@ -86,9 +94,10 @@ export function WeekDayColumn({
   moreCount,
   isDropTarget,
   isDropActive,
+  renderWrapper,
   children,
 }: WeekDayColumnProps) {
-  return (
+  const column = (
     <Col
       gap="m"
       grow
@@ -107,4 +116,5 @@ export function WeekDayColumn({
       {moreCount && moreCount > 0 ? <Text variant="hint">+{moreCount} more</Text> : null}
     </Col>
   );
+  return renderWrapper ? renderWrapper(column) : column;
 }
