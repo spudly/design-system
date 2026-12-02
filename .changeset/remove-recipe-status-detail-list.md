@@ -1,5 +1,0 @@
----
-"@spudly/ui": major
----
-
-RecipeDetailPage and RecipesPage: recipe status is removed entirely (#955, completing the DS side of eciperay #610; DS #735 removed status from RecipeFormPage and PublicRecipePage). Breaking changes: `RecipeDetailPage`'s owner ready props no longer carry the required `status` prop, the page renders no status badge in its details panel, and the status-mutation contract is gone — `RecipeDetailPageOverviewProps.onMarkPerfectedPress` / `onAbandonPress` and `RecipeDetailPageLifecycle.isStatusChangePending` are removed (the lifecycle block keeps the tweak actions). `RecipesPage` no longer exposes the status filter: the shared `CatalogPageFilterProps` block loses `statusFilter` / `onStatusFilterChange` / `showStatusFilter`, `"status"` leaves `RecipesPageFilterId`, and the status option set is deleted. The shared `src/pages/shared/recipeStatusBadges.ts` map is deleted with its last consumer. Hosts must stop passing the removed props; recipes render without any status badge or status filter, and the Mark perfected / Abandon affordances no longer exist.
