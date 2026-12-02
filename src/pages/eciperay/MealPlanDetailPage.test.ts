@@ -462,3 +462,54 @@ void test("the page switches internally to the day view below the tablet breakpo
   assert.match(code, /handleFocusedDayChange/, "day navigation reports to the host handler when present, else updates the internal day");
   assert.match(index, /MEAL_PLAN_TABLET_BREAKPOINT,/);
 });
+
+void test("the month view is an optional view-model prop reusing the week day model (#954)", () => {
+  assert.match(
+    code,
+    /monthView\?: MealPlanDetailPageMonthView \| null;/,
+    "the month view's data must cross as one optional prop on the ready props, null included",
+  );
+  assert.match(code, /export type MealPlanDetailPageMonthView = \{/);
+  assert.match(code, /weeks: MealPlanDetailPageDay\[\]\[\];/, "month weeks must reuse the week view's day model");
+  assert.match(code, /label: string;/);
+  assert.match(index, /type MealPlanDetailPageMonthView,/);
+});
+
+void test("month navigation is host-owned through onMonthChange (#954)", () => {
+  assert.match(code, /onMonthChange\?: \(direction: "previous" \| "next"\) => void;/);
+  assert.match(code, /onMonthChange\("previous"\)/);
+  assert.match(code, /onMonthChange\("next"\)/);
+  assert.match(code, /accessibilityLabel="Previous month"/);
+  assert.match(code, /accessibilityLabel="Next month"/);
+  assert.doesNotMatch(
+    code,
+    /new Date|Date\.now|getMonth|setMonth/,
+    "the DS never computes dates — the host owns the month model",
+  );
+});
+
+void test("the month grid renders one week-row per supplied week with truncated entry titles (#954)", () => {
+  assert.match(code, /monthView && monthView\.weeks\.length > 0 \? monthView\.weeks : null/);
+  assert.match(code, /monthWeeks\.map\(\(week, weekIndex\) => \(/);
+  assert.match(code, /day\.entries\.slice\(0, WEEK_DAY_ENTRY_LIMIT\)/, "month cells truncate at the week grid's DS-fixed limit");
+  assert.match(code, /const monthDays = monthWeeks \? monthWeeks\.flat\(\) : null;/);
+  assert.match(stories, /export const MonthView/);
+  assert.match(stories, /export const MonthViewSparse/);
+  assert.match(stories, /export const MonthViewOverflow/);
+  assert.match(stories, /monthView=\{populatedMonthView\}/);
+});
+
+void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
+  assert.match(stories, /export const MonthViewDropTarget/, "a story must exercise the drop-target state");
+  assert.match(
+    code,
+    /const focusDays = weekDays \?\? monthDays;/,
+    "day focus must resolve against the month's days for a month-only host",
+  );
+  assert.match(
+    code,
+    /handleFocusedDayChange\(day\.id\)/,
+    "selecting a month cell must route through the focused-day handler into the day view",
+  );
+  assert.match(stories, /onMonthChange=\{noop\}/);
+});
