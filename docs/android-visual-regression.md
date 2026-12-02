@@ -363,7 +363,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **245** |   **244** |
+| **Total**                                   |                   | **246** |   **244** |
 
 <!-- VR-COVERAGE-END -->
 
