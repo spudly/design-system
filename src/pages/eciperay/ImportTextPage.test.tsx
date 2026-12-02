@@ -22,8 +22,9 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import type { ReactNode } from "react";
 import { test } from "node:test";
+
+import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
@@ -43,21 +44,22 @@ function loadRuntime(): Promise<Runtime> {
     const { renderToString } = (await import("react-dom/server")) as {
       renderToString: (node: ReactNode) => string;
     };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const dist: Record<string, unknown> = await loadInternalDist();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test loads from its own
     // module.
-    const pageModule: Record<string, unknown> = (await import(
+    const pageModule = (await import(
       "../../../dist/pages/eciperay/ImportTextPage.js"
     )) as Record<string, unknown>;
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider,
+      TamaguiProvider,
       createTamaguiConfig: dist.createTamaguiConfig,
       baseTheme: dist.baseTheme,
-      ImportTextPage: pageModule.ImportTextPage as Runtime["ImportTextPage"],
+      ImportTextPage: pageModule.ImportTextPage,
     } as Runtime;
   })();
   return runtimePromise;
