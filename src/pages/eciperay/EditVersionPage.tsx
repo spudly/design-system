@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
+import { TextField } from "../../widgets/form/TextField.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
@@ -32,6 +33,15 @@ export type EditVersionPageProps = {
   showImportBanner?: boolean;
   /** Parent version number for the import banner's line. */
   parentVersionNumber?: number;
+  /** Optional name for this edit (#964): the version-history
+   * label for the new version this draft becomes on save (the
+   * host threads it into RecipeVersionInput.changeSummary).
+   * Rendered as a field only when onEditNameChange is supplied;
+   * hosts that pass neither prop see no field. */
+  editName?: string;
+  /** Change callback for the edit-name field; supplying it is
+   * what turns the field on. */
+  onEditNameChange?: (value: string) => void;
   /** Locked version: renders the not-editable state, no form. */
   notEditable?: boolean;
   /** Back link for the not-editable state (#248: the host
@@ -47,6 +57,8 @@ export function EditVersionPage(props: EditVersionPageProps) {
     changeSummary,
     showImportBanner = false,
     parentVersionNumber,
+    editName,
+    onEditNameChange,
     notEditable = false,
     backHref,
     children,
@@ -73,6 +85,20 @@ export function EditVersionPage(props: EditVersionPageProps) {
           </Alert>
         ) : null}
         {changeSummary ? <Text variant="hint">{changeSummary}</Text> : null}
+        {onEditNameChange ? (
+          <>
+            <TextField
+              id="edit-version-name"
+              label="Edit name (optional)"
+              accessibilityLabel="Edit name (optional)"
+              value={editName ?? ""}
+              onChangeText={onEditNameChange}
+            />
+            <Text variant="hint">
+              For version history only — this name is not part of the public recipe.
+            </Text>
+          </>
+        ) : null}
         {children}
       </ScreenContainer>
     </BigFooterShell>
