@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file IS MealPlanDetailPage's test, split from MealPlanDetailPage.test.ts under a Drag suffix: a same-basename .test.ts + .test.tsx pair in one directory is dropped from the tsconfig.eslint program (the .tsx linted as "not found in any of the provided project(s)") */
 /**
  * Behavioral tests for MealPlanDetailPage's drag-and-drop
  * render props (spudly/design-system#965, eciperay #646
@@ -28,6 +29,11 @@ import assert from "node:assert/strict";
 import { register } from "node:module";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
+
 // MealPlanDetailPage imports react-native (useWindowDimensions,
 // #941), whose Flow-typed source plain Node cannot parse;
 // redirect the bare specifier to an inert stub before the page
@@ -46,11 +52,6 @@ register(
         `}`,
     )}`,
 );
-
-import type { ReactNode } from "react";
-
-import { loadInternalDist } from "../../../test/internalDist.js";
-import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
 
 // Runtime imports are lazy (inside the loader) so the file's
 // tests still run and report when the build output is missing
