@@ -134,7 +134,6 @@ void test("every page component renders BigFooter through the shell from a foote
   const exceptions = new Set([
     "BoundedList.tsx",
     "StepNavControls.tsx",
-    "recipeStatusBadges.ts",
     // recipeRow.tsx is the shared recipe-row composition (#657)
     // RecipesPage and HomePage render — page-local scaffolding,
     // not a page; it renders no footer of its own.

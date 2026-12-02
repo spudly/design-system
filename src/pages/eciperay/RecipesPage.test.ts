@@ -269,8 +269,8 @@ void describe("recipesPageCollapsedFilters", () => {
   void test("the collapsed-filter contract props are declared", () => {
     assert.match(
       code,
-      /export type RecipesPageFilterId = "status" \| "ingredient" \| "calories" \| "satiety" \| "sort";/,
-      "RecipesPageFilterId must enumerate the five addable filters",
+      /export type RecipesPageFilterId = "ingredient" \| "calories" \| "satiety" \| "sort";/,
+      "RecipesPageFilterId must enumerate the four addable filters (status left in #955)",
     );
     assert.match(code, /CatalogPageFilterProps<RecipesPageFilterId>/);
     const barSource = readFileSync(
@@ -299,17 +299,13 @@ void describe("recipesPageCollapsedFilters", () => {
     );
   });
 
-  void test("the page supplies its five filters as definitions, in chooser order", () => {
-    // Status: a select over the page's option set, defaulting to
-    // "all", joining only when the host wires it.
-    assert.match(
-      code,
-      /showStatusFilter !== false &&\s*statusFilter !== undefined &&\s*onStatusFilterChange !== undefined/,
-      "the status filter joins only when the host wires it (value + callback, not hidden)",
-    );
-    assert.match(code, /kind: "select",\s*id: "status",\s*label: "Status",/);
-    assert.match(code, /options: STATUS_OPTIONS,/);
-    assert.match(code, /defaultValue: "all",/);
+  void test("the page supplies its four filters as definitions, in chooser order", () => {
+    // No status filter (#955): recipe status is removed
+    // entirely, so neither the filter definition nor its props
+    // remain.
+    assert.ok(!code.includes("statusFilter"), "the status filter props are gone (#955)");
+    assert.ok(!code.includes("STATUS_OPTIONS"), "the status option set is gone (#955)");
+    assert.ok(!code.includes('id: "status"'), "no status filter definition remains (#955)");
     // Ingredient: free text with the page's placeholder.
     assert.match(code, /kind: "text",\s*id: "ingredient",\s*label: "Ingredient",/);
     assert.match(code, /placeholder: "e\.g\. chicken",/);
@@ -347,7 +343,7 @@ void describe("recipesPageCollapsedFilters", () => {
     assert.match(stories, /export const Default/);
     assert.match(stories, /export const FilterChooserOpen/);
     assert.match(stories, /export const WithFiltersAdded/);
-    assert.match(stories, /initialActiveFilters=\{\["status", "ingredient"\]\}/);
+    assert.match(stories, /initialActiveFilters=\{\["ingredient", "calories"\]\}/);
     assert.match(stories, /activeFilters=\{activeFilters\}/);
     assert.match(stories, /filterChooserOpen=\{filterChooserOpen\}/);
   });
@@ -835,8 +831,8 @@ void describe("recipesPageUnified", () => {
     );
     assert.match(
       code,
-      /export type RecipesPageFilterId = "status" \| "ingredient" \| "calories" \| "satiety" \| "sort";/,
-      "the filter-id set is the one both predecessor pages shared",
+      /export type RecipesPageFilterId = "ingredient" \| "calories" \| "satiety" \| "sort";/,
+      "the filter-id set is the one both predecessor pages shared, minus status (#955)",
     );
     assert.match(code, /publicSearchPlaceholder : "Search recipes/);
   });

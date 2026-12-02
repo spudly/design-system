@@ -65,13 +65,12 @@ import {
   type RecipeSharingConsentSpan,
   type RecipeSharingViewProps,
 } from "../../views/eciperay/RecipeSharingView.js";
-import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
 
 /**
  * RecipeDetailPage (#49): Eciperay's recipe detail screen as a
  * controlled @spudly/ui page component, following the RecipesPage
  * pilot. The app keeps all state and business logic — the recipe,
- * versions, and cook-log queries, every mutation (status, version
+ * versions, and cook-log queries, every mutation (version
  * activation, sharing, ratings, comments), navigation, printing —
  * and drives this view entirely through props: a view-model per
  * section in, intent callbacks out. Nothing here imports an app
@@ -90,8 +89,8 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * round (Stephen, 2026-11-20) fixed the order to the visual
  * direction's in-image flow — hero, metadata pill, serif title,
  * description, Ingredients, Instructions, Start Cooking, tip
- * line — with everything else (status badge,
- * servings/scale controls, action rows, substitutions,
+ * line — with everything else
+ * (servings/scale controls, action rows, substitutions,
  * history, nutrition) below Start Cooking, each section
  * under its own heading. The page originally split the sections across
  * a tab layout; #71 replaced the tabs with this single scrollable
@@ -116,7 +115,7 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * `notFound` and `unavailable`, as members with DS-owned copy
  * (the web messages verbatim, in the constants below), and the
  * ready member splits on the `viewer` discriminator: the owner
- * form (this page's original contract — status, versions,
+ * form (this page's original contract — versions,
  * lifecycle, history, nutrition) and the guest form (the public
  * page's ready contract — a CTA bar over the shared overview /
  * ingredients / instructions panels, ratings, and comments,
@@ -182,9 +181,8 @@ import { STATUS_BADGES } from "../shared/recipeStatusBadges.js";
  * each small and deliberate:
  * - The description renders through Text's body variant (theme
  *   foreground ink; it was a fixed gray step).
- * - The overview Delete and the lifecycle Abandon actions render
- *   as danger-variant Buttons (they rendered danger7 ink and a
- *   danger2/danger9 pair).
+ * - The overview Delete action renders as a danger-variant
+ *   Button (it rendered danger7 ink).
  * - The print/share actions take Button's square icon-only md
  *   target (48px; they were a 48×40 Button with the glyph as a
  *   child — the glyph now crosses as the button's icon slot, in
@@ -269,12 +267,10 @@ export type RecipeDetailPageTag = {
 };
 
 export type RecipeDetailPageLifecycle = {
-  /** The displayed version's status allows tweaking/perfecting/abandoning. */
+  /** The displayed version allows tweaking. */
   isEditable: boolean;
   /** Tweak-manually mutation in flight: its button disables. */
   isTweakPending?: boolean;
-  /** Status mutation in flight: Mark perfected / Abandon disable. */
-  isStatusChangePending?: boolean;
 };
 
 // The ratings view-model lives with RatingsCard (the widget the
@@ -365,7 +361,7 @@ export type RecipeDetailPageOverviewProps = {
    * provided AND there is no `editDraftHref` (an existing draft
    * opens through the href form instead). The host composes
    * visibility — it passes this callback only when the displayed
-   * version and status allow a draft to be created. */
+   * version allows a draft to be created. */
   onCreateDraftPress?: () => void;
   onDeletePress?: () => void;
   /** Lifecycle section; renders only when editable, exactly
@@ -377,8 +373,6 @@ export type RecipeDetailPageOverviewProps = {
    * an href); the control renders only when the href is
    * provided. */
   tweakAiHref?: string;
-  onMarkPerfectedPress?: () => void;
-  onAbandonPress?: () => void;
   tags: RecipeDetailPageTag[];
   /** Engagement ratings card; omit to hide it. */
   ratings?: RecipeDetailPageRatings | null;
@@ -535,11 +529,6 @@ export type RecipeDetailPageOwnerReadyProps = {
    * means the owner is viewing their own recipe.
    */
   viewer?: "owner";
-  /** Recipe status as a plain string; the page maps it to the
-   * shared Badge's tone/label below as caller data (the
-   * design system owns no status vocabulary). Unknown values
-   * fall back to "idea", as the app's status normalizer does. */
-  status: string;
   /** The versions-history surface (#936): per-version rows in
    * the history section, each non-current row carrying a
    * Restore intent when the host supplies the callback. Omit
@@ -664,13 +653,10 @@ export type RecipeDetailPageProps =
 // and section copy).
 // ---------------------------------------------------------------------------
 
-// The status badge map (labels and tones for the app's four
-// statuses) lives in ./recipeStatusBadges.ts (#587 phase 3
-// tranche 5) — the vocabulary is the page's caller data, not
-// something the shared Badge owns (Stephen's #119 dedupe
-// ruling). It was shared with PublicRecipePage until #757
-// merged that page into this one; the guest form renders no
-// status badge (the public surface never carried one).
+// Recipe status left the page entirely in #955 (eciperay
+// #610 removed the status concept): no status prop, no status
+// badge, and no status-mutation affordances — the shared
+// recipeStatusBadges map is deleted with its last consumer.
 
 // Scale multipliers from the app's scaling constants; labels are
 // presentation, the servings math stays app-side.
@@ -720,27 +706,17 @@ const UNAVAILABLE_TITLE = "Recipe unavailable";
 const UNAVAILABLE_MESSAGE = "This recipe link is invalid or has expired.";
 
 // ---------------------------------------------------------------------------
-// Chrome: status badge (below Start Cooking, in the details panel).
-// ---------------------------------------------------------------------------
-
-function RecipeStatusBadge({ status }: { status: string }) {
-  const badge = STATUS_BADGES[status] ?? STATUS_BADGES.idea;
-  return <Badge tone={badge?.tone ?? "neutral"}>{badge?.label ?? "Idea"}</Badge>;
-}
-
-// ---------------------------------------------------------------------------
 // Overview section (the page header).
 // ---------------------------------------------------------------------------
 
 /**
- * The lifecycle block of the overview: the tweak / status
- * actions of an editable version. It is a design-system
- * composition (a ButtonRow of Buttons); its separation from
- * the blocks around it is the overview panel Col's gap. The
- * actions were chips in the page's first extraction; the #119
- * dedupe retired the chip components (buttons everywhere), so
- * they render as small Buttons — "Mark perfected" in the
- * neutral secondary form, as Button carries no success variant.
+ * The lifecycle block of the overview: the tweak actions of
+ * an editable version. It is a design-system composition (a
+ * ButtonRow of Buttons); its separation from the blocks around
+ * it is the overview panel Col's gap. The actions were chips
+ * in the page's first extraction; the #119 dedupe retired the
+ * chip components (buttons everywhere), so they render as
+ * small Buttons.
  *
  * The tweak controls split on the #248 ruling: "Tweak with AI"
  * navigates, so it is the primary button's href form; "Tweak
@@ -752,14 +728,10 @@ function LifecycleSection({
   lifecycle,
   onTweakManuallyPress,
   tweakAiHref,
-  onMarkPerfectedPress,
-  onAbandonPress,
 }: {
   lifecycle: RecipeDetailPageLifecycle;
   onTweakManuallyPress: (() => void) | undefined;
   tweakAiHref: string | undefined;
-  onMarkPerfectedPress: (() => void) | undefined;
-  onAbandonPress: (() => void) | undefined;
 }) {
   if (!lifecycle.isEditable) return null;
   return (
@@ -777,26 +749,6 @@ function LifecycleSection({
       {tweakAiHref ? (
         <Button variant="primary" size="sm" href={tweakAiHref}>
           Tweak with AI
-        </Button>
-      ) : null}
-      {onMarkPerfectedPress ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={lifecycle.isStatusChangePending ?? false}
-          onPress={onMarkPerfectedPress}
-        >
-          Mark perfected
-        </Button>
-      ) : null}
-      {onAbandonPress ? (
-        <Button
-          variant="danger"
-          size="sm"
-          disabled={lifecycle.isStatusChangePending ?? false}
-          onPress={onAbandonPress}
-        >
-          Abandon
         </Button>
       ) : null}
     </ButtonRow>
@@ -902,8 +854,7 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
 /**
  * Everything below Start Cooking (#721 fidelity round, Stephen's
  * ruling: anything not in the visual direction image moves below
- * the Start Cooking button): the status badge,
- * the servings stepper and scale pills, the
+ * the Start Cooking button): the servings stepper and scale pills, the
  * print/share/edit/delete and tweak action rows, the
  * substitutions panel, and the overview's remaining sections
  * (sharing, tags, ratings, comments) in their established order.
@@ -911,11 +862,9 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
 function DetailsPanel({
   overview,
   ingredients: view,
-  status,
 }: {
   overview: RecipeDetailPageOverviewProps;
   ingredients: RecipeDetailPageIngredientsProps;
-  status: string;
 }) {
   const {
     actionMessage,
@@ -959,9 +908,6 @@ function DetailsPanel({
 
   return (
     <Col gap="l" p="l">
-      <Toolbar>
-        <RecipeStatusBadge status={status} />
-      </Toolbar>
       {/* Servings + scale controls (#73): one compact block, two
           fixed rows, and every value directly enterable — stepping
           is no longer the only way to reach a large batch. Servings
@@ -1042,8 +988,6 @@ function DetailsPanel({
           lifecycle={lifecycle}
           onTweakManuallyPress={overview.onTweakManuallyPress}
           tweakAiHref={overview.tweakAiHref}
-          onMarkPerfectedPress={overview.onMarkPerfectedPress}
-          onAbandonPress={overview.onAbandonPress}
         />
       ) : null}
       {view.loadingSubstitutions ? <Text variant="hint">Finding substitutions…</Text> : null}
@@ -1570,8 +1514,6 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     );
   }
 
-  const { status } = props;
-
   return (
     <BigFooterShell footer={props.footer} scrollMode="content">
       <RecipeDetailFrame>
@@ -1581,7 +1523,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <IngredientsPanel ingredients={props.ingredients} />
           <InstructionsPanel instructions={props.instructions.instructions} />
           <StartCookingPanel overview={props.overview} />
-          <DetailsPanel overview={props.overview} ingredients={props.ingredients} status={status} />
+          <DetailsPanel overview={props.overview} ingredients={props.ingredients} />
           <HistoryPanel history={props.history} versionHistory={props.versionHistory} />
           {/* The section headings render inside their panels as the
             panel Col's first block (the canonical SectionHeading

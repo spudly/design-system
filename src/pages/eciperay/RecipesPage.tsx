@@ -234,17 +234,12 @@ export type RecipesPageDiscoveryItem = {
 // shared CatalogFiltersBar as filter definitions (the bar owns
 // the control design; option sets and labels are the caller's
 // data — the #311 ruling). Values stay plain strings so no app
-// type leaks into the DS: the app maps its own status/sort
-// unions at the boundary. The sets are the ones RecipesPage and
+// type leaks into the DS: the app maps its own sort union at
+// the boundary. The sets are the ones RecipesPage and
 // DiscoverPage have always shared — the unified page keeps the
-// one set both already used.
-const STATUS_OPTIONS: SelectOption[] = [
-  { value: "all", label: "All statuses" },
-  { value: "idea", label: "Idea" },
-  { value: "evolving", label: "Evolving" },
-  { value: "perfected", label: "Perfected" },
-  { value: "abandoned", label: "Abandoned" },
-];
+// one set both already used. (The status option set left with
+// the status filter in #955 — eciperay #610 removed recipe
+// status entirely.)
 
 const SORT_OPTIONS: SelectOption[] = [
   { value: "newest", label: "Newest" },
@@ -262,7 +257,7 @@ const SORT_DIR_OPTIONS: SelectOption[] = [
  * calorie and satiety ranges each count as one filter (their
  * min/max fields add and remove together), as do the Sort by /
  * Order selects. */
-export type RecipesPageFilterId = "status" | "ingredient" | "calories" | "satiety" | "sort";
+export type RecipesPageFilterId = "ingredient" | "calories" | "satiety" | "sort";
 
 /** The cook-log form's submit view-model (#687). */
 export type RecipesPageCookLogFormValues = {
@@ -808,9 +803,6 @@ export function RecipesPage(props: RecipesPageProps) {
     onSearchChange,
     searchHelp,
     searchHint,
-    statusFilter,
-    onStatusFilterChange,
-    showStatusFilter,
     ingredient,
     onIngredientChange,
     minCalories,
@@ -915,25 +907,7 @@ export function RecipesPage(props: RecipesPageProps) {
 
   // The catalog's filter definitions — this page's data in the
   // shared bar's control shapes (see the option sets above).
-  // The status filter joins only when the host wires it (value
-  // + callback provided, not hidden) — the same condition the
-  // predecessor pages' bars carried.
   const catalogFilters: CatalogFilterDefinition<RecipesPageFilterId>[] = [];
-  if (
-    showStatusFilter !== false &&
-    statusFilter !== undefined &&
-    onStatusFilterChange !== undefined
-  ) {
-    catalogFilters.push({
-      kind: "select",
-      id: "status",
-      label: "Status",
-      options: STATUS_OPTIONS,
-      value: statusFilter,
-      onChange: onStatusFilterChange,
-      defaultValue: "all",
-    });
-  }
   catalogFilters.push(
     {
       kind: "text",

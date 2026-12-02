@@ -14,10 +14,10 @@
  *    screen's gate replaces the whole screen, and it has no
  *    distinct not-found state to model.
  * 3. Every section renders inside the single ScrollRegion; the
- *    status badge bar renders below Start Cooking in the details
- *    panel (#721 fidelity round — Stephen's ruling that anything
- *    not in the visual direction image moves below Start Cooking,
- *    superseding the #71 pinned chrome). The version picker and
+ *    details panel renders below Start Cooking (#721 fidelity
+ *    round — Stephen's ruling that anything not in the visual
+ *    direction image moves below Start Cooking, superseding the
+ *    #71 pinned chrome). The version picker and
  *    the CandidateList activation contract were removed in #936;
  *    versions render as history rows with per-row Restore.
  * 4. The sections render in the order the tabs had (overview,
@@ -73,7 +73,7 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -87,9 +87,6 @@ const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
 const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-const statusBadgesCode = readFileSync(join(pagesDir, "shared", "recipeStatusBadges.ts"), "utf8")
-  .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-  .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 const storiesCode = stories
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -146,12 +143,13 @@ void test("the loading state renders only the spinner shell", () => {
   assert.ok(!code.includes("Spinner"), "the loading state renders skeletons, not a Spinner (#278)");
 });
 
-void test("the status bar sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
+void test("the details panel sits below Start Cooking inside a single scroll region (#721 fidelity round)", () => {
   // Stephen's ruling: anything not in the visual direction image
-  // — including the status badge + version picker — moves below
-  // Start Cooking, inside the scroll region (no pinned chrome).
+  // moves below Start Cooking, inside the scroll region (no
+  // pinned chrome). The status badge that once headed the
+  // details panel left with recipe status in #955.
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status \} = props;)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}return \(\n {4}<BigFooterShell footer=\{props\.footer\} scrollMode="content">\n {6}<RecipeDetailFrame>)/,
     "",
   );
   const scrollAt = readyCode.indexOf("<ScrollRegion>");
@@ -165,17 +163,13 @@ void test("the status bar sits below Start Cooking inside a single scroll region
   assert.ok(panelAt > scrollAt, "the sections render inside the scroll region");
   const startAt = readyCode.indexOf("<StartCookingPanel");
   const detailsAt = readyCode.indexOf("<DetailsPanel");
-  const toolbarAt = readyCode.indexOf("<Toolbar>", readyCode.indexOf("function DetailsPanel"));
   assert.ok(startAt > scrollAt, "Start Cooking renders inside the scroll region");
-  assert.ok(
-    detailsAt > startAt,
-    "the details (status/version bar included) render below Start Cooking",
+  assert.ok(detailsAt > startAt, "the details render below Start Cooking");
+  const detailsSpan = readyCode.slice(
+    readyCode.indexOf("function DetailsPanel"),
+    readyCode.indexOf("function IngredientsPanel"),
   );
-  assert.ok(
-    toolbarAt > readyCode.indexOf("function DetailsPanel") &&
-      toolbarAt < readyCode.indexOf("function IngredientsPanel"),
-    "the status bar renders inside the details panel's definition",
-  );
+  assert.ok(!detailsSpan.includes("<Toolbar>"), "the details panel carries no status toolbar (#955)");
 });
 
 void test("there are no tabs: every section renders in one scroll, in tab order, under its heading (#71)", () => {
@@ -212,7 +206,7 @@ void test("there are no tabs: every section renders in one scroll, in tab order,
   // (a separate union state, #278 tranche 4) renders its own
   // headings in the same order but is excised here, as above.
   const readyCode = code.replace(
-    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}const \{ status \} = props;)/,
+    /if \(props\.state === "loading"\) \{[\s\S]*?(?=\n {2}return \(\n {4}<BigFooterShell footer=\{props\.footer\} scrollMode="content">\n {6}<RecipeDetailFrame>)/,
     "",
   );
   let lastAt = -1;
@@ -232,35 +226,18 @@ void test("the version picker and CandidateList activation contract are removed 
   assert.ok(!index.includes("RecipeDetailPageVersion,"), "the picker version type left the barrel");
 });
 
-void test("the status badge map covers the four statuses with a fallback", () => {
-  for (const [status, tone] of [
-    ["idea", "neutral"],
-    ["evolving", "info"],
-    ["perfected", "success"],
-    ["abandoned", "danger"],
-  ]) {
-    assert.ok(
-      statusBadgesCode.includes(`${status}: { label:`) &&
-        statusBadgesCode.includes(`tone: "${tone}"`),
-      `STATUS_BADGES must map ${status} to the ${tone} tone`,
-    );
-  }
-  assert.match(
-    code,
-    /STATUS_BADGES\[status\] \?\? STATUS_BADGES\.idea/,
-    "unknown statuses fall back to idea, as the app's normalizer does",
+void test("recipe status is removed from the page entirely (#955)", () => {
+  assert.ok(!code.includes("STATUS_BADGES"), "the status badge map import is gone");
+  assert.ok(!code.includes("RecipeStatusBadge"), "the status badge component is gone");
+  assert.ok(!code.includes("status: string"), "no status prop remains on the owner ready props");
+  assert.ok(
+    !existsSync(join(pagesDir, "shared", "recipeStatusBadges.ts")),
+    "the shared recipeStatusBadges map is deleted with its last consumer",
   );
-  // #363 (eciperay #278 ruling): the status renders exactly once — the
-  // badge in the below-Start-Cooking bar, not again in the overview.
-  assert.equal((code.match(/<RecipeStatusBadge status=\{status\} \/>/g) ?? []).length, 1);
-  assert.match(code, /<Toolbar>[\s\S]*?<RecipeStatusBadge[\s\S]*?<\/Toolbar>/, "badge in toolbar");
-  // #483: the status badge renders Badge directly (StatusBadge is removed).
-  assert.match(
-    code,
-    /<Badge tone=\{badge\?\.tone \?\? "neutral"\}>\{badge\?\.label \?\? "Idea"\}<\/Badge>/,
-    "the mapped tone and label reach Badge",
-  );
-  assert.ok(!code.includes("StatusBadge.tsx"), "no StatusBadge import remains");
+  assert.ok(!code.includes("isStatusChangePending"), "the status-mutation pending flag is gone");
+  assert.ok(!code.includes("onMarkPerfectedPress"), "the Mark perfected intent is gone");
+  assert.ok(!code.includes("onAbandonPress"), "the Abandon intent is gone");
+  assert.ok(!code.includes("Mark perfected"), "no Mark perfected affordance renders");
 });
 
 void test("the cook-log form data replaces the Log a cook button while the form is open (#687)", () => {
@@ -775,7 +752,6 @@ void test("guest mode: the shared shapes are reused, not re-declared (#757)", ()
 void test("guest mode: no status badge on the guest overview (#735, #757)", () => {
   const sectionAt = code.indexOf("function OverviewSection");
   const span = code.slice(sectionAt, code.indexOf("function IngredientsSection"));
-  assert.ok(!span.includes("STATUS_BADGES"), "the guest overview must not resolve a status badge");
   assert.ok(!span.includes("status"), "the guest overview carries no status");
 });
 
@@ -856,7 +832,6 @@ const behaviorVersions = [
 function behaviorOwnerProps(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     state: "ready",
-    status: "evolving",
     overview: { title: "Tuscan Chicken", servingsLabel: "4", cookingHref: "/recipes/1/cook", tags: [] },
     ingredients: {
       servings: 4,
