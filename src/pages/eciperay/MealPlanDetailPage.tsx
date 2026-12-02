@@ -1084,7 +1084,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
               </>
             ) : monthWeeks && monthView ? (
               <>
-                <Text variant="subheading">{monthView.label}</Text>
+                <Text>{monthView.label}</Text>
                 {onMonthChange ? (
                   <ButtonRow>
                     <Button
