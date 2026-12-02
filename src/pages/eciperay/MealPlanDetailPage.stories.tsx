@@ -8,6 +8,7 @@ import {
   MealPlanDetailPage,
   type MealPlanDetailPageDay,
   type MealPlanDetailPageEntry,
+  type MealPlanDetailPageMonthView,
   type MealPlanDetailPageNutritionGoals,
   type MealPlanDetailPageWeeklyTotals,
 } from "./MealPlanDetailPage.js";
@@ -520,6 +521,168 @@ export const EditableError: Story = {
         editingError="That change could not be saved — the plan changed elsewhere. Your latest plan is shown."
         onAddMealToDay={noop}
         onDeleteEntry={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
+// Tranche 3 of eciperay #646 (DS #954): the month view. The
+// host owns the month model — October 2026 laid out as five
+// Monday-first weeks (Sep 28 – Nov 1) — and the page renders
+// the week-row grid: each cell shows its entry titles up to
+// the DS-fixed limit plus a "+N more" line, and its View day
+// button routes into the day view. Month navigation reports
+// through onMonthChange; the handlers are no-ops here.
+const monthWeekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+const buildMonthWeeks = (
+  entriesForDay: (dayIndex: number) => MealPlanDetailPageEntry[],
+): MealPlanDetailPageDay[][] =>
+  Array.from({ length: 5 }, (_, weekIndex) =>
+    Array.from({ length: 7 }, (_, weekdayIndex) => {
+      const dayIndex = weekIndex * 7 + weekdayIndex;
+      // Sep 28 2026 is a Monday; October has 31 days.
+      const dayOfMonth = dayIndex - 2 > 0 ? (dayIndex - 2 <= 31 ? dayIndex - 2 : dayIndex - 33) : 28 + dayIndex;
+      const monthDay = dayIndex - 2;
+      const inOctober = monthDay >= 1 && monthDay <= 31;
+      return {
+        id: `month-day-${dayIndex}`,
+        label: `${monthWeekdayLabels[weekdayIndex]} ${inOctober ? monthDay : dayOfMonth}`,
+        dateLabel: inOctober
+          ? `2026-10-${String(monthDay).padStart(2, "0")}`
+          : monthDay < 1
+            ? `2026-09-${String(dayOfMonth).padStart(2, "0")}`
+            : `2026-11-${String(dayOfMonth).padStart(2, "0")}`,
+        entries: entriesForDay(dayIndex),
+        dailyTotals: [
+          { label: "Calories", valueLabel: "1,850 cal" },
+          { label: "Protein", valueLabel: "118 g" },
+        ],
+        satietyLabel: "62",
+      };
+    }),
+  );
+
+const populatedMonthView: MealPlanDetailPageMonthView = {
+  label: "October 2026",
+  weeks: buildMonthWeeks((dayIndex) =>
+    dayIndex % 4 === 3 ? [] : detailEntries.slice(0, (dayIndex % 3) + 1),
+  ),
+};
+
+export const MonthView: Story = {
+  // The month view populated: five week rows of day cells,
+  // each cell showing its entry titles, with the month label
+  // and Previous/Next month buttons above the grid.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="October plan"
+        dateRangeLabel="2026-10-01 – 2026-10-31"
+        shoppingListHref="/meal-plans/october/shopping-list"
+        editHref="/meal-plans/october/edit"
+        entries={detailEntries}
+        monthView={populatedMonthView}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
+export const MonthViewSparse: Story = {
+  // A sparse month: most days are empty (their cells show the
+  // empty-state line) and only a handful carry one entry.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="October plan"
+        dateRangeLabel="2026-10-01 – 2026-10-31"
+        shoppingListHref="/meal-plans/october/shopping-list"
+        editHref="/meal-plans/october/edit"
+        entries={detailEntries}
+        monthView={{
+          label: "October 2026",
+          weeks: buildMonthWeeks((dayIndex) =>
+            dayIndex % 9 === 4 ? detailEntries.slice(0, 1) : [],
+          ),
+        }}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
+export const MonthViewOverflow: Story = {
+  // One day carries six entries — its cell shows the DS-fixed
+  // limit of titles and a "+2 more" line, mirroring the week
+  // grid's truncation.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="October plan"
+        dateRangeLabel="2026-10-01 – 2026-10-31"
+        shoppingListHref="/meal-plans/october/shopping-list"
+        editHref="/meal-plans/october/edit"
+        entries={detailEntries}
+        monthView={{
+          label: "October 2026",
+          weeks: buildMonthWeeks((dayIndex) =>
+            dayIndex === 10
+              ? [
+                  ...detailEntries,
+                  ...detailEntries.map((entry) => ({
+                    ...entry,
+                    id: `${entry.id}-extra`,
+                    title: `${entry.title} (second)`,
+                  })),
+                ]
+              : dayIndex % 4 === 3
+                ? []
+                : detailEntries.slice(0, (dayIndex % 3) + 1),
+          ),
+        }}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
+export const MonthViewDropTarget: Story = {
+  // The droppable-slot state on month cells (tranche-4
+  // drag-and-drop): one day is the active drop target
+  // (highlighted) and another is a drop target (dashed
+  // outline), exactly as on week columns.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        state="ready"
+        title="October plan"
+        dateRangeLabel="2026-10-01 – 2026-10-31"
+        shoppingListHref="/meal-plans/october/shopping-list"
+        editHref="/meal-plans/october/edit"
+        entries={detailEntries}
+        monthView={{
+          label: "October 2026",
+          weeks: buildMonthWeeks((dayIndex) =>
+            dayIndex % 4 === 3 ? [] : detailEntries.slice(0, (dayIndex % 3) + 1),
+          ).map((week) =>
+            week.map((day) =>
+              day.id === "month-day-10"
+                ? { ...day, isDropTarget: true, isDropActive: true }
+                : day.id === "month-day-11"
+                  ? { ...day, isDropTarget: true }
+                  : day,
+            ),
+          ),
+        }}
+        onMonthChange={noop}
         onFocusedDayChange={noop}
       />
     </>

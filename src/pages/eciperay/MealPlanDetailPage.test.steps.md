@@ -150,3 +150,29 @@ Empty, Loading, NoGoals, NutritionUnavailable.
 **Run when:** `src/pages/eciperay/MealPlansPage.tsx`,
 `src/pages/eciperay/MealPlanDetailPage.tsx`, their stories, or a changeset
 naming either page.
+
+## Month view
+
+Open in `Pages/Eciperay/MealPlanDetailPage`: MonthView,
+MonthViewSparse, MonthViewOverflow, MonthViewDropTarget.
+
+1. MonthView: the Entries card shows the month label
+   ("October 2026") and the Previous month / Next month
+   buttons above a grid of five week rows, seven day cells
+   per row; each populated cell shows its entry titles and
+   each cell carries a "View day" button.
+2. MonthViewSparse: empty days show the "No entries" line in
+   their cells; only the handful of populated days show a
+   title.
+3. MonthViewOverflow: the day with six entries shows four
+   titles and a "+2 more" line — the same truncation as the
+   week grid.
+4. MonthViewDropTarget: the active drop-target cell renders
+   highlighted and the other drop-target cell renders with a
+   dashed outline, matching the week columns' treatments.
+5. In an interactive Storybook, pressing a cell's "View day"
+   button lands in the day view for that day, whose
+   Previous/Next day navigation walks the month's days.
+
+**Run when:** `src/pages/eciperay/MealPlanDetailPage.tsx`,
+its stories, or a changeset naming the page.

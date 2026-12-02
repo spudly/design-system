@@ -64,6 +64,7 @@ export {
   MealPlanDetailPage,
   type MealPlanDetailPageDay,
   type MealPlanDetailPageEntry,
+  type MealPlanDetailPageMonthView,
   type MealPlanDetailPageNutritionGoals,
   type MealPlanDetailPageProps,
   type MealPlanDetailPageWeekView,

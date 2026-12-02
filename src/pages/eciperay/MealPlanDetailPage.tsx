@@ -156,6 +156,22 @@ import { NumberStepper } from "../../widgets/form/NumberStepper.js";
  * time. All mutations stay host-side: the page reports intents
  * through the callbacks and renders the values it is given.
  *
+ * Month view (eciperay #646, tranche 3 — DS #954): the month
+ * view is a 7-column week-row grid supplied as a `monthView`
+ * data prop — a label plus ordered weeks of day cells whose
+ * days reuse the week view's day/entry model, so the host
+ * builds one day model for both views. Each cell mirrors the
+ * week column's treatment: at most WEEK_DAY_ENTRY_LIMIT entry
+ * titles plus a "+N more" line, and the same droppable-slot
+ * state props (`isDropTarget` / `isDropActive`) so tranche-4
+ * drag-and-drop works against it. Selecting a day routes
+ * through the existing `onFocusedDayChange`, landing in the
+ * existing day view. Month navigation is host-owned: the host
+ * supplies the month model and an `onMonthChange` callback —
+ * the DS never computes dates. The month grid is a
+ * desktop/tablet surface: below the tablet breakpoint the
+ * page's internal day view takes over, as with the week grid.
+ *
  * Week grid (eciperay #646, tranche 2 — DS #941): the week view
  * is a fixed 7-column no-wrap grid (WeekDayColumns). Each day
  * column renders at most WEEK_DAY_ENTRY_LIMIT entries plus a
@@ -338,6 +354,22 @@ export type MealPlanDetailPageWeekView = {
   days: MealPlanDetailPageDay[];
 };
 
+/** The month view's view-model (#954): the month's label plus
+ * its ordered weeks, each week an ordered list of day cells in
+ * the week view's day model (`MealPlanDetailPageDay`) — the
+ * host builds one day model for both views and owns all date
+ * math: which days pad the first/last weeks, their labels, and
+ * their entries. The page renders exactly the weeks and days
+ * supplied, in order, as a 7-column week-row grid. */
+export type MealPlanDetailPageMonthView = {
+  /** The month's heading, pre-composed by the host
+   * (e.g. "October 2026"). */
+  label: string;
+  /** The month's weeks, in order; each week's days render as
+   * one row of the grid. */
+  weeks: MealPlanDetailPageDay[][];
+};
+
 type MealPlanDetailPageReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
@@ -398,6 +430,21 @@ type MealPlanDetailPageReadyProps = {
    * flat list exactly as before — the host opts in when it can
    * supply grouped days. The weekly-totals band is unaffected. */
   weekView?: MealPlanDetailPageWeekView | null;
+  /** Optional month view (#954): when present with at least
+   * one week, the Entries section renders the month grid
+   * instead of the week grid or flat list. Omit, pass null, or
+   * pass an empty week list to render exactly as before. Day
+   * selection in the grid routes through `onFocusedDayChange`
+   * into the day view, whose previous/next navigation walks
+   * the month's days when the host drives focus from the
+   * month model. */
+  monthView?: MealPlanDetailPageMonthView | null;
+  /** Report a month-navigation intent (#954): the host owns
+   * the month model, so the page only reports the direction
+   * and renders the model it is given next — it never computes
+   * dates. Its presence renders the month grid's previous/next
+   * month buttons. */
+  onMonthChange?: (direction: "previous" | "next") => void;
   /** Inline editing (eciperay #646, tranche 1) — every prop in
    * this group is optional; omit them all and the page renders
    * read-only exactly as before. Each handler's presence is
@@ -534,6 +581,8 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     editHref,
     entries,
     weekView,
+    monthView,
+    onMonthChange,
     editingError,
     onAddMealToDay,
     onAddRecipeToDay,
@@ -805,28 +854,95 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     );
   };
 
+  // The month view (#954) renders only when the host supplies
+  // at least one week; omitted/null/empty renders as before.
+  const monthWeeks = monthView && monthView.weeks.length > 0 ? monthView.weeks : null;
+  const monthDays = monthWeeks ? monthWeeks.flat() : null;
+
+  // The day view resolves its focus against the week days when
+  // the host supplies them, else against the month's days — a
+  // month-only host's day selection must still land in the day
+  // view, and its previous/next navigation walks that list.
+  const focusDays = weekDays ?? monthDays;
+
+  // One month cell's rendering (#954): the week column's
+  // treatment at overview density — the day's entry TITLES
+  // only (no steppers, members, or totals; the day view owns
+  // those), truncated at the same DS-fixed limit as the week
+  // grid with the column's "+N more" line for the rest, and
+  // the same droppable-slot state passthrough as week columns
+  // so tranche-4 drag-and-drop works against month cells.
+  // Selecting the day routes through the focused-day handler
+  // (the host's when supplied, else the internal day) and
+  // lands in the existing day view.
+  const renderMonthDay = (day: MealPlanDetailPageDay) => {
+    const visibleEntries = day.entries.slice(0, WEEK_DAY_ENTRY_LIMIT);
+    const moreCount = day.entries.length - visibleEntries.length;
+    return (
+      <WeekDayColumn
+        key={day.id}
+        label={day.label}
+        {...(day.dateLabel ? { dateLabel: day.dateLabel } : {})}
+        {...(moreCount > 0 ? { moreCount } : {})}
+        {...(day.isDropTarget ? { isDropTarget: true } : {})}
+        {...(day.isDropActive ? { isDropActive: true } : {})}
+      >
+        {visibleEntries.length > 0 ? (
+          <Col>
+            {visibleEntries.map((entry) => (
+              <Text key={entry.id} variant="hint">
+                {entry.title}
+                {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
+              </Text>
+            ))}
+          </Col>
+        ) : (
+          <Text variant="hint">No entries</Text>
+        )}
+        <ButtonRow>
+          <Button
+            variant="secondary"
+            size="sm"
+            ghost
+            accessibilityLabel={`View ${day.label} on its own`}
+            onPress={() => {
+              handleFocusedDayChange(day.id);
+            }}
+          >
+            View day
+          </Button>
+        </ButtonRow>
+      </WeekDayColumn>
+    );
+  };
+
   // The day view (#646, tranche 1): one focused day with
   // previous/next navigation — also the phone presentation.
   // An unknown focused id falls back to the full rendering.
   const focusedDayIndex =
-    weekDays && focusedDayId ? weekDays.findIndex((day) => day.id === focusedDayId) : -1;
-  const hostFocusedDay = focusedDayIndex >= 0 && weekDays ? weekDays[focusedDayIndex] : null;
+    focusDays && focusedDayId ? focusDays.findIndex((day) => day.id === focusedDayId) : -1;
+  const hostFocusedDay = focusedDayIndex >= 0 && focusDays ? focusDays[focusedDayIndex] : null;
 
   // Internal breakpoint switch (#941, decision B): below the
   // tablet breakpoint the week grid gives way to the day view
   // even when the host drives no focus — the shown day is the
   // host's focused day when it supplies one, else the
-  // internally tracked day, starting at the first day.
+  // internally tracked day, starting at the first day. The
+  // internally tracked day also backs month-grid day selection
+  // (#954) when the host supplies no focus handler, at any
+  // width: selecting a month cell lands in the day view.
   const internalDayIndex =
-    weekDays && belowTablet
-      ? Math.max(
-          0,
-          weekDays.findIndex((day) => day.id === internalFocusedDayId),
-        )
+    focusDays && internalFocusedDayId
+      ? focusDays.findIndex((day) => day.id === internalFocusedDayId)
       : -1;
-  const focusedDay =
-    hostFocusedDay ?? (internalDayIndex >= 0 && weekDays ? weekDays[internalDayIndex] : null);
-  const dayViewIndex = focusedDay && weekDays ? weekDays.indexOf(focusedDay) : -1;
+  const internalDay =
+    internalDayIndex >= 0 && focusDays
+      ? focusDays[internalDayIndex]
+      : belowTablet && focusDays
+        ? focusDays[0]
+        : null;
+  const focusedDay = hostFocusedDay ?? internalDay ?? null;
+  const dayViewIndex = focusedDay && focusDays ? focusDays.indexOf(focusedDay) : -1;
   // Day navigation reports to the host when it supplies the
   // handler; otherwise it updates the internal day (#941).
   const handleFocusedDayChange =
@@ -919,7 +1035,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
           </ButtonRow>
           {editingError ? <Alert severity="error" message={editingError} /> : null}
           <SectionCard title="Entries">
-            {focusedDay && weekDays ? (
+            {focusedDay && focusDays ? (
               <>
                 <ButtonRow>
                   <Button
@@ -928,7 +1044,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                     accessibilityLabel="Previous day"
                     disabled={dayViewIndex <= 0}
                     onPress={() => {
-                      const previous = weekDays[dayViewIndex - 1];
+                      const previous = focusDays[dayViewIndex - 1];
                       if (previous) {
                         handleFocusedDayChange(previous.id);
                       }
@@ -940,9 +1056,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                     variant="secondary"
                     size="sm"
                     accessibilityLabel="Next day"
-                    disabled={dayViewIndex >= weekDays.length - 1}
+                    disabled={dayViewIndex >= focusDays.length - 1}
                     onPress={() => {
-                      const next = weekDays[dayViewIndex + 1];
+                      const next = focusDays[dayViewIndex + 1];
                       if (next) {
                         handleFocusedDayChange(next.id);
                       }
@@ -965,6 +1081,39 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
                   )}
                 </ButtonRow>
                 <WeekDayColumns>{renderDay(focusedDay, true)}</WeekDayColumns>
+              </>
+            ) : monthWeeks && monthView ? (
+              <>
+                <Text variant="subheading">{monthView.label}</Text>
+                {onMonthChange ? (
+                  <ButtonRow>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      accessibilityLabel="Previous month"
+                      onPress={() => {
+                        onMonthChange("previous");
+                      }}
+                    >
+                      Previous month
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      accessibilityLabel="Next month"
+                      onPress={() => {
+                        onMonthChange("next");
+                      }}
+                    >
+                      Next month
+                    </Button>
+                  </ButtonRow>
+                ) : null}
+                {monthWeeks.map((week, weekIndex) => (
+                  <WeekDayColumns key={`${week[0]?.id ?? "month-week"}-${weekIndex}`}>
+                    {week.map((day) => renderMonthDay(day))}
+                  </WeekDayColumns>
+                ))}
               </>
             ) : weekDays ? (
               <WeekDayColumns>{weekDays.map((day) => renderDay(day, false))}</WeekDayColumns>
