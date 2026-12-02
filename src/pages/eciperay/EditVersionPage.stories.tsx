@@ -78,6 +78,30 @@ function Shell() {
   );
 }
 
+function ShellWithEditName() {
+  const formProps = useFormProps();
+  const [editName, setEditName] = useState("");
+  return (
+    <EditVersionPage
+      footer={eciperayFooterFixture}
+      versionNumber={2}
+      changeSummary="Reduced sugar and added citrus."
+      editName={editName}
+      onEditNameChange={setEditName}
+    >
+      <RecipeFormPage {...formProps} />
+    </EditVersionPage>
+  );
+}
+
+export const WithEditName: Story = {
+  render: () => (
+    <>
+      <ShellWithEditName />
+    </>
+  ),
+};
+
 export const Default: Story = {
   render: () => (
     <>
