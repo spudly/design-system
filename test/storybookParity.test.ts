@@ -68,9 +68,6 @@
  *   from src/pages/index.ts, exercised through the cooking pages'
  *   stories. Same rule as BoundedList: export means a story
  *   decision is required.
- * - src/pages/shared/recipeStatusBadges.ts — the shared status-badge map
- *   both recipe pages read (#587 phase 3 tranche 5); data, not a
- *   component.
  * - src/pages/shared/recipeRow.tsx — the shared recipe-row composition
  *   (#657) RecipesPage and HomePage render; page-local scaffolding,
  *   NOT exported from src/pages/index.ts, exercised through both
@@ -379,7 +376,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", () 
   const exceptions = new Set([
     "BoundedList.tsx",
     "StepNavControls.tsx",
-    "recipeStatusBadges.ts",
     "recipeRow.tsx",
     "fixtures.ts",
     "useCatalogPagination.ts",

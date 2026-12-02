@@ -16,7 +16,9 @@ release's changed components. The full index lives in
 
 Open in `Pages/Eciperay/ImportTextPage`: Empty, WithError.
 Open in `Pages/Eciperay/ImportUrlPage`: Filled, Interactive.
-Open in `Pages/Eciperay/ImportReviewPage`: Ready, WithImage.
+Open in `Pages/Eciperay/ImportReviewPage`: Ready, WithImage,
+WithProvenance, WithProvenanceTypeNoValue,
+WithProvenanceCookbookValue.
 
 1. ImportTextPage: the paste field is findable by the accessible
    name "Recipe text" (Storybook accessibility panel or DOM
@@ -31,6 +33,15 @@ Open in `Pages/Eciperay/ImportReviewPage`: Ready, WithImage.
    the hero image's accessible name — `role="img"` with an
    `aria-label` on web, the accessibility label on native; the
    Ready render, which passes no image, shows no image at all.
+4. ImportReviewPage provenance (#957): Ready passes no
+   provenance props and shows no provenance field.
+   WithProvenance shows the "Provenance" type selection and
+   no value field. WithProvenanceTypeNoValue (a type without
+   `requiresValue` selected) still shows no value field.
+   WithProvenanceCookbookValue (the cookbook type selected)
+   shows the free-text value field labeled "Cookbook name"
+   holding the supplied value — the field appears only for a
+   selected type whose option sets `requiresValue`.
 
 **Run when:** `src/pages/eciperay/ImportTextPage.tsx`,
 `src/pages/eciperay/ImportUrlPage.tsx`, `src/pages/eciperay/ImportReviewPage.tsx`,
