@@ -21,6 +21,20 @@ export const Empty: Story = {
   ),
 };
 
+export const Preloaded: Story = {
+  render: () => (
+    <>
+      <ImportTextPage
+        footer={eciperayFooterFixture}
+        initialText={
+          "Grandma's Tomato Soup\n\n2 cans crushed tomatoes\n1 yellow onion, diced\n2 cloves garlic, minced\n\nSoften the onion and garlic, add the tomatoes, and simmer 30 minutes."
+        }
+        onSubmit={() => { /* noop */ }}
+      />
+    </>
+  ),
+};
+
 export const WithError: Story = {
   render: () => (
     <>
