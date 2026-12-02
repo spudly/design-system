@@ -72,7 +72,10 @@ const FAMILY: [string, string, number][] = [
   // subtitle line since #587 phase 3, so only its title line
   // counts here; the subtitle is counted on RowTextContent.
   ["src/widgets/data/ListItem.tsx", "decorative", 1],
-  ["src/widgets/data/MediaRow.tsx", "native", 3],
+  // MediaRow's texts render through MediaRowTextContent since
+  // the #948 file-length split, so its three decorative texts
+  // are counted on that block's file.
+  ["src/widgets/data/MediaRowTextContent.tsx", "native", 3],
 ];
 
 for (const [rel, flag, expectedCount] of FAMILY) {

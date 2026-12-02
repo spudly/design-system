@@ -53,6 +53,16 @@ export type RecipeRowItem = {
    * on the row and folds it into the row's accessible name; it
    * never invents the copy or decides which items earn it. */
   badgeLabel?: string;
+  /** Caller-supplied warning label (#948, for eciperay #643):
+   * the host passes an accessible label (e.g. "Has recipe
+   * warnings") for recipes that carry owner warnings and omits
+   * it otherwise. The view renders a very small warning
+   * indicator beside the row's title and folds the label into
+   * the row's accessible name; it never invents the copy or
+   * decides which items earn it — the dedicated field replaces
+   * the interim pattern of appending a warning glyph to the
+   * `subtitle` string. */
+  warningLabel?: string;
   /** Whether the user may log a cook for this item. The host
    * sets it `false` for rows the user cannot log cooks for —
    * shared-with-me rows (cook logs are owner-only in the host)
@@ -91,6 +101,7 @@ export function RecipeRow({ item, onLogCookPress, accessory }: RecipeRowProps) {
       title={item.title}
       subtitle={item.subtitle}
       badgeLabel={item.badgeLabel}
+      warningLabel={item.warningLabel}
       imageUrl={item.imageUrl}
       subtitleAction={
         onLogCookPress && !hasAccessory && item.canLogCook !== false ? (

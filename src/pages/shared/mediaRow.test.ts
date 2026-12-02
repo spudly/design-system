@@ -53,6 +53,7 @@ function strip(source: string) {
 const page = strip(
   readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8"),
 );
 const mediaRow = page.slice(page.indexOf("const textBlockStyle"), page.indexOf("const STAR_STEPS"));
@@ -131,6 +132,76 @@ void test("RatingStars' button is keyboard-operable on web (the CardRow pattern)
     /if \(!event\.repeat\) onPress\(\);/,
     "a held key must not re-fire the press on keydown repeats",
   );
+});
+
+// ---------------------------------------------------------------------------
+// Warning-label behavior tests (#948): rendered-output checks
+// on the SSR HTML — these do NOT read source files. A row with
+// a `warningLabel` folds the label into the text link's
+// accessible name (the badgeLabel treatment); a row without
+// one keeps its accessible name exactly as before.
+// ---------------------------------------------------------------------------
+
+let behaviorRuntimePromise: Promise<Record<string, unknown>> | undefined;
+function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
+  behaviorRuntimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const mediaRowModule = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<
+      string,
+      unknown
+    >;
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+      MediaRow: mediaRowModule.MediaRow,
+    };
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return behaviorRuntimePromise;
+}
+
+void test("behavior: a row with warningLabel announces it in the text link's accessible name (#948)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.MediaRow, {
+      href: "/recipes/1",
+      title: "Warning Stew",
+      subtitle: "4 servings · 40 min",
+      warningLabel: "Has recipe warnings",
+    }),
+  );
+  assert.ok(
+    html.includes('aria-label="Warning Stew, 4 servings · 40 min, Has recipe warnings"'),
+    "the text link's accessible name carries the warning label after the subtitle",
+  );
+});
+
+void test("behavior: a row without warningLabel keeps its accessible name unchanged (#948)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.MediaRow, {
+      href: "/recipes/1",
+      title: "Warning Stew",
+      subtitle: "4 servings · 40 min",
+    }),
+  );
+  assert.ok(
+    html.includes('aria-label="Warning Stew, 4 servings · 40 min"'),
+    "the text link's accessible name is the title and subtitle only",
+  );
+  assert.ok(!html.includes("Has recipe warnings"), "no warning label renders");
 });
 
 void test("the bar's inlined remove pairing pairs the field with its end-aligned ghost Remove button at a 4px gap (#740)", () => {

@@ -8,6 +8,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
 import { tokens } from "../../tokens/index.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
+import { Alert } from "../../widgets/feedback/Alert.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
@@ -502,10 +503,30 @@ export type RecipeDetailPageNutritionFact = NutritionFact;
 export type RecipeDetailPageNutritionFactKind = NutritionFactKind;
 export type RecipeDetailPageNutritionProps = NutritionPanelData;
 
+/**
+ * The recipe-owner warnings data prop (#948, for eciperay
+ * #643): the host computes the warning lines from its recipe
+ * data and supplies the finished copy as data — a heading plus
+ * one string per warning line. The page renders it as a
+ * warning Alert directly above the overview section (Alert's
+ * warning severity carries the alert role / live semantics);
+ * omit the prop (or pass null, or an empty `lines` list) and
+ * no warnings block renders. Owner form only — guests never
+ * see owner warnings.
+ */
+export type RecipeDetailPageWarnings = {
+  heading: string;
+  lines: string[];
+};
+
 export type RecipeDetailPageOwnerReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
   state: "ready";
+  /** Recipe-owner warnings (#948): rendered as a warning
+   * Alert above the overview when present with a non-empty
+   * `lines` list; absent, null, or empty renders nothing. */
+  warnings?: RecipeDetailPageWarnings | null;
   /**
    * The viewer discriminator (#757): the ready union splits on
    * it — the owner form (this type) and the guest form
@@ -779,6 +800,35 @@ function LifecycleSection({
         </Button>
       ) : null}
     </ButtonRow>
+  );
+}
+
+/**
+ * The owner warnings block (#948): the host-supplied heading
+ * and lines rendered through the DS Alert in its warning
+ * severity — Alert owns the warning tone, the severity icon,
+ * and the alert role / live semantics, so the warning is
+ * announced as a warning and never carried by color alone.
+ * The heading renders as the alert text's bold lead line, each
+ * warning line on its own line under it. Renders nothing when
+ * the data is absent, null, or carries no lines. Its inset is
+ * the section panels' own `l` inset, so the alert aligns with
+ * the overview panel below it.
+ */
+function RecipeWarningsAlert({
+  warnings,
+}: {
+  warnings: RecipeDetailPageWarnings | null | undefined;
+}) {
+  if (!warnings || warnings.lines.length === 0) return null;
+  return (
+    <Col p="l">
+      <Alert severity="warning">
+        <Text variant="strong">{warnings.heading}</Text>
+        {"\n"}
+        {warnings.lines.join("\n")}
+      </Alert>
+    </Col>
   );
 }
 
@@ -1526,6 +1576,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     <BigFooterShell footer={props.footer} scrollMode="content">
       <RecipeDetailFrame>
         <ScrollRegion>
+          <RecipeWarningsAlert warnings={props.warnings} />
           <OverviewPanel overview={props.overview} />
           <IngredientsPanel ingredients={props.ingredients} />
           <InstructionsPanel instructions={props.instructions.instructions} />

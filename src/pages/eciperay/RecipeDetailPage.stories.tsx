@@ -127,12 +127,17 @@ function RecipeDetailPageDemo({
   versionHistoryReadOnly = false,
   heroImage = "wide",
   attribution,
+  withWarnings = false,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
   cookLogFormOpen?: boolean;
   createDraft?: boolean;
   withCoverageSections?: boolean;
+  /** The owner warnings block (#948): the host-supplied
+   * heading + warning lines the page renders as a warning
+   * Alert above the overview. */
+  withWarnings?: boolean;
   restoreConfirmationOpen?: boolean;
   versionHistoryReadOnly?: boolean;
   /** The overview's attribution line (#945): a linked source
@@ -168,6 +173,17 @@ function RecipeDetailPageDemo({
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
+    ...(withWarnings
+      ? {
+          warnings: {
+            heading: "Recipe warnings",
+            lines: [
+              "Missing photo: this recipe has no hero image yet.",
+              "Nutrition has not been estimated for the current version.",
+            ],
+          },
+        }
+      : {}),
     status: createDraft ? "perfected" : isFull ? "evolving" : "idea",
     versionHistory: {
       versions: isFull
@@ -515,6 +531,14 @@ export const VersionsHistoryReadOnly: Story = {
   // #936: no restore callback — the version rows render
   // without Restore actions.
   render: () => <RecipeDetailPageDemo versionHistoryReadOnly />,
+};
+
+export const WithWarnings: Story = {
+  // #948: owner warnings supplied as data — the page renders
+  // them as a warning Alert (heading + one line per warning)
+  // directly above the overview. Every other owner story omits
+  // the prop, pinning the absent form (no alert renders).
+  render: () => <RecipeDetailPageDemo withWarnings />,
 };
 
 export const AttributionWithLink: Story = {

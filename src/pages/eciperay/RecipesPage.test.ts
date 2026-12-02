@@ -18,6 +18,7 @@ void describe("recipesPageAccessory", () => {
   const rowSource =
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8");
   const mediaRow = rowSource.slice(
     rowSource.indexOf("const textBlockStyle"),
@@ -33,6 +34,7 @@ void describe("recipesPageAccessory", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -364,6 +366,7 @@ void describe("recipesPageRowA11y", () => {
   const rowPage = (
     readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -394,8 +397,8 @@ void describe("recipesPageRowA11y", () => {
   void test("the media link is named by the title; the text link composes title, subtitle and badge", () => {
     assert.match(
       mediaRow,
-      /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
-      "the text link's label composes title, subtitle, and the caller-supplied badge (#415) with the comma separator, in that order",
+      /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*if \(warningLabel\) labelParts\.push\(warningLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
+      "the text link's label composes title, subtitle, the caller-supplied badge (#415), and the caller-supplied warning label (#948) with the comma separator, in that order",
     );
     assert.equal(countOccurrences(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
     assert.equal(
@@ -416,10 +419,12 @@ void describe("recipesPageRowA11y", () => {
   });
 
   void test("native hit testing falls through the decorative texts; the action keeps its presses", () => {
-    // Three pointer-transparent natives: the title text, the
-    // subtitle text, and the badge row (#415 — the badge is
-    // display-only, so its row falls through like the texts).
-    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 3);
+    // Four pointer-transparent natives: the title text, the
+    // subtitle text, the badge row (#415 — the badge is
+    // display-only, so its row falls through like the texts),
+    // and the warning row (#948 — the warning glyph is
+    // decorative, so its row falls through like the badge row).
+    assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "none" : undefined}'), 4);
     assert.equal(countOccurrences(mediaRow, 'pointerEvents={native ? "box-none" : undefined}'), 1);
   });
 
@@ -453,6 +458,7 @@ void describe("recipesPageRowActions", () => {
   const rowCode = (
     readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -583,6 +589,7 @@ void describe("recipesPageSharedConfig", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -683,6 +690,7 @@ void describe("recipesPageUnified", () => {
   const rowCode = (
     readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
+    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
     readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
