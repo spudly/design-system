@@ -340,7 +340,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-mealcookingmodepage          | light_warmHarvest |       7 |         7 |
 | pages-eciperay-mealdetailpage               | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealformpage                 | light_warmHarvest |       5 |         5 |
-| pages-eciperay-mealplandetailpage           | light_warmHarvest |      18 |        18 |
+| pages-eciperay-mealplandetailpage           | light_warmHarvest |      19 |        18 |
 | pages-eciperay-mealplanformpage             | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealplanspage                | light_warmHarvest |       6 |         6 |
 | pages-eciperay-mealshubpage                 | light_warmHarvest |       7 |         7 |
