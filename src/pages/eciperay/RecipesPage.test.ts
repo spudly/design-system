@@ -202,7 +202,7 @@ void describe("recipesPageBoundedList", () => {
     );
     assert.match(
       code,
-      /ListHeaderComponent=\{leadHeader\}/,
+      /ListHeaderComponent=\{\s*<>\s*\{leadHeader\}\s*<\/>\s*\}/,
       "the native list's header is the #852 lead image only — no filter bar renders on the page (#973 rework)",
     );
   });
