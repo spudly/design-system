@@ -73,7 +73,14 @@ void test("the recipes page builds its filter bar from the shared field componen
     "RecipesPage filter bar should be the shared CatalogFiltersBar",
   );
   const bar = codeOf("src/views/eciperay/CatalogFiltersBar.tsx");
-  for (const comp of ["SearchField", "SelectField", "TextField"]) {
+  for (const comp of ["SelectField", "TextField"]) {
     assert.ok(bar.includes(comp), `CatalogFiltersBar should use the shared ${comp}`);
   }
+  // #973: the bar renders NO search field — search lives in the
+  // header only (AppTopBar's SearchField). Pin the absence so a
+  // second search field cannot creep back onto the page.
+  assert.ok(
+    !bar.includes("SearchField"),
+    "CatalogFiltersBar must not render a SearchField — the header search is the one search field (#973)",
+  );
 });
