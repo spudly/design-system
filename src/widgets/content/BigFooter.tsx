@@ -431,6 +431,12 @@ export type BigFooterShellProps = {
  * The page shell (#547, Stephen's page-scroll model; revised
  * #857, Stephen 2026-11-25): on web the entire page is a flex
  * container with `minHeight: 100dvh` and exactly two children —
+ * the shell root also paints the page background ($background)
+ * in every web branch (#971: Stephen's ruling that the page
+ * background belongs on the full-viewport layer — a page whose
+ * own paint ended at content height otherwise showed the
+ * browser's white below it; the no-footer branch gains the
+ * 100dvh minimum for the same reason) —
  * the page content and the BigFooter. The content region GROWS
  * (flexGrow) so any slack lives inside the content area, in the
  * page background, instead of an empty band between content and
@@ -569,7 +575,7 @@ export function BigFooterShell({
     // covered. The footer, when supplied, stays in flow
     // below the region exactly as in the default shell.
     return (
-      <Col minHeight={{ default: "100%", web: "100dvh" }} between>
+      <Col minHeight={{ default: "100%", web: "100dvh" }} between backgroundColor="$background">
         <Col grow shrink position="relative">
           {children}
         </Col>
@@ -582,7 +588,7 @@ export function BigFooterShell({
     // content still gets the centered desktop column — a page
     // without footer data is not exempt from the measure.
     return (
-      <Col grow position="relative">
+      <Col grow position="relative" minHeight={{ default: "100%", web: "100dvh" }} backgroundColor="$background">
         <PageContentColumn>
           {headerNode}
           {children}
@@ -601,7 +607,7 @@ export function BigFooterShell({
   // content and the document scrolls the whole page — there is
   // no nested scroller.
   return (
-    <Col minHeight={{ default: "100%", web: "100dvh" }} gap="xl">
+    <Col minHeight={{ default: "100%", web: "100dvh" }} gap="xl" backgroundColor="$background">
       <Col grow shrink position="relative">
         <PageContentColumn>
           {headerNode}

@@ -65,6 +65,7 @@ function toTamaguiTheme(
     // Semantic aliases (brand roles).
     primary: semantic.primary,
     footerBackground: semantic.footerBackground,
+    fieldBackground: semantic.fieldBackground,
     primaryHover: semantic.primaryHover,
     primaryActive: semantic.primaryActive,
     onPrimary: semantic.onPrimary,
@@ -166,6 +167,11 @@ function buildTamaguiThemes(theme: {
     border: tokens.colors.gray.gray7,
     primary: theme.semantic.primary,
     footerBackground: theme.semantic.footerBackground,
+    // Dark field fill (#971): a gray step lighter than the dark
+    // surface (gray9) and background (gray10), so fields stay
+    // visibly distinct from the page in dark mode, as the white
+    // light fill is distinct from the light page surfaces.
+    fieldBackground: tokens.colors.gray.gray8,
     primaryHover: theme.semantic.primaryHover,
     primaryActive: theme.semantic.primaryActive,
     onPrimary: theme.semantic.onPrimary,

@@ -79,8 +79,14 @@ function resolveGap(gap: LayoutSize | number): { size?: LayoutSize; style?: { ga
  *   shell's fixed top offset; it is not on the spacing scale,
  *   and rides the style channel like padded's. This outer layer
  *   stays full-width so the $surface paint covers the whole
- *   screen; the content column inside it is capped and centered
- *   at the FormScreenLayout geometry (480px) — without the cap
+ *   screen; on web it also carries minHeight 100dvh (#971:
+ *   Stephen's ruling that the page background covers the full
+ *   viewport — the document is the scroller and nothing else
+ *   made this element fill the viewport height, so the cream
+ *   paint ended at the form's height and the browser's white
+ *   showed below it); the content column inside it is capped
+ *   and centered at the FormScreenLayout geometry (480px) —
+ *   without the cap
  *   the auth pages stretched edge-to-edge on desktop web
  *   (#265). Centering comes from this layer's `center` (its
  *   alignItems), not alignSelf on the column, so it holds under
@@ -172,6 +178,7 @@ export function ScreenContainer({
       {...(variant === "list" ? null : { py: "l" })}
       {...(outerGap.size === undefined ? null : { gap: outerGap.size })}
       {...(variant === "auth" ? { backgroundColor: "$surface" as const, center: true } : null)}
+      {...(variant === "auth" && isWeb ? { minHeight: "100dvh" as const } : null)}
       {...(variant === "list" && !isWeb ? boundedFlexProps : null)}
       {...(variant === "default" && !isWeb ? defaultFlexProps : null)}
       {...rest}

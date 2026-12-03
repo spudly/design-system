@@ -14,7 +14,7 @@ import { FieldError } from "./FieldError.js";
 const StyledValueInput = styled(TamaguiInput, {
   name: "NumberStepperValue",
 
-  backgroundColor: "$surface",
+  backgroundColor: "$fieldBackground",
   borderWidth: 1,
   // Input boundaries need ≥3:1 against adjacent colors (WCAG 1.4.11) —
   // $textMuted, as in TextField.

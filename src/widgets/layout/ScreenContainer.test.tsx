@@ -266,3 +266,12 @@ void test("SSR: the auth shell's capped column carries the 16px gap with no call
   });
   assert.equal(renderedGap(html, "ScreenContainerAuthContent"), "16px");
 });
+
+void test("the auth variant fills the viewport height on web so its surface paint covers the page (#971)", () => {
+  const code = readCode("src/widgets/layout/ScreenContainer.tsx");
+  assert.match(
+    code,
+    /\{\.\.\.\(variant === "auth" && isWeb \? \{ minHeight: "100dvh" as const \} : null\)\}/,
+    "the auth shell must carry minHeight 100dvh on web — the document is the scroller and nothing else made the element fill the viewport, so the $surface paint ended at the form's height and the browser's white showed below it (#971)",
+  );
+});
