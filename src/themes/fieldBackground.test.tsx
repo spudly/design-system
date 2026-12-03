@@ -88,13 +88,16 @@ const noop = () => null;
 
 function fieldElement(name: string, Field: TestComponent): ReactNode {
   switch (name) {
-    case "SearchField":
+    case "SearchField": {
       return <Field value="" onChangeText={noop} />;
-    case "SelectField":
+    }
+    case "SelectField": {
       return <Field options={[{ label: "One", value: "one" }]} value="one" onValueChange={noop} />;
-    case "NumberStepper":
+    }
+    case "NumberStepper": {
       return <Field value={1} onChange={noop} />;
-    case "AutocompletePicker":
+    }
+    case "AutocompletePicker": {
       return (
         <Field
           searchText=""
@@ -105,8 +108,10 @@ function fieldElement(name: string, Field: TestComponent): ReactNode {
           onRemoveSelectedItem={noop}
         />
       );
-    default:
+    }
+    default: {
       return <Field />;
+    }
   }
 }
 
@@ -122,7 +127,7 @@ async function renderField(name: string, defaultTheme: string) {
   const { fixtureVoice } = (await import("../../dist/voice/fixtures.js")) as {
     fixtureVoice: unknown;
   };
-  const full = (await loadInternalDist()) as Record<string, unknown>;
+  const full = await loadInternalDist();
   const Field = full[name] as TestComponent;
   assert.ok(Field, `${name} must be exported from the internal dist`);
   return renderToString(

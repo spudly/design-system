@@ -162,9 +162,11 @@ const defaultFlexProps = { grow: true } as const;
  */
 function useAuthBodyBackground(active: boolean) {
   const theme = useTheme();
-  const surface = typeof theme.surface?.val === "string" ? theme.surface.val : undefined;
+  const surface = typeof theme.surface.val === "string" ? theme.surface.val : undefined;
   useEffect(() => {
-    if (!active || !isWeb || surface === undefined) return undefined;
+    if (!active || !isWeb || surface === undefined) {
+      return;
+    }
     return applyPageBackgroundToBody(surface);
   }, [active, surface]);
 }

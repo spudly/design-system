@@ -16,7 +16,11 @@ export function applyPageBackgroundToBody(color: string): () => void {
     }
   ).document;
   const body = doc?.body;
-  if (!body) return () => undefined;
+  if (!body) {
+    return () => {
+      /* no DOM (SSR/native): nothing was painted, nothing to restore */
+    };
+  }
   const previous = body.style.backgroundColor;
   body.style.backgroundColor = color;
   return () => {
