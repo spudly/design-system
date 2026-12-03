@@ -48,8 +48,10 @@ export type SearchHelpPopoverProps = SearchHelpContent & {
   /**
    * The trigger's form (#973): "button" (default) is the labeled
    * Button trigger for standalone placement beside a field;
-   * "icon" is the in-field form — a 44px icon-only pressable
-   * carrying the help glyph, for SearchField's trailing slot
+   * "icon" is the in-field form — a compact icon-only pressable
+   * (28px wide, 44px tall, matching SearchField's clear control
+   * so the field's trailing icons sit close together) carrying
+   * the help glyph, for SearchField's trailing slot
    * (the password field's eye-toggle pattern). Both forms carry
    * the content's `label` as their accessible name.
    */
@@ -79,7 +81,7 @@ const StyledContent = styled(Popover.Content, {
  * form (a)): a Button trigger — the help glyph from Button's
  * icon slot plus the host-supplied label — opening a Tamagui
  * Popover. The #973 in-field form (`trigger="icon"`) renders
- * the same popover from a 44px icon-only pressable instead, for
+ * the same popover from a 28×44px icon-only pressable instead, for
  * SearchField's trailing slot. The panel is a Tamagui
  * Popover that lists the host's search-syntax entries as a
  * definition-style list (mono syntax token, then its
@@ -122,7 +124,8 @@ export function SearchHelpPopover({
           <Row
             middle
             center
-            minWidth={44}
+            width={28}
+            minWidth={28}
             minHeight={44}
             onPress={disabled ? undefined : () => {
               setOpen(!open);

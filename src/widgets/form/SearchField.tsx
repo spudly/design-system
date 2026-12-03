@@ -61,8 +61,8 @@ import { FieldError } from "./FieldError.js";
  * function component cannot express the ring. Everything the
  * subset can say is restated here in the styled config; the
  * asymmetric horizontal padding (12px leading, 4px trailing —
- * the clear button carries its own 44px target) and the
- * grow path's height fill stay as before.
+ * the trailing icon cluster carries its own compact targets)
+ * and the grow path's height fill stay as before.
  */
 const StyledContainer = styled(XStack, {
   name: "SearchField",
@@ -229,8 +229,10 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
   /**
    * Optional search-syntax help (#973): when supplied, the
    * field renders a trailing help affordance INSIDE the field
-   * on its right side — a 44px icon button beside the clear
-   * control, the password field's eye-toggle pattern — opening
+   * on its right side — a compact icon button (28px wide,
+   * 44px tall) directly beside the clear control in the
+   * field's tight trailing cluster, the password field's
+   * eye-toggle pattern — opening
    * the SearchHelpPopover with this content. The content is
    * caller data, like the rest of the field's copy; when
    * absent, no trigger renders and the field is exactly as
@@ -247,7 +249,11 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
  * it; the × text glyph it replaced read too small and unevenly
  * spaced next to that icon, #973 rework) — that appears
  * when there is a value. The clear button is a real button with
- * `accessibilityLabel="Clear search"` and a 44px touch target. An optional
+ * `accessibilityLabel="Clear search"` and a 28×44px touch target
+ * (28px wide so the trailing clear + help icons sit visually
+ * close together — their centers land 28px apart with no gap
+ * between their boxes — while the 44px height and a width
+ * above the 24px WCAG minimum keep the target usable). An optional
  * visible `label` is associated via `htmlFor`.
  *
  * `disabled` disables the whole field, clear button included: the
@@ -315,24 +321,36 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
               {...submitEditingProps}
               {...compositionProps}
             />
-            {value ? (
-              <Row
-                middle
-                center
-                minWidth={44}
-                minHeight={44}
-                onPress={disabled ? undefined : () => { onChangeText(""); }}
-                {...platformAccessibilityProps({
-                  accessibilityRole: "button",
-                  accessibilityLabel: "Clear search",
-                  accessibilityState: { disabled },
-                })}
-              >
-                <CloseIcon size={20} />
+            {value || searchHelp ? (
+              // Tight trailing cluster (#973 rework, Stephen
+              // 2026-12-03): the clear and help controls sit in
+              // their own zero-gap row, each in a 28px-wide box
+              // (44px tall), so the two 20px icons' centers land
+              // 28px apart instead of 52px (two 44px boxes plus
+              // the container's 8px gap) — visually close
+              // together like a password field's trailing icons.
+              <Row middle style={{ flexShrink: 0 }}>
+                {value ? (
+                  <Row
+                    middle
+                    center
+                    width={28}
+                    minWidth={28}
+                    minHeight={44}
+                    onPress={disabled ? undefined : () => { onChangeText(""); }}
+                    {...platformAccessibilityProps({
+                      accessibilityRole: "button",
+                      accessibilityLabel: "Clear search",
+                      accessibilityState: { disabled },
+                    })}
+                  >
+                    <CloseIcon size={20} />
+                  </Row>
+                ) : null}
+                {searchHelp ? (
+                  <SearchHelpPopover {...searchHelp} trigger="icon" disabled={disabled} />
+                ) : null}
               </Row>
-            ) : null}
-            {searchHelp ? (
-              <SearchHelpPopover {...searchHelp} trigger="icon" disabled={disabled} />
             ) : null}
           </StyledContainer>
           {error ? <FieldError error={error} id={errorId} /> : null}
