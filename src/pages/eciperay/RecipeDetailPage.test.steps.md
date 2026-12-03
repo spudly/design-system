@@ -88,11 +88,13 @@ NotFound, Unavailable.
    be private or no longer available.", centered horizontally
    and vertically on the surface; Unavailable shows "Recipe
    unavailable" / "This recipe link is invalid or has expired."
-4. Overview: on SignedOut the title, description, stat band,
-   and tag pills stack — 16px between blocks — and the tag
-   pills carry their named colors. SignedOutMinimal shows the
-   title and the Servings stat only: no description, Prep/Cook
-   stats, or tag row.
+4. Overview: on SignedOut the hero photo renders first, then
+   the stat pill, the serif title, the description, and the
+   tag pills stack — 16px between blocks — and the tag pills
+   carry their named colors; the CTA bar renders below the
+   overview, never above the photo. SignedOutMinimal shows the
+   Servings stat pill and the title only: no description,
+   Prep/Cook stats, or tag row.
 5. Ingredients: the SignedOutIngredients story opens with the
    "Heavy cream" row already marked missing — the row is dimmed
    and the substitutions panel shows below the list. Tapping
@@ -214,11 +216,13 @@ RatingsCard.
 
 Open in `Widgets/RecipeOverviewPanel`: Default, Minimal.
 
-1. Default: the title, status pill, description, stat band,
-   and tag pills stack — 8px below the title, 16px between
-   the other blocks; the tag pills carry their named colors. Minimal shows the title,
-   the "Idea" pill, and the Servings stat only — no
-   description, Prep/Cook stats, or tag row.
+1. Default: the hero photo first, then the stat pill (one
+   quiet meta pill), the serif display title, the status pill,
+   the description, and the tag pills stack — 8px below the
+   title, 16px between the other blocks; the tag pills carry
+   their named colors. Minimal shows the Servings stat pill
+   above the title, then the title and the "Idea" pill only —
+   no description, Prep/Cook stats, or tag row.
 
 **Run when:** `src/views/eciperay/RecipeOverviewPanel.tsx`, its
 stories, RecipeDetailPage, or a changeset

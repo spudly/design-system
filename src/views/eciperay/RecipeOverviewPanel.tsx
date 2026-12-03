@@ -19,9 +19,13 @@ import { useVoice } from "../../voice/index.js";
 /**
  * A recipe's overview panel: the header block of the merged
  * recipe page's two forms (owner and guest, #757) — hero image,
- * title, status badge, description, the servings/prep/cook
- * metadata badge, and the tag row. The page carried this panel inline
- * before it moved here (#119); the view-model shape is declared
+ * the servings/prep/cook metadata badge, title, status badge,
+ * description, and the tag row, in the visual direction's
+ * composition order (#974: the hero first, then ONE quiet meta
+ * pill, then the title and description, so the first screen is
+ * dominated by the food photo with title + meta visible). The
+ * page carried this panel inline before it moved here (#119);
+ * the view-model shape is declared
  * here structurally so either form's overview object composes
  * it without a second shape to drift. The panel carries no
  * outer padding or spacing — the page shell's column insets it,
@@ -32,11 +36,15 @@ import { useVoice } from "../../voice/index.js";
  * The title carries Text's `heading` treatment (#364): level-1
  * heading semantics on web, so a page composing this panel
  * exposes its recipe title as its level-1 heading (the panel's
- * section headings sit at level 2, #317). The explicit
- * fontSize/fontWeight below pin the title's appearance, so the
- * variant changes semantics only — the same move #263 made for
- * standalone page titles. Rendering is unchanged on both
- * targets; on native the title gains the `header` role every
+ * section headings sit at level 2, #317). Since #974 the title
+ * takes the variant's own treatment with no instance overrides:
+ * the registered `display` family (the serif display face under
+ * Warm Harvest — the design brief's cookbook title treatment),
+ * the display weight scale, and the theme's text ink, matching
+ * the owner form's `display`-variant title. (Before #974,
+ * explicit fontSize/fontWeight/color props pinned a smaller,
+ * raw-gray, numeric-bold rendering that fought the brief.)
+ * On native the title gains the `header` role every
  * heading-variant title carries (#256 — VoiceOver/TalkBack
  * heading navigation), while the level itself is web-only.
  * Verified
@@ -139,42 +147,21 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
   if (showSkeleton) {
     // Loading (#278): the same block stack, skeletonized block
     // by block in its own padding wrappers — the hero a box at
-    // Thumbnail's hero fallback aspect (4:3, #721), the title a bone at
-    // the 2xl size, the status badge a pill bone at the badge's
-    // geometry (width estimated from its label, the TagList
-    // estimate), the description two bones at the body size,
-    // a pill bone for the metadata badge (width estimated from
-    // its composed text, the same estimate), and the tag row in
-    // its own loading state. The region is marked busy; no real
-    // content shows.
+    // Thumbnail's hero fallback aspect (4:3, #721), a pill bone
+    // for the metadata badge (width estimated from its composed
+    // text, the TagList estimate) directly under the hero
+    // (#974's order), the title a bone at the 2xl size, the
+    // status badge a pill bone at the badge's geometry (width
+    // estimated from its label, the same estimate), the
+    // description two bones at the body size, and the tag row
+    // in its own loading state. The region is marked busy; no
+    // real content shows.
     return (
       <LoadingScope active>
         <Col {...platformAccessibilityProps({ accessibilityState: { busy: true } })}>
           {imageUrl ? (
             <>
               <BoxSkeleton aspectRatio={4 / 3} />
-              <Spacer y="l" />
-            </>
-          ) : null}
-          <TextSkeleton size="2xl" lines={1} />
-          <Spacer y="s" />
-          {statusLabel ? (
-            <Col alignSelf="flex-start">
-              <SkeletonBone
-                width={
-                  Math.round(statusLabel.length * tokens.typography.fontSize.xs * 0.62) +
-                  tokens.spacing[2] * 2 +
-                  2
-                }
-                height={14 + tokens.spacing[1] * 2 + 2}
-                borderRadius={tokens.radii.full}
-              />
-              <Spacer y="l" />
-            </Col>
-          ) : null}
-          {description ? (
-            <>
-              <TextSkeleton size="md" lines={2} />
               <Spacer y="l" />
             </>
           ) : null}
@@ -197,6 +184,28 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
             </Col>
             <Spacer y="l" />
           </>
+          <TextSkeleton size="2xl" lines={1} />
+          <Spacer y="s" />
+          {statusLabel ? (
+            <Col alignSelf="flex-start">
+              <SkeletonBone
+                width={
+                  Math.round(statusLabel.length * tokens.typography.fontSize.xs * 0.62) +
+                  tokens.spacing[2] * 2 +
+                  2
+                }
+                height={14 + tokens.spacing[1] * 2 + 2}
+                borderRadius={tokens.radii.full}
+              />
+              <Spacer y="l" />
+            </Col>
+          ) : null}
+          {description ? (
+            <>
+              <TextSkeleton size="md" lines={2} />
+              <Spacer y="l" />
+            </>
+          ) : null}
           {tags.length > 0 ? <TagList tags={tags} loading /> : null}
         </Col>
       </LoadingScope>
@@ -212,14 +221,13 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
         </>
       ) : null}
       <>
-        <Text
-          variant="heading"
-          fontSize={tokens.typography.fontSize["2xl"]}
-          fontWeight={tokens.typography.fontWeight.bold}
-          color={tokens.colors.gray.gray10}
-        >
-          {title}
-        </Text>
+        <Col alignSelf="flex-start">
+          <MetadataBadge parts={metadataParts} />
+        </Col>
+        <Spacer y="l" />
+      </>
+      <>
+        <Text variant="heading">{title}</Text>
         <Spacer y="s" />
       </>
       {statusLabel ? (
@@ -230,7 +238,7 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
       ) : null}
       {description ? (
         <>
-          <Text color={tokens.colors.gray.gray7}>{description}</Text>
+          <Text>{description}</Text>
           <Spacer y="l" />
         </>
       ) : null}
@@ -251,12 +259,6 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
           </>
         )
       ) : null}
-      <>
-        <Col alignSelf="flex-start">
-          <MetadataBadge parts={metadataParts} />
-        </Col>
-        <Spacer y="l" />
-      </>
       {tags.length > 0 ? <TagList tags={tags} /> : null}
     </Col>
   );
