@@ -59,10 +59,14 @@ import { Col } from "../../widgets/layout/Col.js";
  * DiscoverPage was removed in #784 once the app adopted this
  * page — RecipesPage is the one and only browse page.
  *
- * ONE search field and ONE filter set cover the unified
+ * ONE filter set covers the unified
  * collection: the single CatalogFiltersBar in the list header
- * is the only search/filter UI on the page, and its filter-id
+ * is the only filter UI on the page, and its filter-id
  * set is the one both predecessor pages already shared. The
+ * page renders NO search field (#973): search lives in the
+ * header only (AppTopBar), and the page's `search` /
+ * `onSearchChange` props remain the single search state the
+ * header drives. The
  * page does no searching or filtering computation — the caller
  * supplies both sections' data already filtered by the one
  * search/filter state, plus the filter definitions' values and
@@ -107,10 +111,11 @@ import { Col } from "../../widgets/layout/Col.js";
  *   for discovery and the public catalog — and a section's
  *   next-page fetch renders the same dummy rows where the
  *   incoming rows will land).
- * - #162: search uses the DS SearchField as-is. No lineHeight
- *   is set on any glyph or text in this file — the SearchField's
- *   own glyph box is the containment for that failure (see
- *   SearchField.tsx).
+ * - #162: search uses the DS SearchField as-is (in the header
+ *   since #973 — this page renders no search field). No
+ *   lineHeight is set on any glyph or text in this file — the
+ *   SearchField's own glyph box is the containment for that
+ *   failure (see SearchField.tsx).
  *
  * Per-row cook-log form (`cookLogForm`, #687): the one
  * expanded panel in the list, rendered by the page itself.
@@ -155,8 +160,8 @@ import { Col } from "../../widgets/layout/Col.js";
  * MediaRow composition owns that geometry (see its
  * `subtitleAction` slot).
  *
- * Collapsed filters (#96): the filter bar renders only the
- * search field and a small "Filters" button initially. The
+ * Collapsed filters (#96): the filter bar renders only a
+ * small "Filters" button initially. The
  * button opens an add-filter chooser; a filter's control
  * renders only after it has been added, and each added filter
  * carries a Remove control that clears its values (through the
@@ -310,8 +315,6 @@ export type RecipesPageProps = CatalogPageFilterProps<RecipesPageFilterId> & {
   variant?: "signed-in" | "public";
   /** Public mode: page title copy (the former DiscoverPage `title`). */
   title?: string;
-  /** Public mode: search field placeholder copy. */
-  searchPlaceholder?: string;
   /** Public mode: empty-state message. */
   emptyMessage?: string;
   /** Public mode: the failed first load's message; null/absent renders no error state. */
@@ -770,7 +773,6 @@ export function RecipesPage(props: RecipesPageProps) {
     leadImageAccessibilityLabel,
     variant = "signed-in",
     title: publicTitle,
-    searchPlaceholder: publicSearchPlaceholder = "Search public recipes\u2026",
     emptyMessage: publicEmptyMessage = "",
     errorMessage: publicErrorMessage = null,
     recipes: publicRecipes,
@@ -799,10 +801,6 @@ export function RecipesPage(props: RecipesPageProps) {
     onDiscoveryLoadMoreRetry,
     discoveryLoadMoreRetryLabel = "Try again",
     cookLogForm,
-    search,
-    onSearchChange,
-    searchHelp,
-    searchHint,
     ingredient,
     onIngredientChange,
     minCalories,
@@ -1117,11 +1115,6 @@ export function RecipesPage(props: RecipesPageProps) {
 
   const filtersBar = (
     <CatalogFiltersBar
-      searchPlaceholder={variant === "public" ? publicSearchPlaceholder : "Search recipes\u2026"}
-      search={search}
-      onSearchChange={onSearchChange}
-      {...(searchHelp ? { searchHelp } : {})}
-      {...(searchHint ? { searchHint } : {})}
       filters={catalogFilters}
       {...(activeFilters ? { activeFilters } : {})}
       {...(onActiveFiltersChange ? { onActiveFiltersChange } : {})}
@@ -1136,7 +1129,7 @@ export function RecipesPage(props: RecipesPageProps) {
   // the bar's Col carries a trailing Spacer for the $3 bottom
   // separation every list row carries under itself (the rows'
   // paddingBlockEnd rhythm), so the first section heading
-  // sits the list's 12px below the search bar instead of flush
+  // sits the list's 12px below the filters bar instead of flush
   // against it. (The Spacer is the sanctioned exception here:
   // the catalog rows own their separation individually —
   // MediaRow's paddingBlockEnd — so no parent gap can own

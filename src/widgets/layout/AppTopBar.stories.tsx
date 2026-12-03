@@ -59,6 +59,39 @@ export const WithSearch: Story = {
   },
 };
 
+/** Header search with syntax help (#973): the field carries the
+ * in-field help trigger opening the SearchHelpPopover — the one
+ * search field's help lives where the user types. */
+export const WithSearchHelp: Story = {
+  args: {
+    brand: { label: "Eciperay", href: "/", mark: "eciperay" },
+    navItems: eciperayNav,
+    navLabel: "Eciperay sections",
+    activeItemId: "recipes",
+    search: {
+      label: "Search recipes",
+      placeholder: "Search recipes…",
+      value: "",
+      onValueChange: () => { /* noop */ },
+      onSubmit: () => { /* noop */ },
+      searchHelp: {
+        label: "Search syntax",
+        title: "Search syntax",
+        intro: "Combine these in the search field to narrow results.",
+        entries: [
+          { syntax: "title:", description: "Match words in the title, e.g. title:soup." },
+          { syntax: "ingredient:", description: "Match recipes using an ingredient." },
+          { syntax: "tag:", description: "Match a tag." },
+          { syntax: '"quoted phrase"', description: "Match the exact phrase." },
+          { syntax: "-ingredient:", description: "Exclude recipes using an ingredient." },
+          { syntax: "calories:<600", description: "Match under a calorie limit." },
+        ],
+      },
+    },
+    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
+  },
+};
+
 /** The TabbedShellPage header case: a brand with no href, no nav, no actions. */
 export const BrandOnly: Story = {
   args: {

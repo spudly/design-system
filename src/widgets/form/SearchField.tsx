@@ -9,6 +9,11 @@ import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 
+import {
+  SearchHelpPopover,
+  type SearchHelpContent,
+} from "../overlays/SearchHelpPopover.js";
+
 import { FieldShell } from "./FieldShell.js";
 import { FieldError } from "./FieldError.js";
 
@@ -222,6 +227,17 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
    * the container's border takes the error treatment.
    */
   error?: string;
+  /**
+   * Optional search-syntax help (#973): when supplied, the
+   * field renders a trailing help affordance INSIDE the field
+   * on its right side — a 44px icon button beside the clear
+   * control, the password field's eye-toggle pattern — opening
+   * the SearchHelpPopover with this content. The content is
+   * caller data, like the rest of the field's copy; when
+   * absent, no trigger renders and the field is exactly as
+   * before.
+   */
+  searchHelp?: SearchHelpContent;
 };
 
 /**
@@ -252,6 +268,7 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
     grow = false,
     embedded = false,
     error,
+    searchHelp,
     disabled = false,
     onSubmitEditing,
     onCompositionStart,
@@ -319,6 +336,9 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
                   ×
                 </Text>
               </Row>
+            ) : null}
+            {searchHelp ? (
+              <SearchHelpPopover {...searchHelp} trigger="icon" disabled={disabled} />
             ) : null}
           </StyledContainer>
           {error ? <FieldError error={error} id={errorId} /> : null}

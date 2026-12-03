@@ -283,9 +283,16 @@ void describe("recipesPageCollapsedFilters", () => {
     assert.match(barSource, /onFilterChooserOpenChange\?: \(open: boolean\) => void;/);
   });
 
-  void test("the page renders the shared CatalogFiltersBar with its search copy", () => {
+  void test("the page renders the shared CatalogFiltersBar with its filters and no search field (#973)", () => {
     assert.match(code, /<CatalogFiltersBar/);
-    assert.match(code, /publicSearchPlaceholder : "Search recipes/);
+    assert.ok(
+      !code.includes("<SearchField"),
+      "the page renders no search field of its own — search lives in the header (#973)",
+    );
+    assert.ok(
+      !code.includes("searchPlaceholder"),
+      "the page passes no search copy to the bar (#973)",
+    );
     assert.match(code, /filters=\{catalogFilters\}/);
     assert.match(code, /\{\.\.\.\(activeFilters \? \{ activeFilters \} : \{\}\)\}/);
     assert.match(code, /\{\.\.\.\(onActiveFiltersChange \? \{ onActiveFiltersChange \} : \{\}\)\}/);
@@ -834,7 +841,10 @@ void describe("recipesPageUnified", () => {
       /export type RecipesPageFilterId = "ingredient" \| "calories" \| "satiety" \| "sort";/,
       "the filter-id set is the one both predecessor pages shared, minus status (#955)",
     );
-    assert.match(code, /publicSearchPlaceholder : "Search recipes/);
+    assert.ok(
+      !code.includes("<SearchField"),
+      "no page-level search field remains in either variant (#973)",
+    );
   });
 
   void test("shared items carry their caller-supplied badge inside the own section", () => {

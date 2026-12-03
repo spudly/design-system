@@ -156,9 +156,6 @@ const FILTERS = [
 
 void test("the bar renders caller-supplied filter definitions, never a hardcoded list", async () => {
   const html = await renderBar({
-    searchPlaceholder: "Search the catalog…",
-    search: "",
-    onSearchChange: () => { /* noop */ },
     filters: FILTERS,
     activeFilters: ["ingredient"],
   });
@@ -173,9 +170,6 @@ void test("the bar renders caller-supplied filter definitions, never a hardcoded
 
 void test("the open chooser offers only the filters not yet added, under caller labels", async () => {
   const html = await renderBar({
-    searchPlaceholder: "Search the catalog…",
-    search: "",
-    onSearchChange: () => { /* noop */ },
     filters: FILTERS,
     activeFilters: ["ingredient"],
     filterChooserOpen: true,

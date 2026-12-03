@@ -3,16 +3,9 @@ import { useState } from "react";
 
 import { useLoadingScope } from "../../contexts/LoadingScope.js";
 import { useVoice } from "../../voice/index.js";
-import { politeLiveRegionProps } from "../../widgets/accessibility.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { Row } from "../../widgets/layout/Row.js";
 import { Col } from "../../widgets/layout/Col.js";
-import { SearchField } from "../../widgets/form/SearchField.js";
-import {
-  SearchHelpPopover,
-  type SearchHelpContent,
-} from "../../widgets/overlays/SearchHelpPopover.js";
-import { Text } from "../../widgets/data/Text.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { FieldRow } from "../../widgets/form/FieldRow.js";
 import { SelectField, type SelectOption } from "../../widgets/form/SelectField.js";
@@ -20,7 +13,7 @@ import { TextField } from "../../widgets/form/TextField.js";
 
 /**
  * The catalog filter bar (#96, #168): the collapsed filter
- * controls the catalog pages share — a search field and a small
+ * controls the catalog pages share — a small
  * "Filters" button at rest; a filter's control renders only
  * after it is added from the chooser, and removing a filter
  * clears its values through the ordinary change callbacks so a
@@ -45,10 +38,17 @@ import { TextField } from "../../widgets/form/TextField.js";
  *
  * Loading (#874, following the #278 pattern): while
  * `loading`, the bar renders bones in its at-rest shape — the
- * search field's box and the Filters button's box in the
- * search row — and no controls render, so a catalog page can
- * mount the bar before its filter definitions resolve instead
- * of gating the header on a spinner.
+ * Filters button's box in the at-rest row — and no controls
+ * render, so a catalog page can mount the bar before its
+ * filter definitions resolve instead of gating the header on
+ * a spinner.
+ *
+ * No search field (#973): the bar carried its own search field
+ * until #973 — the recipes page showed TWO search bars (the
+ * header's and this one). Search now lives in the header only
+ * (AppTopBar's SearchField, which also carries the syntax-help
+ * trigger); this bar is filters only. The pages' search state
+ * props remain on their own contracts, driven by the header.
  */
 
 /** A single-select filter: a SelectField over caller-supplied
@@ -123,20 +123,6 @@ export type CatalogFilterDefinition<FilterId extends string = string> =
   | CatalogSortFilter<FilterId>;
 
 export type CatalogFiltersBarProps<FilterId extends string = string> = {
-  /** Search field placeholder copy, passed through to the search field. */
-  searchPlaceholder: string;
-  search: string;
-  onSearchChange: (value: string) => void;
-  /** Optional search help (#699): when present, the search row
-   * renders the SearchHelpPopover trigger beside the search
-   * field; when absent, the row renders exactly as before. The
-   * content is host-supplied data — the bar bakes in no search
-   * language. */
-  searchHelp?: SearchHelpContent;
-  /** Optional inline hint line (#699) under the search field,
-   * exposed as a polite live region (status role on web); when
-   * absent, no line renders. */
-  searchHint?: string;
   /** The addable filters, in chooser order — the caller's data
    * (see the file header): the bar renders a control for a
    * definition only once its filter has been added. */
@@ -165,14 +151,13 @@ export type CatalogFiltersBarProps<FilterId extends string = string> = {
  * value/callback pairs feeding the shared CatalogFiltersBar.
  * Declared once here so the two pages' contracts cannot drift. */
 export type CatalogPageFilterProps<FilterId extends string = string> = {
+  /** The page's single search state (#973): driven solely by
+   * the header search (AppTopBar) — the page renders no search
+   * field of its own. The pair stays on the page contract
+   * because the host's one search/filter state lives here; the
+   * bar no longer consumes it. */
   search: string;
   onSearchChange: (value: string) => void;
-  /** Optional search help (#699), passed through to the bar:
-   * see CatalogFiltersBarProps. */
-  searchHelp?: SearchHelpContent;
-  /** Optional inline search hint (#699), passed through to the
-   * bar: see CatalogFiltersBarProps. */
-  searchHint?: string;
   ingredient: string;
   onIngredientChange: (value: string) => void;
   minCalories: string;
@@ -336,22 +321,17 @@ function FilterControl<FilterId extends string>({
 }
 
 /** The collapsed filter bar (#96), the same bar RecipesPage
- * renders: search and a small Filters button initially; the
+ * renders: a small Filters button initially; the
  * button opens a chooser of the filters not yet added, and a
  * filter's control renders only once that filter has been
- * added. The search placeholder and the filter definitions are
- * props because the catalogs' copy and data differ. The bar
+ * added. The filter definitions are
+ * props because the catalogs' data differ. The bar
  * composes the shared primitives for its rows: FieldRow for
- * the search row and an inline remove pairing for each added
+ * the at-rest row and an inline remove pairing for each added
  * filter — the two catalogs' bars had converged on those exact shapes
  * independently before this component unified them (#119
  * dedupe). */
 export function CatalogFiltersBar<FilterId extends string = string>({
-  searchPlaceholder,
-  search,
-  onSearchChange,
-  searchHelp,
-  searchHint,
   filters,
   activeFilters,
   onActiveFiltersChange,
@@ -393,15 +373,9 @@ export function CatalogFiltersBar<FilterId extends string = string>({
   if (showSkeleton) {
     return (
       <Col gap="m">
-        {/* The at-rest search row as bones (#874): the search
-            field's box — 46px, the 44px glyph box plus the
-            container's two 1px borders, the BulkSelectToolbar
-            measurement — grown to the row's remaining width,
-            and the small Filters button's box beside it. */}
+        {/* The at-rest row as bones (#874): the small Filters
+            button's box, at the 46px at-rest row height. */}
         <FieldRow>
-          <Col grow>
-            <BoxSkeleton height={46} />
-          </Col>
           <BoxSkeleton width={84} height={46} />
         </FieldRow>
       </Col>
@@ -410,21 +384,8 @@ export function CatalogFiltersBar<FilterId extends string = string>({
 
   return (
     <Col gap="m">
-      {/* FieldRow stretches its children (#188): the small
-          Filters button's natural height is shorter than the
-          SearchField, so the button stretches to the search
-          field's height and the two line up. Do not switch this
-          back to flex-start — that is what made the button
-          shorter than the field. */}
-      <FieldRow>
-        <SearchField
-          grow
-          value={search}
-          onChangeText={onSearchChange}
-          placeholder={searchPlaceholder}
-        />
-        {searchHelp ? <SearchHelpPopover {...searchHelp} /> : null}
-        {addable.length > 0 ? (
+      {addable.length > 0 ? (
+        <FieldRow>
           <Button
             variant="secondary"
             size="sm"
@@ -436,12 +397,7 @@ export function CatalogFiltersBar<FilterId extends string = string>({
           >
             Filters
           </Button>
-        ) : null}
-      </FieldRow>
-      {searchHint ? (
-        <Text variant="hint" {...politeLiveRegionProps}>
-          {searchHint}
-        </Text>
+        </FieldRow>
       ) : null}
       {chooserOpen && addable.length > 0 ? (
         <Row middle wrap gap="s">

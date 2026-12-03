@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Adapt, Popover, Sheet, styled } from "tamagui";
 
+import { HelpIcon } from "../../icons/HelpIcon.js";
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
@@ -44,6 +45,18 @@ export type SearchHelpPopoverProps = SearchHelpContent & {
   defaultOpen?: boolean;
   /** Called with the next open state whenever it changes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The trigger's form (#973): "button" (default) is the labeled
+   * Button trigger for standalone placement beside a field;
+   * "icon" is the in-field form — a 44px icon-only pressable
+   * carrying the help glyph, for SearchField's trailing slot
+   * (the password field's eye-toggle pattern). Both forms carry
+   * the content's `label` as their accessible name.
+   */
+  trigger?: "button" | "icon";
+  /** Disables the trigger (the in-field form follows its
+   * field's disabled state, like SearchField's clear control). */
+  disabled?: boolean;
 };
 
 const StyledContent = styled(Popover.Content, {
@@ -65,6 +78,9 @@ const StyledContent = styled(Popover.Content, {
  * The search-help popover (#699, Stephen-approved plan, trigger
  * form (a)): a Button trigger — the help glyph from Button's
  * icon slot plus the host-supplied label — opening a Tamagui
+ * Popover. The #973 in-field form (`trigger="icon"`) renders
+ * the same popover from a 44px icon-only pressable instead, for
+ * SearchField's trailing slot. The panel is a Tamagui
  * Popover that lists the host's search-syntax entries as a
  * definition-style list (mono syntax token, then its
  * description). Built on the same Popover pattern as Dropdown:
@@ -81,6 +97,8 @@ export function SearchHelpPopover({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  trigger = "button",
+  disabled = false,
 }: SearchHelpPopoverProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const open = openProp ?? internalOpen;
@@ -100,19 +118,39 @@ export function SearchHelpPopover({
       stayInFrame={{ padding: tokens.spacing[2] }}
     >
       <Popover.Trigger asChild disablePressTrigger>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="help"
-          accessibilityLabel={label}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          onPress={() => {
-            setOpen(!open);
-          }}
-        >
-          {label}
-        </Button>
+        {trigger === "icon" ? (
+          <Row
+            middle
+            center
+            minWidth={44}
+            minHeight={44}
+            onPress={disabled ? undefined : () => {
+              setOpen(!open);
+            }}
+            {...platformAccessibilityProps({
+              accessibilityRole: "button",
+              accessibilityLabel: label,
+              accessibilityState: { disabled, expanded: open },
+            })}
+          >
+            <HelpIcon size={20} />
+          </Row>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="help"
+            accessibilityLabel={label}
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            disabled={disabled}
+            onPress={() => {
+              setOpen(!open);
+            }}
+          >
+            {label}
+          </Button>
+        )}
       </Popover.Trigger>
       <Adapt platform="touch">
         <Sheet modal dismissOnSnapToBottom aria-label={title}>

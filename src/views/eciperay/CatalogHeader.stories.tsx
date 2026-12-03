@@ -28,7 +28,6 @@ const SORT_DIR_OPTIONS: SelectOption[] = [
 ];
 
 function HeaderDemo({ loading = false }: { loading?: boolean }) {
-  const [search, setSearch] = useState("");
   const [ingredient, setIngredient] = useState("");
   const [minCalories, setMinCalories] = useState("");
   const [maxCalories, setMaxCalories] = useState("");
@@ -88,12 +87,7 @@ function HeaderDemo({ loading = false }: { loading?: boolean }) {
 
   return (
     <CatalogHeader title="Discover recipes" loading={loading}>
-      <CatalogFiltersBar
-        searchPlaceholder="Search public recipes…"
-        search={search}
-        onSearchChange={setSearch}
-        filters={filters}
-      />
+      <CatalogFiltersBar filters={filters} />
     </CatalogHeader>
   );
 }
