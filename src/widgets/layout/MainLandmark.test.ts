@@ -25,14 +25,10 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 void test("MainLandmark is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -44,7 +40,7 @@ void test("MainLandmark is exported from the built internal components barrel", 
 });
 
 void test("MainLandmarkProps is a type-only export from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/widgets/index.d.ts");
   assert.match(types, /MainLandmarkProps/);
 });
 

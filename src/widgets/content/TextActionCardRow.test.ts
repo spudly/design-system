@@ -16,31 +16,23 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "content", "TextActionCardRow.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+
+const source = readRepoFile("src/widgets/content/TextActionCardRow.tsx");
+const code = stripComments(source);
 // Since #587 phase 2 the title/subtitle rendering lives in the
 // shared RowTextContent block both card rows compose; the
 // decorative-hiding pin below reads that source, and this row's
 // own pin holds that its native form renders the block decorative.
-const rowTextSource = readFileSync(
-  join(here, "../../..", "src", "widgets", "data", "RowTextContent.tsx"),
-  "utf8",
-);
+const rowTextSource = readRepoFile("src/widgets/data/RowTextContent.tsx");
 const rowTextCode = rowTextSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("TextActionCardRow is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.TextActionCardRow,
     "function",

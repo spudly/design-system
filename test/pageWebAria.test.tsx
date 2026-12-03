@@ -76,21 +76,18 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, {
     withFileTypes: true,
@@ -257,11 +254,7 @@ void test("rows translate the disabled state; the generic rows keep the button r
   ];
   for (const [rel, role, disabled] of cases) {
     const code = readCode(rel);
-    assert.match(
-      code,
-      role,
-      `${rel}: the press form's button role must go through the translator`,
-    );
+    assert.match(code, role, `${rel}: the press form's button role must go through the translator`);
     if (disabled)
       assert.match(code, disabled, `${rel}: the disabled state must go through the translator`);
   }
@@ -298,7 +291,9 @@ void test("field/primitive wrappers destructure caller RN props out of rest and 
     // lives there, so scan the field and the hook together.
     const isField =
       rel === "src/widgets/form/TextField.tsx" || rel === "src/widgets/form/TextAreaField.tsx";
-    const code = isField ? readCode(rel) + readCode("src/views/shared/useFieldA11y.ts") : readCode(rel);
+    const code = isField
+      ? readCode(rel) + readCode("src/views/shared/useFieldA11y.ts")
+      : readCode(rel);
     // One needle per routing requirement: build a11yProps via the
     // translator, spread them onto the element, and destructure
     // the caller's accessibilityLabel out of rest. For the two
@@ -326,7 +321,11 @@ void test("field/primitive wrappers destructure caller RN props out of rest and 
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+type CreateElement = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: ReactNode[]
+) => ReactNode;
 type TestRuntime = {
   React: { createElement: CreateElement };
   renderToString: (element: ReactNode) => string;
@@ -335,35 +334,37 @@ type TestRuntime = {
   fixtureVoice: unknown;
   createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
   baseTheme: unknown;
-  ChecklistRow: TestComponent; ProgressBar: TestComponent;
-  TextField: TestComponent; CheckboxField: TestComponent;
-  TextLink: TestComponent; BackLink: TestComponent;
-  OptionCard: TestComponent; Alert: TestComponent;
+  ChecklistRow: TestComponent;
+  ProgressBar: TestComponent;
+  TextField: TestComponent;
+  CheckboxField: TestComponent;
+  TextLink: TestComponent;
+  BackLink: TestComponent;
+  OptionCard: TestComponent;
+  Alert: TestComponent;
 };
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js") as Record<string, unknown>;
-    const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
       TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice: fixturesModule.fixtureVoice,
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice,
       createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      ChecklistRow: dist.ChecklistRow as TestComponent, ProgressBar: dist.ProgressBar as TestComponent,
-      TextField: dist.TextField as TestComponent, CheckboxField: dist.CheckboxField as TestComponent,
-      TextLink: dist.TextLink as TestComponent, BackLink: dist.BackLink as TestComponent,
-      OptionCard: dist.OptionCard as TestComponent, Alert: dist.Alert as TestComponent,
+      ChecklistRow: dist.ChecklistRow as TestComponent,
+      ProgressBar: dist.ProgressBar as TestComponent,
+      TextField: dist.TextField as TestComponent,
+      CheckboxField: dist.CheckboxField as TestComponent,
+      TextLink: dist.TextLink as TestComponent,
+      BackLink: dist.BackLink as TestComponent,
+      OptionCard: dist.OptionCard as TestComponent,
+      Alert: dist.Alert as TestComponent,
     };
   })();
   return runtimePromise;

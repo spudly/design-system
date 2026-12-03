@@ -21,74 +21,30 @@
  * a source read, and stays.
  */
 import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeStub.js";
 import assert from "node:assert/strict";
-import { register } from "node:module";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { childElements, screenChildren } from "../../../test/elementTree.js";
+import type { TestComponent, TestElement } from "../../../test/elementTree.js";
+import { loadShellPage } from "../../../test/loadShellPage.js";
 
-const onQueryChange = (_v: string) => { /* noop */ };
-
-const here = dirname(fileURLToPath(import.meta.url));
+const onQueryChange = (_v: string) => {
+  /* noop */
+};
 
 // BoundedList imports react-native, whose Flow-typed source
 // plain Node cannot parse; redirect the bare specifier to an
 // inert stub before the page module is imported. The tests
 // inspect the BoundedList element's props and call its
 // renderItem — they never render the FlatList itself.
-const reactNativeStubUrl =
-  "data:text/javascript,export%20function%20FlatList()%7Breturn%20null%3B%7D%0Aexport%20function%20View()%7Breturn%20null%3B%7D%0A";
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
-register(
-  `data:text/javascript,${ 
-    encodeURIComponent(
-      `export async function resolve(specifier, context, nextResolve) {\n` +
-        `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
-        `  return nextResolve(specifier, context);\n` +
-        `}`,
-    )}`,
-);
 
 async function loadPage() {
-  const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
-  const page: Record<string, unknown> = await import("../../../dist/pages/memorize/VerseSearchPage.js") as Record<string, unknown>;
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { VerseSearchPage: TestComponent };
-}
-
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  renderItem: (arg: { item: unknown }) => TestElement;
-  keyExtractor: (item: unknown) => string;
-  onPress: () => void;
-  onReveal: () => void;
-  onAction: () => void;
-  actions: { label: string; onPress: () => void }[];
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: TestComponent;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-function childElements(element: TestElement): TestElement[] {
-  const children = element.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
-}
-
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  const children = screen.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
+  return loadShellPage<Record<string, unknown> & { VerseSearchPage: TestComponent }>(
+    "pages/memorize/VerseSearchPage.js",
+    { withList: true },
+  );
 }
 
 function textOf(element: TestElement): string {
@@ -113,13 +69,19 @@ const RESULTS = [
 function baseProps(overrides: Record<string, unknown> = {}) {
   return {
     query: "weakness",
-    onQueryChange: (_v: string) => { /* noop */ },
-    onSearch: () => { /* noop */ },
+    onQueryChange: (_v: string) => {
+      /* noop */
+    },
+    onSearch: () => {
+      /* noop */
+    },
     isSearching: false,
     usingDemo: false,
     errorMessage: null,
     results: RESULTS,
-    onAddVerse: (_id: string) => { /* noop */ },
+    onAddVerse: (_id: string) => {
+      /* noop */
+    },
     ...overrides,
   };
 }
@@ -133,7 +95,7 @@ function renderRow(tree: TestElement, item: unknown): TestElement {
 void test("VerseSearchPage is exported from the built pages barrel", async () => {
   const { VerseSearchPage } = await loadPage();
   assert.equal(typeof VerseSearchPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /VerseSearchPage/);
   assert.match(types, /type VerseSearchPageProps/);
 });
@@ -202,9 +164,13 @@ void test("the search row wires the field and the button to the one search callb
     "demo mode selects the weakness placeholder (#276)",
   );
 
-  const blankBtn = childElements(screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2])[1];
+  const blankBtn = childElements(
+    screenChildren(VerseSearchPage(baseProps({ query: "   " })))[2],
+  )[1];
   assert.equal(blankBtn.props.disabled, true, "a blank query disables Search, as the app's does");
-  const busyBtn = childElements(screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2])[1];
+  const busyBtn = childElements(
+    screenChildren(VerseSearchPage(baseProps({ isSearching: true })))[2],
+  )[1];
   assert.equal(busyBtn.props.disabled, true, "searching disables Search, as the app's does");
 });
 

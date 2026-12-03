@@ -47,6 +47,7 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = await loadInternalDist();
@@ -91,48 +92,55 @@ void test("FieldStack does not survive the #477 consolidation", () => {
 // failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 type TestRuntime = {
-  React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown;
-  VoiceProvider: TestComponent; fixtureVoice: unknown;
-  LabeledField: TestComponent; TextField: TestComponent; FieldLabel: TestComponent; LabeledGroup: TestComponent;
-  Text: TestComponent; RevertAction: TestComponent; ChangedListBanner: TestComponent; FormHeading: TestComponent;
-  Col: TestComponent; EqualColumns: TestComponent;
+  React: { createElement: unknown };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  LabeledField: TestComponent;
+  TextField: TestComponent;
+  FieldLabel: TestComponent;
+  LabeledGroup: TestComponent;
+  Text: TestComponent;
+  RevertAction: TestComponent;
+  ChangedListBanner: TestComponent;
+  FormHeading: TestComponent;
+  Col: TestComponent;
+  EqualColumns: TestComponent;
 };
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the components under test; tests ship no page code
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
-    const { fixtureVoice }: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
-      React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent, fixtureVoice,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme,
-      LabeledField: dist.LabeledField as TestComponent, TextField: dist.TextField as TestComponent,
-      FieldLabel: dist.FieldLabel as TestComponent, LabeledGroup: dist.LabeledGroup as TestComponent,
-      Text: dist.Text as TestComponent, RevertAction: dist.RevertAction as TestComponent,
-      ChangedListBanner: dist.ChangedListBanner as TestComponent, FormHeading: dist.FormHeading as TestComponent,
-      Col: dist.Col as TestComponent, EqualColumns: dist.EqualColumns as TestComponent,
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      VoiceProvider: VoiceProvider as TestComponent,
+      fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      LabeledField: dist.LabeledField as TestComponent,
+      TextField: dist.TextField as TestComponent,
+      FieldLabel: dist.FieldLabel as TestComponent,
+      LabeledGroup: dist.LabeledGroup as TestComponent,
+      Text: dist.Text as TestComponent,
+      RevertAction: dist.RevertAction as TestComponent,
+      ChangedListBanner: dist.ChangedListBanner as TestComponent,
+      FormHeading: dist.FormHeading as TestComponent,
+      Col: dist.Col as TestComponent,
+      EqualColumns: dist.EqualColumns as TestComponent,
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 async function renderWithVoice(element: ReactNode) {
   const { VoiceProvider, fixtureVoice } = await loadRuntime();

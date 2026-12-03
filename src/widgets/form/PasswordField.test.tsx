@@ -26,7 +26,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -44,15 +44,8 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
@@ -68,22 +61,7 @@ function loadRuntime(): Promise<Runtime> {
 }
 
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  // #804: the forwarded error renders through Alert, which reads
-  // the voice object — supply the fixture voice.
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+  return renderSsr(element, { voice: true });
 }
 
 const fieldProps = {

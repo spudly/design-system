@@ -39,13 +39,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+import { readCode, readRepoFile } from "./sourceRead.js";
 
-function readCode(rel: string): string {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 type PackageJson = {
   exports: Record<string, { types: string; default: string }>;
@@ -121,8 +117,14 @@ const restoredByModule: [string, string[]][] = [
   // #671 (2026-11-16): Stephen's minimal named exception to the
   // #298 pages-only rule — exactly these two sortable row views
   // and their prop types, so native hosts can compose them.
-  ["./views/eciperay/RecipeIngredientRowView.js", ["RecipeIngredientRowView", "RecipeIngredientRowViewProps"]],
-  ["./views/eciperay/RecipeInstructionRowView.js", ["RecipeInstructionRowView", "RecipeInstructionRowViewProps"]],
+  [
+    "./views/eciperay/RecipeIngredientRowView.js",
+    ["RecipeIngredientRowView", "RecipeIngredientRowViewProps"],
+  ],
+  [
+    "./views/eciperay/RecipeInstructionRowView.js",
+    ["RecipeInstructionRowView", "RecipeInstructionRowViewProps"],
+  ],
   // #876 (2026-11-26): Stephen's approved plan adds the same kind
   // of minimal named exception for the floating feedback surface —
   // exactly this view and its prop type, so hosts can compose the
@@ -219,7 +221,7 @@ void test("the public surface is exactly the pages barrel's names plus the #411 
   // Every pages-barrel name is a page component or one of its
   // view-model types: value exports all end in "Page"; type
   // exports belong to a page.
-  const builtPagesTypes = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
+  const builtPagesTypes = readRepoFile("dist/pages/index.d.ts");
   for (const name of pagesNames) {
     assert.ok(
       builtPagesTypes.includes(name),

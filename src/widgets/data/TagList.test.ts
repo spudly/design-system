@@ -10,20 +10,14 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "data", "TagList.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+import { readCode } from "../../../test/sourceRead.js";
+
+const code = readCode("src/widgets/data/TagList.tsx");
 
 void test("TagList is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.TagList,
     "function",

@@ -29,21 +29,13 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures autoComplete out of rest (#321)", () => {
   assert.match(textField, /\n {2}autoComplete,/);
@@ -91,17 +83,11 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       TextField: dist.TextField as Runtime["TextField"],
@@ -109,14 +95,8 @@ function loadRuntime(): Promise<Runtime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element);
 }
 void test("SSR: autoComplete=password renders current-password on web (#321)", async () => {
   const { TextField } = await loadRuntime();

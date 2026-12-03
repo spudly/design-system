@@ -37,24 +37,20 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 function strip(source: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 }
 
 const page = strip(
-  readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8"),
+  readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx"),
 );
 const mediaRow = page.slice(page.indexOf("const textBlockStyle"), page.indexOf("const STAR_STEPS"));
 const ratingStars = page.slice(page.indexOf("const STAR_STEPS"));
@@ -205,10 +201,7 @@ void test("behavior: a row without warningLabel keeps its accessible name unchan
 });
 
 void test("the bar's inlined remove pairing pairs the field with its end-aligned ghost Remove button at a 4px gap (#740)", () => {
-  const bar = readFileSync(
-    join(here, "../../..", "src", "views", "eciperay", "CatalogFiltersBar.tsx"),
-    "utf8",
-  );
+  const bar = readRepoFile("src/views/eciperay/CatalogFiltersBar.tsx");
   assert.match(bar, /<Col key=\{definition\.id\} gap="xs">/);
   assert.match(bar, /<Row right>/);
   assert.match(bar, /ghost\s+size="sm"/);

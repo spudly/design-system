@@ -6,8 +6,42 @@ import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+
+// Runtime imports are lazy (inside the SSR tests) so the
+// source-scan tests above still run and report when the build
+// output is missing or broken.
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestRuntime = {
+  React: { createElement: unknown };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  Badge: TestComponent;
+};
+
+let runtimePromise: Promise<TestRuntime> | undefined;
+function loadRuntime(): Promise<TestRuntime> {
+  runtimePromise ??= (async () => {
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Badge: dist.Badge as TestComponent,
+    };
+  })();
+  return runtimePromise;
+}
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
+}
 
 void describe("badgeBorder", () => {
   const srcPath = join(
@@ -21,7 +55,7 @@ void describe("badgeBorder", () => {
   const text = readFileSync(srcPath, "utf8");
   void test("the badge pill has a 1px border (#174)", () => {
     assert.ok(
-      text.includes('borderWidth={1}'),
+      text.includes("borderWidth={1}"),
       "Badge's Row must set borderWidth 1 so the Badge renders a 1px border (#174)",
     );
   });
@@ -33,9 +67,7 @@ void describe("badgeBorder", () => {
   });
 });
 void describe("badgeSelectable", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const root = join(here, "../../..");
-  const badgeSource = readFileSync(join(root, "src", "widgets", "data", "Badge.tsx"), "utf8");
+  const badgeSource = readRepoFile("src/widgets/data/Badge.tsx");
   void test("Badge declares the selectable form, gated on a press handler", () => {
     assert.ok(badgeSource.includes("selected?: boolean"), "Badge must declare the selected prop");
     assert.ok(
@@ -90,37 +122,6 @@ void describe("badgeSelectable", () => {
     );
   });
 
-  // Runtime imports are lazy (inside the SSR tests) so the
-  // source-scan tests above still run and report when the build
-  // output is missing or broken.
-  type TestComponent = (props: Record<string, unknown>) => ReactNode;
-  type TestRuntime = {
-    React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Badge: TestComponent;
-  };
-
-  let runtimePromise: Promise<TestRuntime> | undefined;
-  function loadRuntime(): Promise<TestRuntime> {
-    runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown as TestRuntime["React"];
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
-      return {
-        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Badge: dist.Badge as TestComponent,
-      };
-    })();
-    return runtimePromise;
-  }
-  async function renderToHtml(element: ReactNode) {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
-    const styleEnd = html.lastIndexOf("</style>");
-    return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
-  }
   void test("SSR: a selectable Badge renders the button role with aria-pressed tracking selected", async () => {
     const { Badge } = await loadRuntime();
     const selectedHtml = await renderToHtml(
@@ -173,11 +174,12 @@ void describe("badgeSelectable", () => {
   });
 });
 void describe("badgeRemovable", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const root = join(here, "../../..");
-  const badgeSource = readFileSync(join(root, "src", "widgets", "data", "Badge.tsx"), "utf8");
+  const badgeSource = readRepoFile("src/widgets/data/Badge.tsx");
   void test("Badge declares the removable form, gated on a remove handler", () => {
-    assert.ok(badgeSource.includes("onRemove?: () => void"), "Badge must declare the onRemove prop");
+    assert.ok(
+      badgeSource.includes("onRemove?: () => void"),
+      "Badge must declare the onRemove prop",
+    );
     assert.ok(
       badgeSource.includes("removeAccessibilityLabel?: string"),
       "Badge must declare the remove button's accessible-name override",
@@ -212,34 +214,6 @@ void describe("badgeRemovable", () => {
       "a disabled removable badge dims",
     );
   });
-  type TestComponent = (props: Record<string, unknown>) => ReactNode;
-  type TestRuntime = {
-    React: { createElement: unknown }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Badge: TestComponent;
-  };
-
-  let runtimePromise: Promise<TestRuntime> | undefined;
-  function loadRuntime(): Promise<TestRuntime> {
-    runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown as TestRuntime["React"];
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
-      return {
-        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Badge: dist.Badge as TestComponent,
-      };
-    })();
-    return runtimePromise;
-  }
-  async function renderToHtml(element: ReactNode) {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
-    const styleEnd = html.lastIndexOf("</style>");
-    return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
-  }
   void test("SSR: a removable Badge renders the label as text and the × as a named button", async () => {
     const { Badge } = await loadRuntime();
     const html = await renderToHtml(<Badge onRemove={() => null}>Weeknight</Badge>);
@@ -285,7 +259,7 @@ void describe("badgeTagForm", async () => {
     assert.equal(dist.TagPill, undefined, "TagPill must not be exported");
   });
   void test("Badge's color form keeps TagPill's type contract, inverted (#799)", () => {
-    const source = readFileSync(join(root, "src", "widgets", "data", "Badge.tsx"), "utf8");
+    const source = readRepoFile("src/widgets/data/Badge.tsx");
     assert.ok(
       source.includes("color?: TagColorName"),
       "Badge color must be the strict TagColorName token union, not a raw string",

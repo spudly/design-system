@@ -1,11 +1,14 @@
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ComponentType, ReactNode } from "react";
+
+import { readCode } from "../../../test/sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
 
 type TestComponent = ComponentType<Record<string, unknown>>;
 type TestRuntime = {
@@ -21,11 +24,7 @@ type TestRuntime = {
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-function readCode(rel: string): string {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+
 const bigFooter = readCode("src/widgets/content/BigFooter.tsx");
 void test("BigFooter renders all sections from the one footer data object", () => {
   assert.match(bigFooter, /export type BigFooterData = \{/);
@@ -50,14 +49,14 @@ void test("BigFooter renders all sections from the one footer data object", () =
   ]) {
     assert.ok(!bigFooter.includes(baked), `BigFooter must not hardcode ${baked}`);
   }
-  assert.ok(!bigFooter.includes('onPress'), "footer navigation is links, never press callbacks");
+  assert.ok(!bigFooter.includes("onPress"), "footer navigation is links, never press callbacks");
 });
 void test("store and social entries are real links with accessible names", () => {
   // Store links (#466): a real anchor wrapping the store's
   // official badge, named by the label — never a plain Button.
   assert.match(bigFooter, /<StyledBigFooterStoreAnchor/);
   assert.match(bigFooter, /store: BigFooterStore;/);
-  assert.ok(!bigFooter.includes('<Button'), "store links must not render as Buttons (#466)");
+  assert.ok(!bigFooter.includes("<Button"), "store links must not render as Buttons (#466)");
   // Social entries: an anchor carrying the href, named by the label.
   assert.match(bigFooter, /accessibilityRole: "link",\s*accessibilityLabel: link\.label/);
   assert.match(bigFooter, /href=\{link\.href\}/);
@@ -120,7 +119,7 @@ void test("BigFooter is internal — not exported from the components barrel or 
   const pagesBarrel = readCode("src/pages/index.ts");
   assert.match(pagesBarrel, /type BigFooterData/, "the footer data types are the pages contract");
   assert.ok(
-    !pagesBarrel.includes('export { BigFooter,'),
+    !pagesBarrel.includes("export { BigFooter,"),
     "the component itself is not a package export",
   );
   assert.ok(
@@ -178,7 +177,7 @@ void test("every page component renders BigFooter through the shell from a foote
       `${entry} does not render BigFooter/BigFooterShell — every page renders the footer (#410)`,
     );
     assert.ok(
-      code.includes('footer?: BigFooterData'),
+      code.includes("footer?: BigFooterData"),
       `${entry} takes no footer?: BigFooterData prop`,
     );
     assert.ok(
@@ -446,26 +445,22 @@ void test("the eciperay story fixture carries the Legal column convention as dat
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
-    const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
-    const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+      string,
+      unknown
+    >;
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
-      createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: themes.baseTheme ?? configModule.baseTheme,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
       BigFooter: footerModule.BigFooter as TestComponent,
       BigFooterShell: footerModule.BigFooterShell as TestComponent,
-      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
-      fixtureVoice: voiceFixtures.fixtureVoice,
+      VoiceProvider: VoiceProvider as TestComponent,
+      fixtureVoice,
     };
   })();
   return runtimePromise;
@@ -544,7 +539,10 @@ void test("SSR: an exported page renders its footer from the footer prop", async
     VoiceProvider,
     fixtureVoice,
   } = await loadRuntime();
-  const signInModule = (await import("../../../dist/pages/eciperay/SignInPage.js")) as Record<string, unknown>;
+  const signInModule = (await import("../../../dist/pages/eciperay/SignInPage.js")) as Record<
+    string,
+    unknown
+  >;
   const SignInPage = signInModule.SignInPage as TestComponent;
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
@@ -553,9 +551,15 @@ void test("SSR: an exported page renders its footer from the footer prop", async
         <SignInPage
           email=""
           password=""
-          onEmailChange={() => { /* noop */ }}
-          onPasswordChange={() => { /* noop */ }}
-          onSubmit={() => { /* noop */ }}
+          onEmailChange={() => {
+            /* noop */
+          }}
+          onPasswordChange={() => {
+            /* noop */
+          }}
+          onSubmit={() => {
+            /* noop */
+          }}
           signUpHref="/signup"
           forgotPasswordHref="/forgot-password"
           footer={footerData}
@@ -573,22 +577,16 @@ void test("SSR: an exported page renders its footer from the footer prop", async
   );
 });
 void describe("bigFooterBrandWordmark", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
   void test("BigFooterBrand carries no logo slot — brand identity is data only (#688)", () => {
     assert.match(footer, /export type BigFooterBrand = \{/);
-    assert.ok(!footer.includes('logo?:'), "the brand type must not carry a logo slot (#688)");
+    assert.ok(!footer.includes("logo?:"), "the brand type must not carry a logo slot (#688)");
     assert.ok(
-      !footer.includes('brand.logo'),
+      !footer.includes("brand.logo"),
       "the footer must not render a host-supplied logo (#688)",
     );
     assert.ok(
-      !footer.includes('BIG_FOOTER_BRAND_LOGO_HEIGHT'),
+      !footer.includes("BIG_FOOTER_BRAND_LOGO_HEIGHT"),
       "the DS-owned logo box height is gone with the slot (#688)",
     );
   });
@@ -602,20 +600,17 @@ void describe("bigFooterBrandWordmark", () => {
   let runtimePromise: Promise<TestRuntime> | undefined;
   function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown;
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-      const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const tamaguiModule: Record<string, unknown> = await import("tamagui");
-      const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
-      const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
-      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+        string,
+        unknown
+      >;
       return {
         React,
         renderToString,
-        TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
-        createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-        baseTheme: themes.baseTheme ?? configModule.baseTheme,
+        TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
         BigFooter: footerModule.BigFooter as TestComponent,
         BigFooterShell: footerModule.BigFooterShell as TestComponent,
         VoiceProvider: undefined as unknown as TestComponent,
@@ -652,12 +647,6 @@ void describe("bigFooterBrandWordmark", () => {
   });
 });
 void describe("bigFooterPrimary", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
   void test("the footer band fills with $footerBackground and carries no top divider (#465, #857)", () => {
     // #857: the band's fill is the footerBackground semantic token,
@@ -667,7 +656,7 @@ void describe("bigFooterPrimary", () => {
       !footer.includes('backgroundColor="$surface"'),
       "the band must not keep the surface fill",
     );
-    assert.ok(!footer.includes('borderTopWidth'), "the solid primary band carries no divider line");
+    assert.ok(!footer.includes("borderTopWidth"), "the solid primary band carries no divider line");
   });
   void test("the brand wordmark and social links ink in $onPrimary (#465)", () => {
     const styledBlocks = footer.match(/color: "\$onPrimary"/g) ?? [];
@@ -676,7 +665,10 @@ void describe("bigFooterPrimary", () => {
       2,
       "brand anchor + social anchor styled frames use $onPrimary",
     );
-    assert.ok(!footer.includes('color: "$primary"'), "no frame inks in $primary on the primary fill");
+    assert.ok(
+      !footer.includes('color: "$primary"'),
+      "no frame inks in $primary on the primary fill",
+    );
   });
   void test("column titles and column links ink in $onPrimary (#465)", () => {
     assert.match(footer, /<Text variant="label" color="\$onPrimary">/);
@@ -697,18 +689,12 @@ void describe("bigFooterPrimary", () => {
     // #465 kept store links as secondary Buttons on the primary
     // band; #466 superseded that: each store link is now a real
     // anchor wrapping its store's official badge artwork.
-    assert.ok(!footer.includes('<Button'), "store links must not render as Buttons (#466)");
+    assert.ok(!footer.includes("<Button"), "store links must not render as Buttons (#466)");
     assert.match(footer, /<StyledBigFooterStoreAnchor/);
     assert.match(footer, /STORE_BADGES/);
   });
 });
 void describe("bigFooterSideColumn", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
   void test("the side column renders after the link columns, inside the same row (#467)", () => {
     const columnsAt = footer.indexOf("columns.map((column)");
@@ -737,12 +723,6 @@ void describe("bigFooterSideColumn", () => {
   });
 });
 void describe("bigFooterStoreBadges", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const footer = readCode("src/widgets/content/BigFooter.tsx");
   const appStoreBadge = readCode("src/icons/AppStoreBadge.tsx");
   const googlePlayBadge = readCode("src/icons/GooglePlayBadge.tsx");
@@ -796,26 +776,23 @@ void describe("bigFooterStoreBadges", () => {
     assert.match(footer, /<StyledBigFooterStoreAnchor/);
     assert.match(footer, /accessibilityRole: "link",\s*accessibilityLabel: link\.label/);
     assert.match(footer, /href=\{link\.href\}/);
-    assert.ok(!footer.includes('<Button'), "no plain text Button renders a store link (#466)");
+    assert.ok(!footer.includes("<Button"), "no plain text Button renders a store link (#466)");
     assert.match(footer, /storeLinks\.length > 0 \? \(/);
   });
   let runtimePromise: Promise<TestRuntime> | undefined;
   function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown;
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-      const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const tamaguiModule: Record<string, unknown> = await import("tamagui");
-      const configModule = (await import("../../../dist/tamagui.config.js")) as Record<string, unknown>;
-      const themes = (await import("../../../dist/themes/index.js")) as Record<string, unknown>;
-      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+        string,
+        unknown
+      >;
       return {
         React,
         renderToString,
-        TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
-        createTamaguiConfig: configModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-        baseTheme: themes.baseTheme ?? configModule.baseTheme,
+        TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
         BigFooter: footerModule.BigFooter as TestComponent,
         BigFooterShell: footerModule.BigFooterShell as TestComponent,
         VoiceProvider: undefined as unknown as TestComponent,

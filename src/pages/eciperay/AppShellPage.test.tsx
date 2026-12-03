@@ -45,31 +45,28 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
 function PendingContent(): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-  throw new Promise(() => { /* noop */ });
+  throw new Promise(() => {
+    /* noop */
+  });
 }
 
 function FailingContent(): never {
   throw new Error("Failed to fetch dynamically imported module");
 }
 
-
-const here = dirname(fileURLToPath(import.meta.url));
-
 void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
   assert.equal(typeof AppShellPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /AppShellPage/);
   assert.match(types, /type AppShellPageProps/);
   assert.match(types, /type AppShellPageNavItem/);
@@ -106,7 +103,9 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
     title: "Memorize",
     tabs: [{ id: "verses", label: "My verses", content: <span>VERSES SURFACE</span> }],
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
   });
   const header = ((tree.props.children as TestElement).props.children as TestElement[])[1];
   assert.equal(
@@ -158,20 +157,19 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as Record<string, unknown>;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-    const { AppShellPage } = (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
-    const { TabbedShellPage } = (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+      string,
+      unknown
+    >;
+    const { AppShellPage } =
+      (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
+    const { TabbedShellPage } =
+      (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
     const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
     const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
-    const { VoiceProvider } = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const { fixtureVoice } = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -195,16 +193,8 @@ function screenChildren(tree: TestElement): TestElement[] {
   const screen = tree.props.children as TestElement;
   return screen.props.children as TestElement[];
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 const sentinelNav = [
   {
@@ -261,11 +251,7 @@ void test("the slot renders the page content, keyed by the active nav item; cont
     contentKey: "recipe-42",
     children: surface,
   });
-  assert.equal(
-    screenChildren(keyed)[3].key,
-    "recipe-42",
-    "the host's contentKey wins",
-  );
+  assert.equal(screenChildren(keyed)[3].key, "recipe-42", "the host's contentKey wins");
 });
 void test("SSR: brand and nav render as real links; exactly the active item is current", async () => {
   const { AppShellPage } = await loadRuntime();
@@ -287,7 +273,9 @@ void test("SSR: brand and nav render as real links; exactly the active item is c
         {
           id: "sign-out",
           label: "Sign out",
-          onPress: () => { /* noop */ },
+          onPress: () => {
+            /* noop */
+          },
         },
       ]}
     >
@@ -311,8 +299,12 @@ void test("search data forwards from the page to the top bar; SSR renders the la
     label: "Search recipes",
     placeholder: "Search recipes",
     value: "soup",
-    onValueChange: () => { /* noop */ },
-    onSubmit: () => { /* noop */ },
+    onValueChange: () => {
+      /* noop */
+    },
+    onSubmit: () => {
+      /* noop */
+    },
   };
   const tree = AppShellPage({
     brand: {
@@ -434,7 +426,9 @@ void test("SSR: a pending surface shows the loading state; a failed one stays in
       }}
       navItems={sentinelNav}
       activeItemId="recipes"
-      onReload={() => { /* noop */ }}
+      onReload={() => {
+        /* noop */
+      }}
     >
       <FailingContent />
     </AppShellPage>,
@@ -509,7 +503,12 @@ void test("SSR: a notice renders its message and action above the content; conte
       activeItemId="recipes"
       notice={{
         message: "Your profile could not be loaded.",
-        action: { label: "Try again", onPress: () => { /* noop */ } },
+        action: {
+          label: "Try again",
+          onPress: () => {
+            /* noop */
+          },
+        },
       }}
     >
       <span>PAGE SURFACE</span>
@@ -588,8 +587,15 @@ void test("banners (#879): absent by default; when present the shell renders the
   assert.equal(dismissals, 1, "the dismiss callback fires");
 });
 void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
-  const { AppShellPage, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider, fixtureVoice } =
-    await loadRuntime();
+  const {
+    AppShellPage,
+    renderToString,
+    TamaguiProvider,
+    createTamaguiConfig,
+    baseTheme,
+    VoiceProvider,
+    fixtureVoice,
+  } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
   const html = renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
@@ -603,13 +609,19 @@ void test("SSR: banners render their copy, the policy link, and the voice-defaul
             linkLabel: "privacy policy",
             linkHref: "/privacy",
             messageAfterLink: ".",
-            onAccept: () => { /* noop */ },
-            onDecline: () => { /* noop */ },
+            onAccept: () => {
+              /* noop */
+            },
+            onDecline: () => {
+              /* noop */
+            },
           }}
           installBanner={{
             message: "Get the app for the best experience.",
             links: [{ label: "App Store", href: "https://apps.example.test/install" }],
-            onDismiss: () => { /* noop */ },
+            onDismiss: () => {
+              /* noop */
+            },
           }}
         >
           <span>PAGE SURFACE</span>

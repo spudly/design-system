@@ -12,19 +12,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readCode } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "data", "StepList.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/data/StepList.tsx");
 
 void test("StepList is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();

@@ -20,73 +20,26 @@
  * and stays.
  */
 import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeStub.js";
 import assert from "node:assert/strict";
-import { register } from "node:module";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { childElements, screenChildren } from "../../../test/elementTree.js";
+import type { TestComponent, TestElement, TestNode } from "../../../test/elementTree.js";
+import { loadShellPage } from "../../../test/loadShellPage.js";
 
 // BoundedList imports react-native, whose Flow-typed source
 // plain Node cannot parse; redirect the bare specifier to an
 // inert stub before the page module is imported. The tests
 // inspect the BoundedList element's props and call its
 // renderItem — they never render the FlatList itself.
-const reactNativeStubUrl =
-  "data:text/javascript,export%20function%20FlatList()%7Breturn%20null%3B%7D%0Aexport%20function%20View()%7Breturn%20null%3B%7D%0A";
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
-register(
-  `data:text/javascript,${ 
-    encodeURIComponent(
-      `export async function resolve(specifier, context, nextResolve) {\n` +
-        `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
-        `  return nextResolve(specifier, context);\n` +
-        `}`,
-    )}`,
-);
 
 async function loadPage() {
-  const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
-  const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
-  const page: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizeReviewPage.js") as Record<string, unknown>;
-  return { ...dist, BigFooterShell: shell.BigFooterShell, BoundedList: list.BoundedList, ...page } as Record<string, unknown> & { MemorizeReviewPage: TestComponent };
-}
-
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  renderItem: (arg: { item: unknown }) => TestElement;
-  keyExtractor: (item: unknown) => string;
-  onPress: () => void;
-  onReveal: () => void;
-  onAction: () => void;
-  actions: { label: string; onPress: () => void }[];
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: TestComponent;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-function childElements(element: TestElement): TestElement[] {
-  const children = element.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
-}
-
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  const children = screen.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
+  return loadShellPage<Record<string, unknown> & { MemorizeReviewPage: TestComponent }>(
+    "pages/memorize/MemorizeReviewPage.js",
+    { withList: true },
+  );
 }
 
 function textOf(element: TestElement): string {
@@ -104,8 +57,12 @@ const VERSES = [
 function baseProps(overrides: Record<string, unknown> = {}) {
   return {
     verses: VERSES,
-    onRememberedPress: (_id: string) => { /* noop */ },
-    onForgotPress: (_id: string) => { /* noop */ },
+    onRememberedPress: (_id: string) => {
+      /* noop */
+    },
+    onForgotPress: (_id: string) => {
+      /* noop */
+    },
     ...overrides,
   };
 }
@@ -113,7 +70,7 @@ function baseProps(overrides: Record<string, unknown> = {}) {
 void test("MemorizeReviewPage is exported from the built pages barrel", async () => {
   const { MemorizeReviewPage } = await loadPage();
   assert.equal(typeof MemorizeReviewPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /MemorizeReviewPage/);
   assert.match(types, /type MemorizeReviewPageProps/);
 });
@@ -151,7 +108,11 @@ void test("the due list renders through the shared BoundedList in the plain shel
   const tree = MemorizeReviewPage(baseProps());
   assert.equal(tree.type, BigFooterShell);
   assert.equal(tree.props.scrollMode, "content");
-  assert.equal((tree.props.children as TestElement).type, ScreenContainer, "the tab screens share the app's shell");
+  assert.equal(
+    (tree.props.children as TestElement).type,
+    ScreenContainer,
+    "the tab screens share the app's shell",
+  );
   const list = screenChildren(tree)[1];
   assert.equal(list.type, BoundedList, "the due list renders through BoundedList (#119, #547)");
   assert.equal(list.props.data, VERSES, "the list data is the verses as-is");
@@ -204,7 +165,7 @@ void test("the rendered tree has no invented dashboard, extra actions, badge, or
   const types: string[] = [];
   const labels: string[] = [];
   const walk = (node: TestNode): void => {
-    if ((node === null || node === undefined) || typeof node !== "object") {
+    if (node === null || node === undefined || typeof node !== "object") {
       if (typeof node === "string") labels.push(node);
       return;
     }

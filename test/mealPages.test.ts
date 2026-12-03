@@ -49,6 +49,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "./sourceRead.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function pageSource(name: string) {
@@ -71,7 +73,7 @@ const PAGES = [
 ];
 
 void test("all six B3b pages are exported from the pages barrel", () => {
-  const index = readFileSync(join(root, "src", "pages", "index.ts"), "utf8");
+  const index = readRepoFile("src/pages/index.ts");
   for (const name of PAGES) {
     assert.ok(index.includes(name), `${name} must be exported from src/pages/index.ts`);
     assert.ok(
@@ -229,7 +231,7 @@ void test("MealFormPage ingredient servings-to-eat round-trips blank and diverge
     page.includes("onIngredientChange(ingredient.id, { servingsToEat: value })"),
     "eat edits report through onIngredientChange with a servingsToEat patch",
   );
-  const fixture = readFileSync(join(root, "src", "pages", "shared", "fixtures.ts"), "utf8");
+  const fixture = readRepoFile("src/pages/shared/fixtures.ts");
   assert.ok(fixture.includes('servingsToEat: ""'), "a fixture entry covers the blank eat case");
   assert.ok(
     fixture.includes('servingsToEat: "6"'),
@@ -342,7 +344,7 @@ void test("MealCookingModePage header numbers steps by their combined position, 
     !page.includes("current.stepNumber"),
     "the step header must not use current.stepNumber — it restarts per recipe",
   );
-  const fixture = readFileSync(join(root, "src", "pages", "shared", "fixtures.ts"), "utf8");
+  const fixture = readRepoFile("src/pages/shared/fixtures.ts");
   const cookingFixture = fixture.slice(fixture.indexOf("mealCookingFixture"));
   const stepNumbers = [...cookingFixture.matchAll(/stepNumber: (\d+)/g)]
     .slice(0, 4)

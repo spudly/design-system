@@ -22,21 +22,18 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../../..", "src", "views", "eciperay");
-const panelSource = readFileSync(join(componentsDir, "RecipeIngredientsPanel.tsx"), "utf8");
+import { readRepoFile } from "../../../test/sourceRead.js";
+
+const panelSource = readRepoFile("src/views/eciperay/RecipeIngredientsPanel.tsx");
 
 const panelCode = panelSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("RecipeIngredientsPanel is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/views/index.js") as Record<string, unknown>;
+  const dist: Record<string, unknown> = await import("../../../dist/views/index.js");
   assert.equal(
     typeof dist.RecipeIngredientsPanel,
     "function",
@@ -45,11 +42,8 @@ void test("RecipeIngredientsPanel is exported from the built internal components
 });
 
 void test("RecipeIngredientsPanel's types are type-only exports from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
-  for (const name of [
-    "RecipeIngredientsPanelProps",
-    "RecipeIngredientsPanelView",
-  ]) {
+  const types = readRepoFile("dist/views/index.d.ts");
+  for (const name of ["RecipeIngredientsPanelProps", "RecipeIngredientsPanelView"]) {
     assert.match(types, new RegExp(name), `${name} must be exported from the barrel types`);
   }
 });

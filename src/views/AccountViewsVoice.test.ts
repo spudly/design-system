@@ -24,7 +24,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -71,14 +71,8 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const h = reactModule.createElement as TestRuntime["h"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
-    const fixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       h,
       renderToString,
@@ -86,7 +80,7 @@ function loadRuntime(): Promise<TestRuntime> {
       VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
       createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: distRuntime.baseTheme,
-      fixtureVoice: fixtures.fixtureVoice as FixtureVoice,
+      fixtureVoice: fixtureVoice as FixtureVoice,
       AccessTokensPanel: distRuntime.AccessTokensPanel as TestComponent,
       AccountDataView: distRuntime.AccountDataView as TestComponent,
       FeedbackPreferenceView: distRuntime.FeedbackPreferenceView as TestComponent,
@@ -101,29 +95,12 @@ function loadRuntime(): Promise<TestRuntime> {
 }
 
 async function renderWithVoice(element: ReactNode): Promise<string> {
-  const {
-    h,
-    renderToString,
-    TamaguiProvider,
-    VoiceProvider,
-    fixtureVoice,
-    createTamaguiConfig,
-    baseTheme,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    h(
-      TamaguiProvider,
-      { config, defaultTheme: "light" },
-      h(VoiceProvider, { voice: fixtureVoice }, element),
-    ),
-  );
-  // React escapes apostrophes in SSR text; slot strings are
-  // compared in their unescaped form.
-  return html.replaceAll("&#x27;", "'");
+  return renderSsr(element, { voice: true, unescapeApostrophes: true });
 }
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 void test("AccessTokensPanel renders its chrome from the voice object", async () => {
   const { h, AccessTokensPanel, fixtureVoice } = await loadRuntime();
@@ -216,7 +193,14 @@ void test("AuthorDisplayView renders its defaults from the voice object, and cal
     onSave: noop,
   };
   const html = await renderWithVoice(h(AuthorDisplayView, base));
-  for (const slot of ["title", "displayNameLabel", "displayNamePlaceholder", "hint", "showNameLabel", "saveLabel"]) {
+  for (const slot of [
+    "title",
+    "displayNameLabel",
+    "displayNamePlaceholder",
+    "hint",
+    "showNameLabel",
+    "saveLabel",
+  ]) {
     assert.ok(html.includes(v[slot]), `slot ${slot} renders from the voice object`);
   }
   const caller = await renderWithVoice(h(AuthorDisplayView, { ...base, title: "Caller title" }));
@@ -242,17 +226,29 @@ void test("FamilySharingView renders its defaults from the voice object", async 
     onRemove: noop,
   };
   const html = await renderWithVoice(h(FamilySharingView, base));
-  for (const slot of ["title", "description", "emailLabel", "emailPlaceholder", "addLabel", "removeLabel"]) {
+  for (const slot of [
+    "title",
+    "description",
+    "emailLabel",
+    "emailPlaceholder",
+    "addLabel",
+    "removeLabel",
+  ]) {
     assert.ok(html.includes(v[slot]), `slot ${slot} renders from the voice object`);
   }
-  assert.ok(html.includes("Alex Cook (alex@example.com)"), "the grant label composes name and email");
+  assert.ok(
+    html.includes("Alex Cook (alex@example.com)"),
+    "the grant label composes name and email",
+  );
   assert.ok(
     html.includes(v.addedLabel("Oct 2, 2026")) || html.includes("Added "),
     "the grant added line renders through the formatter slot",
   );
   const empty = await renderWithVoice(h(FamilySharingView, { ...base, grants: [] }));
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders from the voice object");
-  const loading = await renderWithVoice(h(FamilySharingView, { ...base, grants: [], loading: true }));
+  const loading = await renderWithVoice(
+    h(FamilySharingView, { ...base, grants: [], loading: true }),
+  );
   assert.ok(loading.includes(v.loadingLabel), "the loading label renders from the voice object");
 });
 
@@ -271,7 +267,10 @@ void test("ShowLessView renders its defaults from the voice object", async () =>
   const empty = await renderWithVoice(h(ShowLessView, { ...base, entries: [] }));
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders from the voice object");
   const failed = await renderWithVoice(h(ShowLessView, { ...base, entries: [], loadFailed: true }));
-  assert.ok(failed.includes(v.loadFailedMessage), "the load-failed message renders from the voice object");
+  assert.ok(
+    failed.includes(v.loadFailedMessage),
+    "the load-failed message renders from the voice object",
+  );
   assert.ok(!failed.includes(v.emptyMessage), "a failed load does not render as empty");
 });
 

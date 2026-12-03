@@ -5,37 +5,37 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+
 function countOccurrences(haystack: string, literal: string) {
   return haystack.split(literal).length - 1;
 }
 
 void describe("recipesPageAccessory", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
+  const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
   // The MediaRow composition lives in the shared recipeRow.tsx
   // (#657); slice it out so the placement pins run against it.
   const rowSource =
-    readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8");
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx");
   const mediaRow = rowSource.slice(
     rowSource.indexOf("const textBlockStyle"),
     rowSource.indexOf("const STAR_STEPS"),
   );
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
 
   // Strip block and line comments so documented patterns in prose
   // cannot pass the scan.
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const code = stripComments(source);
   // The row wiring (hasAccessory gate, accessory pass-through)
   // lives in the shared recipeRow.tsx (#657).
   const rowCode = (
-    readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -125,12 +125,10 @@ void describe("recipesPageAccessory", () => {
 });
 
 void describe("recipesPageBoundedList", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const code = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8")
+  const code = readRepoFile("src/pages/eciperay/RecipesPage.tsx")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
 
   void test("RecipesPage renders the fixed list shell, non-scrolling", () => {
     assert.match(
@@ -232,7 +230,7 @@ void describe("recipesPageBoundedList", () => {
     // default frame present full-width instead of in a 430×844 phone
     // frame; the phone preset's geometry below still applies when
     // the phone frame is selected explicitly.
-    const preview = readFileSync(join(pagesDir, "../../.storybook/preview.tsx"), "utf8");
+    const preview = readRepoFile(".storybook/preview.tsx");
     assert.match(
       preview,
       /context\.parameters\.dsViewport as string \| undefined\) \?\?\s+"full"/,
@@ -260,11 +258,11 @@ void describe("recipesPageBoundedList", () => {
 
 void describe("recipesPageCollapsedFilters", () => {
   const here = dirname(fileURLToPath(import.meta.url));
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
 
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
+
+  const code = stripComments(source);
 
   void test("the collapsed-filter contract props are declared", () => {
     assert.match(
@@ -350,20 +348,16 @@ void describe("recipesPageCollapsedFilters", () => {
 });
 
 void describe("recipesPageRowA11y", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const page = readFileSync(
-    join(here, "../../..", "src", "pages", "eciperay", "RecipesPage.tsx"),
-    "utf8",
-  )
+  const page = readRepoFile("src/pages/eciperay/RecipesPage.tsx")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   // The MediaRow composition lives in the shared recipeRow.tsx
   // (#657); slice it out so the row pins run against it alone.
   const rowPage = (
-    readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -396,7 +390,11 @@ void describe("recipesPageRowA11y", () => {
       /const labelParts = \[title\];\s*if \(subtitle\) labelParts\.push\(subtitle\);\s*if \(badgeLabel\) labelParts\.push\(badgeLabel\);\s*if \(warningLabel\) labelParts\.push\(warningLabel\);\s*const textLabel = labelParts\.join\(", "\);/,
       "the text link's label composes title, subtitle, the caller-supplied badge (#415), and the caller-supplied warning label (#948) with the comma separator, in that order",
     );
-    assert.equal(countOccurrences(mediaRow, "accessibilityLabel: title"), 1, "the web media anchor's label");
+    assert.equal(
+      countOccurrences(mediaRow, "accessibilityLabel: title"),
+      1,
+      "the web media anchor's label",
+    );
     assert.equal(
       countOccurrences(mediaRow, "accessibilityLabel={title}"),
       1,
@@ -441,21 +439,17 @@ void describe("recipesPageRowA11y", () => {
 });
 
 void describe("recipesPageRowActions", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const code = readFileSync(
-    join(here, "../../..", "src", "pages", "eciperay", "RecipesPage.tsx"),
-    "utf8",
-  )
+  const code = readRepoFile("src/pages/eciperay/RecipesPage.tsx")
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
   // The compositions live in the shared recipeRow.tsx (#657);
   // slice them out so page-level code cannot satisfy the
   // composition pins.
   const rowCode = (
-    readFileSync(join(here, "../../..", "src", "pages", "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(here, "../../..", "src", "widgets", "form", "RatingStars.tsx"), "utf8")
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -464,10 +458,7 @@ void describe("recipesPageRowActions", () => {
     rowCode.indexOf("const STAR_STEPS"),
   );
   const ratingStars = rowCode.slice(rowCode.indexOf("const STAR_STEPS"));
-  const stories = readFileSync(
-    join(here, "../../..", "src", "pages", "eciperay", "RecipesPage.stories.tsx"),
-    "utf8",
-  );
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
 
   void test("the log-cook callback is optional and keyed by recipe id", () => {
     assert.match(code, /onLogCookPress\?: \(recipeId: string\) => void;/);
@@ -574,19 +565,19 @@ void describe("recipesPageRowActions", () => {
 void describe("recipesPageSharedConfig", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
-  const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
-  const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
+  const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
+  const index = readRepoFile("src/pages/index.ts");
 
   // Strip block and line comments so documented patterns in prose
   // cannot pass the scan.
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const code = stripComments(source);
   // The shared row item and row live in recipeRow.tsx (#657).
   const rowCode = (
-    readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -672,22 +663,20 @@ void describe("recipesPageSharedConfig", () => {
 });
 
 void describe("recipesPageUnified", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
-  const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
+  const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
+  const index = readRepoFile("src/pages/index.ts");
 
   // Strip block and line comments so documented patterns in prose
   // cannot pass the scan.
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const code = stripComments(source);
   // The MediaRow composition lives in the shared recipeRow.tsx
   // (#657); slice it out so the badge pins run against it.
   const rowCode = (
-    readFileSync(join(pagesDir, "shared", "recipeRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRow.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "data", "MediaRowTextContent.tsx"), "utf8") +
-    readFileSync(join(pagesDir, "..", "widgets", "form", "RatingStars.tsx"), "utf8")
+    readRepoFile("src/pages/shared/recipeRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRow.tsx") +
+    readRepoFile("src/widgets/data/MediaRowTextContent.tsx") +
+    readRepoFile("src/widgets/form/RatingStars.tsx")
   )
     .replaceAll(/\/\*[\s\S]*?\*\//g, "")
     .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -971,14 +960,12 @@ void describe("recipesPageUnified", () => {
 });
 
 void describe("recipesPageDecoupledPagination", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
-  const stories = readFileSync(join(pagesDir, "eciperay", "RecipesPage.stories.tsx"), "utf8");
+  const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
+  const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
 
   // Strip block and line comments so documented patterns in prose
   // cannot pass the scan.
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const code = stripComments(source);
 
   void test("the new props mirror the own-section load-more trio (#559)", () => {
     assert.match(code, /onOwnLoadMore\?: \(\) => void;/, "the own continuation prop");
@@ -1101,7 +1088,10 @@ void describe("recipesPageDecoupledPagination", () => {
 
   void test("the discovery load-more error is a row after the discovery rows, winning over the loading-more footer", () => {
     assert.match(code, /\| \{ kind: "discoveryLoadMoreError"; message: string \}/);
-    assert.match(code, /case "discoveryLoadMoreError": \{\s*return "discovery-load-more-error";\s*\}/);
+    assert.match(
+      code,
+      /case "discoveryLoadMoreError": \{\s*return "discovery-load-more-error";\s*\}/,
+    );
     const recipeAt = code.indexOf('rows.push({ kind: "discoveryRecipe", item });');
     const errorAt = code.indexOf(
       'rows.push({ kind: "discoveryLoadMoreError", message: discoveryLoadMoreErrorMessage });',

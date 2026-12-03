@@ -14,13 +14,17 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
 type TestRuntime = {
   React: {
-    createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+    createElement: (
+      type: unknown,
+      props: Record<string, unknown> | null,
+      ...children: unknown[]
+    ) => unknown;
   };
   renderToString: (element: unknown) => string;
   TamaguiProvider: unknown;
@@ -47,17 +51,22 @@ function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): T
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
     const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const pages = (await import("../../../dist/pages/eciperay/EditVersionPage.js")) as Record<string, unknown>;
-    const textField = (await import("../../../dist/widgets/form/TextField.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
+    const pages = (await import("../../../dist/pages/eciperay/EditVersionPage.js")) as Record<
+      string,
+      unknown
+    >;
+    const textField = (await import("../../../dist/widgets/form/TextField.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -91,7 +100,11 @@ void test("edit-name field renders controlled by the host props when the callbac
   assert.equal(fields[0].props.label, "Edit name (optional)");
   assert.equal(fields[0].props.value, "Less sugar");
   (fields[0].props.onChangeText as (value: string) => void)("Less sugar, more citrus");
-  assert.deepEqual(seen, ["Less sugar, more citrus"], "typing calls the host callback with the new value");
+  assert.deepEqual(
+    seen,
+    ["Less sugar, more citrus"],
+    "typing calls the host callback with the new value",
+  );
 });
 
 void test("the not-editable state renders no edit-name field even when the props are supplied (#964)", async () => {
@@ -100,7 +113,9 @@ void test("the not-editable state renders no edit-name field even when the props
     versionNumber: 1,
     notEditable: true,
     editName: "Less sugar",
-    onEditNameChange: () => { /* noop */ },
+    onEditNameChange: () => {
+      /* noop */
+    },
   });
   assert.equal(findAllByType(tree, TextField).length, 0, "a locked version's form never mounts");
 });
@@ -127,7 +142,9 @@ void test("the rendered field states the name is for version history only (#964)
         React.createElement(EditVersionPage, {
           versionNumber: 2,
           editName: "",
-          onEditNameChange: () => { /* noop */ },
+          onEditNameChange: () => {
+            /* noop */
+          },
         }),
       ),
     ),

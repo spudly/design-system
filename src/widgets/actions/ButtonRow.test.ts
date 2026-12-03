@@ -20,16 +20,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { createElement, Fragment } from "react";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 type TestElement = {
   key: string | null;
@@ -63,7 +59,7 @@ void test("ButtonRow is exported from the built internal components barrel", asy
 });
 
 void test("ButtonRowProps is a type-only export from the built components barrel", () => {
-  const barrel = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const barrel = readRepoFile("dist/widgets/index.d.ts");
   assert.match(barrel, /export \{[^}]*type ButtonRowProps[^}]*\}/);
   assert.ok(!barrel.includes("EqualButtonRow"), "the barrel no longer names EqualButtonRow");
 });

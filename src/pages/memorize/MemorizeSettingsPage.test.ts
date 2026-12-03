@@ -18,14 +18,10 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 type RenderedElement = {
   type: unknown;
@@ -41,16 +37,16 @@ type PageModule = {
 
 async function loadPage(): Promise<PageModule> {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
   const page: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizeSettingsPage.js") as Record<string, unknown>;
+    await import("../../../dist/pages/memorize/MemorizeSettingsPage.js");
   return { ...dist, BigFooterShell: shell.BigFooterShell, ...page } as PageModule;
 }
 
 void test("MemorizeSettingsPage is exported from the built pages barrel", async () => {
   const { MemorizeSettingsPage } = await loadPage();
   assert.equal(typeof MemorizeSettingsPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /MemorizeSettingsPage/);
   assert.match(types, /type MemorizeSettingsPageProps/);
 });
@@ -78,9 +74,8 @@ void test("the page renders nothing else — no Drive, API-key, or loading conte
   // no cards, fields, buttons, or spinner elements exist in
   // the tree for the removed sections to hide behind.
   assert.ok(!Array.isArray(screen.props.children), "the screen renders exactly one element");
-  const rendered = JSON.stringify(
-    screen.props,
-    (_key: string, value: unknown): unknown => (typeof value === "function" ? undefined : value),
+  const rendered = JSON.stringify(screen.props, (_key: string, value: unknown): unknown =>
+    typeof value === "function" ? undefined : value,
   );
   for (const banned of [
     "Google Drive sync",

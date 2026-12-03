@@ -22,7 +22,7 @@ import { describe, test } from "node:test";
 import type { ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type DiscoveryCardAction = { id: string; label: string; onSelect: () => void };
 
@@ -49,13 +49,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
@@ -69,15 +63,7 @@ function loadRuntime(): Promise<Runtime> {
 }
 
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  return renderSsr(element, { stripStyle: true });
 }
 
 const cardProps = {
@@ -93,8 +79,20 @@ void describe("discoveryCardActions", () => {
       <DiscoveryCard
         {...cardProps}
         actions={[
-          { id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } },
-          { id: "show-less", label: "Show less like this", onSelect: () => { /* noop */ } },
+          {
+            id: "hide",
+            label: "Hide this recipe",
+            onSelect: () => {
+              /* noop */
+            },
+          },
+          {
+            id: "show-less",
+            label: "Show less like this",
+            onSelect: () => {
+              /* noop */
+            },
+          },
         ]}
       />,
     );
@@ -115,7 +113,15 @@ void describe("discoveryCardActions", () => {
     const html = await renderToHtml(
       <DiscoveryCard
         {...cardProps}
-        actions={[{ id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } }]}
+        actions={[
+          {
+            id: "hide",
+            label: "Hide this recipe",
+            onSelect: () => {
+              /* noop */
+            },
+          },
+        ]}
       />,
     );
     const anchorStart = html.indexOf("<a ");

@@ -26,18 +26,9 @@
  * the pins read those shapes.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "./sourceRead.js";
 
 const screenContainer = readCode("src/widgets/layout/ScreenContainer.tsx");
 const formScreenLayout = readCode("src/widgets/layout/FormScreenLayout.tsx");
@@ -57,8 +48,8 @@ void test("the auth outer layer stays full-width, paints the surface, and center
     screenContainer.indexOf("<Col\n"),
     screenContainer.indexOf("style={composedStyle}"),
   );
-  assert.ok(!outerCol.includes('maxWidth'), "the surface-painting outer layer must not be capped");
-  assert.ok(!outerCol.includes('alignSelf'), "centering must not rely on alignSelf");
+  assert.ok(!outerCol.includes("maxWidth"), "the surface-painting outer layer must not be capped");
+  assert.ok(!outerCol.includes("alignSelf"), "centering must not rely on alignSelf");
 });
 
 void test("the auth content column is capped at 480px and rendered only for the auth variant (#265)", () => {

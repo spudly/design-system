@@ -42,21 +42,13 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readCode } from "../../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 void test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
   assert.match(
@@ -117,7 +109,7 @@ void test("the container resolves the caller's gap over its own 16px default (#2
     code.indexOf("style={composedStyle}"),
   );
   assert.ok(
-    !outerCol.includes('gap={gap}'),
+    !outerCol.includes("gap={gap}"),
     "an unconditional gap={gap} passes gap={undefined} when no caller gap exists, clobbering the static 16px gap on web",
   );
   // #746 (Option B): there is no styled static gap to protect —
@@ -157,17 +149,11 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       ScreenContainer: dist.ScreenContainer as Runtime["ScreenContainer"],
@@ -175,14 +161,8 @@ function loadRuntime(): Promise<Runtime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element);
 }
 
 /** The generated CSS declarations for one class in the SSR style block. */

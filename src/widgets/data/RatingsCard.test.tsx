@@ -12,18 +12,15 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { readCode } from "../../../test/sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "RatingsCard.tsx"), "utf8");
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/data/RatingsCard.tsx");
 void test("RatingsCard is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -69,43 +66,23 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
       TamaguiProvider: TamaguiProvider as TestComponent,
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
-      fixtureVoice: voiceFixtures.fixtureVoice,
+      VoiceProvider: VoiceProvider as TestComponent,
+      fixtureVoice,
       RatingsCard: dist.RatingsCard as TestComponent,
     };
   })();
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+  return renderSsr(element, { voice: true });
 }
 const noop = () => null;
 const community = {
@@ -141,8 +118,8 @@ void test("SSR: a pending card's stars are unfocusable and announced disabled (#
   // themselves) would compound the rendered opacity to 0.25
   // while sharing the same single CSS rule, so the rule count
   // alone cannot pin this — the element count does.
-  const groupTag = (html.match(/<[a-z]+[^>]*role="radiogroup"[^>]*>/) ?? [])[0] ?? "";
-  const opacityClass = (groupTag.match(/_o-[a-z0-9]+/) ?? [])[0];
+  const groupTag = (/<[a-z]+[^>]*role="radiogroup"[^>]*>/.exec(html) ?? [])[0] ?? "";
+  const opacityClass = (/_o-[a-z0-9]+/.exec(groupTag) ?? [])[0];
   assert.ok(opacityClass, "the pending rating group carries an opacity utility class");
   const dimmedTags =
     html.match(new RegExp(`<[a-z]+[^>]*class="[^"]*${opacityClass}[^"]*"[^>]*>`, "g")) ?? [];

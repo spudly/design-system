@@ -23,23 +23,13 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "views", "shared", "StatusMessage.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-const pageSource = readFileSync(
-  join(here, "../../..", "src", "pages", "eciperay", "RecipeDetailPage.tsx"),
-  "utf8",
-);
+const code = readCode("src/views/shared/StatusMessage.tsx");
+const pageSource = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
 const pageCode = pageSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -143,10 +133,7 @@ void test("RecipeDetailPage renders StatusMessage unconditionally for its action
 });
 
 void test("stories cover the message, the mounted-empty region, and the transient toggle", () => {
-  const stories = readFileSync(
-    join(here, "../../..", "src", "views", "shared", "StatusMessage.stories.tsx"),
-    "utf8",
-  );
+  const stories = readRepoFile("src/views/shared/StatusMessage.stories.tsx");
   for (const name of ["Default", "Empty", "Transient"]) {
     assert.match(stories, new RegExp(`export const ${name}: Story`), `${name} story missing`);
   }

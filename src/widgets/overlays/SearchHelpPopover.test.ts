@@ -18,19 +18,11 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
-const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+import { readCode as codeOf } from "../../../test/sourceRead.js";
 
-function codeOf(rel: string): string {
-  const source = readFileSync(join(root, rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
 
 const widget = codeOf("src/widgets/overlays/SearchHelpPopover.tsx");
 

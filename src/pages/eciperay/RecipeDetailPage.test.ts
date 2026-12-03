@@ -78,11 +78,13 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const pagesDir = join(here, "../../..", "src", "pages");
-const source = readFileSync(join(pagesDir, "eciperay", "RecipeDetailPage.tsx"), "utf8");
-const stories = readFileSync(join(pagesDir, "eciperay", "RecipeDetailPage.stories.tsx"), "utf8");
-const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
+const source = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
+const stories = readRepoFile("src/pages/eciperay/RecipeDetailPage.stories.tsx");
+const index = readRepoFile("src/pages/index.ts");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
@@ -169,7 +171,10 @@ void test("the details panel sits below Start Cooking inside a single scroll reg
     readyCode.indexOf("function DetailsPanel"),
     readyCode.indexOf("function IngredientsPanel"),
   );
-  assert.ok(!detailsSpan.includes("<Toolbar>"), "the details panel carries no status toolbar (#955)");
+  assert.ok(
+    !detailsSpan.includes("<Toolbar>"),
+    "the details panel carries no status toolbar (#955)",
+  );
 });
 
 void test("there are no tabs: every section renders in one scroll, in tab order, under its heading (#71)", () => {
@@ -222,7 +227,10 @@ void test("the version picker and CandidateList activation contract are removed 
   assert.ok(!code.includes("selectedVersionId"), "the picker selection left the contract");
   assert.ok(!code.includes("CandidateList"), "the page no longer composes CandidateList");
   assert.ok(!code.includes("onActivateCandidatePress"), "the activation intent left the contract");
-  assert.ok(!code.includes("activationConfirmation"), "the activation confirmation is replaced by restoreConfirmation");
+  assert.ok(
+    !code.includes("activationConfirmation"),
+    "the activation confirmation is replaced by restoreConfirmation",
+  );
   assert.ok(!index.includes("RecipeDetailPageVersion,"), "the picker version type left the barrel");
 });
 
@@ -526,10 +534,7 @@ void test("the overview follows the recipe-detail visual direction (#721)", () =
   // The tip lines centered under the action, italic, in the
   // muted-green accent ink — one line per entry of the plural
   // prop, in array order; an absent/empty list renders nothing.
-  assert.match(
-    code,
-    /\(cookingTipLabels \?\? \[\]\)\.map\(\(tip, index\) =>/,
-  );
+  assert.match(code, /\(cookingTipLabels \?\? \[\]\)\.map\(\(tip, index\) =>/);
   assert.match(
     storiesCode,
     /cookingTipLabels: \[/,
@@ -590,8 +595,7 @@ void test("print/share name the icons module's Feather icons, not text glyphs (#
 // to the branch text itself.
 // ---------------------------------------------------------------------------
 
-const widgetsDir = join(pagesDir, "..", "..", "src", "widgets");
-const ratingsCardCode = readFileSync(join(widgetsDir, "data", "RatingsCard.tsx"), "utf8")
+const ratingsCardCode = readRepoFile("src/widgets/data/RatingsCard.tsx")
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 const guestAt = code.indexOf("if (isGuestReadyProps(props))");
@@ -824,7 +828,13 @@ function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): Behav
 }
 
 const behaviorVersions = [
-  { id: "version-3", versionNumber: 3, changeSummary: "Sear the chicken harder", dateLabel: "Oct 12, 2026", isCurrent: true },
+  {
+    id: "version-3",
+    versionNumber: 3,
+    changeSummary: "Sear the chicken harder",
+    dateLabel: "Oct 12, 2026",
+    isCurrent: true,
+  },
   { id: "version-2", versionNumber: 2, changeSummary: "Initial import", dateLabel: "Sep 28, 2026" },
   { id: "version-1", versionNumber: 1, dateLabel: "Sep 20, 2026" },
 ];
@@ -832,17 +842,31 @@ const behaviorVersions = [
 function behaviorOwnerProps(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     state: "ready",
-    overview: { title: "Tuscan Chicken", servingsLabel: "4", cookingHref: "/recipes/1/cook", tags: [] },
+    overview: {
+      title: "Tuscan Chicken",
+      servingsLabel: "4",
+      cookingHref: "/recipes/1/cook",
+      tags: [],
+    },
     ingredients: {
       servings: 4,
-      onServingsChange: () => { /* noop */ },
+      onServingsChange: () => {
+        /* noop */
+      },
       scaleValue: "1",
-      onScaleChange: () => { /* noop */ },
+      onScaleChange: () => {
+        /* noop */
+      },
       ingredients: [],
     },
     instructions: { instructions: [] },
     history: { cookLogs: [] },
-    nutrition: { state: "unavailable", onEstimatePress: () => { /* noop */ } },
+    nutrition: {
+      state: "unavailable",
+      onEstimatePress: () => {
+        /* noop */
+      },
+    },
     ...extra,
   };
 }
@@ -857,7 +881,10 @@ function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
     const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const { loadInternalDist } = await import("../../../test/internalDist.js");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const pages = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const pages = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
+      string,
+      unknown
+    >;
     const runtime: Record<string, unknown> = {
       React,
       renderToString: serverModule.renderToString,
@@ -876,14 +903,25 @@ void test("behavior: version rows render in History with summary, date fallback,
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
-      versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        versionHistory: {
+          versions: behaviorVersions,
+          onRestoreVersionPress: () => {
+            /* noop */
+          },
+        },
+      }),
+    ),
   );
   assert.ok(html.includes("History"), "the section is headed History");
   assert.ok(html.includes("v3 — Sear the chicken harder"), "the current row shows its edit name");
   assert.ok(html.includes("v2 — Initial import"), "a non-current row shows its edit name");
-  assert.ok(html.includes("v1 — Sep 20, 2026"), "a row without an edit name falls back to its date");
+  assert.ok(
+    html.includes("v1 — Sep 20, 2026"),
+    "a row without an edit name falls back to its date",
+  );
   assert.ok(html.includes("Current"), "the current version is marked");
   assert.ok(html.includes("Restore version 2"), "a non-current row carries a Restore action");
   assert.ok(html.includes("Restore version 1"), "the oldest row carries a Restore action");
@@ -895,9 +933,12 @@ void test("behavior: read-only version history renders rows without Restore acti
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
-      versionHistory: { versions: behaviorVersions },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        versionHistory: { versions: behaviorVersions },
+      }),
+    ),
   );
   assert.ok(html.includes("v2 — Initial import"), "rows still render without a restore callback");
   assert.ok(html.includes("Current"), "the current marker still renders");
@@ -908,53 +949,82 @@ void test("behavior: pressing Restore reports the version id, and an open restor
   const runtime = await loadBehaviorRuntime();
   const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
   const restored: string[] = [];
-  const tree = Page(behaviorOwnerProps({
-    versionHistory: {
-      versions: behaviorVersions,
-      onRestoreVersionPress: (versionId: string) => { restored.push(versionId); },
-    },
-  }));
+  const tree = Page(
+    behaviorOwnerProps({
+      versionHistory: {
+        versions: behaviorVersions,
+        onRestoreVersionPress: (versionId: string) => {
+          restored.push(versionId);
+        },
+      },
+    }),
+  );
   const historyPanel = findBehaviorElements(tree).find(
     (element) => element.props.versionHistory !== undefined,
   );
   assert.ok(historyPanel, "the page renders a history panel carrying versionHistory");
-  const panelTree = (historyPanel.type as (props: Record<string, unknown>) => unknown)(historyPanel.props);
+  const panelTree = (historyPanel.type as (props: Record<string, unknown>) => unknown)(
+    historyPanel.props,
+  );
   const rowsElement = findBehaviorElements(panelTree).find(
     (element) => element.props.versionHistory !== undefined && element !== historyPanel,
   );
   assert.ok(rowsElement, "the history panel renders the version rows");
-  const rowsTree = (rowsElement.type as (props: Record<string, unknown>) => unknown)(rowsElement.props);
+  const rowsTree = (rowsElement.type as (props: Record<string, unknown>) => unknown)(
+    rowsElement.props,
+  );
   const restoreButtons = findBehaviorElements(rowsTree).filter(
-    (element) => typeof element.props.accessibilityLabel === "string" && element.props.accessibilityLabel.startsWith("Restore version"),
+    (element) =>
+      typeof element.props.accessibilityLabel === "string" &&
+      element.props.accessibilityLabel.startsWith("Restore version"),
   );
   assert.equal(restoreButtons.length, 2, "exactly the two non-current rows carry Restore buttons");
   for (const button of restoreButtons) {
     (button.props.onPress as () => void)();
   }
-  assert.deepEqual(restored, ["version-2", "version-1"], "each Restore press reports its version id");
+  assert.deepEqual(
+    restored,
+    ["version-2", "version-1"],
+    "each Restore press reports its version id",
+  );
   // The confirmation dialog itself renders through a portal,
   // so its title is not in SSR output; the page-level behavior
   // is that the tree carries a confirmation element with the
   // host's restoreConfirmation props verbatim.
-  const confirmTree = Page(behaviorOwnerProps({
-    versionHistory: { versions: behaviorVersions, onRestoreVersionPress: () => { /* noop */ } },
-    restoreConfirmation: {
-      open: true,
-      onOpenChange: () => { /* noop */ },
-      title: "Restore this version?",
-      description: "v2: Initial import becomes the current version.",
-      confirmLabel: "Restore",
-      confirmTone: "primary" as const,
-      cancelLabel: "Cancel",
-      onConfirm: () => { /* noop */ },
-    },
-  }));
+  const confirmTree = Page(
+    behaviorOwnerProps({
+      versionHistory: {
+        versions: behaviorVersions,
+        onRestoreVersionPress: () => {
+          /* noop */
+        },
+      },
+      restoreConfirmation: {
+        open: true,
+        onOpenChange: () => {
+          /* noop */
+        },
+        title: "Restore this version?",
+        description: "v2: Initial import becomes the current version.",
+        confirmLabel: "Restore",
+        confirmTone: "primary" as const,
+        cancelLabel: "Cancel",
+        onConfirm: () => {
+          /* noop */
+        },
+      },
+    }),
+  );
   const confirmation = findBehaviorElements(confirmTree).find(
     (element) => element.props.title === "Restore this version?",
   );
   assert.ok(confirmation, "the page renders the restore confirmation from its data prop");
   assert.equal(confirmation.props.open, true, "the confirmation carries the host's open flag");
-  assert.equal(confirmation.props.confirmLabel, "Restore", "the confirmation carries its confirm label");
+  assert.equal(
+    confirmation.props.confirmLabel,
+    "Restore",
+    "the confirmation carries its confirm label",
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -981,9 +1051,7 @@ function behaviorOwnerPropsWithOverview(
   return props;
 }
 
-function behaviorGuestProps(
-  overviewExtra: Record<string, unknown> = {},
-): Record<string, unknown> {
+function behaviorGuestProps(overviewExtra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     state: "ready",
     viewer: "signedOut",
@@ -994,14 +1062,24 @@ function behaviorGuestProps(
       ...overviewExtra,
     },
     ctas: { variant: "signedOut" },
-    onSignUpPress: () => { /* noop */ },
-    onClonePress: () => { /* noop */ },
-    onGetAppPress: () => { /* noop */ },
+    onSignUpPress: () => {
+      /* noop */
+    },
+    onClonePress: () => {
+      /* noop */
+    },
+    onGetAppPress: () => {
+      /* noop */
+    },
     ingredients: {
       servings: 4,
-      onServingsChange: () => { /* noop */ },
+      onServingsChange: () => {
+        /* noop */
+      },
       scaleValue: "1",
-      onScaleChange: () => { /* noop */ },
+      onScaleChange: () => {
+        /* noop */
+      },
       ingredients: [],
     },
     instructions: { instructions: [] },
@@ -1041,9 +1119,12 @@ void test("behavior: owner attribution with an href renders as a link named by i
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
-      attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
+      }),
+    ),
   );
   assertAttributionLink(html, "owner form");
 });
@@ -1053,9 +1134,12 @@ void test("behavior: owner attribution without an href renders as plain text (#9
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
-      attribution: { label: behaviorAttributionTextLabel },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        attribution: { label: behaviorAttributionTextLabel },
+      }),
+    ),
   );
   assertAttributionTextOnly(html, "owner form");
 });
@@ -1070,9 +1154,12 @@ void test("behavior: owner overview renders no attribution when it is absent or 
   );
   assertNoAttribution(
     await renderToHtml(
-      React.createElement(runtime.RecipeDetailPage, behaviorOwnerPropsWithOverview({
-        attribution: null,
-      })),
+      React.createElement(
+        runtime.RecipeDetailPage,
+        behaviorOwnerPropsWithOverview({
+          attribution: null,
+        }),
+      ),
     ),
     "owner form (null)",
   );
@@ -1083,9 +1170,12 @@ void test("behavior: guest attribution with an href renders as a link named by i
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
-      attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorGuestProps({
+        attribution: { label: behaviorAttributionLinkLabel, href: behaviorAttributionHref },
+      }),
+    ),
   );
   assertAttributionLink(html, "guest form");
 });
@@ -1095,9 +1185,12 @@ void test("behavior: guest attribution without an href renders as plain text (#9
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
-      attribution: { label: behaviorAttributionTextLabel },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorGuestProps({
+        attribution: { label: behaviorAttributionTextLabel },
+      }),
+    ),
   );
   assertAttributionTextOnly(html, "guest form");
 });
@@ -1119,17 +1212,23 @@ void test("behavior: owner warnings render the heading and each line above the o
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps({
-      warnings: {
-        heading: behaviorWarningsHeading,
-        lines: [behaviorWarningLineOne, behaviorWarningLineTwo],
-      },
-    })),
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        warnings: {
+          heading: behaviorWarningsHeading,
+          lines: [behaviorWarningLineOne, behaviorWarningLineTwo],
+        },
+      }),
+    ),
   );
   assert.ok(html.includes(behaviorWarningsHeading), "the warnings heading renders");
   assert.ok(html.includes(behaviorWarningLineOne), "the first warning line renders");
   assert.ok(html.includes(behaviorWarningLineTwo), "the second warning line renders");
-  assert.ok(html.includes('role="alert"'), "the warnings render with the alert role (warning severity)");
+  assert.ok(
+    html.includes('role="alert"'),
+    "the warnings render with the alert role (warning severity)",
+  );
   const warningsIndex = html.indexOf(behaviorWarningsHeading);
   const overviewIndex = html.indexOf("Tuscan Chicken");
   assert.ok(
@@ -1169,9 +1268,12 @@ void test("behavior: guest overview renders no attribution when it is absent or 
   );
   assertNoAttribution(
     await renderToHtml(
-      React.createElement(runtime.RecipeDetailPage, behaviorGuestProps({
-        attribution: null,
-      })),
+      React.createElement(
+        runtime.RecipeDetailPage,
+        behaviorGuestProps({
+          attribution: null,
+        }),
+      ),
     ),
     "guest form (null)",
   );

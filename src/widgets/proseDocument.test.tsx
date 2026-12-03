@@ -17,11 +17,12 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile, stripComments } from "../../test/sourceRead.js";
 import {
   loadLegalDocumentRuntime,
   renderLegalDocumentToHtml,
@@ -30,12 +31,9 @@ import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
-const source = readFileSync(
-  join(root, "src", "pages", "eciperay", "LegalDocumentPage.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-const componentsBarrel = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
+const source = readRepoFile("src/pages/eciperay/LegalDocumentPage.tsx");
+const code = stripComments(source);
+const componentsBarrel = readRepoFile("src/widgets/index.ts");
 void test("ProseDocument is not a library component — the page carries the model types", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -52,10 +50,7 @@ void test("ProseDocument is not a library component — the page carries the mod
     "src/widgets/ProseDocument.stories.tsx must not exist",
   );
   assert.ok(!componentsBarrel.includes("ProseDocument"), "the barrel must not export it");
-  const types = readFileSync(
-    join(root, "dist", "pages", "eciperay", "LegalDocumentPage.d.ts"),
-    "utf8",
-  );
+  const types = readRepoFile("dist/pages/eciperay/LegalDocumentPage.d.ts");
   for (const name of ["LegalDocumentSection", "LegalDocumentBlock", "LegalDocumentSpan"]) {
     assert.match(types, new RegExp(name), `${name} must be a type export of the page`);
   }

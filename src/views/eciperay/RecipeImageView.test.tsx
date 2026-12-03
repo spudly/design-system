@@ -36,6 +36,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const distRuntime = await loadInternalDist();
@@ -49,43 +50,11 @@ void test("the view ships in the built views barrel and stays off the built pack
   );
   assert.doesNotMatch(rootTypes, /\bRecipeImageView\b/, "the view stays off the public surface");
 });
-type CreateElementFn = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: unknown[]
-) => unknown;
-type RenderToStringFn = (node: unknown) => string;
-type CreateConfigFn = (theme: unknown) => Record<string, unknown>;
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
 async function renderView(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = (await import("react")) as { createElement: CreateElementFn };
-  const { renderToString } = (await import("react-dom/server")) as {
-    renderToString: RenderToStringFn;
-  };
-  // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the view under test; tests ship no page code
-  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-  const distRuntime = await loadInternalDist();
-  const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
-  const baseTheme = distRuntime.baseTheme;
-  const RecipeImageView = distRuntime.RecipeImageView as ViewFn;
-  const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
-  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    h(
-      TamaguiProvider,
-      {
-        config,
-        defaultTheme: "light",
-      },
-      h(
-        voiceModule.VoiceProvider,
-        { voice: voiceFixtures.fixtureVoice },
-        h(RecipeImageView, props),
-      ),
-    ),
-  );
+  const { h, dist } = await loadSsrCore();
+  return renderSsr(h(dist.RecipeImageView as ViewFn, props), { voice: true });
 }
 function buttonAttrs(html: string, label: string): string {
   const idx = html.indexOf(label);
@@ -95,10 +64,18 @@ function buttonAttrs(html: string, label: string): string {
   return html.slice(start, end);
 }
 const baseProps = {
-  onPickImageRequest: () => { /* noop */ },
-  onTakePhotoRequest: () => { /* noop */ },
-  onGenerateImageRequest: () => { /* noop */ },
-  onRemoveImage: () => { /* noop */ },
+  onPickImageRequest: () => {
+    /* noop */
+  },
+  onTakePhotoRequest: () => {
+    /* noop */
+  },
+  onGenerateImageRequest: () => {
+    /* noop */
+  },
+  onRemoveImage: () => {
+    /* noop */
+  },
 };
 void test("empty state: pick / take-photo / generate render, remove does not", async () => {
   const html = await renderView({
@@ -122,8 +99,12 @@ void test("with a preview: the image and the remove action render", async () => 
 });
 void test("optional intents: no take-photo or generate handler, no such actions", async () => {
   const html = await renderView({
-    onPickImageRequest: () => { /* noop */ },
-    onRemoveImage: () => { /* noop */ },
+    onPickImageRequest: () => {
+      /* noop */
+    },
+    onRemoveImage: () => {
+      /* noop */
+    },
   });
   assert.ok(!html.includes("Take photo"), "no take-photo action without its intent");
   assert.ok(!html.includes("Generate with AI"), "no generate action without its intent");

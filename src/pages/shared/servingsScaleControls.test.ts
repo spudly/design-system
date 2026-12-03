@@ -57,10 +57,12 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const stepper = readFileSync(join(root, "src/widgets/form/NumberStepper.tsx"), "utf8");
-const selector = readFileSync(join(root, "src/widgets/form/PresetValueSelector.tsx"), "utf8");
-const page = readFileSync(join(root, "src/pages/eciperay/RecipeDetailPage.tsx"), "utf8");
+const stepper = readRepoFile("src/widgets/form/NumberStepper.tsx");
+const selector = readRepoFile("src/widgets/form/PresetValueSelector.tsx");
+const page = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
 // RecipeDetailPage's guest-mode ingredients section is the shared
 // library panel since the #331 extraction, so its control pins scan
 // the panel source (the page wires its view-model into the panel;

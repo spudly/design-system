@@ -34,13 +34,9 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../..");
+import { readRepoFile } from "../../test/sourceRead.js";
 
 /**
  * Semantic export name -> a distinctive literal from its glyph's
@@ -238,7 +234,7 @@ void test("the base Icon renders an SVG with Feather stroke treatment (#246)", a
 });
 
 void test("the icons module is internal — no ./icons subpath export (#246, #298)", () => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+  const pkg = JSON.parse(readRepoFile("package.json")) as {
     exports: Record<string, unknown>;
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;

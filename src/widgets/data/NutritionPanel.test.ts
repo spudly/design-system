@@ -15,17 +15,14 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "NutritionPanel.tsx"), "utf8");
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+import { readCode } from "../../../test/sourceRead.js";
+
+const code = readCode("src/widgets/data/NutritionPanel.tsx");
 
 void test("NutritionPanel is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
   assert.equal(
     typeof dist.NutritionPanel,
     "function",
@@ -36,7 +33,11 @@ void test("NutritionPanel is exported from the built internal components barrel"
 void test("the panel branches on its three states", () => {
   assert.match(code, /nutrition\.state === "loading"/);
   assert.match(code, /nutrition\.state === "unavailable"/);
-  assert.match(code, /voice\.nutritionPanel\.unavailableLabel/, "the unavailable copy comes from the voice object (#539)");
+  assert.match(
+    code,
+    /voice\.nutritionPanel\.unavailableLabel/,
+    "the unavailable copy comes from the voice object (#539)",
+  );
 });
 
 void test("the ready state takes the structured NutritionFacts view-model, not free-form rows (#722)", () => {
@@ -74,10 +75,17 @@ void test("the graded rules render in the label's order (#722)", () => {
   const caloriesAt = code.indexOf("{facts.caloriesLabel}");
   const mediumAt = code.indexOf("<LabelBar height={MEDIUM_BAR_HEIGHT} />", caloriesAt);
   const footnoteAt = code.indexOf("voice.nutritionPanel.dailyValueFootnote");
-  assert.ok(thickAt !== -1 && thickAt < caloriesAt, "the very thick bar sits under the serving block, above Calories");
+  assert.ok(
+    thickAt !== -1 && thickAt < caloriesAt,
+    "the very thick bar sits under the serving block, above Calories",
+  );
   assert.ok(mediumAt > caloriesAt, "a medium bar follows the calories block");
   assert.ok(footnoteAt > mediumAt, "the %DV footnote renders inside the panel, after a medium bar");
-  assert.match(code, /voice\.nutritionPanel\.dailyValueHeaderLabel/, "the % Daily Value column header renders");
+  assert.match(
+    code,
+    /voice\.nutritionPanel\.dailyValueHeaderLabel/,
+    "the % Daily Value column header renders",
+  );
   assert.match(code, /textAlign="right"/, "the %DV header is right-aligned");
 });
 
@@ -127,9 +135,21 @@ void test("the loading state renders skeletons mirroring the new label shape (#2
     /nutrition\.facts\.nutrients/,
     "a loading panel over ready data mirrors its own nutrient count",
   );
-  assert.match(code, /<TextSkeleton size="4xl" lines=\{1\} \/>/, "the title and calories blocks are 4xl bones");
-  assert.match(code, /<TextSkeleton size="sm" lines=\{1\} \/>/, "the header, serving, and row bones are sm");
-  assert.match(code, /<TextSkeleton size="xs" lines=\{1\} \/>/, "the footnote and disclaimer are xs bones");
+  assert.match(
+    code,
+    /<TextSkeleton size="4xl" lines=\{1\} \/>/,
+    "the title and calories blocks are 4xl bones",
+  );
+  assert.match(
+    code,
+    /<TextSkeleton size="sm" lines=\{1\} \/>/,
+    "the header, serving, and row bones are sm",
+  );
+  assert.match(
+    code,
+    /<TextSkeleton size="xs" lines=\{1\} \/>/,
+    "the footnote and disclaimer are xs bones",
+  );
 });
 
 void test("the Estimate and Refresh actions render only with their callbacks", () => {

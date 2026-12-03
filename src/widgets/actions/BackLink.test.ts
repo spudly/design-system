@@ -34,16 +34,13 @@
  * or accidentally trip — the patterns.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../../..", "src", "widgets");
-const source = readFileSync(join(componentsDir, "actions/BackLink.tsx"), "utf8");
-const stories = readFileSync(join(componentsDir, "actions/BackLink.stories.tsx"), "utf8");
-const index = readFileSync(join(componentsDir, "index.ts"), "utf8");
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+
+const source = readRepoFile("src/widgets/actions/BackLink.tsx");
+const stories = readRepoFile("src/widgets/actions/BackLink.stories.tsx");
+const index = readRepoFile("src/widgets/index.ts");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
@@ -68,8 +65,8 @@ void test("the arrow is the Feather arrow-left BackIcon, not the ← text glyph 
     !code.includes("function BackArrow()") && !/rotate="-?45deg"/.test(code),
     "BackLink still defines the hand-drawn BackArrow bars — the custom drawing was cut off and is replaced by BackIcon (#462)",
   );
-  const icon = readFileSync(join(componentsDir, "..", "icons", "BackIcon.tsx"), "utf8");
-  const iconCode = icon.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const icon = readRepoFile("src/icons/BackIcon.tsx");
+  const iconCode = stripComments(icon);
   assert.match(
     iconCode,
     /x1: "19", y1: "12", x2: "5", y2: "12"/,

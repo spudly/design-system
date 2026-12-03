@@ -37,35 +37,22 @@
  * calling the separator the list element carries.
  */
 import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeStub.js";
 import assert from "node:assert/strict";
-import { register } from "node:module";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+
+import { readRepoFile } from "../../../test/sourceRead.js";
 
 const header = () => null;
-const onEndReached = () => { /* noop */ };
-
-const here = dirname(fileURLToPath(import.meta.url));
+const onEndReached = () => {
+  /* noop */
+};
 
 // BoundedList imports react-native, whose Flow-typed source
 // plain Node cannot parse; redirect the bare specifier to an
 // inert stub before the module is imported. The tests inspect
 // the FlatList element's props and call its separator — they
 // never render the FlatList itself.
-const reactNativeStubUrl =
-  "data:text/javascript,export%20function%20FlatList()%7Breturn%20null%3B%7D%0Aexport%20function%20View()%7Breturn%20null%3B%7D%0A";
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
-register(
-  `data:text/javascript,${ 
-    encodeURIComponent(
-      `export async function resolve(specifier, context, nextResolve) {\n` +
-        `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
-        `  return nextResolve(specifier, context);\n` +
-        `}`,
-    )}`,
-);
 
 type ListElement = {
   type: unknown;
@@ -93,7 +80,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js") as Record<string, unknown>;
+    const list: Record<string, unknown> = await import("../../../dist/pages/shared/BoundedList.js");
     const rn: Record<string, unknown> = await import("react-native");
     return {
       BoundedList: list.BoundedList as Runtime["BoundedList"],
@@ -186,7 +173,7 @@ void test("the catalog slots and handlers are passed through only when given", a
 void test("BoundedList is internal: not exported from the built pages barrel", async () => {
   const { BoundedList } = await loadRuntime();
   assert.equal(typeof BoundedList, "function", "the internal module loads");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.ok(
     !types.includes("BoundedList"),
     "BoundedList must not be exported from the pages barrel — it is internal page scaffolding (the PageFrame pattern)",
@@ -220,13 +207,19 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
   };
   const searchTree = verseSearch.VerseSearchPage({
     query: "weakness",
-    onQueryChange: () => { /* noop */ },
-    onSearch: () => { /* noop */ },
+    onQueryChange: () => {
+      /* noop */
+    },
+    onSearch: () => {
+      /* noop */
+    },
     isSearching: false,
     usingDemo: false,
     errorMessage: null,
     results: verses,
-    onAddVerse: () => { /* noop */ },
+    onAddVerse: () => {
+      /* noop */
+    },
   });
   assert.ok(findByType(searchTree, BoundedList), "VerseSearchPage must render BoundedList");
   const review = (await import("../../../dist/pages/memorize/MemorizeReviewPage.js")) as {
@@ -234,8 +227,12 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
   };
   const reviewTree = review.MemorizeReviewPage({
     verses,
-    onRememberedPress: () => { /* noop */ },
-    onForgotPress: () => { /* noop */ },
+    onRememberedPress: () => {
+      /* noop */
+    },
+    onForgotPress: () => {
+      /* noop */
+    },
   });
   assert.ok(findByType(reviewTree, BoundedList), "MemorizeReviewPage must render BoundedList");
   const mine = (await import("../../../dist/pages/memorize/MyVersesPage.js")) as {
@@ -243,7 +240,9 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
   };
   const mineTree = mine.MyVersesPage({
     verses: verses.map((v) => ({ ...v, drillHref: `/drill/${v.id}`, status: "learning" })),
-    onRemoveVerse: () => { /* noop */ },
+    onRemoveVerse: () => {
+      /* noop */
+    },
   });
   assert.ok(findByType(mineTree, BoundedList), "MyVersesPage must render BoundedList");
 });

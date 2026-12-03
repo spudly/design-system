@@ -13,19 +13,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readCode } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "form", "CheckboxField.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/form/CheckboxField.tsx");
 
 void test("CheckboxField is exported from the built internal components barrel; CheckRow is retired", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -50,7 +43,7 @@ void test("the box is unfilled in both states with a $primary outline and a $pri
     !code.includes('checked ? "$primary" : "$textMuted"'),
     "the outline no longer changes color between states",
   );
-  assert.ok(!code.includes('backgroundColor={checked'), "the box no longer fills when checked");
+  assert.ok(!code.includes("backgroundColor={checked"), "the box no longer fills when checked");
 });
 
 void test("the list shape's accessible name composes the detail after the label (the row family's rule)", () => {
@@ -102,6 +95,6 @@ void test("the box aligns to the label's first line via a first-line-height cont
   // fix round).
   assert.match(code, /const FIRST_LINE_BOX_CONTAINER_HEIGHT = FIRST_LINE_HEIGHT - 8;/);
   assert.match(code, /<Row\s+height=\{FIRST_LINE_BOX_CONTAINER_HEIGHT\}\s+middle\s+center\s*>/);
-  assert.ok(!code.includes('paddingTop'), "no hand-tuned paddingTop offset (#713)");
-  assert.ok(!code.includes('margin'), "CheckboxField must not carry margins (#119)");
+  assert.ok(!code.includes("paddingTop"), "no hand-tuned paddingTop offset (#713)");
+  assert.ok(!code.includes("margin"), "CheckboxField must not carry margins (#119)");
 });

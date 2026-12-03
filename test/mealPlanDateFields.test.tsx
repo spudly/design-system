@@ -36,21 +36,13 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const textField = readCode("src/widgets/form/TextField.tsx");
 const mealPlanFormPage = readCode("src/pages/eciperay/MealPlanFormPage.tsx");
 const noop = () => null;
@@ -127,12 +119,10 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as { renderToString: Runtime["renderToString"] };
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const { MealPlanFormPage } = (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
+    const { MealPlanFormPage } =
+      (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
     const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
     return {
@@ -149,21 +139,8 @@ function loadRuntime(): Promise<Runtime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 function inputTags(html: string) {
   return html.match(/<input[^>]*>/g) ?? [];
@@ -174,7 +151,7 @@ function inputTags(html: string) {
  * `::placeholder` rule for the input's own `_ptc-*` class.
  */
 function placeholderColorOf(html: string, inputTag: string) {
-  const ptc = inputTag.match(/_ptc-(\d+)/);
+  const ptc = /_ptc-(\d+)/.exec(inputTag);
   assert.ok(ptc, `expected a placeholder-color class on the input: ${inputTag}`);
   const rule = new RegExp(String.raw`\._ptc-${ptc[1]}::placeholder\{color:([^;]+);`).exec(html);
   assert.ok(rule, `expected a ::placeholder rule for _ptc-${ptc[1]} in the SSR CSS`);
