@@ -27,7 +27,7 @@ import { SearchField } from "./SearchField.js";
 const StyledFieldFrame = styled(XStack, {
   name: "AutocompletePickerFieldFrame",
 
-  backgroundColor: "$surface",
+  backgroundColor: "$fieldBackground",
   borderWidth: 1,
   borderColor: "$textMuted",
   borderRadius: tokens.radii.md,

@@ -1,10 +1,12 @@
-import { isWeb } from "tamagui";
+import { useEffect } from "react";
+import { isWeb, useTheme } from "tamagui";
 
 import type { LayoutSize } from "../layout.js";
 import { tokens } from "../../tokens/index.js";
 
 import { Col } from "./Col.js";
 import type { ColProps } from "./Col.js";
+import { applyPageBackgroundToBody } from "./pageBodyBackground.js";
 
 export type ScreenContainerProps = Omit<ColProps, "gap"> & {
   /**
@@ -79,8 +81,14 @@ function resolveGap(gap: LayoutSize | number): { size?: LayoutSize; style?: { ga
  *   shell's fixed top offset; it is not on the spacing scale,
  *   and rides the style channel like padded's. This outer layer
  *   stays full-width so the $surface paint covers the whole
- *   screen; the content column inside it is capped and centered
- *   at the FormScreenLayout geometry (480px) — without the cap
+ *   screen; on web the same $surface paint is ALSO applied to
+ *   the document body itself (#971: Stephen's ruling that the
+ *   page background sits on the body element at full viewport
+ *   height — a taller inner element is not equivalent, since it
+ *   does not cover overscroll and breaks when shell geometry
+ *   changes; see useAuthBodyBackground below); the content column inside it is capped
+ *   and centered at the FormScreenLayout geometry (480px) —
+ *   without the cap
  *   the auth pages stretched edge-to-edge on desktop web
  *   (#265). Centering comes from this layer's `center` (its
  *   alignItems), not alignSelf on the column, so it holds under
@@ -143,6 +151,27 @@ const boundedFlexProps = { grow: true, shrink: true } as const;
  */
 const defaultFlexProps = { grow: true } as const;
 
+/**
+ * The auth variant's body paint (#971): while an auth shell is
+ * mounted on web, the body carries the same $surface the shell
+ * paints, so the page background covers the full viewport —
+ * including overscroll — at any content height, instead of
+ * ending at the form's height with the browser's white below
+ * it. The shell's own $surface paint stays (it is the content
+ * panel); the body paint is what makes the coverage complete.
+ */
+function useAuthBodyBackground(active: boolean) {
+  const theme = useTheme();
+  const surfaceVariable = theme.surface as { val?: unknown } | undefined;
+  const surface = typeof surfaceVariable?.val === "string" ? surfaceVariable.val : undefined;
+  useEffect(() => {
+    if (!active || !isWeb || surface === undefined) {
+      return;
+    }
+    return applyPageBackgroundToBody(surface);
+  }, [active, surface]);
+}
+
 export function ScreenContainer({
   children,
   gap,
@@ -150,6 +179,7 @@ export function ScreenContainer({
   style,
   ...rest
 }: ScreenContainerProps) {
+  useAuthBodyBackground(variant === "auth");
   // The container resolves the caller's gap over its own 16px
   // default in code and always passes a defined gap to Col:
   // an explicit undefined gap must never reach the stack, the

@@ -143,6 +143,8 @@ type Runtime = {
   }>;
   createTamaguiConfig: (theme: unknown) => unknown;
   baseTheme: unknown;
+  eciperayTheme: unknown;
+  applyPageBackgroundToBody: (color: string) => () => void;
   ScreenContainer: import("react").ComponentType<Record<string, unknown>>;
 };
 
@@ -150,12 +152,19 @@ let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const bodyModule = (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
       TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
+      eciperayTheme: dist.eciperayTheme,
+      applyPageBackgroundToBody:
+        bodyModule.applyPageBackgroundToBody as Runtime["applyPageBackgroundToBody"],
       ScreenContainer: dist.ScreenContainer as Runtime["ScreenContainer"],
     };
   })();
@@ -245,4 +254,87 @@ void test("SSR: the auth shell's capped column carries the 16px gap with no call
     variant: "auth",
   });
   assert.equal(renderedGap(html, "ScreenContainerAuthContent"), "16px");
+});
+
+/** The background-color value (e.g. "#fbf4e8") the named element's classes generate, or null. */
+function renderedBackground(html: string, elementName: string) {
+  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
+  assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
+  for (const className of element[1].split(/\s+/)) {
+    const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
+    for (const block of blocks) {
+      const bg = /\{[^}]*background-color:([^;}]+)/.exec(block);
+      if (bg) return bg[1];
+    }
+  }
+  return null;
+}
+
+/** Every min-height value the named element's classes generate. */
+function renderedMinHeights(html: string, elementName: string) {
+  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
+  assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
+  const values: string[] = [];
+  for (const className of element[1].split(/\s+/)) {
+    const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
+    for (const block of blocks) {
+      const mh = /min-height:([^;}]+)/.exec(block);
+      if (mh) values.push(mh[1]);
+    }
+  }
+  return values;
+}
+
+async function renderShellThemed(
+  props: Record<string, unknown> | null,
+  theme: unknown,
+  defaultTheme: string,
+) {
+  const { renderToString, TamaguiProvider, createTamaguiConfig, ScreenContainer } =
+    await loadRuntime();
+  const config = createTamaguiConfig(theme);
+  const child = (label: string) => <div key={label}>{label}</div>;
+  return renderToString(
+    <TamaguiProvider config={config} defaultTheme={defaultTheme}>
+      <ScreenContainer {...props}>
+        {child("a")}
+        {child("b")}
+      </ScreenContainer>
+    </TamaguiProvider>,
+  );
+}
+
+void test("SSR: the auth shell paints the theme surface, with no viewport-height minimum on the element (#971)", async () => {
+  const { eciperayTheme } = await loadRuntime();
+  const html = await renderShellThemed({ variant: "auth" }, eciperayTheme, "light");
+  assert.equal(
+    renderedBackground(html, "ScreenContainer"),
+    "var(--surface)",
+    "the auth shell's rendered background is the theme surface role (Tamagui emits theme colors as CSS variables; the Warm Harvest light surface is #fbf4e8) — the same role the body paint carries onto the body element (#971)",
+  );
+  assert.deepEqual(
+    renderedMinHeights(html, "ScreenContainer"),
+    [],
+    "the auth element itself carries NO min-height: Stephen's ruling is that the page background sits on the body element, not on a 100dvh inner element (#971 rework)",
+  );
+});
+
+void test("the body paint sets the body element's background and restores the previous value (#971)", async () => {
+  const { applyPageBackgroundToBody } = await loadRuntime();
+  const body = { style: { backgroundColor: "rgb(1, 2, 3)" } };
+  const globalRef = globalThis as { document?: unknown };
+  const previousDocument = globalRef.document;
+  globalRef.document = { body };
+  try {
+    const restore = applyPageBackgroundToBody("#fbf4e8");
+    assert.equal(
+      body.style.backgroundColor,
+      "#fbf4e8",
+      "the page background is applied to the body element itself (#971)",
+    );
+    restore();
+    assert.equal(body.style.backgroundColor, "rgb(1, 2, 3)", "unmount restores the prior body background");
+  } finally {
+    globalRef.document = previousDocument;
+  }
 });
