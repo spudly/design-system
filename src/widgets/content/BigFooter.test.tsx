@@ -93,12 +93,7 @@ void test("the mobile stack breakpoint is named and the shell is sticky in flow"
   // the parent's available height by default — React Native
   // does not support viewport units for minHeight.
   assert.match(bigFooter, /minHeight=\{\{ default: "100%", web: "100dvh" \}\}/);
-  // #971: the shell root also paints the page background
-  // ($background) so the paint covers the full viewport.
-  assert.match(
-    bigFooter,
-    /<Col minHeight=\{\{ default: "100%", web: "100dvh" \}\} gap="xl" backgroundColor="\$background">/,
-  );
+  assert.match(bigFooter, /<Col minHeight=\{\{ default: "100%", web: "100dvh" \}\} gap="xl">/);
   assert.ok(
     !bigFooter.includes('<Col minHeight="100dvh"'),
     "the shell must not pass a raw 100dvh minHeight to native",
@@ -192,26 +187,19 @@ void test("every page component renders BigFooter through the shell from a foote
     );
   }
 });
-void test("the no-footer branch carries its own viewport minimum and background paint (#971)", () => {
-  // No footer data: no footer band, but since #971 the branch
-  // is itself a full-viewport shell — its root carries the
-  // platform minHeight and paints $background, so a footerless
-  // page's background covers the whole viewport instead of
-  // ending at content height with the browser's white below
-  // it. (Pages composed inside a frame that owns the layout
-  // opt out through the nested/content modes, not this branch;
-  // overlay mode is the #729 case, pinned by its own test
-  // below.) The no-footer branch must come before (and stay
-  // clear of) the with-footer viewport shell.
+void test("the shell reserves viewport height only when a footer is supplied", () => {
+  // No footer data (default modes): no footer band and no
+  // full-viewport inner shell, so a page composed inside a
+  // frame that owns the layout (a hub page composing a nested
+  // page) adds neither a second footer nor a 100dvh
+  // reservation. (Overlay mode is the #729 exception, pinned
+  // by its own test below.) The no-footer branch must come
+  // before (and stay clear of) the sticky viewport shell.
   const noFooterBranch = bigFooter.indexOf("if (!footer)");
   assert.ok(noFooterBranch !== -1, "BigFooterShell handles the no-footer case explicitly");
-  assert.match(
-    bigFooter,
-    /if \(!footer\) \{\s*return \(\s*<Col grow position="relative" minHeight=\{\{ default: "100%", web: "100dvh" \}\} backgroundColor="\$background">/,
-    "the no-footer branch root carries the viewport minimum and the $background paint (#971)",
-  );
   assert.ok(
-    noFooterBranch < bigFooter.indexOf('gap="xl"', noFooterBranch),
+    noFooterBranch <
+      bigFooter.indexOf('minHeight={{ default: "100%", web: "100dvh" }}', noFooterBranch),
     "the no-footer branch precedes the with-footer viewport-height shell",
   );
   assert.match(bigFooter, /padding: tokens\.spacing\[3\]/, "social links keep a ≥44px target");
@@ -264,7 +252,7 @@ void test("overlay pages get a viewport-bounded region with or without footer da
   // when one is supplied.
   assert.match(
     bigFooter,
-    /if \(scrollMode === "overlay"\) \{\s*return \(\s*<Col\s+minHeight=\{\{ default: "100%", web: "100dvh" \}\} between backgroundColor="\$background">/,
+    /if \(scrollMode === "overlay"\) \{\s*return \(\s*<Col\s+minHeight=\{\{ default: "100%", web: "100dvh" \}\} between>/,
   );
   assert.match(
     bigFooter,

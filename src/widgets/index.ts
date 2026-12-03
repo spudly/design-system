@@ -75,7 +75,11 @@ export { ProseColumn, type ProseColumnProps } from "./layout/ProseColumn.js";
 export { BulletList, type BulletListProps } from "./data/BulletList.js";
 export { ChatTranscript, type ChatTranscriptProps } from "./content/ChatTranscript.js";
 export { FieldRow, type FieldRowProps } from "./form/FieldRow.js";
-export { ScreenContainer, type ScreenContainerProps } from "./layout/ScreenContainer.js";
+export {
+  applyPageBackgroundToBody,
+  ScreenContainer,
+  type ScreenContainerProps,
+} from "./layout/ScreenContainer.js";
 export { ScrollRegion, type ScrollRegionProps } from "./layout/ScrollRegion.js";
 export { SecretRevealPanel, type SecretRevealPanelProps } from "./form/SecretRevealPanel.js";
 export { SectionCard, type SectionCardProps } from "./content/SectionCard.js";

@@ -92,13 +92,10 @@ void test("BigFooterShell wraps web content in the column; the footer is NOT ins
     /<PageContentColumn>\s*\{headerNode\}\s*\{children\}\s*<\/PageContentColumn>\s*<\/Col>\s*<BigFooter footer=\{footer\} \/>/,
   );
   // Without footer data: the content is still wrapped, so
-  // footerless pages get the column on desktop too. Since
-  // #971 the branch's root also carries the viewport minimum
-  // and the $background paint, so the page background covers
-  // the full viewport even without a footer.
+  // footerless pages get the column on desktop too.
   assert.match(
     bigFooter,
-    /if \(!footer\) \{\s*return \(\s*<Col grow position="relative" minHeight=\{\{ default: "100%", web: "100dvh" \}\} backgroundColor="\$background">\s*<PageContentColumn>\s*\{headerNode\}\s*\{children\}\s*<\/PageContentColumn>/,
+    /if \(!footer\) \{\s*return \(\s*<Col grow position="relative">\s*<PageContentColumn>\s*\{headerNode\}\s*\{children\}\s*<\/PageContentColumn>/,
   );
   assert.equal(
     (bigFooter.match(/<BigFooter footer=\{footer\} \/>/g) ?? []).length,

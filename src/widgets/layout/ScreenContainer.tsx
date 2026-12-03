@@ -1,4 +1,5 @@
-import { isWeb } from "tamagui";
+import { useEffect } from "react";
+import { isWeb, useTheme } from "tamagui";
 
 import type { LayoutSize } from "../layout.js";
 import { tokens } from "../../tokens/index.js";
@@ -79,12 +80,12 @@ function resolveGap(gap: LayoutSize | number): { size?: LayoutSize; style?: { ga
  *   shell's fixed top offset; it is not on the spacing scale,
  *   and rides the style channel like padded's. This outer layer
  *   stays full-width so the $surface paint covers the whole
- *   screen; on web it also carries minHeight 100dvh (#971:
- *   Stephen's ruling that the page background covers the full
- *   viewport — the document is the scroller and nothing else
- *   made this element fill the viewport height, so the cream
- *   paint ended at the form's height and the browser's white
- *   showed below it); the content column inside it is capped
+ *   screen; on web the same $surface paint is ALSO applied to
+ *   the document body itself (#971: Stephen's ruling that the
+ *   page background sits on the body element at full viewport
+ *   height — a taller inner element is not equivalent, since it
+ *   does not cover overscroll and breaks when shell geometry
+ *   changes; see useAuthBodyBackground below); the content column inside it is capped
  *   and centered at the FormScreenLayout geometry (480px) —
  *   without the cap
  *   the auth pages stretched edge-to-edge on desktop web
@@ -149,6 +150,49 @@ const boundedFlexProps = { grow: true, shrink: true } as const;
  */
 const defaultFlexProps = { grow: true } as const;
 
+/**
+ * Paint the page background on the document body itself (#971).
+ *
+ * Stephen's ruling (2026-12-03): a page background sits on the
+ * <body> element at full viewport height — painting a taller
+ * inner element instead does not cover overscroll and breaks
+ * the moment the shell geometry changes. This is the DS's owned
+ * seam for that paint on web: it sets the body's background
+ * color and returns a function restoring the previous value.
+ * Outside a DOM (SSR, native) it is a no-op.
+ */
+export function applyPageBackgroundToBody(color: string): () => void {
+  const doc = (
+    globalThis as {
+      document?: { body?: { style: { backgroundColor: string } } };
+    }
+  ).document;
+  if (!doc?.body) return () => undefined;
+  const previous = doc.body.style.backgroundColor;
+  doc.body.style.backgroundColor = color;
+  return () => {
+    doc.body.style.backgroundColor = previous;
+  };
+}
+
+/**
+ * The auth variant's body paint (#971): while an auth shell is
+ * mounted on web, the body carries the same $surface the shell
+ * paints, so the page background covers the full viewport —
+ * including overscroll — at any content height, instead of
+ * ending at the form's height with the browser's white below
+ * it. The shell's own $surface paint stays (it is the content
+ * panel); the body paint is what makes the coverage complete.
+ */
+function useAuthBodyBackground(active: boolean) {
+  const theme = useTheme();
+  const surface = typeof theme.surface?.val === "string" ? theme.surface.val : undefined;
+  useEffect(() => {
+    if (!active || !isWeb || surface === undefined) return undefined;
+    return applyPageBackgroundToBody(surface);
+  }, [active, surface]);
+}
+
 export function ScreenContainer({
   children,
   gap,
@@ -156,6 +200,7 @@ export function ScreenContainer({
   style,
   ...rest
 }: ScreenContainerProps) {
+  useAuthBodyBackground(variant === "auth");
   // The container resolves the caller's gap over its own 16px
   // default in code and always passes a defined gap to Col:
   // an explicit undefined gap must never reach the stack, the
@@ -178,7 +223,6 @@ export function ScreenContainer({
       {...(variant === "list" ? null : { py: "l" })}
       {...(outerGap.size === undefined ? null : { gap: outerGap.size })}
       {...(variant === "auth" ? { backgroundColor: "$surface" as const, center: true } : null)}
-      {...(variant === "auth" && isWeb ? { minHeight: "100dvh" as const } : null)}
       {...(variant === "list" && !isWeb ? boundedFlexProps : null)}
       {...(variant === "default" && !isWeb ? defaultFlexProps : null)}
       {...rest}
