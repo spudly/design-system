@@ -54,8 +54,8 @@ import { useVoice } from "../../voice/index.js";
  * label the caller resolved from its own status vocabulary —
  * the design system owns no status map (Stephen's ruling on
  * the #119 dedupe: status words are the app's data, the same
- * principle that keeps filter option sets out of
- * CatalogFiltersBar); the page's guest branch carries the pair
+ * principle that kept filter option sets out of the
+ * catalog filter bar); the page's guest branch carries the pair
  * in its overview view-model and passes it in.
  */
 

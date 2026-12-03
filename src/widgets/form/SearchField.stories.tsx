@@ -99,6 +99,8 @@ export const WithSearchHelp: Story = {
           { syntax: '"quoted phrase"', description: "Match the exact phrase." },
           { syntax: "-ingredient:", description: "Exclude recipes using an ingredient." },
           { syntax: "calories:<600", description: "Match under a calorie limit." },
+          { syntax: "satiety:>4", description: "Match above a satiety score." },
+          { syntax: "sort:rating", description: "Sort the results, e.g. sort:rating or sort:newest." },
         ],
       }}
     />

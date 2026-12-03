@@ -11,9 +11,7 @@
  * dismiss labels, BulkSelectToolbar's search placeholder and
  * selection count, and the form-field fallbacks
  * (CheckboxSelectList, SelectField, ColorPickerField,
- * StarRatingInput, and CatalogFiltersBar's added-filter
- * remove pairing — the former RemovableField, inlined in
- * #740) provably come from the
+ * StarRatingInput) provably come from the
  * app-supplied voice object, not from strings baked into the
  * widget (the DS ships no default strings). Function slots are
  * replaced by sentinel functions, so their outputs are checked
@@ -58,7 +56,6 @@ type Runtime = {
   SelectField: TestComponent;
   ColorPickerField: TestComponent;
   StarRatingInput: TestComponent;
-  CatalogFiltersBar: TestComponent;
 };
 
 let runtimePromise: Promise<Runtime> | undefined;
@@ -88,7 +85,6 @@ function loadRuntime(): Promise<Runtime> {
       SelectField: dist.SelectField as TestComponent,
       ColorPickerField: dist.ColorPickerField as TestComponent,
       StarRatingInput: dist.StarRatingInput as TestComponent,
-      CatalogFiltersBar: dist.CatalogFiltersBar as TestComponent,
     };
   })();
   return runtimePromise;
@@ -264,7 +260,6 @@ void test("form-field fallbacks render from the voice object", async () => {
     SelectField,
     ColorPickerField,
     StarRatingInput,
-    CatalogFiltersBar,
     fixtureVoice,
   } = await loadRuntime();
 
@@ -320,32 +315,4 @@ void test("form-field fallbacks render from the voice object", async () => {
   assert.ok(stars.includes("SENT star rating"), "the group name renders from the voice object");
   assert.ok(stars.includes("SENT rate 4"), "the per-star name renders through the voice formatter");
 
-  const removableVoice = sentinelVoice(fixtureVoice, "removableField", {
-    removeLabel: "SENT remove field",
-  });
-  const removable = await renderWithVoice(
-    h(CatalogFiltersBar, {
-      searchPlaceholder: "Search",
-      search: "",
-      onSearchChange: noop,
-      // A non-default value seeds the filter as added, so its
-      // remove pairing renders.
-      filters: [
-        {
-          kind: "select",
-          id: "status",
-          label: "Status",
-          options: [{ value: "a", label: "Option A" }],
-          value: "a",
-          onChange: noop,
-          defaultValue: "",
-        },
-      ],
-    }),
-    removableVoice,
-  );
-  assert.ok(
-    removable.includes("SENT remove field"),
-    "the remove label renders from the voice object",
-  );
 });

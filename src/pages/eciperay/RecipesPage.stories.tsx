@@ -10,7 +10,6 @@ import { storyImageWide } from "../../storyFixtures.js";
 import {
   RecipesPage,
   type RecipesPageDiscoveryItem,
-  type RecipesPageFilterId,
   type RecipesPageItem,
 } from "./RecipesPage.js";
 
@@ -21,7 +20,10 @@ import {
  * "Recipes" browse, driven by fixture props. The page renders
  * the user's own material (created + shared-with-me, shared
  * items carrying their caller-supplied badge) first, then
- * public discovery content, under ONE search/filter bar.
+ * public discovery content. The page renders no search or
+ * filter UI of its own (#973 rework): search lives in the
+ * header, and filtering is expressed through the search
+ * query's syntax qualifiers.
  *
  * The own-section fixtures below mirror the retired #44 browse
  * demo's data; the discovery fixtures mirror DiscoverPage's
@@ -167,8 +169,6 @@ function RecipesPageDemo({
   isFetchingNextPage = false,
   omitDiscovery = false,
   expandedRecipeId,
-  initialActiveFilters,
-  initialFilterChooserOpen = false,
   withLeadImage = false,
 }: {
   initialSearch?: string;
@@ -184,23 +184,9 @@ function RecipesPageDemo({
   paginateOwn?: boolean;
   isFetchingNextPage?: boolean;
   expandedRecipeId?: string;
-  initialActiveFilters?: RecipesPageFilterId[];
-  initialFilterChooserOpen?: boolean;
   withLeadImage?: boolean;
 }) {
   const [search, setSearch] = useState(initialSearch);
-  const [ingredient, setIngredient] = useState("");
-  const [minCalories, setMinCalories] = useState("");
-  const [maxCalories, setMaxCalories] = useState("");
-  const [minSatiety, setMinSatiety] = useState("");
-  const [maxSatiety, setMaxSatiety] = useState("");
-  const [sort, setSort] = useState("newest");
-  const [sortDir, setSortDir] = useState("desc");
-  // The #96 collapsed-filter state, held by the demo the way the
-  // app will hold it: which filters are added, and whether the
-  // add-filter chooser is open.
-  const [activeFilters, setActiveFilters] = useState(initialActiveFilters ?? []);
-  const [filterChooserOpen, setFilterChooserOpen] = useState(initialFilterChooserOpen);
 
   // The app filters server-side; the demo filters BOTH sections'
   // fixtures by the one search text so the filtered state is
@@ -260,24 +246,6 @@ function RecipesPageDemo({
           : {})}
         search={search}
         onSearchChange={setSearch}
-        ingredient={ingredient}
-        onIngredientChange={setIngredient}
-        minCalories={minCalories}
-        onMinCaloriesChange={setMinCalories}
-        maxCalories={maxCalories}
-        onMaxCaloriesChange={setMaxCalories}
-        minSatiety={minSatiety}
-        onMinSatietyChange={setMinSatiety}
-        maxSatiety={maxSatiety}
-        onMaxSatietyChange={setMaxSatiety}
-        sort={sort}
-        onSortChange={setSort}
-        sortDir={sortDir}
-        onSortDirChange={setSortDir}
-        activeFilters={activeFilters}
-        onActiveFiltersChange={setActiveFilters}
-        filterChooserOpen={filterChooserOpen}
-        onFilterChooserOpenChange={setFilterChooserOpen}
       />
     </>
   );
@@ -286,7 +254,7 @@ function RecipesPageDemo({
 export const Default: Story = {
   // The populated unified page: own + shared (badged) recipes
   // first under "Your recipes", then public discovery content
-  // under "Discover", one search/filter bar above both.
+  // under "Discover".
   render: () => <RecipesPageDemo />,
 };
 
@@ -320,21 +288,8 @@ export const LoadingMore: Story = {
   render: () => <RecipesPageDemo isFetchingNextPage />,
 };
 
-export const FilterChooserOpen: Story = {
-  // The #96 chooser state: search + Filters button, with the
-  // add-filter options (every filter not yet added) showing.
-  render: () => <RecipesPageDemo initialFilterChooserOpen />,
-};
-
-export const WithFiltersAdded: Story = {
-  // The #96 added state: only the added filters' controls render
-  // (here Ingredient and Calories), each with its Remove control;
-  // the remaining filters stay collapsed behind the button.
-  render: () => <RecipesPageDemo initialActiveFilters={["ingredient", "calories"]} />,
-};
-
 export const ExpandedAccessory: Story = {
-  // The first recipe: the filter header plus three cards would push
+  // The first recipe: three cards would push
   // a later row's accessory below the fixed viewport, and the list
   // has no scroll step in the snapshot — the expanded row must be
   // the one visible in the initial frame.

@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { Input as TamaguiInput, View, XStack, styled } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
+import { CloseIcon } from "../../icons/CloseIcon.js";
 import { Row } from "../layout/Row.js";
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
-import { Text } from "../data/Text.js";
 import {
   SearchHelpPopover,
   type SearchHelpContent,
@@ -241,8 +241,11 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
 
 /**
  * Search input with a leading search icon (drawn shapes, not a text
- * glyph — see the note at the top of this file) and a clear (×) button
- * that appears
+ * glyph — see the note at the top of this file) and a clear button —
+ * its icon is likewise a drawn shapes/SVG glyph (the Feather x,
+ * CloseIcon at 20px, matched to the help trigger's HelpIcon beside
+ * it; the × text glyph it replaced read too small and unevenly
+ * spaced next to that icon, #973 rework) — that appears
  * when there is a value. The clear button is a real button with
  * `accessibilityLabel="Clear search"` and a 44px touch target. An optional
  * visible `label` is associated via `htmlFor`.
@@ -325,15 +328,7 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
                   accessibilityState: { disabled },
                 })}
               >
-                <Text
-                  aria-hidden
-                  style={{
-                    fontSize: tokens.typography.fontSize.lg,
-                    color: "$textMuted",
-                  }}
-                >
-                  ×
-                </Text>
+                <CloseIcon size={20} />
               </Row>
             ) : null}
             {searchHelp ? (

@@ -204,13 +204,3 @@ void test("behavior: a row without warningLabel keeps its accessible name unchan
   assert.ok(!html.includes("Has recipe warnings"), "no warning label renders");
 });
 
-void test("the bar's inlined remove pairing pairs the field with its end-aligned ghost Remove button at a 4px gap (#740)", () => {
-  const bar = readFileSync(
-    join(here, "../../..", "src", "views", "eciperay", "CatalogFiltersBar.tsx"),
-    "utf8",
-  );
-  assert.match(bar, /<Col key=\{definition\.id\} gap="xs">/);
-  assert.match(bar, /<Row right>/);
-  assert.match(bar, /ghost\s+size="sm"/);
-  assert.match(bar, /accessibilityLabel=\{`Remove \$\{definition\.label\} filter`\}/);
-});

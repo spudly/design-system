@@ -5,18 +5,12 @@ import type { LayoutChangeEvent } from "react-native";
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { isWeb } from "../../widgets/platform.js";
-import {
-  CatalogFiltersBar,
-  type CatalogFilterDefinition,
-  type CatalogPageFilterProps,
-} from "../../views/eciperay/CatalogFiltersBar.js";
 import { CatalogHeader } from "../../views/eciperay/CatalogHeader.js";
 import { DiscoveryCard, type DiscoveryCardAction } from "../../widgets/content/DiscoveryCard.js";
 import { EmptyState } from "../../views/shared/EmptyState.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SectionHeading } from "../../widgets/content/SectionHeading.js";
-import type { SelectOption } from "../../widgets/form/SelectField.js";
 import { LoadingMediaRow } from "../../widgets/feedback/LoadingMediaRow.js";
 import { ScrollSentinel } from "../../widgets/layout/ScrollSentinel.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
@@ -59,18 +53,18 @@ import { Col } from "../../widgets/layout/Col.js";
  * DiscoverPage was removed in #784 once the app adopted this
  * page — RecipesPage is the one and only browse page.
  *
- * ONE filter set covers the unified
- * collection: the single CatalogFiltersBar in the list header
- * is the only filter UI on the page, and its filter-id
- * set is the one both predecessor pages already shared. The
- * page renders NO search field (#973): search lives in the
- * header only (AppTopBar), and the page's `search` /
- * `onSearchChange` props remain the single search state the
- * header drives. The
- * page does no searching or filtering computation — the caller
- * supplies both sections' data already filtered by the one
- * search/filter state, plus the filter definitions' values and
- * change callbacks (the bar's data lives in this file, below).
+ * Filtering covers the unified collection through the search
+ * query alone (#973 rework): the page renders NO filter UI —
+ * the CatalogFiltersBar and its chooser were removed altogether
+ * because the filters live inside the search query (the #611
+ * syntax qualifiers: ingredient:, calories:, satiety:, sort:),
+ * whose discoverability is carried by the header search's
+ * syntax-help content. The page also renders NO search field
+ * (#973): search lives in the header only (AppTopBar), and the
+ * page's `search` / `onSearchChange` props remain the single
+ * search state the header drives. The page does no searching
+ * or filtering computation — the caller supplies both sections'
+ * data already filtered by the one search state.
  *
  * Section independence: each section carries its own loading /
  * error / empty state, rendered as rows of the one list. A
@@ -98,10 +92,9 @@ import { Col } from "../../widgets/layout/Col.js";
  * structural rules:
  * - #188: the list is the shared BoundedList (#119), bounded to
  *   the fixed `list` shell with `flex: 1` — its own styling,
- *   owned by BoundedList — and the filter bar renders as the
- *   list's header so it scrolls with the recipes instead of
- *   pinning above a sliver of list. The list — and therefore
- *   the focused filter input — stays mounted while either
+ *   owned by BoundedList — and the list header (the #852 lead
+ *   image, when supplied) scrolls with the recipes instead of
+ *   pinning above a sliver of list. The list stays mounted while either
  *   section loads; each section's loading state renders as
  *   that section's rows in the list — skeleton rows, never as
  *   a tree swap (#278, tranche 4: the centered-Spinner pattern
@@ -160,19 +153,9 @@ import { Col } from "../../widgets/layout/Col.js";
  * MediaRow composition owns that geometry (see its
  * `subtitleAction` slot).
  *
- * Collapsed filters (#96): the filter bar renders only a
- * small "Filters" button initially. The
- * button opens an add-filter chooser; a filter's control
- * renders only after it has been added, and each added filter
- * carries a Remove control that clears its values (through the
- * same change callbacks) and hides it again. Which filters are
- * added — and whether the chooser is open — are controlled
- * props (`activeFilters`, `filterChooserOpen`, with matching
- * change callbacks) so the app can own the state per the #49
- * architecture; when the app does not provide them, the view
- * keeps them internally, seeding the added set from any filter
- * that already carries a non-default value so a pre-filtered
- * screen never hides its own active filters.
+ * (The #96 collapsed filter bar that used to render here was
+ * removed in the #973 rework — see the filtering note above;
+ * its filter props left the page contract with it.)
  *
  * Pagination (#559): each section paginates independently
  * through its OWN instance of the shared catalog pagination
@@ -192,9 +175,6 @@ import { Col } from "../../widgets/layout/Col.js";
  * lives in the components it renders: BoundedList (the bounded
  * list, its content inset, the 12px row separation),
  * the skeleton loading rows (the loading states, #278),
- * CatalogFiltersBar
- * (the shared catalog filter bar — the page supplies its
- * filter definitions as data; the bar owns the control design),
  * SectionHeading (the section titles), DiscoveryCard (the
  * discovery rows). The own row and its rating control are the
  * shared RecipeRow composition (recipeRow.tsx, #657), built
@@ -235,35 +215,6 @@ export type RecipesPageDiscoveryItem = {
   actions?: DiscoveryCardAction[];
 };
 
-// The filter option sets are this catalog's data, passed to the
-// shared CatalogFiltersBar as filter definitions (the bar owns
-// the control design; option sets and labels are the caller's
-// data — the #311 ruling). Values stay plain strings so no app
-// type leaks into the DS: the app maps its own sort union at
-// the boundary. The sets are the ones RecipesPage and
-// DiscoverPage have always shared — the unified page keeps the
-// one set both already used. (The status option set left with
-// the status filter in #955 — eciperay #610 removed recipe
-// status entirely.)
-
-const SORT_OPTIONS: SelectOption[] = [
-  { value: "newest", label: "Newest" },
-  { value: "rating", label: "Rating" },
-  { value: "satiety", label: "Satiety" },
-  { value: "calories", label: "Calories" },
-];
-
-const SORT_DIR_OPTIONS: SelectOption[] = [
-  { value: "desc", label: "High to low" },
-  { value: "asc", label: "Low to high" },
-];
-
-/** The addable filters of the collapsed filter bar (#96). The
- * calorie and satiety ranges each count as one filter (their
- * min/max fields add and remove together), as do the Sort by /
- * Order selects. */
-export type RecipesPageFilterId = "ingredient" | "calories" | "satiety" | "sort";
-
 /** The cook-log form's submit view-model (#687). */
 export type RecipesPageCookLogFormValues = {
   rating: 1 | 2 | 3 | 4 | 5 | null;
@@ -286,7 +237,18 @@ export type RecipesPageCookLogForm = {
   secondaryLabel?: string;
 };
 
-export type RecipesPageProps = CatalogPageFilterProps<RecipesPageFilterId> & {
+/** The page's single search state (#973): driven solely by the
+ * header search (AppTopBar) — the page renders no search field
+ * and no filter UI of its own (filtering is expressed through
+ * the search query's syntax qualifiers, #611). The pair stays
+ * on the page contract because the host's one search state
+ * lives here. */
+export type RecipesPageSearchProps = {
+  search: string;
+  onSearchChange: (value: string) => void;
+};
+
+export type RecipesPageProps = RecipesPageSearchProps & {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
   /**
@@ -294,7 +256,7 @@ export type RecipesPageProps = CatalogPageFilterProps<RecipesPageFilterId> & {
    * rendered as the hero `Thumbnail` above the catalog, following
    * RecipeDetailPage's pattern. It rides in the list header so it
    * scrolls with the catalog on native and renders above the
-   * filters on web, in both variants. Absent or null, nothing
+   * catalog on web, in both variants. Absent or null, nothing
    * renders in the lead slot and the page stays text-led as
    * before — no placeholder art is baked into the design system
    * (Stephen's approved option 1 for #852).
@@ -760,8 +722,8 @@ function WebScrollSentinel({ sections }: { sections: WebScrollSentinelSection[] 
 }
 
 /**
- * Full-page unified Recipes browse view (#415): the one filter
- * bar, the own section (created + shared-with-me, preferred
+ * Full-page unified Recipes browse view (#415): the own
+ * section (created + shared-with-me, preferred
  * placement), and the discovery section in the fixed `list`
  * shell, on one scroll surface. Controlled — see the file
  * header for the contract and the layout regressions its
@@ -801,25 +763,6 @@ export function RecipesPage(props: RecipesPageProps) {
     onDiscoveryLoadMoreRetry,
     discoveryLoadMoreRetryLabel = "Try again",
     cookLogForm,
-    ingredient,
-    onIngredientChange,
-    minCalories,
-    onMinCaloriesChange,
-    maxCalories,
-    onMaxCaloriesChange,
-    minSatiety,
-    onMinSatietyChange,
-    maxSatiety,
-    onMaxSatietyChange,
-    sort,
-    onSortChange,
-    sortDir,
-    onSortDirChange,
-    activeFilters,
-    onActiveFiltersChange,
-    filterChooserOpen,
-    onFilterChooserOpenChange,
-    filtersLoading,
   } = props;
 
   // Pagination: the shared catalog pattern (#285) — the same
@@ -902,58 +845,6 @@ export function RecipesPage(props: RecipesPageProps) {
     itemCount: publicRecipes === undefined ? 0 : publicRecipes.length,
     canPaginate: variant === "public" && !publicLoading && !publicErrorMessage,
   });
-
-  // The catalog's filter definitions — this page's data in the
-  // shared bar's control shapes (see the option sets above).
-  const catalogFilters: CatalogFilterDefinition<RecipesPageFilterId>[] = [];
-  catalogFilters.push(
-    {
-      kind: "text",
-      id: "ingredient",
-      label: "Ingredient",
-      value: ingredient,
-      onChange: onIngredientChange,
-      placeholder: "e.g. chicken",
-      defaultValue: "",
-    },
-    {
-      kind: "range",
-      id: "calories",
-      label: "Calories",
-      minLabel: "Min cal",
-      maxLabel: "Max cal",
-      minValue: minCalories,
-      maxValue: maxCalories,
-      onMinChange: onMinCaloriesChange,
-      onMaxChange: onMaxCaloriesChange,
-    },
-    {
-      kind: "range",
-      id: "satiety",
-      label: "Satiety",
-      minLabel: "Min satiety",
-      maxLabel: "Max satiety",
-      minValue: minSatiety,
-      maxValue: maxSatiety,
-      onMinChange: onMinSatietyChange,
-      onMaxChange: onMaxSatietyChange,
-    },
-    {
-      kind: "sort",
-      id: "sort",
-      label: "Sort",
-      sortLabel: "Sort by",
-      sortOptions: SORT_OPTIONS,
-      sortValue: sort,
-      onSortChange,
-      defaultSortValue: "newest",
-      dirLabel: "Order",
-      dirOptions: SORT_DIR_OPTIONS,
-      dirValue: sortDir,
-      onDirChange: onSortDirChange,
-      defaultDirValue: "desc",
-    },
-  );
 
   // The unified row sequence: own section first (preferred
   // placement), then discovery. Each section contributes its
@@ -1113,43 +1004,14 @@ export function RecipesPage(props: RecipesPageProps) {
     }
   };
 
-  const filtersBar = (
-    <CatalogFiltersBar
-      filters={catalogFilters}
-      {...(activeFilters ? { activeFilters } : {})}
-      {...(onActiveFiltersChange ? { onActiveFiltersChange } : {})}
-      {...(filterChooserOpen === undefined ? {} : { filterChooserOpen })}
-      {...(onFilterChooserOpenChange ? { onFilterChooserOpenChange } : {})}
-      {...(filtersLoading === undefined ? {} : { loading: filtersLoading })}
-    />
-  );
 
-  // The signed-in catalog renders the bar bare (the public
-  // variant wraps it in CatalogHeader, inside a gapped column):
-  // the bar's Col carries a trailing Spacer for the $3 bottom
-  // separation every list row carries under itself (the rows'
-  // paddingBlockEnd rhythm), so the first section heading
-  // sits the list's 12px below the filters bar instead of flush
-  // against it. (The Spacer is the sanctioned exception here:
-  // the catalog rows own their separation individually —
-  // MediaRow's paddingBlockEnd — so no parent gap can own
-  // this one; #746.)
-  // Both signed-in layouts (the web column and the native
-  // list's header) render this one composition, so the
-  // separation holds in the loaded and loading states alike.
-  const filtersHeader = (
-    <Col>
-      {filtersBar}
-      <Spacer y="m" />
-    </Col>
-  );
 
   // The photography-led lead (#852): the hero Thumbnail above
   // the catalog when the host supplies one, nothing when it does
-  // not. The header form carries a trailing Spacer for the same
-  // $3 bottom separation the filters header carries (the rows
-  // own their separation individually, so no parent gap can own
-  // this one; #746 — same sanctioned exception as filtersHeader).
+  // not. The header form carries a trailing Spacer for the
+  // $3 bottom separation the list rows carry (the rows own
+  // their separation individually, so no parent gap can own
+  // this one; #746).
   const leadImage = leadImageUrl ? (
     <Thumbnail
       variant="hero"
@@ -1175,7 +1037,7 @@ export function RecipesPage(props: RecipesPageProps) {
           <ScreenContainer variant="list">
             <Col gap="m" px="l">
               {leadImage}
-              <CatalogHeader title={publicTitle ?? ""}>{filtersBar}</CatalogHeader>
+              <CatalogHeader title={publicTitle ?? ""} />
               {publicLoading ? (
                 <LoadingDiscoveryRows />
               ) : publicErrorMessage ? (
@@ -1224,7 +1086,7 @@ export function RecipesPage(props: RecipesPageProps) {
             ListHeaderComponent={
               <>
                 {leadHeader}
-                <CatalogHeader title={publicTitle ?? ""}>{filtersBar}</CatalogHeader>
+                <CatalogHeader title={publicTitle ?? ""} />
               </>
             }
             renderItem={({ item }) => (
@@ -1273,7 +1135,6 @@ export function RecipesPage(props: RecipesPageProps) {
         <ScreenContainer variant="list">
           <Col px="l">
             {leadHeader}
-            {filtersHeader}
             {rows.map((row) => (
               <Fragment key={recipesPageRowKey(row)}>{renderRow(row)}</Fragment>
             ))}
@@ -1307,26 +1168,20 @@ export function RecipesPage(props: RecipesPageProps) {
         <BoundedList
           separator="none"
           contentInset="page"
-          // The filter controls live inside this scroll view, so taps on
-          // them must land while the keyboard is open instead of being
-          // consumed to dismiss it.
+          // Taps on controls inside this scroll view must land while
+          // the keyboard is open instead of being consumed to
+          // dismiss it.
           keyboardShouldPersistTaps="handled"
           data={rows}
           keyExtractor={(row) => recipesPageRowKey(row)}
-          // The filters render as the list's header so they scroll
-          // together with the recipes (#188). The header sits inside
-          // the list's content container, which already supplies the
-          // horizontal padding. The list (and therefore the header)
-          // stays mounted while either section loads — a filter edit
-          // flips a section's loading flag and a tree swap would
-          // unmount the focused filter input mid-typing; the loading
-          // indicators render as the sections' own rows instead.
-          ListHeaderComponent={
-            <>
-              {leadHeader}
-              {filtersHeader}
-            </>
-          }
+          // The list header (the lead image) scrolls together with
+          // the recipes (#188). The header sits inside the list's
+          // content container, which already supplies the horizontal
+          // padding. The list stays mounted while either section
+          // loads — a tree swap would unmount it mid-load; the
+          // loading indicators render as the sections' own rows
+          // instead.
+          ListHeaderComponent={leadHeader}
           renderItem={({ item: row }) => renderRow(row)}
           onEndReached={handleListEndReached}
           onScroll={handleListScroll}
