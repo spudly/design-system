@@ -40,7 +40,7 @@ a changeset naming the list loading or error states.
 
 Open in `Pages/Eciperay/RecipesPage`: Default, Filtered, Empty,
 Loading, LoadingMore, ExpandedAccessory, OwnOnly,
-DiscoveryOnly, DiscoveryError.
+DiscoveryOnly, DiscoveryError, WithPageTitle.
 
 Since #415 this is the unified "Recipes" browse: the user's own
 material (created + shared-with-me) first under its heading,
@@ -53,7 +53,11 @@ qualifiers.
 1. There is **no** search field, Filters button, or filter
    chooser anywhere on the page, in either variant — the first
    thing under the (optional) lead image is the own section's
-   heading.
+   heading. WithPageTitle (#984): when the host supplies the
+   `title` prop, that copy renders above the own section as
+   the DS page heading (the same CatalogHeader heading the
+   public variant renders, a level-1 heading); stories
+   without a title render no page heading.
 2. Filtered ("chicken") narrows BOTH sections with the one
    search state the header drives: the own section lists its
    matching rows and the discovery section lists its matching

@@ -170,6 +170,7 @@ function RecipesPageDemo({
   omitDiscovery = false,
   expandedRecipeId,
   withLeadImage = false,
+  withPageTitle = false,
 }: {
   initialSearch?: string;
   ownRecipes?: RecipesPageItem[];
@@ -185,6 +186,7 @@ function RecipesPageDemo({
   isFetchingNextPage?: boolean;
   expandedRecipeId?: string;
   withLeadImage?: boolean;
+  withPageTitle?: boolean;
 }) {
   const [search, setSearch] = useState(initialSearch);
 
@@ -214,6 +216,7 @@ function RecipesPageDemo({
       <RecipesPage
         footer={eciperayFooterFixture}
         {...(withLeadImage ? { leadImageUrl: storyImageWide } : {})}
+        {...(withPageTitle ? { title: "Recipes" } : {})}
         ownTitle="Your recipes"
         ownRecipes={pagedOwn}
         loadingOwn={loadingOwn}
@@ -256,6 +259,14 @@ export const Default: Story = {
   // first under "Your recipes", then public discovery content
   // under "Discover".
   render: () => <RecipesPageDemo />,
+};
+
+export const WithPageTitle: Story = {
+  // Page title (#984): the signed-in host supplies its page
+  // heading as the `title` prop and the page renders it as the
+  // DS page heading (CatalogHeader) above the own section —
+  // the host no longer styles its own <h1> from DS tokens.
+  render: () => <RecipesPageDemo withPageTitle />,
 };
 
 export const WithLeadImage: Story = {
