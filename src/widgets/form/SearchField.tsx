@@ -8,11 +8,11 @@ import { Row } from "../layout/Row.js";
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
-
 import {
   SearchHelpPopover,
   type SearchHelpContent,
 } from "../overlays/SearchHelpPopover.js";
+
 import { FieldShell } from "./FieldShell.js";
 import { FieldError } from "./FieldError.js";
 
