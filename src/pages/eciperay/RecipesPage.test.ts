@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -251,8 +251,6 @@ void describe("recipesPageBoundedList", () => {
 });
 
 void describe("recipesPageNoFiltersBar", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-
   const source = readRepoFile("src/pages/eciperay/RecipesPage.tsx");
   const stories = readRepoFile("src/pages/eciperay/RecipesPage.stories.tsx");
 
