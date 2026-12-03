@@ -173,7 +173,10 @@ void test("ProfilePage composes its sections from data props in the app view's o
     assert.match(source, new RegExp(String.raw`${prop}\?:`), `${prop} is a prop`);
   }
   const beforeAt = source.indexOf("<SubscriptionView");
-  const feedbackAt = source.indexOf("{feedbackPreferenceSection ? (");
+  // #987: sections are guarded by !hasLoadError (the load-error
+  // state renders an Alert in their place), so the feedback
+  // section's render starts with that guard, not the bare prop.
+  const feedbackAt = source.indexOf("{!hasLoadError && feedbackPreferenceSection ? <FeedbackPreferenceView");
   const afterAt = source.indexOf("<TransferRecipesView");
   assert.ok(beforeAt !== -1 && beforeAt < feedbackAt && feedbackAt < afterAt, "section order");
   // Sign out is a bare intent; the session teardown is app-side.
