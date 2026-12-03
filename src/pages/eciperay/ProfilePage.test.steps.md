@@ -35,6 +35,10 @@ Open in `Pages/Eciperay/ProfilePage`: WithCoverageSections
    skeleton state, the email line is a bone, and no section
    data (plan name, display name, grant email, consent
    status) renders; Legal links and Sign Out still render.
+4. LoadError (#987): the error Alert renders with the
+   story's message and a Retry action, no section views
+   render, and the title, Legal links, and Sign Out still
+   render.
 
 **Run when:** `src/pages/eciperay/ProfilePage.tsx`, its stories, the
 four section views below, or a changeset naming ProfilePage.
