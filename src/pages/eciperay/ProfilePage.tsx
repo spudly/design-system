@@ -39,10 +39,7 @@ import {
   FamilySharingView,
   type FamilySharingViewProps,
 } from "../../views/eciperay/FamilySharingView.js";
-import {
-  ShowLessView,
-  type ShowLessViewProps,
-} from "../../views/eciperay/ShowLessView.js";
+import { ShowLessView, type ShowLessViewProps } from "../../views/eciperay/ShowLessView.js";
 
 // The section view-models live with the views (#438 Part 3);
 // the page's contract names are aliases, so consumers of the
@@ -217,11 +214,7 @@ export function ProfilePage({
           <Text variant="muted">{email}</Text>
         ) : null}
         {errorMessage ? (
-          <Alert
-            severity="error"
-            message={errorMessage}
-            {...(onRetry ? { actions: [{ label: "Retry", onPress: onRetry }] } : {})}
-          />
+          <Alert severity="error" message={errorMessage} {...(onRetry ? { actions: [{ label: "Retry", onPress: onRetry }] } : {})} />
         ) : null}
         {showcaseHref ? (
           <Button variant="secondary" href={showcaseHref}>
@@ -239,9 +232,7 @@ export function ProfilePage({
         {!hasLoadError && showLess ? <ShowLessView {...showLess} loading={!!(loading || showLess.loading)} /> : null}
         {!hasLoadError && authorDisplay ? <AuthorDisplayView {...authorDisplay} loading={!!(loading || authorDisplay.loading)} /> : null}
         {!hasLoadError && familySharing ? <FamilySharingView {...familySharing} loading={!!(loading || familySharing.loading)} /> : null}
-        {!hasLoadError && feedbackPreferenceSection ? (
-          <FeedbackPreferenceView {...feedbackPreferenceSection} loading={!!(loading || feedbackPreferenceSection.loading)} />
-        ) : null}
+        {!hasLoadError && feedbackPreferenceSection ? <FeedbackPreferenceView {...feedbackPreferenceSection} loading={!!(loading || feedbackPreferenceSection.loading)} /> : null}
         {!hasLoadError && transfer ? <TransferRecipesView {...transfer} loading={!!(loading || transfer.loading)} /> : null}
         {!hasLoadError && accountData ? <AccountDataView {...accountData} loading={!!(loading || accountData.loading)} /> : null}
         <LegalSection title="Legal">
