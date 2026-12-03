@@ -1,7 +1,7 @@
 ---
 component: CatalogHeader
 run_when:
-  - "src/views/eciperay/CatalogFiltersBar.tsx, src/views/eciperay/CatalogHeader.tsx, their stories, the catalog pages, or a changeset naming either. (namely: CatalogFiltersBar, CatalogHeader, RecipesPage)"
+  - "src/views/eciperay/CatalogHeader.tsx, its stories, the catalog pages, or a changeset naming it. (namely: CatalogHeader, RecipesPage)"
 ---
 
 # CatalogHeader — manual test steps
@@ -11,31 +11,20 @@ Run these at release finalization when a trigger below matches the
 release's changed components. The full index lives in
 `docs/manual-tests.md` (generated — do not edit it by hand).
 
-## CatalogFiltersBar & CatalogHeader
+## CatalogHeader
 
-Open in `Views/CatalogFiltersBar`: Collapsed, ChooserOpen,
-WithFiltersAdded; and `Views/CatalogHeader`: Default.
+Open in `Views/Eciperay/CatalogHeader`: Default, Loading,
+LoadingOverlay.
 
-1. Collapsed: a search field and a Filters button — nothing
-   else. The search starts empty, so there is no clear button
-   yet: type into the field and the clear button appears. There is no sorter row or
-   result count line: sorting is one of the filter definitions
-   (Sort), rendered only once added, and the bar has no result
-   count. Nothing about the filter set is built in —
-   `BarDemo` defines the filters in its own body and the
-   story's render function ignores Storybook args, so
-   changing args or controls does not change the filters.
-2. ChooserOpen: the filter chooser lists the passed-in filter
-   definitions by name (the demo's Ingredient, Calories,
-   Satiety, and Sort); a definition's controls render only
-   after it is added, not in the chooser list itself.
-3. WithFiltersAdded: each added filter renders as a removable
-   row naming its filter; its remove button visibly reads
-   "Remove" and its accessible name is `Remove <label>
-filter`; removing it returns the row to the chooser.
-4. CatalogHeader Default: the title renders as the heading
-   above the composed bar, left-aligned at the column inset.
+1. Default: the title renders as the heading above the composed
+   child, left-aligned at the column inset. (Since the #973
+   rework the catalog has no filters bar — filtering lives in
+   the search query — so the demo's child is a plain hint line
+   standing in for whatever a catalog composes under its title.)
+2. Loading: the title renders as a skeleton at the heading size;
+   the child still renders inside the loading scope.
+3. LoadingOverlay: the skeleton overlays the loaded header at
+   the same shape and size.
 
-**Run when:** `src/views/eciperay/CatalogFiltersBar.tsx`,
-`src/views/eciperay/CatalogHeader.tsx`, their stories, the catalog
-pages, or a changeset naming either.
+**Run when:** `src/views/eciperay/CatalogHeader.tsx`, its
+stories, the catalog pages, or a changeset naming it.

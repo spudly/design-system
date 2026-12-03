@@ -52,6 +52,7 @@ const ICONS: [string, string | null][] = [
   // no path literal; their data is pinned by dedicated tests below.
   ["AddIcon", null],
   ["BackIcon", "12 19 5 12 12 5"],
+  ["CloseIcon", null],
   ["CollapsedIcon", "6 9 12 15 18 9"],
   ["ErrorIcon", null],
   ["ExpandedIcon", "18 15 12 9 6 15"],
@@ -149,6 +150,15 @@ void test("each icon carries its glyph's data (official Feather, except the cust
   assert.ok(
     add.includes('"x1":"12","y1":"5","x2":"12","y2":"19"'),
     "AddIcon lost its vertical line",
+  );
+  const close = await dataOf("CloseIcon");
+  assert.ok(
+    close.includes('"x1":"18","y1":"6","x2":"6","y2":"18"'),
+    "CloseIcon lost its falling diagonal line",
+  );
+  assert.ok(
+    close.includes('"x1":"6","y1":"6","x2":"18","y2":"18"'),
+    "CloseIcon lost its rising diagonal line",
   );
   assert.ok(
     add.includes('"x1":"5","y1":"12","x2":"19","y2":"12"'),

@@ -3,7 +3,8 @@
  *
  * On the recipe browse screens (RecipesPage — since #185 the single
  * recipes-list page, serving Shared-with-me too) the filter
- * bar (the shared CatalogFiltersBar since the #119 dedupe) mixes
+ * bar (the shared catalog filter bar, removed in the #973
+ * rework) mixed
  * SearchField, TextField and SelectField — and SelectField rendered
  * its value/item text at
  * fontSize.sm (14) while every text input rendered at fontSize.md (16),
@@ -52,20 +53,18 @@ for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
   });
 }
 
-void test("the recipes page builds its filter bar from the shared field components (#67)", () => {
-  // Since #185 RecipesPage is the single recipes-list page (it also
-  // serves Shared-with-me); before that, SharedWithMePage carried an
-  // identical copy of this bar and was scanned alongside. Since the
-  // #119 dedupe the page renders the shared CatalogFiltersBar, which
-  // composes the shared fields — pin both links of that chain so the
-  // bar's fields stay the font-pinned shared components.
+void test("the recipes page renders no filter bar and no search field (#67/#973)", () => {
+  // The #973 rework removed the catalog filter bar altogether:
+  // filtering lives in the search query's syntax qualifiers, and
+  // the one search field is the header's. Pin both absences so
+  // neither surface can creep back onto the page.
   const page = codeOf("src/pages/eciperay/RecipesPage.tsx");
   assert.ok(
-    page.includes("CatalogFiltersBar"),
-    "RecipesPage filter bar should be the shared CatalogFiltersBar",
+    !page.includes("CatalogFiltersBar"),
+    "RecipesPage must not render a filter bar — it was removed in the #973 rework",
   );
-  const bar = codeOf("src/views/eciperay/CatalogFiltersBar.tsx");
-  for (const comp of ["SearchField", "SelectField", "TextField"]) {
-    assert.ok(bar.includes(comp), `CatalogFiltersBar should use the shared ${comp}`);
-  }
+  assert.ok(
+    !page.includes("SearchField"),
+    "RecipesPage must not render a SearchField — the header search is the one search field (#973)",
+  );
 });

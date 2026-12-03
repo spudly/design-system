@@ -461,10 +461,6 @@ export type Voice = {
     /** Formatter: builds one star's accessible name from its star number. */
     rateLabel: VoiceFormatter<[star: number]>;
   };
-  /** CatalogFiltersBar's added-filter remove pairing (tranche 1f; inlined from the former RemovableField widget in #740): the remove control's visible text. */
-  removableField: {
-    removeLabel: string;
-  };
   /** NutritionPanel widget (tranche 1b; label copy #722). */
   nutritionPanel: {
     perServingLabel: string;

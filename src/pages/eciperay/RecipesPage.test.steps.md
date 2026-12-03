@@ -30,7 +30,7 @@ LoadingMore.
 2. A list's error state has no wrapper component: the page
    renders the Alert component directly — check in
    `Pages/Eciperay/RecipesPage`: DiscoveryError, where the alert
-   sits under the filter bar, flush to the parent's inset.
+   sits under its section heading, flush to the parent's inset.
 
 **Run when:** a catalog page's loading or error state
 (Discover, Home, MealsHub, Recipes, ShoppingList, Tags), or
@@ -39,26 +39,25 @@ a changeset naming the list loading or error states.
 ## RecipesPage
 
 Open in `Pages/Eciperay/RecipesPage`: Default, Filtered, Empty,
-Loading, LoadingMore, FilterChooserOpen, WithFiltersAdded,
-ExpandedAccessory, OwnOnly, DiscoveryOnly, DiscoveryError.
+Loading, LoadingMore, ExpandedAccessory, OwnOnly,
+DiscoveryOnly, DiscoveryError.
 
 Since #415 this is the unified "Recipes" browse: the user's own
 material (created + shared-with-me) first under its heading,
 then public discovery content under its heading, on one scroll
-surface with ONE search field and ONE filter set above both
-sections.
+surface. Since the #973 rework the page renders NO search field
+and NO filter bar: search lives in the header only, and
+filtering is expressed through the search query's syntax
+qualifiers.
 
-1. The **Filters button is exactly as tall as the search field**
-   beside it — top and bottom edges align. There is exactly
-   **one** search field and one Filters button on the page,
-   above both section headings.
-2. Default shows only the collapsed filter affordance (no full
-   filter panel) until filters are added in WithFiltersAdded.
-   FilterChooserOpen starts with the chooser open, displaying
-   the available add-filter buttons (every filter not yet
-   added). Filtered ("chicken") narrows BOTH sections
-   with the one search: the own section lists its matching rows
-   and the discovery section lists its matching card.
+1. There is **no** search field, Filters button, or filter
+   chooser anywhere on the page, in either variant — the first
+   thing under the (optional) lead image is the own section's
+   heading.
+2. Filtered ("chicken") narrows BOTH sections with the one
+   search state the header drives: the own section lists its
+   matching rows and the discovery section lists its matching
+   card.
 3. Default: own rows render first under "Your recipes", then
    discovery cards under "Discover" (preferred placement). The
    shared-with-me rows (Arroz con Pollo, Fudgy Brownies) carry

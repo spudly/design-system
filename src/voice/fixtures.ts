@@ -358,9 +358,6 @@ export const fixtureVoice: Voice = {
     ratedLabel: (value: number) => `Rated ${value} out of 5 stars`,
     rateLabel: (star: number) => `Rate ${star} out of 5 stars`,
   },
-  removableField: {
-    removeLabel: "Remove",
-  },
   stepOverlay: {
     doneLabel: "Done",
   },
