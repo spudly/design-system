@@ -200,6 +200,12 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // components barrel, no story of its own (exercised through the
   // controls' WithError stories, like FieldShell).
   "FieldError.tsx",
+  // pageBodyBackground.ts (#971): the body-background paint seam
+  // ScreenContainer's auth variant composes — a plain utility
+  // module, not a component, not exported from the components
+  // barrel, no story of its own (exercised through the
+  // ScreenContainer stories and its contract test).
+  "pageBodyBackground.ts",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", () => {
