@@ -10,7 +10,7 @@ import { FieldError } from "./FieldError.js";
 const StyledTextArea = styled(TamaguiTextArea, {
   name: "TextAreaField",
 
-  backgroundColor: "$surface",
+  backgroundColor: "$fieldBackground",
   borderWidth: 1,
   // $textMuted, not $borderColor: input boundaries need ≥3:1 against
   // adjacent colors (WCAG 1.4.11) in both modes — see TextField.

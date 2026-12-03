@@ -25,6 +25,19 @@ const semantic = {
    * of reaching for the raw primary token.
    */
   footerBackground: tokens.colors.primary.primary7,
+  /**
+   * Field fill (#971): the background of the text-field family
+   * (TextField, TextAreaField, SearchField, SelectField,
+   * NumberStepper, AutocompletePicker's frame). Stephen's ruling:
+   * fields carry a fill of their own — white in light mode — so a
+   * field never takes the page's surface color (on Warm Harvest
+   * the fields filled with $surface, the exact cream the auth
+   * pages paint, and read as transparent). Dark mode gets the
+   * corresponding distinct fill in buildTamaguiThemes (a gray
+   * step lighter than the dark surface). Like footerBackground,
+   * components consume this role instead of a raw color.
+   */
+  fieldBackground: "#ffffff",
   /** Light tint of primary for subtle backgrounds (badges, alerts). */
   primarySubtle: tokens.colors.primary.primary2,
   /**

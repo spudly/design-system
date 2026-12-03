@@ -11,7 +11,7 @@ import { FieldError } from "./FieldError.js";
 const StyledTrigger = styled(TamaguiSelect.Trigger, {
   name: "SelectFieldTrigger",
 
-  backgroundColor: "$surface",
+  backgroundColor: "$fieldBackground",
   borderWidth: 1,
   // Input boundary: $textMuted holds ≥3:1 against page and surface in every
   // brand and mode; $borderColor fell to 1.94–2.29:1 in dark mode.

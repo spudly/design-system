@@ -11,12 +11,12 @@ import { FieldError } from "./FieldError.js";
 const StyledInput = styled(TamaguiInput, {
   name: "TextField",
 
-  backgroundColor: "$surface",
+  backgroundColor: "$fieldBackground",
   borderWidth: 1,
   // Input boundaries are functional, not decorative: WCAG 1.4.11 asks
   // ≥3:1 against adjacent colors. $borderColor falls to 1.2:1 in light
   // mode and 1.9–2.3:1 in dark, so field borders use $textMuted, which
-  // holds ≥4.5:1 against both the page background and the $surface fill
+  // holds ≥4.5:1 against both the page background and the $fieldBackground fill
   // in every brand and mode.
   borderColor: "$textMuted",
   borderRadius: tokens.radii.md,
@@ -33,7 +33,7 @@ const StyledInput = styled(TamaguiInput, {
     },
     // A field whose value differs from the version it was derived
     // from (the recipe form's parent-version diff): the warning wash
-    // REPLACES the $surface fill outright — warning step 5 border,
+    // REPLACES the $fieldBackground fill outright — warning step 5 border,
     // step 1 fill — so the two fills never combine. Semantic prop, so
     // pages pass `changed` instead of styling the field themselves
     // (#119).
