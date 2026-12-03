@@ -166,6 +166,10 @@ function loadRuntime(): Promise<Runtime> {
     };
     const tamaguiModule: Record<string, unknown> = await import("tamagui");
     const dist: Record<string, unknown> = await loadInternalDist();
+    const bodyModule = (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -173,7 +177,8 @@ function loadRuntime(): Promise<Runtime> {
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       eciperayTheme: dist.eciperayTheme,
-      applyPageBackgroundToBody: dist.applyPageBackgroundToBody as Runtime["applyPageBackgroundToBody"],
+      applyPageBackgroundToBody:
+        bodyModule.applyPageBackgroundToBody as Runtime["applyPageBackgroundToBody"],
       ScreenContainer: dist.ScreenContainer as Runtime["ScreenContainer"],
     };
   })();

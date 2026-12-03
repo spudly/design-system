@@ -6,6 +6,7 @@ import { tokens } from "../../tokens/index.js";
 
 import { Col } from "./Col.js";
 import type { ColProps } from "./Col.js";
+import { applyPageBackgroundToBody } from "./pageBodyBackground.js";
 
 export type ScreenContainerProps = Omit<ColProps, "gap"> & {
   /**
@@ -149,31 +150,6 @@ const boundedFlexProps = { grow: true, shrink: true } as const;
  * the bounded height the form pages' inner scroll region needs.
  */
 const defaultFlexProps = { grow: true } as const;
-
-/**
- * Paint the page background on the document body itself (#971).
- *
- * Stephen's ruling (2026-12-03): a page background sits on the
- * <body> element at full viewport height — painting a taller
- * inner element instead does not cover overscroll and breaks
- * the moment the shell geometry changes. This is the DS's owned
- * seam for that paint on web: it sets the body's background
- * color and returns a function restoring the previous value.
- * Outside a DOM (SSR, native) it is a no-op.
- */
-export function applyPageBackgroundToBody(color: string): () => void {
-  const doc = (
-    globalThis as {
-      document?: { body?: { style: { backgroundColor: string } } };
-    }
-  ).document;
-  if (!doc?.body) return () => undefined;
-  const previous = doc.body.style.backgroundColor;
-  doc.body.style.backgroundColor = color;
-  return () => {
-    doc.body.style.backgroundColor = previous;
-  };
-}
 
 /**
  * The auth variant's body paint (#971): while an auth shell is

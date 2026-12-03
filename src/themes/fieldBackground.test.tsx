@@ -84,50 +84,6 @@ void test("the registered themes carry the field fill in both modes (#971)", () 
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  VoiceProvider: import("react").ComponentType<{ voice?: unknown; children?: ReactNode }>;
-  fixtureVoice: unknown;
-  fields: Record<string, TestComponent>;
-};
-
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
-    const full = (await loadInternalDist()) as Record<string, unknown>;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
-      VoiceProvider: voiceModule.VoiceProvider as Runtime["VoiceProvider"],
-      fixtureVoice: voiceFixtures.fixtureVoice,
-      fields: {
-        TextField: full.TextField as TestComponent,
-        TextAreaField: full.TextAreaField as TestComponent,
-        SearchField: full.SearchField as TestComponent,
-        SelectField: full.SelectField as TestComponent,
-        NumberStepper: full.NumberStepper as TestComponent,
-        AutocompletePicker: full.AutocompletePicker as TestComponent,
-      },
-    };
-  })();
-  return runtimePromise;
-}
-
 const noop = () => null;
 
 function fieldElement(name: string, Field: TestComponent): ReactNode {
@@ -155,13 +111,25 @@ function fieldElement(name: string, Field: TestComponent): ReactNode {
 }
 
 async function renderField(name: string, defaultTheme: string) {
-  const { renderToString, TamaguiProvider, VoiceProvider, fixtureVoice, fields } =
-    await loadRuntime();
-  const Field = fields[name];
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: (element: ReactNode) => string;
+  };
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, TestComponent>;
+  const { VoiceProvider } = (await import("../../dist/voice/index.js")) as Record<
+    string,
+    TestComponent
+  >;
+  const { fixtureVoice } = (await import("../../dist/voice/fixtures.js")) as {
+    fixtureVoice: unknown;
+  };
+  const full = (await loadInternalDist()) as Record<string, unknown>;
+  const Field = full[name] as TestComponent;
   assert.ok(Field, `${name} must be exported from the internal dist`);
-  const config = createTamaguiConfig(eciperayTheme);
   return renderToString(
-    <TamaguiProvider config={config} defaultTheme={defaultTheme}>
+    <TamaguiProvider
+      config={createTamaguiConfig(eciperayTheme)}
+      defaultTheme={defaultTheme}
+    >
       <VoiceProvider voice={fixtureVoice}>{fieldElement(name, Field)}</VoiceProvider>
     </TamaguiProvider>,
   );
