@@ -36,11 +36,13 @@ NotFound, Unavailable.
    be private or no longer available.", centered horizontally
    and vertically on the surface; Unavailable shows "Recipe
    unavailable" / "This recipe link is invalid or has expired."
-4. Overview: on SignedOut the title, description, stat band,
-   and tag pills stack — 16px between blocks — and the tag
-   pills carry their named colors. SignedOutMinimal shows the
-   title and the Servings stat only: no description, Prep/Cook
-   stats, or tag row.
+4. Overview: on SignedOut the hero photo renders first, then
+   the stat pill, the serif title, the description, and the
+   tag pills stack — 16px between blocks — and the tag pills
+   carry their named colors; the CTA bar renders below the
+   overview, never above the photo. SignedOutMinimal shows the
+   Servings stat pill and the title only: no description,
+   Prep/Cook stats, or tag row.
 5. Ingredients: the SignedOutIngredients story opens with the
    "Heavy cream" row already marked missing — the row is dimmed
    and the substitutions panel shows below the list. Tapping

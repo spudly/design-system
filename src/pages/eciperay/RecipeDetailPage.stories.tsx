@@ -633,6 +633,11 @@ function RecipeDetailGuestDemo({
       title: isFull ? recipeDetailFixture.title : "Weeknight Tomato Pasta",
       ...(isFull
         ? {
+            // The guest story carries the same hero photo as the
+            // owner story (#974: the public page's first screen is
+            // the photo — a guest fixture without one cannot show
+            // the direction's composition).
+            imageUrl: storyImageRecipeHero,
             description:
               "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
             prepTimeLabel: "15m",

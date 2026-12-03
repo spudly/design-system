@@ -1,20 +1,23 @@
 /**
  * Contract test for RecipeOverviewPanel
  * (spudly/design-system#119), a recipe's overview header block —
- * hero image, title, status badge, description, metadata badge, tag
- * row — shared by the two recipe surfaces, which each carried it
- * inline before it moved here. Its invariants: the hero renders
- * only with an image (through Thumbnail's hero frame), the
- * status badge is the shared Badge fed a tone and label
- * the caller resolved from its own status vocabulary (the panel
- * owns no status map — status words are caller data, #119
+ * hero image, metadata badge, title, status badge, description,
+ * tag row — shared by the two recipe surfaces, which each
+ * carried it inline before it moved here. Its invariants: the
+ * hero renders only with an image (through Thumbnail's hero
+ * frame), the status badge is the shared Badge fed a tone and
+ * label the caller resolved from its own status vocabulary (the
+ * panel owns no status map — status words are caller data, #119
  * dedupe), the stats compose the MetadataBadge with
  * conditional Prep and Cook parts, and tags render through
  * TagList (Badge's color form, #207). Since #364 the title
- * also carries Text's `heading` treatment — level-1 heading
- * semantics on web with its rendered appearance unchanged —
- * pinned below together with the check that neither recipe
- * surface gains a second level-1 heading.
+ * also carries Text's `heading` treatment (level-1 heading
+ * semantics on web); since #974 the blocks render in the visual
+ * direction's order (hero, ONE meta pill, title, description)
+ * and the title takes the heading variant's own serif display
+ * treatment with no instance overrides — both pinned below
+ * together with the check that neither recipe surface gains a
+ * second level-1 heading.
  *
  * Source scan plus a dist export check, like the other component
  * contract tests. The dist import needs the harness's
@@ -85,16 +88,46 @@ void test("the panel composes the shared building blocks with its conditional co
   assert.ok(!panelCode.includes("{tag.color}22"), "no inline tag tint");
 });
 
-void test("the title carries level-1 heading semantics with unchanged rendering (#364)", () => {
+void test("the blocks render in the visual direction's order: hero, meta pill, title, description (#974)", () => {
+  // #974 (Stephen, 2026-12-03): the first screen is dominated by
+  // the hero photo with title + meta visible — the ONE quiet
+  // meta pill renders directly under the hero, before the
+  // title, exactly as the owner form's overview composes it.
+  const sequence = [
+    "<Thumbnail src={imageUrl} />",
+    "<MetadataBadge parts={metadataParts} />",
+    '<Text variant="heading">{title}</Text>',
+    "<Text>{description}</Text>",
+  ];
+  let lastAt = -1;
+  for (const marker of sequence) {
+    const at = panelCode.indexOf(marker);
+    assert.ok(at > lastAt, `overview blocks must render in direction order: ${marker} after the previous`);
+    lastAt = at;
+  }
+});
+
+void test("the title carries level-1 heading semantics in the serif display treatment (#364, #974)", () => {
   // The title Text takes the `heading` variant — the level-1
-  // treatment — while its explicit fontSize (2xl) / fontWeight
-  // (bold) instance props keep pinning the appearance the plain
-  // Text rendered with, so the move is semantics-only (the #263
-  // pattern).
+  // treatment — with NO instance overrides (#974): the variant's
+  // registered `display` family (serif under Warm Harvest, the
+  // design brief's cookbook title face), its display weight
+  // scale, and the theme text ink govern the rendering, matching
+  // the owner form's `display`-variant title. The pre-#974
+  // fontSize/fontWeight/color props pinned a smaller raw-gray
+  // numeric-bold rendering and must not come back.
   assert.match(
     panelCode,
-    /<Text\s+variant="heading"\s+fontSize=\{tokens\.typography\.fontSize\["2xl"\]\}\s+fontWeight=\{tokens\.typography\.fontWeight\.bold\}/,
-    "the title is a heading-variant Text with its 2xl/bold appearance pinned",
+    /<Text variant="heading">\{title\}<\/Text>/,
+    "the title is a bare heading-variant Text (the variant owns its treatment)",
+  );
+  assert.ok(
+    !panelCode.includes("fontWeight.bold"),
+    "the title must not pin a raw numeric bold weight over the display scale",
+  );
+  assert.ok(
+    !panelCode.includes("gray10"),
+    "the title must not pin a raw gray ramp color over the theme text ink",
   );
   assert.equal(
     panelCode.match(/variant="heading"/g)?.length,

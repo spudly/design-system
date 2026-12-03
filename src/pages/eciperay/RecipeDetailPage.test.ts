@@ -639,8 +639,8 @@ void test("guest mode: one ScrollShell inside the landmark, sections in the publ
     "the guest scroll renders inside the page's main landmark (#366/#473)",
   );
   const sequence = [
-    "<CtaBar",
     "<OverviewSection",
+    "<CtaBar",
     "<SectionHeading>Ingredients</SectionHeading>",
     "<IngredientsSection",
     "<SectionHeading>Instructions</SectionHeading>",
