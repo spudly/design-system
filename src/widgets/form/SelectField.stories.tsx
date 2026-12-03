@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
-import { SelectField } from "./SelectField.js";
+import { SelectField, type SelectOption } from "./SelectField.js";
 
 const meta: Meta<typeof SelectField> = {
   title: "Widgets/Form/SelectField",
@@ -18,7 +18,7 @@ const meta: Meta<typeof SelectField> = {
 export default meta;
 type Story = StoryObj<typeof SelectField>;
 
-const statusOptions = [
+const statusOptions: SelectOption[] = [
   { value: "draft", label: "Draft" },
   { value: "evolving", label: "Evolving" },
   { value: "final", label: "Final" },

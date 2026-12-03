@@ -1181,7 +1181,11 @@ export function RecipesPage(props: RecipesPageProps) {
           // loads — a tree swap would unmount it mid-load; the
           // loading indicators render as the sections' own rows
           // instead.
-          ListHeaderComponent={leadHeader}
+          ListHeaderComponent={
+            <>
+              {leadHeader}
+            </>
+          }
           renderItem={({ item: row }) => renderRow(row)}
           onEndReached={handleListEndReached}
           onScroll={handleListScroll}

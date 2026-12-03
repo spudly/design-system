@@ -16,6 +16,7 @@ export {
   type RecipesPageDiscoveryItem,
   type RecipesPageItem,
   type RecipesPageProps,
+  type RecipesPageSearchProps,
   type RecipesPageCookLogForm,
   type RecipesPageCookLogFormValues,
 } from "./eciperay/RecipesPage.js";
