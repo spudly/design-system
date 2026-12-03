@@ -37,9 +37,14 @@ type PageModule = {
 
 async function loadPage(): Promise<PageModule> {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../../../dist/widgets/content/BigFooter.js");
-  const page: Record<string, unknown> =
-    await import("../../../dist/pages/memorize/MemorizeSettingsPage.js");
+  const shell = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+    string,
+    unknown
+  >;
+  const page = (await import("../../../dist/pages/memorize/MemorizeSettingsPage.js")) as Record<
+    string,
+    unknown
+  >;
   return { ...dist, BigFooterShell: shell.BigFooterShell, ...page } as PageModule;
 }
 

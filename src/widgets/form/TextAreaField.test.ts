@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
 
 void test("TextAreaField is exported and MultilineField is gone (#180)", () => {
   assert.equal(typeof dist.TextAreaField, "function", "TextAreaField must be exported");

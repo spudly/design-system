@@ -19,7 +19,7 @@ import { readCode } from "../../../test/sourceRead.js";
 const code = readCode("src/views/eciperay/LogEntryCard.tsx");
 
 void test("LogEntryCard is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/views/index.js");
+  const dist = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.LogEntryCard,
     "function",

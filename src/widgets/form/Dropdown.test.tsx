@@ -248,8 +248,10 @@ void test("only the corners that touch are squared: the aligned corner always, t
 void test("touchingCornerRadii squares only the corners that touch, for every edge/alignment combination (#474)", async () => {
   // Behavioral, against the built module (the source scans above
   // cannot catch the helper returning the wrong corners).
-  const dropdownModule: Record<string, unknown> =
-    await import("../../../dist/widgets/form/Dropdown.js");
+  const dropdownModule = (await import("../../../dist/widgets/form/Dropdown.js")) as Record<
+    string,
+    unknown
+  >;
   const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
   // Far corner does not touch: only the aligned corner on the
   // touching edge.
@@ -283,8 +285,10 @@ void test("farCornerTouches judges each element's far corner against the other's
   // trigger each compose the two helpers with their own width
   // first: the panel farCornerTouches(panelWidth, triggerWidth),
   // the trigger farCornerTouches(triggerWidth, panelWidth).
-  const dropdownModule: Record<string, unknown> =
-    await import("../../../dist/widgets/form/Dropdown.js");
+  const dropdownModule = (await import("../../../dist/widgets/form/Dropdown.js")) as Record<
+    string,
+    unknown
+  >;
   const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
   const farCornerTouches = dropdownModule.farCornerTouches as FarCornerTouchesFn;
   // The predicate itself: an element's far corner touches iff its

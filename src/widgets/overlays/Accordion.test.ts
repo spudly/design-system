@@ -41,7 +41,7 @@ import { test } from "node:test";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 
-const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js");
+const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
 
 const accordion = codeOf("src/widgets/overlays/Accordion.tsx");
 const section = codeOf("src/widgets/overlays/AccordionSection.tsx");

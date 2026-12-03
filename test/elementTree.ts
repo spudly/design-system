@@ -12,7 +12,7 @@
 
 export type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
 
-export type TestProps = {
+type TestProps = {
   children?: TestNode;
   renderItem: (arg: { item: unknown }) => TestElement;
   keyExtractor: (item: unknown) => string;

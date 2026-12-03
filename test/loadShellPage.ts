@@ -14,13 +14,13 @@ export async function loadShellPage<T extends Record<string, unknown> = Record<s
   options?: { withList?: boolean },
 ): Promise<T> {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = await import("../dist/widgets/content/BigFooter.js");
+  const shell = (await import("../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
   const page: Record<string, unknown> = (await import(`../dist/${pageRel}`)) as Record<
     string,
     unknown
   >;
   if (options?.withList) {
-    const list: Record<string, unknown> = await import("../dist/pages/shared/BoundedList.js");
+    const list = (await import("../dist/pages/shared/BoundedList.js")) as Record<string, unknown>;
     return {
       ...dist,
       BigFooterShell: shell.BigFooterShell,

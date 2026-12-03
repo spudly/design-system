@@ -47,8 +47,10 @@ let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const labelRowModule: Record<string, unknown> =
-      await import("../../../dist/widgets/data/LabelRow.js");
+    const labelRowModule = (await import("../../../dist/widgets/data/LabelRow.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,

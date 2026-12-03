@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "./internalDist.js";
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 async function loadSsrCoreImpl() {
   const reactModule = await import("react");
@@ -52,8 +52,8 @@ export function loadSsrCore(): Promise<SsrCore> {
 }
 
 async function loadVoiceRuntimeImpl() {
-  const voiceFixtures: Record<string, unknown> = await import("../dist/voice/fixtures.js");
-  const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js");
+  const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+  const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
   return {
     VoiceProvider: voiceModule.VoiceProvider as TestComponent,
     fixtureVoice: voiceFixtures.fixtureVoice,
