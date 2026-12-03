@@ -154,23 +154,30 @@ const FIELD_NAMES = [
   "AutocompletePicker",
 ];
 
-void test("SSR: the field family renders with the white field fill in light mode (#971)", async () => {
+void test("SSR: the field family renders with the field fill in light mode (#971)", async () => {
+  // Tamagui emits theme colors as CSS variables: the rendered
+  // declaration is `background-color: var(--fieldBackground)`,
+  // and the light theme defines that variable as white (pinned
+  // by the contract tests above). Before #971 the same render
+  // carried var(--surface) — the exact cream the auth pages
+  // paint, so the fields read as transparent.
   for (const name of FIELD_NAMES) {
     const html = await renderField(name, "light");
     assert.ok(
-      renderedBackgrounds(html).includes("#ffffff"),
-      `${name} must render with the white $fieldBackground fill in light mode — the fields filled with $surface before #971, the exact cream the auth pages paint, so they read as transparent`,
+      renderedBackgrounds(html).includes("var(--fieldBackground)"),
+      `${name} must render with the $fieldBackground fill in light mode (white per the theme contract) — not the page's $surface`,
     );
   }
 });
 
-void test("SSR: the field family renders with the distinct dark field fill in dark mode (#971)", async () => {
-  const darkFill = createTamaguiConfig(eciperayTheme).themes.dark.fieldBackground.val;
+void test("SSR: the field family renders with the field fill in dark mode (#971)", async () => {
+  // Same rendered role; the dark theme defines the variable as
+  // the distinct gray step pinned by the contract tests above.
   for (const name of FIELD_NAMES) {
     const html = await renderField(name, "dark");
     assert.ok(
-      renderedBackgrounds(html).includes(darkFill),
-      `${name} must render with the dark $fieldBackground fill (${darkFill}) in dark mode, distinct from the dark surface and background`,
+      renderedBackgrounds(html).includes("var(--fieldBackground)"),
+      `${name} must render with the $fieldBackground fill in dark mode (the distinct dark step per the theme contract) — not the page's $surface`,
     );
   }
 });

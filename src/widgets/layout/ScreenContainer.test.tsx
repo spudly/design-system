@@ -329,8 +329,8 @@ void test("SSR: the auth shell paints the theme surface, with no viewport-height
   const html = await renderShellThemed({ variant: "auth" }, eciperayTheme, "light");
   assert.equal(
     renderedBackground(html, "ScreenContainer"),
-    "#fbf4e8",
-    "the auth shell's rendered background is the Warm Harvest surface — the same color the body paint carries (#971)",
+    "var(--surface)",
+    "the auth shell's rendered background is the theme surface role (Tamagui emits theme colors as CSS variables; the Warm Harvest light surface is #fbf4e8) — the same role the body paint carries onto the body element (#971)",
   );
   assert.deepEqual(
     renderedMinHeights(html, "ScreenContainer"),

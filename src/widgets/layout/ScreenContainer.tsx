@@ -162,7 +162,8 @@ const defaultFlexProps = { grow: true } as const;
  */
 function useAuthBodyBackground(active: boolean) {
   const theme = useTheme();
-  const surface = typeof theme.surface.val === "string" ? theme.surface.val : undefined;
+  const surfaceVariable = theme.surface as { val?: unknown } | undefined;
+  const surface = typeof surfaceVariable?.val === "string" ? surfaceVariable.val : undefined;
   useEffect(() => {
     if (!active || !isWeb || surface === undefined) {
       return;
