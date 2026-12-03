@@ -170,7 +170,7 @@ void describe("recipesPageBoundedList", () => {
     assert.match(
       code,
       /keyboardShouldPersistTaps="handled"/,
-      "filter controls live in the list header — taps must land with the keyboard open",
+      "controls live in this scroll view — taps must land with the keyboard open",
     );
   });
 
@@ -178,8 +178,7 @@ void describe("recipesPageBoundedList", () => {
     // Since #415 the list's data is the unified row sequence: a
     // section's loading flag swaps only that section's rows for
     // its skeleton rows — the DATA is never emptied and the list
-    // never unmounts, so the focused filter input survives a
-    // filter edit mid-typing (the #188 rule, per-section now).
+    // never unmounts (the #188 rule, per-section now).
     // Since #278 tranche 4 the rows are skeletons, not spinners.
     assert.match(
       code,
@@ -203,13 +202,8 @@ void describe("recipesPageBoundedList", () => {
     );
     assert.match(
       code,
-      /ListHeaderComponent=\{\s*<>\s*\{leadHeader\}\s*\{filtersHeader\}\s*<\/>\s*\}/,
-      "the one filter bar renders as the native list's header (below the #852 lead image), so it scrolls with the recipes (web renders it in page flow, #547)",
-    );
-    assert.match(
-      code,
-      /const filtersHeader = \(\s*<Col>\s*\{filtersBar\}\s*<Spacer y="m" \/>/,
-      "the bar's Col + Spacer carries the $3 bottom separation, so the first section heading sits the list's 12px below the search bar in both layouts",
+      /ListHeaderComponent=\{\s*<>\s*\{leadHeader\}\s*<\/>\s*\}/,
+      "the native list's header is the #852 lead image only — no filter bar renders on the page (#973 rework)",
     );
   });
 
@@ -258,7 +252,7 @@ void describe("recipesPageBoundedList", () => {
   });
 });
 
-void describe("recipesPageCollapsedFilters", () => {
+void describe("recipesPageNoFiltersBar", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const pagesDir = join(here, "../../..", "src", "pages");
   const source = readFileSync(join(pagesDir, "eciperay", "RecipesPage.tsx"), "utf8");
@@ -266,86 +260,37 @@ void describe("recipesPageCollapsedFilters", () => {
 
   const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
-  void test("the collapsed-filter contract props are declared", () => {
-    assert.match(
-      code,
-      /export type RecipesPageFilterId = "ingredient" \| "calories" \| "satiety" \| "sort";/,
-      "RecipesPageFilterId must enumerate the four addable filters (status left in #955)",
+  void test("the page renders no filter bar and no search field (#973 rework)", () => {
+    assert.ok(
+      !code.includes("CatalogFiltersBar"),
+      "CatalogFiltersBar was removed altogether — filtering lives in the search query's syntax qualifiers (#611)",
     );
-    assert.match(code, /CatalogPageFilterProps<RecipesPageFilterId>/);
-    const barSource = readFileSync(
-      join(here, "../../../src/views/eciperay/CatalogFiltersBar.tsx"),
-      "utf8",
+    assert.ok(
+      !code.includes("<SearchField"),
+      "the page renders no search field of its own — search lives in the header (#973)",
     );
-    assert.match(barSource, /activeFilters\?: FilterId\[\];/);
-    assert.match(barSource, /onActiveFiltersChange\?: \(filters: FilterId\[\]\) => void;/);
-    assert.match(barSource, /filterChooserOpen\?: boolean;/);
-    assert.match(barSource, /onFilterChooserOpenChange\?: \(open: boolean\) => void;/);
-  });
-
-  void test("the page renders the shared CatalogFiltersBar with its search copy", () => {
-    assert.match(code, /<CatalogFiltersBar/);
-    assert.match(code, /publicSearchPlaceholder : "Search recipes/);
-    assert.match(code, /filters=\{catalogFilters\}/);
-    assert.match(code, /\{\.\.\.\(activeFilters \? \{ activeFilters \} : \{\}\)\}/);
-    assert.match(code, /\{\.\.\.\(onActiveFiltersChange \? \{ onActiveFiltersChange \} : \{\}\)\}/);
-    assert.match(
-      code,
-      /\{\.\.\.\(filterChooserOpen === undefined \? \{\} : \{ filterChooserOpen \}\)\}/,
+    assert.ok(
+      !code.includes("activeFilters"),
+      "the collapsed-filter contract props left the page with the bar",
     );
-    assert.match(
-      code,
-      /\{\.\.\.\(onFilterChooserOpenChange \? \{ onFilterChooserOpenChange \} : \{\}\)\}/,
+    assert.ok(
+      !code.includes("filterChooserOpen"),
+      "the add-filter chooser left the page with the bar",
     );
   });
 
-  void test("the page supplies its four filters as definitions, in chooser order", () => {
-    // No status filter (#955): recipe status is removed
-    // entirely, so neither the filter definition nor its props
-    // remain.
-    assert.ok(!code.includes("statusFilter"), "the status filter props are gone (#955)");
-    assert.ok(!code.includes("STATUS_OPTIONS"), "the status option set is gone (#955)");
-    assert.ok(!code.includes('id: "status"'), "no status filter definition remains (#955)");
-    // Ingredient: free text with the page's placeholder.
-    assert.match(code, /kind: "text",\s*id: "ingredient",\s*label: "Ingredient",/);
-    assert.match(code, /placeholder: "e\.g\. chicken",/);
-    assert.match(code, /defaultValue: "",/);
-    // Calories and satiety: one range filter each, min/max labels.
-    assert.match(code, /kind: "range",\s*id: "calories",\s*label: "Calories",/);
-    assert.match(code, /minLabel: "Min cal",\s*maxLabel: "Max cal",/);
-    assert.match(code, /kind: "range",\s*id: "satiety",\s*label: "Satiety",/);
-    assert.match(code, /minLabel: "Min satiety",\s*maxLabel: "Max satiety",/);
-    // Sort: the Sort by / Order pair with the page's defaults.
-    assert.match(code, /kind: "sort",\s*id: "sort",\s*label: "Sort",/);
-    assert.match(code, /sortLabel: "Sort by",/);
-    assert.match(code, /sortOptions: SORT_OPTIONS,/);
-    assert.match(code, /defaultSortValue: "newest",/);
-    assert.match(code, /dirLabel: "Order",/);
-    assert.match(code, /dirOptions: SORT_DIR_OPTIONS,/);
-    assert.match(code, /defaultDirValue: "desc",/);
+  void test("the page's search contract is the single search/onSearchChange pair", () => {
+    assert.match(code, /export type RecipesPageSearchProps = \{/);
+    assert.match(code, /search: string;/);
+    assert.match(code, /onSearchChange: \(value: string\) => void;/);
+    assert.match(code, /export type RecipesPageProps = RecipesPageSearchProps & \{/);
   });
 
-  void test("the page carries no filter-bar implementation of its own (#119 dedupe)", () => {
-    for (const retired of [
-      "RecipesFiltersBar",
-      "NumberFilter",
-      "FILTER_LABELS",
-      "ALL_FILTER_IDS",
-    ]) {
-      assert.ok(
-        !code.includes(retired),
-        `${retired} was the in-page bar's machinery — the shared CatalogFiltersBar owns it now and it must not come back`,
-      );
-    }
-  });
-
-  void test("stories cover the initial, chooser-open and filters-added states", () => {
+  void test("stories carry no filter-bar states", () => {
     assert.match(stories, /export const Default/);
-    assert.match(stories, /export const FilterChooserOpen/);
-    assert.match(stories, /export const WithFiltersAdded/);
-    assert.match(stories, /initialActiveFilters=\{\["ingredient", "calories"\]\}/);
-    assert.match(stories, /activeFilters=\{activeFilters\}/);
-    assert.match(stories, /filterChooserOpen=\{filterChooserOpen\}/);
+    assert.ok(!stories.includes("FilterChooserOpen"), "the chooser-open story left with the bar");
+    assert.ok(!stories.includes("WithFiltersAdded"), "the filters-added story left with the bar");
+    assert.ok(!stories.includes("activeFilters"), "the stories pass no filter state to the page");
   });
 });
 
@@ -818,23 +763,16 @@ void describe("recipesPageUnified", () => {
     );
   });
 
-  void test("exactly one search/filter bar covers the unified collection", () => {
-    assert.equal(
-      countOccurrences(code, "<CatalogFiltersBar"),
-      1,
-      "exactly one CatalogFiltersBar may render — a second bar is the two-surface problem #415 removes",
-    );
+  void test("no search or filter bar renders on the page in either variant (#973 rework)", () => {
     assert.equal(
       countOccurrences(code, "CatalogFiltersBar"),
-      3,
-      "the name appears only as the import, its module path, and the one render — no second bar composition",
+      0,
+      "the filter bar was removed altogether — filtering lives in the search query",
     );
-    assert.match(
-      code,
-      /export type RecipesPageFilterId = "ingredient" \| "calories" \| "satiety" \| "sort";/,
-      "the filter-id set is the one both predecessor pages shared, minus status (#955)",
+    assert.ok(
+      !code.includes("<SearchField"),
+      "no page-level search field remains in either variant (#973)",
     );
-    assert.match(code, /publicSearchPlaceholder : "Search recipes/);
   });
 
   void test("shared items carry their caller-supplied badge inside the own section", () => {

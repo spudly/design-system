@@ -224,7 +224,7 @@ void test("the filter-bar shells are exported from the built internal components
   assert.equal(
     dist.FilterBar,
     undefined,
-    "FilterBar was this tranche's local shell — the #119 dedupe subsumed it into CatalogFiltersBar and it must not survive as package API",
+    "FilterBar was this tranche's local shell — the #119 dedupe subsumed it into the shared catalog filter bar (itself removed in the #973 rework) and it must not survive as package API",
   );
   assert.equal(
     dist.SearchRow,

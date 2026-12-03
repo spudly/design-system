@@ -10,6 +10,7 @@ import { Button } from "../actions/Button.js";
 import { LinkOverlay } from "../linkOverlay.js";
 import { Text } from "../data/Text.js";
 import { SearchField } from "../form/SearchField.js";
+import type { SearchHelpContent } from "../overlays/SearchHelpPopover.js";
 
 import { PageContentColumn } from "./PageContentColumn.js";
 import { Row } from "./Row.js";
@@ -179,6 +180,15 @@ export type AppTopBarSearch = {
   value: string;
   /** Controlled change out — the SearchField contract. */
   onValueChange: (value: string) => void;
+  /**
+   * Optional search-syntax help (#973): when supplied, the
+   * header search renders SearchField's in-field help trigger
+   * opening the SearchHelpPopover with this content — the
+   * header search is the one search field, so its syntax help
+   * lives where the user types. Host-supplied data, like the
+   * placeholder; when absent, no trigger renders.
+   */
+  searchHelp?: SearchHelpContent;
   /**
    * Submit (Enter in the field). A callback, not an href: the
    * destination is built from the term typed at runtime, so no
@@ -424,6 +434,7 @@ export function AppTopBar({
               value={search.value}
               onChangeText={search.onValueChange}
               onSubmitEditing={search.onSubmit}
+              {...(search.searchHelp === undefined ? null : { searchHelp: search.searchHelp })}
               {...(search.placeholder === undefined ? null : { placeholder: search.placeholder })}
               {...platformAccessibilityProps({ accessibilityLabel: search.label })}
             />

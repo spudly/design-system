@@ -9,6 +9,7 @@ export { EyeIcon } from "./EyeIcon.js";
 export { EyeOffIcon } from "./EyeOffIcon.js";
 export { ErrorIcon } from "./ErrorIcon.js";
 export { FeedbackIcon } from "./FeedbackIcon.js";
+export { CloseIcon } from "./CloseIcon.js";
 export { HelpIcon } from "./HelpIcon.js";
 export { HomeIcon } from "./HomeIcon.js";
 export { InfoIcon } from "./InfoIcon.js";

@@ -23,11 +23,6 @@ export {
   type ShowLessViewProps,
 } from "./eciperay/ShowLessView.js";
 export { AccountDataView, type AccountDataViewProps } from "./eciperay/AccountDataView.js";
-export {
-  CatalogFiltersBar,
-  type CatalogFilterDefinition,
-  type CatalogFiltersBarProps,
-} from "./eciperay/CatalogFiltersBar.js";
 export { BulkSelectToolbar, type BulkSelectToolbarProps } from "./eciperay/BulkSelectToolbar.js";
 export { CatalogHeader, type CatalogHeaderProps } from "./eciperay/CatalogHeader.js";
 export {
