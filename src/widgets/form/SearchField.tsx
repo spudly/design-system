@@ -13,7 +13,6 @@ import {
   SearchHelpPopover,
   type SearchHelpContent,
 } from "../overlays/SearchHelpPopover.js";
-
 import { FieldShell } from "./FieldShell.js";
 import { FieldError } from "./FieldError.js";
 
