@@ -19,7 +19,7 @@ Default, NoSelection, SaveError, Loading. Open in
 `Pages/Eciperay/MealPlanFormPage`: Default, NoSelection.
 
 1. RecipeFormPage Default: Title, the Status toggle buttons,
-   Description with its "Generate with AI" action, the Servings
+   Description with its "Generate" action, the Servings
    / Prep / Cook fields in one equal-width EqualColumns row,
    image, Source URL, the selectable Tag badges, the
    Ingredients and Instructions slots, and the

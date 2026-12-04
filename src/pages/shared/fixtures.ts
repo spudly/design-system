@@ -445,13 +445,13 @@ export const homeFixture = {
 export const landingFixture = {
   heroTitle: "Your recipes, organized and ready to cook",
   heroSubtitle:
-    "Save recipes from anywhere, tweak them with AI, and share what you love with friends or the community.",
+    "Save recipes from anywhere, tweak them, and share what you love with friends or the community.",
   discoverCta: { label: "Discover public recipes", href: "/discover" },
   signUpCta: { label: "Sign up free", href: "/signup" },
   getAppCta: { label: "Get the mobile app", href: "/get-the-app" },
   featureOne: {
     title: "Import from anywhere",
-    description: "Paste a URL, photo, or notes and let AI turn it into a structured recipe.",
+    description: "Paste a URL, photo, or notes and I'll turn it into a structured recipe.",
   },
   featureTwo: {
     title: "Cook with confidence",
@@ -489,8 +489,8 @@ export const addRecipeMenuFixture = {
       href: "/recipes/new/manual",
     },
     {
-      label: "Generate with AI",
-      description: "Describe what you want and let AI draft it.",
+      label: "Generate",
+      description: "Describe what you want and I'll draft it.",
       href: "/recipes/new/ai",
     },
     {
@@ -517,7 +517,7 @@ export const addRecipeMenuFixture = {
  * host resolves the phase label and the stage booleans.
  */
 export const aiSessionGenerateConfigFixture = {
-  title: "Generate with AI",
+  title: "Generate",
   intro:
     "Tell me what you'd like to cook. I'll sketch a plan first — you approve it before I write the full recipe.",
   promptPlaceholder: "e.g. A cozy vegetarian dinner for four…",

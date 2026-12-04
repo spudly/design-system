@@ -430,7 +430,7 @@ function RecipeDetailPageDemo({
             ],
           },
           disclaimer:
-            "Estimated from the ingredient list with AI; values are approximate and not a substitute for professional nutrition advice.",
+            "I estimated these values from the ingredient list; they are approximate and not a substitute for professional nutrition advice.",
           onRefreshPress: () => { /* noop */ },
         }
       : { state: "unavailable", onEstimatePress: () => { /* noop */ } },
