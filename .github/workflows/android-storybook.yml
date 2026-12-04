@@ -852,6 +852,91 @@ jobs:
   # tools/visualRegression/sanity/ and prove the pipeline FAILS the
   # SearchField screenshot on Android. The patch restores the pre-fix
   # text glyph (numeric lineHeight = fontSize) and removes the
+  # RN bundle check (issue #1023): the JS-bundle half of the
+  # release build, run on ORDINARY PRs — the regression guard for
+  # the picker codegen break. #1015 routed SelectField's picker
+  # access through the picker's compiled ESM entry, which bypasses
+  # the package's React Native codegen integration; the bundle
+  # failed with "Could not find component config for native
+  # component", but every heavy job in this workflow is gated to
+  # release PRs (2026-11-02), so the failure surfaced only at
+  # release finalization (#1021). This job is deliberately NOT one
+  # of the expensive steps that gating covers: no emulator, no
+  # Gradle, no captures — just the Metro JS bundle
+  # (`expo export:embed`, the same bundling step Gradle's
+  # createBundleReleaseJsAndAssets runs), and only when the PR
+  # touches the surface that can break it: the picker/native-access
+  # modules, the host app (incl. its Metro resolver), or the
+  # dependency manifests. A PR that touches none of those skips the
+  # bundle step and passes; the release-PR VR run remains the
+  # backstop for everything else. Label-triggered runs skip this
+  # job like every other non-sanity job (2026-11-03).
+  bundle-check:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.action != 'labeled') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Detect bundle-relevant changes
+        id: relevance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          relevant=true
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            relevant=false
+            if gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --paginate --jq '.[].filename' > /tmp/bundle-check-files.txt; then
+              if grep -Eq '^(src/widgets/form/(nativePicker|SelectField|pickerModule)|apps/storybook/|package(-lock)?\.json$)' /tmp/bundle-check-files.txt; then
+                relevant=true
+              fi
+            else
+              echo "Could not list the PR's changed files; running the bundle check to be safe."
+              relevant=true
+            fi
+          fi
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+          if [ "$relevant" != "true" ]; then
+            echo "This PR touches neither the picker/native-access surface, the host app, nor the dependency manifests: skipping the RN bundle build (#1023)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.relevance.outputs.relevant == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/storybook/package-lock.json
+
+      - name: Enable Corepack (pinned npm)
+        if: steps.relevance.outputs.relevant == 'true'
+        run: corepack enable npm
+
+      - name: Install host app dependencies
+        if: steps.relevance.outputs.relevant == 'true'
+        working-directory: apps/storybook
+        run: npm ci
+
+      - name: Generate storybook.requires
+        if: steps.relevance.outputs.relevant == 'true'
+        working-directory: apps/storybook
+        run: npm run generate
+
+      # The bundling step itself: Metro resolves the whole story
+      # graph for Android, which is where React Native codegen
+      # parses the picker's native component spec (#1023). A
+      # codegen config miss fails this step exactly as it failed
+      # :app:createBundleReleaseJsAndAssets on the release PR.
+      - name: Build the RN JS bundle
+        if: steps.relevance.outputs.relevant == 'true'
+        working-directory: apps/storybook
+        run: >-
+          npx expo export:embed --platform android --dev false
+          --entry-file index.ts
+          --bundle-output "$RUNNER_TEMP/dsvr-bundle/index.android.bundle"
+          --assets-dest "$RUNNER_TEMP/dsvr-bundle/assets"
+
   # clip-box hardening — on web the same change renders identically,
   # which is the asymmetry that let #162 ship. Runs on demand: add
   # the `android-sanity` label to a PR, or dispatch with mode=sanity.

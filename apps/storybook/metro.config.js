@@ -26,7 +26,14 @@ const storybookConfig = withStorybook(config, {
 //    naming ".ts"/".tsx" files (Node-style resolution, which the
 //    package build and web Storybook handle natively). Metro does not
 //    map those, so a relative ".js" request is rewritten to its
-//    source file when one exists.
+//    source file when one exists. Platform variants come first on
+//    native platforms: a "<name>.native.ts" (or ".<platform>.ts")
+//    source beats the plain file, mirroring the platform-extension
+//    resolution Metro applies to the compiled dist/ output — the
+//    picker platform split (#1023: nativePicker.native.ts vs
+//    nativePicker.ts) depends on this order, because the plain
+//    rewrite below would otherwise always land on the non-native
+//    file and the bare-specifier native half would never bundle.
 //
 // 2. The repo root has its own node_modules (web Storybook / package
 //    build). Files under src/ would, by Metro's upward walk, resolve
@@ -45,7 +52,11 @@ storybookConfig.resolver.resolveRequest = (context, moduleName, platform) => {
       path.dirname(context.originModulePath),
       moduleName.slice(0, -".js".length),
     );
-    for (const ext of [".ts", ".tsx"]) {
+    const exts =
+      platform && platform !== "web"
+        ? [`.${platform}.ts`, `.${platform}.tsx`, ".native.ts", ".native.tsx", ".ts", ".tsx"]
+        : [".ts", ".tsx"];
+    for (const ext of exts) {
       if (fs.existsSync(base + ext)) {
         return { type: "sourceFile", filePath: base + ext };
       }
