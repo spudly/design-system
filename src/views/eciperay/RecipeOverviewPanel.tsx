@@ -2,7 +2,6 @@
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
 import { tokens } from "../../tokens/index.js";
-import type { TagColorName } from "../../themes/tagColors.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
 import { Badge, type BadgeProps } from "../../widgets/data/Badge.js";

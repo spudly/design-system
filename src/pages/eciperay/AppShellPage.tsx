@@ -275,7 +275,7 @@ export function AppShellPage({
         {installBanner ? <InstallBannerView {...installBanner} pinning="flow" /> : null}
         {contextualHeader ? (
           <ContextualTopBar header={contextualHeader} />
-        ) : brand !== undefined ? (
+        ) : brand === undefined ? null : (
           <AppTopBar
             brand={brand}
             navItems={navItems ?? []}
