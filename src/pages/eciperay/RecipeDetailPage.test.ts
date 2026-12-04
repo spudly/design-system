@@ -430,7 +430,7 @@ void test("stories exercise the states and the cook-log form slot", () => {
     // minimal and ingredients-exercised guest treatments.
     "SignedOut",
     "SignedInNonOwner",
-    "SignedInClonePending",
+    "GuestInSlimBarShell",
     "CommentsAsData",
     "SignedOutMinimal",
     "SignedOutIngredients",
@@ -450,11 +450,10 @@ void test("stories exercise the states and the cook-log form slot", () => {
       `a story must render the ${state} union member (#757)`,
     );
   }
-  assert.match(storiesCode, /variant: "signedIn"/, "a story must exercise the signed-in CTA bar");
   assert.match(
     storiesCode,
-    /isClonePending: clonePending/,
-    "a story must exercise the pending clone",
+    /contextualHeader=\{\{/,
+    "a story must compose the slim contextual header over the guest page (#974)",
   );
   assert.match(storiesCode, /comments: \{/, "a story must pass comments as data (#130 T7)");
   assert.match(
@@ -757,7 +756,13 @@ void test("guest mode: no status badge on the guest overview (#735, #757)", () =
   assert.ok(!span.includes("status"), "the guest overview carries no status");
 });
 
-void test("guest mode: the CTA sizing and message shell are the shared components' (#341, #757)", () => {
+void test("guest mode: the message shell is the shared MessageCard (#341, #757)", () => {
+  // The guest CTA bar is gone (#974 — pinned by the no-CTA-bar
+  // test above), so the equal-sizing ButtonRow contract went
+  // with it; what remains of this test's claim is the message
+  // shell: the not-found / unavailable states render through
+  // the shared MessageCard, and the page still sizes no buttons
+  // of its own.
   assert.ok(
     code.includes('import { ButtonRow } from "../../widgets/actions/ButtonRow.js";'),
     "the page imports the library ButtonRow",
@@ -768,8 +773,13 @@ void test("guest mode: the CTA sizing and message shell are the shared component
   );
   assert.match(
     code,
-    /<ButtonRow equal>\{buttons\}<\/ButtonRow>/,
-    "the CTA bar passes its buttons to ButtonRow with `equal`, which owns their equal sizing",
+    /<MessageCard title=\{NOT_FOUND_TITLE\} message=\{NOT_FOUND_MESSAGE\} \/>/,
+    "the not-found state renders through the shared MessageCard",
+  );
+  assert.match(
+    code,
+    /<MessageCard title=\{UNAVAILABLE_TITLE\} message=\{UNAVAILABLE_MESSAGE\} \/>/,
+    "the unavailable state renders through the shared MessageCard",
   );
   assert.ok(
     !code.includes("cloneElement"),
