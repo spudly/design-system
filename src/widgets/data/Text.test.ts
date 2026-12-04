@@ -44,21 +44,22 @@ void describe("textFontContext", () => {
     );
   });
 
-  void test("SelectField passes fontFamily as an instance prop on its value and item text (#69)", () => {
+  void test("SelectField renders its web value in the theme sans stack (#69, #991)", () => {
     // Found by the same render check on RecipesPage: the selected
     // value ("All statuses", "Newest") was the one remaining
-    // non-theme family on the page. SelectField's label is a fonted
-    // Tamagui Label, so it already rendered in the theme stack.
+    // non-theme family on the page. Since the #991 platform split
+    // the web control is a native <select>, which cannot take a
+    // Tamagui fontFamily prop — the theme stack reaches it through
+    // the element's inline style, pinned to the same sans token
+    // the "body" font is built from. SelectField's label is a
+    // fonted Tamagui Label, so it already rendered in the theme
+    // stack; on native the Picker renders in the platform's own
+    // typeface, which is the platform-picker point of #991.
     const source = readSrc("widgets/form/SelectField.tsx");
     assert.match(
       source,
-      /<StyledValue placeholder=\{resolvedPlaceholder\} fontFamily="body" \/>/,
-      'SelectField value must pass fontFamily="body" as an instance prop',
-    );
-    assert.match(
-      source,
-      /<StyledItemText fontFamily="body">/,
-      'SelectField item text must pass fontFamily="body" as an instance prop',
+      /fontFamily: tokens\.typography\.fontFamily\.sans/,
+      "the web native <select> must carry the theme sans stack in its style",
     );
   });
 

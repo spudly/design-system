@@ -1,25 +1,29 @@
 import { useId } from "react";
-import { Adapt, Label, Select as TamaguiSelect, Sheet, styled } from "tamagui";
+import type { CSSProperties, ReactNode } from "react";
+import { Picker } from "@react-native-picker/picker";
+import { Label, View, isWeb, styled, useTheme } from "tamagui";
 
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
-import { Text } from "../data/Text.js";
 import { useVoice } from "../../voice/index.js";
 
 import { FieldError } from "./FieldError.js";
 
-const StyledTrigger = styled(TamaguiSelect.Trigger, {
-  name: "SelectFieldTrigger",
+const StyledNativeFrame = styled(View, {
+  name: "SelectFieldNativeFrame",
 
+  // The native picker's field chrome: the same field treatment the
+  // web native <select> carries inline (below) and the text-field
+  // family carries through its styled inputs — $fieldBackground
+  // fill, a $textMuted border (the input boundary that holds ≥3:1
+  // against page and surface in every brand and mode; $borderColor
+  // fell to 1.94–2.29:1 in dark mode), md radius, 44px minimum.
   backgroundColor: "$fieldBackground",
   borderWidth: 1,
-  // Input boundary: $textMuted holds ≥3:1 against page and surface in every
-  // brand and mode; $borderColor fell to 1.94–2.29:1 in dark mode.
   borderColor: "$textMuted",
   borderRadius: tokens.radii.md,
-  paddingHorizontal: tokens.spacing[3],
   minHeight: 44,
-  justifyContent: "space-between",
+  justifyContent: "center",
 
   variants: {
     error: {
@@ -28,51 +32,6 @@ const StyledTrigger = styled(TamaguiSelect.Trigger, {
       },
     },
   } as const,
-});
-
-const StyledValue = styled(TamaguiSelect.Value, {
-  name: "SelectFieldValue",
-
-  // The umbrella Select skin sizes its text frames with bare token names
-  // (its "md" size variant sets fontSize: "sm"). This package's fonts key
-  // their size scale by number (1–8), so the name never resolves and
-  // reaches the native text view as a string; Android's view manager
-  // throws ClassCastException (String -> Double) for fontSize and the app
-  // crashes on mount (spudly/eciperay#150). Pin the numeric size — and pin
-  // the shared field-value size, tokens.typography.fontSize.md: every
-  // field component (TextField, SearchField, TextAreaField, SelectField)
-  // renders its entered/selected text at md, so filter bars that mix them
-  // (RecipesPage) cannot drift apart (design-system#67).
-  // The skin's sm is deliberately NOT used here. Labels stay sm.
-  fontSize: tokens.typography.fontSize.md,
-});
-
-const StyledSheetContainer = styled(Sheet.Container, {
-  name: "SelectFieldSheetContainer",
-
-  // The touch sheet's surface (#991): in Tamagui v3 the sheet's
-  // panel IS this container — it carries the frame sizing the sheet
-  // measures, and without it the adapted options render inside a
-  // transparent, unsized sheet: bare unpositioned text spilling over
-  // the page on touch-capable web (where Adapt platform="touch" is
-  // active) and native alike. The surface treatment mirrors the
-  // floating panel the non-touch path gets from the select skin and
-  // the Dropdown shell's content: $surface fill, a border, and the
-  // large radius on the corners that meet the screen edge.
-  backgroundColor: "$surface",
-  borderWidth: 1,
-  borderColor: "$borderColor",
-  borderTopLeftRadius: tokens.radii.lg,
-  borderTopRightRadius: tokens.radii.lg,
-  padding: tokens.spacing[2],
-});
-
-const StyledItemText = styled(TamaguiSelect.ItemText, {
-  name: "SelectFieldItemText",
-
-  // Same bare-name fontSize leak and shared field-value size as
-  // StyledValue — see the note there.
-  fontSize: tokens.typography.fontSize.md,
 });
 
 export type SelectOption = {
@@ -94,22 +53,40 @@ export type SelectFieldProps = {
    * Grow to fill the row's remaining width (SearchField's `grow`
    * pattern): the field flexes within its row — a toolbar's
    * version picker beside a status badge, a field beside its
-   * button in a FieldRow. On the grow path the trigger also
+   * button in a FieldRow. On the grow path the control also
    * fills the root's height, so in a FieldRow (stretch
    * alignment, one common height) the field's box matches its
    * button exactly (#476). A growing select never renders
-   * narrower than its own menu (the 200px the options viewport
-   * enforces), so in a wrapping row it drops to its own line
-   * instead of crushing.
+   * narrower than its own menu (the 200px the options enforce),
+   * so in a wrapping row it drops to its own line instead of
+   * crushing.
    */
   grow?: boolean;
 };
 
 /**
- * Labeled select. On touch devices the options open in a bottom sheet (via
- * Tamagui Adapt); elsewhere they render in a popover. Associates the label
- * via `htmlFor`, wires error text through `aria-describedby`/`aria-invalid`,
- * and enforces a 44px minimum target.
+ * Labeled select, split by platform (#991, Stephen's 2026-12-03
+ * direction, superseding the Tamagui custom overlay and its
+ * touch-adapted bottom sheet):
+ *
+ * - Web renders a real native `<select>` element: the browser's
+ *   own control positions and paints the options, on touch
+ *   browsers as on desktop — no custom overlay, no sheet. The
+ *   element carries the DS field treatment inline (the
+ *   $fieldBackground fill, the $textMuted input boundary, md
+ *   radius and field text size, the theme sans stack), resolved
+ *   from the active theme, because a raw DOM element cannot take
+ *   Tamagui style props.
+ * - Native renders the platform picker from
+ *   `@react-native-picker/picker` — Android's native spinner
+ *   dropdown — inside the same field chrome.
+ *
+ * The semantic API is unchanged for host callers: same props,
+ * same label association (`htmlFor` on web; the picker's
+ * `accessibilityLabel` on native), error text wired through
+ * `aria-describedby`/`aria-invalid` on web and the shared
+ * FieldError below the control on both platforms, and a 44px
+ * minimum target.
  */
 export function SelectField({
   label,
@@ -123,10 +100,102 @@ export function SelectField({
   grow = false,
 }: SelectFieldProps) {
   const voice = useVoice();
+  const theme = useTheme();
   const resolvedPlaceholder = placeholder ?? voice.selectField.placeholder;
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
+  const selectedValue = value ?? "";
+
+  const handleChange = (next: string) => {
+    if (disabled) {
+      return;
+    }
+    onValueChange?.(next);
+  };
+
+  const themeColor = (token: { val?: unknown } | undefined, fallback: string): string =>
+    typeof token?.val === "string" ? token.val : fallback;
+
+  let control: ReactNode;
+  if (isWeb) {
+    const webSelectStyle: CSSProperties = {
+      backgroundColor: themeColor(theme.fieldBackground, "#ffffff"),
+      borderWidth: 1,
+      borderStyle: "solid",
+      borderColor: error
+        ? themeColor(theme.danger, "#b00020")
+        : themeColor(theme.textMuted, "#6b7280"),
+      borderRadius: tokens.radii.md,
+      paddingInline: tokens.spacing[3],
+      minHeight: 44,
+      height: grow ? "100%" : undefined,
+      width: "100%",
+      fontFamily: tokens.typography.fontFamily.sans,
+      fontSize: tokens.typography.fontSize.md,
+      color: themeColor(theme.color, "inherit"),
+      opacity: disabled ? 0.5 : 1,
+    };
+    control = (
+      <select
+        id={id}
+        value={selectedValue}
+        disabled={disabled}
+        aria-disabled={disabled || undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(event) => {
+          handleChange(event.target.value);
+        }}
+        style={webSelectStyle}
+      >
+        {/* The placeholder is the empty-value option: a native
+            select shows its first option when nothing is chosen,
+            so the prompt must BE an option (disabled, so it can
+            be displayed but not re-picked once a real value is
+            chosen). It renders only while no value is selected —
+            a caller that always passes a value never sees it. */}
+        {selectedValue === "" ? (
+          <option value="" disabled>
+            {resolvedPlaceholder}
+          </option>
+        ) : null}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    );
+  } else {
+    control = (
+      <StyledNativeFrame
+        {...(grow ? { flex: 1 } : {})}
+        error={!!error}
+        opacity={disabled ? 0.5 : 1}
+      >
+        <Picker
+          selectedValue={selectedValue}
+          enabled={!disabled}
+          mode="dropdown"
+          accessibilityLabel={label?.trim() ? label : voice.selectField.selectOptionLabel}
+          onValueChange={(next) => {
+            handleChange(String(next));
+          }}
+        >
+          {/* Same empty-value placeholder option as web, so an
+              unchosen field prompts instead of silently showing
+              the first real option. */}
+          {selectedValue === "" ? (
+            <Picker.Item label={resolvedPlaceholder} value="" enabled={false} />
+          ) : null}
+          {options.map((option) => (
+            <Picker.Item key={option.value} label={option.label} value={option.value} />
+          ))}
+        </Picker>
+      </StyledNativeFrame>
+    );
+  }
 
   return (
     <Col gap="xs" {...(grow ? { grow: true, shrink: true, minWidth: 200 } : {})}>
@@ -135,68 +204,7 @@ export function SelectField({
           {label}
         </Label>
       ) : null}
-      {/* The Tamagui Select root's props carry no `disabled` in this
-          version; inertness comes from the disabled trigger below
-          (which cannot open the sheet/popover) plus the change guard. */}
-      <TamaguiSelect
-        value={value ?? ""}
-        onValueChange={(v) => {
-          if (disabled) {
-            return;
-          }
-          onValueChange?.(v);
-        }}
-        zIndex={200_000}
-      >
-        <StyledTrigger
-          {...(grow ? { flex: 1 } : {})}
-          id={id}
-          disabled={disabled}
-          opacity={disabled ? 0.5 : 1}
-          aria-disabled={disabled || undefined}
-          error={!!error}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-        >
-          {/* Bare-name instance fontFamily, as in Text (#69): the
-              form that makes Tamagui emit the font-context class;
-              without it the selected value inherited the page's
-              default family while the field's label (a fonted
-              Label) rendered in the theme stack. */}
-          <StyledValue placeholder={resolvedPlaceholder} fontFamily="body" />
-          <Text style={{ color: "$textMuted" }}>▾</Text>
-        </StyledTrigger>
-
-        <Adapt platform="touch">
-          <Sheet
-            modal
-            dismissOnSnapToBottom
-            snapPointsMode="fit"
-            aria-label={label?.trim() ? label : voice.selectField.selectOptionLabel}
-          >
-            <Sheet.Overlay />
-            <StyledSheetContainer>
-              <Sheet.ScrollView>
-                <Adapt.Contents />
-              </Sheet.ScrollView>
-            </StyledSheetContainer>
-          </Sheet>
-        </Adapt>
-
-        <TamaguiSelect.Content>
-          <TamaguiSelect.Viewport minWidth={200}>
-            {options.map((option) => (
-              <TamaguiSelect.Item key={option.value} value={option.value}>
-                <StyledItemText fontFamily="body">{option.label}</StyledItemText>
-                {/* eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption: the auto left margin aligns the check indicator at the end of the item row — alignment within a row, not space between items — so it stays a margin by design. */}
-                <TamaguiSelect.ItemIndicator marginLeft="auto">
-                  <Text style={{ color: "$primary" }}>✓</Text>
-                </TamaguiSelect.ItemIndicator>
-              </TamaguiSelect.Item>
-            ))}
-          </TamaguiSelect.Viewport>
-        </TamaguiSelect.Content>
-      </TamaguiSelect>
+      {control}
       {error ? <FieldError error={error} id={errorId} /> : null}
     </Col>
   );

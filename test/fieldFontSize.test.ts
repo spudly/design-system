@@ -43,8 +43,6 @@ const FIELD_VALUE_BLOCKS = [
   ["src/widgets/form/TextField.tsx", "StyledInput"],
   ["src/widgets/form/SearchField.tsx", "StyledInput"],
   ["src/widgets/form/TextAreaField.tsx", "StyledTextArea"],
-  ["src/widgets/form/SelectField.tsx", "StyledValue"],
-  ["src/widgets/form/SelectField.tsx", "StyledItemText"],
 ];
 
 for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
@@ -60,6 +58,23 @@ for (const [rel, constName] of FIELD_VALUE_BLOCKS) {
     );
   });
 }
+
+void test("SelectField's web control renders field text at the shared fontSize.md (#67, #991)", () => {
+  // Since the #991 platform split, SelectField's web control is a
+  // native <select>: its field text size is the inline style's
+  // fontSize, pinned to the same shared token. (The native Picker
+  // renders in the platform's own type size — the platform-picker
+  // point of #991 — so the pin is web-only.)
+  const code = codeOf("src/widgets/form/SelectField.tsx");
+  assert.ok(
+    code.includes("fontSize: tokens.typography.fontSize.md"),
+    "the web native <select> must pin tokens.typography.fontSize.md so filter-bar fields cannot drift apart",
+  );
+  assert.ok(
+    !code.includes("fontSize: tokens.typography.fontSize.sm"),
+    "SelectField must not render field text at fontSize.sm (the #67 mismatch)",
+  );
+});
 
 void test("the recipes page renders no filter bar and no search field (#67/#973)", () => {
   // The #973 rework removed the catalog filter bar altogether:

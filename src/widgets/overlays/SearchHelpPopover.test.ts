@@ -7,7 +7,7 @@
  *    Button's icon slot (`icon="help"`) plus the host-supplied
  *    label — never a hand-rolled pressable or a raw icon import.
  * 3. The panel is a Tamagui Popover that adapts to a Sheet on
- *    touch (the SelectField Adapt pattern), like Dropdown.
+ *    touch, like Dropdown.
  * 4. Content is host-supplied DATA only: title, optional intro,
  *    and entries of {syntax, description}; the widget source
  *    bakes in no single app's search language (no qualifier
