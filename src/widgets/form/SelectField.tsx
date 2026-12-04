@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { Picker } from "@react-native-picker/picker";
 import { Label, View, isWeb, styled, useTheme } from "tamagui";
+
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
@@ -25,11 +26,7 @@ const StyledNativeFrame = styled(View, {
   justifyContent: "center",
 
   variants: {
-    error: {
-      true: {
-        borderColor: "$danger",
-      },
-    },
+    error: { true: { borderColor: "$danger" } },
   } as const,
 });
 
@@ -141,9 +138,7 @@ export function SelectField({
         aria-disabled={disabled || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        onChange={(event) => {
-          handleChange(event.target.value);
-        }}
+        onChange={(event) => { handleChange(event.target.value); }}
         style={webSelectStyle}
       >
         {/* The placeholder is the empty-value option: a native
@@ -186,9 +181,7 @@ export function SelectField({
           {...(platformAccessibilityProps({ accessibilityLabel: resolvedLabel }) as {
             accessibilityLabel: string;
           })}
-          onValueChange={(next) => {
-            handleChange(next);
-          }}
+          onValueChange={(next) => { handleChange(next); }}
         >
           {/* Same empty-value placeholder option as web, so an
               unchosen field prompts instead of silently showing
