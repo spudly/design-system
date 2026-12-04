@@ -80,6 +80,11 @@ export type TextFieldProps = StyledInputProps & {
  * and enforces a 44px minimum touch target. Pass `secureTextEntry` for
  * password fields. `autoComplete` accepts React Native's values; the
  * password tokens are translated to the HTML tokens on web (#321).
+ * `textContentType` is forwarded on native only (#988): it is React
+ * Native's autofill identity (iOS `textContentType`, and it complements
+ * `autoComplete` for Android Autofill classification), so password
+ * managers pair a username/email field with its password field; on web
+ * it is dropped and the `autoComplete` tokens above carry the hint.
  * Placeholders default to the theme's `$textMuted` color so they stay
  * visible on native (eciperay#334); a caller-supplied
  * `placeholderTextColor` wins over the default. On `changed` fields
@@ -115,6 +120,7 @@ export function TextField({
   changed,
   placeholderTextColor,
   autoComplete,
+  textContentType,
   onSubmitEditing,
   onCompositionStart,
   onCompositionEnd,
@@ -175,6 +181,17 @@ export function TextField({
     }).filter(([, value]) => value !== undefined),
   ) as Pick<StyledInputProps, "autoComplete">;
 
+  // `textContentType` is destructured out of the rest props and
+  // re-emitted on native only (#988, see the doc comment above): on
+  // web it is not forwarded at all, so the input keeps exactly the
+  // `autoComplete` behavior above; on native the caller's value
+  // passes through unchanged.
+  const textContentTypeProps = Object.fromEntries(
+    Object.entries({
+      textContentType: isWeb ? undefined : textContentType,
+    }).filter(([, value]) => value !== undefined),
+  ) as Pick<StyledInputProps, "textContentType">;
+
   return (
     <FieldShell
       label={label}
@@ -201,6 +218,7 @@ export function TextField({
               {...(grow ? { flex: 1 } : {})}
               {...secureProps}
               {...autoCompleteProps}
+              {...textContentTypeProps}
               {...submitEditingProps}
               {...compositionProps}
             />

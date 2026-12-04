@@ -25,6 +25,11 @@ import { AuthFormSubmit, type EmailPasswordFormProps } from "./AuthFormSubmit.js
  * loading the submit button is disabled, so field submission
  * is held the same way.
  *
+ * The email field carries `textContentType="username"` (#988):
+ * on sign-in the email IS the credential username, so native
+ * password managers pair it with the password field (which
+ * defaults to `textContentType="password"` in PasswordField).
+ *
  * The footer links are the form's alternate paths: "Create an
  * account" is the primary-weight link, "Forgot password?" the
  * muted one (the app link button's two treatments), stacked
@@ -67,6 +72,7 @@ export function SignInForm({
         value={email}
         onChangeText={onEmailChange}
         autoComplete="email"
+        textContentType="username"
         autoCapitalize="none"
         keyboardType="email-address"
         accessibilityLabel={voice.signInForm.emailLabel}
