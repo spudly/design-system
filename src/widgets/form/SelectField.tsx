@@ -1,5 +1,4 @@
-import { useId } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { Picker } from "@react-native-picker/picker";
 import { Label, View, isWeb, styled, useTheme } from "tamagui";
 
@@ -34,10 +33,10 @@ const StyledNativeFrame = styled(View, {
   } as const,
 });
 
-export type SelectOption = {
-  value: string;
-  label: string;
-};
+const themeColor = (token: { val?: unknown } | undefined, fallback: string): string =>
+  typeof token?.val === "string" ? token.val : fallback;
+
+export type SelectOption = { value: string; label: string };
 
 export type SelectFieldProps = {
   label?: string;
@@ -114,9 +113,6 @@ export function SelectField({
     onValueChange?.(next);
   };
 
-  const themeColor = (token: { val?: unknown } | undefined, fallback: string): string =>
-    typeof token?.val === "string" ? token.val : fallback;
-
   let control: ReactNode;
   if (isWeb) {
     const webSelectStyle: CSSProperties = {
@@ -180,7 +176,7 @@ export function SelectField({
           mode="dropdown"
           accessibilityLabel={label?.trim() ? label : voice.selectField.selectOptionLabel}
           onValueChange={(next) => {
-            handleChange(String(next));
+            handleChange(next);
           }}
         >
           {/* Same empty-value placeholder option as web, so an

@@ -20,6 +20,7 @@
       "ignore": [
         ".storybook/assetsRegistryStub.ts",
         ".storybook/svgSoundModuleStub.ts",
+        "test/stubs/reactNativePicker.ts",
         "test/stubs/reactNativeSvg.ts",
         "src/icons/index.ts",
         "src/views/index.ts",
@@ -55,13 +56,8 @@
       ]
     },
     "apps/storybook": {
-      "entry": [
-        "index.ts",
-        ".rnstorybook/main.ts"
-      ],
-      "project": [
-        "**/*.{ts,tsx}"
-      ],
+      "entry": ["index.ts", ".rnstorybook/main.ts"],
+      "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": [
         "@babel/core",
         "@gorhom/bottom-sheet",
@@ -81,11 +77,7 @@
         "react-native-reanimated",
         "react-native-svg"
       ],
-      "ignoreBinaries": [
-        "expo",
-        "sb-rn-get-stories",
-        "tsc"
-      ]
+      "ignoreBinaries": ["expo", "sb-rn-get-stories", "tsc"]
     }
   }
 }

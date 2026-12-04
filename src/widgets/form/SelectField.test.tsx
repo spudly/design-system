@@ -18,7 +18,6 @@
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,7 +64,10 @@ void test("native renders the platform Picker in dropdown mode (#991)", () => {
   assert.match(code, /<Picker\s/);
   assert.match(code, /selectedValue=\{selectedValue\}/);
   assert.match(code, /mode="dropdown"/);
-  assert.match(code, /<Picker\.Item key=\{option\.value\} label=\{option\.label\} value=\{option\.value\} \/>/);
+  assert.match(
+    code,
+    /<Picker\.Item key=\{option\.value\} label=\{option\.label\} value=\{option\.value\} \/>/,
+  );
   assert.match(
     code,
     /accessibilityLabel=\{label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel\}/,
