@@ -24,7 +24,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr, renderWithVoice } from "../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderWithVoice } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 

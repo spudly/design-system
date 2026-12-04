@@ -24,9 +24,7 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { renderSsr, loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
+import { loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 

@@ -14,11 +14,9 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
-import { renderSsr, loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
+import { loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
 
 const code = readCode("src/widgets/data/RatingsCard.tsx");
 void test("RatingsCard is exported from the built internal components barrel", async () => {

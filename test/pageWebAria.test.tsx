@@ -324,11 +324,6 @@ void test("field/primitive wrappers destructure caller RN props out of rest and 
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type CreateElement = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: ReactNode[]
-) => ReactNode;
 type TestRuntime = SsrPageRuntime<{ ChecklistRow: TestComponent, ProgressBar: TestComponent, TextField: TestComponent, CheckboxField: TestComponent, TextLink: TestComponent, BackLink: TestComponent, OptionCard: TestComponent, Alert: TestComponent }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;

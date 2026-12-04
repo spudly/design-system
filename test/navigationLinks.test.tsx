@@ -172,11 +172,6 @@ void test("Tabs: link variant items carry hrefs, the variant takes no change cal
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type CreateElement = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: ReactNode[]
-) => ReactNode;
 type TestRuntime = SsrPageRuntime<{ Button: TestComponent, BackLink: TestComponent, Tabs: TestComponent, TextLink: TestComponent }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
