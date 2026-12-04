@@ -330,7 +330,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-feedbackpage                 | light_warmHarvest |       3 |         3 |
 | pages-eciperay-forgotpasswordpage           | light_warmHarvest |       3 |         3 |
 | pages-eciperay-homepage                     | light_warmHarvest |       6 |         6 |
-| pages-eciperay-importimagepage              | light_warmHarvest |       1 |         1 |
+| pages-eciperay-importimagepage              | light_warmHarvest |       2 |         1 |
 | pages-eciperay-importreviewpage             | light_warmHarvest |       5 |         5 |
 | pages-eciperay-importtextpage               | light_warmHarvest |       3 |         3 |
 | pages-eciperay-importurlpage                | light_warmHarvest |       2 |         2 |
@@ -363,7 +363,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **246** |   **246** |
+| **Total**                                   |                   | **247** |   **246** |
 
 <!-- VR-COVERAGE-END -->
 
