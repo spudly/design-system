@@ -34,4 +34,4 @@
 import { Picker as CompiledPicker } from "@react-native-picker/picker/dist/module/index.js";
 import type { Picker as PickerType } from "@react-native-picker/picker";
 
-export const Picker: typeof PickerType = CompiledPicker as typeof PickerType;
+export const Picker: typeof PickerType = CompiledPicker;
