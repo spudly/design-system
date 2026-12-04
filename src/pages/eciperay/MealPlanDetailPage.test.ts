@@ -80,6 +80,7 @@ import { readRepoFile } from "../../../test/sourceRead.js";
 const source = readRepoFile("src/pages/eciperay/MealPlanDetailPage.tsx");
 const stories = readRepoFile("src/pages/eciperay/MealPlanDetailPage.stories.tsx");
 const index = readRepoFile("src/pages/index.ts");
+const rootIndex = readRepoFile("src/index.ts");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
@@ -520,6 +521,62 @@ void test("the month grid renders one week-row per supplied week with truncated 
   assert.match(stories, /export const MonthViewSparse/);
   assert.match(stories, /export const MonthViewOverflow/);
   assert.match(stories, /monthView=\{populatedMonthView\}/);
+});
+
+void test("the undo snackbar is an optional notice prop rendered through the internal Snackbar (#1016)", () => {
+  assert.match(
+    code,
+    /undoNotice\?: MealPlanDetailPageUndoNotice \| null;/,
+    "the notice must cross as one optional prop on the ready props, null included",
+  );
+  assert.match(code, /export type MealPlanDetailPageUndoNotice = \{/);
+  assert.match(code, /message: string;/);
+  assert.match(code, /actionLabel: string;/);
+  assert.match(code, /actionAccessibilityLabel\?: string;/);
+  assert.match(code, /dismissLabel\?: string;/);
+  assert.match(code, /dismissAccessibilityLabel\?: string;/);
+  assert.match(code, /onUndo\?: \(\) => void;/, "the undo callback must be declared");
+  assert.match(code, /onDismiss\?: \(\) => void;/, "the dismiss callback must be declared");
+  assert.match(
+    index,
+    /type MealPlanDetailPageUndoNotice,/,
+    "the notice view-model type must be exported from the pages barrel index",
+  );
+  // The page renders the internal widget itself and forwards
+  // the host's callbacks to it — the host never composes it.
+  assert.match(code, /import \{ Snackbar \} from "\.\.\/\.\.\/widgets\/feedback\/Snackbar\.js";/);
+  assert.match(code, /\{undoNotice \? \(/);
+  assert.match(code, /<Snackbar/);
+  assert.match(code, /message=\{undoNotice\.message\}/);
+  assert.match(code, /actionLabel=\{undoNotice\.actionLabel\}/);
+  assert.match(
+    code,
+    /\{\.\.\.\(onUndo \? \{ onAction: onUndo \} : \{\}\)\}/,
+    "the snackbar action must forward onUndo",
+  );
+  assert.match(
+    code,
+    /\{\.\.\.\(onDismiss \? \{ onDismiss \} : \{\}\)\}/,
+    "the snackbar dismiss must forward onDismiss",
+  );
+  assert.match(
+    code,
+    /dismissLabel=\{undoNotice\.dismissLabel \?\? "Dismiss"\}/,
+    "the dismiss control defaults its label when the host omits one",
+  );
+  assert.match(stories, /export const UndoNotice/, "a story must exercise the notice state");
+  assert.match(stories, /undoNotice=\{\{/);
+  assert.match(stories, /onUndo=\{/);
+  assert.match(stories, /onDismiss=\{/);
+});
+
+void test("Snackbar stays an internal widget — no package-root export (#1016)", () => {
+  assert.doesNotMatch(
+    rootIndex,
+    /Snackbar/,
+    "the package root must not export Snackbar — pages are the package's exports (#298)",
+  );
+  assert.doesNotMatch(index, /Snackbar/, "the pages barrel must not re-export Snackbar either");
 });
 
 void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
