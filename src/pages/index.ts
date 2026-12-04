@@ -171,6 +171,18 @@ export {
   type TagsPageProps,
   type TagsPageTag,
 } from "./eciperay/TagsPage.js";
+export {
+  AdminDataQualityPage,
+  adminDataQualityIssueKindLabels,
+  adminDataQualityProvenanceOptions,
+  type AdminDataQualityIssueKind,
+  type AdminDataQualityOperationResult,
+  type AdminDataQualityPageProps,
+  type AdminDataQualityProvenance,
+  type AdminDataQualityProvenanceSource,
+  type AdminDataQualityRow,
+  type AdminDataQualityWarning,
+} from "./eciperay/AdminDataQualityPage.js";
 export { FeedbackPage, type FeedbackPageProps } from "./eciperay/FeedbackPage.js";
 export {
   AddRecipeMenuPage,
