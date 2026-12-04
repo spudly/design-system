@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { Picker } from "@react-native-picker/picker";
 import { Label, View, isWeb, styled, useTheme } from "tamagui";
-
+import { platformAccessibilityProps } from "../accessibility.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
 import { useVoice } from "../../voice/index.js";
@@ -81,9 +81,10 @@ export type SelectFieldProps = {
  *   dropdown — inside the same field chrome.
  *
  * The semantic API is unchanged for host callers: same props,
- * same label association (`htmlFor` on web; the picker's
- * `accessibilityLabel` on native), error text wired through
- * `aria-describedby`/`aria-invalid` on web and the shared
+ * same label association (`htmlFor` on web; the picker's label
+ * routed through `platformAccessibilityProps` — native
+ * `accessibilityLabel`, web `aria-label` — #237), error text
+ * wired through `aria-describedby`/`aria-invalid` on web and the shared
  * FieldError below the control on both platforms, and a 44px
  * minimum target.
  */
@@ -174,7 +175,9 @@ export function SelectField({
           selectedValue={selectedValue}
           enabled={!disabled}
           mode="dropdown"
-          accessibilityLabel={label?.trim() ? label : voice.selectField.selectOptionLabel}
+          {...platformAccessibilityProps({
+            accessibilityLabel: label?.trim() ? label : voice.selectField.selectOptionLabel,
+          })}
           onValueChange={(next) => {
             handleChange(next);
           }}

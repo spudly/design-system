@@ -70,7 +70,7 @@ void test("native renders the platform Picker in dropdown mode (#991)", () => {
   );
   assert.match(
     code,
-    /accessibilityLabel=\{label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel\}/,
+    /\.\.\.platformAccessibilityProps\(\{\s*accessibilityLabel: label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel,?\s*\}\)/,
   );
 });
 void test("the picker is a declared dependency of the package (#991)", () => {
