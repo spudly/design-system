@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { Picker } from "@react-native-picker/picker";
+import { Picker } from "./nativePicker.js";
 import { Label, View, isWeb, styled, useTheme } from "tamagui";
 
 import { platformAccessibilityProps } from "../accessibility.js";

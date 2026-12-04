@@ -18,7 +18,7 @@
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +30,7 @@ import { readCode as codeOf } from "../../../test/sourceRead.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 const code = codeOf("src/widgets/form/SelectField.tsx");
+const nativePickerCode = codeOf("src/widgets/form/nativePicker.ts");
 const stories = codeOf("src/widgets/form/SelectField.stories.tsx");
 void test("SelectField declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
@@ -60,7 +61,7 @@ void test("the web placeholder is the empty-value disabled option (#991)", () =>
   assert.match(code, /<option value="" disabled>\s*\{resolvedPlaceholder\}/);
 });
 void test("native renders the platform Picker in dropdown mode (#991)", () => {
-  assert.match(code, /import \{ Picker \} from "@react-native-picker\/picker";/);
+  assert.match(code, /import \{ Picker \} from ".\/nativePicker\.js";/);
   assert.match(code, /<Picker\s/);
   assert.match(code, /selectedValue=\{selectedValue\}/);
   assert.match(code, /mode="dropdown"/);
@@ -86,6 +87,48 @@ void test("the picker is a declared dependency of the package (#991)", () => {
     "@react-native-picker/picker must be a runtime dependency — host apps get the native picker through this package",
   );
 });
+void test("the picker is imported through its compiled ESM entry, never the bare specifier (#1014)", () => {
+  // The bare "@react-native-picker/picker" specifier resolves to
+  // Flow-typed source (its react-native entry) or to a CommonJS
+  // entry that requires react-native's Flow-typed entry, so any
+  // host loading this package's graph through Node or a web
+  // bundler without a picker-specific alias fails every suite
+  // with "SyntaxError: Unexpected token 'typeof'". The compiled
+  // module entry is plain JavaScript; nativePicker.ts is the one
+  // place that names it (see that module for the full account).
+  assert.match(nativePickerCode, /from "@react-native-picker\/picker\/dist\/module\/index\.js";/);
+  // Value imports of the bare specifier are the trap; a type-only
+  // import is erased at build time and never reaches a host's
+  // module graph, so it is not matched here.
+  const bareValueImport = /import\s+(?!type\b)[^;]*?from\s+"@react-native-picker\/picker";/;
+  assert.doesNotMatch(code, bareValueImport);
+  assert.doesNotMatch(nativePickerCode, bareValueImport);
+});
+
+void test("no built module imports the picker's bare specifier (#1014)", () => {
+  // Runtime guard on the shipped output: scan every dist .js file
+  // for an import of the bare specifier, so a future import added
+  // anywhere in src cannot reintroduce the host-breaking chain.
+  const distRoot = join(here, "../../..", "dist");
+  const bareImport =
+    /^\s*(?:import|export)\s[^;]*?from\s+["']@react-native-picker\/picker["'];|require\(["']@react-native-picker\/picker["']\)/m;
+  const offenders: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.name.endsWith(".js")) {
+        if (bareImport.test(readFileSync(full, "utf8"))) {
+          offenders.push(full.slice(distRoot.length + 1));
+        }
+      }
+    }
+  };
+  walk(distRoot);
+  assert.deepEqual(offenders, [], "dist modules importing the bare picker specifier");
+});
+
 void test("the Tamagui overlay and touch Sheet are gone (#991)", () => {
   assert.doesNotMatch(code, /TamaguiSelect/);
   assert.doesNotMatch(code, /<Adapt/);

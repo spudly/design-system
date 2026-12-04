@@ -1,9 +1,11 @@
 /**
  * Module customization hooks for the contract-test harness:
  * redirect the bare `react-native-svg` specifier to the inert stub
- * in ./stubs/, and `@react-native-picker/picker` to its stub
- * (SelectField's native branch imports it, #991 — its native entry
- * reaches the same unparseable react-native chain). Registered by
+ * in ./stubs/, and the picker's compiled ESM entry to its stub
+ * (SelectField's native branch imports it via
+ * src/widgets/form/nativePicker.ts, #991/#1014 — the package's
+ * other entries reach the same unparseable react-native chain).
+ * Registered by
  * ./registerSvgStub.ts; see that file for why this exists (#250).
  */
 import { dirname, join } from "node:path";
@@ -30,7 +32,10 @@ export function resolve(
   if (specifier === "react-native-svg") {
     return Promise.resolve({ shortCircuit: true, url: stubUrl });
   }
-  if (specifier === "@react-native-picker/picker") {
+  if (
+    specifier === "@react-native-picker/picker" ||
+    specifier === "@react-native-picker/picker/dist/module/index.js"
+  ) {
     return Promise.resolve({ shortCircuit: true, url: pickerStubUrl });
   }
   return nextResolve(specifier, context);
