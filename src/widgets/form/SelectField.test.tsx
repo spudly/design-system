@@ -30,6 +30,7 @@ import { readCode as codeOf } from "../../../test/sourceRead.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 const code = codeOf("src/widgets/form/SelectField.tsx");
+const nativePickerCode = codeOf("src/widgets/form/nativePicker.ts");
 const stories = codeOf("src/widgets/form/SelectField.stories.tsx");
 void test("SelectField declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
@@ -60,7 +61,7 @@ void test("the web placeholder is the empty-value disabled option (#991)", () =>
   assert.match(code, /<option value="" disabled>\s*\{resolvedPlaceholder\}/);
 });
 void test("native renders the platform Picker in dropdown mode (#991)", () => {
-  assert.match(code, /import \{ Picker \} from "@react-native-picker\/picker";/);
+  assert.match(code, /import \{ Picker \} from ".\/nativePicker\.js";/);
   assert.match(code, /<Picker\s/);
   assert.match(code, /selectedValue=\{selectedValue\}/);
   assert.match(code, /mode="dropdown"/);
@@ -86,6 +87,47 @@ void test("the picker is a declared dependency of the package (#991)", () => {
     "@react-native-picker/picker must be a runtime dependency — host apps get the native picker through this package",
   );
 });
+void test("the picker is imported through its compiled ESM entry, never the bare specifier (#1014)", () => {
+  // The bare "@react-native-picker/picker" specifier resolves to
+  // Flow-typed source (its react-native entry) or to a CommonJS
+  // entry that requires react-native's Flow-typed entry, so any
+  // host loading this package's graph through Node or a web
+  // bundler without a picker-specific alias fails every suite
+  // with "SyntaxError: Unexpected token 'typeof'". The compiled
+  // module entry is plain JavaScript; nativePicker.ts is the one
+  // place that names it (see that module for the full account).
+  assert.match(nativePickerCode, /from "@react-native-picker\/picker\/dist\/module\/index\.js";/);
+  // Value imports of the bare specifier are the trap; a type-only
+  // import is erased at build time and never reaches a host's
+  // module graph, so it is not matched here.
+  const bareValueImport = /import\s+(?!type\b)[^;]*?from\s+"@react-native-picker\/picker";/;
+  assert.doesNotMatch(code, bareValueImport);
+  assert.doesNotMatch(nativePickerCode, bareValueImport);
+});
+
+void test("the built nativePicker module resolves a Picker with an Item (#1014)", async () => {
+  // Runtime guard on the shipped output, replacing the earlier
+  // dist directory-enumeration scan: enumerating/reading built
+  // files in a test violates this repo's no-source-reads-in-tests
+  // rule (#733/#772), so the guard is behavioral instead — load
+  // the built nativePicker module (the one module that names the
+  // picker entry, pinned by the source test above) and assert the
+  // Picker it re-exports actually resolves with its Item part.
+  const mod = (await import("../../../dist/widgets/form/nativePicker.js")) as {
+    Picker?: { Item?: unknown };
+  };
+  assert.equal(
+    typeof mod.Picker,
+    "function",
+    "the built nativePicker module must resolve a Picker component",
+  );
+  assert.equal(
+    typeof mod.Picker?.Item,
+    "function",
+    "the resolved Picker must carry its Item component",
+  );
+});
+
 void test("the Tamagui overlay and touch Sheet are gone (#991)", () => {
   assert.doesNotMatch(code, /TamaguiSelect/);
   assert.doesNotMatch(code, /<Adapt/);
