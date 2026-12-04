@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { AddIcon } from "./AddIcon.js";
 import { ErrorIcon } from "./ErrorIcon.js";
+import { FavoriteIcon } from "./FavoriteIcon.js";
 import { FeedbackIcon } from "./FeedbackIcon.js";
 import { HelpIcon } from "./HelpIcon.js";
 import { HomeIcon } from "./HomeIcon.js";
@@ -49,12 +50,15 @@ import { WarningIcon } from "./WarningIcon.js";
  * for SectionHeading's icon form (RecipeDetailPage's Ingredients
  * heading, #721), plus "more" for card overflow-menu triggers
  * (DiscoveryCard's per-card actions, #791), plus "error", "info",
- * and "success" for Alert severity icons and EmptyState (#856).
+ * and "success" for Alert severity icons and EmptyState (#856),
+ * plus "favorite" for the AppShellPage contextual header's
+ * favorite action (#974).
  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export const iconNames = [
   "add",
   "error",
+  "favorite",
   "feedback",
   "help",
   "home",
@@ -79,6 +83,7 @@ export type IconName = (typeof iconNames)[number];
 export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = {
   add: AddIcon,
   error: ErrorIcon,
+  favorite: FavoriteIcon,
   feedback: FeedbackIcon,
   help: HelpIcon,
   home: HomeIcon,

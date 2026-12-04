@@ -1244,32 +1244,14 @@ void test("T2 SSR: loading RecipeOverviewPanel mirrors its blocks; no real conte
     servingsLabel: "4",
     prepTimeLabel: "15m",
     cookTimeLabel: "30m",
-    tags: [
-      {
-        id: "dinner",
-        name: "Dinner",
-        color: "orange",
-      },
-      {
-        id: "chicken",
-        name: "Chicken",
-        color: "indigo",
-      },
-      {
-        id: "one-pan",
-        name: "One pan",
-        color: "teal",
-      },
-    ],
   };
   const loading = await renderToHtml(<RecipeOverviewPanel {...overviewProps} loading={true} />);
   assert.equal(
     hiddenBones(loading),
-    9,
-    "hero + title + badge + 2 description + 1 metadata pill + 3 tag bones",
+    6,
+    "hero + title + badge + 2 description + 1 metadata pill (no tag row since #974)",
   );
   assert.ok(!loading.includes("Secret Recipe Title"), "a loading overview shows no title");
-  assert.ok(!loading.includes("Dinner"), "a loading overview shows no tag names");
   assert.match(loading, /aria-busy/, "a loading overview marks its region busy");
   const idle = await renderToHtml(<RecipeOverviewPanel {...overviewProps} />);
   assert.equal(hiddenBones(idle), 0, "a non-loading overview renders no bones");

@@ -21,9 +21,13 @@ import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { useVoice } from "../../voice/index.js";
 
 /**
- * A recipe's ingredients panel: the servings stepper, the scale
- * selector, the pressable ingredient rows (missing ones dimmed,
- * optional ones noted), and the substitutions block. The merged
+ * A recipe's ingredients panel: the pressable ingredient
+ * rows (missing ones dimmed, optional ones noted) FIRST, then
+ * the servings stepper and the scale selector BELOW the rows
+ * (#974: the direction's ingredients are plain check rows with
+ * no control rows above them — the owner form likewise defers
+ * these controls below its ingredient rows), and the
+ * substitutions block. The merged
  * RecipeDetailPage's two forms (owner and guest, #757) share
  * the ingredients view-model verbatim, so the interaction model
  * is the same on both; the page carried this panel inline
@@ -285,14 +289,30 @@ export function RecipeIngredientsPanel({
 
   return (
     <Col>
-      {/* Servings + scale controls (#73, as on RecipeDetailPage):
-          one compact block, two fixed rows, and every value
-          directly enterable. Servings is an inline editable
-          stepper; Scale is the PresetValueSelector — a single
-          non-wrapping row of equal-width preset buttons plus a
-          Custom button that turns into a number input when
-          pressed and afterwards shows the applied custom value
-          selected. */}
+      {/* Servings + scale controls (#73, as on RecipeDetailPage),
+          now BELOW the ingredient rows (#974): one compact block,
+          two fixed rows, and every value directly enterable.
+          Servings is an inline editable stepper; Scale is the
+          PresetValueSelector — a single non-wrapping row of
+          equal-width preset buttons plus a Custom button that
+          turns into a number input when pressed and afterwards
+          shows the applied custom value selected. */}
+      {view.ingredients.map((ingredient) => (
+        <MarkableRow
+          key={ingredient.id}
+          label={ingredient.label}
+          {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
+          isMarked={ingredient.isMissing ?? false}
+          {...(view.onIngredientPress
+            ? {
+                onPress: () => {
+                  view.onIngredientPress?.(ingredient.id);
+                },
+              }
+            : {})}
+        />
+      ))}
+      <Spacer y="l" />
       <Col gap="m">
         <NumberStepper
           label={panelVoice.servingsLabel}
@@ -315,21 +335,6 @@ export function RecipeIngredientsPanel({
         />
       </Col>
       <Spacer y="l" />
-      {view.ingredients.map((ingredient) => (
-        <MarkableRow
-          key={ingredient.id}
-          label={ingredient.label}
-          {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
-          isMarked={ingredient.isMissing ?? false}
-          {...(view.onIngredientPress
-            ? {
-                onPress: () => {
-                  view.onIngredientPress?.(ingredient.id);
-                },
-              }
-            : {})}
-        />
-      ))}
       {hasMissing && view.onIngredientPress ? (
         <Col>
           <Spacer y="m" />

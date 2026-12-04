@@ -22,11 +22,6 @@ export const Default: Story = {
         servingsLabel="4"
         prepTimeLabel="15m"
         cookTimeLabel="30m"
-        tags={[
-          { id: "dinner", name: "Dinner", color: "orange" },
-          { id: "chicken", name: "Chicken", color: "indigo" },
-          { id: "one-pan", name: "One pan", color: "teal" },
-        ]}
       />
     </YStack>
   ),
@@ -43,11 +38,6 @@ export const Loading: Story = {
         servingsLabel="4"
         prepTimeLabel="15m"
         cookTimeLabel="30m"
-        tags={[
-          { id: "dinner", name: "Dinner", color: "orange" },
-          { id: "chicken", name: "Chicken", color: "indigo" },
-          { id: "one-pan", name: "One pan", color: "teal" },
-        ]}
         loading
       />
     </YStack>
@@ -66,11 +56,6 @@ export const LoadingOverlay: Story = {
         servingsLabel="4"
         prepTimeLabel="15m"
         cookTimeLabel="30m"
-        tags={[
-          { id: "dinner", name: "Dinner", color: "orange" },
-          { id: "chicken", name: "Chicken", color: "indigo" },
-          { id: "one-pan", name: "One pan", color: "teal" },
-        ]}
       />
       <YStack
         position="absolute"
@@ -89,12 +74,7 @@ export const LoadingOverlay: Story = {
           servingsLabel="4"
           prepTimeLabel="15m"
           cookTimeLabel="30m"
-          tags={[
-            { id: "dinner", name: "Dinner", color: "orange" },
-            { id: "chicken", name: "Chicken", color: "indigo" },
-            { id: "one-pan", name: "One pan", color: "teal" },
-          ]}
-          loading
+            loading
         />
       </YStack>
     </YStack>
@@ -109,7 +89,6 @@ export const Minimal: Story = {
         statusTone="neutral"
         statusLabel="Idea"
         servingsLabel="2"
-        tags={[]}
       />
     </YStack>
   ),

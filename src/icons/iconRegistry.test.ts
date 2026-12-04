@@ -43,6 +43,7 @@ import { test } from "node:test";
 const NAMES: [string, string][] = [
   ["add", "AddIcon"],
   ["error", "ErrorIcon"],
+  ["favorite", "FavoriteIcon"],
   ["feedback", "FeedbackIcon"],
   ["help", "HelpIcon"],
   ["home", "HomeIcon"],
@@ -60,12 +61,12 @@ const NAMES: [string, string][] = [
   ["warning", "WarningIcon"],
 ];
 
-void test("runtime: the registry's name set is exactly the dispositioned seventeen, in order", async () => {
+void test("runtime: the registry's name set is exactly the dispositioned eighteen, in order", async () => {
   const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   assert.deepEqual(
     [...loaded.iconNames],
     NAMES.map(([name]) => name),
-    "the name set is exactly the dispositioned seventeen, in order",
+    "the name set is exactly the dispositioned eighteen, in order",
   );
   assert.deepEqual(
     Object.keys(loaded.iconsByName).sort(),

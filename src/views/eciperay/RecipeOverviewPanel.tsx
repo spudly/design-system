@@ -9,7 +9,6 @@ import { Badge, type BadgeProps } from "../../widgets/data/Badge.js";
 import { MetadataBadge } from "../../widgets/data/MetadataBadge.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { SkeletonBone } from "../../widgets/feedback/SkeletonClock.js";
-import { TagList } from "../../widgets/data/TagList.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
@@ -20,7 +19,7 @@ import { useVoice } from "../../voice/index.js";
  * A recipe's overview panel: the header block of the merged
  * recipe page's two forms (owner and guest, #757) — hero image,
  * the servings/prep/cook metadata badge, title, status badge,
- * description, and the tag row, in the visual direction's
+ * description, in the visual direction's
  * composition order (#974: the hero first, then ONE quiet meta
  * pill, then the title and description, so the first screen is
  * dominated by the food photo with title + meta visible). The
@@ -56,8 +55,8 @@ import { useVoice } from "../../voice/index.js";
  * so no recipe surface gains a second level-1 heading.
  *
  * The pieces are the shared ones (#119 dedupe): the status
- * badge is the Badge component, the tag row is the
- * TagList, the stats compose the MetadataBadge, and the hero is
+ * badge is the Badge component, the stats compose the
+ * MetadataBadge, and the hero is
  * Thumbnail's frame. The status itself arrives as a tone and a
  * label the caller resolved from its own status vocabulary —
  * the design system owns no status map (Stephen's ruling on
@@ -66,15 +65,6 @@ import { useVoice } from "../../voice/index.js";
  * catalog filter bar); the page's guest branch carries the pair
  * in its overview view-model and passes it in.
  */
-
-type RecipeOverviewPanelTag = {
-  id: string;
-  name: string;
-  /** The tag's color: a DS tag color token name, strictly typed
-   * (a raw hex is a compile error), resolved through the active
-   * theme for the pill tint and label (#207). */
-  color: TagColorName;
-};
 
 type RecipeOverviewPanelAttribution = {
   /** The host-composed attribution label (the recipe's source). */
@@ -104,15 +94,14 @@ export type RecipeOverviewPanelProps = {
   servingsLabel: string;
   prepTimeLabel?: string;
   cookTimeLabel?: string;
-  tags: RecipeOverviewPanelTag[];
   /** Loading state (#278): the panel renders skeletons mirroring
    * its layout block by block — a box skeleton at the hero
    * frame's geometry when an image is present, title and
    * description bones at their own sizes, a pill bone for the
-   * status badge, a pill bone for the metadata badge, and
-   * the tag list in its loading state — with no real title,
-   * values, or tag names. Blocks the loaded panel omits (no
-   * image, no description, no tags) stay omitted. An enclosing
+   * status badge, and a pill bone for the metadata badge
+   * — with no real title,
+   * values. Blocks the loaded panel omits (no
+   * image, no description) stay omitted. An enclosing
    * composite's LoadingScope can also put the panel into this
    * state without prop-drilling. */
   loading?: boolean;
@@ -129,7 +118,6 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
     servingsLabel,
     prepTimeLabel,
     cookTimeLabel,
-    tags,
     loading = false,
   } = props;
   const voice = useVoice();
@@ -206,7 +194,6 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
               <Spacer y="l" />
             </>
           ) : null}
-          {tags.length > 0 ? <TagList tags={tags} loading /> : null}
         </Col>
       </LoadingScope>
     );
@@ -259,7 +246,6 @@ export function RecipeOverviewPanel(props: RecipeOverviewPanelProps) {
           </>
         )
       ) : null}
-      {tags.length > 0 ? <TagList tags={tags} /> : null}
     </Col>
   );
 }

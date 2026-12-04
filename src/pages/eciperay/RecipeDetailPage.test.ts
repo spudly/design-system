@@ -639,18 +639,19 @@ void test("guest mode: one ScrollShell inside the landmark, sections in the publ
   );
   assert.match(
     guestCode,
-    /<MainLandmark>[\s\S]*?<ScrollShell>/,
-    "the guest scroll renders inside the page's main landmark (#366/#473)",
+    /<MainLandmark>[\s\S]*?<ScrollShell measure="page">/,
+    "the guest scroll renders inside the page's main landmark (#366/#473) at the standard 1200px page measure (#974 — the 768px legacy cap is gone)",
   );
   const sequence = [
     "<OverviewSection",
-    "<CtaBar",
     "<SectionHeading>Ingredients</SectionHeading>",
     "<IngredientsSection",
     "<SectionHeading>Instructions</SectionHeading>",
     "<InstructionsSection",
+    "<TagList",
     "<RatingsCard",
     "{comments}",
+    "<GuestTipLines",
   ];
   let lastAt = -1;
   for (const marker of sequence) {
@@ -659,7 +660,11 @@ void test("guest mode: one ScrollShell inside the landmark, sections in the publ
     lastAt = at;
   }
   const scrollAt = guestCode.indexOf("<ScrollShell");
-  assert.ok(guestCode.indexOf("<CtaBar") > scrollAt, "the sections render inside the scroll shell");
+  assert.ok(
+    guestCode.indexOf("<OverviewSection") > scrollAt,
+    "the sections render inside the scroll shell",
+  );
+  assert.ok(!guestCode.includes("CtaBar"), "no CTA bar renders in the guest composition (#974)");
 });
 
 void test("guest mode: the overview carries the plural cooking tips, one italic line each (#939)", () => {
@@ -680,46 +685,39 @@ void test("guest mode: the overview carries the plural cooking tips, one italic 
   );
 });
 
-void test("guest mode: the CTA bar switches on the auth-state variant with verbatim labels (#757)", () => {
-  assert.match(
-    code,
-    /export type RecipeDetailPageCtas =\s*\{ variant: "signedOut" \} \| \{ variant: "signedIn"; isClonePending\?: boolean \};/,
-    "the CTAs are the signedOut | signedIn union, signed-in carrying the clone pending state",
-  );
-  for (const copy of [
-    'SIGN_UP_LABEL = "Sign up free"',
-    'CLONE_LABEL = "Clone this recipe"',
-    'SAVE_COPY_LABEL = "Save a copy"',
-    'SAVE_COPY_PENDING_LABEL = "Saving…"',
-    'GET_APP_LABEL = "Get the mobile app"',
+void test("guest mode: no CTA bar anywhere — the card is removed, not relocated (#974)", () => {
+  // Stephen's decision (2026-12-03): the sign-up / save-a-copy /
+  // get-the-app card is deleted from the guest composition
+  // altogether. The view-model, its labels, and its intents all
+  // left the contract with it.
+  for (const gone of [
+    "RecipeDetailPageCtas",
+    "CtaBar",
+    "SIGN_UP_LABEL",
+    "CLONE_LABEL",
+    "SAVE_COPY_LABEL",
+    "GET_APP_LABEL",
+    "onSignUpPress",
+    "onClonePress",
+    "onGetAppPress",
   ]) {
-    assert.ok(code.includes(copy), `the page must carry ${copy}`);
+    assert.ok(!code.includes(gone), `the page must not carry ${gone} (#974)`);
   }
-  assert.match(code, /ctas\.variant === "signedOut" \? \(/, "the bar branches on the variant");
-  assert.match(
-    code,
-    /disabled=\{ctas\.isClonePending \?\? false\}/,
-    "the signed-in clone button disables while the clone is pending",
+  assert.ok(
+    !storiesCode.includes("ctas:"),
+    "the guest stories pass no CTA view-model (#974)",
   );
+});
+
+void test("guest mode: the instructions take the numeral presentation, like the owner form (#974)", () => {
+  const sectionAt = code.indexOf("function InstructionsSection");
+  const span = code.slice(sectionAt, code.indexOf("function isGuestReadyProps"));
   assert.match(
-    code,
-    /ctas\.isClonePending \? SAVE_COPY_PENDING_LABEL : SAVE_COPY_LABEL/,
-    "the signed-in clone button reads Saving… while pending",
+    span,
+    /presentation="numeral"/,
+    "the guest StepList opts into the #721 numeral presentation",
   );
-  for (const intent of ["onSignUpPress", "onClonePress", "onGetAppPress"]) {
-    assert.match(
-      code,
-      new RegExp(String.raw`${intent}: \(\) => void;`),
-      `the ${intent} intent is a plain callback out`,
-    );
-  }
-  for (const key of ['key="sign-up"', 'key="clone"', 'key="get-app"']) {
-    assert.match(
-      code,
-      new RegExp(key.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)),
-      `the CTA buttons carry stable per-action keys (${key})`,
-    );
-  }
+  assert.match(span, /number: step\.stepNumber/, "each step carries its own number");
 });
 
 void test("guest mode: the shared shapes are reused, not re-declared (#757)", () => {
@@ -1060,16 +1058,6 @@ function behaviorGuestProps(overviewExtra: Record<string, unknown> = {}): Record
       servingsLabel: "4",
       tags: [],
       ...overviewExtra,
-    },
-    ctas: { variant: "signedOut" },
-    onSignUpPress: () => {
-      /* noop */
-    },
-    onClonePress: () => {
-      /* noop */
-    },
-    onGetAppPress: () => {
-      /* noop */
     },
     ingredients: {
       servings: 4,
