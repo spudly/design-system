@@ -21,7 +21,6 @@ import {
   type NutritionPanelData,
 } from "../../widgets/data/NutritionPanel.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";
-import { Card } from "../../widgets/layout/Card.js";
 import { Col } from "../../widgets/layout/Col.js";
 import {
   PresetValueSelector,
@@ -118,8 +117,9 @@ import {
  * form (this page's original contract — versions,
  * lifecycle, history, nutrition) and the guest form (the public
  * page's ready contract — the shared overview / ingredients /
- * instructions panels, a CTA bar under the overview (#974),
- * ratings, and comments, inside MainLandmark + ScrollShell).
+ * instructions panels, ratings, and comments, inside
+ * MainLandmark + ScrollShell at the page measure; no CTA bar
+ * anywhere since #974).
  * The host picks the form
  * from its auth state: the owner viewing their recipe gets the
  * owner form; a signed-in non-owner or a signed-out visitor
@@ -574,9 +574,9 @@ export type RecipeDetailPageOwnerReadyProps = {
 // Guest form (#757): the retired PublicRecipePage's ready contract,
 // absorbed as this page's second ready form. A guest — a signed-in
 // non-owner or a signed-out visitor — sees the public treatment:
-// the shared overview / ingredients / instructions panels, a CTA
-// bar under the overview (#974), then the engagement stack
-// (ratings, comments). No
+// the shared overview / ingredients / instructions panels, then
+// the engagement stack (ratings, comments) — and no CTA bar
+// (#974: removed altogether). No
 // account data in the view-model, no version picker, no
 // lifecycle/sharing/cook-history/nutrition sections. The section
 // shapes are this page's own (ingredients, instructions, ratings,
@@ -596,36 +596,29 @@ export type RecipeDetailPageGuestOverviewProps = {
   cookTimeLabel?: string;
   /** Short cooking hints, app-supplied ("Tip: Let it rest for
    * juicier meat"): each entry renders as its own italic line
-   * under the overview, stacked in array order (#939 — mirrors
-   * the owner overview's plural cookingTipLabels, #918). Omit
-   * or pass an empty list for no lines. */
+   * at the END of the guest composition, stacked in array
+   * order (#939 — mirrors the owner overview's plural
+   * cookingTipLabels, #918; placement moved to the end in
+   * #974). Omit or pass an empty list for no lines. */
   cookingTipLabels?: string[];
   tags: RecipeDetailPageTag[];
 };
 
-/** The CTA bar's variant, chosen by the host's auth state. The
- * signed-in variant carries the clone mutation's pending state:
- * its button reads "Saving…" and disables while a clone is in
- * flight. */
-export type RecipeDetailPageCtas =
-  { variant: "signedOut" } | { variant: "signedIn"; isClonePending?: boolean };
+/** The guest form carries no CTA bar (#974, Stephen's
+ * decision 2026-12-03): the sign-up / save-a-copy /
+ * get-the-app card is REMOVED from the guest composition
+ * altogether — not relocated — so nothing competes with the
+ * hero photo on the first screen. The `ctas` view-model and
+ * its three intent callbacks left the contract with it. */
 
 export type RecipeDetailPageGuestReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
   state: "ready";
   /** The guest form's viewer: a signed-in non-owner, or a
-   * signed-out visitor. The CTA bar's variant follows it. */
+   * signed-out visitor. */
   viewer: "signedIn" | "signedOut";
   overview: RecipeDetailPageGuestOverviewProps;
-  ctas: RecipeDetailPageCtas;
-  /** Sign-up intent (signed-out bar): the host navigates. */
-  onSignUpPress: () => void;
-  /** Clone intent: signed out, the host navigates to sign-up with
-   * the clone target; signed in, it runs the clone mutation. */
-  onClonePress: () => void;
-  /** Get-the-app intent: the host opens the install URL. */
-  onGetAppPress: () => void;
   ingredients: RecipeDetailPageIngredientsProps;
   instructions: RecipeDetailPageInstructionsProps;
   /** Engagement block; omit (or pass null) to hide it. */
@@ -689,17 +682,6 @@ const COOK_LOG_EMPTY_MESSAGE =
 const MISSING_INGREDIENTS_HINT =
   "Tap an ingredient to mark it missing and see substitutions below.";
 
-// Guest-mode copy (#757, carried from the retired public page —
-// the copy precedent: section copy is DS-owned and moves with
-// the page). CTA copy, verbatim from the web surface's CTA bar.
-// The signed-in clone label is the app's shared
-// SAVE_RECIPE_COPY_LABEL; its pending label is the web button's
-// in-flight text.
-const SIGN_UP_LABEL = "Sign up free";
-const CLONE_LABEL = "Clone this recipe";
-const SAVE_COPY_LABEL = "Save a copy";
-const SAVE_COPY_PENDING_LABEL = "Saving…";
-const GET_APP_LABEL = "Get the mobile app";
 
 // Error copy, verbatim from the web surface's error cards.
 const NOT_FOUND_TITLE = "Recipe not found";
@@ -1229,69 +1211,8 @@ function HistoryPanel({
 
 // ---------------------------------------------------------------------------
 // Guest-mode sections (#757): the retired public page's sections,
-// absorbed as file-local components of the guest branch. The CTA
-// bar sits below the overview section (#974 — never above the
-// hero photo), its variant chosen by the host's auth state:
-// signed-out visitors get sign-up / clone / get-the-app intents;
-// signed-in viewers get the clone mutation's own button (with
-// its pending state) and get-the-app. All three intents are
-// plain callbacks — the host navigates, runs the clone
-// mutation, or opens the install URL.
+// absorbed as file-local components of the guest branch.
 // ---------------------------------------------------------------------------
-
-// The bar's card has no outer spacing of its own: the shell
-// column insets it and owns its separation from the sections
-// around it (#119). Inside the card, ButtonRow (`equal`) owns the
-// buttons' treatment: they share the card's width equally —
-// flex 1 with a 40% minimum, wrapping instead of shrinking — so
-// no caller sizes a button itself. The bar passes the row the
-// variant's buttons as one fragment; the row flattens and
-// sizes them.
-function CtaBar({
-  ctas,
-  onSignUpPress,
-  onClonePress,
-  onGetAppPress,
-}: {
-  ctas: RecipeDetailPageCtas;
-  onSignUpPress: () => void;
-  onClonePress: () => void;
-  onGetAppPress: () => void;
-}) {
-  const buttons =
-    ctas.variant === "signedOut" ? (
-      <>
-        <Button key="sign-up" variant="primary" onPress={onSignUpPress}>
-          {SIGN_UP_LABEL}
-        </Button>
-        <Button key="clone" variant="secondary" onPress={onClonePress}>
-          {CLONE_LABEL}
-        </Button>
-        <Button key="get-app" variant="secondary" onPress={onGetAppPress}>
-          {GET_APP_LABEL}
-        </Button>
-      </>
-    ) : (
-      <>
-        <Button
-          key="clone"
-          variant="primary"
-          disabled={ctas.isClonePending ?? false}
-          onPress={onClonePress}
-        >
-          {ctas.isClonePending ? SAVE_COPY_PENDING_LABEL : SAVE_COPY_LABEL}
-        </Button>
-        <Button key="get-app" variant="secondary" onPress={onGetAppPress}>
-          {GET_APP_LABEL}
-        </Button>
-      </>
-    );
-  return (
-    <Card>
-      <ButtonRow equal>{buttons}</ButtonRow>
-    </Card>
-  );
-}
 
 // The three guest recipe sections are the shared library panels
 // (RecipeOverviewPanel, RecipeIngredientsPanel and StepList
@@ -1301,28 +1222,32 @@ function CtaBar({
 /** The guest overview header block: the shared
  * RecipeOverviewPanel, fed the guest overview view-model. The
  * guest form renders no status badge (#735: recipe status is
- * removed entirely). */
+ * removed entirely) and no tag row (#974 — the page renders
+ * the tags below the instructions, owner parity). */
 function OverviewSection({ overview }: { overview: RecipeDetailPageGuestOverviewProps }) {
+  return (
+    <RecipeOverviewPanel
+      {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
+      title={overview.title}
+      {...(overview.description === undefined ? {} : { description: overview.description })}
+      {...(overview.attribution === undefined ? {} : { attribution: overview.attribution })}
+      servingsLabel={overview.servingsLabel}
+      {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
+      {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}
+    />
+  );
+}
+
+/** The guest cooking-tip lines (#974): the direction puts the
+ * tip line at the very end of the composition, so the guest
+ * branch renders them last — after ratings and comments —
+ * instead of floating them under the overview. */
+function GuestTipLines({ overview }: { overview: RecipeDetailPageGuestOverviewProps }) {
   const { cookingTipLabels } = overview;
   return (
     <>
-      <RecipeOverviewPanel
-        {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
-        title={overview.title}
-        {...(overview.description === undefined ? {} : { description: overview.description })}
-        {...(overview.attribution === undefined ? {} : { attribution: overview.attribution })}
-        servingsLabel={overview.servingsLabel}
-        {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
-        {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}
-        tags={overview.tags}
-      />
       {(cookingTipLabels ?? []).map((tip, index) => (
-        <CenteredText
-          key={`${tip}-${index}`}
-          variant="hint"
-          fontStyle="italic"
-          color="$accent"
-        >
+        <CenteredText key={`${tip}-${index}`} variant="hint" fontStyle="italic" color="$accent">
           {tip}
         </CenteredText>
       ))}
@@ -1339,9 +1264,12 @@ function IngredientsSection({ ingredients }: { ingredients: RecipeDetailPageIngr
   return <RecipeIngredientsPanel ingredients={ingredients} />;
 }
 
-/** The guest instructions section: the shared StepList (the
- * step cards in step-number order, the tapped card highlighted
- * as the active step), fed the page's instruction list sorted
+/** The guest instructions section: the shared StepList in
+ * the numeral presentation (#974 — the same #721 flat numeral
+ * rows the owner form's InstructionsPanel renders, so both
+ * forms share one instructions model; the guest form previously
+ * took StepList's default eyebrow card presentation), fed the
+ * page's instruction list sorted
  * by step number with each step's "Step N" eyebrow label
  * composed here — labels are caller-voiced copy (#747: the
  * panel that used to do this wiring was removed, its loading
@@ -1350,10 +1278,12 @@ function InstructionsSection({ instructions }: { instructions: RecipeDetailPageI
   const sorted = [...instructions].sort((a, b) => a.stepNumber - b.stepNumber);
   return (
     <StepList
+      presentation="numeral"
       steps={sorted.map((step) => ({
         id: step.id,
         label: `Step ${step.stepNumber}`,
         body: step.body,
+        number: step.stepNumber,
       }))}
     />
   );
@@ -1486,35 +1416,35 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
   if (isGuestReadyProps(props)) {
     // Guest form (#757): the public surface's ready composition
     // in a single scroll (no tabs — overview, ingredients,
-    // instructions, engagement, in the order the public tabs
-    // had), inside the page's main landmark (#366/#473). Since
-    // #974 the CTA bar renders BELOW the overview section, not
-    // above it: the save/get-the-app banner card no longer sits
-    // between the page top and the hero photo, so the first
-    // screen is the photo, the meta pill, and the title — the
-    // visual direction's composition.
+    // instructions, engagement), inside the page's main
+    // landmark (#366/#473), at the standard 1200px page measure
+    // (#974 — ScrollShell's "page" measure replaces the 768px
+    // legacy cap). The #974 reevaluation composition: NO CTA
+    // card anywhere (Stephen removed it altogether), the tag
+    // row below the instructions (owner parity), the servings /
+    // scale controls below the ingredient rows (inside the
+    // shared panel), the numeral instructions presentation,
+    // and the cooking-tip lines last — so the first screen is
+    // the photo, the meta pill, the title, and the first
+    // ingredients, the visual direction's composition.
     const { ratings, onViewerRatingChange, comments: commentsData } = props;
     const comments = commentsData ? <RecipeCommentsView {...commentsData} /> : null;
 
     return (
       <BigFooterShell footer={props.footer} scrollMode="content">
         <MainLandmark>
-          <ScrollShell>
+          <ScrollShell measure="page">
             <OverviewSection overview={props.overview} />
-            <CtaBar
-              ctas={props.ctas}
-              onSignUpPress={props.onSignUpPress}
-              onClonePress={props.onClonePress}
-              onGetAppPress={props.onGetAppPress}
-            />
             <SectionHeading>Ingredients</SectionHeading>
             <IngredientsSection ingredients={props.ingredients} />
             <SectionHeading>Instructions</SectionHeading>
             <InstructionsSection instructions={props.instructions.instructions} />
+            {props.overview.tags.length > 0 ? <TagList tags={props.overview.tags} /> : null}
             {ratings ? (
               <RatingsCard ratings={ratings} onViewerRatingChange={onViewerRatingChange} />
             ) : null}
             {comments}
+            <GuestTipLines overview={props.overview} />
           </ScrollShell>
         </MainLandmark>
       </BigFooterShell>

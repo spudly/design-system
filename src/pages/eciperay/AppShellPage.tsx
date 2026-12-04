@@ -6,7 +6,9 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import type { BrandMarkName } from "../../icons/BrandMark.js";
 import {
   AppTopBar,
+  ContextualTopBar,
   type AppTopBarAction,
+  type AppTopBarContextualHeader,
   type AppTopBarNavItem,
   type AppTopBarNavItemKind,
   type AppTopBarSearch,
@@ -117,6 +119,9 @@ export type AppShellPageAction = AppTopBarAction;
 
 export type AppShellPageSearch = AppTopBarSearch;
 
+/** The contextual (slim) header as data (#974): the AppTopBar contextual-header shape, aliased per the page-prop rule. */
+export type AppShellPageContextualHeader = AppTopBarContextualHeader;
+
 /** The consent banner as data (#879): the ConsentBannerView prop shape, aliased per the page-prop rule. */
 export type AppShellPageConsentBanner = ConsentBannerViewProps;
 
@@ -134,16 +139,33 @@ export type AppShellPageProps = {
    * wordmark; omit it for a brand with no mark (Memorize,
    * today), which renders the wordmark alone exactly as before.
    */
-  brand: { label: string; href: string; mark?: BrandMarkName };
-  /** The routed nav items as data, in display order. */
-  navItems: AppShellPageNavItem[];
+  /**
+   * The brand wordmark. Required for the standard header;
+   * omit it when `contextualHeader` selects the slim bar (the
+   * slim bar carries no brand).
+   */
+  brand?: { label: string; href: string; mark?: BrandMarkName };
+  /** The routed nav items as data, in display order. Omit for the slim bar. */
+  navItems?: AppShellPageNavItem[];
   /** The nav list's accessible name (e.g. "Eciperay sections"). */
   navLabel?: string;
   /**
    * The active nav item's id — the host derives it from its
    * route — or null when no item is current.
    */
-  activeItemId: string | null;
+  activeItemId?: string | null;
+  /**
+   * The contextual header (#974): when supplied, the shell
+   * renders the slim contextual bar (back link + page title +
+   * optional icon-only share / favorite actions) INSTEAD of
+   * the standard top bar — no brand wordmark, nav, search, or
+   * text actions render, whatever else is passed. For
+   * immersive / detail routes whose content must lead the
+   * first screen (recipe detail adopts it now). The favorite's
+   * state crosses as host data, wired through the header's
+   * `favorite` member.
+   */
+  contextualHeader?: AppShellPageContextualHeader | null;
   /**
    * The header search, as data (#542): forwarded to the top
    * bar, which renders the DS SearchField between the nav and
@@ -232,6 +254,7 @@ export type AppShellPageProps = {
  */
 export function AppShellPage({
   brand,
+  contextualHeader,
   navItems,
   navLabel,
   activeItemId,
@@ -250,14 +273,18 @@ export function AppShellPage({
     <BigFooterShell footer={footer} scrollMode="content">
       <ScreenContainer>
         {installBanner ? <InstallBannerView {...installBanner} pinning="flow" /> : null}
-        <AppTopBar
-          brand={brand}
-          navItems={navItems}
-          activeItemId={activeItemId}
-          {...(navLabel === undefined ? null : { navLabel })}
-          {...(search === undefined ? null : { search })}
-          {...(actions === undefined ? null : { actions })}
-        />
+        {contextualHeader ? (
+          <ContextualTopBar header={contextualHeader} />
+        ) : brand === undefined ? null : (
+          <AppTopBar
+            brand={brand}
+            navItems={navItems ?? []}
+            activeItemId={activeItemId ?? null}
+            {...(navLabel === undefined ? null : { navLabel })}
+            {...(search === undefined ? null : { search })}
+            {...(actions === undefined ? null : { actions })}
+          />
+        )}
         {notice ? (
           <Row middle between gap="l">
             <StatusMessage message={notice.message} />

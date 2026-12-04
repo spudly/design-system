@@ -115,7 +115,7 @@ void test("the header brand path forwards the mark as data (#726)", () => {
   assert.match(topBar, /\{ mark: brand\.mark \}/, "AppTopBar forwards the mark to BrandLink");
   assert.match(
     shellPage,
-    /brand: \{ label: string; href: string; mark\?: BrandMarkName \};/,
+    /brand\?: \{ label: string; href: string; mark\?: BrandMarkName \};/,
     "AppShellPage's brand identity names the mark",
   );
 });

@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { Card } from "../../widgets/layout/Card.js";
@@ -331,6 +332,58 @@ export const ChunkFailedContent: Story = {
         onReload={() => { /* noop */ }}
       >
         <FailingContent />
+      </AppShellPage>
+    </>
+  ),
+};
+
+/**
+ * The contextual header (#974): the slim bar for detail routes —
+ * back link + page title + share / favorite icon actions, no
+ * brand, nav, search, or text buttons — over a recipe-detail-like
+ * surface. The favorite state is host data: the demo holds it
+ * locally the way a host wires its own favorite state through.
+ */
+function ContextualHeaderDemo() {
+  const [isFavorite, setIsFavorite] = useState(false);
+  return (
+    <AppShellPage
+      contextualHeader={{
+        title: "Recipe",
+        back: { href: "/recipes" },
+        share: { onPress: () => { /* noop */ } },
+        favorite: {
+          isFavorite,
+          onPress: () => {
+            setIsFavorite((value) => !value);
+          },
+        },
+      }}
+      footer={eciperayFooterFixture}
+    >
+      <RecipesContent />
+    </AppShellPage>
+  );
+}
+
+export const ContextualHeader: Story = {
+  render: () => <ContextualHeaderDemo />,
+};
+
+/** The contextual header with the favorite already on (host state in). */
+export const ContextualHeaderFavorited: Story = {
+  render: () => (
+    <>
+      <AppShellPage
+        contextualHeader={{
+          title: "Recipe",
+          back: { onPress: () => { /* noop */ } },
+          share: { onPress: () => { /* noop */ } },
+          favorite: { isFavorite: true, onPress: () => { /* noop */ } },
+        }}
+        footer={eciperayFooterFixture}
+      >
+        <RecipesContent />
       </AppShellPage>
     </>
   ),

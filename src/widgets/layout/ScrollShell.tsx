@@ -5,6 +5,16 @@ import { Col } from "./Col.js";
 import { ScrollRegion } from "./ScrollRegion.js";
 
 export type ScrollShellProps = {
+  /**
+   * The column's measure: "reading" (the default) is the
+   * 768px column this shell has always carried; "page" is the
+   * standard 1200px page column (#628) — for photo-led pages
+   * that are not reading columns (recipe detail, #974: its
+   * 768px cap left wide empty margins on desktop while the
+   * header spanned the full column). A semantic measure, not a
+   * width: the shell owns both values.
+   */
+  measure?: "reading" | "page";
   /** The page's blocks, stacked in the shell's inset column. */
   children: ReactNode;
 };
@@ -56,10 +66,19 @@ export type ScrollShellProps = {
  */
 const SCROLL_SHELL_COLUMN_MAX_WIDTH = 768;
 
-export function ScrollShell({ children }: ScrollShellProps) {
+/** The "page" measure's cap: the standard page column (#628). */
+const SCROLL_SHELL_PAGE_MAX_WIDTH = 1200;
+
+export function ScrollShell({ children, measure = "reading" }: ScrollShellProps) {
   const region = (
     <ScrollRegion>
-      <Col width="100%" maxWidth={SCROLL_SHELL_COLUMN_MAX_WIDTH} alignSelf="center" p="l" gap="l">
+      <Col
+        width="100%"
+        maxWidth={measure === "page" ? SCROLL_SHELL_PAGE_MAX_WIDTH : SCROLL_SHELL_COLUMN_MAX_WIDTH}
+        alignSelf="center"
+        p="l"
+        gap="l"
+      >
         {children}
       </Col>
     </ScrollRegion>

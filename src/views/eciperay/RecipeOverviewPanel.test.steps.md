@@ -15,32 +15,29 @@ release's changed components. The full index lives in
 ## RecipeDetailPage — guest mode
 
 Open in `Pages/Eciperay/RecipeDetailPage`: SignedOut, SignedInNonOwner,
-SignedInClonePending, CommentsAsData, SignedOutMinimal, SignedOutIngredients,
+CommentsAsData, SignedOutMinimal, SignedOutIngredients,
 NotFound, Unavailable.
 
 1. One scroll, no tab bar: overview, Ingredients, Instructions,
    and the engagement block (ratings card above the comments
    section) are all reachable by scrolling the SignedOut story —
    nothing is hidden behind a tab.
-2. SignedOut (signed out): the CTA bar shows "Sign up free",
-   "Clone this recipe", and "Get the mobile app"; the ratings
-   card shows the community rating only — no "Your rating" star
-   input. SignedInNonOwner shows the star input;
-   SignedInClonePending's primary button reads "Saving…" and is
-   disabled. The CTA buttons size to equal shares of the bar
-   with a 40% minimum width: the first two share the first line
-   and "Get the mobile app" wraps onto a second line filling
-   its width rather than shrinking below the minimum; buttons
-   sharing a line share its height.
+2. No CTA card anywhere (#974): neither SignedOut nor
+   SignedInNonOwner shows a sign-up / save-a-copy / get-the-app
+   card — the guest composition is overview, Ingredients,
+   Instructions, tags, ratings, comments, and the cooking-tip
+   lines last. The ratings card shows the community rating
+   only — no "Your rating" star input — when signed out;
+   SignedInNonOwner shows the star input.
 3. NotFound shows the card "Recipe not found" / "This recipe may
    be private or no longer available.", centered horizontally
    and vertically on the surface; Unavailable shows "Recipe
    unavailable" / "This recipe link is invalid or has expired."
 4. Overview: on SignedOut the hero photo renders first, then
-   the stat pill, the serif title, the description, and the
-   tag pills stack — 16px between blocks — and the tag pills
-   carry their named colors; the CTA bar renders below the
-   overview, never above the photo. SignedOutMinimal shows the
+   the stat pill, the serif title, and the description stack
+   — 16px between blocks — with NO tag row in the overview
+   (#974: the tag pills render below the Instructions, carrying
+   their named colors). SignedOutMinimal shows the
    Servings stat pill and the title only: no description,
    Prep/Cook stats, or tag row.
 5. Ingredients: the SignedOutIngredients story opens with the
@@ -55,9 +52,9 @@ NotFound, Unavailable.
    immediately — press Enter or move focus outside the selector,
    and only then it shows the applied value selected (e.g.
    "4×").
-6. Instructions: the first step card is highlighted (primary
-   border and tint) on open; pressing another card moves the
-   highlight to it. Steps render in step-number order.
+6. Instructions: steps render as flat numeral rows (an orange
+   numeral and period beside the body — the #721 presentation,
+   no card highlight), in step-number order.
 7. CommentsAsData: the comments section renders from the
    `comments` data prop under the ratings card — a Comments
    card listing the two fixture comments, with no composer

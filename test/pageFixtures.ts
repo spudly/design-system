@@ -10,18 +10,6 @@ export const publicRecipeReadyFixture = {
     servingsLabel: "4",
     tags: [],
   },
-  ctas: {
-    variant: "signedOut",
-  },
-  onSignUpPress: () => {
-    /* noop */
-  },
-  onClonePress: () => {
-    /* noop */
-  },
-  onGetAppPress: () => {
-    /* noop */
-  },
   ingredients: {
     servings: 4,
     onServingsChange: () => {

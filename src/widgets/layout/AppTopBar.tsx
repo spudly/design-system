@@ -5,6 +5,7 @@ import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import { tokens } from "../../tokens/index.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
+import { BackLink } from "../actions/BackLink.js";
 import { BrandLink } from "../actions/BrandLink.js";
 import { Button } from "../actions/Button.js";
 import { LinkOverlay } from "../linkOverlay.js";
@@ -199,6 +200,95 @@ export type AppTopBarSearch = {
    */
   onSubmit: () => void;
 };
+
+/**
+ * The contextual header (#974): the slim bar the approved
+ * visual direction prescribes for immersive / detail routes —
+ * a back link, the page's title, and icon-only share /
+ * favorite actions; no brand wordmark, no nav, no search, no
+ * text buttons, so the content (on recipe detail, the food
+ * photo) leads the first screen and the chrome recedes. It is
+ * a general AppTopBar mode any detail route can adopt
+ * (recipe detail adopts it now; cooking mode is the expected
+ * second adopter), not a recipe-specific bar: the title and
+ * labels are caller content, and no domain concept is baked
+ * in. The back control follows #248: an `href` when the back
+ * destination is canonical (the link form), an `onPress` when
+ * the host's back navigation is callback-driven. Share and
+ * favorite act in place, so both are callbacks; the favorite's
+ * state is host-owned data (`isFavorite` in, the toggle intent
+ * out) — the bar renders the heart selected when the host says
+ * the item is favorited, and never holds the state itself.
+ */
+export type AppTopBarContextualHeader = {
+  /** The page's title, beside the back link (e.g. "Recipe"). */
+  title: string;
+  /** The back control: href (link form) or onPress (callback form), #248. Its label defaults to the voice object's backLink label. */
+  back:
+    | { label?: string; href: string; onPress?: never }
+    | { label?: string; onPress: () => void; href?: never };
+  /** The share action (icon-only): acts in place, so a callback. Omit for no share action. */
+  share?: { onPress: () => void; accessibilityLabel?: string };
+  /**
+   * The favorite action (icon-only): the host's favorite state
+   * as data plus the toggle intent. Omit for no favorite action.
+   */
+  favorite?: { isFavorite: boolean; onPress: () => void; accessibilityLabel?: string };
+};
+
+/**
+ * The slim contextual bar (#974): back link + page title +
+ * optional icon-only share / favorite actions, inside the same
+ * 1200px content column as the standard bar. Rendered by
+ * AppShellPage in place of the standard top bar when the host
+ * supplies `contextualHeader` data.
+ */
+export function ContextualTopBar({ header }: { header: AppTopBarContextualHeader }) {
+  const { title, back, share, favorite } = header;
+  return (
+    <PageContentColumn>
+      <Row middle gap="m">
+        {back.href === undefined ? (
+          <BackLink
+            onPress={back.onPress}
+            {...(back.label === undefined ? null : { label: back.label })}
+          />
+        ) : (
+          <BackLink
+            href={back.href}
+            {...(back.label === undefined ? null : { label: back.label })}
+          />
+        )}
+        <Text variant="heading">{title}</Text>
+        {share !== undefined || favorite !== undefined ? (
+          // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the icon actions to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
+          <Row middle gap="s" marginLeft="auto">
+            {share ? (
+              <Button
+                ghost
+                icon="share"
+                accessibilityLabel={share.accessibilityLabel ?? "Share"}
+                onPress={share.onPress}
+              />
+            ) : null}
+            {favorite ? (
+              <Button
+                ghost
+                icon="favorite"
+                selected={favorite.isFavorite}
+                accessibilityLabel={
+                  favorite.accessibilityLabel ??
+                  (favorite.isFavorite ? "Remove from favorites" : "Add to favorites")
+                }
+                onPress={favorite.onPress}
+              />
+            ) : null}
+          </Row>
+        ) : null}
+      </Row>
+    </PageContentColumn>
+  );
+}
 
 export type AppTopBarProps = {
   /** The brand at the bar's left. */

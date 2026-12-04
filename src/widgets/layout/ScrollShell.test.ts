@@ -45,7 +45,10 @@ void test("ScrollShellProps is a type-only export from the built components barr
 });
 
 void test("ScrollShell paints the surface and scrolls its inset column through ScrollRegion", () => {
-  assert.match(scrollShellCode, /export type ScrollShellProps = \{\s+children: ReactNode;\s+\};/);
+  assert.match(
+    scrollShellCode,
+    /export type ScrollShellProps = \{\s+measure\?: "reading" \| "page";\s+children: ReactNode;\s+\};/,
+  );
   // The frame is inlined (#741): the shell renders the retired
   // ScreenShell's surface column itself, with its #547 platform
   // split — the web branch grows only, the native branch keeps
@@ -70,6 +73,11 @@ void test("ScrollShell caps and centers its column at the public column width (#
   // the footer (BigFooterShell's, outside this column) stays
   // uncapped.
   assert.match(scrollShellCode, /SCROLL_SHELL_COLUMN_MAX_WIDTH = 768/);
-  assert.match(scrollShellCode, /maxWidth=\{SCROLL_SHELL_COLUMN_MAX_WIDTH\}/);
+  assert.match(scrollShellCode, /SCROLL_SHELL_PAGE_MAX_WIDTH = 1200/);
+  assert.match(
+    scrollShellCode,
+    /maxWidth=\{measure === "page" \? SCROLL_SHELL_PAGE_MAX_WIDTH : SCROLL_SHELL_COLUMN_MAX_WIDTH\}/,
+    "the reading measure keeps the 768 cap; the page measure takes the 1200 cap (#974)",
+  );
   assert.match(scrollShellCode, /alignSelf="center"/);
 });

@@ -32,7 +32,8 @@ import { useVoice } from "../../voice/index.js";
 function useBackArrowInk(): string {
   const theme = useTheme();
   const variable = theme.link;
-  return typeof variable.val === "string" ? variable.val : tokens.colors.primary.primary8;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
+  return typeof variable?.val === "string" ? variable.val : tokens.colors.primary.primary8;
 }
 
 /**

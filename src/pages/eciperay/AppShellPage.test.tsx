@@ -293,6 +293,42 @@ void test("SSR: brand and nav render as real links; exactly the active item is c
   assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
   assert.doesNotMatch(html, /contentinfo/, "no footer data — no footer band");
 });
+void test("SSR: the contextual header renders the slim bar and no standard chrome (#974)", async () => {
+  const { AppShellPage, VoiceProvider, fixtureVoice } = await loadRuntime();
+  const html = await renderToHtml(
+    <VoiceProvider voice={fixtureVoice}>
+      <AppShellPage
+        contextualHeader={{
+          title: "Recipe",
+          back: { href: "/recipes" },
+          share: {
+            onPress: () => {
+              /* noop */
+            },
+          },
+          favorite: {
+            isFavorite: true,
+            onPress: () => {
+              /* noop */
+            },
+          },
+        }}
+      >
+        <span>PAGE SURFACE</span>
+      </AppShellPage>
+    </VoiceProvider>,
+  );
+  assert.match(html, /href="\/recipes"/, "the back link carries its href");
+  assert.match(html, /Recipe/, "the page title renders");
+  assert.match(html, /aria-label="Share"/, "the share action is an icon button named Share");
+  assert.match(
+    html,
+    /aria-label="Remove from favorites"/,
+    "the favorite action names its toggled state",
+  );
+  assert.doesNotMatch(html, /Eciperay sections/, "no nav renders in the slim bar");
+  assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
+});
 void test("search data forwards from the page to the top bar; SSR renders the landmark field", async () => {
   const { AppShellPage } = await loadRuntime();
   const search = {

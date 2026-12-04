@@ -2,15 +2,15 @@
  * Contract test for RecipeOverviewPanel
  * (spudly/design-system#119), a recipe's overview header block —
  * hero image, metadata badge, title, status badge, description,
- * tag row — shared by the two recipe surfaces, which each
+ * — shared by the two recipe surfaces, which each
  * carried it inline before it moved here. Its invariants: the
  * hero renders only with an image (through Thumbnail's hero
  * frame), the status badge is the shared Badge fed a tone and
  * label the caller resolved from its own status vocabulary (the
  * panel owns no status map — status words are caller data, #119
- * dedupe), the stats compose the MetadataBadge with
- * conditional Prep and Cook parts, and tags render through
- * TagList (Badge's color form, #207). Since #364 the title
+ * dedupe), and the stats compose the MetadataBadge with
+ * conditional Prep and Cook parts. Since #974 the panel renders
+ * no tag row (the page renders tags below the instructions). Since #364 the title
  * also carries Text's `heading` treatment (level-1 heading
  * semantics on web); since #974 the blocks render in the visual
  * direction's order (hero, ONE meta pill, title, description)
@@ -80,11 +80,9 @@ void test("the panel composes the shared building blocks with its conditional co
     /cookTimeLabel \? `\$\{voice\.recipeOverviewPanel\.cookLabel\} \$\{cookTimeLabel\}` : undefined/,
     "the Cook part exists only with a cook time",
   );
-  assert.match(panelCode, /\{tags\.length > 0 \?/, "the tag row renders only with tags");
-  assert.match(
-    panelCode,
-    /<TagList tags=\{tags\} \/>/,
-    "tags render through TagList (Badge's color form)",
+  assert.ok(
+    !panelCode.includes("TagList"),
+    "no tag row renders in the panel (#974 — the guest page renders its tags below the instructions, owner parity)",
   );
   assert.ok(!panelCode.includes("{tag.color}22"), "no inline tag tint");
 });

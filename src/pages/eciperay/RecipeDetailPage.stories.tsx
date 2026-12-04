@@ -16,6 +16,7 @@ import {
   type RecipeDetailPageAttribution,
   type RecipeDetailPageProps,
 } from "./RecipeDetailPage.js";
+import { AppShellPage } from "./AppShellPage.js";
 
 /**
  * Stories for the real RecipeDetailPage component (#49) — not a
@@ -592,14 +593,12 @@ const guestParameters = { dsViewport: "wide", dsViewportHeight: 900 };
 function RecipeDetailGuestDemo({
   variant = "full",
   signedIn = false,
-  clonePending = false,
   initialMissing = [],
   showCommentsData = false,
   attribution,
 }: {
   variant?: "full" | "minimal";
   signedIn?: boolean;
-  clonePending?: boolean;
   initialMissing?: string[];
   showCommentsData?: boolean;
   /** The overview's attribution line (#945): a linked source
@@ -666,12 +665,6 @@ function RecipeDetailGuestDemo({
           ]
         : [],
     },
-    ctas: signedIn
-      ? { variant: "signedIn", isClonePending: clonePending }
-      : { variant: "signedOut" },
-    onSignUpPress: () => { /* noop */ },
-    onClonePress: () => { /* noop */ },
-    onGetAppPress: () => { /* noop */ },
     ingredients: {
       servings,
       onServingsChange: setServings,
@@ -775,13 +768,6 @@ export const SignedOutAttribution: Story = {
   render: () => <RecipeDetailGuestDemo attribution="link" />,
 };
 
-export const SignedInClonePending: Story = {
-  // The signed-in CTA bar while the clone mutation is in flight:
-  // the primary button reads "Saving…" and disables.
-  parameters: guestParameters,
-  render: () => <RecipeDetailGuestDemo signedIn clonePending />,
-};
-
 export const CommentsAsData: Story = {
   // The comments section supplied as data (#130 T7): the page
   // renders RecipeCommentsView under the ratings card, signed
@@ -820,4 +806,40 @@ export const Unavailable: Story = {
       <RecipeDetailPage footer={eciperayFooterFixture} state="unavailable" />
     </>
   ),
+};
+
+// ---------------------------------------------------------------------------
+// Slim-bar adoption (#974): the guest detail page composed inside
+// AppShellPage's contextual-header mode — the composition a host
+// renders on the detail route: slim bar (back + "Recipe" + share
+// + favorite) directly over the hero-led page, no brand/nav/search
+// chrome. The favorite state is host data, held locally here the
+// way a host wires its own state through the header.
+// ---------------------------------------------------------------------------
+
+function RecipeDetailSlimBarDemo() {
+  const [isFavorite, setIsFavorite] = useState(false);
+  return (
+    <AppShellPage
+      contextualHeader={{
+        title: "Recipe",
+        back: { href: "/recipes" },
+        share: { onPress: () => { /* noop */ } },
+        favorite: {
+          isFavorite,
+          onPress: () => {
+            setIsFavorite((value) => !value);
+          },
+        },
+      }}
+      footer={eciperayFooterFixture}
+    >
+      <RecipeDetailGuestDemo showCommentsData />
+    </AppShellPage>
+  );
+}
+
+export const GuestInSlimBarShell: Story = {
+  parameters: guestParameters,
+  render: () => <RecipeDetailSlimBarDemo />,
 };
