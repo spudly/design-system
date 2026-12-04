@@ -47,6 +47,26 @@ const StyledValue = styled(TamaguiSelect.Value, {
   fontSize: tokens.typography.fontSize.md,
 });
 
+const StyledSheetContainer = styled(Sheet.Container, {
+  name: "SelectFieldSheetContainer",
+
+  // The touch sheet's surface (#991): in Tamagui v3 the sheet's
+  // panel IS this container — it carries the frame sizing the sheet
+  // measures, and without it the adapted options render inside a
+  // transparent, unsized sheet: bare unpositioned text spilling over
+  // the page on touch-capable web (where Adapt platform="touch" is
+  // active) and native alike. The surface treatment mirrors the
+  // floating panel the non-touch path gets from the select skin and
+  // the Dropdown shell's content: $surface fill, a border, and the
+  // large radius on the corners that meet the screen edge.
+  backgroundColor: "$surface",
+  borderWidth: 1,
+  borderColor: "$borderColor",
+  borderTopLeftRadius: tokens.radii.lg,
+  borderTopRightRadius: tokens.radii.lg,
+  padding: tokens.spacing[2],
+});
+
 const StyledItemText = styled(TamaguiSelect.ItemText, {
   name: "SelectFieldItemText",
 
@@ -151,12 +171,15 @@ export function SelectField({
           <Sheet
             modal
             dismissOnSnapToBottom
+            snapPointsMode="fit"
             aria-label={label?.trim() ? label : voice.selectField.selectOptionLabel}
           >
             <Sheet.Overlay />
-            <Sheet.ScrollView>
-              <Adapt.Contents />
-            </Sheet.ScrollView>
+            <StyledSheetContainer>
+              <Sheet.ScrollView>
+                <Adapt.Contents />
+              </Sheet.ScrollView>
+            </StyledSheetContainer>
           </Sheet>
         </Adapt>
 

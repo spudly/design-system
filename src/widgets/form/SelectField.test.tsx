@@ -39,3 +39,26 @@ void test("SelectField has a Disabled story (#801)", () => {
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled: true/);
 });
+
+/**
+ * Touch-sheet panel contract (#991): on touch-capable web the
+ * Adapt platform="touch" path is active, Select.Content renders
+ * bare, and the options live in the Sheet — so the Sheet must carry
+ * its panel surface. In Tamagui v3 that surface is Sheet.Container
+ * (the v2 Sheet.Frame successor): it supplies the frame sizing the
+ * sheet measures and the visible panel. Without it the options
+ * rendered as unpositioned bare text over the page.
+ */
+void test("the touch sheet wraps its contents in a Sheet.Container panel (#991)", () => {
+  assert.match(code, /styled\(Sheet\.Container/);
+  assert.match(code, /<StyledSheetContainer>\s*<Sheet\.ScrollView>\s*<Adapt\.Contents \/>/);
+});
+void test("the sheet container carries the DS surface treatment (#991)", () => {
+  assert.match(code, /backgroundColor: "\$surface"/);
+  assert.match(code, /borderColor: "\$borderColor"/);
+  assert.match(code, /borderTopLeftRadius: tokens\.radii\.lg/);
+  assert.match(code, /borderTopRightRadius: tokens\.radii\.lg/);
+});
+void test("the sheet fits its content instead of snapping to a fixed height (#991)", () => {
+  assert.match(code, /snapPointsMode="fit"/);
+});
