@@ -31,100 +31,20 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
-import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
+import {
+  loadMealPlanDetailPageRuntime as loadRuntime,
+  mealPlanDetailBaseProps as baseProps,
+  mealPlanDetailDayFixture as dayFixture,
+  mealPlanMealEntry as mealEntry,
+  mealPlanRecipeEntry as recipeEntry,
+  renderMealPlanDetailPageToHtml as renderToHtml,
+  type MealPlanEntryFixture as EntryFixture,
+  type MealPlanMemberFixture as MemberFixture,
+} from "../../../test/mealPlanDetailPageRuntime.js";
 
-// MealPlanDetailPage imports react-native (useWindowDimensions,
-// #941), whose Flow-typed source plain Node cannot parse;
-// redirect the bare specifier to an inert stub before the page
-// module is imported, mirroring src/widgets/skeletonLoading
-// .test.tsx. The stub reports a wide viewport, so the page
-// takes its week view when days are supplied.
-
-// Runtime imports are lazy (inside the loader) so the file's
-// tests still run and report when the build output is missing
-// or broken, instead of failing at import time.
-type Runtime = Record<string, unknown> & {
-  MealPlanDetailPage: import("react").ComponentType<Record<string, unknown>>;
-};
-
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    // The pages barrel is not Node-importable (some pages import
-    // react-native), so the page under test loads from its own
-    // module.
-    const pageModule =
-      (await import("../../../dist/pages/eciperay/MealPlanDetailPage.js")) as Record<
-        string,
-        unknown
-      >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      createTamaguiConfig: dist.createTamaguiConfig,
-      baseTheme: dist.baseTheme,
-      MealPlanDetailPage: pageModule.MealPlanDetailPage,
-    } as Runtime;
-  })();
-  return runtimePromise;
-}
-
-const renderToHtml = makeRenderToHtml(loadRuntime);
-
-type EntryFixture = Record<string, unknown> & { id: string; title: string };
-type MemberFixture = Record<string, unknown> & { id: string; title: string };
-
-const mealEntry: EntryFixture = {
-  id: "entry-dinner",
-  kind: "meal",
-  targetId: "meal-dinner",
-  href: "/meals/meal-dinner",
-  title: "Sunday Dinner",
-  subtitle: "Qty 1 · 2 recipes",
-  members: [
-    {
-      id: "recipe:recipe-roast",
-      targetId: "recipe-roast",
-      href: "/recipes/recipe-roast",
-      title: "Herb Roast Chicken",
-    },
-    {
-      id: "recipe:recipe-salad",
-      targetId: "recipe-salad",
-      href: "/recipes/recipe-salad",
-      title: "Garden Salad",
-    },
-  ] as MemberFixture[],
-};
-
-const recipeEntry: EntryFixture = {
-  id: "entry-soup",
-  kind: "recipe",
-  targetId: "recipe-soup",
-  href: "/recipes/recipe-soup",
-  title: "Tomato Soup",
-  subtitle: "Qty 1 · 4 servings",
-};
-
-const baseProps = {
-  state: "ready",
-  title: "This week",
-  shoppingListHref: "/meal-plans/this-week/shopping-list",
-  editHref: "/meal-plans/this-week/edit",
-  entries: [mealEntry, recipeEntry],
-};
-
-const dayFixture = {
-  id: "day-monday",
-  label: "Monday",
-  dateLabel: "2026-10-19",
-  entries: [mealEntry, recipeEntry],
-  dailyTotals: [{ label: "Calories", valueLabel: "1,850 cal" }],
-};
+// The shared loader, render helper, and page fixtures live in
+// test/mealPlanDetailPageRuntime.ts (shared with
+// MealPlanDetailPageSnackbar.test.tsx).
 
 void test("render props run per entry and member with the DS grip node (#965)", async () => {
   const { MealPlanDetailPage } = await loadRuntime();

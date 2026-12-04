@@ -29,60 +29,18 @@ import "../../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
-import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
+import {
+  loadMealPlanDetailPageRuntime as loadRuntime,
+  mealPlanDetailBaseProps,
+  mealPlanRecipeEntry,
+  renderMealPlanDetailPageToHtml as renderToHtml,
+} from "../../../test/mealPlanDetailPageRuntime.js";
 
-// MealPlanDetailPage imports react-native (useWindowDimensions,
-// #941), whose Flow-typed source plain Node cannot parse;
-// redirect the bare specifier to an inert stub before the page
-// module is imported, mirroring MealPlanDetailPageDrag.test.tsx.
-// The stub reports a wide viewport, so the page takes its week
-// view when days are supplied.
+// The shared loader, render helper, and page fixtures live in
+// test/mealPlanDetailPageRuntime.ts (shared with
+// MealPlanDetailPageDrag.test.tsx).
 
-type Runtime = Record<string, unknown> & {
-  MealPlanDetailPage: import("react").ComponentType<Record<string, unknown>>;
-};
-
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const pageModule =
-      (await import("../../../dist/pages/eciperay/MealPlanDetailPage.js")) as Record<
-        string,
-        unknown
-      >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      createTamaguiConfig: dist.createTamaguiConfig,
-      baseTheme: dist.baseTheme,
-      MealPlanDetailPage: pageModule.MealPlanDetailPage,
-    } as Runtime;
-  })();
-  return runtimePromise;
-}
-
-const renderToHtml = makeRenderToHtml(loadRuntime);
-
-const baseProps = {
-  state: "ready",
-  title: "This week",
-  shoppingListHref: "/meal-plans/this-week/shopping-list",
-  editHref: "/meal-plans/this-week/edit",
-  entries: [
-    {
-      id: "entry-soup",
-      kind: "recipe",
-      targetId: "recipe-soup",
-      href: "/recipes/recipe-soup",
-      title: "Tomato Soup",
-      subtitle: "Qty 1 · 4 servings",
-    },
-  ],
-};
+const baseProps = { ...mealPlanDetailBaseProps, entries: [mealPlanRecipeEntry] };
 
 const undoNotice = {
   message: "Deleted “Tomato Soup”",
@@ -102,7 +60,10 @@ void test("a supplied undo notice renders the snackbar with its message and name
       onDismiss={() => "dismiss"}
     />,
   );
-  assert.ok(html.includes('role="status"'), `expected the snackbar live region in: ${html.slice(0, 600)}`);
+  assert.ok(
+    html.includes('role="status"'),
+    `expected the snackbar live region in: ${html.slice(0, 600)}`,
+  );
   assert.ok(html.includes("Deleted “Tomato Soup”"), "the notice message must render");
   assert.ok(
     html.includes('aria-label="Undo the last meal plan edit"'),
