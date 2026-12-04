@@ -36,6 +36,13 @@ export {
 } from "./form/Dropdown.js";
 export { DropdownButton, type DropdownButtonProps } from "./form/DropdownButton.js";
 export { FixedActionBanner, type FixedActionBannerProps } from "./feedback/FixedActionBanner.js";
+export {
+  MealPlanPickerPanel,
+  MealPlanMoveTrigger,
+  type MealPlanMoveTriggerProps,
+  type MealPlanPickerOption,
+  type MealPlanPickerPanelProps,
+} from "./overlays/MealPlanPickerPanel.js";
 export { Snackbar, type SnackbarProps } from "./feedback/Snackbar.js";
 export { FormScreenLayout, type FormScreenLayoutProps } from "./layout/FormScreenLayout.js";
 export { FullScreenShell, type FullScreenShellProps } from "./layout/FullScreenShell.js";
