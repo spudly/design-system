@@ -23,6 +23,6 @@ const source = readFileSync(join(here, "../..", "src", "widgets", "form", "Selec
 void test("the touch Sheet carries the field label as its accessible name, with a fallback", () => {
   assert.match(
     source,
-    /<Sheet\s+modal\s+dismissOnSnapToBottom\s+aria-label=\{label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel\}/,
+    /<Sheet\s+modal\s+dismissOnSnapToBottom\s+snapPointsMode="fit"\s+aria-label=\{label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel\}/,
   );
 });
