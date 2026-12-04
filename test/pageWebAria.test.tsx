@@ -126,8 +126,11 @@ function sourceFiles(dir: string): string[] {
 // to the TextField it renders, which translates it. DragHandleView
 // (#878) is sanctioned on the Thumbnail ground: it routes its
 // `accessibilityLabel` through platformAccessibilityProps internally.
+// DragActivatorView (#983) is sanctioned on the same ground: it
+// routes its `accessibilityLabel` through platformAccessibilityProps
+// internally onto the activator surface it renders.
 const SANCTIONED_TAGS = new Set(
-  "Button,ButtonInternal,Text,TextField,TextAreaField,ProgressBar,TouchableOpacity,Image,Dropdown,DropdownButton,LinkOverlay,Thumbnail,RatingStars,Alert,LoadingActionCardRow,PasswordField,DragHandleView".split(
+  "Button,ButtonInternal,Text,TextField,TextAreaField,ProgressBar,TouchableOpacity,Image,Dropdown,DropdownButton,LinkOverlay,Thumbnail,RatingStars,Alert,LoadingActionCardRow,PasswordField,DragHandleView,DragActivatorView".split(
     ",",
   ),
 );

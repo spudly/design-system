@@ -35,6 +35,11 @@ export { ConfirmActionView, type ConfirmActionViewProps } from "./eciperay/Confi
 export { ConsentBannerView, type ConsentBannerViewProps } from "./shared/ConsentBannerView.js";
 export { DetailRow, type DetailRowProps } from "./eciperay/DetailRow.js";
 export { DragHandleView, type DragHandleViewProps } from "./eciperay/DragHandleView.js";
+export {
+  DragActivatorView,
+  type DragActivatorHostProps,
+  type DragActivatorViewProps,
+} from "./eciperay/DragActivatorView.js";
 export { EmptyState, type EmptyStateProps } from "./shared/EmptyState.js";
 export {
   FeedbackBubbleView,

@@ -135,6 +135,15 @@ const restoredByModule: [string, string[]][] = [
   // prop type, so hosts compose full-screen swipe surfaces
   // without a host View carrying an inline flex style.
   ["./views/shared/SwipeShellView.js", ["SwipeShellView", "SwipeShellViewProps"]],
+  // #983 (2026-12-04): the same kind of minimal named exception
+  // for the drag-activator surface — exactly this view and its
+  // prop types, so hosts compose the activator button their
+  // drag container activates without a hand-built host button
+  // carrying inline drag-state styles.
+  [
+    "./views/eciperay/DragActivatorView.js",
+    ["DragActivatorView", "DragActivatorViewProps", "DragActivatorHostProps"],
+  ],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -178,8 +187,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/eciperay/RecipeInstructionRowView.js",
         "./views/shared/FeedbackBubbleView.js",
         "./views/shared/SwipeShellView.js",
+        "./views/eciperay/DragActivatorView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, and the #982 swipe-shell module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the source and the built declarations carry
@@ -201,6 +211,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "RecipeInstructionRowView",
             "FeedbackBubbleView",
             "SwipeShellView",
+            "DragActivatorView",
           ])
         : restoredNames;
     assert.deepEqual(

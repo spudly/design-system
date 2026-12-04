@@ -54,6 +54,15 @@
  * page's responder/swipe handlers ride a DS-owned frame
  * instead of a host View with an inline flex style.
  *
+ * #983 (2026-12-04) adds the same kind of named exception:
+ * `DragActivatorView` (plus its prop types), the drag-
+ * activator button a host's drag container activates, so
+ * the activator's button reset, grab cursor, grip
+ * centering, and touch-action — and the drag state's
+ * transform / transition / opacity, which cross as
+ * semantic props — are DS-owned instead of host inline
+ * styles on a hand-built activator button.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -93,3 +102,8 @@ export {
   SwipeShellView,
   type SwipeShellViewProps,
 } from "./views/shared/SwipeShellView.js";
+export {
+  DragActivatorView,
+  type DragActivatorViewProps,
+  type DragActivatorHostProps,
+} from "./views/eciperay/DragActivatorView.js";
