@@ -6,8 +6,9 @@ import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readCode } from "../../../test/sourceRead.js";
 import "../../../test/registerSvgStub.js";
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 /**
  * Strip comments without touching string literals: a `//` inside
@@ -56,10 +57,6 @@ const noop = () => null;
 
 void describe("buttonGhostProp", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-  function readCode(rel: string) {
-    return stripComments(readFileSync(join(root, rel), "utf8"));
-  }
 
   // Every spelling of the deprecated value, as patterns so quote
   // style and whitespace cannot slip a call site past the scan:
@@ -155,11 +152,7 @@ void describe("buttonGhostProp", () => {
 });
 void describe("buttonIcon", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
+
   const button = readCode("src/widgets/actions/Button.tsx");
   const stories = readCode("src/widgets/actions/Button.stories.tsx");
   const glyphInk = readCode("src/widgets/useVariantGlyphInk.ts");
@@ -192,7 +185,7 @@ void describe("buttonIcon", () => {
       "Button must not import per-icon components directly — glyphs resolve only through the registry",
     );
     assert.ok(
-      !button.includes('ComponentType<IconComponentProps>'),
+      !button.includes("ComponentType<IconComponentProps>"),
       "the slot no longer takes a caller-supplied icon component",
     );
   });
@@ -309,31 +302,37 @@ void describe("buttonIcon", () => {
   // Runtime imports are lazy, like the buttonWebAria block in this file, so the
   // source scans still report when the build output is missing.
   type TestComponent = (props: Record<string, unknown>) => ReactNode;
-  type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  type CreateElement = (
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: ReactNode[]
+  ) => ReactNode;
   type TestRuntime = {
-    React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Button: TestComponent;
+    React: { createElement: CreateElement };
+    renderToString: (element: ReactNode) => string;
+    TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+    baseTheme: unknown;
+    Button: TestComponent;
   };
 
   let runtimePromise: Promise<TestRuntime> | undefined;
   function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown as TestRuntime["React"];
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
       return {
-        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Button: dist.Button as TestComponent,
+        React,
+        renderToString,
+        TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
+        Button: dist.Button as TestComponent,
       };
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: ReactNode) {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    return renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
+  async function renderToHtml(element: ReactNode): Promise<string> {
+    return renderSsr(element);
   }
 
   /**
@@ -458,12 +457,6 @@ void describe("buttonNoStyleProps", () => {
   });
 });
 void describe("buttonSecondaryBorder", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const button = readCode("src/widgets/actions/Button.tsx");
 
   /** The body of one variant block in the shared button frame config. */
@@ -526,12 +519,6 @@ void describe("buttonSecondaryBorder", () => {
   });
 });
 void describe("buttonWebAria", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  function readCode(rel: string) {
-    return readFileSync(join(root, rel), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const accessibility = readCode("src/widgets/accessibility.ts");
   const button = readCode("src/widgets/actions/Button.tsx");
   const text = readCode("src/widgets/data/Text.tsx");
@@ -648,31 +635,39 @@ void describe("buttonWebAria", () => {
   // tests above still run and report when the build output is missing
   // or broken, instead of the whole file failing at import time.
   type TestComponent = (props: Record<string, unknown>) => ReactNode;
-  type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+  type CreateElement = (
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: ReactNode[]
+  ) => ReactNode;
   type TestRuntime = {
-    React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-    createTamaguiConfig: (theme: unknown) => Record<string, unknown>; baseTheme: unknown; Button: TestComponent; BlankWord: TestComponent;
+    React: { createElement: CreateElement };
+    renderToString: (element: ReactNode) => string;
+    TamaguiProvider: TestComponent;
+    createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+    baseTheme: unknown;
+    Button: TestComponent;
+    BlankWord: TestComponent;
   };
 
   let runtimePromise: Promise<TestRuntime> | undefined;
   function loadRuntime(): Promise<TestRuntime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React = reactModule.default as unknown as TestRuntime["React"];
-      const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
       return {
-        React, renderToString, TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme, Button: dist.Button as TestComponent, BlankWord: dist.BlankWord as TestComponent,
+        React,
+        renderToString,
+        TamaguiProvider: TamaguiProvider as TestComponent,
+        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+        baseTheme: dist.baseTheme,
+        Button: dist.Button as TestComponent,
+        BlankWord: dist.BlankWord as TestComponent,
       };
     })();
     return runtimePromise;
   }
-  async function renderToHtml(element: ReactNode) {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    return renderToString(<TamaguiProvider config={config} defaultTheme="light">{element}</TamaguiProvider>);
+  async function renderToHtml(element: ReactNode): Promise<string> {
+    return renderSsr(element);
   }
   void test("SSR: a labeled Button renders aria-label and no leaked RN attributes (#235)", async () => {
     const { Button } = await loadRuntime();

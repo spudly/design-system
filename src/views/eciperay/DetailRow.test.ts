@@ -17,14 +17,10 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 void test("DetailRow is exported from the built internal views barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -36,7 +32,7 @@ void test("DetailRow is exported from the built internal views barrel", async ()
 });
 
 void test("DetailRowProps is a type-only export from the built views barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/views/index.d.ts");
   assert.match(types, /DetailRowProps/);
 });
 

@@ -24,9 +24,7 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
 
 // Runtime imports are lazy (inside the loader) so the file's
@@ -39,20 +37,15 @@ type Runtime = Record<string, unknown> & {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = (await import("react")) as { default: unknown };
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: (node: ReactNode) => string;
-    };
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test loads from its own
     // module.
-    const pageModule = (await import(
-      "../../../dist/pages/eciperay/ImportTextPage.js"
-    )) as Record<string, unknown>;
+    const pageModule = (await import("../../../dist/pages/eciperay/ImportTextPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -73,13 +66,8 @@ const SHARED_TEXT =
 
 void test("SSR: initialText pre-loads the paste field and leaves Import live (#956)", async () => {
   const { ImportTextPage } = await loadRuntime();
-  const html = await renderToHtml(
-    <ImportTextPage initialText={SHARED_TEXT} onSubmit={noop} />,
-  );
-  assert.ok(
-    html.includes("Tomato Soup"),
-    "the pre-loaded text renders in the paste field",
-  );
+  const html = await renderToHtml(<ImportTextPage initialText={SHARED_TEXT} onSubmit={noop} />);
+  assert.ok(html.includes("Tomato Soup"), "the pre-loaded text renders in the paste field");
   assert.ok(
     html.includes("Simmer 30 minutes."),
     "the whole pre-loaded text renders, not a truncated preview",
@@ -93,10 +81,7 @@ void test("SSR: initialText pre-loads the paste field and leaves Import live (#9
 void test("SSR: no initialText keeps the blank field and disabled Import", async () => {
   const { ImportTextPage } = await loadRuntime();
   const html = await renderToHtml(<ImportTextPage onSubmit={noop} />);
-  assert.ok(
-    !html.includes("Tomato Soup"),
-    "no seed text renders when initialText is omitted",
-  );
+  assert.ok(!html.includes("Tomato Soup"), "no seed text renders when initialText is omitted");
   assert.ok(
     html.includes('aria-disabled="true"'),
     "the Import button stays disabled on blank text",
@@ -105,9 +90,7 @@ void test("SSR: no initialText keeps the blank field and disabled Import", async
 
 void test("SSR: whitespace-only initialText still disables Import (the trimmed check)", async () => {
   const { ImportTextPage } = await loadRuntime();
-  const html = await renderToHtml(
-    <ImportTextPage initialText={"  \n  "} onSubmit={noop} />,
-  );
+  const html = await renderToHtml(<ImportTextPage initialText={"  \n  "} onSubmit={noop} />);
   assert.ok(
     html.includes('aria-disabled="true"'),
     "a whitespace-only seed does not enable Import — the seed changes nothing about the submit guard",

@@ -12,12 +12,9 @@
  * workspace:, npm:, git/URL specs, "*") are skipped.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+import { readRepoFile } from "./sourceRead.js";
 
 type Version = {
   major: number;
@@ -88,22 +85,52 @@ function compareVersions(a: Version, b: Version): number {
 
 function caretBounds(major: number, minor: number | null, patch: number | null): Bound[] {
   const lower = version(major, minor ?? 0, patch ?? 0);
-  if (major > 0) return [[">=", lower], ["<", version(major + 1, 0, 0)]];
-  if (minor !== null && minor > 0) return [[">=", lower], ["<", version(0, minor + 1, 0)]];
-  if (minor !== null && patch !== null) return [[">=", lower], ["<", version(0, 0, patch + 1)]];
-  if (minor !== null) return [[">=", lower], ["<", version(0, minor + 1, 0)]];
-  return [[">=", lower], ["<", version(1, 0, 0)]];
+  if (major > 0)
+    return [
+      [">=", lower],
+      ["<", version(major + 1, 0, 0)],
+    ];
+  if (minor !== null && minor > 0)
+    return [
+      [">=", lower],
+      ["<", version(0, minor + 1, 0)],
+    ];
+  if (minor !== null && patch !== null)
+    return [
+      [">=", lower],
+      ["<", version(0, 0, patch + 1)],
+    ];
+  if (minor !== null)
+    return [
+      [">=", lower],
+      ["<", version(0, minor + 1, 0)],
+    ];
+  return [
+    [">=", lower],
+    ["<", version(1, 0, 0)],
+  ];
 }
 
 function tildeBounds(major: number, minor: number | null, patch: number | null): Bound[] {
   const lower = version(major, minor ?? 0, patch ?? 0);
   const upper = minor === null ? version(major + 1, 0, 0) : version(major, minor + 1, 0);
-  return [[">=", lower], ["<", upper]];
+  return [
+    [">=", lower],
+    ["<", upper],
+  ];
 }
 
 function exactBounds(major: number, minor: number | null, patch: number | null): Bound[] {
-  if (minor === null) return [[">=", version(major, 0, 0)], ["<", version(major + 1, 0, 0)]];
-  if (patch === null) return [[">=", version(major, minor, 0)], ["<", version(major, minor + 1, 0)]];
+  if (minor === null)
+    return [
+      [">=", version(major, 0, 0)],
+      ["<", version(major + 1, 0, 0)],
+    ];
+  if (patch === null)
+    return [
+      [">=", version(major, minor, 0)],
+      ["<", version(major, minor + 1, 0)],
+    ];
   return [["=", version(major, minor, patch)]];
 }
 
@@ -328,10 +355,8 @@ void test("findOutOfSync flags a locked version below its spec floor", () => {
 });
 
 void test("root package-lock.json is in sync with package.json", () => {
-  const manifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as Manifest;
-  const lockfile = JSON.parse(
-    readFileSync(join(repoRoot, "package-lock.json"), "utf8"),
-  ) as Lockfile;
+  const manifest = JSON.parse(readRepoFile("package.json")) as Manifest;
+  const lockfile = JSON.parse(readRepoFile("package-lock.json")) as Lockfile;
   const outOfSync = findOutOfSync(manifest, lockfile);
   assert.deepEqual(
     outOfSync,

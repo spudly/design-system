@@ -66,22 +66,16 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
 const dist: Record<string, unknown> = await loadInternalDist();
-function codeOf(rel: string) {
-  const source = readFileSync(join(root, rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+
 const slider = codeOf("src/widgets/form/Slider.tsx");
 const stories = codeOf("src/widgets/form/Slider.stories.tsx");
 void test("Slider is exported from the internal components barrel", () => {
@@ -245,14 +239,8 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as Record<string, unknown>;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distModule: Record<string, unknown> = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist: distModule } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
@@ -266,24 +254,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  // #804: a field's error renders through Alert, which reads the
-  // voice object — supply the fixture voice like the other
-  // voice-reading compositions' tests do.
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 void test("SSR: the thumb renders slider semantics with the label as its name", async () => {
   const { Slider } = await loadRuntime();
@@ -316,7 +288,7 @@ void test("SSR: a disabled slider's thumb carries aria-disabled", async () => {
   const html = await renderToHtml(
     <Slider label="Volume" disabled={true} value={40} onValueChange={() => null} />,
   );
-  const thumb = html.match(/<[^>]*role="slider"[^>]*>/);
+  const thumb = /<[^>]*role="slider"[^>]*>/.exec(html);
   assert.ok(thumb, html);
   assert.ok(thumb[0].includes('aria-disabled="true"'), thumb[0]);
 });

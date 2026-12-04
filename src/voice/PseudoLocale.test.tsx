@@ -26,7 +26,7 @@ import { test } from "node:test";
 
 import type { ComponentType, ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
 type TestVoice = {
   ratingsCard: {
@@ -60,17 +60,19 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
     const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
     const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
-    const pagesFixtures = (await import("../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
-    const legalPageModule = (await import("../../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
+    const pagesFixtures = (await import("../../dist/pages/shared/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
+    const legalPageModule =
+      (await import("../../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     return {
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as TestRuntime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
@@ -84,17 +86,8 @@ function loadRuntime(): Promise<TestRuntime> {
   return runtimePromise;
 }
 
-async function renderWithVoice(element: ReactNode, voice: TestVoice) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={voice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderWithVoice(element: ReactNode, voice: TestVoice): Promise<string> {
+  return renderSsr(element, { voiceValue: voice, stripStyle: true });
 }
 
 void test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in plain en-US", async () => {
@@ -109,7 +102,11 @@ void test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in
   );
   const plain = await renderWithVoice(card, fixtureVoice);
   const pseudo = await renderWithVoice(card, fixtureVoicePseudoLocale);
-  for (const key of ["communityRatingLabel", "noCommunityRatingsLabel", "yourRatingLabel"] as const) {
+  for (const key of [
+    "communityRatingLabel",
+    "noCommunityRatingsLabel",
+    "yourRatingLabel",
+  ] as const) {
     const slot = fixtureVoice.ratingsCard[key];
     const transformed = fixtureVoicePseudoLocale.ratingsCard[key];
     assert.ok(plain.includes(slot), `plain render carries the voice slot "${slot}"`);
@@ -132,7 +129,9 @@ void test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-lo
   const page = <LegalDocumentPage {...legalPrivacyFixture} />;
   const plain = await renderWithVoice(page, fixtureVoice);
   const pseudo = await renderWithVoice(page, fixtureVoicePseudoLocale);
-  const plainLine = fixtureVoice.legalDocumentPage.lastUpdatedLabel(legalPrivacyFixture.lastUpdated);
+  const plainLine = fixtureVoice.legalDocumentPage.lastUpdatedLabel(
+    legalPrivacyFixture.lastUpdated,
+  );
   const pseudoLine = fixtureVoicePseudoLocale.legalDocumentPage.lastUpdatedLabel(
     legalPrivacyFixture.lastUpdated,
   );

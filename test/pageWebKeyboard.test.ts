@@ -11,18 +11,9 @@
  * button the keyboard cannot reach.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "./sourceRead.js";
 
 // Shared by the two #237 page-pattern tests below (hoisted so each
 // page source is read once).

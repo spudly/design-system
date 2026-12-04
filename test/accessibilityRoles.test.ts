@@ -43,6 +43,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "./sourceRead.js";
+
 const srcDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 
 /** React Native's supported `accessibilityRole` values (AccessibilityRole). */
@@ -93,7 +95,9 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts") && !entry.name.endsWith(".test.tsx")
+    return /\.tsx?$/.test(entry.name) &&
+      !entry.name.endsWith(".test.ts") &&
+      !entry.name.endsWith(".test.tsx")
       ? [path]
       : [];
   });
@@ -195,9 +199,7 @@ void test("the excluded translator/forwarder files route through platformAccessi
       `${file}: excluded from the literal scan only because it routes accessibility props through platformAccessibilityProps`,
     );
   }
-  const translator = stripComments(
-    readFileSync(join(srcDir, "widgets", "accessibility.ts"), "utf8"),
-  );
+  const translator = stripComments(readRepoFile("src/widgets/accessibility.ts"));
   assert.match(
     translator,
     /export function platformAccessibilityProps/,

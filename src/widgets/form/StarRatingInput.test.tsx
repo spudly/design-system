@@ -17,20 +17,13 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readCode as codeOf } from "../../../test/sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-function codeOf(rel: string) {
-  const source = readFileSync(join(here, "../../..", rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const code = codeOf("src/widgets/form/StarRatingInput.tsx");
 void test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#159)", () => {
   assert.match(code, /tone\?: StarRatingTone/);
@@ -119,37 +112,23 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider as Runtime["VoiceProvider"],
-      fixtureVoice: voiceFixtures.fixtureVoice,
+      VoiceProvider: VoiceProvider as Runtime["VoiceProvider"],
+      fixtureVoice,
       StarRatingInput: dist.StarRatingInput as Runtime["StarRatingInput"],
     };
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, VoiceProvider, fixtureVoice } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 function starTags(html: string) {
   return html.match(/<[a-z]+[^>]*aria-label="Rate [^>]*>/g) ?? [];

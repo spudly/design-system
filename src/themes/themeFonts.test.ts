@@ -36,14 +36,10 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../test/sourceRead.js";
 import { loadInternalDist } from "../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 type FontFamilySurface = {
   sans: string;
@@ -65,7 +61,8 @@ type DistSurface = {
   memorizeTheme: ThemeSurface;
 };
 
-const { tokens, baseTheme, eciperayTheme, memorizeTheme } = (await loadInternalDist()) as unknown as DistSurface;
+const { tokens, baseTheme, eciperayTheme, memorizeTheme } =
+  (await loadInternalDist()) as unknown as DistSurface;
 
 void test("the base sans stack leads with Raleway on every platform", () => {
   const { fontFamily } = tokens.typography;
@@ -127,6 +124,6 @@ void test("the serif verse role is unchanged by the Raleway adoption", () => {
 });
 
 void test("Storybook loads Raleway so stories render the real typeface", () => {
-  const head = readFileSync(join(here, "../..", ".storybook", "preview-head.html"), "utf8");
+  const head = readRepoFile(".storybook/preview-head.html");
   assert.match(head, /family=Raleway/, "preview-head must load Raleway from Google Fonts");
 });

@@ -21,8 +21,10 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
 
 void test("TextAreaField is exported and MultilineField is gone (#180)", () => {
   assert.equal(typeof dist.TextAreaField, "function", "TextAreaField must be exported");
@@ -30,7 +32,7 @@ void test("TextAreaField is exported and MultilineField is gone (#180)", () => {
 });
 
 void test("TextAreaField keeps the labeled, error-aware field contract", () => {
-  const source = readFileSync(join(root, "src", "widgets", "form", "TextAreaField.tsx"), "utf8");
+  const source = readRepoFile("src/widgets/form/TextAreaField.tsx");
   assert.ok(source.includes('name: "TextAreaField"'), "styled name must be TextAreaField");
   assert.ok(source.includes("htmlFor={id}"), "label must be associated via htmlFor");
   assert.ok(source.includes("aria-describedby"), "error must be wired via aria-describedby");

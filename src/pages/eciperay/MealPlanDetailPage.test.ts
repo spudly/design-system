@@ -73,16 +73,13 @@
  * pinned absences, accidentally trip — the patterns.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const pagesDir = join(here, "../../..", "src", "pages");
-const source = readFileSync(join(pagesDir, "eciperay", "MealPlanDetailPage.tsx"), "utf8");
-const stories = readFileSync(join(pagesDir, "eciperay", "MealPlanDetailPage.stories.tsx"), "utf8");
-const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
+import { readRepoFile } from "../../../test/sourceRead.js";
+
+const source = readRepoFile("src/pages/eciperay/MealPlanDetailPage.tsx");
+const stories = readRepoFile("src/pages/eciperay/MealPlanDetailPage.stories.tsx");
+const index = readRepoFile("src/pages/index.ts");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
@@ -165,7 +162,11 @@ void test("the actions are the app screen's — no plan delete; entry editing is
     "onDeleteMember",
     "onMemberServingsChange",
   ]) {
-    assert.match(code, new RegExp(String.raw`${cb}\??:`), `the editing callback ${cb} must be declared`);
+    assert.match(
+      code,
+      new RegExp(String.raw`${cb}\??:`),
+      `the editing callback ${cb} must be declared`,
+    );
   }
 });
 
@@ -445,7 +446,11 @@ void test("the week grid truncates each day at the DS-fixed limit with a '+N mor
   assert.match(code, /day\.entries\.slice\(0, WEEK_DAY_ENTRY_LIMIT\)/);
   assert.match(code, /const moreCount = day\.entries\.length - visibleEntries\.length;/);
   assert.match(code, /\{\.\.\.\(moreCount > 0 \? \{ moreCount \} : \{\}\)\}/);
-  assert.match(code, /inDayView \? day\.entries : day\.entries\.slice/, "the day view renders every entry — truncation is a grid treatment");
+  assert.match(
+    code,
+    /inDayView \? day\.entries : day\.entries\.slice/,
+    "the day view renders every entry — truncation is a grid treatment",
+  );
   assert.match(stories, /export const WeekViewTruncated/);
 });
 
@@ -460,8 +465,16 @@ void test("the page switches internally to the day view below the tablet breakpo
   assert.match(code, /export const MEAL_PLAN_TABLET_BREAKPOINT = 768;/);
   assert.match(code, /windowWidth < MEAL_PLAN_TABLET_BREAKPOINT/);
   assert.match(code, /useWindowDimensions/);
-  assert.match(code, /internalFocusedDayId/, "an internally tracked day backs the switch when the host drives no focus");
-  assert.match(code, /handleFocusedDayChange/, "day navigation reports to the host handler when present, else updates the internal day");
+  assert.match(
+    code,
+    /internalFocusedDayId/,
+    "an internally tracked day backs the switch when the host drives no focus",
+  );
+  assert.match(
+    code,
+    /handleFocusedDayChange/,
+    "day navigation reports to the host handler when present, else updates the internal day",
+  );
   assert.match(index, /MEAL_PLAN_TABLET_BREAKPOINT,/);
 });
 
@@ -472,7 +485,11 @@ void test("the month view is an optional view-model prop reusing the week day mo
     "the month view's data must cross as one optional prop on the ready props, null included",
   );
   assert.match(code, /export type MealPlanDetailPageMonthView = \{/);
-  assert.match(code, /weeks: MealPlanDetailPageDay\[\]\[\];/, "month weeks must reuse the week view's day model");
+  assert.match(
+    code,
+    /weeks: MealPlanDetailPageDay\[\]\[\];/,
+    "month weeks must reuse the week view's day model",
+  );
   assert.match(code, /label: string;/);
   assert.match(index, /type MealPlanDetailPageMonthView,/);
 });
@@ -493,7 +510,11 @@ void test("month navigation is host-owned through onMonthChange (#954)", () => {
 void test("the month grid renders one week-row per supplied week with truncated entry titles (#954)", () => {
   assert.match(code, /monthView && monthView\.weeks\.length > 0 \? monthView\.weeks : null/);
   assert.match(code, /monthWeeks\.map\(\(week, weekIndex\) => \(/);
-  assert.match(code, /day\.entries\.slice\(0, WEEK_DAY_ENTRY_LIMIT\)/, "month cells truncate at the week grid's DS-fixed limit");
+  assert.match(
+    code,
+    /day\.entries\.slice\(0, WEEK_DAY_ENTRY_LIMIT\)/,
+    "month cells truncate at the week grid's DS-fixed limit",
+  );
   assert.match(code, /const monthDays = monthWeeks \? monthWeeks\.flat\(\) : null;/);
   assert.match(stories, /export const MonthView/);
   assert.match(stories, /export const MonthViewSparse/);
@@ -502,7 +523,11 @@ void test("the month grid renders one week-row per supplied week with truncated 
 });
 
 void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
-  assert.match(stories, /export const MonthViewDropTarget/, "a story must exercise the drop-target state");
+  assert.match(
+    stories,
+    /export const MonthViewDropTarget/,
+    "a story must exercise the drop-target state",
+  );
   assert.match(
     code,
     /const focusDays = weekDays \?\? monthDays;/,

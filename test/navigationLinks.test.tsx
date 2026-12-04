@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract test for the navigation-rule widget prerequisites
  * (spudly/design-system#248, stage 1).
@@ -42,21 +43,13 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime } from "./ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const button = readCode("src/widgets/actions/Button.tsx");
 const textLink = readCode("src/widgets/actions/TextLink.tsx");
 const backLink = readCode("src/widgets/actions/BackLink.tsx");
@@ -179,26 +172,43 @@ void test("Tabs: link variant items carry hrefs, the variant takes no change cal
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type CreateElement = (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
+type CreateElement = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: ReactNode[]
+) => ReactNode;
 type TestRuntime = {
-  React: { createElement: CreateElement }; renderToString: (element: ReactNode) => string; TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent; fixtureVoice: unknown; createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown; Button: TestComponent; BackLink: TestComponent; Tabs: TestComponent; TextLink: TestComponent;
+  React: { createElement: CreateElement };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  Button: TestComponent;
+  BackLink: TestComponent;
+  Tabs: TestComponent;
+  TextLink: TestComponent;
 };
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>; const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui"); const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../dist/voice/index.js") as Record<string, unknown>; const fixturesModule: Record<string, unknown> = await import("../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { fixtureVoice } = await loadVoiceRuntime();
+    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
     return {
-      React, renderToString, TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"], fixtureVoice: fixturesModule.fixtureVoice,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"], baseTheme: dist.baseTheme,
-      Button: dist.Button as TestComponent, BackLink: dist.BackLink as TestComponent, Tabs: dist.Tabs as TestComponent, TextLink: dist.TextLink as TestComponent,
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
+      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice,
+      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Button: dist.Button as TestComponent,
+      BackLink: dist.BackLink as TestComponent,
+      Tabs: dist.Tabs as TestComponent,
+      TextLink: dist.TextLink as TestComponent,
     };
   })();
   return runtimePromise;
@@ -209,7 +219,11 @@ async function renderToHtml(element: ReactNode) {
   // #539: BackLink reads its default label from the voice object; supply the fixture voice the same way Storybook does.
   const { React, VoiceProvider, fixtureVoice } = await loadRuntime();
   const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
-  return renderToString(<TamaguiProvider config={config} defaultTheme="light">{inner}</TamaguiProvider>);
+  return renderToString(
+    <TamaguiProvider config={config} defaultTheme="light">
+      {inner}
+    </TamaguiProvider>,
+  );
 }
 const noop = () => null;
 
@@ -294,8 +308,8 @@ void test("SSR: a caller fontSize override reaches the link label text (#248)", 
   // props would silently override it (CodeRabbit finding on
   // PR #283). Find the nested span's font-size class and check
   // its generated rule is the caller's 20px, not the md default.
-  const nested = html.match(
-    /<a[^>]*><span class="[^"]*?(_fs-\d+)[^"]*">Browse recipes<\/span><\/a>/,
+  const nested = /<a[^>]*><span class="[^"]*?(_fs-\d+)[^"]*">Browse recipes<\/span><\/a>/.exec(
+    html,
   );
   assert.ok(nested, `expected the label inside one nested text element in: ${html.slice(-600)}`);
   assert.ok(

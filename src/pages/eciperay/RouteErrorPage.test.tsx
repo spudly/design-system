@@ -15,7 +15,7 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
 
 type TestElement = {
   type: unknown;
@@ -24,7 +24,11 @@ type TestElement = {
 type TestComponent = (props: Record<string, unknown>) => TestElement;
 type TestRuntime = {
   React: {
-    createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+    createElement: (
+      type: unknown,
+      props: Record<string, unknown> | null,
+      ...children: unknown[]
+    ) => unknown;
   };
   renderToString: (element: unknown) => string;
   TamaguiProvider: unknown;
@@ -39,24 +43,21 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as TestRuntime["React"];
-    const { renderToString } = (await import("react-dom/server")) as { renderToString: TestRuntime["renderToString"] };
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const tamaguiModule = (await import("tamagui")) as Record<string, unknown>;
-    const TamaguiProvider = tamaguiModule.TamaguiProvider;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const pageModule = (await import("../../../dist/pages/eciperay/RouteErrorPage.js")) as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
+    const pageModule = (await import("../../../dist/pages/eciperay/RouteErrorPage.js")) as Record<
+      string,
+      unknown
+    >;
     const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
       TamaguiProvider,
       ...dist,
-      ...voiceModule,
-      ...voiceFixtures,
+      VoiceProvider,
+      fixtureVoice,
       ...pageModule,
       distWidgets,
     } as unknown as TestRuntime;
@@ -91,7 +92,10 @@ async function renderRouteError(props: Record<string, unknown>) {
   return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
 }
 
-function findElement(node: unknown, predicate: (el: TestElement) => boolean): TestElement | undefined {
+function findElement(
+  node: unknown,
+  predicate: (el: TestElement) => boolean,
+): TestElement | undefined {
   if (node === null || typeof node !== "object") return undefined;
   if (Array.isArray(node)) {
     for (const child of node) {
@@ -150,7 +154,14 @@ void test("action (#765): the Button forwards the host label + callback, and the
 });
 
 void test("SSR: with an action, its label renders as a button beside the home link", async () => {
-  const html = await renderRouteError({ action: { label: "Try again", onPress: () => { /* noop */ } } });
+  const html = await renderRouteError({
+    action: {
+      label: "Try again",
+      onPress: () => {
+        /* noop */
+      },
+    },
+  });
   assert.match(html, /Try again/, "the action label renders");
   assert.match(html, /<button/, "the action renders as a button element (callback form)");
   assert.match(html, /href="\//, "the home link still renders");

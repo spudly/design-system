@@ -4,6 +4,8 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+
 void describe("textFontContext", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const srcDir = join(here, "../../..", "src");
@@ -76,7 +78,7 @@ void describe("textFontContext", () => {
     ]) {
       const source = readSrc(file);
       assert.ok(
-        !source.includes('fontFamily'),
+        !source.includes("fontFamily"),
         `${file} must not set fontFamily locally — the primitives own the font context (#69)`,
       );
     }
@@ -84,9 +86,8 @@ void describe("textFontContext", () => {
 });
 
 void describe("textVariants", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const source = readFileSync(join(here, "../../..", "src", "widgets", "data", "Text.tsx"), "utf8");
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const source = readRepoFile("src/widgets/data/Text.tsx");
+  const code = stripComments(source);
 
   void test("the label variant is the section eyebrow treatment", () => {
     assert.match(

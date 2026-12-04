@@ -34,19 +34,14 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+import { publicRecipeReadyFixture } from "../../../test/pageFixtures.js";
 import { makeRenderToHtml, verticalScrollers } from "../../../test/wholePageFlow.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "layout", "ScrollRegion.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const source = readRepoFile("src/widgets/layout/ScrollRegion.tsx");
+const code = stripComments(source);
 void test("ScrollRegion is exported from the built internal components barrel", async () => {
   const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
   assert.equal(
@@ -56,7 +51,7 @@ void test("ScrollRegion is exported from the built internal components barrel", 
   );
 });
 void test("ScrollRegionProps is a type-only export from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/widgets/index.d.ts");
   assert.match(types, /ScrollRegionProps/);
 });
 void test("the contract is children only — no styling surface", () => {
@@ -94,10 +89,14 @@ function loadRuntime() {
     const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
     const { loadInternalDist } = await import("../../../test/internalDist.js");
     const dist: Record<string, unknown> = await loadInternalDist();
-    const { ScrollRegion } = (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
-    const { BigFooterShell } = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-    const { RecipeDetailPage } = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
-    const { eciperayFooterFixture } = (await import("../../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+    const { ScrollRegion } =
+      (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
+    const { BigFooterShell } =
+      (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } =
+      (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } =
+      (await import("../../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -141,46 +140,6 @@ void test("SSR: ScrollRegion inside the page shell renders no web scroller and t
     "the footer renders after the region's full content — whole-page flow, nothing swallowed",
   );
 });
-const publicRecipeReadyFixture = {
-  state: "ready",
-  viewer: "signedOut",
-  overview: {
-    title: "Landmark Soup",
-    servingsLabel: "4",
-    tags: [],
-  },
-  ctas: {
-    variant: "signedOut",
-  },
-  onSignUpPress: () => { /* noop */ },
-  onClonePress: () => { /* noop */ },
-  onGetAppPress: () => { /* noop */ },
-  ingredients: {
-    servings: 4,
-    onServingsChange: () => { /* noop */ },
-    scaleValue: "1",
-    onScaleChange: () => { /* noop */ },
-    ingredients: [
-      {
-        id: "salt",
-        label: "1 tsp salt",
-        isOptional: false,
-        isMissing: false,
-      },
-    ],
-    onIngredientPress: () => { /* noop */ },
-    substitutions: [],
-  },
-  instructions: {
-    instructions: [
-      {
-        id: "step-1",
-        stepNumber: 1,
-        body: "Stir everything together.",
-      },
-    ],
-  },
-};
 void test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(

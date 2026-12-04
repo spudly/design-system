@@ -44,6 +44,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 void test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
   const distRuntime = await loadInternalDist();
@@ -78,49 +79,23 @@ const rows = [
     body: "Pour in the cream and simmer gently.",
   },
 ];
-type CreateElementFn = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: unknown[]
-) => unknown;
-type RenderToStringFn = (node: unknown) => string;
-type CreateConfigFn = (theme: unknown) => Record<string, unknown>;
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
 async function renderList(props: Record<string, unknown>): Promise<string> {
-  const { createElement: h } = (await import("react")) as { createElement: CreateElementFn };
-  const { renderToString } = (await import("react-dom/server")) as {
-    renderToString: RenderToStringFn;
-  };
-  // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the view under test; tests ship no page code
-  const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-  const distRuntime = await loadInternalDist();
-  const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
-  const baseTheme = distRuntime.baseTheme;
-  const RecipeInstructionListView = distRuntime.RecipeInstructionListView as ViewFn;
-  const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
-  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    h(
-      TamaguiProvider,
-      {
-        config,
-        defaultTheme: "light",
-      },
-      h(
-        voiceModule.VoiceProvider,
-        { voice: voiceFixtures.fixtureVoice },
-        h(RecipeInstructionListView, props),
-      ),
-    ),
-  );
+  const { h, dist } = await loadSsrCore();
+  return renderSsr(h(dist.RecipeInstructionListView as ViewFn, props), { voice: true });
 }
 const baseProps = {
   rows,
-  onAdd: () => { /* noop */ },
-  onBodyChange: () => { /* noop */ },
-  onRemove: () => { /* noop */ },
+  onAdd: () => {
+    /* noop */
+  },
+  onBodyChange: () => {
+    /* noop */
+  },
+  onRemove: () => {
+    /* noop */
+  },
 };
 void test("populated list: label, add action, numbered step bodies, handles, and remove actions render", async () => {
   const { createElement: h } = await import("react");
@@ -157,7 +132,10 @@ void test("callback receives the DS grip: renderDragHandle gets the grip as its 
     },
   });
   assert.equal(received.length, rows.length, "the callback runs once per row");
-  assert.ok(received.every((grip) => grip !== null && grip !== undefined), "every call receives a grip element");
+  assert.ok(
+    received.every((grip) => grip !== null && grip !== undefined),
+    "every call receives a grip element",
+  );
   assert.ok(
     html.includes('aria-label="Drag to reorder"'),
     "the DS grip renders inside the host's wrapper",

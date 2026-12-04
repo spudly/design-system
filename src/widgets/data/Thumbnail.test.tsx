@@ -17,14 +17,13 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ComponentType, ReactNode } from "react";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TamaguiProviderType = ComponentType<{
   config?: unknown;
@@ -59,12 +58,8 @@ function toRuntime(
   };
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "data", "Thumbnail.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const source = readRepoFile("src/widgets/data/Thumbnail.tsx");
+const code = stripComments(source);
 void test("Thumbnail is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -74,7 +69,7 @@ void test("Thumbnail is exported from the built internal components barrel", asy
   );
 });
 void test("ThumbnailProps is a type-only export from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/widgets/index.d.ts");
   assert.match(types, /ThumbnailProps/);
 });
 void test("the contract is a URL, a presentation variant, and an optional accessible name", () => {
@@ -86,7 +81,7 @@ void test("the hero frame is aspect-preserving: the measured image ratio, clampe
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray1\}/);
   assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
   assert.match(code, /overflow="hidden"/);
-  assert.ok(!code.includes('height: 256,'), "the fixed 256px hero height is gone (#721)");
+  assert.ok(!code.includes("height: 256,"), "the fixed 256px hero height is gone (#721)");
   assert.match(code, /const HERO_FALLBACK_ASPECT = 4 \/ 3;/);
   assert.match(code, /const HERO_MIN_ASPECT = 0\.75;/);
   assert.match(code, /const HERO_MAX_ASPECT = 2\.25;/);
@@ -139,26 +134,18 @@ void test("a decorative image's alt is web-only (native exposure, #339)", () => 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: RenderToString;
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const TamaguiProvider = tamaguiModule.TamaguiProvider as TamaguiProviderType;
-    const distRuntime = await loadInternalDist();
+    const {
+      renderToString,
+      TamaguiProvider: TamaguiProviderRaw,
+      dist: distRuntime,
+    } = await loadSsrCore();
+    const TamaguiProvider = TamaguiProviderRaw as TamaguiProviderType;
     return toRuntime(renderToString, TamaguiProvider, distRuntime);
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 void test('SSR: an unnamed Thumbnail renders decorative on web — alt="" and no accessible name', async () => {
   const { Thumbnail } = await loadRuntime();

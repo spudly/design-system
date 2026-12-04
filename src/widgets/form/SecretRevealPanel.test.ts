@@ -6,14 +6,11 @@
  * override their slots when a caller passes them.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(join(here, "SecretRevealPanel.tsx"), "utf8");
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+import { readCode } from "../../../test/sourceRead.js";
+
+const code = readCode("src/widgets/form/SecretRevealPanel.tsx");
 
 void test("SecretRevealPanel reads its text from the voice object", () => {
   assert.match(code, /useVoice\(\)/);

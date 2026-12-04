@@ -1,7 +1,7 @@
 import "../../test/registerSvgStub.js";
+import "../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { register } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import test from "node:test";
@@ -9,6 +9,7 @@ import test from "node:test";
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
 // MealPlanDetailPage imports react-native (useWindowDimensions,
 // #941), whose Flow-typed source plain Node cannot parse;
@@ -16,18 +17,6 @@ import { loadInternalDist } from "../../test/internalDist.js";
 // modules are imported, mirroring the BoundedList page tests.
 // The stub reports a wide viewport, so the page takes its week
 // view; the loading tests render the skeleton branch either way.
-const reactNativeStubUrl =
-  "data:text/javascript,export%20function%20FlatList%28%29%7Breturn%20null%3B%7D%0Aexport%20function%20View%28%29%7Breturn%20null%3B%7D%0Aexport%20function%20useWindowDimensions%28%29%7Breturn%20%7Bwidth%3A1280%2Cheight%3A800%2Cscale%3A2%2CfontScale%3A2%7D%3B%7D%0A";
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
-register(
-  `data:text/javascript,${
-    encodeURIComponent(
-      `export async function resolve(specifier, context, nextResolve) {\n` +
-        `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
-        `  return nextResolve(specifier, context);\n` +
-        `}`,
-    )}`,
-);
 
 // #278 Phase 2: the skeleton loading system — BoxSkeleton /
 // CircleSkeleton / TextSkeleton primitives on the shared
@@ -35,7 +24,9 @@ register(
 // normalization amendment (the loading prop is `loading`
 // everywhere; `isLoading` no longer exists in the package).
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const readCode = (path: string) =>
@@ -107,15 +98,14 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as Record<string, unknown>;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
     const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
     const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
-    const loadingScope = (await import("../../dist/contexts/LoadingScope.js")) as Record<string, unknown>;
+    const loadingScope = (await import("../../dist/contexts/LoadingScope.js")) as Record<
+      string,
+      unknown
+    >;
     const bag: Record<string, unknown> = {
       ...dist,
       ...loadingScope,
@@ -131,8 +121,10 @@ function loadRuntime(): Promise<TestRuntime> {
       baseTheme: bag.baseTheme,
       VoiceProvider: bag.VoiceProvider as TestComponent,
       fixtureVoice: bag.fixtureVoice,
-      getDefaultSkeletonClockOpacity: bag.getDefaultSkeletonClockOpacity as TestRuntime["getDefaultSkeletonClockOpacity"],
-      setDefaultSkeletonClockFrozen: bag.setDefaultSkeletonClockFrozen as TestRuntime["setDefaultSkeletonClockFrozen"],
+      getDefaultSkeletonClockOpacity:
+        bag.getDefaultSkeletonClockOpacity as TestRuntime["getDefaultSkeletonClockOpacity"],
+      setDefaultSkeletonClockFrozen:
+        bag.setDefaultSkeletonClockFrozen as TestRuntime["setDefaultSkeletonClockFrozen"],
       useLoadingScope: bag.useLoadingScope as TestRuntime["useLoadingScope"],
       AccessTokensPanel: bag.AccessTokensPanel as TestComponent,
       BoxSkeleton: bag.BoxSkeleton as TestComponent,
@@ -167,21 +159,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 
 // Bones are the elements carrying the styled component's name;

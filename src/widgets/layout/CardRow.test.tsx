@@ -28,16 +28,13 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../../..", "src", "widgets");
-const cardRowSource = readFileSync(join(componentsDir, "layout/CardRow.tsx"), "utf8");
+const cardRowSource = readRepoFile("src/widgets/layout/CardRow.tsx");
 const cardRowCode = cardRowSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -48,7 +45,7 @@ const cardRowCode = cardRowSource
 // Since #587 phase 3 the subtitle line itself lives in the
 // shared RowSubtitleText inside that same file (also composed
 // by ListItem), so the subtitle pins read RowSubtitleText there.
-const rowTextSource = readFileSync(join(componentsDir, "data/RowTextContent.tsx"), "utf8");
+const rowTextSource = readRepoFile("src/widgets/data/RowTextContent.tsx");
 const rowTextCode = rowTextSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -56,7 +53,7 @@ const rowTextCode = rowTextSource
 // shared keyboardActivation block the pressable rows compose; the
 // keyboard pins below read that source, and CardRow's own pins hold
 // that it delegates to the block.
-const keyboardActivationSource = readFileSync(join(componentsDir, "keyboardActivation.ts"), "utf8");
+const keyboardActivationSource = readRepoFile("src/widgets/keyboardActivation.ts");
 const keyboardActivationCode = keyboardActivationSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
@@ -69,7 +66,7 @@ void test("CardRow is exported from the built internal components barrel", async
   );
 });
 void test("CardRowProps is a type-only export from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/widgets/index.d.ts");
   assert.match(types, /CardRowProps/);
 });
 void test("CardRow's contract is title, optional subtitle, press, and an optional labeled action", () => {
@@ -216,12 +213,7 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,

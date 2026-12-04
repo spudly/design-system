@@ -14,24 +14,16 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readCode } from "../../test/sourceRead.js";
 import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../..", "src", "widgets");
-function readCode(name: string) {
-  return readFileSync(join(componentsDir, name), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
-const brandLink = readCode("actions/BrandLink.tsx");
-const footer = readCode("content/BigFooter.tsx");
+const brandLink = readCode("src/widgets/actions/BrandLink.tsx");
+const footer = readCode("src/widgets/content/BigFooter.tsx");
 void test("BrandLink is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -111,15 +103,9 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     const { BigFooter }: Record<string, unknown> =
-      await import("../../dist/widgets/content/BigFooter.js") as Record<string, unknown>;
+      (await import("../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,
@@ -132,16 +118,8 @@ function loadRuntime(): Promise<Runtime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 void test("SSR: BrandLink renders as a real anchor carrying the given href", async () => {
   const { BrandLink } = await loadRuntime();

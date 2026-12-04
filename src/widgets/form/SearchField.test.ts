@@ -27,18 +27,9 @@
  *    exist on native).
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "../../../test/sourceRead.js";
 
 const searchField = readCode("src/widgets/form/SearchField.tsx");
 // The guard itself lives in the shared hook since the #587

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 // Tests for the affected-stories scoping of issue #114
 // (tools/visualRegression/scope.mjs + storyGraph.mjs): story-id
 // derivation, CSF story-file parsing, the changed-file -> story-set
@@ -7,12 +8,14 @@
 // away from what the pipeline actually captures.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { readRepoFile } from "./sourceRead.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,13 +31,20 @@ type StoryGraphModule = {
 };
 type ScopeResult = { mode: string; reasons: string[]; standard: string[]; narrow: string[] };
 type ScopeModule = {
-  computeScope: (input: { repoRoot: string; changedFiles: string[]; forceFull?: boolean }) => ScopeResult;
+  computeScope: (input: {
+    repoRoot: string;
+    changedFiles: string[];
+    forceFull?: boolean;
+  }) => ScopeResult;
   isFallbackPath: (file: string) => boolean;
 };
 type CoverageRow = { group: string; theme: string; stories: number; baselines: number };
 type BaselineFiles = Map<string, Set<string>>;
 type CoverageListingModule = {
-  buildCoverageRows: (scope: { standard: string[]; narrow: string[] }, baselineFiles: BaselineFiles) => CoverageRow[];
+  buildCoverageRows: (
+    scope: { standard: string[]; narrow: string[] },
+    baselineFiles: BaselineFiles,
+  ) => CoverageRow[];
   generateCoverageDocs: (repoRoot: string, docs: string) => string;
   readBaselineFiles: (repoRoot: string) => BaselineFiles;
   renderCoverageTable: (rows: CoverageRow[]) => string;
@@ -45,8 +55,17 @@ type StoryIndex = { byId: Map<string, StoryIndexEntry>; byFileKey: Map<string, S
 type CommittedBaseline = { storyId: string; theme: string; narrow: boolean; relPath: string };
 type ParsedBaselineFileName = { base: string; exportSlug: string; narrow: boolean; theme: string };
 type BaselineResolverModule = {
-  baselineRelPath: (index: StoryIndex, storyId: string, theme: string, narrow?: boolean) => string | null;
-  listCommittedBaselines: (repoRoot: string) => { index: StoryIndex; baselines: CommittedBaseline[]; orphans: string[] };
+  baselineRelPath: (
+    index: StoryIndex,
+    storyId: string,
+    theme: string,
+    narrow?: boolean,
+  ) => string | null;
+  listCommittedBaselines: (repoRoot: string) => {
+    index: StoryIndex;
+    baselines: CommittedBaseline[];
+    orphans: string[];
+  };
   parseBaselineFileName: (name: string) => ParsedBaselineFileName | null;
 };
 
@@ -536,7 +555,7 @@ void test("real repo: derived capture set matches the committed baselines", () =
   if (enforceBaselineGate) {
     assertScopeCoveredByBaselines(scope, baselineFiles);
   }
-  const docs = readFileSync(join(repoRoot, "docs/android-visual-regression.md"), "utf8");
+  const docs = readRepoFile("docs/android-visual-regression.md");
   assert.equal(
     docs,
     generateCoverageDocs(repoRoot, docs),

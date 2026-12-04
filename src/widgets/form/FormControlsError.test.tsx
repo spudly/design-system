@@ -20,7 +20,7 @@ import { test } from "node:test";
 
 import type { ComponentType, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = ComponentType<Record<string, unknown>>;
 type TestRuntime = {
@@ -44,22 +44,16 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const voiceModule: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
-    const voiceFixtures: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      TamaguiProvider: TamaguiProvider as TestComponent,
       createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice: voiceFixtures.fixtureVoice,
+      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
+      fixtureVoice,
       TextField: dist.TextField as TestComponent,
       SearchField: dist.SearchField as TestComponent,
       Switch: dist.Switch as TestComponent,
@@ -73,21 +67,8 @@ function loadRuntime(): Promise<TestRuntime> {
   return runtimePromise;
 }
 
-async function renderToHtml(element: ReactNode) {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>{element}</VoiceProvider>
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 
 function assertAlertError(html: string, errorText: string, context: string) {

@@ -26,10 +26,11 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -50,11 +51,6 @@ type MasonryModule = {
 const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = (await import(
   join(here, "../../..", "dist", "widgets", "index.js")
 )) as MasonryModule;
-
-function codeOf(rel: string) {
-  const source = readFileSync(join(here, "../../..", rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 
 const code = codeOf("src/widgets/layout/MasonryGrid.tsx");
 
@@ -113,7 +109,7 @@ void test("MasonryGrid and its helpers are exported from the internal components
   assert.equal(typeof MasonryGrid, "function");
   assert.equal(typeof masonryColumnCount, "function");
   assert.equal(typeof distributeMasonryItems, "function");
-  const barrel = readFileSync(join(here, "../../..", "src", "widgets", "index.ts"), "utf8");
+  const barrel = readRepoFile("src/widgets/index.ts");
   assert.match(barrel, /MasonryGrid,[\s\S]*from "\.\/layout\/MasonryGrid\.js"/);
 });
 

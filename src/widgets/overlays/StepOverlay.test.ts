@@ -25,19 +25,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readCode } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "overlays", "StepOverlay.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/overlays/StepOverlay.tsx");
 
 void test("StepOverlay is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -105,10 +98,7 @@ void test("the shell manages focus: dialog semantics and a web mount focus move 
   assert.match(code, /\{\.\.\.\(dialogRoleProps\)\}/);
   assert.ok(!code.includes('accessibilityRole: "dialog"'), "dialog never routes as an RN role");
   // The dialog is named for its title, through the translator.
-  assert.match(
-    code,
-    /\{\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: title \}\)\)\}/,
-  );
+  assert.match(code, /\{\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: title \}\)\)\}/);
   // The shell is the focus target: focusable but never a tab
   // stop, and the mount effect moves web focus into it once.
   assert.match(code, /tabIndex=\{-1\}/);

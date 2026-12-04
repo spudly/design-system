@@ -1,12 +1,10 @@
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 function thumbClass(html: string, prefix: string): string {
@@ -44,7 +42,9 @@ async function renderSwitch(checked: boolean): Promise<string> {
       React.createElement(dist.Switch, {
         label: "Email notifications",
         checked,
-        onCheckedChange: () => { /* noop */ },
+        onCheckedChange: () => {
+          /* noop */
+        },
       }),
     ),
   );
@@ -53,7 +53,9 @@ async function renderSwitch(checked: boolean): Promise<string> {
 function resolvedThumbOffset(html: string): number {
   const txClass = thumbClass(html, "_tx-");
   const rules = [
-    ...html.matchAll(new RegExp(String.raw`\.${txClass.replace("-", String.raw`\-`)}\{--t-x:(-?\d+)px\}`, "g")),
+    ...html.matchAll(
+      new RegExp(String.raw`\.${txClass.replace("-", String.raw`\-`)}\{--t-x:(-?\d+)px\}`, "g"),
+    ),
   ];
   assert.ok(rules.length > 0, `rendered CSS must define --t-x for ${txClass}`);
   return Number(rules.at(-1)[1]);
@@ -63,7 +65,10 @@ function resolvedThumbAlignSelf(html: string): string {
   const asClass = thumbClass(html, "_as-");
   const rules = [
     ...html.matchAll(
-      new RegExp(String.raw`\.${asClass.replace("-", String.raw`\-`)}\{align-self:([a-z-]+)\}`, "g"),
+      new RegExp(
+        String.raw`\.${asClass.replace("-", String.raw`\-`)}\{align-self:([a-z-]+)\}`,
+        "g",
+      ),
     ),
   ];
   assert.ok(rules.length > 0, `rendered CSS must define align-self for ${asClass}`);
@@ -71,8 +76,7 @@ function resolvedThumbAlignSelf(html: string): string {
 }
 
 void describe("switchStories", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
+  const stories = readRepoFile("src/widgets/form/Switch.stories.tsx");
 
   void test("SwitchDemo does not hard-code a description (#220)", () => {
     const demo = stories.slice(
@@ -139,8 +143,6 @@ void describe("switchThumb", () => {
   // so the resolved offset is the LAST `--t-x` rule for the thumb's
   // class in the rendered stylesheet.
 
-
-
   void test("the rendered thumb sits at offset 0 when off and travels 20px when on (#750)", async () => {
     const off = resolvedThumbOffset(await renderSwitch(false));
     const on = resolvedThumbOffset(await renderSwitch(true));
@@ -170,10 +172,9 @@ void describe("switchThumb", () => {
 });
 
 void describe("switchDisabled (#801)", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  const source = readFileSync(join(root, "src", "widgets", "form", "Switch.tsx"), "utf8");
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  const stories = readFileSync(join(root, "src", "widgets", "form", "Switch.stories.tsx"), "utf8");
+  const source = readRepoFile("src/widgets/form/Switch.tsx");
+  const code = stripComments(source);
+  const stories = readRepoFile("src/widgets/form/Switch.stories.tsx");
   void test("Switch declares disabled defaulting false and dims the row (#801)", () => {
     assert.match(code, /disabled\?: boolean/);
     assert.match(code, /disabled = false/);

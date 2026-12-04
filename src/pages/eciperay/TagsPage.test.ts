@@ -1,21 +1,19 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+
 void describe("tagsPageCreateForm", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-  const tagsPage = readFileSync(join(root, "src", "pages", "eciperay", "TagsPage.tsx"), "utf8");
+  const tagsPage = readRepoFile("src/pages/eciperay/TagsPage.tsx");
   const createFormEnd = tagsPage.indexOf("{loading ?");
-  const row = readFileSync(
-    join(root, "src", "widgets", "actions", "TrailingActionsRow.tsx"),
-    "utf8",
-  );
-  const picker = readFileSync(join(root, "src", "widgets", "form", "ColorPickerField.tsx"), "utf8");
+  const row = readRepoFile("src/widgets/actions/TrailingActionsRow.tsx");
+  const picker = readRepoFile("src/widgets/form/ColorPickerField.tsx");
 
   void test("TagsPage create-form row wraps so Add stays visible (#219)", () => {
     assert.match(
@@ -25,7 +23,10 @@ void describe("tagsPageCreateForm", () => {
     );
     assert.notEqual(createFormEnd, -1, "TagsPage must keep its loading branch boundary");
     const createForm = tagsPage.slice(0, createFormEnd);
-    const createRow = /<TrailingActionsRow\s+leading=\{\s*<ColorPickerField[\s\S]*?<\/TrailingActionsRow>/.exec(createForm);
+    const createRow =
+      /<TrailingActionsRow\s+leading=\{\s*<ColorPickerField[\s\S]*?<\/TrailingActionsRow>/.exec(
+        createForm,
+      );
     assert.ok(
       createRow,
       "TagsPage's create form must compose its ColorPickerField as the row's leading group (#219, #119)",
@@ -53,12 +54,6 @@ void describe("tagsPageCreateForm", () => {
 
 void describe("tagsPageErrorSurface", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-  function readCode(path: string) {
-    return readFileSync(join(root, path), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
 
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
@@ -225,12 +220,6 @@ void describe("tagsPageErrorSurface", () => {
 
 void describe("tagsPageRowEligibility", () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-  function readCode(path: string) {
-    return readFileSync(join(root, path), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
 
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");

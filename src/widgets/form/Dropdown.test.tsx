@@ -57,22 +57,28 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ComponentType, ReactNode } from "react";
 
+import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type Radii = Partial<
   Record<
-    "borderTopLeftRadius" | "borderTopRightRadius" | "borderBottomLeftRadius" | "borderBottomRightRadius",
+    | "borderTopLeftRadius"
+    | "borderTopRightRadius"
+    | "borderBottomLeftRadius"
+    | "borderBottomRightRadius",
     number
   >
 >;
-type TouchingCornerRadiiFn = (touchingEdge: "top" | "bottom", align: "start" | "end", farTouches: boolean) => Radii;
+type TouchingCornerRadiiFn = (
+  touchingEdge: "top" | "bottom",
+  align: "start" | "end",
+  farTouches: boolean,
+) => Radii;
 type FarCornerTouchesFn = (ownWidth: number | null, otherWidth: number | null) => boolean;
 type TestComponent = ComponentType<Record<string, unknown>>;
 type TestRuntime = {
@@ -85,13 +91,8 @@ type TestRuntime = {
   DropdownButton: TestComponent;
 };
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
 const dist: Record<string, unknown> = await loadInternalDist();
-function codeOf(rel: string) {
-  const source = readFileSync(join(root, rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+
 const dropdown = codeOf("src/widgets/form/Dropdown.tsx");
 const dropdownButton = codeOf("src/widgets/form/DropdownButton.tsx");
 const button = codeOf("src/widgets/actions/Button.tsx");
@@ -247,8 +248,10 @@ void test("only the corners that touch are squared: the aligned corner always, t
 void test("touchingCornerRadii squares only the corners that touch, for every edge/alignment combination (#474)", async () => {
   // Behavioral, against the built module (the source scans above
   // cannot catch the helper returning the wrong corners).
-  const dropdownModule: Record<string, unknown> =
-    await import("../../../dist/widgets/form/Dropdown.js") as Record<string, unknown>;
+  const dropdownModule = (await import("../../../dist/widgets/form/Dropdown.js")) as Record<
+    string,
+    unknown
+  >;
   const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
   // Far corner does not touch: only the aligned corner on the
   // touching edge.
@@ -282,8 +285,10 @@ void test("farCornerTouches judges each element's far corner against the other's
   // trigger each compose the two helpers with their own width
   // first: the panel farCornerTouches(panelWidth, triggerWidth),
   // the trigger farCornerTouches(triggerWidth, panelWidth).
-  const dropdownModule: Record<string, unknown> =
-    await import("../../../dist/widgets/form/Dropdown.js") as Record<string, unknown>;
+  const dropdownModule = (await import("../../../dist/widgets/form/Dropdown.js")) as Record<
+    string,
+    unknown
+  >;
   const touchingCornerRadii = dropdownModule.touchingCornerRadii as TouchingCornerRadiiFn;
   const farCornerTouches = dropdownModule.farCornerTouches as FarCornerTouchesFn;
   // The predicate itself: an element's far corner touches iff its
@@ -411,16 +416,11 @@ void test("the family follows the DS hard rules: aliases only, no margins, no di
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const distModule: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist: distModule } = await loadSsrCore();
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as TestComponent,
+      TamaguiProvider: TamaguiProvider as TestComponent,
       createTamaguiConfig: distModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: distModule.baseTheme,
       Dropdown: distModule.Dropdown as TestComponent,
@@ -429,14 +429,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element);
 }
 void test("SSR: a closed dropdown renders its trigger collapsed and no panel content", async () => {
   const { Dropdown, DropdownButton } = await loadRuntime();

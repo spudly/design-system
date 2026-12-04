@@ -25,13 +25,13 @@
  * drop-state fields change its rendered treatment.
  */
 import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
-import { register } from "node:module";
 import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
 
 // MealPlanDetailPage imports react-native (useWindowDimensions,
@@ -40,18 +40,6 @@ import { makeRenderToHtml } from "../../../test/wholePageFlow.js";
 // module is imported, mirroring src/widgets/skeletonLoading
 // .test.tsx. The stub reports a wide viewport, so the page
 // takes its week view when days are supplied.
-const reactNativeStubUrl =
-  "data:text/javascript,export%20function%20FlatList%28%29%7Breturn%20null%3B%7D%0Aexport%20function%20View%28%29%7Breturn%20null%3B%7D%0Aexport%20function%20useWindowDimensions%28%29%7Breturn%20%7Bwidth%3A1280%2Cheight%3A800%2Cscale%3A2%2CfontScale%3A2%7D%3B%7D%0A";
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads external/data-URL loader hooks before test imports; registerHooks() cannot register hook modules by URL
-register(
-  `data:text/javascript,${
-    encodeURIComponent(
-      `export async function resolve(specifier, context, nextResolve) {\n` +
-        `  if (specifier === "react-native") return { shortCircuit: true, url: ${JSON.stringify(reactNativeStubUrl)} };\n` +
-        `  return nextResolve(specifier, context);\n` +
-        `}`,
-    )}`,
-);
 
 // Runtime imports are lazy (inside the loader) so the file's
 // tests still run and report when the build output is missing
@@ -63,20 +51,16 @@ type Runtime = Record<string, unknown> & {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = (await import("react")) as { default: unknown };
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: (node: ReactNode) => string;
-    };
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test loads from its own
     // module.
-    const pageModule = (await import(
-      "../../../dist/pages/eciperay/MealPlanDetailPage.js"
-    )) as Record<string, unknown>;
+    const pageModule =
+      (await import("../../../dist/pages/eciperay/MealPlanDetailPage.js")) as Record<
+        string,
+        unknown
+      >;
     return {
       React,
       renderToString,
@@ -160,11 +144,7 @@ void test("render props run per entry and member with the DS grip node (#965)", 
         entryCalls.push({ entry, grip });
         return h("span", null, `ENTRY-HANDLE:${entry.id}:`, grip as never);
       }}
-      renderMemberDragHandle={(
-        entry: EntryFixture,
-        member: MemberFixture,
-        grip: ReactNode,
-      ) => {
+      renderMemberDragHandle={(entry: EntryFixture, member: MemberFixture, grip: ReactNode) => {
         memberCalls.push({ entry, member, grip });
         return h("span", null, `MEMBER-HANDLE:${member.id}:`, grip as never);
       }}
@@ -185,9 +165,7 @@ void test("render props run per entry and member with the DS grip node (#965)", 
     "member calls carry their owning entry",
   );
   assert.ok(
-    [...entryCalls, ...memberCalls].every(
-      (call) => call.grip !== null && call.grip !== undefined,
-    ),
+    [...entryCalls, ...memberCalls].every((call) => call.grip !== null && call.grip !== undefined),
     "every handle call receives the DS grip node",
   );
   assert.ok(html.includes("ENTRY-HANDLE:entry-dinner"), "the entry wrapper renders");

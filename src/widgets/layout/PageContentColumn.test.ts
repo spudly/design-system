@@ -18,19 +18,9 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
-
-function readCode(rel: string): string {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "../../../test/sourceRead.js";
 
 const column = readCode("src/widgets/layout/PageContentColumn.tsx");
 const bigFooter = readCode("src/widgets/content/BigFooter.tsx");
@@ -47,7 +37,7 @@ void test("on web the column is full-width, capped, and centered", () => {
 });
 
 void test("the column owns no padding (#628: no new padding token)", () => {
-  assert.ok(!column.includes('padding'), "PageContentColumn must not set any padding");
+  assert.ok(!column.includes("padding"), "PageContentColumn must not set any padding");
 });
 
 void test("on native the column is a plain full-width pass-through stack", () => {

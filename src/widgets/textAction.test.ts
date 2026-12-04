@@ -27,18 +27,14 @@
  * prose cannot satisfy — or accidentally trip — the patterns.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+import { readCode, readRepoFile } from "../../test/sourceRead.js";
 
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const commentItem = readCode("src/views/eciperay/CommentItem.tsx");
 const textActionCardRow = readCode("src/widgets/content/TextActionCardRow.tsx");
@@ -46,7 +42,7 @@ const changedListBanner = readCode("src/widgets/feedback/ChangedListBanner.tsx")
 const revertAction = readCode("src/views/eciperay/RevertAction.tsx");
 const aiSessionPage = readCode("src/pages/eciperay/AiSessionPage.tsx");
 const tagsPage = readCode("src/pages/eciperay/TagsPage.tsx");
-const index = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
+const index = readRepoFile("src/widgets/index.ts");
 
 void test("TextAction is deleted: no file, no stories, no export (#464)", () => {
   assert.ok(!existsSync(join(root, "src", "widgets", "TextAction.tsx")));

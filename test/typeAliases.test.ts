@@ -46,6 +46,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "./sourceRead.js";
+
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const STRING_KEYWORDS = new Set([
@@ -283,7 +285,7 @@ void test("src/ declares no interfaces beyond the Tamagui augmentation exception
 });
 
 void test("the exception sits inside the augmentation block, not just after it", () => {
-  const code = readFileSync(join(repoRoot, "src/tamagui.config.ts"), "utf8");
+  const code = readRepoFile("src/tamagui.config.ts");
   const blanked = blankNonCode(code);
   const blockStart = blanked.search(/declare\s+module/);
   assert.ok(blockStart !== -1, 'the `declare module "tamagui"` block must exist');

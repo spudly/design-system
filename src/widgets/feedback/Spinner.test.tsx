@@ -38,20 +38,14 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
+import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-function codeOf(rel: string) {
-  const source = readFileSync(join(here, "../../..", rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const code = codeOf("src/widgets/feedback/Spinner.tsx");
 const stories = codeOf("src/widgets/feedback/Spinner.stories.tsx");
 void test("Spinner declares the optional determinate value prop (#178)", () => {
@@ -116,13 +110,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React: unknown = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
@@ -135,17 +123,7 @@ function loadRuntime(): Promise<Runtime> {
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  // Strip the Tamagui CSS block: the assertions are about the rendered
-  // elements' attributes, not stylesheet text.
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  return renderSsr(element, { stripStyle: true });
 }
 void test("SSR: the determinate ring renders its progressbar semantics (#178)", async () => {
   const { Spinner } = await loadRuntime();

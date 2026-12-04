@@ -40,6 +40,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "./sourceRead.js";
 import { loadInternalDist } from "./internalDist.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,12 +73,12 @@ void test("BulkSelectToolbar is exported from the internal barrel as a view, not
     "function",
     "BulkSelectToolbar must remain exported from the internal barrel",
   );
-  const widgetsBarrel = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
+  const widgetsBarrel = readRepoFile("src/widgets/index.ts");
   assert.ok(
     !widgetsBarrel.includes("BulkSelectToolbar"),
     "BulkSelectToolbar must not be exported from the widgets barrel",
   );
-  const viewsBarrel = readFileSync(join(root, "src", "views", "index.ts"), "utf8");
+  const viewsBarrel = readRepoFile("src/views/index.ts");
   assert.ok(
     viewsBarrel.includes("BulkSelectToolbar"),
     "BulkSelectToolbar must be exported from the views barrel",
@@ -101,12 +102,12 @@ void test("CommentItem is exported from the internal barrel as a view, not a wid
     "function",
     "CommentItem must remain exported from the internal barrel",
   );
-  const widgetsBarrel = readFileSync(join(root, "src", "widgets", "index.ts"), "utf8");
+  const widgetsBarrel = readRepoFile("src/widgets/index.ts");
   assert.ok(
     !widgetsBarrel.includes("CommentItem"),
     "CommentItem must not be exported from the widgets barrel",
   );
-  const viewsBarrel = readFileSync(join(root, "src", "views", "index.ts"), "utf8");
+  const viewsBarrel = readRepoFile("src/views/index.ts");
   assert.ok(
     viewsBarrel.includes("CommentItem"),
     "CommentItem must be exported from the views barrel",
