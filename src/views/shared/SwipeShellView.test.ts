@@ -36,11 +36,11 @@ function typeBlock(source: string, name: string) {
 void test("the props are the two responder handlers plus children, and nothing styling-shaped (#982)", () => {
   const props = typeBlock(view, "SwipeShellViewProps");
   assert.ok(
-    props.includes("onResponderGrant?: (event: GestureResponderEvent) => void;"),
+    props.includes("onResponderGrant?: ((event: GestureResponderEvent) => void) | undefined;"),
     "the shell forwards the responder grant",
   );
   assert.ok(
-    props.includes("onResponderRelease?: (event: GestureResponderEvent) => void;"),
+    props.includes("onResponderRelease?: ((event: GestureResponderEvent) => void) | undefined;"),
     "the shell forwards the responder release",
   );
   assert.ok(props.includes("children: ReactNode;"), "the shell takes the page content as children");

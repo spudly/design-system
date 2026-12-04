@@ -4,15 +4,20 @@ import type { GestureResponderEvent } from "react-native";
 import { Col } from "../../widgets/layout/Col.js";
 
 export type SwipeShellViewProps = {
+  // The handlers carry `| undefined` (the RecipesPage
+  // onVisible precedent): the repo builds with
+  // exactOptionalPropertyTypes, and a page forwarding its
+  // own optional handlers passes explicit undefined when
+  // the host supplied none.
   /** The touch that starts a swipe reached the shell: the host
    * records the gesture's start (the eciperay host's swipe
    * navigation reads the event's pageX). Fires only while the
    * shell claims the responder — see the header note. */
-  onResponderGrant?: (event: GestureResponderEvent) => void;
+  onResponderGrant?: ((event: GestureResponderEvent) => void) | undefined;
   /** The touch ended: the host settles the swipe (comparing
    * the release's pageX against the grant's, in the host's
    * own navigation logic). */
-  onResponderRelease?: (event: GestureResponderEvent) => void;
+  onResponderRelease?: ((event: GestureResponderEvent) => void) | undefined;
   /** The full-screen surface the shell fills and forwards
    * gestures for — a page, composed by the host. */
   children: ReactNode;
