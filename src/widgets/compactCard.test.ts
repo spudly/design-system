@@ -15,17 +15,17 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readCode, readRepoFile } from "../../test/sourceRead.js";
 import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
-const source = readFileSync(join(root, "src", "widgets", "layout", "Card.tsx"), "utf8");
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/layout/Card.tsx");
 
 void test("CompactCard is gone — the treatment lives on Card as a variant", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -63,7 +63,7 @@ void test("the compact variant: surface, medium radius, 12px padding, small shad
 });
 
 void test("the treatment's consumers compose Card's compact variant", () => {
-  const tagsPage = readFileSync(join(root, "src", "pages", "eciperay", "TagsPage.tsx"), "utf8");
+  const tagsPage = readRepoFile("src/pages/eciperay/TagsPage.tsx");
   // Editor and display rows both render a compact Card keyed by
   // the tag; scope this pin to the display branch (the compact
   // Card whose TrailingActionsRow leads with the tag's Badge) so

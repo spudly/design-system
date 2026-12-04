@@ -133,6 +133,27 @@ export const Loading: Story = {
   ),
 };
 
+export const LoadError: Story = {
+  // #987: the load-error state — the host passes only the
+  // failure message and its retry callback; the error Alert
+  // renders in place of the sections, and the static chrome
+  // (title, Legal links, Sign Out) still renders.
+  render: () => (
+    <>
+      <ProfilePage
+        footer={eciperayFooterFixture}
+        onSignOut={() => { /* noop */ }}
+        errorMessage="Couldn't load your profile. Please try again."
+        onRetry={() => { /* noop */ }}
+        legalLinks={[
+          { label: "Terms of Service", href: "/terms" },
+          { label: "Privacy Policy", href: "/privacy" },
+        ]}
+      />
+    </>
+  ),
+};
+
 export const WithCoverageSections: Story = {
   // The #438 Part 3 typed sections: subscription,
   // feedback-preference, transfer, and account-data render from

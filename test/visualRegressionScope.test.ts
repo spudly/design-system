@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 // Tests for the affected-stories scoping of issue #114
 // (tools/visualRegression/scope.mjs + storyGraph.mjs): story-id
 // derivation, CSF story-file parsing, the changed-file -> story-set
@@ -7,12 +8,14 @@
 // away from what the pipeline actually captures.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { readRepoFile } from "./sourceRead.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,13 +31,20 @@ type StoryGraphModule = {
 };
 type ScopeResult = { mode: string; reasons: string[]; standard: string[]; narrow: string[] };
 type ScopeModule = {
-  computeScope: (input: { repoRoot: string; changedFiles: string[]; forceFull?: boolean }) => ScopeResult;
+  computeScope: (input: {
+    repoRoot: string;
+    changedFiles: string[];
+    forceFull?: boolean;
+  }) => ScopeResult;
   isFallbackPath: (file: string) => boolean;
 };
 type CoverageRow = { group: string; theme: string; stories: number; baselines: number };
 type BaselineFiles = Map<string, Set<string>>;
 type CoverageListingModule = {
-  buildCoverageRows: (scope: { standard: string[]; narrow: string[] }, baselineFiles: BaselineFiles) => CoverageRow[];
+  buildCoverageRows: (
+    scope: { standard: string[]; narrow: string[] },
+    baselineFiles: BaselineFiles,
+  ) => CoverageRow[];
   generateCoverageDocs: (repoRoot: string, docs: string) => string;
   readBaselineFiles: (repoRoot: string) => BaselineFiles;
   renderCoverageTable: (rows: CoverageRow[]) => string;
@@ -45,8 +55,17 @@ type StoryIndex = { byId: Map<string, StoryIndexEntry>; byFileKey: Map<string, S
 type CommittedBaseline = { storyId: string; theme: string; narrow: boolean; relPath: string };
 type ParsedBaselineFileName = { base: string; exportSlug: string; narrow: boolean; theme: string };
 type BaselineResolverModule = {
-  baselineRelPath: (index: StoryIndex, storyId: string, theme: string, narrow?: boolean) => string | null;
-  listCommittedBaselines: (repoRoot: string) => { index: StoryIndex; baselines: CommittedBaseline[]; orphans: string[] };
+  baselineRelPath: (
+    index: StoryIndex,
+    storyId: string,
+    theme: string,
+    narrow?: boolean,
+  ) => string | null;
+  listCommittedBaselines: (repoRoot: string) => {
+    index: StoryIndex;
+    baselines: CommittedBaseline[];
+    orphans: string[];
+  };
   parseBaselineFileName: (name: string) => ParsedBaselineFileName | null;
 };
 
@@ -365,7 +384,7 @@ void test("real repo: derived capture set matches the committed baselines", () =
   // LandingPage story (+1 standard)). (Component stories are not
   // in the capture set — STANDARD_PREFIXES covers Pages only; the
   // #119 tranches' component stories are Chromatic-covered.)
-  const EXPECTED_LIGHT_STORY_COUNT = 228; // −2: the #973 rework removed the RecipesPage FilterChooserOpen / WithFiltersAdded stories with the CatalogFiltersBar (their committed baselines are deleted with them), on top of 230 // +1: #964 added the EditVersionPage WithEditName story and +1: #965 added the MealPlanDetailPage DragAndDrop story, on top of 228 (+1: #956 added the ImportTextPage Preloaded story, on top of 227 (+4: #954 added the MealPlanDetailPage MonthView / MonthViewSparse / MonthViewOverflow / MonthViewDropTarget stories and +3: #957 added the ImportReviewPage WithProvenance / WithProvenanceTypeNoValue / WithProvenanceCookbookValue stories, on top of 220 (+1: #948 added the RecipeDetailPage WithWarnings story, on top of 219 (+3: #945 added the RecipeDetailPage AttributionWithLink / AttributionTextOnly / SignedOutAttribution stories, on top of 216 (+1: #941 added the MealPlanDetailPage WeekViewTruncated story, on top of 215 (+2 net: #936 removed the RecipeDetailPage ActivationConfirmationOpen story (-1) and added VersionsHistory / RestoreConfirmationOpen / VersionsHistoryReadOnly (+3), on top of 213 (+1: the #933 AppShellPage WithTabBar story, on top of 212 (+1: the #930 HomePage WithCookLogForm story, on top of 211 (+3: the #919 per-step ingredients stories (CookingModePage PerStepIngredients + StepPanelHidden, MealCookingModePage WithStepIngredients) on top of 208 (+1: the AiSessionPage Loading story, #874 tranche 6, and +1: the MealFormPage Loading story, #874 tranche 7; 206: +1 MealPlanFormPage Loading story, #874 tranche 5; 205: +1 ProfilePage Loading story, #874 tranche 2)
+  const EXPECTED_LIGHT_STORY_COUNT = 229; // +1: #987 added the ProfilePage LoadError story, on top of 228 // −2: the #973 rework removed the RecipesPage FilterChooserOpen / WithFiltersAdded stories with the CatalogFiltersBar (their committed baselines are deleted with them), on top of 230 // +1: #964 added the EditVersionPage WithEditName story and +1: #965 added the MealPlanDetailPage DragAndDrop story, on top of 228 (+1: #956 added the ImportTextPage Preloaded story, on top of 227 (+4: #954 added the MealPlanDetailPage MonthView / MonthViewSparse / MonthViewOverflow / MonthViewDropTarget stories and +3: #957 added the ImportReviewPage WithProvenance / WithProvenanceTypeNoValue / WithProvenanceCookbookValue stories, on top of 220 (+1: #948 added the RecipeDetailPage WithWarnings story, on top of 219 (+3: #945 added the RecipeDetailPage AttributionWithLink / AttributionTextOnly / SignedOutAttribution stories, on top of 216 (+1: #941 added the MealPlanDetailPage WeekViewTruncated story, on top of 215 (+2 net: #936 removed the RecipeDetailPage ActivationConfirmationOpen story (-1) and added VersionsHistory / RestoreConfirmationOpen / VersionsHistoryReadOnly (+3), on top of 213 (+1: the #933 AppShellPage WithTabBar story, on top of 212 (+1: the #930 HomePage WithCookLogForm story, on top of 211 (+3: the #919 per-step ingredients stories (CookingModePage PerStepIngredients + StepPanelHidden, MealCookingModePage WithStepIngredients) on top of 208 (+1: the AiSessionPage Loading story, #874 tranche 6, and +1: the MealFormPage Loading story, #874 tranche 7; 206: +1 MealPlanFormPage Loading story, #874 tranche 5; 205: +1 ProfilePage Loading story, #874 tranche 2)
 
   // the standard set grew by the eight B3a recipe-form stories,
   // #124, the sixteen B3b meals/shopping stories, #125, the
@@ -536,7 +555,7 @@ void test("real repo: derived capture set matches the committed baselines", () =
   if (enforceBaselineGate) {
     assertScopeCoveredByBaselines(scope, baselineFiles);
   }
-  const docs = readFileSync(join(repoRoot, "docs/android-visual-regression.md"), "utf8");
+  const docs = readRepoFile("docs/android-visual-regression.md");
   assert.equal(
     docs,
     generateCoverageDocs(repoRoot, docs),

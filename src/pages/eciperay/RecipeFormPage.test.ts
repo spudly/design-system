@@ -47,6 +47,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 function source(dir: string, name: string) {
@@ -65,7 +67,7 @@ void test("all four B3a pages are exported from the pages barrel", () => {
   // Source scan of the subpath index: dist/pages is not
   // Node-importable (page components may import react-native),
   // the same reason the other page contract tests scan source.
-  const index = readFileSync(join(root, "src", "pages", "index.ts"), "utf8");
+  const index = readRepoFile("src/pages/index.ts");
   for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
     assert.ok(index.includes(name), `${name} must be exported from src/pages/index.ts`);
     assert.ok(

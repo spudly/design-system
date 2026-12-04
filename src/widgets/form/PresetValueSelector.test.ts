@@ -16,20 +16,14 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "form", "PresetValueSelector.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+
+const code = readCode("src/widgets/form/PresetValueSelector.tsx");
 
 void test("PresetValueSelector is exported from the built internal components barrel", async () => {
-  const dist: Record<string, unknown> = await import("../../../dist/widgets/index.js") as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.PresetValueSelector,
     "function",
@@ -49,7 +43,10 @@ void test("the selector is a labeled preset row of toggle buttons plus the edita
     /\{isCustomEditing \? \(/,
     "the editor replaces the custom button while editing",
   );
-  assert.match(code, /<TextField\s+disabled=\{disabled\}\s+accessibilityLabel=\{customAccessibilityLabel\}/);
+  assert.match(
+    code,
+    /<TextField\s+disabled=\{disabled\}\s+accessibilityLabel=\{customAccessibilityLabel\}/,
+  );
   assert.match(
     code,
     /onChange\(String\(parsed\)\)/,
@@ -82,10 +79,7 @@ void test("disabled declares, dims, and disables presets, the custom slot, and i
   assert.match(code, /if \(disabled\) \{\s*return;/);
 });
 void test("PresetValueSelector has a Disabled story (#801)", () => {
-  const stories = readFileSync(
-    join(here, "../../..", "src", "widgets", "form", "PresetValueSelector.stories.tsx"),
-    "utf8",
-  );
+  const stories = readRepoFile("src/widgets/form/PresetValueSelector.stories.tsx");
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled/);
 });

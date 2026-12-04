@@ -36,17 +36,10 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-function readCode(rel: string): string {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "../../../test/sourceRead.js";
+
 const banner = readCode("src/widgets/feedback/FixedActionBanner.tsx");
 const actionBar = readCode("src/widgets/actions/ActionBar.tsx");
 void test("FixedActionBanner selects viewport pinning and passes no style props (#405)", () => {
@@ -148,7 +141,10 @@ function loadRuntime(): Promise<Runtime> {
       ...((await import("../../../dist/tamagui.config.js")) as Record<string, unknown>),
       ...((await import("../../../dist/widgets/index.js")) as Record<string, unknown>),
     };
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
     const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
     return {
       React,

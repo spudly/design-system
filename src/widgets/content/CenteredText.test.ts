@@ -17,20 +17,15 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-type CenteredTextComponent = (props: {
-  children: string;
-  variant?: string;
-  muted?: boolean;
-}) => { type: unknown; props: Record<string, unknown> };
+type CenteredTextComponent = (props: { children: string; variant?: string; muted?: boolean }) => {
+  type: unknown;
+  props: Record<string, unknown>;
+};
 
 void test("CenteredText is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -42,7 +37,7 @@ void test("CenteredText is exported from the built internal components barrel", 
 });
 
 void test("CenteredTextProps is a type-only export from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/widgets/index.d.ts");
   assert.match(types, /CenteredTextProps/);
 });
 

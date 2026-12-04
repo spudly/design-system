@@ -32,17 +32,9 @@
  * explanatory comments on the fix cannot satisfy the patterns.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-function codeOf(rel: string) {
-  const source = readFileSync(join(here, "..", rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode as codeOf } from "./sourceRead.js";
 
 function count(code: string, literal: string) {
   return code.split(literal).length - 1;

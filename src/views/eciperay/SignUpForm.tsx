@@ -24,6 +24,11 @@ import { AuthFormSubmit, type EmailPasswordFormProps } from "./AuthFormSubmit.js
  * loading the submit button is disabled, so field submission
  * is held the same way.
  *
+ * The email field carries `textContentType="emailAddress"`
+ * (#988): on sign-up it is a new account's email address being
+ * collected, not an existing credential username (SignInForm's
+ * email field uses `"username"` for that pairing instead).
+ *
  * The footer block under the submit button is consistently
  * centered (eciperay#294): the legal notice renders centered
  * from the `legalNotice` copy data (#686 — the legal text and
@@ -88,6 +93,7 @@ export function SignUpForm({
         value={email}
         onChangeText={onEmailChange}
         autoComplete="email"
+        textContentType="emailAddress"
         autoCapitalize="none"
         keyboardType="email-address"
         accessibilityLabel={voice.signUpForm.emailLabel}

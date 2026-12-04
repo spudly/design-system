@@ -48,21 +48,19 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { legalDocumentChrome, publicRecipeReadyFixture } from "./pageFixtures.js";
+import { loadSsrCore } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
 const legalPage = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
@@ -152,19 +150,21 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const { LegalDocumentPage } = (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
-    const { RecipeDetailPage } = (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
-    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { LegalDocumentPage } =
+      (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
+    const { RecipeDetailPage } =
+      (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
+    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
     // BigFooter is internal (not in the components barrel, #410/#298):
     // load its dist module directly, like the icons module's tests do.
-    const { BigFooter } = (await import("../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const { BigFooter } = (await import("../dist/widgets/content/BigFooter.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -255,35 +255,7 @@ function assertLandmarks(html: string, insideMain: string) {
   );
 }
 const legalFixture = {
-  title: "Privacy Policy",
-  lastUpdated: "July 22, 2026",
-  brandLabel: "Eciperay",
-  brandHref: "/",
-  signInLabel: "Sign in",
-  signInHref: "/login",
-  footer: {
-    brand: {
-      label: "Eciperay",
-      href: "/",
-    },
-    columns: [
-      {
-        title: "Legal",
-        links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy",
-          },
-          {
-            label: "Terms of Service",
-            href: "/terms",
-          },
-        ],
-      },
-    ],
-    storeLinks: [],
-    socialLinks: [],
-  },
+  ...legalDocumentChrome,
   sections: [
     {
       title: "Information we collect",
@@ -342,46 +314,6 @@ function assertGuestRecipeLandmarks(html: string, insideMain?: string) {
     );
   }
 }
-const publicRecipeReadyFixture = {
-  state: "ready",
-  viewer: "signedOut",
-  overview: {
-    title: "Landmark Soup",
-    servingsLabel: "4",
-    tags: [],
-  },
-  ctas: {
-    variant: "signedOut",
-  },
-  onSignUpPress: () => { /* noop */ },
-  onClonePress: () => { /* noop */ },
-  onGetAppPress: () => { /* noop */ },
-  ingredients: {
-    servings: 4,
-    onServingsChange: () => { /* noop */ },
-    scaleValue: "1",
-    onScaleChange: () => { /* noop */ },
-    ingredients: [
-      {
-        id: "salt",
-        label: "1 tsp salt",
-        isOptional: false,
-        isMissing: false,
-      },
-    ],
-    onIngredientPress: () => { /* noop */ },
-    substitutions: [],
-  },
-  instructions: {
-    instructions: [
-      {
-        id: "step-1",
-        stepNumber: 1,
-        body: "Stir everything together.",
-      },
-    ],
-  },
-};
 void test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
   const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
   const html = await renderToHtml(

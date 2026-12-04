@@ -26,52 +26,17 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { childElements, screenChildren } from "../../../test/elementTree.js";
+import type { TestComponent, TestElement, TestNode } from "../../../test/elementTree.js";
+import { loadShellPage } from "../../../test/loadShellPage.js";
 
 async function loadPage() {
-  const dist: Record<string, unknown> = await loadInternalDist();
-  const shell: Record<string, unknown> = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-  const page: Record<string, unknown> =
-    (await import("../../../dist/pages/memorize/MemorizationSessionPage.js")) as Record<string, unknown>;
-  return { ...dist, BigFooterShell: shell.BigFooterShell, ...page } as Record<string, unknown> & { MemorizationSessionPage: TestComponent };
-}
-
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  renderItem: (arg: { item: unknown }) => TestElement;
-  keyExtractor: (item: unknown) => string;
-  onPress: () => void;
-  onReveal: () => void;
-  onAction: () => void;
-  actions: { label: string; onPress: () => void }[];
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: TestComponent;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-function childElements(element: TestElement): TestElement[] {
-  const children = element.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
-}
-
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  const children = screen.props.children;
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
+  return loadShellPage<Record<string, unknown> & { MemorizationSessionPage: TestComponent }>(
+    "pages/memorize/MemorizationSessionPage.js",
+  );
 }
 
 function textOf(element: TestElement): string {
@@ -94,9 +59,15 @@ function readyProps(overrides: Record<string, unknown> = {}) {
     roundCount: 3,
     words: WORDS,
     isFinalRound: false,
-    onBack: () => { /* noop */ },
-    onBlankReveal: (_i: number) => { /* noop */ },
-    onAdvance: () => { /* noop */ },
+    onBack: () => {
+      /* noop */
+    },
+    onBlankReveal: (_i: number) => {
+      /* noop */
+    },
+    onAdvance: () => {
+      /* noop */
+    },
     ...overrides,
   };
 }
@@ -104,7 +75,7 @@ function readyProps(overrides: Record<string, unknown> = {}) {
 void test("MemorizationSessionPage is exported from the built pages barrel", async () => {
   const { MemorizationSessionPage } = await loadPage();
   assert.equal(typeof MemorizationSessionPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /MemorizationSessionPage/);
   assert.match(types, /type MemorizationSessionPageProps/);
 });
@@ -234,7 +205,7 @@ void test("the rendered tree has no demo inventions, loading state, or text entr
   const types: string[] = [];
   const labels: string[] = [];
   const walk = (node: TestNode): void => {
-    if ((node === null || node === undefined) || typeof node !== "object") {
+    if (node === null || node === undefined || typeof node !== "object") {
       if (typeof node === "string") labels.push(node);
       return;
     }

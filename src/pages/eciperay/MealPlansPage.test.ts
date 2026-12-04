@@ -49,16 +49,13 @@
  * the no-slot pin, accidentally trip — the patterns.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const pagesDir = join(here, "../../..", "src", "pages");
-const source = readFileSync(join(pagesDir, "eciperay", "MealPlansPage.tsx"), "utf8");
-const stories = readFileSync(join(pagesDir, "eciperay", "MealPlansPage.stories.tsx"), "utf8");
-const index = readFileSync(join(pagesDir, "index.ts"), "utf8");
+import { readRepoFile } from "../../../test/sourceRead.js";
+
+const source = readRepoFile("src/pages/eciperay/MealPlansPage.tsx");
+const stories = readRepoFile("src/pages/eciperay/MealPlansPage.stories.tsx");
+const index = readRepoFile("src/pages/index.ts");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.

@@ -27,19 +27,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile, readCode } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(
-  join(here, "../../..", "src", "widgets", "content", "MessageCard.tsx"),
-  "utf8",
-);
-const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+const code = readCode("src/widgets/content/MessageCard.tsx");
 
 void test("MessageCard is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -51,7 +44,7 @@ void test("MessageCard is exported from the built internal components barrel", a
 });
 
 void test("MessageCardProps is a type-only export from the built components barrel", () => {
-  const barrel = readFileSync(join(here, "../../..", "dist", "widgets", "index.d.ts"), "utf8");
+  const barrel = readRepoFile("dist/widgets/index.d.ts");
   assert.match(barrel, /export \{[^}]*type MessageCardProps[^}]*\}/);
 });
 

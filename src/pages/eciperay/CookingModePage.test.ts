@@ -14,18 +14,9 @@
  * scanning so prose cannot satisfy the patterns.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-function readCode(path: string) {
-  return readFileSync(join(root, path), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "../../../test/sourceRead.js";
 
 const page = readCode("src/pages/eciperay/CookingModePage.tsx");
 const stories = readCode("src/pages/eciperay/CookingModePage.stories.tsx");
@@ -140,10 +131,16 @@ void test("the per-step stories pin the changing panel and the explicit-null hid
   assert.match(stories, /export const PerStepIngredients/);
   const perStep = stories.slice(stories.indexOf("const perStepIngredients"));
   assert.ok(perStep.includes("ingredients: null"), "one step carries an explicit null panel");
-  assert.ok(perStep.includes("Mise en place"), "the first step carries the host's mise en place group");
+  assert.ok(
+    perStep.includes("Mise en place"),
+    "the first step carries the host's mise en place group",
+  );
   assert.match(stories, /export const StepPanelHidden/);
   const hidden = stories.slice(stories.indexOf("export const StepPanelHidden"));
-  assert.ok(hidden.includes("stepIndex={2}"), "the hidden-panel story sits on the explicit-null step");
+  assert.ok(
+    hidden.includes("stepIndex={2}"),
+    "the hidden-panel story sits on the explicit-null step",
+  );
   const fallback = stories.slice(
     stories.indexOf("export const WithIngredientsPanel"),
     stories.indexOf("export const NoFooter"),

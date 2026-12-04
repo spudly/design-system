@@ -30,21 +30,13 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 void test("Text defaults heading variants to the header role with a level (#256)", () => {
   const source = readCode("src/widgets/data/Text.tsx");
   assert.match(
@@ -95,12 +87,7 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as Record<string, unknown>;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
@@ -113,16 +100,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 function assertNoLeak(html: string) {
   assert.ok(!/accessibilityrole/i.test(html), "accessibilityrole must not leak to the DOM");

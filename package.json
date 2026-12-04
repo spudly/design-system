@@ -76,7 +76,7 @@
     "lint:fix": "eslint . --fix",
     "jscpd": "npm run jscpd:source && npm run jscpd:stories-tests",
     "jscpd:source": "jscpd src --ignore \"**/*.stories.tsx,**/*.test.ts,**/*.test.tsx\"",
-    "jscpd:stories-tests": "jscpd src test eslintRules --pattern \"**/*.{stories.tsx,test.ts,test.tsx}\" --threshold 10.93",
+    "jscpd:stories-tests": "jscpd src test eslintRules --pattern \"**/*.{stories.tsx,test.ts,test.tsx}\" --threshold 6.01",
     "knip": "knip",
     "manual-tests:index": "node tools/manualTestsIndex.mjs && prettier --write docs/manual-tests.md",
     "prepare": "husky",

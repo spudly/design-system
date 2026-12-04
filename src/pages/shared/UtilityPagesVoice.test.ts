@@ -37,7 +37,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -60,12 +60,8 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const { createElement: h } = await import("react");
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     const pages: Record<string, unknown> = {};
     for (const name of [
       "eciperay/FeedbackPage",
@@ -75,8 +71,6 @@ function loadRuntime(): Promise<Runtime> {
     ]) {
       Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
     }
-    const { VoiceProvider }: Record<string, unknown> = await import("../../../dist/voice/index.js") as Record<string, unknown>;
-    const { fixtureVoice }: Record<string, unknown> = await import("../../../dist/voice/fixtures.js") as Record<string, unknown>;
     return {
       h,
       renderToString,
@@ -104,16 +98,12 @@ function sentinelVoice(
 }
 
 async function renderWithVoice(element: ReactNode, voice: unknown): Promise<string> {
-  const { h, renderToString, TamaguiProvider, VoiceProvider, createTamaguiConfig, baseTheme } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    h(TamaguiProvider, { config, defaultTheme: "light" }, h(VoiceProvider, { voice }, element)),
-  );
-  return html.replaceAll("&#x27;", "'");
+  return renderSsr(element, { voiceValue: voice, unescapeApostrophes: true });
 }
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 const feedbackSentinels = {
   title: "SENT feedback title",

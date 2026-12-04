@@ -10,6 +10,12 @@ import { platformAccessibilityProps } from "../accessibility.js";
 import { TextField, type TextFieldProps } from "./TextField.js";
 
 export type PasswordFieldProps = Omit<TextFieldProps, "secureTextEntry" | "type" | "trailing"> & {
+  /** Native autofill identity for the password field (#988): defaults
+   * to `"password"` so password managers classify the field alongside
+   * its paired username/email field; a caller can override it (for
+   * example `"newPassword"`). Forwarded on native only — web keeps the
+   * `autoComplete` tokens (see TextField). */
+  textContentType?: TextFieldProps["textContentType"];
   /** Accessible name of the toggle while the password is concealed
    * (the action it performs: show the password). Required — the DS
    * ships no default strings (#539); the auth forms supply it from
@@ -33,7 +39,9 @@ export type PasswordFieldProps = Omit<TextFieldProps, "secureTextEntry" | "type"
  * The field renders through TextField with `secureTextEntry` while
  * concealed, so the existing per-platform masking translation
  * applies (web: `type="password"`; native: the RN prop, #262), and
- * without it while revealed. Toggling only flips that masking: the
+ * without it while revealed. It also defaults `textContentType` to
+ * `"password"` (#988) so native password managers classify it with
+ * its paired username/email field. Toggling only flips that masking: the
  * controlled value, the label, and every other field prop pass
  * through untouched, so the typed password is never cleared or
  * re-typed.
@@ -65,6 +73,7 @@ export function PasswordField({
   defaultRevealed = false,
   disabled = false,
   label,
+  textContentType = "password",
   ...rest
 }: PasswordFieldProps) {
   const [revealed, setRevealed] = useState(defaultRevealed);
@@ -95,6 +104,7 @@ export function PasswordField({
     <TextField
       {...rest}
       {...(label ? { label } : {})}
+      textContentType={textContentType}
       disabled={disabled}
       {...(revealed ? {} : { secureTextEntry: true })}
       paddingRight={tokens.spacing[12]}

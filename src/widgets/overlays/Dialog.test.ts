@@ -6,10 +6,11 @@ import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+
 void describe("dialogFocusContainment", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const source = readFileSync(join(here, "../../..", "src", "widgets", "overlays", "Dialog.tsx"), "utf8");
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const source = readRepoFile("src/widgets/overlays/Dialog.tsx");
+  const code = stripComments(source);
 
   void test("Dialog is exported from the built internal components barrel", async () => {
     const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
@@ -226,9 +227,8 @@ void describe("dialogFocusContainment", () => {
 });
 
 void describe("dialogFocusRestore", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const source = readFileSync(join(here, "../../..", "src", "widgets", "overlays", "Dialog.tsx"), "utf8");
-  const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+  const source = readRepoFile("src/widgets/overlays/Dialog.tsx");
+  const code = stripComments(source);
 
   void test("Dialog is exported from the built internal components barrel", async () => {
     const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
@@ -578,7 +578,10 @@ void describe("dialogModalRegistry", () => {
       2,
       "both the shell Tab wrap and the outside-Tab containment go through activeShellNode",
     );
-    assert.match(overlay, /const node = activeShellNode\(shellRef, layerRef\);\s+if \(!node\) \{\s+return;\s+\}/);
+    assert.match(
+      overlay,
+      /const node = activeShellNode\(shellRef, layerRef\);\s+if \(!node\) \{\s+return;\s+\}/,
+    );
     // …and the active overlay also contains Tab pressed from
     // OUTSIDE its shell (focus on the body) — the shell wrap
     // alone never sees that key (CodeRabbit review on PR #398).

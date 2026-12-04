@@ -25,15 +25,21 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 
-const onLogCookPress = () => { /* noop */ };
+const onLogCookPress = () => {
+  /* noop */
+};
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
 type TestRuntime = {
   React: {
-    createElement: (type: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+    createElement: (
+      type: unknown,
+      props: Record<string, unknown> | null,
+      ...children: unknown[]
+    ) => unknown;
   };
   renderToString: (element: unknown) => string;
   TamaguiProvider: unknown;
@@ -66,10 +72,22 @@ function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): T
 
 async function loadRow(): Promise<RowRuntime> {
   const runtime = await loadRuntime();
-  const rowModule = (await import("../../../dist/pages/shared/recipeRow.js")) as Record<string, unknown>;
-  const mediaRow = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<string, unknown>;
-  const formWidgets = (await import("../../../dist/widgets/form/RatingStars.js")) as Record<string, unknown>;
-  const ratingForm = (await import("../../../dist/widgets/form/RatingForm.js")) as Record<string, unknown>;
+  const rowModule = (await import("../../../dist/pages/shared/recipeRow.js")) as Record<
+    string,
+    unknown
+  >;
+  const mediaRow = (await import("../../../dist/widgets/data/MediaRow.js")) as Record<
+    string,
+    unknown
+  >;
+  const formWidgets = (await import("../../../dist/widgets/form/RatingStars.js")) as Record<
+    string,
+    unknown
+  >;
+  const ratingForm = (await import("../../../dist/widgets/form/RatingForm.js")) as Record<
+    string,
+    unknown
+  >;
   return {
     ...runtime,
     RecipeRow: rowModule.RecipeRow as TestComponent,
@@ -125,7 +143,12 @@ void test("the shared row wires the stars to onLogCookPress with the item id (#6
   );
   (stars.props.onPress as () => void)();
   assert.deepEqual(logged, ["r1"], "pressing the stars logs a cook for the item's id");
-  const unrated = RecipeRow({ item: RECIPES[1], onLogCookPress: () => { /* noop */ } });
+  const unrated = RecipeRow({
+    item: RECIPES[1],
+    onLogCookPress: () => {
+      /* noop */
+    },
+  });
   assert.equal(
     (unrated.props.subtitleAction as TestElement).props.accessibilityLabel,
     "Log a cook of Fudgy Brownies",
@@ -141,8 +164,12 @@ void test("the shared row renders no log-cook control when the host omits the ca
     "no callback — no control",
   );
   assert.equal(
-    RecipeRow({ item: { ...RECIPES[0], canLogCook: false }, onLogCookPress: () => { /* noop */ } }).props
-      .subtitleAction,
+    RecipeRow({
+      item: { ...RECIPES[0], canLogCook: false },
+      onLogCookPress: () => {
+        /* noop */
+      },
+    }).props.subtitleAction,
     undefined,
     "canLogCook false — no control",
   );
@@ -151,16 +178,18 @@ void test("the shared row renders no log-cook control when the host omits the ca
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
     const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const pages = (await import("../../../dist/pages/eciperay/HomePage.js")) as Record<string, unknown>;
+    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
+      string,
+      unknown
+    >;
+    const pages = (await import("../../../dist/pages/eciperay/HomePage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -224,7 +253,12 @@ const RECIPES = [
 ];
 
 void test("SSR: rows render title, subtitle and rating from the items (#657)", async () => {
-  const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
+  const html = await renderHome({
+    recipes: RECIPES,
+    onLogCookPress: () => {
+      /* noop */
+    },
+  });
   assert.ok(html.includes("Tuscan Chicken"), "rated row title renders");
   assert.ok(html.includes("4 servings · 45 min"), "rated row subtitle renders");
   assert.ok(html.includes("Fudgy Brownies"), "unrated row title renders");
@@ -239,7 +273,12 @@ void test("SSR: rows render title, subtitle and rating from the items (#657)", a
 });
 
 void test("SSR: no Delete and no Log cook text button exists in the rows (#657)", async () => {
-  const html = await renderHome({ recipes: RECIPES, onLogCookPress: () => { /* noop */ } });
+  const html = await renderHome({
+    recipes: RECIPES,
+    onLogCookPress: () => {
+      /* noop */
+    },
+  });
   assert.doesNotMatch(html, />Delete</);
   assert.doesNotMatch(html, />Log cook</);
 });
@@ -290,11 +329,17 @@ void test("HomePage renders the cook-log form as the matching row's accessory fr
 void test("SSR: the cook-log form renders under the open row only (#930)", async () => {
   const html = await renderHome({
     recipes: RECIPES,
-    onLogCookPress: () => { /* noop */ },
+    onLogCookPress: () => {
+      /* noop */
+    },
     cookLogForm: {
       recipeId: "r1",
-      onSubmit: () => { /* noop */ },
-      onSkip: () => { /* noop */ },
+      onSubmit: () => {
+        /* noop */
+      },
+      onSkip: () => {
+        /* noop */
+      },
       isPending: false,
     },
   });

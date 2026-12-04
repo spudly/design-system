@@ -20,7 +20,7 @@ import { describe, test } from "node:test";
 import type { ComponentType, ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore } from "../../../test/ssrRuntime.js";
 
 type LabelRowProps = {
   label: string;
@@ -46,18 +46,15 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const React = await import("react");
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const labelRowModule: Record<string, unknown> =
-      await import("../../../dist/widgets/data/LabelRow.js") as Record<string, unknown>;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const labelRowModule = (await import("../../../dist/widgets/data/LabelRow.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       LabelRow: labelRowModule.LabelRow as Runtime["LabelRow"],

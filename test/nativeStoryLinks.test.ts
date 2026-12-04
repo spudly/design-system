@@ -66,13 +66,9 @@ import { fileURLToPath } from "node:url";
 
 import { createJiti } from "jiti";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+import { readCode, readRepoFile } from "./sourceRead.js";
 
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const storyLinks = readCode("apps/storybook/storyLinks.ts");
 const app = readCode("apps/storybook/App.tsx");
@@ -100,7 +96,7 @@ void test("App.tsx wraps react-native's Linking.openURL at module scope (#300)",
   assert.match(app, /import \{ createStoryLinkOpenURL, type OpenURL \} from "\.\/storyLinks";/);
   assert.match(
     app,
-    /rnLinking\.openURL = createStoryLinkOpenURL\(\s*rnLinking\.openURL\.bind\(rnLinking\),\s*ExpoLinking\.createURL\("browse"\),\s*\);/
+    /rnLinking\.openURL = createStoryLinkOpenURL\(\s*rnLinking\.openURL\.bind\(rnLinking\),\s*ExpoLinking\.createURL\("browse"\),\s*\);/,
   );
   // The host's pre-existing deep-link handling still owns what
   // browse/capture URLs mean; browse is recognized in both of
@@ -132,7 +128,7 @@ void test("web Storybook never references the native link routing (#300)", () =>
 });
 
 void test("premise: fixtures and stories still pass root-relative hrefs (#300)", () => {
-  const fixtures = readFileSync(join(root, "src/pages/shared/fixtures.ts"), "utf8");
+  const fixtures = readRepoFile("src/pages/shared/fixtures.ts");
   assert.match(fixtures, /href: "\//);
   let storyFilesWithAppHrefs = 0;
   for (const dir of ["src/pages", "src/widgets"]) {

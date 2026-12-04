@@ -14,21 +14,12 @@
  * use sites — no styled roots — so the pins read the use sites.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
-
-function codeOf(rel: string): string {
-  const source = readFileSync(join(root, rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 
 const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
-const stories = readFileSync(join(root, "src/widgets/layout/AppTopBar.stories.tsx"), "utf8");
+const stories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
 
 void test("the nav list can shrink below its intrinsic width so its wrap engages (#564)", () => {
   // #746: Row's wrap/shrink are flexWrap/flexShrink in the

@@ -38,32 +38,32 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 function PendingContent(): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-  throw new Promise(() => { /* noop */ });
+  throw new Promise(() => {
+    /* noop */
+  });
 }
 
 function FailingContent(): never {
   throw new Error("Failed to fetch dynamically imported module");
 }
 
-const onTabSelect = () => { /* noop */ };
-
-const here = dirname(fileURLToPath(import.meta.url));
+const onTabSelect = () => {
+  /* noop */
+};
 
 void test("TabbedShellPage is exported from the built pages barrel", async () => {
   const { TabbedShellPage } = await loadRuntime();
   assert.equal(typeof TabbedShellPage, "function");
-  const types = readFileSync(join(here, "../../..", "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /TabbedShellPage/);
   assert.match(types, /type TabbedShellPageProps/);
   assert.match(types, /type TabbedShellPageTab/);
@@ -79,7 +79,9 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
     footer,
   });
   assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell (#410)");
@@ -129,15 +131,14 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as Record<string, unknown>;
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as (element: ReactNode) => string;
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-    const { TabbedShellPage } = (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+      string,
+      unknown
+    >;
+    const { TabbedShellPage } =
+      (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
     const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
     const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     return {
@@ -159,16 +160,8 @@ function screenChildren(tree: TestElement): TestElement[] {
   const screen = tree.props.children as TestElement;
   return screen.props.children as TestElement[];
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 const sentinelTabs = (_React: unknown) => [
   {
@@ -231,7 +224,9 @@ void test("an override surface replaces tab content with no tab selected; conten
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: null,
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
     children: override,
   });
   const overrideChildren = screenChildren(tree);
@@ -244,14 +239,12 @@ void test("an override surface replaces tab content with no tab selected; conten
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
     contentKey: "verse-42",
   });
-  assert.equal(
-    screenChildren(keyed)[4].key,
-    "verse-42",
-    "the host's contentKey wins",
-  );
+  assert.equal(screenChildren(keyed)[4].key, "verse-42", "the host's contentKey wins");
 });
 void test("SSR: title, tab bar, and the active surface render; the inactive surface does not", async () => {
   const { React, TabbedShellPage } = await loadRuntime();
@@ -261,7 +254,9 @@ void test("SSR: title, tab bar, and the active surface render; the inactive surf
       tabsLabel="Memorize sections"
       tabs={sentinelTabs(React)}
       activeTabId="verses"
-      onTabSelect={() => { /* noop */ }}
+      onTabSelect={() => {
+        /* noop */
+      }}
     />,
   );
   assert.match(html, /Memorize/, "the app title renders");
@@ -282,7 +277,9 @@ void test("SSR: a pending surface shows the loading state; a failed one the boun
         },
       ]}
       activeTabId="search"
-      onTabSelect={() => { /* noop */ }}
+      onTabSelect={() => {
+        /* noop */
+      }}
     />,
   );
   assert.match(
@@ -302,8 +299,12 @@ void test("SSR: a pending surface shows the loading state; a failed one the boun
         },
       ]}
       activeTabId="search"
-      onTabSelect={() => { /* noop */ }}
-      onReload={() => { /* noop */ }}
+      onTabSelect={() => {
+        /* noop */
+      }}
+      onReload={() => {
+        /* noop */
+      }}
     />,
   );
   // renderToString never paints a class boundary's fallback
@@ -354,7 +355,9 @@ void test("notice (#765): absent by default; when present it forwards message + 
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
   });
   assert.equal(
     screenChildren(bare)[3],
@@ -369,7 +372,9 @@ void test("notice (#765): absent by default; when present it forwards message + 
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
     notice: {
       message: "Your verses could not be refreshed.",
       action: { label: "Try again", onPress },
@@ -397,10 +402,17 @@ void test("SSR: a notice renders its message and action above the content; conte
       title="Memorize"
       tabs={sentinelTabs(React)}
       activeTabId="verses"
-      onTabSelect={() => { /* noop */ }}
+      onTabSelect={() => {
+        /* noop */
+      }}
       notice={{
         message: "Your verses could not be refreshed.",
-        action: { label: "Try again", onPress: () => { /* noop */ } },
+        action: {
+          label: "Try again",
+          onPress: () => {
+            /* noop */
+          },
+        },
       }}
     />,
   );
@@ -415,7 +427,9 @@ void test("banners (#879): absent by default; when present the shell renders the
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
   });
   const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
@@ -430,7 +444,9 @@ void test("banners (#879): absent by default; when present the shell renders the
     onAccept: () => {
       accepts += 1;
     },
-    onDecline: () => { /* noop */ },
+    onDecline: () => {
+      /* noop */
+    },
   };
   const installBanner = {
     message: "Get the app for the best experience.",
@@ -443,7 +459,9 @@ void test("banners (#879): absent by default; when present the shell renders the
     title: "Memorize",
     tabs: sentinelTabs(React),
     activeTabId: "verses",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
     consentBanner,
     installBanner,
   });

@@ -29,7 +29,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -78,14 +78,8 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const h = reactModule.createElement as TestRuntime["h"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const distRuntime = await loadInternalDist();
-    const { VoiceProvider }: Record<string, unknown> = await import("../../dist/voice/index.js") as Record<string, unknown>;
-    const fixtures: Record<string, unknown> = await import("../../dist/voice/fixtures.js") as Record<string, unknown>;
+    const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
+    const { VoiceProvider, fixtureVoice, fixtureVoicePseudoLocale } = await loadVoiceRuntime();
     return {
       h,
       renderToString,
@@ -93,8 +87,8 @@ function loadRuntime(): Promise<TestRuntime> {
       VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
       createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
       baseTheme: distRuntime.baseTheme,
-      fixtureVoice: fixtures.fixtureVoice as FixtureVoice,
-      fixtureVoicePseudoLocale: fixtures.fixtureVoicePseudoLocale as FixtureVoice,
+      fixtureVoice: fixtureVoice as FixtureVoice,
+      fixtureVoicePseudoLocale: fixtureVoicePseudoLocale as FixtureVoice,
       RecipeImageView: distRuntime.RecipeImageView as TestComponent,
       RecipeIngredientListView: distRuntime.RecipeIngredientListView as TestComponent,
       RecipeInstructionListView: distRuntime.RecipeInstructionListView as TestComponent,
@@ -120,7 +114,9 @@ async function render(element: ReactNode, withVoice = true): Promise<string> {
   return html.replaceAll("&#x27;", "'");
 }
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 void test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
   const { h, RecipeImageView, fixtureVoice } = await loadRuntime();

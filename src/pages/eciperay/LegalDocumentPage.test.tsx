@@ -29,22 +29,15 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { legalDocumentChrome } from "../../../test/pageFixtures.js";
+import { readCode } from "../../../test/sourceRead.js";
 import {
   loadLegalDocumentRuntime,
   renderLegalDocumentToHtml,
 } from "../../../test/legalDocumentSsr.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const code = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
 // The document's prose model and renderer live in the page
 // itself: an earlier #119 tranche cut extracted them as a
@@ -209,35 +202,7 @@ function anchorHrefs(html: string) {
   return [...html.matchAll(/<a[^>]*href="([^"]+)"/g)].map((match) => match[1]);
 }
 const fixtureProps = {
-  title: "Privacy Policy",
-  lastUpdated: "July 22, 2026",
-  brandLabel: "Eciperay",
-  brandHref: "/",
-  signInLabel: "Sign in",
-  signInHref: "/login",
-  footer: {
-    brand: {
-      label: "Eciperay",
-      href: "/",
-    },
-    columns: [
-      {
-        title: "Legal",
-        links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy",
-          },
-          {
-            label: "Terms of Service",
-            href: "/terms",
-          },
-        ],
-      },
-    ],
-    storeLinks: [],
-    socialLinks: [],
-  },
+  ...legalDocumentChrome,
   sections: [
     {
       title: "Information we collect",

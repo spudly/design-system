@@ -24,22 +24,12 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../..");
-
-function codeOf(rel: string): string {
-  const source = readFileSync(join(root, rel), "utf8");
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode as codeOf, readRepoFile } from "../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
 const brandMark = codeOf("src/icons/BrandMark.tsx");
 const brandLink = codeOf("src/widgets/actions/BrandLink.tsx");
@@ -85,7 +75,11 @@ void test("BrandMark carries the Memorize mark, ported from Stephen's concept-1 
     !brandMark.includes("MEMORIZE_MARK_FIELD"),
     "no background field — the mark renders on transparency (Stephen, 2026-11-25)",
   );
-  assert.match(brandMark, /MEMORIZE_PAGES_PATH/, "the two separate curved page strips are part of the port");
+  assert.match(
+    brandMark,
+    /MEMORIZE_PAGES_PATH/,
+    "the two separate curved page strips are part of the port",
+  );
   assert.match(brandMark, /fill=\{MEMORIZE_MARK_BOOK\}/, "the open book renders in deep teal");
   assert.match(brandMark, /fill=\{MEMORIZE_MARK_ACCENT\}/, "the rays and flame render in gold");
   assert.match(brandMark, /MEMORIZE_FLAME_PATH/, "the central flame is part of the port");
@@ -138,12 +132,16 @@ void test("BigFooter's brand block takes the same mark treatment (#726)", () => 
 });
 
 void test("stories pin the marked Eciperay brand and the wordmark-only Memorize brand (#726)", () => {
-  const brandLinkStories = readFileSync(join(root, "src/widgets/actions/BrandLink.stories.tsx"), "utf8");
+  const brandLinkStories = readRepoFile("src/widgets/actions/BrandLink.stories.tsx");
   assert.match(brandLinkStories, /export const WithMark/);
   assert.match(brandLinkStories, /mark: "eciperay"/);
-  assert.match(brandLinkStories, /export const WithMemorizeMark/, "the Memorize story exists (#861)");
+  assert.match(
+    brandLinkStories,
+    /export const WithMemorizeMark/,
+    "the Memorize story exists (#861)",
+  );
   assert.match(brandLinkStories, /mark: "memorize"/);
-  const topBarStories = readFileSync(join(root, "src/widgets/layout/AppTopBar.stories.tsx"), "utf8");
+  const topBarStories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
   assert.match(topBarStories, /export const WordmarkOnlyBrand/);
   assert.match(topBarStories, /brand: \{ label: "Memorize", href: "\/" \}/);
 });
@@ -166,13 +164,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
@@ -186,15 +178,7 @@ function loadRuntime(): Promise<Runtime> {
 }
 
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  return renderSsr(element, { stripStyle: true });
 }
 
 void test("SSR: the marked BrandLink is still a real anchor home, named by its label (#726)", async () => {

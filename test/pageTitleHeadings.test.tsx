@@ -60,21 +60,12 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import { readCode } from "./sourceRead.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
@@ -229,24 +220,22 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the two pages under test are loaded from
     // their own modules — both are plain component compositions.
-    const plansModule: Record<string, unknown> =
-      await import("../dist/pages/eciperay/MealPlansPage.js") as Record<string, unknown>;
-    const hubModule: Record<string, unknown> =
-      await import("../dist/pages/eciperay/MealsHubPage.js") as Record<string, unknown>;
+    const plansModule = (await import("../dist/pages/eciperay/MealPlansPage.js")) as Record<
+      string,
+      unknown
+    >;
+    const hubModule = (await import("../dist/pages/eciperay/MealsHubPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
+      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
       MealPlansPage: plansModule.MealPlansPage as Runtime["MealPlansPage"],
@@ -255,16 +244,8 @@ function loadRuntime(): Promise<Runtime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 
 // [{ level, text }] for every rendered heading, in document order.

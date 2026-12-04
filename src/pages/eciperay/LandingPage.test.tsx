@@ -47,16 +47,12 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
@@ -89,7 +85,7 @@ function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): T
 void test("LandingPage is exported from the built pages barrel", async () => {
   const { LandingPage } = await loadRuntime();
   assert.equal(typeof LandingPage, "function");
-  const types = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /LandingPage/);
   assert.match(types, /type LandingPageProps/);
   assert.match(types, /type LandingPageCta/);
@@ -111,7 +107,10 @@ void test("the shell is BigFooterShell around the plain ScreenContainer; section
 
 void test("the CTAs cross as {label, href} data into Button's href form, in contract order", async () => {
   const { LandingPage, Button } = await loadRuntime();
-  const stackModule = (await import("../../../dist/widgets/actions/StackedButtonRow.js")) as Record<string, unknown>;
+  const stackModule = (await import("../../../dist/widgets/actions/StackedButtonRow.js")) as Record<
+    string,
+    unknown
+  >;
   const tree = LandingPage({ ...sentinelProps });
   const row = findAllByType(tree, stackModule.StackedButtonRow)[0];
   assert.ok(row, "the CTAs render in the StackedButtonRow widget");
@@ -154,18 +153,19 @@ void test("SSR: no app copy is baked in — only the props' copy renders", async
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default as unknown as TestRuntime["React"];
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const renderToString = serverModule.renderToString as TestRuntime["renderToString"];
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
+    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
+      string,
+      unknown
+    >;
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
-    const pageModule = (await import("../../../dist/pages/eciperay/LandingPage.js")) as Record<string, unknown>;
+    const pageModule = (await import("../../../dist/pages/eciperay/LandingPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
       React,
       renderToString,
@@ -180,16 +180,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
 }
 
 // Sentinel copy, deliberately unlike the fixture/app copy, so the
@@ -335,8 +327,14 @@ void test("SSR: sections render in frame order — hero, CTAs, then the feature 
 
 void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
   const { LandingPage } = await loadRuntime();
-  const consentModule = (await import("../../../dist/views/shared/ConsentBannerView.js")) as Record<string, unknown>;
-  const installModule = (await import("../../../dist/views/shared/InstallBannerView.js")) as Record<string, unknown>;
+  const consentModule = (await import("../../../dist/views/shared/ConsentBannerView.js")) as Record<
+    string,
+    unknown
+  >;
+  const installModule = (await import("../../../dist/views/shared/InstallBannerView.js")) as Record<
+    string,
+    unknown
+  >;
   const bare = LandingPage({ ...sentinelProps });
   assert.equal(
     findAllByType(bare, consentModule.ConsentBannerView).length,
@@ -358,7 +356,9 @@ void test("banners (#879): absent by default; when present the page renders the 
     onAccept: () => {
       accepts += 1;
     },
-    onDecline: () => { /* noop */ },
+    onDecline: () => {
+      /* noop */
+    },
   };
   const installBanner = {
     message: "Get the app for the best experience.",

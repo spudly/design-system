@@ -76,6 +76,27 @@ const StyledContent = styled(Popover.Content, {
   shadowRadius: tokens.shadows.md.shadowRadius,
 });
 
+const StyledSheetContainer = styled(Sheet.Container, {
+  name: "SearchHelpPopoverSheetContainer",
+
+  // The touch sheet's surface (#995): in Tamagui v3 the sheet's
+  // panel IS this container — it carries the frame sizing the sheet
+  // measures, and without it the adapted help content renders inside
+  // a transparent, unsized sheet: bare unpositioned text spilling over
+  // the page on touch-capable web (where Adapt platform="touch" is
+  // active) and native alike. The surface treatment mirrors the
+  // floating panel the non-touch path gets from StyledContent above
+  // and the SelectField sheet container (#991): $surface fill, a
+  // border, and the large radius on the corners that meet the screen
+  // edge. No padding here — StyledContent carries the panel's own
+  // padding on both paths.
+  backgroundColor: "$surface",
+  borderWidth: 1,
+  borderColor: "$borderColor",
+  borderTopLeftRadius: tokens.radii.lg,
+  borderTopRightRadius: tokens.radii.lg,
+});
+
 /**
  * The search-help popover (#699, Stephen-approved plan, trigger
  * form (a)): a Button trigger — the help glyph from Button's
@@ -156,11 +177,13 @@ export function SearchHelpPopover({
         )}
       </Popover.Trigger>
       <Adapt platform="touch">
-        <Sheet modal dismissOnSnapToBottom aria-label={title}>
+        <Sheet modal dismissOnSnapToBottom snapPointsMode="fit" aria-label={title}>
           <Sheet.Overlay />
-          <Sheet.ScrollView>
-            <Adapt.Contents />
-          </Sheet.ScrollView>
+          <StyledSheetContainer>
+            <Sheet.ScrollView>
+              <Adapt.Contents />
+            </Sheet.ScrollView>
+          </StyledSheetContainer>
         </Sheet>
       </Adapt>
       <StyledContent

@@ -24,21 +24,13 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
+import { readCode } from "../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
   assert.match(textField, /secureTextEntry,/);
@@ -76,13 +68,7 @@ type Runtime = {
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     return {
       React,
       renderToString,
@@ -95,25 +81,25 @@ function loadRuntime(): Promise<Runtime> {
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {element}
-    </TamaguiProvider>,
-  );
+  return renderSsr(element);
 }
 void test("SSR: a secure TextField renders type=password and no leaked RN prop (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Password" secureTextEntry={true} />);
   assert.ok(html.includes('type="password"'), `expected type="password" in: ${html}`);
-  assert.ok(!html.toLowerCase().includes("securetextentry"), "secureTextEntry must not leak to the DOM");
+  assert.ok(
+    !html.toLowerCase().includes("securetextentry"),
+    "secureTextEntry must not leak to the DOM",
+  );
 });
 void test("SSR: a plain TextField does not render type=password (#262)", async () => {
   const { TextField } = await loadRuntime();
   const html = await renderToHtml(<TextField label="Email" />);
   assert.ok(!html.includes('type="password"'), `unexpected type="password" in: ${html}`);
-  assert.ok(!html.toLowerCase().includes("securetextentry"), "secureTextEntry must not leak to the DOM");
+  assert.ok(
+    !html.toLowerCase().includes("securetextentry"),
+    "secureTextEntry must not leak to the DOM",
+  );
 });
 void test("SSR: a caller-supplied type wins over the secure translation (#262)", async () => {
   const { TextField } = await loadRuntime();

@@ -49,6 +49,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../test/sourceRead.js";
 import { loadInternalDist } from "../../test/internalDist.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -63,9 +64,9 @@ function code(file: string) {
 const buttonRowCode = code("actions/ButtonRow.tsx");
 const fieldRowCode = code("form/FieldRow.tsx");
 const centerCode = code("layout/Center.tsx");
-const textFieldSource = readFileSync(join(componentsDir, "form/TextField.tsx"), "utf8");
-const searchFieldSource = readFileSync(join(componentsDir, "form/SearchField.tsx"), "utf8");
-const fieldShellSource = readFileSync(join(componentsDir, "form/FieldShell.tsx"), "utf8");
+const textFieldSource = readRepoFile("src/widgets/form/TextField.tsx");
+const searchFieldSource = readRepoFile("src/widgets/form/SearchField.tsx");
+const fieldShellSource = readRepoFile("src/widgets/form/FieldShell.tsx");
 const buttonCode = code("actions/Button.tsx");
 
 void test("the layout components are exported from the built internal components barrel", async () => {
@@ -155,8 +156,8 @@ void test("FieldRow owns the search row's gap and stretch — the equal-height c
 });
 
 void test("FieldRow's field types fill the row height on their grow path (#476)", () => {
-  const searchFieldCode = readFileSync(join(componentsDir, "form/SearchField.tsx"), "utf8");
-  const textFieldCode = readFileSync(join(componentsDir, "form/TextField.tsx"), "utf8");
+  const searchFieldCode = readRepoFile("src/widgets/form/SearchField.tsx");
+  const textFieldCode = readRepoFile("src/widgets/form/TextField.tsx");
   const selectFieldCode = code("form/SelectField.tsx");
   // SearchField: the bordered container fills its root when growing (no label).
   assert.match(
@@ -217,7 +218,7 @@ void test("Button's grow keeps a content-sized basis in both forms (no wrapping-
     "both Button forms must spread the content-basis grow shape, displaced by a caller-passed flex and capped at the row's width — a zero basis (flex: 1) collapses a growing button in a wrapping row on native (PR #314's Start Cooking)",
   );
   assert.ok(
-    !buttonCode.includes('{...(grow ? { flex: 1 }'),
+    !buttonCode.includes("{...(grow ? { flex: 1 }"),
     "Button's grow must never spread flex: 1 (zero basis — the wrapping-row collapse)",
   );
 });

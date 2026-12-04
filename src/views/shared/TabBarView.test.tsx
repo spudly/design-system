@@ -26,11 +26,9 @@
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
 type TestElement = {
@@ -38,22 +36,19 @@ type TestElement = {
   props: Record<string, unknown>;
 };
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../../..");
-
-const noopTabSelect = () => { /* noop */ };
+const noopTabSelect = () => {
+  /* noop */
+};
 
 function screenChildren(tree: TestElement): TestElement[] {
   const children = (tree.props.children as TestElement).props.children as unknown[];
-  return children.filter(
-    (el): el is TestElement => typeof el === "object" && el !== null,
-  );
+  return children.filter((el): el is TestElement => typeof el === "object" && el !== null);
 }
 
 void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.TabBarView, "function");
-  const rootTypes = readFileSync(join(root, "dist", "index.d.ts"), "utf8");
+  const rootTypes = readRepoFile("dist/index.d.ts");
   assert.doesNotMatch(rootTypes, /TabBarView/);
 });
 
@@ -92,7 +87,9 @@ void test("a null active tab forwards the empty value", async () => {
   const tree = TabBarView({
     tabs: [{ id: "home", label: "Home" }],
     activeTabId: null,
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
   });
   const tabsEl = tree.props.children as TestElement;
   assert.equal(tabsEl.props.value, "");
@@ -108,7 +105,9 @@ void test("AppShellPage renders the tab bar from its tabBar data and omits it ot
   const tabBar = {
     tabs: [{ id: "home", label: "Home" }],
     activeTabId: "home",
-    onTabSelect: () => { /* noop */ },
+    onTabSelect: () => {
+      /* noop */
+    },
   };
   const base = {
     brand: { label: "Eciperay", href: "/" },

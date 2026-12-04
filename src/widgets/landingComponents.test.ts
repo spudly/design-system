@@ -29,19 +29,15 @@
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { readCode } from "../../test/sourceRead.js";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
-
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
 
 const page = readCode("src/pages/eciperay/LandingPage.tsx");
 const componentsBarrel = readCode("src/widgets/index.ts");
@@ -51,7 +47,7 @@ const cardGrid = readCode("src/widgets/layout/CardGrid.tsx");
 const ELIMINATED = ["Hero", "CtaRow", "FeatureCard"];
 
 void test("the landing components are not library components anymore", async () => {
-  const dist: Record<string, unknown> = await import("../../dist/widgets/index.js") as Record<string, unknown>;
+  const dist = (await import("../../dist/widgets/index.js")) as Record<string, unknown>;
   for (const name of ELIMINATED) {
     assert.equal(
       dist[name],

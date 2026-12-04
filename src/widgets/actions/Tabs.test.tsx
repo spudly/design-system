@@ -1,13 +1,11 @@
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
+import { readCode as codeOf } from "../../../test/sourceRead.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -38,12 +36,6 @@ function typeBlock(source: string, name: string): string {
 }
 
 void describe("tabsAriaControls", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const root = join(here, "../../..");
-  function codeOf(rel: string): string {
-    const source = readFileSync(join(root, rel), "utf8");
-    return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   void test("source: the button variant suppresses the primitive's dangling aria-controls", () => {
     const tabs = codeOf("src/widgets/actions/Tabs.tsx");
     assert.match(
@@ -58,13 +50,7 @@ void describe("tabsAriaControls", () => {
   let runtimePromise: Promise<Runtime> | undefined;
   function loadRuntime(): Promise<Runtime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React: unknown = reactModule.default;
-      const { renderToString } = (await import("react-dom/server")) as {
-        renderToString: Runtime["renderToString"];
-      };
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
       return {
         React,
         renderToString,
@@ -77,15 +63,7 @@ void describe("tabsAriaControls", () => {
     return runtimePromise;
   }
   async function renderToHtml(element: ReactNode): Promise<string> {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
-    const styleEnd = html.lastIndexOf("</style>");
-    return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+    return renderSsr(element, { stripStyle: true });
   }
   void test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
     const { Tabs } = await loadRuntime();
@@ -102,7 +80,9 @@ void describe("tabsAriaControls", () => {
           },
         ]}
         value="overview"
-        onValueChange={() => { /* noop */ }}
+        onValueChange={() => {
+          /* noop */
+        }}
         label="Recipe sections"
       />,
     );
@@ -139,12 +119,6 @@ void describe("tabsAriaControls", () => {
   });
 });
 void describe("tabsIcon", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const root = join(here, "../../..");
-  function codeOf(rel: string): string {
-    const source = readFileSync(join(root, rel), "utf8");
-    return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  }
   const tabs = codeOf("src/widgets/actions/Tabs.tsx");
   void test("the button-variant item carries an icon name; the link item does not", () => {
     const buttonItem = typeBlock(tabs, "TabItem");
@@ -173,13 +147,7 @@ void describe("tabsIcon", () => {
   let runtimePromise: Promise<Runtime> | undefined;
   function loadRuntime(): Promise<Runtime> {
     runtimePromise ??= (async () => {
-      const reactModule = await import("react");
-      const React: unknown = reactModule.default;
-      const { renderToString } = (await import("react-dom/server")) as {
-        renderToString: Runtime["renderToString"];
-      };
-      const { TamaguiProvider }: Record<string, unknown> = await import("tamagui");
-      const dist: Record<string, unknown> = await loadInternalDist();
+      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
       return {
         React,
         renderToString,
@@ -192,15 +160,7 @@ void describe("tabsIcon", () => {
     return runtimePromise;
   }
   async function renderToHtml(element: ReactNode): Promise<string> {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        {element}
-      </TamaguiProvider>,
-    );
-    const styleEnd = html.lastIndexOf("</style>");
-    return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+    return renderSsr(element, { stripStyle: true });
   }
   void test("SSR: the button variant names its tab list and marks the active tab selected", async () => {
     const { Tabs } = await loadRuntime();
@@ -218,7 +178,9 @@ void describe("tabsIcon", () => {
           },
         ]}
         value="home"
-        onValueChange={() => { /* noop */ }}
+        onValueChange={() => {
+          /* noop */
+        }}
         label="App sections"
       />,
     );

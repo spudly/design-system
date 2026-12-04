@@ -32,10 +32,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { readRepoFile } from "../../../test/sourceRead.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../../..", "src", "views", "eciperay");
-const panelSource = readFileSync(join(componentsDir, "RecipeOverviewPanel.tsx"), "utf8");
+
+const panelSource = readRepoFile("src/views/eciperay/RecipeOverviewPanel.tsx");
 
 const panelCode = panelSource
   .replaceAll(/\/\*[\s\S]*?\*\//g, "")
@@ -51,7 +52,7 @@ void test("RecipeOverviewPanel is exported from the built internal components ba
 });
 
 void test("RecipeOverviewPanel's types are type-only exports from the built components barrel", () => {
-  const types = readFileSync(join(here, "../../..", "dist", "views", "index.d.ts"), "utf8");
+  const types = readRepoFile("dist/views/index.d.ts");
   assert.match(types, /RecipeOverviewPanelProps/);
 });
 
@@ -102,7 +103,10 @@ void test("the blocks render in the visual direction's order: hero, meta pill, t
   let lastAt = -1;
   for (const marker of sequence) {
     const at = panelCode.indexOf(marker);
-    assert.ok(at > lastAt, `overview blocks must render in direction order: ${marker} after the previous`);
+    assert.ok(
+      at > lastAt,
+      `overview blocks must render in direction order: ${marker} after the previous`,
+    );
     lastAt = at;
   }
 });
@@ -136,10 +140,7 @@ void test("the title carries level-1 heading semantics in the serif display trea
   );
   // Pin the variant's semantics against Text itself: the
   // `heading` variant maps to heading level 1.
-  const textSource = readFileSync(
-    join(componentsDir, "..", "..", "widgets", "data", "Text.tsx"),
-    "utf8",
-  );
+  const textSource = readRepoFile("src/widgets/data/Text.tsx");
   assert.match(
     textSource,
     /variant === "heading" \|\| variant === "title" \|\| variant === "formTitle" \|\| variant === "display"\s*\?\s*1/,
