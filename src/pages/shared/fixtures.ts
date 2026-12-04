@@ -1,9 +1,10 @@
 /* eslint-disable max-lines -- shared fixture data set; a single declarative data table consumed as one unit (#902 T4) */
 import { tagColorNames, type TagColorName } from "../../themes/tagColors.js";
 import type { BigFooterData } from "../../widgets/content/BigFooter.js";
-import type { AdminSectionNavData } from "./AdminSectionNav.js";
 import type { LegalDocumentPageProps } from "../eciperay/LegalDocumentPage.js";
 import type { TagsPageTag } from "../eciperay/TagsPage.js";
+
+import type { AdminSectionNavData } from "./AdminSectionNav.js";
 
 /**
  * Static fixture data for the full-page demo stories (design-system#44).
