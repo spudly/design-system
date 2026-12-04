@@ -19,8 +19,8 @@ export const Loading: Story = {
       <ImportImagePage
         footer={eciperayFooterFixture}
         loading
-        onPickCamera={() => undefined}
-        onPickLibrary={() => undefined}
+        onPickCamera={() => { /* noop */ }}
+        onPickLibrary={() => { /* noop */ }}
       />
     </>
   ),
