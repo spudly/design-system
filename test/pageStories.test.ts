@@ -20,81 +20,106 @@
  * real component by the recipesPage* contract tests. The last test
  * below pins the retirement so the demos cannot quietly return.
  *
- * This is a source scan, not a render test, for the same reason as
- * test/glyphLineHeight.test.ts: the invariant is a per-file
- * property of the source, and no JS renderer in this repo performs
- * the screenshot comparison (Chromatic does, in CI).
+ * Converted in #981: the pins now run against the BUILT story
+ * modules (dist/pages/<host>/*.stories.js). A compiled CSF module's
+ * default export IS its meta — title and pinned theme are read off
+ * the module object, and each named export is a story — so the set,
+ * the titles, the themes, and the retirement are all checked on
+ * the exact modules Storybook loads. The fixture rule is checked
+ * on the built fixtures module's VALUES: no exported datum may
+ * carry a network URL or a Date instance. (The former source-text
+ * ban on `fetch(` / `Date.now` call sites in fixtures.ts is not
+ * runtime-observable from the module's values and is deleted;
+ * a fixture that fetched or clock-read at module scope would
+ * still surface here as a load failure or a non-static value.)
  */
+import "./registerSvgStub.js";
+import "./registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const pagesDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "pages");
+const pagesDist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "pages");
 
-function readPageFile(name: string) {
-  try {
-    return readFileSync(join(pagesDir, name), "utf8");
-  } catch {
-    return null;
-  }
+type StoryModule = {
+  // A compiled CSF module always carries its meta as the default
+  // export — its presence is part of the contract asserted below.
+  default: { title?: string; globals?: { theme?: string } };
+  [story: string]: unknown;
+};
+
+async function loadStoryModule(rel: string): Promise<StoryModule> {
+  return (await import(pathToFileURL(join(pagesDist, rel)).href)) as StoryModule;
 }
 
 const expected = [
   {
-    file: "eciperay/EciperayPages.stories.tsx",
+    file: "eciperay/EciperayPages.stories.js",
     title: "Pages/Eciperay",
     theme: "light_warmHarvest",
     stories: ["RecipeDetail", "MealPlans"],
   },
   {
-    file: "memorize/MemorizePages.stories.tsx",
+    file: "memorize/MemorizePages.stories.js",
     title: "Pages/Memorize",
     theme: "light_quietDawn",
     stories: ["HomeVerseSearch", "PassageView", "MemorizationSession", "Progress"],
   },
 ];
 
-void test("all six full-page demo stories exist, in the correct theme per app", () => {
+void test("all six full-page demo stories exist, in the correct theme per app", async () => {
   for (const { file, title, theme, stories } of expected) {
-    const text = readPageFile(file);
-    assert.ok(text, `src/pages/${file} not found — the #44 page stories are missing`);
-    assert.ok(
-      text.includes(`title: "${title}"`),
-      `src/pages/${file} must declare title "${title}"`,
-    );
-    assert.ok(
-      text.includes(`theme: "${theme}"`),
-      `src/pages/${file} must pin the ${theme} Storybook theme (the app's brand theme)`,
+    const storyModule = await loadStoryModule(file);
+    assert.equal(storyModule.default.title, title, `${file} must declare title "${title}"`);
+    assert.equal(
+      storyModule.default.globals?.theme,
+      theme,
+      `${file} must pin the ${theme} Storybook theme (the app's brand theme)`,
     );
     for (const story of stories) {
       assert.ok(
-        new RegExp(String.raw`export const ${story}\b`).test(text),
-        `src/pages/${file} is missing the ${story} page story (#44 acceptance: the demo screens)`,
+        storyModule[story] !== undefined,
+        `${file} is missing the ${story} page story (#44 acceptance: the demo screens)`,
       );
     }
   }
 });
 
-void test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)", () => {
-  const text = readPageFile("eciperay/EciperayPages.stories.tsx");
-  assert.ok(text, "src/pages/eciperay/EciperayPages.stories.tsx not found");
+void test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)", async () => {
+  const storyModule = await loadStoryModule("eciperay/EciperayPages.stories.js");
   for (const retired of ["RecipesBrowse", "SharedWithMe"]) {
-    assert.ok(
-      !new RegExp(String.raw`export const ${retired}\b`).test(text),
+    assert.equal(
+      storyModule[retired],
+      undefined,
       `the ${retired} demo must not return — the RecipesPage stories are that screen's spec since #185`,
     );
   }
 });
 
-void test("page fixtures are static: no network, no clocks, no external images", () => {
-  const text = readPageFile("shared/fixtures.ts");
-  assert.ok(text, "src/pages/shared/fixtures.ts not found");
-  for (const banned of ["fetch(", "http://", "https://", "Date.now", "new Date("]) {
-    assert.ok(
-      !text.includes(banned),
-      `fixtures.ts must not contain "${banned}" — page screenshots must be deterministic (#44)`,
-    );
-  }
+void test("page fixtures are static data: no network URLs, no Date values", async () => {
+  const fixtures = (await import(
+    pathToFileURL(join(pagesDist, "shared", "fixtures.js")).href
+  )) as Record<string, unknown>;
+  const exportNames = Object.keys(fixtures);
+  assert.ok(exportNames.length > 0, "the built fixtures module exports data");
+  const seen = new Set<unknown>();
+  const visit = (value: unknown, path: string): void => {
+    if (typeof value === "string") {
+      assert.ok(
+        !/https?:\/\//.test(value),
+        `${path} carries a network URL — page screenshots must be deterministic (#44)`,
+      );
+      return;
+    }
+    if (value instanceof Date) {
+      assert.fail(`${path} is a Date — page screenshots must be deterministic (#44)`);
+    }
+    if (value !== null && typeof value === "object") {
+      if (seen.has(value)) return;
+      seen.add(value);
+      for (const [key, child] of Object.entries(value)) visit(child, `${path}.${key}`);
+    }
+  };
+  for (const name of exportNames) visit(fixtures[name], name);
 });

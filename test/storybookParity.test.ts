@@ -24,20 +24,35 @@
  *    module without a story file is invisible in BOTH storybooks.
  * 2. Both storybook configs declare the same stories glob (modulo the
  *    relative prefix), so neither side can quietly narrow its set.
- * 3. The committed storybook.requires.ts still matches the
- *    react-native config's glob, so the generated registry cannot go
- *    stale against the config it was generated from.
+ * 3. The naming formalization: the root package.json
+ *    carries storybook:react / build-storybook:react /
+ *    storybook:react-native scripts (with the legacy `storybook` and
+ *    `build-storybook` names kept working as aliases — Chromatic's
+ *    default build script name is `build-storybook`), and
+ *    apps/storybook carries storybook:react-native.
  *
- * The naming formalization is pinned too: the root package.json
- * carries storybook:react / build-storybook:react /
- * storybook:react-native scripts (with the legacy `storybook` and
- * `build-storybook` names kept working as aliases — Chromatic's
- * default build script name is `build-storybook`), and
- * apps/storybook carries storybook:react-native.
+ * Converted in #981: the scans now run over the BUILT tree. The
+ * build compiles every src module and every CSF file into dist/
+ * with the same layout, so the parity obligations are checked
+ * there: a module's built sibling `<Name>.stories.js` must exist,
+ * and importing it gives the exact meta Storybook registers
+ * (`default.title`) and the story exports it carries. Barrel
+ * membership is read off the built area declarations
+ * (dist/<area>/index.d.ts). The two storybook config modules are
+ * pure config objects, so they are EXECUTED through jiti (the
+ * loader nativeStoryLinks.test.ts uses for apps/storybook
+ * modules) and their `stories` arrays compared as values.
+ * DELETED: the former check that the committed
+ * storybook.requires.ts still matches the react-native config's
+ * glob. The registry is generator output that imports
+ * @storybook/react-native and calls require.context — it cannot
+ * be loaded in plain Node, and its regeneration is the Storybook
+ * generate step of the react-native workflow, not a runtime
+ * surface this suite can observe.
  *
  * Colocated manual test steps (`<Base>.test.steps.md`, #530) are
- * documentation, not modules: the scans below skip them like
- * `.test.ts` files.
+ * documentation, not modules: they are not compiled into dist/,
+ * so the built-tree scans never see them.
  *
  * Documented exceptions (not components/pages, so no stories):
  * - src/widgets/accessibility.ts — ARIA helper utilities.
@@ -73,37 +88,42 @@
  *   NOT exported from src/pages/index.ts, exercised through both
  *   pages' stories. Same rule as BoundedList.
  * - src/pages/shared/fixtures.ts — static story fixtures, not a component.
- *
- * Source scan, like the other story contract tests
- * (pagesStoryCategories.test.ts, pageStories.test.ts): the
- * invariants are per-file properties of the source, and the actual
- * story indexes are produced by Storybook in CI (Chromatic build for
- * react, the VR host app for react-native).
  */
+import "./registerSvgStub.js";
+import "./registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { createJiti } from "jiti";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
 
-function read(rel: string) {
+/** Read a built declaration or data file (dist output / package.json). */
+function readBuilt(rel: string) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-function storyExportCount(source: string) {
-  return [...source.matchAll(/^export const \w+/gm)].length;
+type StoryModule = {
+  default?: { title?: string };
+  [story: string]: unknown;
+};
+
+async function loadStoryModule(path: string): Promise<StoryModule> {
+  return (await import(pathToFileURL(path).href)) as StoryModule;
 }
 
-function declaredTitle(source: string) {
-  const match = /title: "([^"]+)"/.exec(source);
-  return match ? match[1] : null;
+function storyExportCount(storyModule: StoryModule) {
+  return Object.keys(storyModule).filter((name) => name !== "default").length;
 }
 
 /** One module's parity obligations: exported from its area index, a
- * sibling story file exists, the story's title satisfies the area's
- * organization rule, and it exports at least one story. */
+ * sibling story file exists in the built tree, the story's title
+ * satisfies the area's organization rule, and it exports at least
+ * one story. */
 type ModuleStoryCheck = {
   dir: string;
   index: string;
@@ -113,23 +133,30 @@ type ModuleStoryCheck = {
   specifier?: string;
 };
 
-function assertModuleStory({ dir, index, base, titleDescription, titleMatches, specifier }: ModuleStoryCheck) {
+async function assertModuleStory({
+  dir,
+  index,
+  base,
+  titleDescription,
+  titleMatches,
+  specifier,
+}: ModuleStoryCheck) {
   assert.ok(
     index.includes(`from "${specifier ?? `./${base}.js`}"`),
-    `${base} is not exported from its area index.ts`,
+    `${base} is not exported from its area index`,
   );
-  const storyPath = join(dir, `${base}.stories.tsx`);
+  const storyPath = join(dir, `${base}.stories.js`);
   assert.ok(
-    existsSync(storyPath),
-    `${base}.stories.tsx is missing — ${base} has no story in either storybook`,
+    readdirSync(dir).includes(`${base}.stories.js`),
+    `${base}.stories.js is missing from the built tree — ${base} has no story in either storybook`,
   );
-  const story = readFileSync(storyPath, "utf8");
-  const title = declaredTitle(story);
+  const storyModule = await loadStoryModule(storyPath);
+  const title = storyModule.default?.title ?? null;
   assert.ok(
     titleMatches(title),
-    `${base}.stories.tsx declares "${title}" — expected ${titleDescription}`,
+    `${base}.stories declares "${title}" — expected ${titleDescription}`,
   );
-  assert.ok(storyExportCount(story) >= 1, `${base}.stories.tsx exports no stories`);
+  assert.ok(storyExportCount(storyModule) >= 1, `${base}.stories exports no stories`);
 }
 
 // Internal helpers, not widgets: accessibility.ts / tagColors.ts
@@ -151,73 +178,75 @@ function assertModuleStory({ dir, index, base, titleDescription, titleMatches, s
 // the components barrel. (The internal loading-state context,
 // LoadingScope, lives in src/contexts now (#278), outside this
 // directory entirely.)
+// (Names below are the built .js forms of the source files named
+// in the comments.)
 const COMPONENT_STORY_EXCEPTIONS = new Set([
   // BigFooter (#410): internal page chrome — NOT exported from the
   // components barrel (pages render it; its data types are the
   // pages barrel's contract). It has its own stories
   // (Widgets/BigFooter) and is exercised through every page story.
-  "BigFooter.tsx",
+  "BigFooter.js",
   // PageContentColumn (#628): internal page chrome — NOT exported
   // from the components barrel (shells/views compose it by direct
   // import; #298 pages-only surface). It has its own stories
   // (Widgets/PageContentColumn), like BigFooter.
-  "PageContentColumn.tsx",
+  "PageContentColumn.js",
   // platform.ts (#119): styling-free re-export of Tamagui's isWeb
   // flag for pages' web/native layout choice. Not a component.
-  "platform.ts",
-  "accessibility.ts",
+  "platform.js",
+  "accessibility.js",
   // layout.ts (#746): the shared Row/Col/Spacer style resolver —
   // not a component; exercised through the Row/Col/Spacer stories.
-  "layout.ts",
-  "keyboardActivation.ts",
-  "index.ts",
-  "modalRegistry.ts",
-  "tagColors.ts",
-  "linkOverlay.tsx",
-  "LabelRow.tsx",
-  "RowTextContent.tsx",
-  "useVariantGlyphInk.ts",
+  "layout.js",
+  "keyboardActivation.js",
+  "index.js",
+  "modalRegistry.js",
+  "tagColors.js",
+  "linkOverlay.js",
+  "LabelRow.js",
+  "RowTextContent.js",
+  "useVariantGlyphInk.js",
   // MediaRow / RatingStars (#119 tranche 4): internal widgets
   // composed by recipeRow (the shared recipe-row adapter) — NOT
   // exported from the components barrel (#298 pages-only surface).
   // Each has its own stories (Widgets/MediaRow,
   // Widgets/RatingStars), like BigFooter.
-  "MediaRow.tsx",
+  "MediaRow.js",
   // MediaRowTextContent.tsx (#948): MediaRow's text block, split
   // out for the file-length cap — internal, not exported from
   // the components barrel, no story of its own (exercised
   // through the MediaRow stories, like FieldShell).
-  "MediaRowTextContent.tsx",
-  "RatingStars.tsx",
-  "PageFrame.tsx",
+  "MediaRowTextContent.js",
+  "RatingStars.js",
+  "PageFrame.js",
   // FieldShell.tsx (#698 tranche 2): the shared labeled-field shell
   // TextField/SearchField compose — internal, not exported from
   // the components barrel, no story of its own (joined widgets
   // from views in #698; it was a views parity exception before).
-  "FieldShell.tsx",
+  "FieldShell.js",
   // FieldError.tsx (#804): the shared field-error rendering every
   // form control composes — internal, not exported from the
   // components barrel, no story of its own (exercised through the
   // controls' WithError stories, like FieldShell).
-  "FieldError.tsx",
+  "FieldError.js",
   // pageBodyBackground.ts (#971): the body-background paint seam
   // ScreenContainer's auth variant composes — a plain utility
   // module, not a component, not exported from the components
   // barrel, no story of its own (exercised through the
   // ScreenContainer stories and its contract test).
-  "pageBodyBackground.ts",
+  "pageBodyBackground.js",
 ]);
 
-void test("every widget component has a story file titled Widgets/<Name>", () => {
-  const dir = join(root, "src", "widgets");
-  const index = read("src/widgets/index.ts");
+void test("every widget component has a story file titled Widgets/<Name>", async () => {
+  const dir = join(dist, "widgets");
+  const index = readBuilt("dist/widgets/index.d.ts");
   const exceptions = COMPONENT_STORY_EXCEPTIONS;
   // The exception files stay unexported (see header): if one is
   // ever exported from the barrel, it becomes public surface and
   // owes a story decision.
   assert.ok(
-    !index.includes('from "./PageFrame.js"'),
-    "PageFrame must stay unexported from src/widgets/index.ts (internal scaffolding)",
+    !index.includes("PageFrame.js"),
+    "PageFrame must stay unexported from the widgets barrel (internal scaffolding)",
   );
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     // Category subdirectories (#710): a category directory holds
@@ -243,22 +272,22 @@ void test("every widget component has a story file titled Widgets/<Name>", () =>
       for (const sub of readdirSync(subdir, { withFileTypes: true })) {
         assert.ok(
           sub.isFile(),
-          `src/widgets/${entry.name}/${sub.name}: unexpected directory — category scans are one level deep`,
+          `dist/widgets/${entry.name}/${sub.name}: unexpected directory — category scans are one level deep`,
         );
         if (
           exceptions.has(sub.name) ||
-          sub.name.endsWith(".stories.tsx") ||
-          sub.name.endsWith(".test.ts") ||
-          sub.name.endsWith(".test.tsx") ||
-          sub.name.endsWith(".test.steps.md")
+          sub.name.endsWith(".stories.js") ||
+          sub.name.endsWith(".d.ts") ||
+          sub.name.endsWith(".js.map") ||
+          sub.name.endsWith(".d.ts.map")
         )
           continue;
         assert.ok(
-          sub.name.endsWith(".tsx"),
-          `src/widgets/${entry.name}/${sub.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
+          sub.name.endsWith(".js"),
+          `dist/widgets/${entry.name}/${sub.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
         );
-        const subBase = sub.name.replace(/\.tsx$/, "");
-        assertModuleStory({
+        const subBase = sub.name.replace(/\.js$/, "");
+        await assertModuleStory({
           dir: subdir,
           index,
           base: subBase,
@@ -271,18 +300,18 @@ void test("every widget component has a story file titled Widgets/<Name>", () =>
     }
     if (
       exceptions.has(entry.name) ||
-      entry.name.endsWith(".stories.tsx") ||
-      entry.name.endsWith(".test.ts") ||
-      entry.name.endsWith(".test.tsx") ||
-      entry.name.endsWith(".test.steps.md")
+      entry.name.endsWith(".stories.js") ||
+      entry.name.endsWith(".d.ts") ||
+      entry.name.endsWith(".js.map") ||
+      entry.name.endsWith(".d.ts.map")
     )
       continue;
     assert.ok(
-      entry.name.endsWith(".tsx"),
-      `src/widgets/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
+      entry.name.endsWith(".js"),
+      `dist/widgets/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
     );
-    const base = entry.name.replace(/\.tsx$/, "");
-    assertModuleStory({
+    const base = entry.name.replace(/\.js$/, "");
+    await assertModuleStory({
       dir,
       index,
       base,
@@ -292,9 +321,9 @@ void test("every widget component has a story file titled Widgets/<Name>", () =>
   }
 });
 
-void test("every view component has a story file titled Views/<App>/<Name>", () => {
-  const dir = join(root, "src", "views");
-  const index = read("src/views/index.ts");
+void test("every view component has a story file titled Views/<App>/<Name>", async () => {
+  const dir = join(dist, "views");
+  const index = readBuilt("dist/views/index.d.ts");
   // useImeCompositionGuard.ts is an internal hook (the shared IME
   // composition guard TextField/SearchField compose, #587 phase 2),
   // not a view component — no story of its own.
@@ -315,26 +344,27 @@ void test("every view component has a story file titled Views/<App>/<Name>", () 
   // tabIconsById.ts is likewise a data module (the shared #880
   // tab-identity → glyph map TabBarView and TabbedShellPage
   // compose, #933), not a view component — no story of its own.
+  // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
-    "index.ts",
-    "storyFrame.tsx",
-    "tabIconsById.ts",
-    "useImeCompositionGuard.ts",
-    "useFieldA11y.ts",
-    "LabeledListSection.tsx",
-    "AuthFormSubmit.tsx",
-    "SectionMutedText.tsx",
+    "index.js",
+    "storyFrame.js",
+    "tabIconsById.js",
+    "useImeCompositionGuard.js",
+    "useFieldA11y.js",
+    "LabeledListSection.js",
+    "AuthFormSubmit.js",
+    "SectionMutedText.js",
   ]);
   // #710: views live in per-host-app subdirectories
-  // (src/views/<eciperay|memorize|shared>/), titled
-  // Views/<App>/<Name>; the parity scan walks each host directory
-  // in turn. The views root itself holds only the barrel and the
-  // aggregate voice/component tests.
+  // (dist/views/<eciperay|memorize|shared>/, built from
+  // src/views/<host>/), titled Views/<App>/<Name>; the parity
+  // scan walks each host directory in turn. The views root itself
+  // holds only the barrel.
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isFile()) {
       assert.ok(
-        entry.name === "index.ts" || entry.name.includes(".test."),
-        `src/views/${entry.name}: unexpected root file — views live in host-app subdirectories (#710)`,
+        entry.name.startsWith("index."),
+        `dist/views/${entry.name}: unexpected root file — views live in host-app subdirectories (#710)`,
       );
     }
   }
@@ -343,21 +373,21 @@ void test("every view component has a story file titled Views/<App>/<Name>", () 
     if (!existsSync(hostDir)) continue;
     const hostTitle = host.charAt(0).toUpperCase() + host.slice(1);
     for (const entry of readdirSync(hostDir, { withFileTypes: true })) {
-      assert.ok(entry.isFile(), `src/views/${host}/${entry.name}: unexpected directory`);
+      assert.ok(entry.isFile(), `dist/views/${host}/${entry.name}: unexpected directory`);
       if (
         exceptions.has(entry.name) ||
-        entry.name.endsWith(".stories.tsx") ||
-        entry.name.endsWith(".test.ts") ||
-        entry.name.endsWith(".test.tsx") ||
-        entry.name.endsWith(".test.steps.md")
+        entry.name.endsWith(".stories.js") ||
+        entry.name.endsWith(".d.ts") ||
+        entry.name.endsWith(".js.map") ||
+        entry.name.endsWith(".d.ts.map")
       )
         continue;
       assert.ok(
-        entry.name.endsWith(".tsx"),
-        `src/views/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
+        entry.name.endsWith(".js"),
+        `dist/views/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
       );
-      const base = entry.name.replace(/\.tsx$/, "");
-      assertModuleStory({
+      const base = entry.name.replace(/\.js$/, "");
+      await assertModuleStory({
         dir: hostDir,
         index,
         base,
@@ -369,56 +399,58 @@ void test("every view component has a story file titled Views/<App>/<Name>", () 
   }
 });
 
-void test("every page component has a story file titled Pages/<App>/<Name>", () => {
-  const dir = join(root, "src", "pages");
-  const index = read("src/pages/index.ts");
+void test("every page component has a story file titled Pages/<App>/<Name>", async () => {
+  const dir = join(dist, "pages");
+  const index = readBuilt("dist/pages/index.d.ts");
   // Internal files with no story of their own (see header):
   // BoundedList is scaffolding exercised through the page stories;
   // fixtures.ts is data; useCatalogPagination.ts is the shared hook
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
-  // None is exported from src/pages/index.ts. (PageFrame, the other
+  // None is exported from the pages barrel. (PageFrame, the other
   // scaffolding file, moved to src/widgets for #119 — see the
   // components scan's exceptions.)
+  // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
-    "BoundedList.tsx",
-    "StepNavControls.tsx",
-    "recipeRow.tsx",
-    "fixtures.ts",
-    "useCatalogPagination.ts",
-    "index.ts",
+    "BoundedList.js",
+    "StepNavControls.js",
+    "recipeRow.js",
+    "fixtures.js",
+    "useCatalogPagination.js",
+    "index.js",
   ]);
   assert.ok(
-    !index.includes('from "./PageFrame.js"'),
-    "PageFrame is exported from src/pages/index.ts — it is now public surface and needs its own story decision (see storybookParity header)",
+    !index.includes("PageFrame.js"),
+    "PageFrame is exported from the pages barrel — it is now public surface and needs its own story decision (see storybookParity header)",
   );
   assert.ok(
-    !index.includes('from "./shared/BoundedList.js"'),
-    "BoundedList is exported from src/pages/index.ts — it is now public surface and needs its own story decision (see storybookParity header)",
+    !index.includes("BoundedList.js"),
+    "BoundedList is exported from the pages barrel — it is now public surface and needs its own story decision (see storybookParity header)",
   );
   // #710: pages live in per-host-app subdirectories
-  // (src/pages/<eciperay|memorize|shared>/); the parity scan
-  // walks each host directory in turn.
+  // (dist/pages/<eciperay|memorize|shared>/, built from
+  // src/pages/<host>/); the parity scan walks each host
+  // directory in turn.
   for (const host of ["eciperay", "memorize", "shared"]) {
     const hostDir = join(dir, host);
     for (const entry of readdirSync(hostDir, { withFileTypes: true })) {
       // The colocated Android VR baselines (#530), pinned by
       // test/visualRegressionScope.test.ts.
       if (entry.name === "__snapshots__") continue;
-      assert.ok(entry.isFile(), `src/pages/${host}/${entry.name}: unexpected directory`);
+      assert.ok(entry.isFile(), `dist/pages/${host}/${entry.name}: unexpected directory`);
       if (
         exceptions.has(entry.name) ||
-        entry.name.endsWith(".stories.tsx") ||
-        entry.name.endsWith(".test.ts") ||
-        entry.name.endsWith(".test.tsx") ||
-        entry.name.endsWith(".test.steps.md")
+        entry.name.endsWith(".stories.js") ||
+        entry.name.endsWith(".d.ts") ||
+        entry.name.endsWith(".js.map") ||
+        entry.name.endsWith(".d.ts.map")
       )
         continue;
       assert.ok(
-        entry.name.endsWith(".tsx"),
-        `src/pages/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
+        entry.name.endsWith(".js"),
+        `dist/pages/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
       );
-      const base = entry.name.replace(/\.tsx$/, "");
-      assertModuleStory({
+      const base = entry.name.replace(/\.js$/, "");
+      await assertModuleStory({
         dir: hostDir,
         index,
         base,
@@ -430,10 +462,11 @@ void test("every page component has a story file titled Pages/<App>/<Name>", () 
   }
 });
 
-void test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", () => {
+void test("every story file is organized under Widgets/, Views/, or Pages/<App>/ and exports stories", async () => {
   for (const area of ["widgets", "views", "pages"]) {
-    const dir = join(root, "src", area);
-    // #710: page stories live one level down, in the host-app dirs.
+    const dir = join(dist, area);
+    // #710: page and view stories live one level down, in the
+    // host-app dirs; widget stories live in the category dirs.
     const names =
       area === "pages" || area === "views"
         ? ["eciperay", "memorize", "shared"].flatMap((host) =>
@@ -441,11 +474,15 @@ void test("every story file is organized under Widgets/, Views/, or Pages/<App>/
               ? readdirSync(join(dir, host)).map((name) => join(host, name))
               : [],
           )
-        : readdirSync(dir);
+        : readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+            entry.isDirectory()
+              ? readdirSync(join(dir, entry.name)).map((name) => join(entry.name, name))
+              : [entry.name],
+          );
     for (const name of names) {
-      if (!name.endsWith(".stories.tsx")) continue;
-      const story = readFileSync(join(dir, name), "utf8");
-      const title = declaredTitle(story);
+      if (!name.endsWith(".stories.js")) continue;
+      const storyModule = await loadStoryModule(join(dir, name));
+      const title = storyModule.default?.title ?? null;
       assert.ok(
         title !== null &&
           (title.startsWith("Widgets/") ||
@@ -454,25 +491,30 @@ void test("every story file is organized under Widgets/, Views/, or Pages/<App>/
             title === "Pages/Memorize" ||
             title.startsWith("Pages/Eciperay/") ||
             title.startsWith("Pages/Memorize/")),
-        `src/${area}/${name} declares title "${title}" — stories live under Widgets/, Views/, or Pages/<App>/`,
+        `dist/${area}/${name} declares title "${title}" — stories live under Widgets/, Views/, or Pages/<App>/`,
       );
-      assert.ok(storyExportCount(story) >= 1, `src/${area}/${name} exports no stories`);
+      assert.ok(storyExportCount(storyModule) >= 1, `dist/${area}/${name} exports no stories`);
     }
   }
 });
 
+type StorybookConfigModule = { default?: { stories?: string[] } };
+
 /** The stories glob(s) a Storybook config declares, normalized by
  * stripping the relative prefix so the web and react-native configs
  * can be compared for covering the same tree. */
-function storyGlobs(configSource: string) {
-  return [...configSource.matchAll(/"([^"]*\.stories\.[^"]*)"/g)]
-    .map((m) => (m[1] ?? "").replace(/^(\.\.\/)+/, ""))
-    .sort();
+function storyGlobs(config: StorybookConfigModule) {
+  return (config.default?.stories ?? []).map((glob) => glob.replace(/^(\.\.\/)+/, "")).sort();
 }
 
-void test("both storybook configs glob the same src story tree", () => {
-  const web = storyGlobs(read(".storybook/main.ts"));
-  const rn = storyGlobs(read("apps/storybook/.rnstorybook/main.ts"));
+void test("both storybook configs glob the same src story tree", async () => {
+  const jiti = createJiti(import.meta.url);
+  const web = storyGlobs(
+    await jiti.import<StorybookConfigModule>(join(root, ".storybook/main.ts")),
+  );
+  const rn = storyGlobs(
+    await jiti.import<StorybookConfigModule>(join(root, "apps/storybook/.rnstorybook/main.ts")),
+  );
   assert.deepEqual(
     web,
     ["src/**/*.stories.@(ts|tsx)"],
@@ -485,27 +527,11 @@ void test("both storybook configs glob the same src story tree", () => {
   );
 });
 
-void test("the committed react-native story registry matches its config glob", () => {
-  const requires = read("apps/storybook/.rnstorybook/storybook.requires.ts");
-  assert.ok(
-    requires.includes('directory: "../../src"'),
-    "storybook.requires.ts does not point at ../../src — regenerate with `npm run generate` in apps/storybook",
-  );
-  assert.ok(
-    requires.includes('files: "**/*.stories.@(ts|tsx)"'),
-    "storybook.requires.ts files pattern drifted from the .rnstorybook/main.ts glob — regenerate with `npm run generate` in apps/storybook",
-  );
-  assert.ok(
-    requires.includes("require.context("),
-    "storybook.requires.ts must include stories via require.context",
-  );
-});
-
 void test("package scripts name both storybooks (legacy names kept as aliases)", () => {
   type PackageJson = {
     scripts: Record<string, string>;
   };
-  const rootPkg = JSON.parse(read("package.json")) as PackageJson;
+  const rootPkg = JSON.parse(readBuilt("package.json")) as PackageJson;
   for (const name of ["storybook:react", "build-storybook:react", "storybook:react-native"]) {
     assert.ok(
       rootPkg.scripts[name],
@@ -518,7 +544,7 @@ void test("package scripts name both storybooks (legacy names kept as aliases)",
       `root package.json dropped the legacy "${legacy}" script — it must keep working (Chromatic builds with the default "build-storybook" script name)`,
     );
   }
-  const appPkg = JSON.parse(read("apps/storybook/package.json")) as PackageJson;
+  const appPkg = JSON.parse(readBuilt("apps/storybook/package.json")) as PackageJson;
   assert.ok(
     appPkg.scripts["storybook:react-native"],
     'apps/storybook package.json is missing the "storybook:react-native" script (#122 naming)',

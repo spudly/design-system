@@ -1,7 +1,3 @@
-import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import test from "node:test";
-
 /**
  * Contract tests for #438 Part 3 (page/frame coverage for the
  * audited widget uses): the Part 0 audit dispositioned 18
@@ -24,10 +20,55 @@ import test from "node:test";
  * - StepOverlay's accessory slot, which places the cooking
  *   ingredients panel between the step label and the body.
  *
- * Source-scan style, like the other contract tests.
+ * Converted in #981 from the former source scans:
+ * - Export/enumeration contracts now run against the BUILT
+ *   surface: the views must be values on the internal dist
+ *   surface (loadInternalDist) with built story modules beside
+ *   them, the pages must be exported by their built modules and
+ *   named in the built pages declarations, and none of the views
+ *   may appear on the public surface (the built root + pages
+ *   declarations).
+ * - The additive-prop contracts are pinned on the built page
+ *   DECLARATIONS (dist/pages/eciperay/<Page>.d.ts): the prop
+ *   names and their view-model types are the consumer-facing
+ *   contract, and the declarations carry them verbatim.
+ * - The review-round behavioral pins that SSR can see are now
+ *   runtime tests: RecipeCommentsView and RecipeExportPickerView
+ *   render their error Alert INSTEAD of the empty state / list,
+ *   and StepOverlay renders its accessory above the step body.
+ * - DELETED as not runtime-observable: the JSX-composition pins
+ *   (which view element each page renders, in which spread
+ *   form), ConfirmActionView's pending dismissal lock (an
+ *   interaction handler — no SSR signal), CookingModePage's
+ *   negative-step guard (internal control flow), PayPage's
+ *   home control element form (its `homeHref` prop — and the
+ *   absence of `onHomePress` — ARE pinned on the built
+ *   declarations below), RecipesPage's internal load-more row
+ *   kinds (an internal row representation; the three load-more
+ *   props are pinned on the declarations), and
+ *   OverlayTextPanel's `nestedScrollEnabled` (a native-only
+ *   scroll prop the web build cannot surface).
+ *
+ * Fix note (#981 follow-up): the StepOverlay SSR render now
+ * passes `voice: true` to the shared harness — StepOverlay
+ * calls useVoice, and the bare render threw for want of a
+ * VoiceProvider.
  */
+import "./registerSvgStub.js";
+import "./registerReactNativeWideStub.js";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const read = (rel: string) => readFileSync(rel, "utf8");
+import { loadInternalDist } from "./internalDist.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Read a built declaration file (dist output only). */
+const readDecl = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 const NEW_VIEWS = [
   "AccountDataView",
@@ -51,134 +92,167 @@ const NEW_PAGES = [
   "RouteErrorPage",
 ] as const;
 
-void test("Part 3 views are exported from the views barrel and stay off the public surface", () => {
-  const viewsBarrel = read("src/views/index.ts");
-  const pagesBarrel = read("src/pages/index.ts");
-  const root = read("src/index.ts");
+void test("Part 3 views are exported from the internal dist surface and stay off the public surface", async () => {
+  const distSurface = await loadInternalDist();
+  const pagesDecl = readDecl("dist/pages/index.d.ts");
+  const rootDecl = readDecl("dist/index.d.ts");
   for (const name of NEW_VIEWS) {
-    assert.match(
-      viewsBarrel,
-      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./(?:eciperay|shared|memorize)/${name}\.js"`),
-      `${name} is exported from src/views/index.ts`,
+    assert.equal(
+      typeof distSurface[name],
+      "function",
+      `${name} is exported from the internal dist surface (the built views barrel)`,
     );
-    assert.equal(existsSync(`src/views/eciperay/${name}.tsx`) || existsSync(`src/views/shared/${name}.tsx`), true, `${name}.tsx exists`);
-    assert.equal(existsSync(`src/views/eciperay/${name}.stories.tsx`) || existsSync(`src/views/shared/${name}.stories.tsx`), true, `${name} has stories`);
-    assert.doesNotMatch(pagesBarrel, new RegExp(String.raw`\b${name}\b`), `${name} is not a page export`);
-    assert.doesNotMatch(root, new RegExp(String.raw`\b${name}\b`), `${name} is not root-exported`);
+    assert.ok(
+      ["eciperay", "shared", "memorize"].some((host) =>
+        existsSync(join(root, "dist", "views", host, `${name}.stories.js`)),
+      ),
+      `${name} has a built story module`,
+    );
+    assert.doesNotMatch(
+      pagesDecl,
+      new RegExp(String.raw`\b${name}\b`),
+      `${name} is not a page export`,
+    );
+    assert.doesNotMatch(
+      rootDecl,
+      new RegExp(String.raw`\b${name}\b`),
+      `${name} is not root-exported`,
+    );
   }
 });
 
-void test("Part 3 pages are exported from the pages barrel, with stories", () => {
-  const pagesBarrel = read("src/pages/index.ts");
+void test("Part 3 pages are exported from the built pages surface, with stories", async () => {
+  const pagesDecl = readDecl("dist/pages/index.d.ts");
   for (const name of NEW_PAGES) {
-    assert.match(
-      pagesBarrel,
-      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./eciperay/${name}\.js"`),
-      `${name} is exported from src/pages/index.ts`,
+    const pageModule = (await import(
+      pathToFileURL(join(root, "dist", "pages", "eciperay", `${name}.js`)).href
+    )) as Record<string, unknown>;
+    assert.equal(
+      typeof pageModule[name],
+      "function",
+      `${name} is exported from its built page module`,
     );
-    assert.equal(existsSync(`src/pages/eciperay/${name}.tsx`), true, `${name}.tsx exists`);
-    assert.equal(existsSync(`src/pages/eciperay/${name}.stories.tsx`), true, `${name} has stories`);
+    assert.match(
+      pagesDecl,
+      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./eciperay/${name}\.js"`),
+      `${name} is exported from the built pages barrel`,
+    );
+    assert.ok(
+      existsSync(join(root, "dist", "pages", "eciperay", `${name}.stories.js`)),
+      `${name} has a built story module`,
+    );
   }
 });
 
-void test("RecipeDetailPage renders the sharing / comments views and the confirmation dialogs from data props", () => {
-  const source = read("src/pages/eciperay/RecipeDetailPage.tsx");
-  assert.match(source, /sharing\?: RecipeDetailPageSharing \| null/);
-  assert.match(source, /comments\?: RecipeDetailPageComments \| null/);
-  assert.match(source, /<RecipeSharingView \{\.\.\.sharing\} \/>/);
-  assert.match(source, /<RecipeCommentsView \{\.\.\.commentsData\} \/>/);
-  // The sharing/comments render slots were removed in #682 — the
-  // data props above are the only paths.
-  assert.doesNotMatch(source, /renderSharingControls/);
-  assert.doesNotMatch(source, /renderComments/);
-  assert.match(source, /recipeDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
-  assert.match(source, /cookLogDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
-  assert.match(source, /nutritionNotice\?: RecipeDetailPageConfirmation \| null/);
-  assert.match(source, /<ConfirmActionView \{\.\.\.props\.recipeDeleteConfirmation\} \/>/);
-  assert.match(source, /<ConfirmActionView \{\.\.\.props\.cookLogDeleteConfirmation\} \/>/);
-  assert.match(source, /<ConfirmActionView \{\.\.\.props\.nutritionNotice\} \/>/);
+void test("RecipeDetailPage's built declarations carry the sharing / comments data props and the confirmation props", () => {
+  const decl = readDecl("dist/pages/eciperay/RecipeDetailPage.d.ts");
+  assert.match(decl, /sharing\?: RecipeDetailPageSharing \| null/);
+  assert.match(decl, /comments\?: RecipeDetailPageComments \| null/);
+  assert.match(decl, /recipeDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
+  assert.match(decl, /cookLogDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
+  assert.match(decl, /nutritionNotice\?: RecipeDetailPageConfirmation \| null/);
 });
 
-void test("ProfilePage renders its four covered sections from typed data props", () => {
-  const source = read("src/pages/eciperay/ProfilePage.tsx");
-  assert.match(source, /subscription\?: ProfilePageSubscription/);
-  assert.match(source, /feedbackPreferenceSection\?: ProfilePageFeedbackPreference/);
-  assert.match(source, /transfer\?: ProfilePageTransfer/);
-  assert.match(source, /accountData\?: ProfilePageAccountData/);
-  assert.match(source, /<SubscriptionView \{\.\.\.subscription\} loading=\{!!\(loading \|\| subscription\.loading\)\} \/>/);
-  assert.match(source, /<FeedbackPreferenceView \{\.\.\.feedbackPreferenceSection\} loading=\{!!\(loading \|\| feedbackPreferenceSection\.loading\)\} \/>/);
-  assert.match(source, /<TransferRecipesView \{\.\.\.transfer\} loading=\{!!\(loading \|\| transfer\.loading\)\} \/>/);
-  assert.match(source, /<AccountDataView \{\.\.\.accountData\} loading=\{!!\(loading \|\| accountData\.loading\)\} \/>/);
+void test("ProfilePage's built declarations carry its four covered sections as typed data props", () => {
+  const decl = readDecl("dist/pages/eciperay/ProfilePage.d.ts");
+  assert.match(decl, /subscription\?: ProfilePageSubscription/);
+  assert.match(decl, /feedbackPreferenceSection\?: ProfilePageFeedbackPreference/);
+  assert.match(decl, /transfer\?: ProfilePageTransfer/);
+  assert.match(decl, /accountData\?: ProfilePageAccountData/);
 });
 
-void test("ImportImagePage renders the import-anyway override inside the page", () => {
-  const source = read("src/pages/eciperay/ImportImagePage.tsx");
-  assert.match(source, /onImportAnyway\?: \(\) => void/);
-  assert.match(source, /Import anyway/);
+void test("ImportImagePage's built declarations carry the import-anyway intent", () => {
+  const decl = readDecl("dist/pages/eciperay/ImportImagePage.d.ts");
+  assert.match(decl, /onImportAnyway\?: \(\) => void/);
 });
 
-void test("RecipesPage carries the own-section load-more rows", () => {
-  const source = read("src/pages/eciperay/RecipesPage.tsx");
-  assert.match(source, /isFetchingNextOwnPage\?: boolean/);
-  assert.match(source, /ownLoadMoreErrorMessage\?: string \| null/);
-  assert.match(source, /onOwnLoadMoreRetry\?: \(\) => void/);
-  assert.match(source, /kind: "loadingOwnMore"/);
-  assert.match(source, /kind: "ownLoadMoreError"/);
+void test("RecipesPage's built declarations carry the own-section load-more props", () => {
+  const decl = readDecl("dist/pages/eciperay/RecipesPage.d.ts");
+  assert.match(decl, /isFetchingNextOwnPage\?: boolean/);
+  assert.match(decl, /ownLoadMoreErrorMessage\?: string \| null/);
+  assert.match(decl, /onOwnLoadMoreRetry\?: \(\) => void/);
 });
 
-void test("CookingModePage composes StepOverlay with the ingredients accessory; StepOverlay renders it before the body", () => {
-  const page = read("src/pages/eciperay/CookingModePage.tsx");
-  assert.match(page, /<StepOverlay/);
-  assert.match(page, /accessory=\{/);
-  assert.match(page, /<ScaledIngredientsView/);
-  // The StepDots + PrevNextNav block is shared with
-  // MealCookingModePage in StepNavControls (#587 phase 3
-  // tranche 5) — the pins follow it there.
-  assert.match(page, /<StepNavControls/);
-  const nav = read("src/pages/shared/StepNavControls.tsx");
-  assert.match(nav, /<StepDots/);
-  assert.match(nav, /<PrevNextNav/);
-  const overlay = read("src/widgets/overlays/StepOverlay.tsx");
-  assert.match(overlay, /accessory\?: ReactNode/);
-  const accessoryAt = overlay.indexOf("{accessory ?");
-  const bodyAt = overlay.indexOf('fontSize={tokens.typography.fontSize["2xl"]}');
-  assert.ok(accessoryAt !== -1 && bodyAt > accessoryAt, "the accessory renders above the body");
+void test("PayPage's built declarations carry the href home control and no press callback", () => {
+  const decl = readDecl("dist/pages/eciperay/PayPage.d.ts");
+  assert.match(decl, /homeHref\?: string/);
+  assert.doesNotMatch(decl, /onHomePress/);
 });
 
-void test("ConfirmActionView locks dismissal while pending", () => {
-  const source = read("src/views/eciperay/ConfirmActionView.tsx");
-  assert.match(source, /if \(!next && pending\)/);
-  assert.match(source, /confirmTone = "danger"/);
-});
-
-void test("review round: explicit error states, href home control, negative step guard, nested scrolling", () => {
-  const comments = read("src/views/eciperay/RecipeCommentsView.tsx");
-  assert.match(comments, /error\?: string \| null/);
-  assert.match(comments, /<Alert severity="error" message=\{error\} \/>/);
-  // The error branch precedes the empty branch in one ternary chain, so
-  // the alert and the empty message can never render together.
-  assert.match(
-    comments,
-    /: error \? \(\s*<Alert severity="error" message=\{error\} \/>\s*\) : comments\.length === 0 \? \(\s*<Text variant="muted">\{emptyMessage\}<\/Text>/,
+void test("StepOverlay renders its accessory above the step body (SSR)", async () => {
+  const { h, dist } = await loadSsrCore();
+  const StepOverlay = dist.StepOverlay as import("react").ComponentType<Record<string, unknown>>;
+  const html = await renderSsr(
+    h(
+      StepOverlay,
+      {
+        title: "Cooking",
+        stepLabel: "Step 1 of 3",
+        body: "Brown the chicken on both sides.",
+        accessory: h("span", null, "AccessoryMarker"),
+      },
+      null,
+    ),
+    // StepOverlay reads the voice object (useVoice), so this
+    // render needs the fixture VoiceProvider like the sibling
+    // SSR tests below — without it the render throws
+    // "useVoice: no VoiceProvider found" (#981 fix).
+    { voice: true, stripStyle: true },
   );
-  const picker = read("src/views/eciperay/RecipeExportPickerView.tsx");
-  assert.match(picker, /error\?: string \| null/);
-  assert.match(picker, /<Alert severity="error" message=\{error\} \/>/);
-  // Same precedence: the list (and its empty message) renders only in the
-  // error branch's else, so an error suppresses the empty state.
-  assert.match(
-    picker,
-    /\{error && !showSkeleton \? \(\s*<Alert severity="error" message=\{error\} \/>\s*\) : \(\s*<CheckboxSelectList[\s\S]*?emptyMessage=\{emptyMessage\}/,
+  const accessoryAt = html.indexOf("AccessoryMarker");
+  const bodyAt = html.indexOf("Brown the chicken on both sides.");
+  assert.ok(accessoryAt !== -1, "the accessory renders");
+  assert.ok(bodyAt !== -1, "the step body renders");
+  assert.ok(accessoryAt < bodyAt, "the accessory renders above the body");
+});
+
+void test("RecipeCommentsView renders its error instead of the empty state (SSR)", async () => {
+  const { h, dist } = await loadSsrCore();
+  const RecipeCommentsView = dist.RecipeCommentsView as import("react").ComponentType<
+    Record<string, unknown>
+  >;
+  const html = await renderSsr(
+    h(
+      RecipeCommentsView,
+      { comments: [], error: "Comments failed to load", emptyMessage: "No comments yet" },
+      null,
+    ),
+    { voice: true, stripStyle: true },
   );
-  const pay = read("src/pages/eciperay/PayPage.tsx");
-  assert.match(pay, /homeHref\?: string/);
-  assert.doesNotMatch(pay, /onHomePress/);
-  assert.match(pay, /<Button variant="primary" href=\{homeHref\}>/);
-  const cooking = read("src/pages/eciperay/CookingModePage.tsx");
-  assert.match(cooking, /stepIndex >= 0 \? steps\.at\(stepIndex\) : undefined/);
-  // The scaled panel's scroll treatment moved into the
-  // OverlayTextPanel widget in #698 tranche 3 — the pin
-  // follows it there.
-  const scaled = read("src/widgets/content/OverlayTextPanel.tsx");
-  assert.match(scaled, /nestedScrollEnabled/);
+  assert.ok(html.includes("Comments failed to load"), "the error message renders");
+  assert.ok(
+    !html.includes("No comments yet"),
+    "the empty message is suppressed while the error shows",
+  );
+});
+
+void test("RecipeExportPickerView renders its error instead of the item list (SSR)", async () => {
+  const { h, dist } = await loadSsrCore();
+  const RecipeExportPickerView = dist.RecipeExportPickerView as import("react").ComponentType<
+    Record<string, unknown>
+  >;
+  const html = await renderSsr(
+    h(
+      RecipeExportPickerView,
+      {
+        search: "",
+        onSearchChange: () => null,
+        items: [{ id: "a", label: "Recipe A" }],
+        selectedIds: [],
+        onToggle: () => null,
+        onSelectAll: () => null,
+        onClearSelection: () => null,
+        error: "Export list failed to load",
+        emptyMessage: "No recipes to export",
+      },
+      null,
+    ),
+    { voice: true, stripStyle: true },
+  );
+  assert.ok(html.includes("Export list failed to load"), "the error message renders");
+  assert.ok(!html.includes("Recipe A"), "the item list is suppressed while the error shows");
+  assert.ok(
+    !html.includes("No recipes to export"),
+    "the empty message is suppressed while the error shows",
+  );
 });

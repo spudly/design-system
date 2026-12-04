@@ -11,29 +11,37 @@
  * text/strong/code/link spans) were folded back into
  * LegalDocumentPage, under the page's public Legal* type
  * names. This test guards the end state (no ProseDocument
- * component exists or is exported) and pins the model and the
- * rendering where they now live: the page source, and the
- * built page rendered at runtime.
+ * component exists on the built surface) and pins the model
+ * and the rendering where they now live: the built page's
+ * type surface, and the built page rendered at runtime.
+ *
+ * Converted from source scans to runtime checks in #981: the
+ * content model is pinned on the built page's .d.ts (a
+ * built-artifact read — the discriminated span/block shapes
+ * are the page's public type contract) instead of the page
+ * source, and the barrel absence check runs against the
+ * built widgets surface. Deleted: the file-absence checks
+ * (absence of a source file is not a runtime contract) and
+ * the source-level no-press-callbacks scan (link spans
+ * rendering as real anchors with hrefs is asserted on the
+ * SSR output below — the link-naming rule's runtime form).
+ *
+ * Pin-form note (#1010): the built .d.ts emits each
+ * discriminated shape multi-line (one field per line), so
+ * the span/block pins below match that emitted formatting
+ * exactly instead of the single-line source form.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { readRepoFile, stripComments } from "../../test/sourceRead.js";
+import { readRepoFile } from "../../test/sourceRead.js";
 import {
   loadLegalDocumentRuntime,
   renderLegalDocumentToHtml,
 } from "../../test/legalDocumentSsr.js";
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../..");
-const source = readRepoFile("src/pages/eciperay/LegalDocumentPage.tsx");
-const code = stripComments(source);
-const componentsBarrel = readRepoFile("src/widgets/index.ts");
 void test("ProseDocument is not a library component — the page carries the model types", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
@@ -41,31 +49,25 @@ void test("ProseDocument is not a library component — the page carries the mod
     undefined,
     "ProseDocument must not be exported — it is composed inside LegalDocumentPage",
   );
-  assert.ok(
-    !existsSync(join(root, "src", "widgets", "ProseDocument.tsx")),
-    "src/widgets/ProseDocument.tsx must not exist",
-  );
-  assert.ok(
-    !existsSync(join(root, "src", "widgets", "ProseDocument.stories.tsx")),
-    "src/widgets/ProseDocument.stories.tsx must not exist",
-  );
-  assert.ok(!componentsBarrel.includes("ProseDocument"), "the barrel must not export it");
+  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
+  assert.ok(!barrelTypes.includes("ProseDocument"), "the built barrel must not name it");
   const types = readRepoFile("dist/pages/eciperay/LegalDocumentPage.d.ts");
   for (const name of ["LegalDocumentSection", "LegalDocumentBlock", "LegalDocumentSpan"]) {
     assert.match(types, new RegExp(name), `${name} must be a type export of the page`);
   }
 });
-void test("the content model is structured data — spans, blocks, sections", () => {
-  assert.match(code, /type LegalDocumentSpan =/);
-  assert.match(code, /\{ type: "text"; text: string \}/);
-  assert.match(code, /\{ type: "strong"; text: string \}/);
-  assert.match(code, /\{ type: "code"; text: string \}/);
-  assert.match(code, /\{ type: "link"; label: string; href: string \}/);
-  assert.match(code, /\{ type: "paragraph"; spans: LegalDocumentSpan\[\] \}/);
-  assert.match(code, /\{ type: "list"; items: LegalDocumentSpan\[\]\[\] \}/);
-  assert.match(code, /title: string;\s+blocks: LegalDocumentBlock\[\];/);
-  assert.ok(!/\binterface\b/.test(code), "the model types are aliases, never interfaces");
-  assert.ok(!code.includes("onPress"), "the renderer has no press callbacks — links carry hrefs");
+void test("the content model is structured data — spans, blocks, sections (built type surface)", () => {
+  const types = readRepoFile("dist/pages/eciperay/LegalDocumentPage.d.ts");
+  // The built declaration emits each shape multi-line, one
+  // field per line (verified against the actual .d.ts).
+  assert.match(types, /\{\n\s+type: "text";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "strong";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "code";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "link";\n\s+label: string;\n\s+href: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "paragraph";\n\s+spans: LegalDocumentSpan\[\];\n\}/);
+  assert.match(types, /\{\n\s+type: "list";\n\s+items: LegalDocumentSpan\[\]\[\];\n\}/);
+  assert.match(types, /title: string;\s+blocks: LegalDocumentBlock\[\];/);
+  assert.ok(!/\binterface\b/.test(types), "the model types are aliases, never interfaces");
 });
 // The lazy runtime loader and SSR render helper are shared with
 // the other LegalDocumentPage contract test — see

@@ -7,7 +7,7 @@
  * plain-JS snippets: espree cannot parse TypeScript syntax, but the
  * rule operates purely on call expressions and string literals, so
  * JS snippets exercise it fully. The config below mirrors the test
- * files block in eslint.config.ts (warn-first adoption).
+ * files block in eslint.config.ts (promoted to error in #981).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -23,7 +23,7 @@ const testConfig: Linter.Config[] = [
     files: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     plugins: { "design-system": plugin },
     languageOptions: { parserOptions: { ecmaVersion: 2022, sourceType: "module" } },
-    rules: { "design-system/no-source-reads-in-tests": "warn" as const },
+    rules: { "design-system/no-source-reads-in-tests": "error" as const },
   },
 ];
 
@@ -34,11 +34,15 @@ function messageIds(code: string): (string | undefined)[] {
 }
 
 void test("direct source reads are flagged", () => {
-  assert.deepEqual(messageIds(`readFileSync("src/widgets/data/Badge.tsx", "utf8");`), ["sourceRead"]);
+  assert.deepEqual(messageIds(`readFileSync("src/widgets/data/Badge.tsx", "utf8");`), [
+    "sourceRead",
+  ]);
   assert.deepEqual(messageIds(`readFileSync(join(root, "src", "pages", "index.ts"), "utf8");`), [
     "sourceRead",
   ]);
-  assert.deepEqual(messageIds(`readFileSync(join(here, \`\${name}.tsx\`), "utf8");`), ["sourceRead"]);
+  assert.deepEqual(messageIds(`readFileSync(join(here, \`\${name}.tsx\`), "utf8");`), [
+    "sourceRead",
+  ]);
   assert.deepEqual(messageIds(`fs.readFileSync("src/views/index.ts", "utf8");`), ["sourceRead"]);
   assert.deepEqual(messageIds(`existsSync("src/widgets/Retired.tsx");`), ["sourceRead"]);
 });
@@ -77,7 +81,10 @@ void test("legitimate reads are not flagged: dist output, declarations, data fil
   assert.deepEqual(messageIds(`readFileSync(join(root, "src/widgets/index.d.ts"), "utf8");`), []);
   assert.deepEqual(messageIds(`readFileSync("package.json", "utf8");`), []);
   assert.deepEqual(messageIds(`readFileSync(join(here, "baseline.json"), "utf8");`), []);
-  assert.deepEqual(messageIds(`readFileSync(join(here, ".storybook", "preview-head.html"), "utf8");`), []);
+  assert.deepEqual(
+    messageIds(`readFileSync(join(here, ".storybook", "preview-head.html"), "utf8");`),
+    [],
+  );
   assert.deepEqual(messageIds(`readFileSync(join(root, "docs", "manual-tests.md"), "utf8");`), []);
 });
 

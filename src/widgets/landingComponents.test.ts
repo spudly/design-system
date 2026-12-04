@@ -6,94 +6,103 @@
  * de-styling tranche, but Stephen's no-new-components rule for
  * tranche PRs (2026-10-29) required a tranche PR to add
  * nothing under src/widgets/ — they had no second consumer,
- * so they were composed back into LandingPage, and this test
- * guarded that end state. Tranche 2 of the refreshed #119
- * inventory supersedes it for the geometry: the hero, CTA-row,
- * and grid geometry now live in the generic widgets —
- * StackedButtonRow and CardGrid (the hero's geometry lived in
- * HeroStack until #746 eliminated it for a Col composition in
- * the page; CardGrid returns
- * under its old name as a generic card grid, not the
- * page-specific component that was eliminated), while Hero,
- * CtaRow, and FeatureCard stay eliminated — this test guards
- * the new end state: the eliminated components and their
- * stories do not exist, the internal components barrel does
- * not export them, and the treatments are pinned where they
- * now live, in the widget sources.
+ * so they were composed back into LandingPage. Tranche 2 of
+ * the refreshed #119 inventory superseded the guard for the
+ * geometry: the hero, CTA-row, and grid geometry now live in
+ * the generic widgets — StackedButtonRow and CardGrid (the
+ * hero's geometry lived in HeroStack until #746 eliminated it
+ * for a Col composition in the page; CardGrid returns under
+ * its old name as a generic card grid, not the page-specific
+ * component that was eliminated), while Hero, CtaRow, and
+ * FeatureCard stay eliminated.
  *
  * (There is also no CtaLink component: it duplicated Button's
  * href form and was deleted on Stephen's ruling on PR #311 —
  * the landing's CTAs are <Button href>. The page-level SSR
  * pins for the rendered anchors and headings live in
  * src/pages/eciperay/LandingPage.test.ts.)
+ *
+ * Converted from source scans to runtime checks in #981: the
+ * eliminated components' absence is pinned on the built
+ * widgets surface (runtime exports and the built barrel's
+ * type surface), and the treatments are pinned where they now
+ * live by calling StackedButtonRow and CardGrid directly and
+ * inspecting the elements they return — CardGrid's clone
+ * sizing (flex 1, 260px basis, the $2 internal rhythm) is on
+ * the returned children. Deleted: the file-absence checks
+ * (absence of a source file is not a runtime contract; the
+ * built surface above is what consumers can reach) and the
+ * LandingPage composition scans (page-composition scans are
+ * pinned by the page's own tests).
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { readCode } from "../../test/sourceRead.js";
+import { createElement } from "react";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, "../..");
+import { readRepoFile } from "../../test/sourceRead.js";
+import { loadInternalDist } from "../../test/internalDist.js";
 
-const page = readCode("src/pages/eciperay/LandingPage.tsx");
-const componentsBarrel = readCode("src/widgets/index.ts");
-const stackedButtonRow = readCode("src/widgets/actions/StackedButtonRow.tsx");
-const cardGrid = readCode("src/widgets/layout/CardGrid.tsx");
+type TestElement = {
+  type: unknown;
+  props: Record<string, unknown>;
+};
+type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+function flatItems(element: TestElement): TestElement[] {
+  const children: unknown = element.props.children;
+  const list: unknown[] = Array.isArray(children) ? children.flat() : [children];
+  return list as TestElement[];
+}
 
 const ELIMINATED = ["Hero", "CtaRow", "FeatureCard"];
 
 void test("the landing components are not library components anymore", async () => {
-  const dist = (await import("../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
   for (const name of ELIMINATED) {
     assert.equal(
       dist[name],
       undefined,
       `${name} must not be exported from the internal components barrel — it is composed inside LandingPage`,
     );
-    assert.ok(
-      !existsSync(join(root, "src", "widgets", `${name}.tsx`)),
-      `src/widgets/${name}.tsx must not exist`,
-    );
-    assert.ok(
-      !existsSync(join(root, "src", "widgets", `${name}.stories.tsx`)),
-      `src/widgets/${name}.stories.tsx must not exist`,
-    );
-    assert.ok(
-      !componentsBarrel.includes(`from "./${name}.js"`),
-      `the barrel must not export ${name}`,
-    );
+    assert.ok(!barrelTypes.includes(name), `the built barrel must not name ${name}`);
   }
   // CtaLink duplicated Button's href form and was deleted
   // (Stephen's ruling, PR #311): it must not come back either.
   assert.equal(dist.CtaLink, undefined, "CtaLink must not be exported — use Button's href form");
-  assert.ok(!componentsBarrel.includes("CtaLink"), "the barrel must not export CtaLink");
+  assert.ok(!barrelTypes.includes("CtaLink"), "the built barrel must not name CtaLink");
 });
 
-void test("the hero treatment lives in the page's hero Col: centered, 12px rhythm", () => {
-  assert.match(page, /<Text variant="heading" textAlign="center">/);
-  assert.match(page, /color="\$textMuted" textAlign="center"/);
-  assert.match(page, /<Col center gap="m">/, "the hero renders in a centered Col at gap m (#746)");
-  assert.match(page, /heroTitle: string;/);
-  assert.match(page, /heroSubtitle: string;/);
+void test("the CTA row treatment lives in StackedButtonRow: stacks narrow, rows on web, never wrapping", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const StackedButtonRow = dist.StackedButtonRow as TestComponent;
+  const element = StackedButtonRow({ children: "ctas" });
+  assert.equal(element.type, dist.Col, "the row renders a Col");
+  assert.equal(
+    element.props.flexDirection,
+    "web:row",
+    "the CTAs stack in a column and row out on web",
+  );
+  assert.equal(element.props.gap, "m", "the row owns the 12px gap");
+  assert.equal(element.props.center, true, "the row centers cross-axis");
+  assert.equal(element.props.middle, true, "the row centers main-axis");
+  assert.equal(element.props.wrap, undefined, "the CTA row never wraps");
+  assert.equal(element.props.children, "ctas", "caller buttons pass through");
 });
 
-void test("the CTA row treatment lives in StackedButtonRow: stacks narrow, rows on web, never wrapping", () => {
-  assert.match(page, /<StackedButtonRow>/, "the CTAs render in StackedButtonRow");
-  assert.match(stackedButtonRow, /<Col flexDirection="web:row" gap="m" center middle>/);
-  assert.ok(!stackedButtonRow.includes("flexWrap"), "the CTA row never wraps");
-});
-
-void test("the feature card and grid treatments live in CardGrid: 260px flex basis, wrapping grid", () => {
-  assert.match(page, /<CardGrid>/, "the features render in CardGrid");
-  assert.match(page, /<Card key=\{feature\.title\}>/, "the page supplies plain cards");
-  assert.match(page, /<Text variant="subheading">\{feature\.title\}<\/Text>/);
-  assert.match(page, /color="\$textMuted"/, "the description is muted ink");
-  assert.match(cardGrid, /<Row wrap gap="m">/);
-  assert.match(cardGrid, /flex: 1,/, "the grid grows each card to share its row");
-  assert.match(cardGrid, /flexBasis: 260,/, "the grid's wrap basis is 260px");
-  assert.match(cardGrid, /gap: "\$2",/, "the grid sets each card's internal rhythm");
+void test("the feature grid treatment lives in CardGrid: 260px flex basis, wrapping grid", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const CardGrid = dist.CardGrid as TestComponent;
+  const card = createElement("div", { key: "f1" }, "Feature");
+  const element = CardGrid({ children: [card] });
+  assert.equal(element.type, dist.Row, "the grid renders a Row");
+  assert.equal(element.props.wrap, true, "the grid wraps");
+  assert.equal(element.props.gap, "m", "the grid owns the 12px gap");
+  const sized = flatItems(element).filter(Boolean);
+  assert.equal(sized.length, 1, "the card passes through");
+  assert.equal(sized[0].props.flex, 1, "the grid grows each card to share its row");
+  assert.equal(sized[0].props.flexBasis, 260, "the grid's wrap basis is 260px");
+  assert.equal(sized[0].props.gap, "$2", "the grid sets each card's internal rhythm");
 });

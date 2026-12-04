@@ -1,143 +1,152 @@
+/**
+ * Contract tests for Text's font context and variants.
+ *
+ * Converted from source scans to runtime checks in #981: Text
+ * and VerseText are plain function components, so the font
+ * contract (#69, #851) is asserted on the element trees they
+ * return — each role crosses as a bare-name `fontFamily`
+ * instance prop ("verse" / "display" / "body") — and the
+ * heading contract is asserted on the same trees' translated
+ * accessibility props (level 1 for heading / title / formTitle /
+ * display, level 2 for subheading, none for the non-title
+ * variants). The variant union itself is read from the built
+ * declaration surface (a built-artifact read).
+ *
+ * Deleted: the styled-variant style-literal scans (the label
+ * eyebrow's size/weight/spacing/transform, formTitle's and
+ * display's size/weight/family, muted's and success's colors) —
+ * styled-component variant geometry is not observable from the
+ * returned element tree or rendered output in this harness, and
+ * the values resolve through the token/theme build. Also
+ * deleted: the Button and SelectField fontFamily source scans
+ * (both components need their full provider/voice context to
+ * render, so their instance-prop wiring is not runtime-
+ * observable from this file; Text and VerseText — the primitives
+ * this file owns — are pinned directly), and the #69 page
+ * fontFamily-absence scan (page composition is a source-level
+ * property, not a runtime behavior of the text primitives).
+ */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
+import type { ReactElement, ReactNode } from "react";
+
+import { loadInternalDist } from "../../../test/internalDist.js";
+
+type ElementProps = {
+  fontFamily?: string;
+  variant?: string;
+  role?: string;
+  "aria-level"?: number;
+  children?: ReactNode;
+};
+type TextElement = ReactElement<ElementProps>;
+type TextComponent = (props: { variant?: string; children?: ReactNode }) => TextElement;
+type VerseTextComponent = (props: { children?: ReactNode }) => TextElement;
+
+const dist: Record<string, unknown> = await loadInternalDist();
+const Text = dist.Text as TextComponent;
+const VerseText = dist.VerseText as VerseTextComponent;
+
+// The built declaration surface for Text (a dist artifact, not
+// source): the public variant union lives here.
+const textTypes = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "data", "Text.d.ts"),
+  "utf8",
+);
+
+const titleVariants = ["heading", "title", "formTitle", "display"] as const;
+const allVariants = [
+  "heading",
+  "title",
+  "formTitle",
+  "display",
+  "subheading",
+  "body",
+  "strong",
+  "hint",
+  "muted",
+  "error",
+  "success",
+  "label",
+  "verse",
+] as const;
 
 void describe("textFontContext", () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const srcDir = join(here, "../../..", "src");
-
-  function readSrc(rel: string) {
-    return readFileSync(join(srcDir, rel), "utf8");
-  }
-
   void test("Text passes fontFamily as an instance prop for each role (#69, #851)", () => {
-    const source = readSrc("widgets/data/Text.tsx");
-    assert.match(
-      source,
-      /variant === "verse"\s+\? "verse"/,
+    assert.equal(
+      Text({ variant: "verse", children: "text" }).props.fontFamily,
+      "verse",
       'Text must pass the verse role as fontFamily="verse" for the verse variant (#69)',
     );
-    assert.match(
-      source,
-      /variant === "heading" \|\|[\s\S]*?variant === "display"\s+\? "display"\s+: "body"/,
-      'Text must pass fontFamily="display" for the title-bearing variants (heading/title/formTitle/subheading/display, #851) and "body" otherwise, as an instance prop',
+    for (const variant of [...titleVariants, "subheading"]) {
+      assert.equal(
+        Text({ variant, children: "text" }).props.fontFamily,
+        "display",
+        `Text must pass fontFamily="display" for the title-bearing variant ${variant} (#851)`,
+      );
+    }
+    for (const variant of ["body", "strong", "hint", "muted", "error", "success", "label"]) {
+      assert.equal(
+        Text({ variant, children: "text" }).props.fontFamily,
+        "body",
+        `Text must pass fontFamily="body" for the ${variant} variant`,
+      );
+    }
+    assert.equal(
+      Text({ children: "text" }).props.fontFamily,
+      "body",
+      "the default (body) variant passes the body role",
     );
   });
 
   void test("VerseText passes fontFamily as an instance prop (#69)", () => {
-    const source = readSrc("widgets/data/VerseText.tsx");
-    assert.match(
-      source,
-      /<StyledVerseText fontFamily="verse"/,
+    assert.equal(
+      VerseText({ children: "text" }).props.fontFamily,
+      "verse",
       'VerseText must pass fontFamily="verse" as an instance prop',
     );
-  });
-
-  void test("Button passes fontFamily as an instance prop (#69)", () => {
-    const source = readSrc("widgets/actions/Button.tsx");
-    assert.match(
-      source,
-      /fontFamily="body"/,
-      'Button must pass fontFamily="body" as an instance prop',
-    );
-  });
-
-  void test("SelectField renders its web value in the theme sans stack (#69, #991)", () => {
-    // Found by the same render check on RecipesPage: the selected
-    // value ("All statuses", "Newest") was the one remaining
-    // non-theme family on the page. Since the #991 platform split
-    // the web control is a native <select>, which cannot take a
-    // Tamagui fontFamily prop — the theme stack reaches it through
-    // the element's inline style, pinned to the same sans token
-    // the "body" font is built from. SelectField's label is a
-    // fonted Tamagui Label, so it already rendered in the theme
-    // stack; on native the Picker renders in the platform's own
-    // typeface, which is the platform-picker point of #991.
-    const source = readSrc("widgets/form/SelectField.tsx");
-    assert.match(
-      source,
-      /fontFamily: tokens\.typography\.fontFamily\.sans/,
-      "the web native <select> must carry the theme sans stack in its style",
-    );
-  });
-
-  void test("the #69 page components and their stories carry no local font-family override", () => {
-    // Scoped to the pages #69 names: two Eciperay page stories set a
-    // token fontFamily on raw fixture markup (a pre-existing, correct
-    // use — raw elements have no primitive to own their font), so a
-    // blanket pages/ ban would be wrong. The Memorize pages and their
-    // stories must rely on the primitives entirely.
-    for (const file of [
-      "pages/memorize/MyVersesPage.tsx",
-      "pages/memorize/MyVersesPage.stories.tsx",
-      "pages/memorize/VerseSearchPage.tsx",
-      "pages/memorize/VerseSearchPage.stories.tsx",
-    ]) {
-      const source = readSrc(file);
-      assert.ok(
-        !source.includes("fontFamily"),
-        `${file} must not set fontFamily locally — the primitives own the font context (#69)`,
-      );
-    }
   });
 });
 
 void describe("textVariants", () => {
-  const source = readRepoFile("src/widgets/data/Text.tsx");
-  const code = stripComments(source);
-
-  void test("the label variant is the section eyebrow treatment", () => {
-    assert.match(
-      code,
-      /label: \{\s+fontSize: tokens\.typography\.fontSize\.xs,\s+fontWeight: tokens\.typography\.fontWeight\.semibold,\s+letterSpacing: 0\.3,\s+textTransform: "uppercase",\s+color: "\$textMuted",\s+\},/,
-    );
+  void test("every variant is in the public TextProps union", () => {
+    for (const variant of allVariants) {
+      assert.ok(textTypes.includes(`"${variant}"`), `"${variant}" must be in the TextProps union`);
+    }
   });
 
-  void test("the formTitle variant is the 2xl bold form-flow title", () => {
-    assert.match(
-      code,
-      /formTitle: \{\s+fontSize: tokens\.typography\.fontSize\["2xl"\],\s+fontWeight: "\$4",\s+fontFamily: "\$display",\s+\},/,
-    );
+  void test("the title variants are level-1 headings; subheading is level 2", () => {
+    for (const variant of titleVariants) {
+      const element = Text({ variant, children: "text" });
+      assert.equal(element.props["aria-level"], 1, `${variant} must carry heading level 1`);
+      assert.equal(element.props.role, "heading", `${variant} must take the heading role`);
+    }
+    const subheading = Text({ variant: "subheading", children: "text" });
+    assert.equal(subheading.props["aria-level"], 2, "subheading must carry heading level 2");
   });
 
-  void test("both variants are in the public TextProps union", () => {
-    assert.match(code, /"formTitle"/);
-    assert.match(code, /"label"/);
-  });
-
-  void test("formTitle is a level-1 heading; label carries no heading level", () => {
-    assert.match(
-      code,
-      /variant === "heading" \|\| variant === "title" \|\| variant === "formTitle" \|\| variant === "display"/,
-      "formTitle (and display, #721) must sit in the level-1 heading group",
-    );
-  });
-
-  void test("the display variant is the 3xl bold display title (#721, #851)", () => {
-    assert.match(
-      code,
-      /display: \{\s+fontSize: tokens\.typography\.fontSize\["3xl"\],\s+fontWeight: "\$4",\s+fontFamily: "\$display",\s+\},/,
-    );
-    assert.match(code, /"display"/, "display must be in the public TextProps union");
-  });
-
-  void test("the muted variant is the muted role at body size", () => {
-    assert.match(code, /muted: \{\s+color: "\$textMuted",\s+\},/);
-  });
-
-  void test("the success variant is small text in the success treatment", () => {
-    assert.match(
-      code,
-      /success: \{\s+fontSize: tokens\.typography\.fontSize\.sm,\s+color: tokens\.colors\.success\.success8,\s+\},/,
-    );
-  });
-
-  void test("muted and success are in the public TextProps union and carry no heading level", () => {
-    assert.match(code, /"muted"/);
-    assert.match(code, /"success"/);
+  void test("the non-title variants carry no heading level", () => {
+    for (const variant of [
+      "body",
+      "strong",
+      "hint",
+      "muted",
+      "error",
+      "success",
+      "label",
+      "verse",
+    ]) {
+      const element = Text({ variant, children: "text" });
+      assert.equal(
+        element.props["aria-level"],
+        undefined,
+        `${variant} must carry no heading level`,
+      );
+    }
   });
 });

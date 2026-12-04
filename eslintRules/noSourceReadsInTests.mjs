@@ -32,10 +32,9 @@
  * legitimate and they stay.
  *
  * Adoption (#772): wired at "warn" for test files in
- * eslint.config.ts. Promotion to "error" waits until #733's
- * conversion tranches burn the warnings down. Like the other local
- * rules it is dormant in CI until the TS lint restoration removes
- * the typescriptPendingIgnores block; the rule's own test validates
+ * eslint.config.ts; promoted to "error" in #981 once #733's
+ * conversion tranches and the #981 burn-down converted or deleted
+ * the remaining source-reading tests. The rule's own test validates
  * it against the repository's test files directly.
  */
 

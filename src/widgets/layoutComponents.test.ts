@@ -9,15 +9,14 @@
  * spaceBefore/spaceAfter are abolished in all cases, and
  * separation between blocks is the parent stack's gap).
  *
- * - ButtonRow: a row of action buttons — gap spacing[3] (12px)
- *   and wrap. Separation from the content it follows is the
+ * - ButtonRow: a row of action buttons — gap "m" (12px) and
+ *   wrap. Separation from the content it follows is the
  *   parent's (a stack's gap, a card's internal gap), never the
  *   bar's own margin.
- * - FieldRow: a search field with its button — gap
- *   spacing[2] (8px), stretch (the equal-height contract,
- *   #476: field and button render at one height; SearchRow,
- *   which differed only in that stretch, was consolidated
- *   into it — #481).
+ * - FieldRow: a search field with its button — gap "s" (8px),
+ *   stretch (the equal-height contract, #476: field and button
+ *   render at one height; SearchRow, which differed only in
+ *   that stretch, was consolidated into it — #481).
  * - Center: centers a single child — boolean `horizontal` /
  *   `vertical`, both defaulting to true, plus the semantic
  *   `fill` variant (grow to the parent's offered height).
@@ -30,44 +29,37 @@
  * their consumers compose Row / Col
  * directly with the matching semantic props, and the export
  * pins below hold that the wrappers do not survive as API.
- * The pins hold each remaining component's treatment, its Omit of the
- * style keys it owns, SearchField's `grow` (the other half
- * of the FieldRow pattern: the field takes the row's
- * remaining width), and Button's `grow` basis (the ButtonRow
- * pattern's other half: a growing button in a wrapping row
- * must keep a content-sized basis or it collapses on native).
  *
- * Source scan plus dist export checks, like the other component
- * contract tests. The dist import needs the harness's
- * react-native-svg stub registered first, so this file imports
- * registerSvgStub.ts before anything else.
+ * Converted from source scans to runtime checks in #981: the
+ * layout components are plain function components, so each is
+ * called directly and the element it returns is inspected —
+ * the gap/wrap/stretch/centering props on the returned Row /
+ * Col ARE the rendered contract (the ButtonRow.test.ts /
+ * CenteredText.test.ts pattern). The fields' `grow` flag is
+ * pinned on the built modules' type surfaces (built-artifact
+ * reads). Deleted: the Omit / prop-shape source scans (types
+ * are enforced by the TypeScript build, not a test), the
+ * field grow-path geometry scans and Button's grow-basis
+ * scan (styled-component geometry, not observable on the
+ * returned elements), and the banned-prop source scan (the
+ * prop surface is the built type surface, not a test).
+ *
+ * The dist import needs the harness's react-native-svg stub
+ * registered first, so this file imports registerSvgStub.ts
+ * before anything else.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { readRepoFile } from "../../test/sourceRead.js";
 import { loadInternalDist } from "../../test/internalDist.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(here, "../..", "src", "widgets");
-
-function code(file: string) {
-  return readFileSync(join(componentsDir, file), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
-
-const buttonRowCode = code("actions/ButtonRow.tsx");
-const fieldRowCode = code("form/FieldRow.tsx");
-const centerCode = code("layout/Center.tsx");
-const textFieldSource = readRepoFile("src/widgets/form/TextField.tsx");
-const searchFieldSource = readRepoFile("src/widgets/form/SearchField.tsx");
-const fieldShellSource = readRepoFile("src/widgets/form/FieldShell.tsx");
-const buttonCode = code("actions/Button.tsx");
+type TestElement = {
+  type: unknown;
+  props: Record<string, unknown>;
+};
+type TestComponent = (props: Record<string, unknown>) => TestElement;
 
 void test("the layout components are exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -134,96 +126,51 @@ void test("the layout components are exported from the built internal components
   }
 });
 
-void test("ButtonRow owns the action bar's gap and wrap; separation from preceding content is the parent's", () => {
-  // #746 (Option B): no styled root — both branches render a
-  // Row carrying the gap, wrap, and top alignment in props.
-  assert.match(buttonRowCode, /<Row wrap gap="m" top \{\.\.\.rest\}>/);
-  assert.ok(
-    !buttonRowCode.includes("marginTop"),
+void test("ButtonRow owns the action bar's gap and wrap; separation from preceding content is the parent's", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const ButtonRow = dist.ButtonRow as TestComponent;
+  const element = ButtonRow({ children: "actions" });
+  assert.equal(element.type, dist.Row, "the bar renders a Row (#746 Option B: no styled root)");
+  assert.equal(element.props.wrap, true, "the bar wraps");
+  assert.equal(element.props.gap, "m", "the bar owns the 12px gap");
+  assert.equal(element.props.top, true, "the bar top-aligns its buttons");
+  assert.equal(
+    element.props.marginTop,
+    undefined,
     "ButtonRow must not carry a margin — separation from the content it follows belongs to the parent (#119)",
   );
-  assert.match(buttonRowCode, /Omit<RowProps, "gap" \| "top" \| "wrap">/);
 });
 
-void test("FieldRow owns the search row's gap and stretch — the equal-height contract (#476)", () => {
-  // #746: FieldRow is a function component rendering Row — the
-  // gap/stretch ownership is pinned on the Row it renders.
-  assert.match(
-    fieldRowCode,
-    /export function FieldRow\(\{ \.\.\.rest \}: FieldRowProps\) \{\s+return <Row gap="s" stretch \{\.\.\.rest\} \/>;/,
-  );
-  assert.match(fieldRowCode, /Omit<RowProps, "gap" \| "stretch">/);
+void test("FieldRow owns the search row's gap and stretch — the equal-height contract (#476)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const FieldRow = dist.FieldRow as TestComponent;
+  const element = FieldRow({ children: "field and action" });
+  assert.equal(element.type, dist.Row, "the row renders a Row (#746: no styled root)");
+  assert.equal(element.props.gap, "s", "the row owns the 8px gap");
+  assert.equal(element.props.stretch, true, "the row stretches its children to one height");
 });
 
-void test("FieldRow's field types fill the row height on their grow path (#476)", () => {
-  const searchFieldCode = readRepoFile("src/widgets/form/SearchField.tsx");
-  const textFieldCode = readRepoFile("src/widgets/form/TextField.tsx");
-  const selectFieldCode = code("form/SelectField.tsx");
-  // SearchField: the bordered container fills its root when growing (no label).
-  assert.match(
-    searchFieldCode,
-    /<StyledContainer\s+error=\{!!error\}\s+\{\.\.\.\(embedded \? \{ flex: 1, minWidth: 120, embedded: true \} : \{\}\)\}\s+\{\.\.\.\(grow && !label \? \{ flex: 1 \} : \{\}\)\}\s+>/,
-  );
-  // TextField: the styled input (the bordered box) fills its root when growing.
-  // Scoped to the StyledInput block: the root YStack carries the same grow
-  // expression for its width, and must not be able to satisfy this pin.
-  assert.match(textFieldCode, /<StyledInput[\s\S]*?\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)/);
-  // SelectField (#991 platform split): on web the native <select>
-  // fills its root's height via its inline style; on native the
-  // picker frame (the bordered box) flexes.
-  assert.match(selectFieldCode, /height: grow \? "100%" : undefined/);
-  assert.match(selectFieldCode, /<StyledNativeFrame\s+\{\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)\}/);
-});
-
-void test("Center centers a single child on boolean dimensions, with a semantic fill variant", () => {
+void test("Center centers a single child on boolean dimensions, with a semantic fill variant", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const Center = dist.Center as TestComponent;
   // #746 (Option B): no styled root — the booleans translate to
-  // Col's semantic props in code: horizontal is the cross axis
-  // (center, or stretch when off), vertical the main axis
-  // (middle, or top when off), and fill is flex: 1's grow
-  // shrink translation.
-  assert.match(centerCode, /\{\.\.\.\(horizontal \? \{ center: true \} : \{ stretch: true \}\)\}/);
-  assert.match(centerCode, /\{\.\.\.\(vertical \? \{ middle: true \} : \{ top: true \}\)\}/);
-  assert.match(centerCode, /\{\.\.\.\(fill \? \{ grow: true, shrink: true \} : null\)\}/);
-  assert.match(
-    centerCode,
-    /export function Center\(\{ horizontal = true, vertical = true, fill = false, \.\.\.rest \}: CenterProps\)/,
-  );
-  assert.match(
-    centerCode,
-    /Omit<\s+ColProps,\s+"center" \| "stretch" \| "middle" \| "top" \| "grow" \| "shrink" \| "fill"\s+>/,
-  );
+  // Col's semantic props: horizontal is the cross axis (center,
+  // or stretch when off), vertical the main axis (middle, or
+  // top when off), and fill is flex: 1's grow/shrink translation.
+  const centered = Center({ children: "notice" });
+  assert.equal(centered.type, dist.Col, "Center renders a Col");
+  assert.equal(centered.props.center, true, "horizontal centering defaults on");
+  assert.equal(centered.props.middle, true, "vertical centering defaults on");
+  assert.equal(centered.props.grow, undefined, "no fill by default");
+  const off = Center({ children: "notice", horizontal: false, vertical: false });
+  assert.equal(off.props.stretch, true, "horizontal off stretches the cross axis");
+  assert.equal(off.props.top, true, "vertical off top-aligns the main axis");
+  const filled = Center({ children: "notice", fill: true });
+  assert.equal(filled.props.grow, true, "fill grows to the parent's offered height");
+  assert.equal(filled.props.shrink, true, "fill also shrinks (the flex: 1 translation)");
 });
 
-void test("no layout component offers step, role, or margin props", () => {
-  for (const [name, src] of [
-    ["ButtonRow", buttonRowCode],
-    ["FieldRow", fieldRowCode],
-  ]) {
-    for (const banned of ["spacing", "spaceBefore", "spaceAfter"]) {
-      assert.ok(
-        !new RegExp(String.raw`${banned}\?:`).test(src),
-        `${name} must not carry a ${banned} prop — spacing belongs to the component and its parent stack (#119)`,
-      );
-    }
-  }
-});
-
-void test("Button's grow keeps a content-sized basis in both forms (no wrapping-row collapse)", () => {
-  const spreads = buttonCode.match(
-    /\{\.\.\.\(grow && rest\.flex === undefined\s+\? \{ flexGrow: 1, flexShrink: 0, flexBasis: "auto", maxWidth: "100%" \}\s+: null\)\}/g,
-  );
-  assert.equal(
-    spreads?.length,
-    2,
-    "both Button forms must spread the content-basis grow shape, displaced by a caller-passed flex and capped at the row's width — a zero basis (flex: 1) collapses a growing button in a wrapping row on native (PR #314's Start Cooking)",
-  );
-  assert.ok(
-    !buttonCode.includes("{...(grow ? { flex: 1 }"),
-    "Button's grow must never spread flex: 1 (zero basis — the wrapping-row collapse)",
-  );
-});
-
-void test("the filter-bar shells are exported from the built internal components barrel", async () => {
+void test("the retired filter-bar shells stay off the built surface", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     dist.FilterBar,
@@ -242,36 +189,16 @@ void test("the filter-bar shells are exported from the built internal components
   );
 });
 
-void test("TextField's grow prop flexes the field's root, and only when set (#119)", () => {
-  assert.match(
-    textFieldSource,
-    /grow\?: boolean;/,
-    "TextFieldProps must carry the optional grow flag (the SearchField precedent)",
-  );
-  assert.match(
-    textFieldSource,
-    /\{\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)\}/,
-    "the field's root must take flex: 1 only when grow is set, so standalone fields are unchanged",
-  );
-});
-
-void test("SearchField's grow prop flexes the field's root, and only when set", () => {
-  assert.match(
-    searchFieldSource,
-    /grow\?: boolean;/,
-    "SearchFieldProps must carry the optional grow flag (#119)",
-  );
-  // The root spread lives in the shared FieldShell since the
-  // #587 phase-3 dedupe; SearchField hands its grow flag to the
-  // shell, and the shell's root carries the conditional spread.
-  assert.match(
-    searchFieldSource,
-    /<FieldShell[\s\S]*?grow=\{grow\}/,
-    "SearchField must hand its grow flag to the shared field shell",
-  );
-  assert.match(
-    fieldShellSource,
-    /\{\.\.\.\(grow \? \{ grow: true, shrink: true \} : \{\}\)\}/,
-    "the field's root must take flex: 1 (grow shrink, #746's translation) only when grow is set, so standalone fields are unchanged",
-  );
+void test("the fields' grow flag is part of the built prop surfaces (#119)", () => {
+  for (const [name, rel] of [
+    ["TextField", "dist/widgets/form/TextField.d.ts"],
+    ["SearchField", "dist/widgets/form/SearchField.d.ts"],
+    ["SelectField", "dist/widgets/form/SelectField.d.ts"],
+  ] as const) {
+    assert.match(
+      readRepoFile(rel),
+      /grow\?: boolean;/,
+      `${name}Props must carry the optional grow flag (the field takes its row's remaining width / fills its height on the grow path, #476)`,
+    );
+  }
 });

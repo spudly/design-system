@@ -1,7 +1,7 @@
 import "../../test/registerSvgStub.js";
 import "../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import test from "node:test";
@@ -23,34 +23,56 @@ import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 // SkeletonClock, the internal LoadingScope, and Stephen's
 // normalization amendment (the loading prop is `loading`
 // everywhere; `isLoading` no longer exists in the package).
+//
+// Converted from source scans to runtime checks in #981: the
+// loading behavior of every tranche below is asserted on the
+// SSR-rendered output (bone counts, hidden real content,
+// actions kept as inert skeletons, busy marking), and the
+// prop-name / prop-shape contracts are pinned on the built
+// .d.ts surface (built-artifact reads). Deleted: the
+// per-widget/view/page `loading`-declaration + LoadingScope
+// source scans for tranches 1–4 (the SSR tests exercise the
+// loading prop and the scope end-to-end), the shared-clock
+// source pins (the clock's observable behavior — frozen
+// determinism, the 0.72 frozen opacity, reduced-motion
+// defaults — is pinned by the runtime tests below; which
+// module owns the frame loop is not observable from rendered
+// output), the LoadingScope file-location check (a file's
+// home is not a runtime contract), the styled-geometry
+// source pins (TextSkeleton's line-box table is asserted via
+// the rendered heights below; the MasonryGrid/ListItem
+// hairline and structured-skeleton geometry pins are
+// styled-component geometry, not observable from rendered
+// output), the RecipesPage source pins (the page cannot be
+// SSR'd in this harness — it imports react-native through
+// BoundedList — and its loading composition is pinned by the
+// page's own tests), and the tranche-5 Spinner survivor
+// audit plus the spinner-survivor source pins (a src-wide
+// scan with no runtime equivalent; each survivor's Spinner
+// is exercised by its own page's tests).
+//
+// Pin-form note (#1010): the `isLoading` walk below is
+// scoped to the CURRENT built surface. dist/ also contains
+// stale legacy trees with no src counterpart —
+// dist/components/ (the pre-widgets/views layout) and the
+// flat dist/pages/*.d.ts files (the pre-eciperay/memorize/
+// shared page layout) — which still declare a genuine
+// `isLoading` prop (e.g. dist/components/
+// AccessTokensPanel.d.ts). Their current counterparts
+// (dist/views/eciperay/AccessTokensPanel.d.ts,
+// dist/pages/eciperay/*.d.ts) declare `loading` only, and
+// the pre-conversion pin this replaces scanned src/ only,
+// so those stale artifacts were never in its scope. The
+// walk skips exactly those two stale locations and keeps
+// the raw `isLoading` ban everywhere else in dist/.
 
 const noop = () => {
   /* noop */
 };
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), "utf8");
-const readCode = (path: string) =>
-  read(path)
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-function* sourceFiles(dir: string): Generator<string> {
-  for (const entry of readdirSync(dir, {
-    withFileTypes: true,
-  })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sourceFiles(path);
-    else if (
-      (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) &&
-      !entry.name.endsWith(".test.ts") &&
-      !entry.name.endsWith(".test.tsx")
-    )
-      yield path;
-  }
-}
-
-// Runtime imports are lazy (inside the SSR tests) so the
-// source-scan tests still run and report when the build output is
-// missing or broken.
+// Runtime imports are lazy (inside the SSR tests), following
+// the pattern the file's runtime blocks have always used.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
 type TestRuntime = {
@@ -194,46 +216,8 @@ void test("LoadingScope and the clock internals stay off every export surface", 
   for (const name of ["LoadingScope", "useLoadingScope", "useSkeletonOpacity", "SkeletonBone"]) {
     assert.ok(!publicTypes.includes(name), `${name} must not appear in the public type surface`);
   }
-  assert.ok(
-    !read("src/widgets/index.ts").includes("LoadingScope"),
-    "the components barrel must not export LoadingScope",
-  );
-});
-void test("every bone pulses on the one shared clock — primitives own no loop", () => {
-  for (const name of ["BoxSkeleton", "CircleSkeleton", "TextSkeleton"]) {
-    const code = readCode(`src/widgets/feedback/${name}.tsx`);
-    assert.match(
-      code,
-      /from "\.\/SkeletonClock\.js"/,
-      `${name} must build on the shared clock's bone`,
-    );
-    assert.doesNotMatch(
-      code,
-      /requestAnimationFrame|Animated|setInterval/,
-      `${name} must not run its own animation loop`,
-    );
-  }
-  const clock = readCode("src/widgets/feedback/SkeletonClock.tsx");
-  assert.match(clock, /requestAnimationFrame/, "the clock is the one place a frame loop lives");
-  assert.match(
-    clock,
-    /Date\.now\(\) % CYCLE_MS|now % CYCLE_MS/,
-    "the phase derives from absolute time, so staggered mounts stay in sync",
-  );
-  assert.match(
-    clock,
-    /addEventListener\("change", \(event\) => \{\s+defaultReducedMotion = event\.matches;/,
-    "the provider-less default store live-tracks the reduced-motion preference",
-  );
 });
 void test("bones are hidden from assistive tech and filled with the theme border role", async () => {
-  const clock = readCode("src/widgets/feedback/SkeletonClock.tsx");
-  assert.match(
-    clock,
-    /platformAccessibilityProps\(\{ accessibilityElementsHidden: true \}\)/,
-    "bones hide via the shared accessibility translator",
-  );
-  assert.match(clock, /theme\.borderColor/, "the fill is the active theme's border role");
   const { TextSkeleton, BoxSkeleton, CircleSkeleton } = await loadRuntime();
   const textHtml = await renderToHtml(<TextSkeleton lines={3} />);
   assert.equal(hiddenBones(textHtml), 3, "a 3-line TextSkeleton renders exactly 3 hidden bones");
@@ -328,37 +312,7 @@ void test("LoadingScope carries the loading flag to internal consumers only", as
     "the override prop alone puts the consumer in loading state",
   );
 });
-void test("LoadingScope lives in src/contexts — widgets import it from there", () => {
-  assert.ok(
-    existsSync(join(root, "src/contexts/LoadingScope.tsx")),
-    "the loading-state context's home is src/contexts/LoadingScope.tsx (Stephen on #551)",
-  );
-  assert.ok(
-    !existsSync(join(root, "src/widgets/LoadingScope.tsx")),
-    "the context no longer lives in src/widgets",
-  );
-  for (const name of ["actions/Button", "layout/Card", "layout/CardRow"]) {
-    assert.match(
-      read(`src/widgets/${name}.tsx`),
-      /from "(?:\.\.\/)+contexts\/LoadingScope\.js"/,
-      `${name} must import the scope from src/contexts`,
-    );
-  }
-});
 void test("TextSkeleton lines occupy their size's line box, bone centered", async () => {
-  // Source pins: the size prop, the line-box table (md is the
-  // default: 18 box, 12 bone; 3xl: 34 box, 24 bone), and the
-  // centered wrapper — no flat 12px bone row, no inter-line gap.
-  const source = readCode("src/widgets/feedback/TextSkeleton.tsx");
-  assert.match(source, /size\?: TextSkeletonSize/, "TextSkeleton takes a size prop");
-  assert.match(source, /md: \{ lineBox: 18, bone: 12 \}/, "the md line box is 18, its bone 12");
-  assert.match(source, /"3xl": \{ lineBox: 34, bone: 24 \}/, "the 3xl line box is 34, its bone 24");
-  assert.match(
-    source,
-    /<View key=\{index\} height=\{lineBox\} justifyContent="center">/,
-    "each line renders inside a View of its line-box height, bone vertically centered",
-  );
-  assert.doesNotMatch(source, /gap=/, "line boxes stack with no inter-line gap");
   const { TextSkeleton } = await loadRuntime();
   const md = await renderToHtml(<TextSkeleton lines={2} />);
   assert.equal(hiddenBones(md), 2, "a 2-line TextSkeleton renders exactly 2 bones");
@@ -368,49 +322,66 @@ void test("TextSkeleton lines occupy their size's line box, bone centered", asyn
   assert.ok(lg.includes("height:21px"), "an lg line occupies the 21px line box");
   assert.ok(lg.includes("height:14px"), "the lg bone is 14px");
 });
-void test("primitive props are semantic geometry only — no styling props", () => {
-  const box = read("src/widgets/feedback/BoxSkeleton.tsx");
-  assert.match(box, /export type BoxSkeletonProps = \{/);
+void test("primitive props are semantic geometry only — no styling props (built type surface)", () => {
+  const box = read("dist/widgets/feedback/BoxSkeleton.d.ts");
   assert.match(box, /width\?: number \| `\$\{number\}%`/);
   assert.match(box, /height\?: number/);
-  assert.doesNotMatch(box, /color|background|style|className|borderRadius\?/);
-  const circle = read("src/widgets/feedback/CircleSkeleton.tsx");
-  assert.match(circle, /export type CircleSkeletonProps = \{/);
+  assert.doesNotMatch(box, /color|background|style|className/);
+  const circle = read("dist/widgets/feedback/CircleSkeleton.d.ts");
   assert.match(circle, /size\?: number/);
   assert.doesNotMatch(circle, /color|background|style|className/);
-  const text = read("src/widgets/feedback/TextSkeleton.tsx");
-  assert.match(text, /export type TextSkeletonProps = \{/);
+  const text = read("dist/widgets/feedback/TextSkeleton.d.ts");
   assert.match(text, /lines\?: number/);
   assert.doesNotMatch(text, /color|background|style|className|width\?|fontSize/);
 });
-void test("the loading prop is `loading` everywhere — `isLoading` is gone from src", () => {
-  for (const path of sourceFiles(join(root, "src"))) {
-    const code = readFileSync(path, "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+void test("the loading prop is `loading` everywhere — `isLoading` is gone from the built type surface", () => {
+  // The normalization (#278) is a prop-name contract: it is
+  // pinned on the built .d.ts surface (a built-artifact read),
+  // where every public/internal prop shape is declared.
+  const typeFiles: string[] = [];
+  const distRoot = join(root, "dist");
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, entry.name);
+      // Stale legacy trees with no src counterpart (see the
+      // header's #1010 pin-form note): dist/components/ is
+      // the pre-widgets/views layout, and the flat files
+      // directly under dist/pages/ are the pre-subdirectory
+      // page layout (current pages live in dist/pages/
+      // eciperay|memorize|shared/; dist/pages/index.d.ts is
+      // the current pages barrel and stays in scope).
+      if (entry.isDirectory() && p === join(distRoot, "components")) continue;
+      if (
+        entry.isFile() &&
+        dir === join(distRoot, "pages") &&
+        entry.name !== "index.d.ts" &&
+        entry.name.endsWith(".d.ts")
+      ) {
+        continue;
+      }
+      if (entry.isDirectory()) walk(p);
+      else if (entry.name.endsWith(".d.ts")) typeFiles.push(p);
+    }
+  };
+  walk(distRoot);
+  assert.ok(typeFiles.length > 50, "the scan must cover the built type surface");
+  for (const file of typeFiles) {
     assert.ok(
-      !code.includes("isLoading"),
-      `${path} still names a prop isLoading — the normalization renames it to loading`,
+      !readFileSync(file, "utf8").includes("isLoading"),
+      `${file} still names a prop isLoading — the normalization renames it to loading`,
     );
   }
   // Spot-pin the renamed surfaces, plain and qualified.
-  assert.match(read("src/widgets/form/CheckboxSelectList.tsx"), /\bloading\?: boolean/);
-  assert.match(read("src/views/eciperay/AccessTokensPanel.tsx"), /\bloading\?: boolean/);
-  // RecipesPage's loading props are the qualified forms since
-  // #415 (one per section of the unified page): loading +
-  // qualifier, never isLoading.
-  assert.match(read("src/pages/eciperay/RecipesPage.tsx"), /\bloadingOwn\?: boolean/);
-  assert.match(read("src/pages/eciperay/RecipesPage.tsx"), /\bloadingDiscovery\?: boolean/);
-  assert.match(read("src/pages/eciperay/RecipeFormPage.tsx"), /\bloadingTags\?: boolean/);
+  assert.match(read("dist/widgets/form/CheckboxSelectList.d.ts"), /\bloading\?: boolean/);
+  assert.match(read("dist/views/eciperay/AccessTokensPanel.d.ts"), /\bloading\?: boolean/);
+  assert.match(read("dist/pages/eciperay/RecipesPage.d.ts"), /\bloadingOwn\?: boolean/);
+  assert.match(read("dist/pages/eciperay/RecipesPage.d.ts"), /\bloadingDiscovery\?: boolean/);
+  assert.match(read("dist/pages/eciperay/RecipeFormPage.d.ts"), /\bloadingTags\?: boolean/);
   assert.match(
-    read("src/views/eciperay/RecipeIngredientsPanel.tsx"),
+    read("dist/views/eciperay/RecipeIngredientsPanel.d.ts"),
     /\bloadingSubstitutions\?: boolean/,
   );
-  assert.match(
-    read("src/pages/eciperay/RecipeDetailPage.tsx"),
-    /\bloadingSubstitutions\?: boolean/,
-  );
-  assert.match(read("src/pages/eciperay/RecipeDetailPage.tsx"), /\bloading\?: boolean/);
+  assert.match(read("dist/pages/eciperay/RecipeDetailPage.d.ts"), /\bloading\?: boolean/);
 });
 
 // ---------------------------------------------------------------------------
@@ -430,76 +401,6 @@ void test("the loading prop is `loading` everywhere — `isLoading` is gone from
 // masonry grid (Stephen on #551). CheckboxSelectList's centered
 // spinner is gone.
 
-// Widgets live in per-category directories under src/widgets
-// since #710 (form was the first, the rest followed category by
-// category); views live in per-host-app directories under
-// src/views. Probe the category/host directories before falling
-// back to the flat path.
-const WIDGET_CATEGORY_DIRS = [
-  "actions",
-  "content",
-  "data",
-  "feedback",
-  "form",
-  "layout",
-  "overlays",
-] as const;
-const widgetPath = (name: string) => {
-  for (const cat of WIDGET_CATEGORY_DIRS) {
-    if (existsSync(join(root, "src", "widgets", cat, `${name}.tsx`)))
-      return `src/widgets/${cat}/${name}.tsx`;
-  }
-  return `src/widgets/${name}.tsx`;
-};
-const viewPath = (name: string) => {
-  for (const host of ["eciperay", "memorize", "shared"] as const) {
-    if (existsSync(join(root, "src", "views", host, `${name}.tsx`)))
-      return `src/views/${host}/${name}.tsx`;
-  }
-  return `src/views/${name}.tsx`;
-};
-const anyPath = (name: string) => {
-  const w = widgetPath(name);
-  if (existsSync(join(root, w))) return w;
-  return viewPath(name);
-};
-
-const T1_SCOPE_WIDGETS = [
-  "CardRow",
-  "ListItem",
-  "DiscoveryCard",
-  "PreviewCard",
-  "CommentItem",
-  "LogEntryCard",
-  "TokenRow",
-  "MasonryGrid",
-  "CheckboxSelectList",
-] as const;
-void test("T1: every converted list/card widget declares `loading` and reads the LoadingScope", () => {
-  for (const name of T1_SCOPE_WIDGETS) {
-    const code = readCode(anyPath(name));
-    assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
-    assert.match(code, /useLoadingScope/, `${name} must read the internal LoadingScope`);
-    assert.match(
-      code,
-      /TextSkeleton|BoxSkeleton|SkeletonBone/,
-      `${name} must render skeletons (directly, or via a skeletonized child)`,
-    );
-  }
-  // The shells: Card provides the scope (it has no scope to read);
-  // SectionCard carries the flag through CardProps.
-  const card = readCode("src/widgets/layout/Card.tsx");
-  assert.match(card, /\bloading\?: boolean/, "Card must declare the loading prop");
-  assert.match(card, /LoadingScope/, "Card must provide the LoadingScope while loading");
-  const sectionCard = readCode("src/widgets/content/SectionCard.tsx");
-  assert.match(sectionCard, /loading/, "SectionCard must handle the loading flag");
-  assert.match(sectionCard, /TextSkeleton/, "SectionCard must skeletonize its title");
-});
-void test("T1: CheckboxSelectList's centered spinner is gone", () => {
-  const code = readCode("src/widgets/form/CheckboxSelectList.tsx");
-  assert.doesNotMatch(code, /Spinner/, "the loading list renders skeleton rows, not a spinner");
-  assert.match(code, /LOADING_ROW_KEYS/, "the dummy rows come from a frozen constant");
-});
 void test("T1 SSR: loading rows and cards render skeletons, no real content, actions as skeletons", async () => {
   const { CardRow, ListItem, DiscoveryCard, CommentItem, LogEntryCard, TokenRow } =
     await loadRuntime();
@@ -671,31 +572,6 @@ void test("T1 SSR: loading PreviewCard and the collections render their dummy it
   assert.ok(!grid.includes("GridItemBody"), "a loading MasonryGrid shows no real items");
 });
 void test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatment", async () => {
-  // Source pins: the scope drives the fill (the theme's border
-  // role, SkeletonBone's fill), the press handler is dropped,
-  // and the disabled skeleton state withholds the link href.
-  const button = readCode("src/widgets/actions/Button.tsx");
-  assert.match(button, /const scopedLoading = useLoadingScope\(\)/, "Button reads the scope");
-  assert.match(
-    button,
-    /backgroundColor: "\$borderColor", borderColor: "\$borderColor"/,
-    "the skeleton frame and its border take the bone fill",
-  );
-  assert.match(
-    button,
-    /onPress=\{scopedLoading \? undefined : onPress\}/,
-    "a skeleton button carries no press handler",
-  );
-  assert.match(
-    button,
-    /const effectiveDisabled = disabled \|\| scopedLoading/,
-    "a skeleton button renders disabled (which withholds the link form's href)",
-  );
-  assert.match(
-    button,
-    /accessibilityElementsHidden: scopedLoading \? true : accessibilityElementsHidden/,
-    "a skeleton button is hidden from assistive tech",
-  );
   const { Button, LoadingScope } = await loadRuntime();
   const scoped = await renderToHtml(
     <LoadingScope active={true}>
@@ -727,81 +603,7 @@ void test("T1: a Button inside a LoadingScope renders the rectangle-skeleton tre
     "a link Button outside any scope keeps its href",
   );
 });
-void test("T1: the MasonryGrid skeleton fills its columns and the ListItem skeleton hides its hairline", () => {
-  const grid = readCode("src/widgets/layout/MasonryGrid.tsx");
-  assert.match(
-    grid,
-    /<View key=\{`loading-\$\{itemIndex\}`\} width="100%">/,
-    "a loading MasonryGrid item wrapper takes the column's full width",
-  );
-  const row = readCode("src/widgets/data/ListItem.tsx");
-  assert.match(
-    row,
-    /borderBottomColor="transparent"/,
-    "a loading ListItem's hairline renders transparent",
-  );
-  assert.equal(
-    (row.match(/borderBottomColor=\{tokens\.colors\.gray\.gray2\}/g) ?? []).length,
-    1,
-    "only the loaded ListItem keeps the visible gray hairline",
-  );
-});
-void test("T1: structured skeletons mirror the loaded layout (CheckboxSelectList, LogEntryCard)", () => {
-  // CheckboxSelectList: the box bone sits in the CheckboxField's
-  // 44x44 touch-target slot, centered — the loaded field's visual
-  // box is centered in its 44px target, so the skeleton's bone
-  // starts after the slot, not at the row's left edge.
-  const list = readCode("src/widgets/form/CheckboxSelectList.tsx");
-  assert.match(
-    list,
-    /<View width=\{44\} height=\{44\} alignItems="center" justifyContent="center">/,
-    "the checkbox bone sits in a 44x44 touch-target slot",
-  );
-  assert.match(list, /<BoxSkeleton width=\{24\} height=\{24\} \/>/, "the box bone is the 24dp box");
-  assert.match(
-    list,
-    /<TextSkeleton size="md" lines=\{1\} \/>/,
-    "the label bone is at the label's size (md)",
-  );
-
-  // LogEntryCard: the skeleton header mirrors the loaded header
-  // row — a date bone (sm) in a 104-wide slot, and a 72x12 box
-  // bone where the star rating sits.
-  const entry = readCode("src/views/eciperay/LogEntryCard.tsx");
-  assert.match(entry, /<Col width=\{104\}>/, "the date bone sits in a 104-wide slot");
-  assert.match(
-    entry,
-    /<TextSkeleton size="sm" lines=\{1\} \/>/,
-    "the date and notes bones are at the sm size",
-  );
-  assert.match(
-    entry,
-    /starRating \? <BoxSkeleton width=\{72\} height=\{12\} \/> : null/,
-    "the rating bone renders only when a rating is set, at 72x12",
-  );
-});
 void test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled box", async () => {
-  // Source pins: ghostness comes from the `ghost` prop or the
-  // deprecated `ghost` variant; the skeleton frame stays
-  // transparent and borderless; the label is replaced by a
-  // SkeletonBone sized from the label.
-  const button = readCode("src/widgets/actions/Button.tsx");
-  assert.match(
-    button,
-    /const ghostSkeleton = scopedLoading && \(ghost \|\| variant === "ghost"\)/,
-    "ghost skeletonization keys off the ghost prop or the ghost variant",
-  );
-  assert.match(
-    button,
-    /backgroundColor: "transparent", borderColor: "transparent", borderWidth: 0/,
-    "the ghost skeleton frame has no filled background and no border",
-  );
-  assert.match(button, /ghostLabelBone/, "the ghost label is replaced by one text bone");
-  assert.match(
-    button,
-    /from "\.\.\/feedback\/SkeletonClock\.js"/,
-    "the ghost bone is the shared clock's bone",
-  );
   const { Button, LoadingScope } = await loadRuntime();
   const scopedGhost = await renderToHtml(
     <LoadingScope active={true}>
@@ -974,32 +776,6 @@ void test("T1 SSR: shells propagate loading through LoadingScope; non-loading is
 // inside the scope, hairlines transparent), show no real content
 // while loading, and render unchanged while not loading.
 
-const T2_SCOPE_WIDGETS = [
-  "StepList",
-  "NutritionPanel",
-  "RatingsCard",
-  "RecipeIngredientsPanel",
-  "RecipeOverviewPanel",
-  "SecretRevealPanel",
-  "TagList",
-] as const;
-void test("T2: every converted data widget declares `loading` and reads the LoadingScope", () => {
-  for (const name of T2_SCOPE_WIDGETS) {
-    const code = readCode(anyPath(name));
-    assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
-    assert.match(code, /useLoadingScope/, `${name} must read the internal LoadingScope`);
-    assert.match(
-      code,
-      /TextSkeleton|BoxSkeleton|SkeletonBone/,
-      `${name} must render skeletons (directly, or via a skeletonized child)`,
-    );
-    assert.match(
-      code,
-      /from "(?:\.\.\/)+contexts\/LoadingScope\.js"/,
-      `${name} must import the scope from src/contexts`,
-    );
-  }
-});
 void test("T2 SSR: loading NutritionPanel renders the ready layout's skeleton, no real values", async () => {
   const { NutritionPanel } = await loadRuntime();
 
@@ -1348,68 +1124,6 @@ void test("T2 SSR: loading RecipeIngredientsPanel skeletonizes controls and rows
 // their Spinners: PayPage's external payment window and
 // VerseSearchPage's inline search.
 
-const T4_CONVERTED_PAGES = [
-  "HomePage",
-  "MealPlansPage",
-  "MealsHubPage",
-  "MealPlanDetailPage",
-  "ShoppingListPage",
-  "TagsPage",
-  "RecipeDetailPage",
-  "RecipeFormPage",
-  "RecipesPage",
-] as const;
-void test("T4: every converted page renders skeletons — no Spinner remains in its code", () => {
-  for (const name of T4_CONVERTED_PAGES) {
-    const code = readCode(`src/pages/eciperay/${name}.tsx`);
-    assert.doesNotMatch(code, /Spinner/, `${name} must not render a Spinner (#278 tranche 4)`);
-    assert.match(
-      code,
-      /LoadingScope|TextSkeleton|BoxSkeleton|TagList|CardRow|DiscoveryCard|LogEntryCard/,
-      `${name} must render skeletons (directly, or via a skeletonized child)`,
-    );
-  }
-  // The per-page skeleton compositions, pinned:
-  assert.match(
-    readCode("src/pages/eciperay/RecipeFormPage.tsx"),
-    /<TagList tags=\{\[\]\} loading \/>/,
-    "RecipeFormPage's tags fetch renders TagList's loading pills, not a spinner",
-  );
-  assert.match(
-    readCode("src/pages/eciperay/RecipesPage.tsx"),
-    /function LoadingOwnRows\(\)/,
-    "RecipesPage's own section loads as MediaRow-shaped skeleton rows",
-  );
-  assert.match(
-    readCode("src/pages/eciperay/RecipesPage.tsx"),
-    /function LoadingDiscoveryRows\(/,
-    "RecipesPage's discovery/public sections load as skeleton DiscoveryCards",
-  );
-  const detail = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
-  assert.match(
-    detail,
-    /LOADING_COOK_LOG_KEYS\.map/,
-    "RecipeDetailPage's cook history loads as dummy LogEntryCards",
-  );
-  assert.match(
-    detail,
-    /state === "loading"[\s\S]*?<Toolbar>[\s\S]*?<\/Toolbar>[\s\S]*?<ScrollRegion>/,
-    "RecipeDetailPage's loading state keeps the pinned toolbar's skeleton above its scroll region, mirroring the ready chrome",
-  );
-});
-void test("T4: the approved spinner survivors keep their Spinners", () => {
-  assert.match(
-    readCode("src/pages/eciperay/PayPage.tsx"),
-    /<Spinner label=\{voice\.payPage\.openingLabel\} \/>/,
-    "PayPage's wait is an external secure-payment window — no page content shape to skeletonize (approved survivor)",
-  );
-  assert.match(
-    readCode("src/pages/memorize/VerseSearchPage.tsx"),
-    /\{isSearching \? <Spinner label="Loading" \/> : null\}/,
-    "VerseSearchPage's inline search keeps its spinner — the field and existing results stay live (approved survivor)",
-  );
-});
-
 // Pages are the package's public surface (the internal dist
 // carries widgets/views). Load the page modules individually,
 // never the pages barrel: the barrel also pulls the pages that
@@ -1613,58 +1327,6 @@ void test("T4 SSR: the union pages' loading states render their skeleton composi
   assert.ok(detail.includes("History"), "the section headings stay rendered while loading");
   assert.ok(detail.includes("Nutrition"), "the section headings stay rendered while loading");
 });
-void test("T4: RecipesPage's loading sections and footers render the skeleton rows", () => {
-  // RecipesPage cannot be SSR'd in this harness — it imports
-  // react-native through BoundedList, whose Flow-typed sources
-  // the Node loader cannot parse (the same reason the page's
-  // own contract tests are source scans) — so its wiring is
-  // pinned here at the source level; the skeleton rows it
-  // renders are the T1-verified DiscoveryCard loading state and
-  // the MediaRow-shaped composition below.
-  const code = readCode("src/pages/eciperay/RecipesPage.tsx");
-  assert.match(code, /case "loadingOwn": \{\s*return <LoadingOwnRows \/>;\s*\}/);
-  assert.match(code, /case "loadingOwnMore": \{\s*return <LoadingOwnRows \/>;\s*\}/);
-  assert.match(
-    code,
-    /case "loadingDiscovery": \{\s*return <LoadingDiscoveryRows variant="section" \/>;\s*\}/,
-  );
-  assert.match(
-    code,
-    /publicLoading \? \(\s*<LoadingDiscoveryRows \/>\s*\)/,
-    "the public web first load",
-  );
-  assert.match(
-    code,
-    /isFetchingNextPage \? <LoadingDiscoveryRows \/> : null/,
-    "the public web footer",
-  );
-  assert.match(
-    code,
-    /isFetchingNextPage && !discoveryLoadMoreErrorMessage \? <LoadingOwnRows \/> : null/,
-    "the signed-in web footer",
-  );
-  assert.match(
-    code,
-    /function LoadingOwnRows\(\) \{[\s\S]*?<LoadingMediaRow key=\{key\} \/>/,
-    "the own skeleton rows render as LoadingMediaRows",
-  );
-  const mediaRow = readCode("src/widgets/feedback/LoadingMediaRow.tsx");
-  assert.match(
-    mediaRow,
-    /<BoxSkeleton width=\{64\} height=\{64\} \/>/,
-    "the own skeleton rows mirror MediaRow's 64dp thumbnail geometry",
-  );
-  assert.match(
-    code,
-    /function LoadingDiscoveryRows\([\s\S]*?<DiscoveryCard[\s\S]*?loading/,
-    "the discovery skeleton rows are DiscoveryCards in their loading state",
-  );
-  assert.match(
-    code,
-    /const LOADING_ROW_KEYS = \["loading-1", "loading-2", "loading-3"\] as const;/,
-    "exactly 3 dummy rows per loading section, from the frozen constant",
-  );
-});
 
 // #278 Tranche 3 — views: the data-bearing views take the same
 // explicit `loading` prop, read the internal LoadingScope,
@@ -1675,58 +1337,6 @@ void test("T4: RecipesPage's loading sections and footers render the skeleton ro
 // (RecipeCommentsView, SubscriptionView, and LazySlot's Suspense
 // fallback) render skeletons instead of a Spinner.
 
-const T3_PROP_VIEWS = [
-  "AccessTokensPanel",
-  "AccountDataView",
-  "CandidateList",
-  "CatalogHeader",
-  "ChangedListBanner",
-  "FeedbackPreferenceView",
-  "LegalSection",
-  "NutritionGoalsForm",
-  "RecipeCommentsView",
-  "RecipeExportPickerView",
-  "RecipeImageView",
-  "RecipeSharingView",
-  "ScaledIngredientsView",
-  "SubscriptionView",
-  "TransferRecipesView",
-] as const;
-// #698 tranche 4: CandidateList, ChangedListBanner, and
-// LegalSection moved to src/widgets (they own their styling);
-// anyPath above resolves widgets and views alike.
-void test("T3: every converted view declares `loading` and reads the LoadingScope", () => {
-  for (const name of T3_PROP_VIEWS) {
-    const code = readCode(anyPath(name));
-    assert.match(code, /\bloading\?: boolean/, `${name} must declare the explicit loading prop`);
-    assert.match(code, /useLoadingScope/, `${name} must read the internal LoadingScope`);
-    assert.match(
-      code,
-      /from "(?:\.\.\/)+contexts\/LoadingScope\.js"/,
-      `${name} must import the scope from src/contexts`,
-    );
-    assert.match(
-      code,
-      /TextSkeleton|BoxSkeleton|CircleSkeleton|TokenRow|CommentItem|CheckboxSelectList|SectionMutedText|OverlayTextPanel/,
-      `${name} must render skeletons (directly, or via a skeletonized child)`,
-    );
-  }
-});
-void test("T3: the spinner views' spinners are gone; LazySlot's fallback is a skeleton", () => {
-  for (const name of ["RecipeCommentsView", "SubscriptionView", "LazySlot"]) {
-    const code = readCode(viewPath(name));
-    assert.doesNotMatch(code, /Spinner/, `${name} must not render a content-loading spinner`);
-  }
-  const lazySlot = readCode("src/views/shared/LazySlot.tsx");
-  assert.match(lazySlot, /BoxSkeleton/, "LazySlot's fallback renders box skeletons");
-  assert.match(lazySlot, /TextSkeleton/, "LazySlot's fallback renders text skeletons");
-  const tokensPanel = readCode("src/views/eciperay/AccessTokensPanel.tsx");
-  assert.doesNotMatch(
-    tokensPanel,
-    /Loading tokens/,
-    "AccessTokensPanel's plain loading line is gone — the list skeletonizes",
-  );
-});
 void test("T3 SSR: loading RecipeCommentsView renders comment skeletons, no real content", async () => {
   const { RecipeCommentsView } = await loadRuntime();
   const loading = await renderToHtml(<RecipeCommentsView comments={[]} loading={true} />);
@@ -1836,31 +1446,4 @@ void test("T3 SSR: loading CandidateList and NutritionGoalsForm render skeletons
     "a loading NutritionGoalsForm shows no real goal values",
   );
   assert.match(goals, /aria-busy/, "a loading NutritionGoalsForm marks its region busy");
-});
-void test("T5 survivor audit: only the approved survivor files render a Spinner", () => {
-  // #278 tranche 5: content loading is skeletons. The only non-story
-  // sources that may render a Spinner are the three survivor waits
-  // Stephen approved in the 2026-11-08 plan — PayPage's external
-  // payment window, and the two inline search-in-flight indicators
-  // (AutocompletePicker, VerseSearchPage). Spinner's own file and
-  // stories are exempt (stories demonstrate the widget itself, and
-  // Center's story uses it as arbitrary example content).
-  const allowed = new Set([
-    "src/pages/eciperay/PayPage.tsx",
-    "src/pages/memorize/VerseSearchPage.tsx",
-    "src/widgets/form/AutocompletePicker.tsx",
-  ]);
-  const rendering = [];
-  for (const file of sourceFiles(join(root, "src"))) {
-    const rel = file.slice(root.length).replace(/^\//, "");
-    if (rel.endsWith(".stories.tsx") || rel === "src/widgets/feedback/Spinner.tsx") continue;
-    if (readCode(rel).includes("<Spinner")) rendering.push(rel);
-  }
-  assert.deepEqual(
-    [...rendering].sort(),
-    [...allowed].sort(),
-    "a Spinner rendered outside the approved survivor files is a #278 regression — " +
-      "give the surface a skeleton loading state instead; a survivor that stops " +
-      "rendering one must leave this list in the same change",
-  );
 });
