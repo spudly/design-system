@@ -294,27 +294,29 @@ void test("SSR: brand and nav render as real links; exactly the active item is c
   assert.doesNotMatch(html, /contentinfo/, "no footer data — no footer band");
 });
 void test("SSR: the contextual header renders the slim bar and no standard chrome (#974)", async () => {
-  const { AppShellPage } = await loadRuntime();
+  const { AppShellPage, VoiceProvider, fixtureVoice } = await loadRuntime();
   const html = await renderToHtml(
-    <AppShellPage
-      contextualHeader={{
-        title: "Recipe",
-        back: { href: "/recipes" },
-        share: {
-          onPress: () => {
-            /* noop */
+    <VoiceProvider voice={fixtureVoice}>
+      <AppShellPage
+        contextualHeader={{
+          title: "Recipe",
+          back: { href: "/recipes" },
+          share: {
+            onPress: () => {
+              /* noop */
+            },
           },
-        },
-        favorite: {
-          isFavorite: true,
-          onPress: () => {
-            /* noop */
+          favorite: {
+            isFavorite: true,
+            onPress: () => {
+              /* noop */
+            },
           },
-        },
-      }}
-    >
-      <span>PAGE SURFACE</span>
-    </AppShellPage>,
+        }}
+      >
+        <span>PAGE SURFACE</span>
+      </AppShellPage>
+    </VoiceProvider>,
   );
   assert.match(html, /href="\/recipes"/, "the back link carries its href");
   assert.match(html, /Recipe/, "the page title renders");
