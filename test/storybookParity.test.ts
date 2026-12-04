@@ -235,6 +235,13 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // barrel, no story of its own (exercised through the
   // ScreenContainer stories and its contract test).
   "pageBodyBackground.js",
+  // nativePicker.ts (#1014): the picker import seam SelectField's
+  // native branch composes — it re-exports the platform Picker
+  // through the compiled ESM entry, is not a component of its own,
+  // is not exported from the components barrel, and has no story
+  // of its own (exercised through the SelectField stories and its
+  // contract test, like FieldError).
+  "nativePicker.js",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {
