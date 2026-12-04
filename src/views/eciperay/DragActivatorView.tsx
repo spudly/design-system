@@ -116,12 +116,12 @@ export function DragActivatorView({
         accessibilityLabel: accessibilityLabel ?? "Drag to reorder",
       })}
       cursor={isDragging ? "grabbing" : "grab"}
-      {...(dragOpacity !== undefined ? { opacity: dragOpacity } : null)}
+      {...(dragOpacity === undefined ? null : { opacity: dragOpacity })}
       // eslint-disable-next-line design-system/no-page-styling -- the drag state's own transform/transition plus touch-action none: drag-state values the host supplies as semantic props (#983), applied inside the DS surface that owns them; no layout-widget prop expresses a host-supplied CSS transform/transition string
       style={{
         touchAction: "none",
-        ...(dragTransform !== undefined ? { transform: dragTransform } : null),
-        ...(dragTransition !== undefined ? { transition: dragTransition } : null),
+        ...(dragTransform === undefined ? null : { transform: dragTransform }),
+        ...(dragTransition === undefined ? null : { transition: dragTransition }),
       }}
       {...activatorProps}
     >
