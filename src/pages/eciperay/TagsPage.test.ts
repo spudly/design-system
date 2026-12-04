@@ -141,13 +141,17 @@ void describe("tagsPageErrorSurface", () => {
 
   void test("the FailingSaves story wires every handler to report failure (#374)", () => {
     assert.match(stories, /export const FailingSaves: Story = \{/);
-    assert.match(stories, /onCreate=\{\(\) => false\}/);
-    assert.match(stories, /onDelete=\{\(\) => false\}/);
-    assert.match(stories, /onSaveEdit=\{\(\) => false\}/);
+    // #979 tranche 2: the stories share one EditableTagsStory shell;
+    // its `failing` flag wires every mutating handler to report
+    // failure, and the FailingSaves story turns that flag on.
+    assert.match(stories, /onCreate=\{failing \? \(\) => false : noop\}/);
+    assert.match(stories, /onDelete=\{failing \? \(\) => false : noop\}/);
+    assert.match(stories, /onSaveEdit=\{\s*failing\s*\?\s*\(\) => false/);
+    assert.match(stories, /export const FailingSaves: Story = \{[\s\S]*?\n {6}failing\n/);
     // Static captures never press a control (PR #377 review): the
     // story seeds the create failure so the alert renders from the
     // first frame and its Android baseline covers the error surface.
-    assert.match(stories, /initialFailedOperation="create"/);
+    assert.match(stories, /initialFailedOperation: "create"/);
   });
 
   // The tsc regression case for handler-return compatibility
