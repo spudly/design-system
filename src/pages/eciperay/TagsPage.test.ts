@@ -1,13 +1,9 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
-import process from "node:process";
 
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { runTagsPageTscCompatCase } from "../../../test/tagsPageTscCompat.js";
 
 void describe("tagsPageCreateForm", () => {
   const tagsPage = readRepoFile("src/pages/eciperay/TagsPage.tsx");
@@ -53,8 +49,6 @@ void describe("tagsPageCreateForm", () => {
 });
 
 void describe("tagsPageErrorSurface", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
   const pagesBarrel = readCode("src/pages/index.ts");
@@ -179,52 +173,16 @@ void describe("tagsPageErrorSurface", () => {
     "",
   ].join("\n");
 
-  const handlerCompatTscArgs = [
-    // Files are named on the command line, so the repo tsconfig
-    // must not interfere (TS5112 without --ignoreConfig).
-    "--ignoreConfig",
-    "--noEmit",
-    "--strict",
-    "--exactOptionalPropertyTypes",
-    "--jsx",
-    "react-jsx",
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--lib",
-    "es2022,dom",
-    "--skipLibCheck",
-  ];
-
   void test(
     "handlers returning arbitrary values stay assignable to the handler props (#374, PR #377)",
     { timeout: 180_000 },
     () => {
-      const tmp = mkdtempSync(join(root, "test/.tmp-tags-compat-"));
-      try {
-        writeFileSync(join(tmp, "case.ts"), handlerCompatSnippet);
-        execFileSync(
-          process.execPath,
-          [
-            join(root, "node_modules/typescript/bin/tsc6"),
-            ...handlerCompatTscArgs,
-            join(tmp, "case.ts"),
-          ],
-          { cwd: tmp, stdio: "pipe" },
-        );
-      } finally {
-        rmSync(tmp, { recursive: true, force: true });
-      }
+      runTagsPageTscCompatCase("test/.tmp-tags-compat-", handlerCompatSnippet);
     },
   );
 });
 
 void describe("tagsPageRowEligibility", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
 
@@ -308,45 +266,11 @@ void describe("tagsPageRowEligibility", () => {
     "",
   ].join("\n");
 
-  const eligibilityTscArgs = [
-    // Files are named on the command line, so the repo tsconfig
-    // must not interfere (TS5112 without --ignoreConfig).
-    "--ignoreConfig",
-    "--noEmit",
-    "--strict",
-    "--exactOptionalPropertyTypes",
-    "--jsx",
-    "react-jsx",
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--lib",
-    "es2022,dom",
-    "--skipLibCheck",
-  ];
-
   void test(
     "tags with and without eligibility flags stay assignable to TagsPageTag (#375)",
     { timeout: 180_000 },
     () => {
-      const tmp = mkdtempSync(join(root, "test/.tmp-tags-eligibility-"));
-      try {
-        writeFileSync(join(tmp, "case.ts"), eligibilitySnippet);
-        execFileSync(
-          process.execPath,
-          [
-            join(root, "node_modules/typescript/bin/tsc6"),
-            ...eligibilityTscArgs,
-            join(tmp, "case.ts"),
-          ],
-          { cwd: tmp, stdio: "pipe" },
-        );
-      } finally {
-        rmSync(tmp, { recursive: true, force: true });
-      }
+      runTagsPageTscCompatCase("test/.tmp-tags-eligibility-", eligibilitySnippet);
     },
   );
 });
