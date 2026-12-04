@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- shared fixture data set; a single declarative data table consumed as one unit (#902 T4) */
 import { tagColorNames, type TagColorName } from "../../themes/tagColors.js";
 import type { BigFooterData } from "../../widgets/content/BigFooter.js";
+import type { AdminSectionNavData } from "./AdminSectionNav.js";
 import type { LegalDocumentPageProps } from "../eciperay/LegalDocumentPage.js";
 import type { TagsPageTag } from "../eciperay/TagsPage.js";
 
@@ -725,6 +726,28 @@ export const legalTermsFixture: LegalDocumentPageProps = {
  * until they have socials. Hrefs are root-relative story
  * destinations (the fixtures ban external URLs outright).
  */
+/**
+ * Admin section nav fixtures (#1018): the nav data objects the
+ * admin page stories pass through each page's `adminNav` prop,
+ * in the shape a real app host supplies — the two admin
+ * sections as root-relative story destinations, with each
+ * page's own section as `current`.
+ */
+const adminSectionNavItems = [
+  { value: "tags", label: "Tags", href: "/admin/tags" },
+  { value: "data-quality", label: "Data Quality", href: "/admin/data-quality" },
+] as const;
+
+export const adminTagsNavFixture: AdminSectionNavData = {
+  items: [...adminSectionNavItems],
+  current: "tags",
+};
+
+export const adminDataQualityNavFixture: AdminSectionNavData = {
+  items: [...adminSectionNavItems],
+  current: "data-quality",
+};
+
 export const eciperayFooterFixture: BigFooterData = {
   brand: { label: "Eciperay", href: "/", mark: "eciperay" },
   columns: [

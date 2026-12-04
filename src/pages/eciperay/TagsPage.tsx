@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
+import { AdminSectionNav, type AdminSectionNavData } from "../shared/AdminSectionNav.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { Badge } from "../../widgets/data/Badge.js";
@@ -109,6 +110,13 @@ import { TrailingActionsRow } from "../../widgets/actions/TrailingActionsRow.js"
  * form, with a message naming the failed operation. There
  * is deliberately no error-string prop: hosts own no markup
  * to render one, and the copy is the page's own.
+ *
+ * Admin section navigation (#1018): when the host supplies
+ * `adminNav`, the page renders the shared AdminSectionNav
+ * under its title — the admin sections (Tags, Data Quality)
+ * as real links with this page's section marked current, so
+ * the admin pages are reachable from each other. The host
+ * supplies the destinations; the DS owns the composition.
  */
 
 /**
@@ -162,6 +170,14 @@ export type TagsPageTag = {
 export type TagsPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /**
+   * The admin section navigation data (#1018): one object
+   * supplied by the host naming the admin sections (Tags, Data
+   * Quality) as real hrefs with this page's section as
+   * `current`; see AdminSectionNav. Absent, the page renders no
+   * admin nav (the pre-#1018 rendering).
+   */
+  adminNav?: AdminSectionNavData;
   tags: TagsPageTag[];
   loading?: boolean;
   name: string;
@@ -237,6 +253,7 @@ export function TagsPage({
   isUpdating = false,
   initialFailedOperation = null,
   footer,
+  adminNav,
 }: TagsPageProps) {
   const [failedOperation, setFailedOperation] = useState<TagsPageFailedOperation | null>(
     initialFailedOperation,
@@ -271,6 +288,7 @@ export function TagsPage({
       <ScreenContainer>
         <Col gap="xxl">
           <Text variant="title">Tags</Text>
+          {adminNav ? <AdminSectionNav nav={adminNav} /> : null}
           {failedOperation ? (
             <Alert
               severity="error"

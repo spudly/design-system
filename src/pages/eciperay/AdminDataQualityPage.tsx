@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
+import { AdminSectionNav, type AdminSectionNavData } from "../shared/AdminSectionNav.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { Badge } from "../../widgets/data/Badge.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
@@ -71,6 +72,13 @@ import { Thumbnail } from "../../widgets/data/Thumbnail.js";
  * links into the recipe editor when the host supplies the
  * warning's `editorHref`; without one the warning renders as
  * plain text — the page never invents a destination.
+ *
+ * Admin section navigation (#1018): when the host supplies
+ * `adminNav`, the page renders the shared AdminSectionNav
+ * under its title — the admin sections (Tags, Data Quality)
+ * as real links with this page's section marked current, so
+ * the admin pages are reachable from each other. The host
+ * supplies the destinations; the DS owns the composition.
  */
 
 /**
@@ -216,6 +224,14 @@ const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 export type AdminDataQualityPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /**
+   * The admin section navigation data (#1018): one object
+   * supplied by the host naming the admin sections (Tags, Data
+   * Quality) as real hrefs with this page's section as
+   * `current`; see AdminSectionNav. Absent, the page renders no
+   * admin nav (the pre-#1018 rendering).
+   */
+  adminNav?: AdminSectionNavData;
   rows: AdminDataQualityRow[];
   loading?: boolean;
   /** Generates the recipe's image; returning `false` (or rejecting) reports failure. */
@@ -256,6 +272,7 @@ export function AdminDataQualityPage({
   initialFailedOperation = null,
   initialEditingProvenanceRecipeId = null,
   footer,
+  adminNav,
 }: AdminDataQualityPageProps) {
   const [failedOperation, setFailedOperation] =
     useState<AdminDataQualityFailedOperation | null>(initialFailedOperation);
@@ -472,6 +489,7 @@ export function AdminDataQualityPage({
       <ScreenContainer>
         <Col gap="xxl">
           <Text variant="title">Data quality</Text>
+          {adminNav ? <AdminSectionNav nav={adminNav} /> : null}
           {failedOperation ? (
             <Alert
               severity="error"
