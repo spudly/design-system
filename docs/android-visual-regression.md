@@ -324,7 +324,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-appshellpage                 | light_warmHarvest |      12 |        12 |
 | pages-eciperay-authconfirmationpage         | light_warmHarvest |       2 |         2 |
 | pages-eciperay-consentpreferencespage       | light_warmHarvest |       3 |         3 |
-| pages-eciperay-cookingmodepage              | light_warmHarvest |       8 |         8 |
+| pages-eciperay-cookingmodepage              | light_warmHarvest |       9 |         8 |
 | pages-eciperay-editrecipepage               | light_warmHarvest |       1 |         1 |
 | pages-eciperay-editversionpage              | light_warmHarvest |       3 |         3 |
 | pages-eciperay-feedbackpage                 | light_warmHarvest |       3 |         3 |
@@ -363,7 +363,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **243** |   **242** |
+| **Total**                                   |                   | **244** |   **242** |
 
 <!-- VR-COVERAGE-END -->
 

@@ -158,3 +158,57 @@ void test("the CookLogFormOpen story passes cookLogForm data over a valid step (
   assert.ok(story.includes("isPending: false"), "the story's form is not pending");
   assert.ok(story.includes("stepIndex={1}"), "a valid step sits underneath the form");
 });
+
+void test("the page accepts the host's responder handlers for swipe navigation (#982)", () => {
+  const props = typeBlock(page, "CookingModePageProps");
+  assert.ok(
+    props.includes("onResponderGrant?: (event: GestureResponderEvent) => void;"),
+    "CookingModePageProps must declare the optional responder grant",
+  );
+  assert.ok(
+    props.includes("onResponderRelease?: (event: GestureResponderEvent) => void;"),
+    "CookingModePageProps must declare the optional responder release",
+  );
+  assert.match(
+    page,
+    /import type \{ GestureResponderEvent \} from "react-native";/,
+    "the handler events are react-native's GestureResponderEvent, the host hook's own type",
+  );
+});
+
+void test("every page state renders inside SwipeShellView within the full-screen frame (#982)", () => {
+  assert.match(
+    page,
+    /import \{ SwipeShellView \} from "\.\.\/\.\.\/views\/shared\/SwipeShellView\.js";/,
+    "the page imports the DS swipe shell",
+  );
+  const shells =
+    page.match(
+      /<SwipeShellView onResponderGrant=\{onResponderGrant\} onResponderRelease=\{onResponderRelease\}>/g,
+    ) ?? [];
+  assert.equal(
+    shells.length,
+    3,
+    "loading, cook-log form, and step states each render in the swipe shell",
+  );
+  const frames = page.match(/<FullScreenShell>/g) ?? [];
+  assert.equal(
+    frames.length,
+    3,
+    "each state keeps its FullScreenShell frame around the swipe shell",
+  );
+});
+
+void test("the SwipeNavigation story passes the responder handlers over the steps (#982)", () => {
+  assert.match(stories, /export const SwipeNavigation/);
+  const story = stories.slice(stories.indexOf("function SwipeCooking"));
+  assert.ok(story.includes("onResponderGrant={(event) => {"), "the story passes the grant handler");
+  assert.ok(
+    story.includes("onResponderRelease={(event) => {"),
+    "the story passes the release handler",
+  );
+  assert.ok(
+    story.includes("delta > 50"),
+    "the story's host-side threshold mirrors the eciperay swipe hook",
+  );
+});
