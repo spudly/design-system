@@ -130,6 +130,11 @@ const restoredByModule: [string, string[]][] = [
   // exactly this view and its prop type, so hosts can compose the
   // bubble + panel around their own feedback form.
   ["./views/shared/FeedbackBubbleView.js", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
+  // #982 (2026-12-03): the same kind of minimal named exception
+  // for the flex-fill swipe shell — exactly this view and its
+  // prop type, so hosts compose full-screen swipe surfaces
+  // without a host View carrying an inline flex style.
+  ["./views/shared/SwipeShellView.js", ["SwipeShellView", "SwipeShellViewProps"]],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -172,8 +177,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/eciperay/RecipeIngredientRowView.js",
         "./views/eciperay/RecipeInstructionRowView.js",
         "./views/shared/FeedbackBubbleView.js",
+        "./views/shared/SwipeShellView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, and the #876 feedback-bubble module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, and the #982 swipe-shell module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the source and the built declarations carry
@@ -194,6 +200,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "RecipeIngredientRowView",
             "RecipeInstructionRowView",
             "FeedbackBubbleView",
+            "SwipeShellView",
           ])
         : restoredNames;
     assert.deepEqual(

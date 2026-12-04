@@ -1,4 +1,7 @@
+import type { GestureResponderEvent } from "react-native";
+
 import { FullScreenShell } from "../../widgets/layout/FullScreenShell.js";
+import { SwipeShellView } from "../../views/shared/SwipeShellView.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { Col } from "../../widgets/layout/Col.js";
@@ -52,9 +55,16 @@ import { StepNavControls } from "../shared/StepNavControls.js";
  *   the back control is omitted on the first step, Next
  *   disables on the last, and an out-of-range index renders
  *   nothing.
- * - There is no swipe navigation here either: the host's
- *   swipe shell mounts this page per step, as it mounted its
- *   own composition before.
+ * - Swipe navigation (#982): the page accepts the host's
+ *   responder handlers (`onResponderGrant` /
+ *   `onResponderRelease`) and renders every state inside
+ *   SwipeShellView — the DS flex-fill shell — within the
+ *   full-screen frame, so the host's own swipe shell (a
+ *   host View with an inline flex style forwarding the
+ *   same handlers) is deleted. The swipe interpretation
+ *   stays host-side, as before: the host's hook records
+ *   the grant's position and settles next/prev on release;
+ *   the page owns the frame and the forwarding only.
  * - Loading (#874, following the #278 pattern): while
  *   `loading`, the page renders a skeleton in the full-screen
  *   shell — a title bone, a step-label bone, and body-line
@@ -141,23 +151,49 @@ export type CookingModePageProps = {
    * mutation itself stays app-side. Omit (or pass null) for
    * the normal step view. */
   cookLogForm?: CookingModePageCookLogForm | null;
+  /** Swipe navigation (#982): the host's responder handlers,
+   * forwarded to the page's SwipeShellView — the flex-fill
+   * shell that fills the full-screen frame and claims the
+   * responder while either handler is supplied. The host
+   * keeps the swipe interpretation (start position,
+   * threshold, next/prev) in its own navigation logic; the
+   * page owns only the frame and the forwarding, so the
+   * host's own swipe shell (and its inline flex style) is
+   * gone. Omit both for button-only navigation: the shell
+   * then claims no responder. */
+  onResponderGrant?: (event: GestureResponderEvent) => void;
+  onResponderRelease?: (event: GestureResponderEvent) => void;
   onPrev: () => void;
   onNext: () => void;
   onDone: () => void;
 };
 
 export function CookingModePage(props: CookingModePageProps) {
-  const { recipeTitle, steps, stepIndex, ingredients, cookLogForm, onPrev, onNext, onDone, loading = false } = props;
+  const {
+    recipeTitle,
+    steps,
+    stepIndex,
+    ingredients,
+    cookLogForm,
+    onResponderGrant,
+    onResponderRelease,
+    onPrev,
+    onNext,
+    onDone,
+    loading = false,
+  } = props;
   if (loading) {
     return (
       <FullScreenShell>
-        <LoadingScope active>
-          <Col gap="l" p="l">
-            <TextSkeleton size="2xl" lines={1} />
-            <TextSkeleton size="sm" lines={1} />
-            <TextSkeleton size="md" lines={4} />
-          </Col>
-        </LoadingScope>
+        <SwipeShellView onResponderGrant={onResponderGrant} onResponderRelease={onResponderRelease}>
+          <LoadingScope active>
+            <Col gap="l" p="l">
+              <TextSkeleton size="2xl" lines={1} />
+              <TextSkeleton size="sm" lines={1} />
+              <TextSkeleton size="md" lines={4} />
+            </Col>
+          </LoadingScope>
+        </SwipeShellView>
       </FullScreenShell>
     );
   }
@@ -173,20 +209,22 @@ export function CookingModePage(props: CookingModePageProps) {
   if (cookLogForm) {
     return (
       <FullScreenShell>
-        <StepOverlay
-          title={recipeTitle}
-          panel={
-            <RatingForm
-              variant="dark"
-              onSubmit={cookLogForm.onSubmit}
-              onSkip={cookLogForm.onSkip}
-              isPending={cookLogForm.isPending}
-              title={cookLogForm.title}
-              notesPlaceholder={cookLogForm.notesPlaceholder}
-              secondaryLabel={cookLogForm.secondaryLabel}
-            />
-          }
-        />
+        <SwipeShellView onResponderGrant={onResponderGrant} onResponderRelease={onResponderRelease}>
+          <StepOverlay
+            title={recipeTitle}
+            panel={
+              <RatingForm
+                variant="dark"
+                onSubmit={cookLogForm.onSubmit}
+                onSkip={cookLogForm.onSkip}
+                isPending={cookLogForm.isPending}
+                title={cookLogForm.title}
+                notesPlaceholder={cookLogForm.notesPlaceholder}
+                secondaryLabel={cookLogForm.secondaryLabel}
+              />
+            }
+          />
+        </SwipeShellView>
       </FullScreenShell>
     );
   }
@@ -204,24 +242,26 @@ export function CookingModePage(props: CookingModePageProps) {
 
   return (
     <FullScreenShell>
-      <StepOverlay
-        title={recipeTitle}
-        stepLabel={`Step ${current.stepNumber} of ${steps.length}`}
-        body={current.body}
-        onDone={onDone}
-        accessory={
-          activeIngredients ? (
-            <ScaledIngredientsView heading={activeIngredients.heading} lines={activeIngredients.lines} />
-          ) : undefined
-        }
-      >
-        <StepNavControls
-          count={steps.length}
-          activeIndex={stepIndex}
-          onPrev={onPrev}
-          onNext={onNext}
-        />
-      </StepOverlay>
+      <SwipeShellView onResponderGrant={onResponderGrant} onResponderRelease={onResponderRelease}>
+        <StepOverlay
+          title={recipeTitle}
+          stepLabel={`Step ${current.stepNumber} of ${steps.length}`}
+          body={current.body}
+          onDone={onDone}
+          accessory={
+            activeIngredients ? (
+              <ScaledIngredientsView heading={activeIngredients.heading} lines={activeIngredients.lines} />
+            ) : undefined
+          }
+        >
+          <StepNavControls
+            count={steps.length}
+            activeIndex={stepIndex}
+            onPrev={onPrev}
+            onNext={onNext}
+          />
+        </StepOverlay>
+      </SwipeShellView>
     </FullScreenShell>
   );
 }

@@ -1,0 +1,5 @@
+---
+"@spudly/ui": minor
+---
+
+Add the flex-fill swipe shell for full-screen pages (#982). `SwipeShellView` is exported from the package root as a named exception of the #671/#876 kind: a bounded flex-fill frame (`flex: 1`) that claims the responder while a handler is supplied and forwards `onResponderGrant` / `onResponderRelease` to the host — semantic gesture callbacks only, no styling props — so a host composes a full-screen swipe surface from @spudly/ui instead of a host `View` with an inline flex style and a per-file `no-page-styling` override. The swipe interpretation (start position, threshold, navigation) stays host-side. `CookingModePage` also accepts the same optional `onResponderGrant` / `onResponderRelease` props and renders every state (loading, cook-log form, step) inside `SwipeShellView` within its full-screen frame, so the eciperay cooking-mode host can delete its own swipe shell entirely. New `SwipeShellView` stories (SwipePanels, FillOnly), a `CookingModePage` SwipeNavigation story, and contract tests pin the surface.
