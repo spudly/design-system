@@ -48,6 +48,12 @@
  * the floating feedback bubble + panel a host composes around
  * its own feedback form.
  *
+ * #982 (2026-12-03) adds the same kind of named exception:
+ * `SwipeShellView` (plus its prop type), the flex-fill swipe
+ * shell a host composes around a full-screen page so the
+ * page's responder/swipe handlers ride a DS-owned frame
+ * instead of a host View with an inline flex style.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -83,3 +89,7 @@ export {
   FeedbackBubbleView,
   type FeedbackBubbleViewProps,
 } from "./views/shared/FeedbackBubbleView.js";
+export {
+  SwipeShellView,
+  type SwipeShellViewProps,
+} from "./views/shared/SwipeShellView.js";

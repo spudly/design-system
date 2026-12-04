@@ -207,6 +207,55 @@ export const StepPanelHidden: Story = {
   ),
 };
 
+/**
+ * Swipe navigation (#982): the host passes its responder
+ * handlers and the page's own SwipeShellView fills the
+ * full-screen frame and forwards them — no host swipe shell
+ * wraps the page. The story holds the step index and the
+ * gesture's start position the way the host screen does:
+ * the grant records the start, the release settles next /
+ * prev past a 50px threshold, and prev / next move the
+ * same index the buttons move.
+ */
+function SwipeCooking() {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [startX, setStartX] = useState(0);
+  return (
+    <CookingModePage
+      recipeTitle="Skillet Chicken"
+      steps={steps}
+      stepIndex={stepIndex}
+      onResponderGrant={(event) => {
+        setStartX(event.nativeEvent.pageX);
+      }}
+      onResponderRelease={(event) => {
+        const delta = startX - event.nativeEvent.pageX;
+        if (delta > 50) {
+          setStepIndex((current) => Math.min(steps.length - 1, current + 1));
+        }
+        if (delta < -50) {
+          setStepIndex((current) => Math.max(0, current - 1));
+        }
+      }}
+      onPrev={() => {
+        setStepIndex((current) => Math.max(0, current - 1));
+      }}
+      onNext={() => {
+        setStepIndex((current) => Math.min(steps.length - 1, current + 1));
+      }}
+      onDone={() => { /* noop */ }}
+    />
+  );
+}
+
+export const SwipeNavigation: Story = {
+  render: () => (
+    <>
+      <SwipeCooking />
+    </>
+  ),
+};
+
 export const LastStep: Story = {
   render: () => (
     <>

@@ -96,6 +96,7 @@ export { ScaledIngredientsView, type ScaledIngredientsViewProps } from "./eciper
 export { SignInForm, type SignInFormProps } from "./eciperay/SignInForm.js";
 export { SignUpForm, type SignUpFormProps, type SignUpLegalNoticeSpan } from "./eciperay/SignUpForm.js";
 export { StatusMessage, type StatusMessageProps } from "./shared/StatusMessage.js";
+export { SwipeShellView, type SwipeShellViewProps } from "./shared/SwipeShellView.js";
 export { SubscriptionView, type SubscriptionViewProps } from "./eciperay/SubscriptionView.js";
 export {
   TabBarView,
