@@ -17,14 +17,62 @@ export type UnifiedLandingPageCta = {
   href: string;
 };
 
-/** One feature showcase: copy plus its real entry point — the
- * card's CTA is a link carrying `href` (#248), never a press
- * callback. */
+/**
+ * One concrete usage example for a feature showcase (#1002
+ * rework, Stephen 2026-12-04): a tab label, the prompt in
+ * the user's own words — for conversational features, the
+ * words the user says to their own assistant or types into
+ * the feature — and the result they get back, written the
+ * way Eciperay reports it (first person; #1000's voice rule
+ * — Eciperay is the actor, never "AI"). Examples render
+ * through the DS Tabs in the showcase; the first example is
+ * the initially active tab.
+ */
+export type UnifiedLandingPageFeatureExample = {
+  label: string;
+  prompt: string;
+  result?: string;
+};
+
+/**
+ * A before/after comparison for a feature showcase (#1002
+ * rework): the showcase renders it through the DS Switch —
+ * `toggleLabel` names the switch, off shows the before
+ * label/text, on shows the after label/text. Tweak's
+ * original-vs-tweaked recipe is the canonical case.
+ */
+export type UnifiedLandingPageFeatureComparison = {
+  toggleLabel: string;
+  beforeLabel: string;
+  beforeText: string;
+  afterLabel: string;
+  afterText: string;
+};
+
+/** One feature showcase: a photo-forward marketing section
+ * (Stephen 2026-12-04 — the landing page sells the app, it
+ * does not index it). `description` is the feature's pitch
+ * and `detail` an optional second pitch paragraph — what it
+ * does, why it is different, how it is actually used, never
+ * a one-liner. `imageUrl` is the section's real photography
+ * (a banner photo heading the section; `imageAlt` names it
+ * when it carries meaning). `examples` / `comparison` carry
+ * the interactive usage material (see their types). Copy
+ * follows #1000's voice rule: Eciperay speaks in first
+ * person and is the actor — no copy credits AI with doing
+ * the work. The section's CTA is a link carrying `href`
+ * (#248), never a press callback. */
 export type UnifiedLandingPageFeature = {
   title: string;
   description: string;
   href: string;
   ctaLabel: string;
+  imageUrl?: string | null;
+  imageAlt?: string;
+  detail?: string;
+  examplesTitle?: string;
+  examples?: UnifiedLandingPageFeatureExample[];
+  comparison?: UnifiedLandingPageFeatureComparison;
 };
 
 /**

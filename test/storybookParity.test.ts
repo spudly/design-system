@@ -433,6 +433,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "UnifiedLandingPageTypes.js",
     "UnifiedLandingPageLead.js",
     "UnifiedLandingPageSections.js",
+    "UnifiedLandingPageShowcase.js",
     "index.js",
   ]);
   assert.ok(

@@ -171,6 +171,8 @@ export {
   type UnifiedLandingPageConsentBanner,
   type UnifiedLandingPageCta,
   type UnifiedLandingPageFeature,
+  type UnifiedLandingPageFeatureComparison,
+  type UnifiedLandingPageFeatureExample,
   type UnifiedLandingPageInstallBanner,
   type UnifiedLandingPageMealPlan,
   type UnifiedLandingPageMealPlanEntry,

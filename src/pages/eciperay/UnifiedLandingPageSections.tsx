@@ -1,14 +1,12 @@
-import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
 import { DiscoveryCard } from "../../widgets/content/DiscoveryCard.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { LoadingCardRow } from "../../widgets/feedback/LoadingCardRow.js";
 import { Col } from "../../widgets/layout/Col.js";
-import { Card } from "../../widgets/layout/Card.js";
-import { CardGrid } from "../../widgets/layout/CardGrid.js";
 import { Text } from "../../widgets/data/Text.js";
 
 import { LOADING_ROW_KEYS } from "./UnifiedLandingPageLead.js";
+import { FeatureShowcase } from "./UnifiedLandingPageShowcase.js";
 import type {
   UnifiedLandingPageFeature,
   UnifiedLandingPageProps,
@@ -21,6 +19,12 @@ import type {
  * split out so each module stays under the max-lines limit.
  * Internal compositions only — never exported from the
  * package; the page module composes them.
+ *
+ * The showcases are photo-forward marketing sections, not
+ * a card grid of one-liners (Stephen's 2026-12-04 rework
+ * direction): they stack full-width, one per feature, each
+ * rendered by UnifiedLandingPageShowcase with its photo,
+ * full pitch, interactive examples, and entry point.
  */
 
 function railSubtitle(item: UnifiedLandingPageRecipeRailItem): string | undefined {
@@ -95,17 +99,11 @@ export function FeaturesSection(props: FeaturesSectionProps) {
   return (
     <>
       <Text variant="subheading">{props.featuresTitle}</Text>
-      <CardGrid>
+      <Col gap="xl">
         {features.map((feature) => (
-          <Card key={feature.title}>
-            <Text variant="subheading">{feature.title}</Text>
-            <Text color="$textMuted">{feature.description}</Text>
-            <Button href={feature.href} variant="secondary">
-              {feature.ctaLabel}
-            </Button>
-          </Card>
+          <FeatureShowcase key={feature.title} feature={feature} />
         ))}
-      </CardGrid>
+      </Col>
     </>
   );
 }

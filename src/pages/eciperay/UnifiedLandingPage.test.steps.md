@@ -28,9 +28,16 @@ SignedIn, SignedInWide, SignedInEmpty, Loading.
    host's order, each a real link to the recipe permalink, with
    photo, title, and the "By {author} · Rated {rating} out of 5"
    line where the data supplies author/rating.
-4. Both variants: exactly five feature showcase cards render in
-   slot order — AI Tweak, Import, Meal planning, Cook mode, MCP —
-   each with its description and a real link entry point.
+4. Both variants: exactly five feature showcase sections render
+   in slot order — Tweak, Import, Meal planning, Cook mode, MCP.
+   Each is a photo-forward marketing section (not a button
+   list): a banner photograph, the full pitch (description plus
+   the detail paragraph), a real link entry point, and its
+   interactive material — usage examples behind tabs (choosing
+   a tab swaps the example prompt/result shown; the first
+   example shows initially) and, on Tweak, the before/after
+   comparison behind its switch (before shows until the switch
+   is turned on, then the tweaked version shows).
 5. SignedInEmpty: no meal-plan section, the recent empty message,
    and the rail empty message render; the five features still
    render. Loading: skeleton rows appear in the recent and rail

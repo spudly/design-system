@@ -18,6 +18,13 @@
  * 3. Shared feature showcases: FIVE fixed slots (AI Tweak,
  *    import, meal planning, cook mode, MCP) — not an array —
  *    each with a real entry point (href) rendered as a link.
+ *    Rework (Stephen, 2026-12-04): the showcases are
+ *    photo-forward marketing sections, not a button list —
+ *    each renders its photo, its full pitch (description +
+ *    detail), its usage examples through DS Tabs (the first
+ *    example active; the others' prompts do not render until
+ *    their tab is chosen), and its before/after comparison
+ *    through the DS Switch (before shown until toggled).
  * 4. Banners/footer keep the LandingPage conventions (#879):
  *    banner data crosses unchanged; absent data renders none.
  *
@@ -97,11 +104,37 @@ const sharedProps = {
     },
   ],
   featuresTitle: "Features Title Sentinel",
-  featureAiTweak: { title: "AI Tweak Sentinel", description: "Tweak desc.", href: "/ai", ctaLabel: "Try AI" },
+  featureAiTweak: {
+    title: "AI Tweak Sentinel",
+    description: "Tweak desc.",
+    detail: "Tweak detail sentinel.",
+    imageUrl: "https://example.com/tweak.jpg",
+    imageAlt: "Tweak photo sentinel",
+    href: "/ai",
+    ctaLabel: "Try AI",
+    examplesTitle: "Examples Title Sentinel",
+    examples: [
+      { label: "Example One", prompt: "Prompt One Sentinel", result: "Result One Sentinel" },
+      { label: "Example Two", prompt: "Prompt Two Sentinel", result: "Result Two Sentinel" },
+    ],
+    comparison: {
+      toggleLabel: "Toggle Sentinel",
+      beforeLabel: "Before Label Sentinel",
+      beforeText: "Before Text Sentinel",
+      afterLabel: "After Label Sentinel",
+      afterText: "After Text Sentinel",
+    },
+  },
   featureImport: { title: "Import Sentinel", description: "Import desc.", href: "/import", ctaLabel: "Import" },
   featureMealPlanning: { title: "Planning Sentinel", description: "Plan desc.", href: "/plans", ctaLabel: "Plan" },
   featureCookMode: { title: "Cook Mode Sentinel", description: "Cook desc.", href: "/cook", ctaLabel: "Cook" },
-  featureMcp: { title: "MCP Sentinel", description: "MCP desc.", href: "/mcp", ctaLabel: "MCP" },
+  featureMcp: {
+    title: "MCP Sentinel",
+    description: "MCP desc.",
+    href: "/mcp",
+    ctaLabel: "MCP",
+    examples: [{ label: "MCP Example", prompt: "MCP Prompt Sentinel", result: "MCP Result Sentinel" }],
+  },
 };
 
 const guestProps = {
@@ -196,6 +229,19 @@ void test("SSR: all five feature showcases render in slot order with their href 
     }
     assert.ok(html.includes("Rail One Sentinel"), "the shared rail renders in both variants");
   }
+});
+
+void test("showcase rework: photo, full pitch, tabbed examples (first active only), and the before/after comparison (before until toggled)", async () => {
+  const html = await renderSsr(await renderElement(guestProps), { stripStyle: true });
+  assert.ok(html.includes("https://example.com/tweak.jpg"), "the feature photo renders");
+  assert.ok(html.includes("Tweak detail sentinel."), "the second pitch paragraph renders");
+  assert.ok(html.includes("Examples Title Sentinel"), "the examples heading renders");
+  assert.ok(html.includes("Prompt One Sentinel"), "the first example is the active tab");
+  assert.ok(html.includes("Result One Sentinel"), "the active example's result renders");
+  assert.ok(!html.includes("Prompt Two Sentinel"), "an inactive tab's prompt does not render");
+  assert.ok(html.includes("MCP Prompt Sentinel"), "the MCP example renders in its showcase");
+  assert.ok(html.includes("Before Text Sentinel"), "the comparison shows its before text");
+  assert.ok(!html.includes("After Text Sentinel"), "the comparison hides its after text until toggled");
 });
 
 void test("banners (#879): absent by default; consent data crosses unchanged when present", async () => {

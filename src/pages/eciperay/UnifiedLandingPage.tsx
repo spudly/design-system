@@ -12,6 +12,8 @@ export type {
   UnifiedLandingPageConsentBanner,
   UnifiedLandingPageCta,
   UnifiedLandingPageFeature,
+  UnifiedLandingPageFeatureComparison,
+  UnifiedLandingPageFeatureExample,
   UnifiedLandingPageInstallBanner,
   UnifiedLandingPageMealPlan,
   UnifiedLandingPageMealPlanEntry,
@@ -55,12 +57,17 @@ export type {
  *   recency tiebreak). Public-only for everyone — the host
  *   fetches the same rail for both variants.
  * - Five feature showcases with real entry points (hrefs):
- *   AI Tweak, recipe import, meal planning, cook mode, and
+ *   Tweak, recipe import, meal planning, cook mode, and
  *   the MCP server (Stephen's decision: MCP is a section on
  *   this page, not a separate page). Like LandingPage's
  *   features they are FIXED slots, not an array — the page's
  *   structure is fixed, and adding a sixth feature is a
- *   deliberate contract change.
+ *   deliberate contract change. Per Stephen's 2026-12-04
+ *   rework direction they are photo-forward marketing
+ *   sections — a full pitch per feature, concrete usage
+ *   examples behind DS Tabs, and a before/after comparison
+ *   behind a DS Switch where a feature carries one — not a
+ *   list of buttons with one-liners.
  *
  * Banners/footer keep the LandingPage conventions (#879):
  * consent/install banner state crosses as data (the banner
