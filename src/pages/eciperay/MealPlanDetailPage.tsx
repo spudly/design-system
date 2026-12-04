@@ -20,6 +20,7 @@ import {
   WeekDayColumns,
 } from "../../widgets/data/WeekDayColumn.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
+import { Snackbar } from "../../widgets/feedback/Snackbar.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";
 import { DragHandleView } from "../../views/eciperay/DragHandleView.js";
 
@@ -188,6 +189,20 @@ import { DragHandleView } from "../../views/eciperay/DragHandleView.js";
  * at the first — and day navigation reports through
  * `onFocusedDayChange` when the host supplies it, else updates
  * the internal day.
+ *
+ * Undo snackbar (eciperay #777 — DS #1016): the page gains an
+ * OPTIONAL `undoNotice` prop. When the host supplies a notice,
+ * the page renders the DS's internal Snackbar widget itself at
+ * the bottom of the page, driven by the notice's message and
+ * action label and the page's `onUndo` / `onDismiss`
+ * callbacks. The host keeps the undo state and logic — it sets
+ * the notice when an undoable edit lands, clears it when the
+ * callbacks fire or its own auto-dismiss timer expires (the
+ * Snackbar runs no timer), and performs the restore in
+ * `onUndo`. The Snackbar stays an internal widget: it is NOT
+ * exported from the package root and the host never composes
+ * it. Omit the notice (or pass null) and the page renders
+ * exactly as before.
  *
  * Drag-and-drop render props (eciperay #646, tranche 4 — DS
  * #965): the page gains four OPTIONAL render props mirroring
@@ -398,10 +413,50 @@ export type MealPlanDetailPageMonthView = {
   weeks: MealPlanDetailPageDay[][];
 };
 
+/** The undo notice's view-model (#1016): the host composes
+ * the message naming the reversible edit (e.g. "Deleted
+ * “Sunday Dinner”") and the action's visible label (e.g.
+ * "Undo"); the page renders both through its internal
+ * Snackbar. The dismiss control's label defaults to "Dismiss"
+ * when the host supplies `onDismiss` without one. */
+export type MealPlanDetailPageUndoNotice = {
+  /** The notice's message, pre-composed by the host. */
+  message: string;
+  /** Visible label of the undo action (e.g. "Undo"). */
+  actionLabel: string;
+  /** Accessible name of the undo action, when the visible
+   * label alone does not name it (e.g. "Undo the last meal
+   * plan edit"); defaults to `actionLabel`. */
+  actionAccessibilityLabel?: string;
+  /** Visible label of the dismiss control; defaults to
+   * "Dismiss". The control renders only when the host also
+   * supplies the page's `onDismiss` callback. */
+  dismissLabel?: string;
+  /** Accessible name of the dismiss control; defaults to
+   * `dismissLabel`. */
+  dismissAccessibilityLabel?: string;
+};
+
 type MealPlanDetailPageReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
   state: "ready";
+  /** Optional undo notice (#1016): when present, the page
+   * renders its internal Snackbar with the notice's message
+   * and action label. Omit or pass null to render no snackbar
+   * — the page then renders exactly as before. The host owns
+   * the notice's lifecycle, including any auto-dismiss timer:
+   * it clears the notice when `onUndo` or `onDismiss` fires or
+   * when its timer expires. */
+  undoNotice?: MealPlanDetailPageUndoNotice | null;
+  /** Undo the edit the notice names (#1016): fires when the
+   * snackbar's action control is pressed. The host performs
+   * the restore and clears `undoNotice`. */
+  onUndo?: () => void;
+  /** Dismiss the undo notice without undoing (#1016): fires
+   * when the snackbar's dismiss control is pressed. The host
+   * clears `undoNotice`. */
+  onDismiss?: () => void;
   /** The plan's title. */
   title: string;
   /** The plan's notes; omit or pass null to hide the line. */
@@ -634,6 +689,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   }
 
   const {
+    undoNotice,
+    onUndo,
+    onDismiss,
     title,
     notes,
     dateRangeLabel,
@@ -1225,6 +1283,21 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
             )}
           </SectionCard>
         </Col>
+        {undoNotice ? (
+          <Snackbar
+            message={undoNotice.message}
+            actionLabel={undoNotice.actionLabel}
+            {...(onUndo ? { onAction: onUndo } : {})}
+            {...(undoNotice.actionAccessibilityLabel
+              ? { actionAccessibilityLabel: undoNotice.actionAccessibilityLabel }
+              : {})}
+            dismissLabel={undoNotice.dismissLabel ?? "Dismiss"}
+            {...(onDismiss ? { onDismiss } : {})}
+            {...(undoNotice.dismissAccessibilityLabel
+              ? { dismissAccessibilityLabel: undoNotice.dismissAccessibilityLabel }
+              : {})}
+          />
+        ) : null}
       </ScreenContainer>
     </BigFooterShell>
   );

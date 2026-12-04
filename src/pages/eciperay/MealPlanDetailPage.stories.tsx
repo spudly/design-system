@@ -313,6 +313,40 @@ export const Loading: Story = {
   ),
 };
 
+export const UndoNotice: Story = {
+  // The #1016 undo snackbar: the host passes an undo notice
+  // after a reversible edit (here, a deleted entry) and the
+  // page renders its internal Snackbar at the bottom with the
+  // notice's message, its Undo action, and a Dismiss control.
+  // Every other story omits the notice — no snackbar renders.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        state="ready"
+        title="This week"
+        notes="Family dinners — keep weeknights simple."
+        dateRangeLabel="2026-10-19 – 2026-10-25"
+        nutritionLabel="2,140 cal · Protein 118 g"
+        nutritionGoals={detailGoals}
+        goalsHref="/meal-plans/this-week/goals"
+        shoppingListHref="/meal-plans/this-week/shopping-list"
+        editHref="/meal-plans/this-week/edit"
+        entries={detailEntries}
+        undoNotice={{
+          message: "Deleted “Sunday Dinner”",
+          actionLabel: "Undo",
+          actionAccessibilityLabel: "Undo the last meal plan edit",
+          dismissLabel: "Dismiss",
+          dismissAccessibilityLabel: "Dismiss the undo message",
+        }}
+        onUndo={() => { /* noop */ }}
+        onDismiss={() => { /* noop */ }}
+      />
+    </>
+  ),
+};
+
 export const NutritionUnavailable: Story = {
   // The #78 case: the plan's nutrition data is present but
   // unavailable, so the app passes no summary and no goals —
