@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture, adminDataQualityNavFixture } from "../shared/fixtures.js";
 
 import {
   AdminDataQualityPage,
@@ -94,7 +94,7 @@ const noopHandlers = {
  */
 export const WithRows: Story = {
   render: () => (
-    <AdminDataQualityPage footer={eciperayFooterFixture} rows={sampleRows} {...noopHandlers} />
+    <AdminDataQualityPage footer={eciperayFooterFixture} adminNav={adminDataQualityNavFixture} rows={sampleRows} {...noopHandlers} />
   ),
 };
 
@@ -103,6 +103,7 @@ export const EditingProvenance: Story = {
   render: () => (
     <AdminDataQualityPage
       footer={eciperayFooterFixture}
+      adminNav={adminDataQualityNavFixture}
       rows={sampleRows}
       initialEditingProvenanceRecipeId="recipe-1"
       {...noopHandlers}
@@ -115,6 +116,7 @@ export const FailingActions: Story = {
   render: () => (
     <AdminDataQualityPage
       footer={eciperayFooterFixture}
+      adminNav={adminDataQualityNavFixture}
       rows={sampleRows}
       initialFailedOperation="generateImage"
       onGenerateImage={() => false}
@@ -128,12 +130,12 @@ export const FailingActions: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <AdminDataQualityPage footer={eciperayFooterFixture} rows={[]} loading {...noopHandlers} />
+    <AdminDataQualityPage footer={eciperayFooterFixture} adminNav={adminDataQualityNavFixture} rows={[]} loading {...noopHandlers} />
   ),
 };
 
 export const Empty: Story = {
   render: () => (
-    <AdminDataQualityPage footer={eciperayFooterFixture} rows={[]} {...noopHandlers} />
+    <AdminDataQualityPage footer={eciperayFooterFixture} adminNav={adminDataQualityNavFixture} rows={[]} {...noopHandlers} />
   ),
 };

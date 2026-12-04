@@ -350,3 +350,41 @@ void describe("tagsPageRowEligibility", () => {
     },
   );
 });
+
+void describe("tagsPageAdminNav", () => {
+  const page = readCode("src/pages/eciperay/TagsPage.tsx");
+  const nav = readCode("src/pages/shared/AdminSectionNav.tsx");
+  const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
+  const pagesBarrel = readCode("src/pages/index.ts");
+
+  void test("the host supplies the admin nav as one data object (#1018)", () => {
+    assert.match(page, /adminNav\?: AdminSectionNavData;/);
+    assert.match(
+      pagesBarrel,
+      /type AdminSectionNavData/,
+      "the nav data type is exported from the pages barrel for hosts",
+    );
+    assert.match(nav, /export type AdminSectionNavItem = \{/);
+    assert.match(nav, /href: string;/, "each nav item carries a real href, never a callback");
+    assert.match(nav, /current: string;/, "the data names the current section");
+  });
+
+  void test("the shared nav renders link tabs with the current section marked (#1018)", () => {
+    assert.match(nav, /<Tabs variant="link" tabs=\{nav\.items\} value=\{nav\.current\}/);
+    assert.match(nav, /label="Admin sections"/, "the nav list carries an accessible name");
+    assert.match(
+      page,
+      /\{adminNav \? <AdminSectionNav nav=\{adminNav\} \/> : null\}/,
+      "the page renders the shared nav only when the host supplies it",
+    );
+    // The nav sits under the title, ahead of the page's content.
+    const titleAt = page.indexOf('<Text variant="title">Tags</Text>');
+    const navAt = page.indexOf("<AdminSectionNav");
+    const formAt = page.indexOf('placeholder="Tag name"');
+    assert.ok(titleAt !== -1 && navAt > titleAt && navAt < formAt, "the nav follows the title");
+  });
+
+  void test("the stories pass the admin nav fixture (#1018)", () => {
+    assert.match(stories, /adminNav=\{adminTagsNavFixture\}/);
+  });
+});
