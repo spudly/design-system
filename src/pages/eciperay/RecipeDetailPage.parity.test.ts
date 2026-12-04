@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Page-variant parity tests for RecipeDetailPage
  * (spudly/design-system#1013).
@@ -238,10 +239,10 @@ function captureOwnerIngredientRows(pageTree: unknown): Record<string, unknown>[
  * reader's text walk) meets. */
 function visibleText(html: string): string {
   return html
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
+    .replaceAll(/<style[^>]*>[\s\S]*?<\/style>/g, " ")
+    .replaceAll(/<[^>]+>/g, " ")
+    .replaceAll("&amp;", "&")
+    .replaceAll(/\s+/g, " ")
     .trim();
 }
 
