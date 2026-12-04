@@ -108,8 +108,8 @@ const StyledSheetContainer = styled(Sheet.Container, {
  * definition-style list (mono syntax token, then its
  * description). Built on the same Popover pattern as Dropdown:
  * anchored to the trigger, flip/shift at viewport edges, and on
- * touch it adapts to a bottom Sheet (the SelectField Adapt
- * pattern) so the entries stay readable on a phone. The widget
+ * touch it adapts to a bottom Sheet so the entries stay readable
+ * on a phone. The widget
  * owns ALL of its styling; hosts and views pass data only.
  */
 export function SearchHelpPopover({

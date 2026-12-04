@@ -5,14 +5,29 @@
  * and the disabled state announced via accessibilityState /
  * aria-disabled as appropriate for the control.
  *
- * Source scan, matching this repo's other component contract
- * tests; comments are stripped first so prose cannot satisfy
- * the patterns.
+ * Platform-split contract (#991 rework, Stephen 2026-12-03):
+ * web renders a native <select>; native renders the platform
+ * Picker from @react-native-picker/picker. The Tamagui custom
+ * overlay and its touch-adapted Sheet are gone.
+ *
+ * Source scan for the split, matching this repo's other component
+ * contract tests (comments are stripped first so prose cannot
+ * satisfy the patterns); the web half is also pinned behaviorally
+ * by SSR renders against the built output at the bottom.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+
+import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode as codeOf } from "../../../test/sourceRead.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 const code = codeOf("src/widgets/form/SelectField.tsx");
 const stories = codeOf("src/widgets/form/SelectField.stories.tsx");
@@ -20,9 +35,11 @@ void test("SelectField declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
   assert.match(code, /disabled = false/);
 });
-void test("disabled passes to the select primitive and its trigger, dimmed (#801)", () => {
-  assert.match(code, /disabled=\{disabled\}/);
+void test("disabled passes to both platform controls, dimmed (#801)", () => {
+  assert.match(code, /<select[\s\S]*?disabled=\{disabled\}/);
+  assert.match(code, /enabled=\{!disabled\}/);
   assert.match(code, /opacity=\{disabled \? 0\.5 : 1\}/);
+  assert.match(code, /opacity: disabled \? 0\.5 : 1/);
   assert.match(code, /aria-disabled=\{disabled \|\| undefined\}/);
 });
 void test("a disabled select never forwards a value change (#801)", () => {
@@ -31,4 +48,125 @@ void test("a disabled select never forwards a value change (#801)", () => {
 void test("SelectField has a Disabled story (#801)", () => {
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled: true/);
+});
+
+void test("web renders a native <select> with native <option> children (#991)", () => {
+  assert.match(code, /if \(isWeb\)/);
+  assert.match(code, /<select\s/);
+  assert.match(code, /<option key=\{option\.value\} value=\{option\.value\}>/);
+  assert.match(code, /onChange=\{\(event\) => \{\s*handleChange\(event\.target\.value\);/);
+});
+void test("the web placeholder is the empty-value disabled option (#991)", () => {
+  assert.match(code, /<option value="" disabled>\s*\{resolvedPlaceholder\}/);
+});
+void test("native renders the platform Picker in dropdown mode (#991)", () => {
+  assert.match(code, /import \{ Picker \} from "@react-native-picker\/picker";/);
+  assert.match(code, /<Picker\s/);
+  assert.match(code, /selectedValue=\{selectedValue\}/);
+  assert.match(code, /mode="dropdown"/);
+  assert.match(
+    code,
+    /<Picker\.Item key=\{option\.value\} label=\{option\.label\} value=\{option\.value\} \/>/,
+  );
+  assert.match(
+    code,
+    /const resolvedLabel = label\?\.trim\(\) \? label : voice\.selectField\.selectOptionLabel;/,
+  );
+  assert.match(
+    code,
+    /\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: resolvedLabel \}\) as \{\s*accessibilityLabel: string;\s*\}\)/,
+  );
+});
+void test("the picker is a declared dependency of the package (#991)", () => {
+  const manifest = JSON.parse(readFileSync(join(here, "../../..", "package.json"), "utf8")) as {
+    dependencies?: Record<string, string>;
+  };
+  assert.ok(
+    manifest.dependencies?.["@react-native-picker/picker"],
+    "@react-native-picker/picker must be a runtime dependency — host apps get the native picker through this package",
+  );
+});
+void test("the Tamagui overlay and touch Sheet are gone (#991)", () => {
+  assert.doesNotMatch(code, /TamaguiSelect/);
+  assert.doesNotMatch(code, /<Adapt/);
+  assert.doesNotMatch(code, /<Sheet/);
+  assert.doesNotMatch(code, /Sheet\.Container/);
+});
+void test("the field chrome survives the split on both platforms (#991)", () => {
+  assert.match(code, /backgroundColor: "\$fieldBackground"/);
+  assert.match(code, /borderColor: "\$textMuted"/);
+  assert.match(code, /themeColor\(theme\.fieldBackground/);
+  assert.match(code, /fontSize: tokens\.typography\.fontSize\.md/);
+  assert.match(code, /minHeight: 44/);
+});
+
+// Runtime (SSR, against the built output): the web branch is the
+// one Node renders (isWeb is true there), so the native <select>
+// contract is asserted on real markup, not only on source shape.
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+async function renderSelect(props: Record<string, unknown>): Promise<string> {
+  const { renderToString } = (await import("react-dom/server")) as {
+    renderToString: (element: ReactNode) => string;
+  };
+  const { TamaguiProvider } = (await import("tamagui")) as Record<string, TestComponent>;
+  const { VoiceProvider } = (await import("../../../dist/voice/index.js")) as Record<
+    string,
+    TestComponent
+  >;
+  const { fixtureVoice } = (await import("../../../dist/voice/fixtures.js")) as {
+    fixtureVoice: unknown;
+  };
+  const dist = (await loadInternalDist()) as unknown as {
+    SelectField: TestComponent;
+    createTamaguiConfig: (theme: never) => never;
+    eciperayTheme: never;
+  };
+  const Field = dist.SelectField;
+  return renderToString(
+    <TamaguiProvider config={dist.createTamaguiConfig(dist.eciperayTheme)} defaultTheme="light">
+      <VoiceProvider voice={fixtureVoice}>{<Field {...props} />}</VoiceProvider>
+    </TamaguiProvider>,
+  );
+}
+
+const statusOptions = [
+  { value: "draft", label: "Draft" },
+  { value: "evolving", label: "Evolving" },
+  { value: "final", label: "Final" },
+];
+
+void test("SSR: web SelectField renders a native <select> with its options (#991)", async () => {
+  const html = await renderSelect({
+    id: "status-field",
+    label: "Recipe status",
+    options: statusOptions,
+    value: "evolving",
+  });
+  assert.match(html, /<select[^>]*id="status-field"/);
+  assert.match(html, /<option value="draft">Draft<\/option>/);
+  assert.match(html, /<option value="evolving"[^>]*>Evolving<\/option>/);
+  assert.ok(html.includes('for="status-field"'), "the label must associate via htmlFor");
+});
+void test("SSR: an unchosen web SelectField shows the placeholder as its option (#991)", async () => {
+  const html = await renderSelect({
+    id: "meal-field",
+    options: statusOptions,
+    value: "",
+    placeholder: "Choose a status…",
+  });
+  assert.match(html, /<option value=""[^>]*>Choose a status…<\/option>/);
+});
+void test("SSR: disabled and error states reach the native <select> (#991)", async () => {
+  const html = await renderSelect({
+    id: "status-field",
+    options: statusOptions,
+    value: "draft",
+    disabled: true,
+    error: "Please choose a status.",
+  });
+  assert.match(html, /<select[^>]*disabled=""/);
+  assert.match(html, /<select[^>]*aria-invalid="true"/);
+  assert.match(html, /<select[^>]*aria-describedby="status-field-error"/);
+  assert.ok(html.includes("Please choose a status."), "the error renders through FieldError");
 });

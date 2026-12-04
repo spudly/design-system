@@ -213,12 +213,11 @@ export type DropdownProps = {
  * affordance its content rows use to close on activation. What goes inside the panel is entirely the caller's
  * composition — most often a DS page component composing DS rows.
  *
- * Built on Tamagui's Popover primitive (the floating layer
- * SelectField already wraps) with flip/shift at viewport edges, and
- * deliberately NOT SelectField's touch-adapts-to-bottom-Sheet
- * treatment: a menu's rows are short actions whose meaning depends on
- * staying attached to the thing they act on, and a sheet severs that
- * context. Open state follows the DS controlled/uncontrolled pair
+ * Built on Tamagui's Popover primitive with flip/shift at
+ * viewport edges, and deliberately NOT a touch-adapts-to-bottom-
+ * Sheet treatment: a menu's rows are short actions whose meaning
+ * depends on staying attached to the thing they act on, and a
+ * sheet severs that context. Open state follows the DS controlled/uncontrolled pair
  * (the AccordionSection precedent): pass `open` to control it, or
  * omit it and the shell toggles itself from `defaultOpen`.
  */

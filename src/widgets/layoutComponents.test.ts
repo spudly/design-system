@@ -168,8 +168,11 @@ void test("FieldRow's field types fill the row height on their grow path (#476)"
   // Scoped to the StyledInput block: the root YStack carries the same grow
   // expression for its width, and must not be able to satisfy this pin.
   assert.match(textFieldCode, /<StyledInput[\s\S]*?\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)/);
-  // SelectField: the styled trigger (the bordered box) fills its root when growing.
-  assert.match(selectFieldCode, /<StyledTrigger\s+\{\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)\}/);
+  // SelectField (#991 platform split): on web the native <select>
+  // fills its root's height via its inline style; on native the
+  // picker frame (the bordered box) flexes.
+  assert.match(selectFieldCode, /height: grow \? "100%" : undefined/);
+  assert.match(selectFieldCode, /<StyledNativeFrame\s+\{\.\.\.\(grow \? \{ flex: 1 \} : \{\}\)\}/);
 });
 
 void test("Center centers a single child on boolean dimensions, with a semantic fill variant", () => {
