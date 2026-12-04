@@ -199,12 +199,15 @@ function isValidHttpUrl(value: string): boolean {
 
 function warningLabel(warning: AdminDataQualityWarning): string {
   switch (warning.kind) {
-    case "unmentioned-ingredient":
+    case "unmentioned-ingredient": {
       return `Unmentioned ingredient: ${warning.ingredientName}`;
-    case "missing-ingredient":
+    }
+    case "missing-ingredient": {
       return `Missing ingredient: ${warning.ingredientName} (step ${warning.stepNumber})`;
-    case "collective-mention":
+    }
+    case "collective-mention": {
       return `Collective mention: ${warning.term} (step ${warning.stepNumber})`;
+    }
   }
 }
 
@@ -358,7 +361,7 @@ export function AdminDataQualityPage({
                 setProvenanceSource(value as AdminDataQualityProvenanceSource);
               }}
             />
-            {detailKind !== "none" ? (
+            {detailKind === "none" ? null : (
               <TextField
                 label={selectedOption?.detailLabel ?? "Source detail"}
                 placeholder={detailKind === "url" ? "https://example.com/recipe" : undefined}
@@ -366,7 +369,7 @@ export function AdminDataQualityPage({
                 onChangeText={setProvenanceDetail}
                 accessibilityLabel={selectedOption?.detailLabel ?? "Source detail"}
               />
-            ) : null}
+            )}
             {urlDetailInvalid ? (
               <Text variant="error">Enter a valid http(s) URL for the source.</Text>
             ) : null}
@@ -441,7 +444,7 @@ export function AdminDataQualityPage({
                   Reword
                 </Button>
               ) : null}
-              {row.visibility !== "public" ? (
+              {row.visibility === "public" ? null : (
                 <Button
                   size="sm"
                   variant="primary"
@@ -453,7 +456,7 @@ export function AdminDataQualityPage({
                 >
                   Make public
                 </Button>
-              ) : null}
+              )}
             </Row>
             {row.visibility !== "public" && row.provenance === null ? (
               <Text variant="hint">Set provenance first — a recipe needs provenance before it can be made public.</Text>
