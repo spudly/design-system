@@ -75,6 +75,14 @@ import { Col } from "../../widgets/layout/Col.js";
  * so the layout stays stable (Stephen's plan ruling, #415).
  * Section titles and empty-state copy are caller-supplied.
  *
+ * Page title (#984): the signed-in variant takes the same
+ * `title` prop the public variant always had, rendered as
+ * the DS page heading (CatalogHeader) above the sections —
+ * so the signed-in host passes its page heading as data
+ * instead of styling its own `<h1>` from DS tokens in the
+ * host (the eciperay#815 burn-down gap this closes). Absent,
+ * no page heading renders in signed-in mode.
+ *
  * Shared-with-me (#185, reshaped by #415): shared recipes are
  * no longer a separate screen or a separate section — they
  * render inside the own section, in the caller's order, and a
@@ -275,7 +283,17 @@ export type RecipesPageProps = RecipesPageSearchProps & {
    * props each mode supplies.
    */
   variant?: "signed-in" | "public";
-  /** Public mode: page title copy (the former DiscoverPage `title`). */
+  /**
+   * The page title copy, rendered as the page's heading
+   * (CatalogHeader — the DS page heading, a level-1 heading)
+   * above the catalog in BOTH variants (#984): public mode's
+   * title (the former DiscoverPage `title`) and, since #984,
+   * the signed-in variant's page title, so a signed-in host
+   * passes its "Recipes" heading here instead of styling its
+   * own `<h1>` from DS tokens. Optional in signed-in mode:
+   * absent, no page heading renders and the own section's
+   * heading opens the page, exactly as before #984.
+   */
   title?: string;
   /** Public mode: empty-state message. */
   emptyMessage?: string;
@@ -734,7 +752,7 @@ export function RecipesPage(props: RecipesPageProps) {
     leadImageUrl,
     leadImageAccessibilityLabel,
     variant = "signed-in",
-    title: publicTitle,
+    title,
     emptyMessage: publicEmptyMessage = "",
     errorMessage: publicErrorMessage = null,
     recipes: publicRecipes,
@@ -1026,6 +1044,21 @@ export function RecipesPage(props: RecipesPageProps) {
     </Col>
   ) : null;
 
+  // The signed-in page title (#984): the host-supplied `title`
+  // rendered as the DS page heading (CatalogHeader, the same
+  // heading the public variant renders) above the sections,
+  // following the lead image when one is supplied. Absent, no
+  // page heading renders — the own section's heading opens the
+  // page, as before #984. The header form carries the same
+  // trailing Spacer as the lead header (the rows own their
+  // separation individually; #746).
+  const pageHeader = title ? (
+    <Col>
+      <CatalogHeader title={title} />
+      <Spacer y="m" />
+    </Col>
+  ) : null;
+
   if (variant === "public") {
     const publicItems: RecipesPageDiscoveryItem[] = publicLoading ? [] : (publicRecipes ?? []);
     if (isWeb) {
@@ -1037,7 +1070,7 @@ export function RecipesPage(props: RecipesPageProps) {
           <ScreenContainer variant="list">
             <Col gap="m" px="l">
               {leadImage}
-              <CatalogHeader title={publicTitle ?? ""} />
+              <CatalogHeader title={title ?? ""} />
               {publicLoading ? (
                 <LoadingDiscoveryRows />
               ) : publicErrorMessage ? (
@@ -1086,7 +1119,7 @@ export function RecipesPage(props: RecipesPageProps) {
             ListHeaderComponent={
               <>
                 {leadHeader}
-                <CatalogHeader title={publicTitle ?? ""} />
+                <CatalogHeader title={title ?? ""} />
               </>
             }
             renderItem={({ item }) => (
@@ -1135,6 +1168,7 @@ export function RecipesPage(props: RecipesPageProps) {
         <ScreenContainer variant="list">
           <Col px="l">
             {leadHeader}
+            {pageHeader}
             {rows.map((row) => (
               <Fragment key={recipesPageRowKey(row)}>{renderRow(row)}</Fragment>
             ))}
@@ -1184,6 +1218,7 @@ export function RecipesPage(props: RecipesPageProps) {
           ListHeaderComponent={
             <>
               {leadHeader}
+              {pageHeader}
             </>
           }
           renderItem={({ item: row }) => renderRow(row)}
