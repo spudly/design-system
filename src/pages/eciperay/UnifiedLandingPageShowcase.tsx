@@ -39,6 +39,10 @@ export type UnifiedLandingPageShowcaseProps = {
  * the side the features section assigns (showcases
  * alternate sides down the page). The CTA is a primary
  * button — these are the actions the page wants clicked.
+ * The interactive material (examples, comparison) renders
+ * below the row at the card's full width: in the side
+ * column its Tabs row overflowed the card at narrow widths
+ * (found in this PR's own screenshot pass, 2026-12-04).
  * Internal composition only — never exported from the
  * package.
  */
@@ -61,16 +65,6 @@ export const UnifiedLandingPageShowcase: FC<UnifiedLandingPageShowcaseProps> = (
       <Text variant="subheading">{feature.title}</Text>
       <Text color="$textMuted">{feature.description}</Text>
       {feature.detail ? <Text color="$textMuted">{feature.detail}</Text> : null}
-      {feature.examples && feature.examples.length > 0 ? (
-        <UnifiedLandingPageShowcaseExamples
-          {...(feature.examplesTitle ? { title: feature.examplesTitle } : {})}
-          featureTitle={feature.title}
-          examples={feature.examples}
-        />
-      ) : null}
-      {feature.comparison ? (
-        <UnifiedLandingPageShowcaseComparison comparison={feature.comparison} />
-      ) : null}
       <Button href={feature.href} variant="primary">
         {feature.ctaLabel}
       </Button>
@@ -91,6 +85,16 @@ export const UnifiedLandingPageShowcase: FC<UnifiedLandingPageShowcaseProps> = (
           </>
         )}
       </Row>
+      {feature.examples && feature.examples.length > 0 ? (
+        <UnifiedLandingPageShowcaseExamples
+          {...(feature.examplesTitle ? { title: feature.examplesTitle } : {})}
+          featureTitle={feature.title}
+          examples={feature.examples}
+        />
+      ) : null}
+      {feature.comparison ? (
+        <UnifiedLandingPageShowcaseComparison comparison={feature.comparison} />
+      ) : null}
     </Card>
   );
 };
