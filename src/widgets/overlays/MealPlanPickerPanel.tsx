@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- single cohesive overlay component (picker panel, option rows, and move trigger in one definition); splitting it would scatter one component across files (#902 T4) */
 import { Col } from "../layout/Col.js";
 import { Row } from "../layout/Row.js";
 import { tokens } from "../../tokens/index.js";
@@ -6,6 +7,13 @@ import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
 import { SearchField } from "../form/SearchField.js";
 
+/**
+ * One option row in the picker panel, host-composed.
+ *
+ * @public — part of the panel's public props surface, re-exported
+ * from the widgets barrel (src/widgets/index.ts, which knip
+ * ignores), so knip cannot trace its consumers.
+ */
 export type MealPlanPickerOption = {
   /** Stable id of the option — selection reports the whole
    * option, and `selectedValue` matches against this id. */
@@ -240,8 +248,9 @@ export function MealPlanPickerPanel({
       ) : null}
       {isSearching ? <Text>{searchingLabel}</Text> : null}
       {showEmpty ? <Text>{emptyMessage}</Text> : null}
-      {!isSearching
-        ? options.map((option) => {
+      {isSearching
+        ? null
+        : options.map((option) => {
             const selected = selectedValue !== undefined && option.id === selectedValue;
             const composedLabel = `${option.prefix ?? ""}${option.label}${option.suffix ?? ""}${
               option.detail ?? ""
@@ -296,8 +305,7 @@ export function MealPlanPickerPanel({
                 </Text>
               </Col>
             );
-          })
-        : null}
+          })}
       <Row>
         <Button
           ghost
