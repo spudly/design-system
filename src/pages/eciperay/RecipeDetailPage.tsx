@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single cohesive page component (hero, ingredients, instructions, nutrition, and sharing sections driven by one recipe state); splitting it would scatter one page across files (#902 T4) */
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { isWeb } from "../../widgets/platform.js";
@@ -1037,10 +1037,12 @@ function IngredientsPanel({
 // ---------------------------------------------------------------------------
 
 function InstructionsPanel({ instructions }: { instructions: RecipeDetailPageInstruction[] }) {
-  const sorted = useMemo(
-    () => [...instructions].sort((a, b) => a.stepNumber - b.stepNumber),
-    [instructions],
-  );
+  // Hook-free on purpose (#1013): the page-variant parity tests
+  // expand this panel's element tree directly to capture the
+  // StepList props it renders, the same expansion the guest
+  // form's hook-free InstructionsSection allows — keep this
+  // panel free of hooks so both forms stay prop-capturable.
+  const sorted = [...instructions].sort((a, b) => a.stepNumber - b.stepNumber);
   return (
     <Col gap="l" p="l">
       <SectionHeading>Instructions</SectionHeading>
