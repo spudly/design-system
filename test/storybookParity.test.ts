@@ -87,6 +87,14 @@
  *   (#657) RecipesPage and HomePage render; page-local scaffolding,
  *   NOT exported from src/pages/index.ts, exercised through both
  *   pages' stories. Same rule as BoundedList.
+ * - src/pages/shared/AdminSectionNav.tsx — internal page scaffolding
+ *   (#1018): the shared admin section navigation TagsPage and
+ *   AdminDataQualityPage render; the component itself is NOT exported
+ *   from src/pages/index.ts (only its AdminSectionNavData /
+ *   AdminSectionNavItem data types are, so hosts can type the pages'
+ *   `adminNav` prop), exercised through both admin pages' stories.
+ *   Same rule as BoundedList: export of the component means a story
+ *   decision is required.
  * - src/pages/shared/fixtures.ts — static story fixtures, not a component.
  */
 import "./registerSvgStub.js";
@@ -406,14 +414,18 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // BoundedList is scaffolding exercised through the page stories;
   // fixtures.ts is data; useCatalogPagination.ts is the shared hook
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
-  // None is exported from the pages barrel. (PageFrame, the other
-  // scaffolding file, moved to src/widgets for #119 — see the
-  // components scan's exceptions.)
+  // AdminSectionNav.js (#1018) is likewise internal scaffolding —
+  // only its data types are exported from the pages barrel, and it
+  // is exercised through the TagsPage/AdminDataQualityPage stories.
+  // None of the components/hooks is exported from the pages barrel.
+  // (PageFrame, the other scaffolding file, moved to src/widgets
+  // for #119 — see the components scan's exceptions.)
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "BoundedList.js",
     "StepNavControls.js",
     "recipeRow.js",
+    "AdminSectionNav.js",
     "fixtures.js",
     "useCatalogPagination.js",
     "index.js",
