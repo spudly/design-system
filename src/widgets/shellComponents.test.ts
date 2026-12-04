@@ -1,33 +1,39 @@
 /**
  * Contract tests for the shipped shell/heading components of
  * the #119 dedupe set: SectionHeading (the canonical section
- * heading). Each owns its treatment outright — the pins hold the
- * treatments and the package-root exports. (ScreenShell, the
+ * heading) and Toolbar (the recipedetail tranche's pinned bar).
+ * Each owns its treatment outright — the pins hold the
+ * treatments and the built-barrel exports. (ScreenShell, the
  * set's fixed-shell frame, was retired by #741: its frame is
  * inlined into RecipeDetailPage and ScrollShell, and its pins
- * moved with it.)
+ * moved with it. StatusMessage retired into CenteredText,
+ * src/widgets/content/CenteredText.test.ts, in the dedupe.)
  *
- * Toolbar — the recipedetail tranche's pinned bar — joins the
- * set in the #119 extraction round and is pinned here;
- * StatusMessage retired into CenteredText
- * (src/widgets/content/CenteredText.test.ts) in the dedupe.
+ * Converted from source scans to runtime checks in #981:
+ * Toolbar is called directly and the Row it returns is
+ * inspected — the bar's inset, gap, wrap, and hairline divider
+ * ARE the props on that element; SectionHeading's heading
+ * semantics are asserted on its SSR-rendered output. Deleted:
+ * the ToolbarProps Omit scan and SectionHeading's
+ * no-padding scan — the prop shape is enforced by the
+ * TypeScript build, not a test, and a padding absence is not
+ * observable from rendered output.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+
+import { createElement } from "react";
+import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { renderSsr } from "../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-function code(file: string) {
-  return readFileSync(join(here, "../..", "src", "widgets", file), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
+type TestElement = {
+  type: unknown;
+  props: Record<string, unknown>;
+};
+type TestComponent = (props: Record<string, unknown>) => TestElement;
 
 void test("the shell components are exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -40,57 +46,32 @@ void test("the shell components are exported from the built internal components 
   }
 });
 
-void test("Toolbar owns the pinned bar's inset, gap, wrap, and hairline divider", () => {
-  const toolbar = code("actions/Toolbar.tsx");
-  // #746 (Option B): no styled root — the bar renders a Row
-  // carrying the frame in props, and ToolbarProps omits the
-  // bar-owned subset keys from RowProps.
-  assert.match(toolbar, /<Row\s+wrap\s+middle\s+gap="s"\s+px="l"\s+py="m"/);
-  assert.match(
-    toolbar,
-    /borderBottomWidth=\{1\}\s+borderBottomColor=\{tokens\.colors\.gray\.gray2\}/,
+void test("Toolbar owns the pinned bar's inset, gap, wrap, and hairline divider", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const Toolbar = dist.Toolbar as TestComponent;
+  const element = Toolbar({ children: "bar content" });
+  assert.equal(element.type, dist.Row, "the bar renders a Row (#746 Option B: no styled root)");
+  assert.equal(element.props.wrap, true, "the bar wraps");
+  assert.equal(element.props.middle, true, "the bar centers its items vertically");
+  assert.equal(element.props.gap, "s", "the bar owns its gap");
+  assert.equal(element.props.px, "l", "the bar owns its horizontal inset");
+  assert.equal(element.props.py, "m", "the bar owns its vertical inset");
+  assert.equal(element.props.borderBottomWidth, 1, "the bar carries the hairline divider");
+  const tokens = dist.tokens as { colors: { gray: { gray2: string } } };
+  assert.equal(
+    element.props.borderBottomColor,
+    tokens.colors.gray.gray2,
+    "the divider is the gray2 hairline",
   );
-  for (const owned of [
-    "wrap",
-    "middle",
-    "gap",
-    "borderBottomWidth",
-    "borderBottomColor",
-    "px",
-    "py",
-  ]) {
-    assert.match(
-      toolbar,
-      new RegExp(`"${owned}"`),
-      `ToolbarProps must omit the bar-owned ${owned}`,
-    );
-  }
-  assert.match(toolbar, /export type ToolbarProps = Omit<\s+RowProps,/);
+  assert.equal(element.props.children, "bar content", "caller content passes through");
 });
 
-void test("SectionHeading is the subheading treatment with no baked-in padding", () => {
-  const heading = code("content/SectionHeading.tsx");
-  assert.match(
-    heading,
-    /<Text\s+variant="subheading"\s+accessibilityRole="header"\s+aria-level=\{2\}\s*>/,
-  );
-  assert.doesNotMatch(
-    heading,
-    /padding/,
-    "the heading carries no inset or offset — the parent owns separation (Stephen's dedupe ruling)",
-  );
-});
-
-void test("SectionHeading carries the header role at level 2 (#317)", () => {
-  const heading = code("content/SectionHeading.tsx");
-  assert.match(
-    heading,
-    /accessibilityRole="header"/,
-    "SectionHeading must carry the RN header role explicitly (#317)",
-  );
-  assert.match(
-    heading,
-    /aria-level=\{2\}/,
-    "SectionHeading must carry heading level 2 explicitly — under the page title's level 1 (#263 regime, #317)",
-  );
+void test("SSR: SectionHeading carries the header role at level 2 (#317)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const SectionHeading = dist.SectionHeading as (props: Record<string, unknown>) => ReactNode;
+  const html = await renderSsr(createElement(SectionHeading, null, "Ingredients"));
+  const heading = /<[a-zA-Z][^>]*role="heading"[^>]*>/.exec(html)?.[0];
+  assert.ok(heading, "the heading renders with the heading role");
+  assert.ok(heading.includes('aria-level="2"'), "the heading is level 2, under the page title");
+  assert.ok(html.includes("Ingredients"), "the heading text renders");
 });

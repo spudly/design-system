@@ -3,58 +3,77 @@
  * BlankWord underline must sit at the BOTTOM of the text line, like
  * an underline blank — not floating at mid x-height.
  *
- * Stephen spotted the defect reviewing the Android VR baselines in
- * PR #91 (2026-10-23): on Android the line rendered mid-line. The
- * overlay anchors `bottom` inside the invisible sizing word's box,
- * but that box differs per platform: on web it is the full line box
- * (lineHeight = 1.5 × font size), where bottom: 4 lands just below
- * the baseline; on native Yoga measures the tighter glyph box, so
- * the same offset leaves the line ~5dp above the baseline (measured
- * against the mid-session baseline: line center y≈646px vs baseline
- * y≈657px at 3x, with the line's own 2dp height). The anchor is
- * therefore platform-conditional: web 4, native -1 (1px below the
- * box's bottom edge, just under the baseline).
+ * Converted from a source scan to runtime checks in #981. The
+ * behavioral contracts are asserted on the SSR output: the hidden
+ * state is a button named "Reveal blank word N of M" that renders
+ * the word itself invisibly as its sizing text (identical metrics
+ * to the revealed state is what guarantees zero layout shift),
+ * and the revealed state is plain text named "Revealed: <word>".
  *
- * This is a source scan, not a render test: the failure happens in
- * Android's Yoga layout, which no JS renderer in this repo performs,
- * and the invariant is a per-literal property of the source (same
- * rationale as test/glyphLineHeight.test.ts).
+ * Deleted: the platform-conditional anchor pins (`blankLineBottom
+ * = isWeb ? 4 : -1`, `bottom={blankLineBottom}`, no fixed
+ * `bottom={4}`) and the absolute-overlay / invisible-word literal
+ * pins. The failure they guarded happens in Android's Yoga
+ * layout, which no JS renderer in this repo performs, and the
+ * native (-1) branch is not runtime-observable in this Node SSR
+ * environment, where `isWeb` is true — styled-component geometry
+ * scans are not observable from rendered output.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const srcPath = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../../..",
-  "src",
-  "widgets",
-  "data",
-  "BlankWord.tsx",
-);
-const text = readFileSync(srcPath, "utf8");
+import type { ReactNode } from "react";
 
-void test("the blank line anchor is platform-conditional: web 4, native -1 (#93)", () => {
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+
+type BlankWordComponent = (props: {
+  word: string;
+  revealed: boolean;
+  onReveal: () => void;
+  index: number;
+  total: number;
+}) => ReactNode;
+
+async function renderBlankWord(props: {
+  word: string;
+  revealed: boolean;
+  index: number;
+  total: number;
+}): Promise<string> {
+  const { React, dist } = await loadSsrCore();
+  const BlankWord = dist.BlankWord as BlankWordComponent;
+  const element = React.createElement(BlankWord, { ...props, onReveal: () => null });
+  return renderSsr(element, { stripStyle: true });
+}
+
+void test("the hidden state is a button named for its position in the drill (#93)", async () => {
+  const html = await renderBlankWord({ word: "grace", revealed: false, index: 0, total: 3 });
   assert.ok(
-    text.includes('const blankLineBottom = isWeb ? 4 : -1;'),
-    "BlankWord must define blankLineBottom as `isWeb ? 4 : -1` — a single fixed offset cannot sit at the bottom of both the web line box and the tighter native glyph box (#93)",
+    html.includes('aria-label="Reveal blank word 1 of 3"'),
+    "the hidden blank must announce itself as a reveal control with its position",
+  );
+  assert.ok(!html.includes("Revealed:"), "the hidden state must not announce the word as revealed");
+});
+
+void test("the hidden state renders the word itself as its invisible sizing text (#93)", async () => {
+  const html = await renderBlankWord({ word: "grace", revealed: false, index: 0, total: 3 });
+  assert.ok(
+    html.includes("grace"),
+    "the sizing word must render inside the hidden control — its box is the word's box, so toggling cannot shift the sentence",
+  );
+  assert.ok(
+    html.includes('aria-hidden="true"'),
+    "the sizing word (and the blank line overlay) stay out of the accessibility tree — the button's label carries the meaning",
   );
 });
 
-void test("the blank line overlay uses the conditional anchor, not a fixed bottom", () => {
+void test("the revealed state is plain text announcing the word (#93)", async () => {
+  const html = await renderBlankWord({ word: "grace", revealed: true, index: 0, total: 3 });
+  assert.ok(html.includes('aria-label="Revealed: grace"'), "the revealed word announces its state");
+  assert.ok(html.includes("grace"), "the revealed word renders");
   assert.ok(
-    text.includes('bottom={blankLineBottom}'),
-    "the blank line overlay must anchor with bottom={blankLineBottom} (#93)",
+    !html.includes("Reveal blank word"),
+    "the revealed state carries no reveal control — it is plain text",
   );
-  assert.ok(
-    !text.includes('bottom={4}'),
-    "a fixed bottom={4} on the overlay is the #93 defect form on native",
-  );
-});
-
-void test("the sizing word still guarantees zero layout shift (overlay stays absolute, word invisible)", () => {
-  assert.ok(text.includes('position="absolute"'), "the blank line must stay an absolute overlay");
-  assert.ok(text.includes('opacity={0}'), "the sizing word must stay invisible");
 });

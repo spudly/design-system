@@ -2,29 +2,31 @@
  * Type aliases, not interfaces (#214): Stephen's rule (PR #205 review —
  * "We should always use type aliases, not interfaces") as a CI guard.
  *
- * Two layers:
+ * Converted in #981: the former whole-tree source sweep (every `.ts` /
+ * `.tsx` file under `src/` scanned for `interface` declarations, plus
+ * the Tamagui augmentation-block read) is DELETED. The header of the
+ * sweep always said it stood in only until the TypeScript lint
+ * restoration landed, when `@typescript-eslint/consistent-type-
+ * definitions` set to `'type'` would supersede the text scan with a
+ * parser-backed rule — that restoration HAS landed: `eslint.config.ts`
+ * is a TypeScript config that spreads the shared `typescript` preset
+ * from `@spudly/eslint-config`, and that preset sets
+ * `'@typescript-eslint/consistent-type-definitions': ['warn', 'type']`
+ * (verified in the installed preset when this conversion was made).
+ * The lint rule is now the enforcement, including for the one
+ * deliberate exception the sweep allowlisted: `TamaguiCustomConfig`
+ * in `src/tamagui.config.ts`, which sits inside
+ * `declare module "tamagui"` and merges with @tamagui/web's own
+ * `export interface TamaguiCustomConfig` — that merging is Tamagui's
+ * documented config-typing contract, and a type alias cannot merge
+ * (it would be a duplicate identifier).
  *
- * - The sweep guard: every `.ts` / `.tsx` file under `src/` (including
- *   `.d.ts`) is scanned for `interface` declarations; the scan must
- *   find exactly one — the allowlisted exception below. This runs
- *   today via `node --test`. When the TypeScript lint restoration
- *   lands (eslint-config #8), `@typescript-eslint/consistent-type-
- *   definitions` set to `'type'` supersedes this text scan with a
- *   parser-backed rule; until then this guard is the enforcement.
- *
- * - Detector behaviour: the scanner is exercised on synthetic snippets
- *   so its precision is pinned — declarations are caught in their real
- *   forms (plain, exported, generic, `extends`, `declare`, nested in
- *   blocks and template interpolations), while the word "interface" in
- *   comments, strings, template text and property positions is not a
- *   declaration.
- *
- * The one exception: `TamaguiCustomConfig` in `src/tamagui.config.ts`
- * sits inside `declare module "tamagui"` and merges with @tamagui/web's
- * own `export interface TamaguiCustomConfig` — that merging is
- * Tamagui's documented config-typing contract, and a type alias cannot
- * merge (it would be a duplicate identifier). It stays an interface
- * deliberately; if it ever disappears, update the allowlist here.
+ * What remains is the detector itself, exercised on synthetic
+ * snippets (no file reads): its precision is pinned — declarations
+ * are caught in their real forms (plain, exported, generic,
+ * `extends`, `declare`, nested in blocks and template
+ * interpolations), while the word "interface" in comments, strings,
+ * template text and property positions is not a declaration.
  *
  * How the scanner works: a small lexer blanks comments and string /
  * template literal spans (newlines and length preserved, so indexes
@@ -36,19 +38,10 @@
  * separator, or a keyword such as `return`/`from`), so an apostrophe
  * in JSX text ("Don't") never starts a phantom string. Regex literals
  * are not modelled; a `/` that opens a regex containing a quote could
- * desync the lexer — no such pattern exists under `src/` today, and
- * the whole-tree exact-match assertion makes any future drift fail
- * loudly here rather than slip through quietly.
+ * desync the lexer — no such pattern exists under `src/` today.
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-
-import { readRepoFile } from "./sourceRead.js";
-
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const STRING_KEYWORDS = new Set([
   "return",
@@ -212,14 +205,6 @@ export function findInterfaceDeclarations(code: string) {
   return found;
 }
 
-function* sourceFiles(dir: string): Generator<string> {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sourceFiles(path);
-    else if (/\.tsx?$/.test(entry.name)) yield path;
-  }
-}
-
 void test("detector catches declarations in their real forms", () => {
   const cases = [
     ["interface Foo { a: string }", "Foo"],
@@ -273,40 +258,16 @@ void test("a JSX-text apostrophe does not hide a declaration on the same line", 
   assert.deepEqual(findInterfaceDeclarations(innocent), []);
 });
 
-void test("src/ declares no interfaces beyond the Tamagui augmentation exception", () => {
-  const hits: { file: string; name: string }[] = [];
-  for (const file of sourceFiles(join(repoRoot, "src"))) {
-    const code = readFileSync(file, "utf8");
-    for (const hit of findInterfaceDeclarations(code)) {
-      hits.push({ file: file.slice(repoRoot.length + 1), name: hit.name });
-    }
-  }
-  assert.deepEqual(hits, [{ file: "src/tamagui.config.ts", name: "TamaguiCustomConfig" }]);
-});
-
-void test("the exception sits inside the augmentation block, not just after it", () => {
-  const code = readRepoFile("src/tamagui.config.ts");
-  const blanked = blankNonCode(code);
-  const blockStart = blanked.search(/declare\s+module/);
-  assert.ok(blockStart !== -1, 'the `declare module "tamagui"` block must exist');
-  const openBrace = blanked.indexOf("{", blockStart);
-  let depth = 0;
-  let blockEnd = -1;
-  for (let i = openBrace; i < blanked.length; i += 1) {
-    if (blanked[i] === "{") depth += 1;
-    if (blanked[i] === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        blockEnd = i;
-        break;
-      }
-    }
-  }
-  assert.ok(blockEnd !== -1, "the augmentation block must close");
-  const hit = findInterfaceDeclarations(code).find((found) => found.name === "TamaguiCustomConfig");
-  assert.ok(hit, "TamaguiCustomConfig must be declared");
-  assert.ok(
-    hit.index > openBrace && hit.index < blockEnd,
-    "TamaguiCustomConfig must be declared between the augmentation block's braces",
-  );
+void test("detector finds the Tamagui augmentation exception in its real form", () => {
+  // The one deliberate interface in the tree (see header) is a
+  // `declare module` augmentation; the detector must still see a
+  // declaration in that shape, so the snippet mirrors it.
+  const code = [
+    'declare module "tamagui" {',
+    "  interface TamaguiCustomConfig { animations: string }",
+    "}",
+  ].join("\n");
+  const found = findInterfaceDeclarations(code);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].name, "TamaguiCustomConfig");
 });

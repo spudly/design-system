@@ -1,7 +1,3 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import test from "node:test";
-
 /**
  * Contract tests for #255: the DS auth screens submit on
  * Enter/return. The retired web views were native forms, so
@@ -9,120 +5,159 @@ import test from "node:test";
  * fields are internal to each screen's form unit (the
  * SignInForm/SignUpForm/ForgotPasswordForm/ResetPasswordForm
  * components the auth pages compose since #119), so the
- * submit-on-enter wiring lives in the form unit. Source-scan
- * style, like the b3cPages batch these screens shipped in:
- * every field of every auth form must route its
- * submit-editing event to the form's submit intent, held
- * while loading exactly the way the (disabled) submit button
- * is, and button activation must stay wired to the same
- * intent.
+ * submit-on-enter wiring lives in the form unit.
+ *
+ * Converted from source scans to runtime checks in #981:
+ * each form is SSR-rendered against the built output under
+ * the fixture voice, and the rendered output pins the
+ * observable half of the contract — every form renders
+ * exactly its field count as real inputs, and its submit
+ * button is named for the label it renders in both states
+ * (idle label, enabled; pending label, disabled while
+ * loading — the state the field submission is held in).
+ *
+ * Deleted in the conversion (not runtime-observable):
+ * - The per-field `onSubmitEditing={submitFromField}` wiring
+ *   pins and the handler's loading guard: submit-editing is
+ *   an event the SSR renderer never fires, and no JS
+ *   renderer in this repo dispatches it — the wiring is
+ *   exercised on device and in Storybook, not here.
+ * - The IME composition guard pins (TextField /
+ *   useImeCompositionGuard internals): composition events
+ *   are likewise never dispatched by the SSR renderer; the
+ *   guard's behavior is a web event-timing property, not a
+ *   rendered-output property.
+ * - The final field's `returnKeyType="go"` pin: Tamagui's
+ *   web Input destructures returnKeyType without emitting
+ *   it to the DOM, so it has no rendered-output equivalent.
+ *
+ * Runtime assertions run against the built output: `npm run
+ * build` first (the `test` script does both).
  */
+import "./registerSvgStub.js";
+import assert from "node:assert/strict";
+import test from "node:test";
 
-const form = (name: string) => readFileSync(`src/views/eciperay/${name}.tsx`, "utf8");
+import type { ReactNode } from "react";
 
-const AUTH_FORMS = [
-  { name: "SignInForm", fields: 2 },
-  { name: "SignUpForm", fields: 3 },
-  { name: "ForgotPasswordForm", fields: 1 },
-  { name: "ResetPasswordForm", fields: 1 },
-];
+import { loadInternalDist } from "./internalDist.js";
+import { renderSsr } from "./ssrRuntime.js";
 
-// Since #758 a form's password field is a PasswordField (which
-// composes TextField); both tags count as fields here.
-const textFieldBlocks = (source: string) =>
-  source
-    .split(/<(?:TextField|PasswordField)/)
-    .slice(1)
-    .map((chunk: string) => chunk.split("/>")[0]);
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-for (const { name, fields } of AUTH_FORMS) {
-  void test(`${name}: every field submits on Enter/return, held while loading`, () => {
-    const source = form(name);
-    const blocks = textFieldBlocks(source);
-    assert.equal(blocks.length, fields, `${name} field count`);
-    for (const block of blocks) {
-      assert.match(
-        block,
-        /onSubmitEditing=\{submitFromField\}/,
-        `${name} field wires onSubmitEditing`,
-      );
-    }
-    // Exactly the final field advertises the "go" return key.
-    assert.equal(
-      (source.match(/returnKeyType="go"/g) ?? []).length,
-      1,
-      `${name} final field carries returnKeyType="go"`,
-    );
-    // The shared handler guards on loading (the button is
-    // disabled then) and otherwise fires the submit intent.
-    assert.match(
-      source,
-      /const submitFromField = \(\) => \{\s*if \(!loading\) \{\s*onSubmit\(\);\s*\}\s*\};/,
-      `${name} submitFromField guards loading and calls onSubmit`,
-    );
-  });
+type FixtureVoice = Record<string, Record<string, string>>;
 
-  void test(`${name}: button activation still submits via onPress`, () => {
-    const source = form(name);
-    // The button itself lives in the shared AuthFormSubmit tail
-    // since the #587 phase-2 dedupe; the form wires its intent
-    // and loading state into it, and the shared tail's button
-    // carries the wiring.
-    assert.match(
-      source.replaceAll(/\s+/g, " "),
-      /<AuthFormSubmit error=\{error\} loading=\{loading\} onSubmit=\{onSubmit\} submitLabel=\{submitLabel\} \/>/,
-      `${name} renders the shared AuthFormSubmit tail with its error, loading, submit intent, and label`,
-    );
-    const tail = form("AuthFormSubmit");
-    assert.match(tail, /disabled=\{loading\}/, `${name} button disables while loading`);
-    assert.match(tail, /onPress=\{onSubmit\}/, `${name} button onPress is the submit intent`);
-  });
+type Runtime = {
+  h: typeof import("react").createElement;
+  fixtureVoice: FixtureVoice;
+  SignInForm: TestComponent;
+  SignUpForm: TestComponent;
+  ForgotPasswordForm: TestComponent;
+  ResetPasswordForm: TestComponent;
+};
+
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
+  runtimePromise ??= (async () => {
+    const reactModule = await import("react");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+    return {
+      h: reactModule.createElement,
+      fixtureVoice: voiceFixtures.fixtureVoice as FixtureVoice,
+      SignInForm: dist.SignInForm as TestComponent,
+      SignUpForm: dist.SignUpForm as TestComponent,
+      ForgotPasswordForm: dist.ForgotPasswordForm as TestComponent,
+      ResetPasswordForm: dist.ResetPasswordForm as TestComponent,
+    };
+  })();
+  return runtimePromise;
 }
 
-void test("TextField: submit-editing is held while an IME composition is active (web)", () => {
-  const source = readFileSync("src/widgets/form/TextField.tsx", "utf8");
-  // The guard internals live in the shared hook since the #587
-  // phase-2 dedupe; TextField.tsx only wires its handlers in.
-  const guard = readFileSync("src/views/shared/useImeCompositionGuard.ts", "utf8");
-  // Composition is tracked on the field itself (web only —
-  // Tamagui's Enter handler fires onSubmitEditing without a
-  // composition check, so the guard must live in the shared
-  // field every auth form renders).
-  assert.match(
-    guard,
-    /const composingRef = useRef\(false\);/,
-    "TextField tracks composition state",
-  );
-  assert.match(
-    guard,
-    /composingRef\.current = true;[\s\S]*?onCompositionStart\?\.\(event\);/,
-    "composition start sets the flag and chains the caller's handler",
-  );
-  assert.match(
-    guard,
-    /composingRef\.current = false;\s*compositionEndedAtRef\.current = performance\.now\(\);[\s\S]*?onCompositionEnd\?\.\(event\);/,
-    "composition end clears the flag, stamps the end time, and chains the caller's handler",
-  );
-  assert.match(
-    guard,
-    /if \(\s*isWeb &&\s*\(composingRef\.current \|\|\s*performance\.now\(\) - compositionEndedAtRef\.current < 100\)\s*\) \{\s*return;\s*\}\s*onSubmitEditing\?\.\(event\);/,
-    "submit-editing is held while composing on web — and for the grace window after composition ends (Safari fires compositionend before the confirming Enter keydown) — and otherwise fires",
-  );
-  // The spread pair is built once in the shared guard hook
-  // (#587 phase 2, tranche 10); the field only spreads it in.
-  assert.match(
-    guard,
-    /isWeb[\s\S]*?onCompositionStart: handleCompositionStart[\s\S]*?onCompositionEnd: handleCompositionEnd/,
-    "the composition handlers are wired on the web target",
-  );
-  assert.match(source, /\{\.\.\.submitEditingProps\}/);
-  assert.match(source, /\{\.\.\.compositionProps\}/);
-  // The guard call itself lives in FieldShell since the #587
-  // phase-3 dedupe; TextField hands its handlers to the shell.
-  const shell = readFileSync("src/widgets/form/FieldShell.tsx", "utf8");
-  assert.match(
-    shell,
-    /const guard = useImeCompositionGuard\(\{\s*onCompositionStart,\s*onCompositionEnd,\s*onSubmitEditing,\s*\}\);/,
-    "the field's own callbacks go into the shared hook and the guarded prop spreads come back out",
-  );
-});
+async function renderForm(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true, stripStyle: true });
+}
+
+const noop = () => {
+  /* noop */
+};
+
+const AUTH_FORMS = [
+  {
+    name: "SignInForm",
+    voiceKey: "signInForm",
+    fields: 2,
+    props: {
+      email: "",
+      password: "",
+      onEmailChange: noop,
+      onPasswordChange: noop,
+      onSubmit: noop,
+    },
+  },
+  {
+    name: "SignUpForm",
+    voiceKey: "signUpForm",
+    fields: 3,
+    props: {
+      displayName: "",
+      email: "",
+      password: "",
+      onDisplayNameChange: noop,
+      onEmailChange: noop,
+      onPasswordChange: noop,
+      onSubmit: noop,
+    },
+  },
+  {
+    name: "ForgotPasswordForm",
+    voiceKey: "forgotPasswordForm",
+    fields: 1,
+    props: { email: "", onEmailChange: noop, onSubmit: noop },
+  },
+  {
+    name: "ResetPasswordForm",
+    voiceKey: "resetPasswordForm",
+    fields: 1,
+    props: { password: "", onPasswordChange: noop, onSubmit: noop },
+  },
+] as const;
+
+for (const { name, voiceKey, fields, props } of AUTH_FORMS) {
+  void test(`${name}: renders its fields and an enabled submit named for its idle label`, async () => {
+    const runtime = await loadRuntime();
+    const Form = runtime[name];
+    const voice = runtime.fixtureVoice[voiceKey];
+    const html = await renderForm(runtime.h(Form, { ...props }));
+    assert.equal(
+      (html.match(/<input[\s>]/g) ?? []).length,
+      fields,
+      `${name} renders exactly its ${fields} field(s) as inputs`,
+    );
+    assert.ok(
+      html.includes(`aria-label="${voice.submitLabel}"`),
+      `${name} submit button is named for the label it renders`,
+    );
+    assert.ok(html.includes(voice.submitLabel), `${name} renders its idle submit label`);
+    assert.ok(
+      !html.includes('aria-disabled="true"'),
+      `${name} submit is not disabled while idle (field submission is live)`,
+    );
+  });
+
+  void test(`${name}: while loading the submit is disabled under its pending label`, async () => {
+    const runtime = await loadRuntime();
+    const Form = runtime[name];
+    const voice = runtime.fixtureVoice[voiceKey];
+    const html = await renderForm(runtime.h(Form, { ...props, loading: true }));
+    assert.ok(
+      html.includes(`aria-label="${voice.submitPendingLabel}"`),
+      `${name} submit button is named for the pending label it renders`,
+    );
+    assert.ok(html.includes(voice.submitPendingLabel), `${name} renders its pending label`);
+    assert.ok(
+      html.includes('aria-disabled="true"'),
+      `${name} submit is disabled while loading — the state field submission is held in`,
+    );
+  });
+}

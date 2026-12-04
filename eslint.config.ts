@@ -174,15 +174,15 @@ export default [
   {
     // #772 (split from #733): test files must not read JS/TS source
     // files — source-string pins protect spelling, not behavior.
-    // Adopted WARN-first; promotion to error waits until #733's
-    // conversion tranches burn the warnings down. Reads of dist
-    // output, declaration files, and data files stay allowed (the
-    // audit's LEGIT class). Active since the TS lint restoration
-    // (#902). Rule:
+    // Promoted to error in #981 once #733's conversion tranches and
+    // the #981 burn-down converted or deleted the remaining
+    // source-reading tests. Reads of dist output, declaration files,
+    // and data files stay allowed (the audit's LEGIT class). Active
+    // since the TS lint restoration (#902). Rule:
     // eslintRules/noSourceReadsInTests.mjs.
     files: ["src/**/*.test.ts", "src/**/*.test.tsx", "test/**/*.ts", "test/**/*.tsx"],
     plugins: { "design-system": designSystem },
-    rules: { "design-system/no-source-reads-in-tests": "warn" },
+    rules: { "design-system/no-source-reads-in-tests": "error" },
   },
   {
     // Stories are Storybook scaffolding, not shipped page components:

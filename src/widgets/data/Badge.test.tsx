@@ -1,18 +1,50 @@
+/**
+ * Contract tests for Badge: the status pill, its selectable
+ * (toggle) form, its removable (chip) form, and its colored-tag
+ * form (the former TagPill, #183).
+ *
+ * Converted from source scans to runtime checks in #981: the
+ * forms' contracts are asserted on the SSR output (button role,
+ * aria-pressed / aria-disabled, tab order, the × control and its
+ * accessible name) and on the built exports (Badge present,
+ * TagPill gone — from the built module and its declaration
+ * surface, a built-artifact read).
+ *
+ * Deleted: the source-literal pins with no runtime-observable
+ * equivalent in this harness — the 1px border and its
+ * tone/tag-shade border-color computation (#174, #799; the
+ * border is a styled prop compiled to atomic CSS, not
+ * observable as a value from rendered output), the selectable
+ * form's keyboard-handler wiring (Enter/Space, held-key repeat
+ * suppression, the disabled guard inside the handler — event
+ * wiring the SSR renderer never fires; its observable surface —
+ * role, pressed state, focusability — is pinned below), the
+ * selected treatment's primary-fill / on-primary-ink literals
+ * (styled-component treatment, not observable from rendered
+ * output), the removable form's handler-wiring literals (the
+ * ×'s observable surface — button role, name, disabled state,
+ * tab order — is pinned below), the tag form's shade-resolver
+ * wiring and label typography literals (the resolver itself is
+ * pinned by src/themes/tagColors.test.ts; the strict
+ * TagColorName typing is enforced by the TypeScript build, not
+ * a test), and the source-tree walk for TagPill imports
+ * (file-tree scans; the built-export absence below is the
+ * runtime equivalent).
+ */
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { readRepoFile } from "../../../test/sourceRead.js";
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 // Runtime imports are lazy (inside the SSR tests) so the
-// source-scan tests above still run and report when the build
+// export checks above still run and report when the build
 // output is missing or broken.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 type TestRuntime = {
@@ -43,85 +75,7 @@ async function renderToHtml(element: ReactNode): Promise<string> {
   return renderSsr(element, { stripStyle: true });
 }
 
-void describe("badgeBorder", () => {
-  const srcPath = join(
-    dirname(fileURLToPath(import.meta.url)),
-    "../../..",
-    "src",
-    "widgets",
-    "data",
-    "Badge.tsx",
-  );
-  const text = readFileSync(srcPath, "utf8");
-  void test("the badge pill has a 1px border (#174)", () => {
-    assert.ok(
-      text.includes("borderWidth={1}"),
-      "Badge's Row must set borderWidth 1 so the Badge renders a 1px border (#174)",
-    );
-  });
-  void test("the badge border uses the tone's text color (#174)", () => {
-    assert.ok(
-      text.includes('borderColor = isSelected ? "$primary" : (tagLight ?? styles.text)'),
-      "Badge must compute borderColor from the tag light shade while unselected (tagLight ?? styles.text — the tone fallback when no tag color resolves) so the border is the same color as the badge text for every tone (#174, inverted tag form #799); the selectable form's selected state takes the primary fill instead (the badgeSelectable block in this file)",
-    );
-  });
-});
 void describe("badgeSelectable", () => {
-  const badgeSource = readRepoFile("src/widgets/data/Badge.tsx");
-  void test("Badge declares the selectable form, gated on a press handler", () => {
-    assert.ok(badgeSource.includes("selected?: boolean"), "Badge must declare the selected prop");
-    assert.ok(
-      badgeSource.includes("const selectable = onPress !== undefined"),
-      "the selectable form must be gated on a press handler being passed",
-    );
-    assert.ok(
-      badgeSource.includes("selectable && selected === true"),
-      "selected must only take effect on the selectable form",
-    );
-  });
-  void test("a selectable Badge announces a toggle: aria-pressed on web, selected state on native", () => {
-    assert.ok(
-      badgeSource.includes('"aria-pressed": selected ?? false'),
-      "web must announce the toggle with aria-pressed",
-    );
-    assert.ok(
-      badgeSource.includes("accessibilityState: { selected: selected ?? false, disabled }"),
-      "native must announce the toggle with the selected accessibility state",
-    );
-    assert.ok(
-      badgeSource.includes('platformAccessibilityProps({ accessibilityRole: "button" })'),
-      "the selectable form must take the button role through the platform helper",
-    );
-  });
-  void test("a selectable Badge is keyboard-operable on web: focusable, Enter/Space, no held-key repeats", () => {
-    assert.ok(
-      badgeSource.includes("tabIndex: disabled ? -1 : 0"),
-      "an enabled selectable badge must be focusable on web; a disabled one leaves the tab order",
-    );
-    assert.ok(
-      badgeSource.includes("onKeyDown: handleKeyDown"),
-      "a selectable badge must wire the activation-keys handler",
-    );
-    assert.ok(
-      badgeSource.includes('event.key === "Enter" || event.key === " "'),
-      "Enter and Space must invoke the press callback",
-    );
-    assert.ok(
-      badgeSource.includes("if (!event.repeat)"),
-      "a held key must not re-activate (it would flip the selection back and forth)",
-    );
-  });
-  void test("the selected treatment is the primary fill with the on-primary label ink", () => {
-    assert.ok(
-      badgeSource.includes('isSelected ? "$primary"'),
-      "a selected badge must take the primary fill",
-    );
-    assert.ok(
-      badgeSource.includes('isSelected ? "$onPrimary"'),
-      "a selected badge's label must take the on-primary ink",
-    );
-  });
-
   void test("SSR: a selectable Badge renders the button role with aria-pressed tracking selected", async () => {
     const { Badge } = await loadRuntime();
     const selectedHtml = await renderToHtml(
@@ -143,19 +97,7 @@ void describe("badgeSelectable", () => {
       "an unselected badge announces not pressed",
     );
   });
-  void test("a disabled selectable Badge never activates and announces its state", async () => {
-    assert.ok(
-      badgeSource.includes('if (!disabled && (event.key === "Enter"'),
-      "the keyboard handler must not activate a disabled badge",
-    );
-    assert.ok(
-      badgeSource.includes("onPress: disabled ? undefined : onPress"),
-      "a disabled badge carries no press handler",
-    );
-    assert.ok(
-      badgeSource.includes('"aria-disabled": disabled'),
-      "web must announce a disabled selectable badge",
-    );
+  void test("SSR: a disabled selectable Badge announces its state and leaves the tab order", async () => {
     const { Badge } = await loadRuntime();
     const html = await renderToHtml(
       <Badge selected={true} disabled={true} onPress={() => null}>
@@ -174,46 +116,6 @@ void describe("badgeSelectable", () => {
   });
 });
 void describe("badgeRemovable", () => {
-  const badgeSource = readRepoFile("src/widgets/data/Badge.tsx");
-  void test("Badge declares the removable form, gated on a remove handler", () => {
-    assert.ok(
-      badgeSource.includes("onRemove?: () => void"),
-      "Badge must declare the onRemove prop",
-    );
-    assert.ok(
-      badgeSource.includes("removeAccessibilityLabel?: string"),
-      "Badge must declare the remove button's accessible-name override",
-    );
-    assert.ok(
-      badgeSource.includes("const removable = onRemove !== undefined"),
-      "the removable form must be gated on a remove handler being passed",
-    );
-  });
-  void test("the × is its own button with an accessible name; the label stays text", () => {
-    assert.ok(
-      badgeSource.includes("accessibilityLabel: removeLabel"),
-      "the × button must carry the remove accessible name through the platform helper",
-    );
-    assert.ok(
-      badgeSource.includes(`\`Remove \${children}\``),
-      "the default remove name is Remove <label> for a string label",
-    );
-    assert.ok(badgeSource.includes("×"), "the remove control renders the × glyph");
-  });
-  void test("the removable × is keyboard-operable on web and inert while disabled", () => {
-    assert.ok(
-      badgeSource.includes("onKeyDown: handleRemoveKeyDown"),
-      "the × must wire the activation-keys handler",
-    );
-    assert.ok(
-      badgeSource.includes("onPress: disabled ? undefined : onRemove"),
-      "a disabled chip's × carries no press handler",
-    );
-    assert.ok(
-      badgeSource.includes("removable && disabled ? 0.5 : undefined"),
-      "a disabled removable badge dims",
-    );
-  });
   void test("SSR: a removable Badge renders the label as text and the × as a named button", async () => {
     const { Badge } = await loadRuntime();
     const html = await renderToHtml(<Badge onRemove={() => null}>Weeknight</Badge>);
@@ -252,66 +154,28 @@ void describe("badgeRemovable", () => {
   });
 });
 void describe("badgeTagForm", async () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
   const dist: Record<string, unknown> = await loadInternalDist();
   void test("Badge is exported and TagPill is gone (#183)", () => {
     assert.equal(typeof dist.Badge, "function", "Badge must be exported");
     assert.equal(dist.TagPill, undefined, "TagPill must not be exported");
+    // The built declaration surface (a dist artifact, not
+    // source) must not re-export the retired component either.
+    const types = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "index.d.ts"),
+      "utf8",
+    );
+    assert.ok(!types.includes("TagPill"), "TagPill must not appear on the built type surface");
   });
-  void test("Badge's color form keeps TagPill's type contract, inverted (#799)", () => {
-    const source = readRepoFile("src/widgets/data/Badge.tsx");
-    assert.ok(
-      source.includes("color?: TagColorName"),
-      "Badge color must be the strict TagColorName token union, not a raw string",
-    );
-    assert.ok(
-      source.includes("useTagColorShadeResolver"),
-      "Badge must resolve tag shades through the shared token shade resolver",
-    );
-    assert.ok(
-      source.includes('resolveTagColorShade(color, "dark")'),
-      "surface must be the tag color's dark shade token (#799)",
-    );
-    assert.ok(
-      source.includes('resolveTagColorShade(color, "light")'),
-      "label and border must be the tag color's light shade token (#799)",
-    );
-    assert.ok(
-      source.includes("fontSize: tokens.typography.fontSize.xs"),
-      "tag label must use the extra-small type step, same as the status form",
-    );
-    assert.ok(
-      source.includes("fontWeight: tokens.typography.fontWeight.semibold"),
-      "tag label must use the semibold weight, same as the status form",
-    );
-    assert.ok(source.includes("borderWidth={1}"), "Badge must carry the 1px border (#174)");
-    assert.ok(
-      source.includes('const borderColor = isSelected ? "$primary" : (tagLight ?? styles.text)'),
-      "the border must be the tag light shade in the color form and match the text color in the tone form while unselected (#799, #174)",
-    );
-    assert.ok(
-      source.includes('const textColor = isSelected ? "$onPrimary" : (tagLight ?? styles.text)'),
-      "the label must be the tag light shade in the color form and the tone text color in the tone form while unselected",
-    );
+  void test("SSR: the colored-tag form renders its label through the shared shade resolver (#799)", async () => {
+    const { Badge } = await loadRuntime();
+    const html = await renderToHtml(<Badge color="blue">Weeknight</Badge>);
+    assert.ok(html.includes("Weeknight"), "the tag label renders in the color form");
+    assert.ok(!html.includes("aria-pressed"), "a display-only tag announces no pressed state");
+    assert.ok(!html.includes("×"), "a display-only tag carries no remove control");
   });
-  void test("no source file still imports TagPill (#183)", () => {
-    const offenders: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of readdirSync(dir, {
-        withFileTypes: true,
-      })) {
-        const path = join(dir, entry.name);
-        if (entry.isDirectory()) walk(path);
-        else if (
-          /\.(ts|tsx)$/.test(entry.name) &&
-          !entry.name.endsWith(".test.ts") &&
-          !entry.name.endsWith(".test.tsx") &&
-          readFileSync(path, "utf8").includes("TagPill.js")
-        )
-          offenders.push(path);
-      }
-    };
-    walk(join(root, "src"));
-    assert.deepEqual(offenders, [], `TagPill still imported in: ${offenders.join(", ")}`);
+  void test("SSR: a tone Badge renders its label as a status pill", async () => {
+    const { Badge } = await loadRuntime();
+    const html = await renderToHtml(<Badge tone="success">Saved</Badge>);
+    assert.ok(html.includes("Saved"), "the status label renders");
   });
 });

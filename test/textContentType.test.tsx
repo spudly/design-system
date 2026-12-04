@@ -6,73 +6,36 @@
  * Framework classification, so the fields need both hints, paired
  * (username/email + password as a set).
  *
- * The contract now:
- * 1. `TextField` destructures `textContentType` OUT of its rest props,
- *    so it cannot reach the Tamagui input unhandled.
- * 2. On native, the caller's value passes through unchanged. The
- *    native half is pinned by the source scan below; the SSR runtime
- *    tests run against the web build, like autoCompleteWeb.test.tsx.
- * 3. On web, `textContentType` is dropped entirely — it is a
- *    native-only prop, and web keeps the `autoComplete` tokens (#321).
- * 4. `PasswordField` defaults `textContentType` to `"password"` and
- *    forwards a caller-supplied value instead of the default.
- * 5. The auth forms set the email field's identity as appropriate:
- *    SignInForm uses `"username"` (the email is the credential
- *    username paired with the password) and SignUpForm uses
- *    `"emailAddress"` (a new account's email address).
+ * Converted in #981: the former source scans are DELETED. They
+ * pinned the native half of the contract — `TextField`
+ * destructuring `textContentType` out of its rest props and
+ * forwarding the caller's value on native only, `PasswordField`'s
+ * `"password"` default, and the auth forms' per-form values
+ * (SignInForm `"username"`, SignUpForm `"emailAddress"`). None of
+ * that is runtime-observable from this suite: the SSR runtime
+ * below runs against the WEB build, where `textContentType` is
+ * dropped by design, and no native renderer runs here — the
+ * native forwarding is exercised by the on-device captures in
+ * CI. What the web build CAN pin is pinned below:
+ *
+ * 1. On web, `textContentType` never reaches the rendered input —
+ *    it is a native-only prop, and web keeps the `autoComplete`
+ *    tokens (#321). This holds for a caller-supplied value on
+ *    `TextField`, for `PasswordField`'s default, and for a
+ *    caller-supplied value on `PasswordField` (which on native
+ *    replaces the default).
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "./internalDist.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-function readCode(rel: string) {
-  return readFileSync(join(root, rel), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-}
-const textField = readCode("src/widgets/form/TextField.tsx");
-const passwordField = readCode("src/widgets/form/PasswordField.tsx");
-
-void test("TextField destructures textContentType out of rest (#988)", () => {
-  assert.match(textField, /\n {2}textContentType,/);
-  assert.match(textField, /from "tamagui"/);
-  assert.match(textField, /isWeb/);
-});
-
-void test("TextField forwards textContentType on native only; web drops it (#988)", () => {
-  assert.match(
-    textField,
-    /textContentType: isWeb \? undefined : textContentType/,
-    "web must drop textContentType; native must forward the caller's value unchanged",
-  );
-  assert.match(
-    textField,
-    /\{\.\.\.textContentTypeProps\}/,
-    "the per-platform props must reach the input",
-  );
-});
-
-void test("PasswordField defaults textContentType to password and forwards it (#988)", () => {
-  assert.match(passwordField, /textContentType = "password"/);
-  assert.match(passwordField, /textContentType=\{textContentType\}/);
-});
-
-void test("auth forms set the email field textContentType as appropriate (#988)", () => {
-  assert.match(readCode("src/views/eciperay/SignInForm.tsx"), /textContentType="username"/);
-  assert.match(readCode("src/views/eciperay/SignUpForm.tsx"), /textContentType="emailAddress"/);
-});
-
-// Runtime imports are lazy (inside the SSR tests) so the source-scan
-// tests above still run and report when the build output is missing
-// or broken, instead of the whole file failing at import time.
+// Runtime imports are lazy (inside the SSR tests) so the tests
+// still run and report when the build output is missing or
+// broken, instead of the whole file failing at import time.
 type Runtime = {
   React: typeof import("react");
   renderToString: (element: ReactNode) => string;
@@ -138,6 +101,26 @@ void test("SSR: PasswordField's default textContentType does not reach the web i
       showPasswordLabel="Show password"
       hidePasswordLabel="Hide password"
       autoComplete="password"
+    />,
+  );
+  assert.ok(!/textContentType/i.test(html), `unexpected textContentType in: ${html}`);
+  assert.ok(
+    html.includes('autoComplete="current-password"'),
+    `web keeps the translated autoComplete token in: ${html}`,
+  );
+});
+
+void test("SSR: a caller-supplied PasswordField textContentType does not reach the web input (#988)", async () => {
+  const { PasswordField } = await loadRuntime();
+  const html = await renderToHtml(
+    <PasswordField
+      label="Password"
+      value="correct horse"
+      onChangeText={() => null}
+      showPasswordLabel="Show password"
+      hidePasswordLabel="Hide password"
+      autoComplete="password"
+      textContentType="newPassword"
     />,
   );
   assert.ok(!/textContentType/i.test(html), `unexpected textContentType in: ${html}`);

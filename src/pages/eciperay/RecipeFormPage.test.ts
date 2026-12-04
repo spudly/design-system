@@ -8,205 +8,191 @@
  *
  * The contracts pinned here:
  * 1. All four pages are exported from the pages barrel index.
- * 2. RecipeFormPage is a controlled view: no state of its own, no
- *    app imports, no react-native imports — field values and
- *    change callbacks cross as props, and submission is a bare
- *    `onSubmit` intent (the host builds the recipe input).
+ * 2. RecipeFormPage is a controlled view: field values render
+ *    from props and every change/submit intent reports out
+ *    through its callback — the tag picker toggles through
+ *    `onTagIdsChange`, submission through the bare `onSubmit`.
  * 3. The image section renders RecipeImageView from the
- *    `image` data prop (the #124 view-half contract, landed in
- *    #130) with the revert affordance as its header action.
- *    The two list sections render their list views from the
- *    `ingredients` / `instructions` data props (#130, tranche
- *    T4). The sections' former render slots were removed in
- *    #683 — the data props are the only paths. Under
- *    `contentLocked` the lists do not render and the lock
- *    notice does.
- * 4. The version-diff wash is the DS fields' semantic `changed`
- *    variant (warning step 5 border / step 1 fill on TextField and
- *    TextAreaField), never page-level color props on the fields.
- * 5. Option data crosses as view-models: tag options are props —
- *    the tag picker renders as selectable Badges (Badge's
- *    selectable form); the chip groups are retired. Recipe status
- *    is removed entirely (#735): no status props, no picker.
- * 6. The shells mirror the app views: EditRecipePage /
+ *    `image` data prop (#130) and the two list sections render
+ *    their list views from the `ingredients` / `instructions`
+ *    data props (#130, tranche T4). Under `contentLocked` the
+ *    lists do not render and the lock notice does.
+ * 4. The version-diff wash crosses as the fields' semantic
+ *    `changed` prop: a field listed in `changedFields` receives
+ *    `changed` on its field element, others do not.
+ * 5. Tag options cross as view-models and render as selectable
+ *    Badges; no status picker remains (#735 — no status copy
+ *    renders anywhere in the form).
+ * 6. The scalar fields' labels are wired to their inputs: each
+ *    LabeledField element carries the field's `fieldId` and the
+ *    field element carries the matching `id`.
+ * 7. The shells mirror the app views: EditRecipePage /
  *    ManualEntryPage render their headings around the form;
- *    EditVersionPage renders the draft heading, the import banner,
- *    and the not-editable state (error + optional back link, no
- *    form).
- * 7. Stories cover the states Chromatic / Android VR capture:
- *    form Default / Empty / ContentLocked / VersionDiff, shells'
- *    Default, EditVersionPage's NotEditable.
+ *    EditVersionPage renders the draft heading, the import
+ *    banner, and the not-editable state (error + optional back
+ *    link, no form).
  *
- * Source scans, like the other page contract tests: the invariant
- * is a per-file property of the source, and the repo has no JS
- * renderer for these components (Chromatic screenshots in CI).
+ * Converted from source scans to runtime checks in #981: the
+ * hook-free pages are called directly and their returned
+ * element trees inspected, and the form and the voice-reading
+ * shell are SSR-rendered. Deleted: the no-state/no-import
+ * source scans (prop and import shape is enforced by the
+ * TypeScript build, not a test), the field widgets' `changed`
+ * variant token pins (the variant's warning-token styling is
+ * the field widgets' own visual contract, not SSR-observable —
+ * the page-level `changed` pass-through is pinned here
+ * instead), and the story source scans (story coverage is not
+ * runtime-observable). The dist `.d.ts` read below is a
+ * built-artifact read, not a source read, and stays.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+type BehaviorElement = { type: unknown; props: Record<string, unknown> };
 
-function source(dir: string, name: string) {
-  return readFileSync(join(root, "src", dir, `${name}.tsx`), "utf8");
+function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): BehaviorElement[] {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) findBehaviorElements(child, out);
+    return out;
+  }
+  const element = node as BehaviorElement;
+  if ("type" in element && "props" in element) {
+    out.push(element);
+    findBehaviorElements(element.props.children, out);
+  }
+  return out;
 }
 
-function pageSource(name: string) {
-  return source("pages/eciperay", name);
+const noop = () => {
+  /* noop */
+};
+
+function textOf(elements: BehaviorElement[]): string {
+  return JSON.stringify(elements, (_key: string, value: unknown): unknown =>
+    typeof value === "function" ? undefined : value,
+  );
 }
 
-function storySource(name: string) {
-  return readFileSync(join(root, "src", "pages", "eciperay", `${name}.stories.tsx`), "utf8");
+function hasType(elements: BehaviorElement[], type: unknown): boolean {
+  return elements.some((element) => element.type === type);
 }
 
-void test("all four B3a pages are exported from the pages barrel", () => {
-  // Source scan of the subpath index: dist/pages is not
-  // Node-importable (page components may import react-native),
-  // the same reason the other page contract tests scan source.
-  const index = readRepoFile("src/pages/index.ts");
+function hasChild(elements: BehaviorElement[], text: string): boolean {
+  return elements.some((element) => element.props.children === text);
+}
+
+function pressable(elements: BehaviorElement[], label: string): BehaviorElement | undefined {
+  return elements.find(
+    (element) => element.props.children === label && typeof element.props.onPress === "function",
+  );
+}
+
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
+function loadRuntime(): Promise<Record<string, unknown>> {
+  runtimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+    };
+    for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
+      const mod = (await import(`../../../dist/pages/eciperay/${name}.js`)) as PageModule;
+      runtime[name] = mod[name];
+    }
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return runtimePromise;
+}
+
+type PageFn = (props: Record<string, unknown>) => unknown;
+type PageModule = Record<string, unknown>;
+
+function formProps(extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    title: "Tuscan Chicken",
+    onTitleChange: noop,
+    description: "Creamy garlic chicken.",
+    onDescriptionChange: noop,
+    servings: "4",
+    onServingsChange: noop,
+    prepTimeMin: "15",
+    onPrepTimeMinChange: noop,
+    cookTimeMin: "30",
+    onCookTimeMinChange: noop,
+    sourceUrl: "https://example.com/tuscan",
+    onSourceUrlChange: noop,
+    tagOptions: [
+      { value: "weeknight", label: "Weeknight" },
+      { value: "spicy", label: "Spicy" },
+    ],
+    tagIds: ["weeknight"],
+    onTagIdsChange: noop,
+    submitLabel: "Save Changes",
+    onSubmit: noop,
+    ...extra,
+  };
+}
+
+const ingredientData = {
+  rows: [{ key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" }],
+};
+const instructionData = {
+  rows: [{ key: "sear", body: "Season the chicken and sear until golden." }],
+};
+const listData = { ingredients: ingredientData, instructions: instructionData };
+
+void test("all four B3a pages are exported from the built pages barrel", async () => {
+  const runtime = await loadRuntime();
+  const types = readRepoFile("dist/pages/index.d.ts");
   for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
-    assert.ok(index.includes(name), `${name} must be exported from src/pages/index.ts`);
-    assert.ok(
-      index.includes(`from "./eciperay/${name}.js"`),
-      `${name} must be exported from its own module`,
-    );
+    assert.equal(typeof runtime[name], "function", `${name} must be exported from the barrel`);
+    assert.match(types, new RegExp(name), `${name} must appear on the built barrel's type surface`);
   }
 });
 
-void test("RecipeFormPage is controlled: no own state, no app or react-native imports", () => {
-  const form = pageSource("RecipeFormPage");
-  assert.ok(!form.includes("useState"), "the form view must not own field state");
-  assert.ok(!form.includes("@eciperay"), "the form view must not import an app package");
-  assert.ok(!form.includes("react-native"), "the form view must not import react-native");
-  assert.ok(!form.includes("useQuery"), "the form view must not fetch");
-  for (const prop of [
-    "onTitleChange",
-    "onDescriptionChange",
-    "onServingsChange",
-    "onTagIdsChange",
-    "onSubmit",
+void test("the form renders its controlled values, labels, tag Badges, and submit label", async () => {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(React.createElement(runtime.RecipeFormPage, formProps()));
+  for (const copy of [
+    "Title",
+    "Tuscan Chicken",
+    "Description",
+    "Servings",
+    "Prep (min)",
+    "Cook (min)",
+    "Source URL",
+    "Tags",
+    "Weeknight",
+    "Spicy",
+    "Save Changes",
+    'id="recipe-title"',
+    'id="recipe-description"',
+    'id="recipe-servings"',
+    'id="recipe-prep-time"',
+    'id="recipe-cook-time"',
+    'id="recipe-source-url"',
   ]) {
-    assert.ok(form.includes(prop), `controlled contract missing ${prop}`);
+    assert.ok(html.includes(copy), `the form renders ${copy}`);
   }
-});
-
-void test("the image and list sections render from their data props, and the lock replaces the lists", () => {
-  const form = pageSource("RecipeFormPage");
-  for (const slot of [
-    "renderImageSection",
-    "renderIngredientsSection",
-    "renderInstructionsSection",
-  ]) {
-    assert.ok(!form.includes(slot), `removed slot ${slot} must not return (#683)`);
-  }
-  assert.ok(
-    form.includes("image?: RecipeFormPageImage | null"),
-    "the image data prop must be on the form's contract",
-  );
-  assert.match(
-    form,
-    /<RecipeImageView \{\.\.\.image\} headerAction=\{revertAction\("image"\)\} \/>/,
-    "the image view must render from the data prop with the revert affordance as its header action",
-  );
-  assert.ok(
-    form.includes('headerAction={revertAction("image")}'),
-    "the image view must receive the image revert affordance as its header action",
-  );
-  assert.ok(
-    form.includes("ingredients?: RecipeFormPageIngredients | null"),
-    "the ingredients data prop must be on the form's contract",
-  );
-  assert.ok(
-    form.includes("instructions?: RecipeFormPageInstructions | null"),
-    "the instructions data prop must be on the form's contract",
-  );
-  assert.match(
-    form,
-    /<RecipeIngredientListView \{\.\.\.ingredients\} \/>/,
-    "the ingredient list must render from the data prop",
-  );
-  assert.match(
-    form,
-    /<RecipeInstructionListView \{\.\.\.instructions\} \/>/,
-    "the instruction list must render from the data prop",
-  );
-  assert.ok(
-    form.includes("contentLocked ? null : ingredients ?"),
-    "the ingredient list must not render under the content lock",
-  );
-  assert.ok(
-    form.includes("contentLocked ? null : instructions ?"),
-    "the instruction list must not render under the content lock",
-  );
-  assert.ok(
-    form.includes("Ingredients and instructions are locked on the active version"),
-    "the lock notice is missing",
-  );
-});
-
-void test("the diff wash is the fields' semantic `changed` variant, defined in the field widgets", () => {
-  const form = pageSource("RecipeFormPage");
-  assert.ok(form.includes('changed={isChanged("title")}'), "title field must pass `changed`");
-  assert.ok(
-    form.includes('changed={isChanged("description")}'),
-    "description field must pass `changed`",
-  );
-  for (const [component, src] of [
-    ["TextField", source("widgets/form", "TextField")],
-    ["TextAreaField", source("widgets/form", "TextAreaField")],
-  ] as const) {
-    assert.ok(src.includes("changed: {"), `${component} must define the changed variant`);
-    assert.ok(
-      src.includes("tokens.colors.warning.warning5"),
-      `${component}'s changed variant must use the warning step-5 border`,
-    );
-    assert.ok(
-      src.includes("tokens.colors.warning.warning1"),
-      `${component}'s changed variant must use the warning step-1 fill`,
-    );
-  }
-});
-
-void test("tag options cross as view-models and pick by Badge; no status picker remains (#735)", () => {
-  const form = pageSource("RecipeFormPage");
-  // The chip retirement, as ruled on PR #320: the status picker
-  // is a ButtonRow of Button's toggle form; the tag picker is a
-  // row of selectable Badges (a tag renders as a Badge, including
-  // when it selects). The selection state derives from the same
-  // view-model props as before.
-  assert.ok(!form.includes("statusOptions"), "status options must not cross as props (#735)");
-  assert.ok(!form.includes("onStatusChange"), "status changes must not cross as props (#735)");
-  assert.ok(form.includes("tagOptions"), "tag options must cross as props");
-  assert.ok(form.includes("loadingTags"), "tag loading must cross as a prop");
-  assert.ok(
-    form.includes("selected={tagIds.includes(option.value)}"),
-    "the tag picker marks each chosen tag selected",
-  );
-  const tagMapAt = form.indexOf("tagOptions.map");
-  const tagMap = form.slice(tagMapAt, tagMapAt + 500);
-  assert.ok(tagMap.includes("<Badge"), "the tag picker renders selectable Badges");
-  assert.ok(tagMap.includes("toggleTag(option.value)"), "a tag press toggles through toggleTag");
-  assert.ok(!tagMap.includes("<Button"), "the tag picker must not render Buttons");
-  assert.ok(!form.includes("ToggleChipGroup"), "the retired chip group must not come back");
-});
-
-void test("the scalar fields' labels are wired to their inputs (web label focus)", () => {
-  const form = pageSource("RecipeFormPage");
-  // Stephen's #320 ruling: a field's web label is a real <label>
-  // whose htmlFor names the field's id, so clicking the label
-  // focuses the input. LabeledField takes the id as `fieldId`;
-  // the field itself carries the matching `id`. Each check is
-  // scoped to its own field's block (the source from one
-  // <LabeledField up to the next), so swapping two fields' ids
-  // fails the swapped pair. The Status and Tags labels head
-  // groups (ButtonRow / Badge row), not inputs, so they stay
-  // unwired.
-  const blocks = form.split("<LabeledField").slice(1);
-  const wired = [
+  assert.ok(!html.includes("Status"), "no status picker remains in the form (#735)");
+  const Form = runtime.RecipeFormPage as PageFn;
+  const elements = findBehaviorElements(Form(formProps()));
+  const wired: [string, string][] = [
     ["Title", "recipe-title"],
     ["Description", "recipe-description"],
     ["Servings", "recipe-servings"],
@@ -215,58 +201,158 @@ void test("the scalar fields' labels are wired to their inputs (web label focus)
     ["Source URL", "recipe-source-url"],
   ];
   for (const [label, id] of wired) {
-    const block = blocks.find((b) => b.includes(`label="${label}"`));
-    assert.ok(block, `${label}'s LabeledField must exist`);
-    assert.ok(
-      block.includes(`fieldId="${id}"`),
-      `${label}'s LabeledField must pass fieldId="${id}"`,
+    const labeled = elements.find(
+      (element) => element.props.label === label && element.props.fieldId === id,
     );
-    assert.ok(block.includes(`id="${id}"`), `${label}'s field must carry id="${id}"`);
+    assert.ok(labeled, `${label}'s LabeledField carries fieldId="${id}"`);
+    assert.ok(
+      findBehaviorElements(labeled.props.children).some((element) => element.props.id === id),
+      `${label}'s field carries the matching id="${id}"`,
+    );
   }
 });
 
-void test("the shells mirror the app views' chrome", () => {
-  const edit = pageSource("EditRecipePage");
-  assert.ok(edit.includes("Edit Recipe"), "EditRecipePage heading missing");
-  assert.ok(edit.includes("{children}"), "EditRecipePage must render its children (the form)");
-
-  const manual = pageSource("ManualEntryPage");
-  assert.ok(
-    manual.includes("voice.manualEntryPage.heading"),
-    "ManualEntryPage heading missing (it reads voice.manualEntryPage.heading, #539)",
+void test("pressing a tag Badge toggles it through onTagIdsChange; submit reports through onSubmit", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const tagChanges: string[][] = [];
+  let submits = 0;
+  const elements = findBehaviorElements(
+    Form(
+      formProps({
+        onTagIdsChange: (ids: string[]) => tagChanges.push(ids),
+        onSubmit: () => (submits += 1),
+      }),
+    ),
   );
-  assert.ok(manual.includes("{children}"), "ManualEntryPage must render its children (the form)");
-
-  const version = pageSource("EditVersionPage");
-  // eslint-disable-next-line no-template-curly-in-string -- expected source text intentionally contains a template literal
-  assert.ok(version.includes("Edit Draft (v${versionNumber})"), "draft heading missing");
-  // eslint-disable-next-line no-template-curly-in-string -- expected source text intentionally contains a template literal
-  assert.ok(version.includes("based on imported v${parentVersionNumber}"), "import banner missing");
-  assert.ok(
-    version.includes("This version can no longer be edited."),
-    "not-editable state missing",
+  for (const [label, selected] of [
+    ["Spicy", false],
+    ["Weeknight", true],
+  ] as const) {
+    const badge = pressable(elements, label);
+    assert.ok(badge, `${label} renders as a pressable Badge`);
+    assert.equal(
+      badge.props.selected,
+      selected,
+      selected ? "a chosen tag renders selected" : "an unchosen tag renders unselected",
+    );
+    (badge.props.onPress as () => void)();
+  }
+  assert.deepEqual(
+    tagChanges,
+    [["weeknight", "spicy"], []],
+    "pressing adds an unchosen tag and removes a chosen one through the same callback",
   );
-  assert.ok(version.includes("Back to recipe"), "not-editable back link missing");
+  const submit = pressable(elements, "Save Changes");
+  assert.ok(submit, "the submit button renders with the host's label");
+  (submit.props.onPress as () => void)();
+  assert.equal(submits, 1, "pressing submit reports the bare onSubmit intent");
 });
 
-void test("stories cover the captured states", () => {
-  const formStories = storySource("RecipeFormPage");
-  for (const story of ["Default", "Empty", "ContentLocked", "VersionDiff"]) {
-    assert.ok(
-      formStories.includes(`export const ${story}`),
-      `RecipeFormPage story ${story} missing`,
-    );
+void test("the image and list sections render from their data props; the lock replaces the lists", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const withData = findBehaviorElements(
+    Form(formProps({ image: { imagePreviewUri: "https://example.com/tuscan.jpg" }, ...listData })),
+  );
+  const imageView = withData.find((element) => element.type === runtime.RecipeImageView);
+  assert.ok(imageView, "the image view renders from the image data prop");
+  assert.equal(
+    imageView.props.imagePreviewUri,
+    "https://example.com/tuscan.jpg",
+    "the image data crosses unchanged",
+  );
+  assert.ok(
+    "headerAction" in imageView.props,
+    "the page supplies the image view's header action itself (the revert affordance)",
+  );
+  const locked = findBehaviorElements(Form(formProps({ contentLocked: true, ...listData })));
+  const IngredientList = runtime.RecipeIngredientListView;
+  const InstructionList = runtime.RecipeInstructionListView;
+  const listCases: [BehaviorElement[], unknown, boolean, string][] = [
+    [withData, IngredientList, true, "the ingredient list renders from its data prop"],
+    [withData, InstructionList, true, "the instruction list renders from its data prop"],
+    [locked, IngredientList, false, "the ingredient list does not render under the lock"],
+    [locked, InstructionList, false, "the instruction list does not render under the lock"],
+  ];
+  for (const [elements, type, expected, message] of listCases) {
+    assert.equal(hasType(elements, type), expected, message);
   }
   assert.ok(
-    storySource("EditVersionPage").includes("export const NotEditable"),
-    "EditVersionPage NotEditable story missing",
+    textOf(locked).includes("Ingredients and instructions are locked on the active version"),
+    "the lock notice renders in the lists' place",
   );
-  for (const shell of ["EditRecipePage", "ManualEntryPage", "EditVersionPage"]) {
-    const stories = storySource(shell);
-    assert.ok(stories.includes("export const Default"), `${shell} Default story missing`);
-    assert.ok(
-      stories.includes("<RecipeFormPage"),
-      `${shell} stories must compose the real form inside the shell`,
-    );
+});
+
+void test("the diff wash crosses as the fields' semantic `changed` prop", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const changed = findBehaviorElements(Form(formProps({ changedFields: ["title"] })));
+  const cases: [string, boolean, string][] = [
+    ["recipe-title", true, "a field in changedFields receives `changed`"],
+    ["recipe-description", false, "a field outside changedFields receives no wash"],
+  ];
+  for (const [id, expected, message] of cases) {
+    const field = changed.find((element) => element.props.id === id);
+    assert.ok(field, `the field with id="${id}" renders`);
+    assert.equal(field.props.changed, expected, message);
   }
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(
+    plain.find((element) => element.props.id === "recipe-title")?.props.changed,
+    false,
+    "no field is washed without changedFields",
+  );
+});
+
+void test("the shells mirror the app views' chrome, including the not-editable state", async () => {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const formBody = React.createElement("span", null, "form body");
+
+  const EditRecipe = runtime.EditRecipePage as PageFn;
+  const editElements = findBehaviorElements(EditRecipe({ children: formBody }));
+  assert.ok(hasChild(editElements, "Edit Recipe"), "EditRecipePage renders its heading");
+  assert.ok(hasChild(editElements, "form body"), "EditRecipePage renders its children");
+
+  const manualHtml = await renderToHtml(
+    React.createElement(runtime.ManualEntryPage, null, formBody),
+  );
+  assert.ok(
+    manualHtml.includes("Manual Entry"),
+    "ManualEntryPage's heading reads voice.manualEntryPage.heading (#539)",
+  );
+  assert.ok(manualHtml.includes("form body"), "ManualEntryPage renders its children (the form)");
+
+  const EditVersion = runtime.EditVersionPage as PageFn;
+  const versionElements = findBehaviorElements(
+    EditVersion({
+      versionNumber: 3,
+      showImportBanner: true,
+      parentVersionNumber: 2,
+      children: formBody,
+    }),
+  );
+  const versionText = textOf(versionElements);
+  assert.ok(versionText.includes("Edit Draft (v3)"), "the draft heading carries the version");
+  assert.ok(versionText.includes("based on imported v2"), "the import banner names the parent");
+  assert.ok(versionText.includes("form body"), "the editable shell renders its children");
+
+  const elements = findBehaviorElements(
+    EditVersion({
+      versionNumber: 3,
+      notEditable: true,
+      backHref: "/recipes/1",
+      children: formBody,
+    }),
+  );
+  const text = textOf(elements);
+  assert.ok(text.includes("This version can no longer be edited."), "the not-editable error");
+  assert.ok(!text.includes("form body"), "the locked version's form never mounts");
+  const backLink = elements.find((element) => element.props.href === "/recipes/1");
+  assert.ok(backLink, "the back link carries the host's href (#248)");
+  assert.equal(backLink.props.children, "Back to recipe");
+  const noBack = findBehaviorElements(EditVersion({ versionNumber: 3, notEditable: true }));
+  assert.ok(!hasChild(noBack, "Back to recipe"), "the back link renders only with a backHref");
 });

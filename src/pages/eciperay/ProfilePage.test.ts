@@ -22,73 +22,181 @@
  *    a failed load has no section data — while the
  *    static chrome (title, Legal, Sign Out) renders as
  *    usual, as in the `loading` state (#874).
- * 5. The LoadError story pins the state for Storybook
- *    QA and the visual-regression captures.
  *
- * Source scans, like the other page contract tests: the
- * invariant is a per-file property of the source, and
- * the repo has no JS renderer for these components
- * (Chromatic screenshots in CI). Comments are stripped
- * before scanning so prose cannot satisfy the patterns.
+ * Converted from source scans to runtime checks in #981:
+ * the page is called directly and the element tree it
+ * returns is inspected, and the error state is SSR-rendered
+ * — the Alert's severity/message/actions, the sections'
+ * suppression, and the surviving static chrome ARE the
+ * rendered contract, observable without reading source.
+ * Deleted: the prop-type source pins (types are enforced
+ * by the TypeScript build, not a test) and the LoadError
+ * story source scan (story coverage is not
+ * runtime-observable). The dist `.d.ts` read below is a
+ * built-artifact read, not a source read, and stays.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { readRepoFile } from "../../../test/sourceRead.js";
 
-function readCode(path: string) {
-  return readFileSync(join(root, path), "utf8")
-    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+type BehaviorElement = { type: unknown; props: Record<string, unknown> };
+
+function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): BehaviorElement[] {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) findBehaviorElements(child, out);
+    return out;
+  }
+  const element = node as BehaviorElement;
+  if ("type" in element && "props" in element) {
+    out.push(element);
+    findBehaviorElements(element.props.children, out);
+  }
+  return out;
 }
 
-const page = readCode("src/pages/eciperay/ProfilePage.tsx");
-const stories = readCode("src/pages/eciperay/ProfilePage.stories.tsx");
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
+function loadRuntime(): Promise<Record<string, unknown>> {
+  runtimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const page = (await import("../../../dist/pages/eciperay/ProfilePage.js")) as Record<
+      string,
+      unknown
+    >;
+    const subscriptionView =
+      (await import("../../../dist/views/eciperay/SubscriptionView.js")) as Record<string, unknown>;
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+      ProfilePage: page.ProfilePage,
+      SubscriptionView: subscriptionView.SubscriptionView,
+    };
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return runtimePromise;
+}
 
-void test("the props carry the load-error message and retry intent (#987)", () => {
-  assert.ok(
-    page.includes("errorMessage?: string | null;"),
-    "errorMessage must be an optional string-or-null prop (null/absent renders no error state)",
-  );
-  assert.ok(
-    page.includes("onRetry?: () => void;"),
-    "onRetry must be an optional bare callback — the retry intent crosses as data, not rendered UI",
-  );
+type ProfilePageFn = (props: Record<string, unknown>) => unknown;
+
+const failureMessage = "Couldn't load your profile. Please try again.";
+
+void test("ProfilePage is exported from the built pages barrel (#987)", async () => {
+  const runtime = await loadRuntime();
+  assert.equal(typeof runtime.ProfilePage, "function");
+  const types = readRepoFile("dist/pages/index.d.ts");
+  assert.match(types, /ProfilePage/);
 });
 
-void test("the error state renders an error Alert with a Retry action (#987)", () => {
-  assert.match(page, /import \{ Alert \} from "\.\.\/\.\.\/widgets\/feedback\/Alert\.js";/);
-  assert.match(
-    page,
-    /<Alert\s+severity="error"\s+message=\{errorMessage\}/,
-    "the error renders as an error Alert carrying the host's message",
-  );
-  assert.match(
-    page,
-    /actions: \[\{ label: "Retry", onPress: onRetry \}\]/,
-    "the Alert's Retry action reports the host's onRetry intent",
-  );
+void test("the error state renders an error Alert carrying the message and a Retry action reporting onRetry (#987)", async () => {
+  const runtime = await loadRuntime();
+  const Page = runtime.ProfilePage as ProfilePageFn;
+  let retries = 0;
+  const onRetry = () => {
+    retries += 1;
+  };
+  const tree = Page({
+    onSignOut: () => {
+      /* noop */
+    },
+    errorMessage: failureMessage,
+    onRetry,
+  });
+  const alert = findBehaviorElements(tree).find((element) => element.type === runtime.Alert);
+  assert.ok(alert, "the error state renders the shared Alert");
+  assert.equal(alert.props.severity, "error", "the Alert carries the error severity");
+  assert.equal(alert.props.message, failureMessage, "the Alert carries the host's message");
+  const actions = alert.props.actions as { label: string; onPress: () => void }[];
+  assert.equal(actions.length, 1, "the Alert carries exactly the Retry action");
+  assert.equal(actions[0].label, "Retry");
+  assert.equal(actions[0].onPress, onRetry, "the Retry action reports the host's onRetry intent");
+  actions[0].onPress();
+  assert.equal(retries, 1, "pressing Retry fires onRetry");
 });
 
-void test("the error state replaces the sections but keeps the static chrome (#987)", () => {
-  assert.ok(page.includes("const hasLoadError = !!errorMessage;"), "the error state is derived from the message");
-  for (const section of ["subscription", "nutritionGoals", "accessTokens", "showLess", "authorDisplay", "familySharing", "feedbackPreferenceSection", "transfer", "accountData"]) {
+void test("without onRetry the error Alert carries no action; with no message no Alert renders (#987)", async () => {
+  const runtime = await loadRuntime();
+  const Page = runtime.ProfilePage as ProfilePageFn;
+  const base = {
+    onSignOut: () => {
+      /* noop */
+    },
+  };
+  const noRetry = Page({ ...base, errorMessage: failureMessage });
+  const alert = findBehaviorElements(noRetry).find((element) => element.type === runtime.Alert);
+  assert.ok(alert, "the error Alert still renders without a retry intent");
+  assert.equal(alert.props.actions, undefined, "no Retry action renders without onRetry");
+  for (const props of [{ ...base }, { ...base, errorMessage: null }]) {
+    const tree = Page(props);
     assert.ok(
-      page.includes(`!hasLoadError && ${section} ?`),
-      `${section} must not render in the load-error state — a failed load has no section data`,
+      !findBehaviorElements(tree).some((element) => element.type === runtime.Alert),
+      "null/absent errorMessage renders no error state",
     );
   }
-  const alertAt = page.indexOf('<Alert');
-  const legalAt = page.indexOf("<LegalSection");
-  assert.ok(alertAt !== -1 && legalAt > alertAt, "the Legal section (static chrome) still renders after the error Alert");
-  assert.ok(page.includes("Sign Out"), "Sign Out (static chrome) still renders in the error state");
 });
 
-void test("stories cover the load-error state (#987)", () => {
-  assert.match(stories, /export const LoadError: Story = \{/, "a LoadError story pins the state");
-  assert.ok(stories.includes('errorMessage="Couldn\'t load your profile. Please try again."'), "the story supplies a failure message");
-  assert.ok(stories.includes("onRetry="), "the story supplies the retry intent");
+void test("the error state replaces the sections but keeps the static chrome (#987)", async () => {
+  const runtime = await loadRuntime();
+  const Page = runtime.ProfilePage as ProfilePageFn;
+  const base = {
+    onSignOut: () => {
+      /* noop */
+    },
+    subscription: {},
+    legalLinks: [{ label: "Privacy Policy", href: "/privacy" }],
+  };
+  const errorTree = Page({ ...base, errorMessage: failureMessage });
+  const errorElements = findBehaviorElements(errorTree);
+  assert.ok(
+    !errorElements.some((element) => element.type === runtime.SubscriptionView),
+    "a failed load renders no section views — it has no section data",
+  );
+  const loadedTree = Page(base);
+  assert.ok(
+    findBehaviorElements(loadedTree).some((element) => element.type === runtime.SubscriptionView),
+    "the same section data renders when there is no load error",
+  );
+  const renderedText = new Set(
+    errorElements
+      .map((element) => element.props.children)
+      .filter((child): child is string => typeof child === "string"),
+  );
+  assert.ok(renderedText.has("Profile"), "the title (static chrome) still renders");
+  assert.ok(renderedText.has("Sign Out"), "Sign Out (static chrome) still renders");
+  assert.ok(
+    errorElements.some((element) => element.props.href === "/privacy"),
+    "the Legal links (static chrome) still render",
+  );
+});
+
+void test("the SSR error state carries the alert role, the message, Retry, and the chrome (#987)", async () => {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.ProfilePage, {
+      onSignOut: () => {
+        /* noop */
+      },
+      errorMessage: failureMessage,
+      onRetry: () => {
+        /* noop */
+      },
+    }),
+  );
+  assert.ok(html.includes('role="alert"'), "the error severity carries the alert role");
+  assert.ok(html.includes(failureMessage), "the host's failure message renders");
+  assert.ok(html.includes("Retry"), "the Retry action renders");
+  assert.ok(html.includes("Profile"), "the title renders in the error state");
+  assert.ok(html.includes("Sign Out"), "Sign Out renders in the error state");
 });

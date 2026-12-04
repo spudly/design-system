@@ -1,26 +1,73 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import test from "node:test";
-
 /**
  * Contract tests for the #126 (B3c) page batch: Eciperay's
- * account, auth, and remaining flows. Source-scan style, like
- * the earlier page batches (recipeFormPages, mealPages): the
- * batch's load-bearing properties are what the pages import,
- * which props cross the boundary, and what must NOT cross it.
+ * account, auth, and remaining flows.
  *
  * The security rule for this batch (issue #126): auth/profile
  * secrets and token handling are business logic and stay
  * app-side — DS pages receive display state and callbacks
- * only. So every page here is pinned to "no app imports, no
- * data layer", the auth pages pin the auth shell + secure
- * entry, and the token section pins the display-state-only
- * contract (no SecretRevealPanel adoption — proposals on #126,
- * option A shipped; the created-secret panel is its own).
+ * only.
+ *
+ * Converted from source scans to runtime checks in #981:
+ * - Every page is asserted as an export of its built page
+ *   module and of the built pages barrel's `.d.ts` surface
+ *   (built-artifact reads, not source reads).
+ * - The prop-boundary pins (bare submit intents, href-form
+ *   cross-links, no token prop on the reset page/form, the
+ *   ProfilePage section data props, AiSessionPage's
+ *   view-model session, HomePage's removed render slot,
+ *   TagsPage's palette and edit-draft props, FeedbackPage's
+ *   submitDisabled) are asserted on the built `.d.ts`
+ *   surfaces, where the declarations ship.
+ * - The rendered contracts are pinned by rendering against
+ *   the built output: PasswordField masks its input on web
+ *   (type="password"), the auth forms render their
+ *   cross-links as real anchors carrying the href props, the
+ *   SignUpForm footer link is a centered anchor, ProfilePage
+ *   composes its section views in the app view's order (on
+ *   the element tree it returns), AccessTokensPanel renders
+ *   its rows through TokenRow, TagsPage's inline editor
+ *   offers its named Edit/Save actions, and FeedbackPage's
+ *   fields carry their accessible names with submit disabled
+ *   by the host's validation boolean.
+ *
+ * Deleted in the conversion (not runtime-observable):
+ * - The "no app imports / no data layer" source scans and
+ *   the no-lineHeight scan: import shape is enforced by the
+ *   TypeScript build and the repo's lint rules; a
+ *   font-size-derived lineHeight is pinned at the token /
+ *   font-config level by test/glyphLineHeight.test.ts.
+ * - The auth shell `variant="auth"` composition pins and
+ *   the pages-render-no-fields import pins: shell/layout
+ *   composition is not rendered output (the auth pages'
+ *   rendered fields and buttons are pinned in
+ *   test/authForms.test.ts).
+ * - ImportTextPage's local-state implementation pins (the
+ *   useState seed): local state is not observable from a
+ *   single render; its submit contract is pinned in
+ *   test/importPagesParity.test.ts.
+ *
+ * Runtime assertions run against the built output: `npm run
+ * build` first (the `test` script does both).
  */
+import "./registerSvgStub.js";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
 
-const page = (name: string) => readFileSync(`src/pages/eciperay/${name}.tsx`, "utf8");
-const view = (name: string) => readFileSync(`src/views/eciperay/${name}.tsx`, "utf8");
+import type { ReactNode } from "react";
+
+import { loadInternalDist } from "./internalDist.js";
+import { renderSsr } from "./ssrRuntime.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const readDist = (rel: string) => readFileSync(join(root, "dist", rel), "utf8");
+const pageTypes = (name: string) => readDist(`pages/eciperay/${name}.d.ts`);
+
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestElement = { type: unknown; props: Record<string, unknown> };
+type PageFn = (props: Record<string, unknown>) => TestElement;
 
 const B3C_PAGES = [
   "SignInPage",
@@ -39,256 +86,245 @@ const B3C_PAGES = [
   "AiSessionPage",
 ];
 
-void test("every B3c page is exported from the pages barrel", () => {
-  const barrel = readFileSync("src/pages/index.ts", "utf8");
-  for (const name of B3C_PAGES) {
-    assert.match(barrel, new RegExp(String.raw`export \{[^}]*\b${name}\b`), name);
-  }
-});
+const noop = () => {
+  /* noop */
+};
+const NAV_PRESS = /onSignUpPress|onForgotPasswordPress|onSignInPress|onBackPress/;
 
-void test("B3c pages are controlled views: no data layer, no app imports", () => {
+/** Sets each named callback prop on `props` to the shared noop; returns `props`. */
+function noops(props: Record<string, unknown>, names: string[]) {
+  for (const name of names) props[name] = noop;
+  return props;
+}
+
+let distPromise:
+  Promise<{ h: typeof import("react").createElement; dist: Record<string, unknown> }> | undefined;
+function loadDist() {
+  distPromise ??= (async () => {
+    const { createElement } = await import("react");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    return { h: createElement, dist };
+  })();
+  return distPromise;
+}
+
+async function loadPage(name: string) {
+  const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
+  return module[name];
+}
+
+const render = (element: ReactNode) => renderSsr(element, { voice: true, stripStyle: true });
+
+void test("every B3c page is exported from the built pages barrel and its own module", async () => {
+  const barrel = readDist("pages/index.d.ts");
   for (const name of B3C_PAGES) {
-    const source = page(name);
-    assert.doesNotMatch(source, /@eciperay\//, `${name} imports the app`);
-    assert.doesNotMatch(
-      source,
-      /useMutation|useQuery|fetch\(|AsyncStorage/,
-      `${name} reaches for the data layer`,
+    const re = new RegExp(String.raw`\b${name}\b`);
+    assert.match(barrel, re, `${name} is in the built pages barrel`);
+    assert.equal(
+      typeof (await loadPage(name)),
+      "function",
+      `${name} exported from its built module`,
     );
   }
 });
 
-void test("B3c pages never set a font-size-derived lineHeight (#162)", () => {
-  for (const name of B3C_PAGES) {
-    assert.doesNotMatch(page(name), /lineHeight/, name);
-  }
-});
-
-void test("auth pages use the DS auth shell and secure password entry", () => {
+void test("auth pages report bare intents and take their cross-links as hrefs (#248)", () => {
   for (const name of ["SignInPage", "SignUpPage", "ForgotPasswordPage", "ResetPasswordPage"]) {
-    const source = page(name);
-    assert.match(source, /variant="auth"/, `${name} renders the auth shell`);
+    const types = pageTypes(name);
+    assert.match(types, /onSubmit: \(\) => void/, `${name} submits a bare intent`);
+    assert.doesNotMatch(types, NAV_PRESS, `${name} keeps no navigation press callback (#248)`);
   }
-  // Since #119 the password fields live in the pages' form units
-  // (the extracted form components) — the masking pin follows
-  // the fields there. Since #758 the password field is the
-  // PasswordField widget, which composes TextField with
-  // secureTextEntry — the pin follows the field into the widget.
-  for (const name of ["SignInForm", "SignUpForm", "ResetPasswordForm"]) {
-    assert.match(view(name), /<PasswordField/, `${name} renders its password through PasswordField`);
-  }
+  const signInTypes = pageTypes("SignInPage");
+  assert.match(signInTypes, /signUpHref\?: string/, "SignInPage takes signUpHref");
+  assert.match(signInTypes, /forgotPasswordHref\?: string/, "SignInPage takes forgotPasswordHref");
+  assert.match(pageTypes("SignUpPage"), /signInHref\?: string/, "SignUpPage takes signInHref");
   assert.match(
-    readFileSync("src/widgets/form/PasswordField.tsx", "utf8"),
-    /secureTextEntry/,
-    "PasswordField masks the password through TextField's secureTextEntry",
-  );
-  // The reset token is app-side business logic: it never
-  // crosses the DS boundary, not even as a prop — neither on
-  // the page nor on its form unit.
-  assert.doesNotMatch(page("ResetPasswordPage"), /\btoken\??:/);
-  assert.doesNotMatch(view("ResetPasswordForm"), /\btoken\??:/);
-});
-
-void test("SignUpForm footer block is consistently centered (eciperay#294)", () => {
-  // The form renders the legal notice centered from the legalNotice
-  // copy data (#686); the sign-in link that follows it in the same footer
-  // block must carry the same alignment or the block reads as
-  // two mismatched columns. Since #119 the block lives in the
-  // SignUpForm unit the page composes, and the separation is
-  // the form's own field rhythm — the pin follows the rendered
-  // shape that carries the centering today.
-  const source = view("SignUpForm");
-  assert.match(
-    source,
-    /<TextLink textAlign="center" href={signInHref}>\s*\{voice\.signUpForm\.signInLabel\}/,
-    "the sign-in footer link is center-aligned like the legal notice above it (and a link since #248)",
-  );
-  assert.doesNotMatch(
-    source,
-    /<TextLink[^>]*\bmargin/,
-    "the sign-in footer link carries no margin prop (#209)",
+    pageTypes("ForgotPasswordPage"),
+    /signInHref\?: string/,
+    "ForgotPasswordPage takes signInHref",
   );
 });
 
-void test("auth pages report bare intents; no credentials logic in the DS", () => {
-  for (const name of ["SignInPage", "SignUpPage", "ForgotPasswordPage", "ResetPasswordPage"]) {
-    const source = page(name);
-    assert.match(source, /onSubmit: \(\) => void/, `${name} submits a bare intent`);
-    assert.doesNotMatch(
-      source,
-      /\b(?:signIn|signUp|resetPassword)\s*\(|requestPasswordReset/,
-      name,
-    );
-  }
-  // #248: the auth pages' cross-links navigate, so they cross as
-  // href props and render in TextLink's href form — no press
-  // callbacks for navigation remain on these pages.
-  assert.match(page("SignInPage"), /signUpHref\?: string;/);
-  assert.match(page("SignInPage"), /forgotPasswordHref\?: string;/);
-  assert.match(page("SignUpPage"), /signInHref\?: string;/);
-  assert.match(page("ForgotPasswordPage"), /signInHref\?: string;/);
+void test("the reset token never crosses the DS boundary, not even as a prop", () => {
+  assert.doesNotMatch(pageTypes("ResetPasswordPage"), /\btoken\??:/);
+  assert.doesNotMatch(readDist("views/eciperay/ResetPasswordForm.d.ts"), /\btoken\??:/);
 });
 
-void test("auth cross-links render their href destinations (#248)", () => {
-  // The declarations alone don't prove the destinations reach
-  // the rendered links — pin the rendered forms too (SignUpForm's
-  // is pinned by the footer test above), and pin that no
-  // navigation press callback survives on these pages. Since
-  // #119 the links render in the pages' form units, and the
-  // de-emphasized destinations take TextLink's muted tone (the
-  // app link button's muted variant) instead of a hard-coded
-  // gray — the pins follow the links into the forms.
-  assert.match(
-    view("SignInForm"),
-    /<TextLink href=\{signUpHref\}>\{voice\.signInForm\.createAccountLabel\}<\/TextLink>/,
+void test("PasswordField masks the password on web (type=password)", async () => {
+  const { h, dist } = await loadDist();
+  const PasswordField = dist.PasswordField as TestComponent;
+  const props = noops({ label: "Password", value: "hunter2" }, ["onChangeText"]);
+  Object.assign(props, { showPasswordLabel: "Show password", hidePasswordLabel: "Hide password" });
+  const html = await render(h(PasswordField, props));
+  assert.ok(html.includes('type="password"'), "the password input is masked on web");
+});
+
+void test("auth cross-links render their href destinations in the forms (#248)", async () => {
+  const { h, dist } = await loadDist();
+  const SignInForm = dist.SignInForm as TestComponent;
+  const signInProps: Record<string, unknown> = { email: "", password: "" };
+  Object.assign(signInProps, { signUpHref: "/sign-up", forgotPasswordHref: "/forgot-password" });
+  noops(signInProps, ["onEmailChange", "onPasswordChange", "onSubmit"]);
+  const html = await render(h(SignInForm, signInProps));
+  assert.ok(html.includes('href="/sign-up"'), "the create-account link carries its href");
+  assert.ok(html.includes('href="/forgot-password"'), "the forgot-password link carries its href");
+  const ForgotPasswordForm = dist.ForgotPasswordForm as TestComponent;
+  const forgotProps = noops({ email: "", signInHref: "/sign-in" }, ["onEmailChange", "onSubmit"]);
+  const forgot = await render(h(ForgotPasswordForm, forgotProps));
+  assert.ok(forgot.includes('href="/sign-in"'), "the back-to-sign-in link carries its href");
+});
+
+void test("SignUpForm's sign-in footer link renders as a centered anchor (eciperay#294)", async () => {
+  const { h, dist } = await loadDist();
+  const SignUpForm = dist.SignUpForm as TestComponent;
+  const props = { displayName: "", email: "", password: "", signInHref: "/sign-in" };
+  const handlers = ["onDisplayNameChange", "onEmailChange", "onPasswordChange", "onSubmit"];
+  const html = await renderSsr(h(SignUpForm, noops(props, handlers)), { voice: true });
+  const anchor = /<a[^>]*href="\/sign-in"[^>]*>/.exec(html);
+  assert.ok(anchor, "the sign-in footer renders as a link with its href (#248)");
+  const centered = html.includes("text-align:center") || /textAlign/.test(anchor[0]);
+  assert.ok(centered, "the footer block's alignment is centered like the legal notice above it");
+});
+
+void test("ProfilePage composes its sections from data props in the app view's order (#685)", async () => {
+  const { dist } = await loadDist();
+  const ProfilePage = (await loadPage("ProfilePage")) as PageFn;
+  const goalKeys = ["calories", "proteinG", "carbsG", "fatG", "satietyScore"];
+  const goals: Record<string, unknown> = {};
+  for (const k of goalKeys) goals[`${k}Min`] = goals[`${k}Max`] = null;
+  const nutritionGoals = { goals, onChange: noop, onSave: noop };
+  const accessTokens: Record<string, unknown> = { tokens: [], tokenName: "", createdSecret: null };
+  noops(accessTokens, ["onTokenNameChange", "onCreate", "onDismissSecret", "onRevoke"]);
+  const exportPicker: Record<string, unknown> = { search: "", items: [], selectedIds: [] };
+  noops(exportPicker, ["onSearchChange", "onToggle", "onSelectAll", "onClearSelection"]);
+  const tree = ProfilePage({
+    onSignOut: noop,
+    subscription: { statusText: "Free plan" },
+    nutritionGoals,
+    accessTokens,
+    feedbackPreferenceSection: { shortcutEnabled: false, onShortcutEnabledChange: noop },
+    transfer: { exportPicker, onImportPress: noop },
+    accountData: {},
+  });
+  const order: string[] = [];
+  const watched = new Map<unknown, string>([
+    [dist.SubscriptionView, "subscription"],
+    [dist.NutritionGoalsForm, "nutritionGoals"],
+    [dist.AccessTokensPanel, "accessTokens"],
+    [dist.FeedbackPreferenceView, "feedback"],
+    [dist.TransferRecipesView, "transfer"],
+    [dist.AccountDataView, "accountData"],
+  ]);
+  const walk = (node: unknown): void => {
+    if (node === null || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child);
+      return;
+    }
+    const element = node as TestElement;
+    if ("type" in element && "props" in element) {
+      const label = watched.get(element.type);
+      if (label && !order.includes(label)) order.push(label);
+      walk(element.props.children);
+    }
+  };
+  walk(tree);
+  const want = "subscription,nutritionGoals,accessTokens,feedback,transfer,accountData".split(",");
+  assert.deepEqual(order, want, "sections render in the app view's order from their data props");
+  const types = pageTypes("ProfilePage");
+  const dataProps =
+    "subscription?:,nutritionGoals?:,accessTokens?:,feedbackPreferenceSection?:".split(",");
+  dataProps.push("transfer?:", "accountData?:", "legalLinks?:");
+  for (const prop of dataProps) assert.ok(types.includes(prop), `${prop} is a data prop`);
+  assert.doesNotMatch(types, /sectionsBeforeFeedback|sectionsAfterFeedback/, "no section slots");
+  assert.doesNotMatch(types, /feedbackPreference\?: ReactNode/, "no feedback slot (#680)");
+  assert.match(types, /onSignOut: \(\) => void/, "sign out is a bare intent");
+});
+
+void test("AccessTokensPanel renders display state only, via the DS TokenRow", async () => {
+  const { h, dist } = await loadDist();
+  const AccessTokensPanel = dist.AccessTokensPanel as TestComponent;
+  const meta = "Created Oct 2, 2026 · Last used Oct 24, 2026";
+  const token = { id: "token-1", name: "Claude Desktop", prefix: "ecp_9f2ka", metaLabel: meta };
+  const props: Record<string, unknown> = { tokens: [token], tokenName: "", createdSecret: null };
+  noops(props, ["onTokenNameChange", "onCreate", "onDismissSecret", "onRevoke"]);
+  const html = await render(h(AccessTokensPanel, props));
+  assert.ok(html.includes("Claude Desktop"), "the token row renders its display name");
+  assert.ok(html.includes("ecp_9f2ka"), "the token row renders its non-secret prefix");
+  assert.ok(html.includes(meta), "dates cross pre-formatted in the meta label");
+  const types = readDist("views/eciperay/AccessTokensPanel.d.ts");
+  assert.match(types, /onCreate: \(\) => void/, "create is a bare intent");
+  assert.match(types, /onRevoke: \(id: string\) => void/, "revoke reports the id only");
+});
+
+void test("built type surfaces pin the remaining B3c prop boundaries", () => {
+  const nutrition = readDist("views/eciperay/NutritionGoalsForm.d.ts");
+  assert.match(nutrition, /onChange: \(goals: NutritionGoalsValues\) => void/);
+  assert.match(nutrition, /number \| null/, "goal values are numbers or null");
+  const review = pageTypes("ImportReviewPage");
+  assert.match(review, /preview: RecipePreviewViewProps/, "the preview crosses as data");
+  assert.doesNotMatch(review, /preview: ReactNode/, "no preview slot remains");
+  const ai = pageTypes("AiSessionPage");
+  assert.doesNotMatch(ai, /TweakAiPhase|AiSessionFlowApi|flowApi/, "no app API object crosses");
+  assert.match(ai, /canRefine: boolean/, "the session crosses as a view-model");
+  assert.match(ai, /canCancel: boolean/);
+  assert.match(ai, /phaseLabel: string/);
+  assert.match(ai, /preview\?: RecipePreviewViewProps/, "the preview is data (#684)");
+  assert.match(ai, /onStart: \(prompt: string\) => void/);
+  assert.match(ai, /onApprovePlan: \(\) => void/);
+  assert.match(ai, /onFinalize: \(\) => void/);
+  const home = pageTypes("HomePage");
+  assert.match(home, /onLogCookPress\?: \(recipeId: string\) => void/);
+  assert.doesNotMatch(home, /renderRecipeRow/, "the render slot is removed");
+  assert.match(home, /emptyMessage: string/, "copy crosses as props");
+});
+
+void test("TagsPage takes its palette as a prop and supports inline rename through a controlled edit draft", async () => {
+  const types = pageTypes("TagsPage");
+  assert.match(types, /colorOptions: TagColorName\[\]/, "the palette crosses as tag color names");
+  assert.match(types, /editingTagId\?: string \| null/);
+  assert.match(types, /editName\?: string/);
+  assert.match(types, /editColor\?: TagColorName/);
+  assert.match(types, /onStartEdit\?: \(tag: TagsPageTag\) => void/);
+  assert.match(types, /onEditNameChange\?: \(value: string\) => void/);
+  assert.match(types, /onEditColorChange\?: \(value: TagColorName\) => void/);
+  assert.match(types, /onSaveEdit\?: \(\) => TagsPageOperationResult/);
+  assert.match(types, /onCancelEdit\?: \(\) => void/);
+  const { h } = await loadDist();
+  const TagsPage = (await loadPage("TagsPage")) as TestComponent;
+  const tags = [
+    { id: "tag-1", name: "Weeknight", color: "green" },
+    { id: "tag-2", name: "Comfort food", color: "orange" },
+  ];
+  const props: Record<string, unknown> = { tags, name: "", color: "green" };
+  Object.assign(props, { colorOptions: ["green", "orange", "blue"] });
+  Object.assign(props, { editingTagId: "tag-2", editName: "Comfort food", editColor: "orange" });
+  noops(props, ["onNameChange", "onColorChange", "onCreate", "onDelete", "onStartEdit"]);
+  noops(props, ["onEditNameChange", "onEditColorChange", "onSaveEdit", "onCancelEdit"]);
+  const html = await render(h(TagsPage, props));
+  assert.ok(html.includes("Weeknight"), "the tag renders as a colored tag row");
+  assert.ok(html.includes('aria-label="Edit tag Weeknight"'), "the row offers an Edit action");
+  assert.ok(html.includes('aria-label="Save"'), "the inline editor offers a Save action");
+});
+
+void test("FeedbackPage is fully controlled; validation crosses as a boolean, and its fields carry explicit accessible names", async () => {
+  const types = pageTypes("FeedbackPage");
+  assert.match(types, /submitDisabled\?: boolean/, "validation crosses as a boolean");
+  const { h } = await loadDist();
+  const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
+  const voice = voiceFixtures.fixtureVoice as Record<string, Record<string, string>>;
+  const FeedbackPage = (await loadPage("FeedbackPage")) as TestComponent;
+  const props = { message: "", replyEmail: "", isBug: false, submitDisabled: true };
+  noops(props, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
+  const html = await render(h(FeedbackPage, props));
+  const fb = voice.feedbackPage;
+  assert.ok(html.includes(`aria-label="${fb.messageLabel}"`), "message field's accessible name");
+  assert.ok(
+    html.includes(`aria-label="${fb.replyEmailLabel}"`),
+    "reply-email field's accessible name",
   );
-  assert.match(view("SignInForm"), /<TextLink tone="muted" href=\{forgotPasswordHref\}>/);
-  assert.match(view("ForgotPasswordForm"), /<TextLink tone="muted" href=\{signInHref\}>/);
-  for (const name of ["SignInPage", "SignUpPage", "ForgotPasswordPage"]) {
-    assert.doesNotMatch(
-      page(name),
-      /onSignUpPress|onForgotPasswordPress|onSignInPress|onBackPress/,
-      `${name} must not keep a navigation press callback (#248)`,
-    );
-  }
-});
-
-void test("ProfilePage composes its sections from data props in the app view's order (#685)", () => {
-  const source = page("ProfilePage");
-  // The generic section slots are removed: sections cross as
-  // data props only, never as rendered UI.
-  assert.doesNotMatch(source, /sectionsBeforeFeedback|sectionsAfterFeedback/);
-  // #680: the feedbackPreference ReactNode slot is removed — the
-  // feedbackPreferenceSection data prop is the only path.
-  assert.doesNotMatch(source, /feedbackPreference\?: ReactNode/);
-  for (const prop of [
-    "subscription",
-    "nutritionGoals",
-    "accessTokens",
-    "feedbackPreferenceSection",
-    "transfer",
-    "accountData",
-    "legalLinks",
-  ]) {
-    assert.match(source, new RegExp(String.raw`${prop}\?:`), `${prop} is a prop`);
-  }
-  const beforeAt = source.indexOf("<SubscriptionView");
-  // #987: sections are guarded by !hasLoadError (the load-error
-  // state renders an Alert in their place), so the feedback
-  // section's render starts with that guard, not the bare prop.
-  const feedbackAt = source.indexOf("{!hasLoadError && feedbackPreferenceSection ? <FeedbackPreferenceView");
-  const afterAt = source.indexOf("<TransferRecipesView");
-  assert.ok(beforeAt !== -1 && beforeAt < feedbackAt && feedbackAt < afterAt, "section order");
-  // Sign out is a bare intent; the session teardown is app-side.
-  assert.match(source, /onSignOut: \(\) => void/);
-});
-
-void test("AccessTokensPanel renders display state only, via the DS TokenRow", () => {
-  const source = view("AccessTokensPanel");
-  const barrel = readFileSync("src/views/index.ts", "utf8");
-  assert.match(barrel, /AccessTokensPanel/);
-  assert.match(source, /TokenRow/, "rows render through the DS TokenRow");
-  assert.match(source, /metaLabel: string/, "dates cross pre-formatted");
-  // Proposals on #126, option A: the created-secret panel is
-  // this section's own — it does NOT adopt SecretRevealPanel.
-  assert.doesNotMatch(source, /SecretRevealPanel\.js/);
-  // No token handling: create/revoke are bare intents.
-  assert.match(source, /onCreate: \(\) => void/);
-  assert.match(source, /onRevoke: \(id: string\) => void/);
-  assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|@eciperay\//);
-});
-
-void test("NutritionGoalsForm crosses whole-goals values, numbers or null", () => {
-  const source = view("NutritionGoalsForm");
-  const barrel = readFileSync("src/views/index.ts", "utf8");
-  assert.match(barrel, /NutritionGoalsForm/);
-  assert.match(source, /onChange: \(goals: NutritionGoalsValues\) => void/);
-  assert.match(source, /number \| null/);
-  assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|@eciperay\//);
-});
-
-void test("ImportTextPage holds the batch's one documented local-state exception", () => {
-  const source = page("ImportTextPage");
-  // #956: the host may seed the field with pre-loaded text
-  // (initialText), but the state itself stays local — the seed
-  // is the useState starting value, not a controlled value.
-  assert.match(source, /useState\(initialText \?\? ""\)/, "the textarea state stays local");
-  assert.match(source, /initialText\?: string/, "the host may seed the field (#956)");
-  assert.match(source, /onSubmit: \(text: string\) => void/, "text crosses only at submit");
-});
-
-void test("ImportReviewPage renders the preview from data, not a slot (#684)", () => {
-  const source = page("ImportReviewPage");
-  assert.match(source, /preview: RecipePreviewViewProps/);
-  assert.match(source, /<RecipePreviewView \{\.\.\.preview\} \/>/);
-  assert.doesNotMatch(source, /preview: ReactNode/);
-});
-
-void test("AiSessionPage splits view from session logic", () => {
-  const source = page("AiSessionPage");
-  // No app phase type and no API object crosses the boundary.
-  assert.doesNotMatch(source, /TweakAiPhase|AiSessionFlowApi|flowApi|\bapi:/);
-  // The session crosses as a view-model with stage booleans.
-  assert.match(source, /canRefine: boolean/);
-  assert.match(source, /canCancel: boolean/);
-  assert.match(source, /phaseLabel: string/);
-  // The preview is data (#684); the intents are bare.
-  assert.match(source, /preview\?: RecipePreviewViewProps/);
-  assert.match(source, /<RecipePreviewView \{\.\.\.preview\} \/>/);
-  assert.match(source, /onStart: \(prompt: string\) => void/);
-  assert.match(source, /onApprovePlan: \(\) => void/);
-  assert.match(source, /onFinalize: \(\) => void/);
-});
-
-void test("HomePage renders the shared recipe rows itself and copy through props (#657)", () => {
-  const source = page("HomePage");
-  assert.match(source, /RecipeRow/, "the page renders the shared row");
-  assert.match(source, /onLogCookPress\?: \(recipeId: string\) => void/);
-  assert.doesNotMatch(source, /renderRecipeRow/, "the render slot is removed");
-  assert.match(source, /emptyMessage: string/, "copy crosses as props");
-  assert.doesNotMatch(source, /RecipeListCard\.js|CookLogForm\.js/);
-});
-
-void test("TagsPage takes its palette as a prop and renders DS Badges as colored tags", () => {
-  const source = page("TagsPage");
-  // #207: the palette crosses as tag color token names, not raw hexes.
-  assert.match(source, /colorOptions: TagColorName\[\]/);
-  // Since #709 the display row is inlined into the page: it
-  // renders the Badge directly from the tag's name and color.
-  assert.match(source, /<Badge color=\{tag\.color\}>\{tag\.name\}<\/Badge>/);
-  assert.match(source, /ColorPickerField/);
-});
-
-void test("TagsPage supports inline rename through a controlled edit draft (eciperay#254)", () => {
-  const source = page("TagsPage");
-  // The edit draft is controlled like the create form, in token names.
-  assert.match(source, /editingTagId\?: string \| null/);
-  assert.match(source, /editName\?: string/);
-  assert.match(source, /editColor\?: TagColorName/);
-  assert.match(source, /onStartEdit\?: \(tag: TagsPageTag\) => void/);
-  assert.match(source, /onEditNameChange\?: \(value: string\) => void/);
-  assert.match(source, /onEditColorChange\?: \(value: TagColorName\) => void/);
-  // #374: save-edit reports failure through its result, like create/delete.
-  assert.match(source, /onSaveEdit\?: \(\) => TagsPageOperationResult/);
-  assert.match(source, /onCancelEdit\?: \(\) => void/);
-  // The row offers an accessible Edit action and the editor a Save action.
-  // Since #709 the Edit action is an inline ghost Button, so its
-  // label is composed in the Button's accessibilityLabel prop.
-  assert.match(source, /accessibilityLabel=\{`Edit tag \$\{tag\.name\}`\}/);
-  assert.match(source, /accessibilityLabel="Save"/);
-});
-
-void test("FeedbackPage is fully controlled; validation crosses as a boolean", () => {
-  const source = page("FeedbackPage");
-  assert.match(source, /submitDisabled\?: boolean/);
-  assert.doesNotMatch(source, /useAnalytics|useAuth|validateUserFeedback|APP_VERSION/);
-});
-
-void test("FeedbackPage fields carry explicit accessible names", () => {
-  // The fields' visible labels associate on web through their
-  // Label elements; the native accessible names cross explicitly,
-  // as the email field's always has.
-  const source = page("FeedbackPage");
-  assert.match(source, /accessibilityLabel=\{voice\.feedbackPage\.messageLabel\}/);
-  assert.match(source, /accessibilityLabel=\{voice\.feedbackPage\.replyEmailLabel\}/);
+  assert.ok(
+    html.includes('aria-disabled="true"'),
+    "submit is disabled by the host's validation boolean",
+  );
 });

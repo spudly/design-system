@@ -2,45 +2,90 @@
  * Contract test for RecipeOverviewPanel
  * (spudly/design-system#119), a recipe's overview header block —
  * hero image, metadata badge, title, status badge, description,
- * — shared by the two recipe surfaces, which each
+ * tag row — shared by the two recipe surfaces, which each
  * carried it inline before it moved here. Its invariants: the
  * hero renders only with an image (through Thumbnail's hero
  * frame), the status badge is the shared Badge fed a tone and
  * label the caller resolved from its own status vocabulary (the
  * panel owns no status map — status words are caller data, #119
- * dedupe), and the stats compose the MetadataBadge with
- * conditional Prep and Cook parts. Since #974 the panel renders
- * no tag row (the page renders tags below the instructions). Since #364 the title
+ * dedupe), the stats compose the MetadataBadge with
+ * conditional Prep and Cook parts. Since #974 the panel
+ * renders no tag row (the page renders tags below the
+ * instructions). Since #364 the title
  * also carries Text's `heading` treatment (level-1 heading
  * semantics on web); since #974 the blocks render in the visual
  * direction's order (hero, ONE meta pill, title, description)
  * and the title takes the heading variant's own serif display
- * treatment with no instance overrides — both pinned below
- * together with the check that neither recipe surface gains a
- * second level-1 heading.
+ * treatment with no instance overrides.
  *
- * Source scan plus a dist export check, like the other component
- * contract tests. The dist import needs the harness's
- * react-native-svg stub registered first, so this file imports
- * registerSvgStub.ts before anything else.
+ * Converted from source scans to runtime checks in #981: the
+ * panel is SSR-rendered with fixture data/voice and the
+ * rendered HTML is asserted — block order, the composed meta
+ * pill, the conditional blocks, the caller-resolved status
+ * badge, the absent tag row, and the level-1 heading are all
+ * observable in the output. Deleted: the Text source scan
+ * pinning the heading-variant-to-level-1 mapping (that
+ * mapping is Text's own contract, pinned by Text's tests),
+ * the lineHeight scan and the fontWeight/gray instance-override
+ * scans (styling internals are not runtime-observable in SSR
+ * output), and the inline tag-tint scan (an implementation
+ * detail; the absent tag row is pinned instead). The
+ * second-level-1-heading check converts to counting `<h1>`
+ * elements in the guest RecipeDetailPage's rendered output.
+ * The dist `.d.ts` read below is a built-artifact read, not
+ * a source read, and stays.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
+function loadRuntime(): Promise<Record<string, unknown>> {
+  runtimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
+      string,
+      unknown
+    >;
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+      RecipeDetailPage: page.RecipeDetailPage,
+    };
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return runtimePromise;
+}
 
-const panelSource = readRepoFile("src/views/eciperay/RecipeOverviewPanel.tsx");
+const fullProps: Record<string, unknown> = {
+  imageUrl: "https://example.com/tuscan.jpg",
+  title: "Tuscan Chicken",
+  description: "Creamy garlic chicken with sun-dried tomatoes.",
+  servingsLabel: "4",
+  prepTimeLabel: "15m",
+  cookTimeLabel: "30m",
+  statusTone: "accent",
+  statusLabel: "Family favorite",
+  tags: [{ id: "tag-1", name: "Weeknight", color: "blue" }],
+};
 
-const panelCode = panelSource
-  .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-  .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+async function renderPanel(props: Record<string, unknown>): Promise<string> {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  return renderToHtml(React.createElement(runtime.RecipeOverviewPanel, props));
+}
 
 void test("RecipeOverviewPanel is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
@@ -56,132 +101,122 @@ void test("RecipeOverviewPanel's types are type-only exports from the built comp
   assert.match(types, /RecipeOverviewPanelProps/);
 });
 
-void test("the panel composes the shared building blocks with its conditional content", () => {
-  assert.match(panelCode, /\{imageUrl \? \(/, "the hero renders only with an imageUrl");
-  assert.match(panelCode, /<Thumbnail src=\{imageUrl\} \/>/, "the hero is Thumbnail's hero frame");
-  assert.match(panelCode, /\{description \? \(/, "the description renders only when present");
-  assert.match(
-    panelCode,
-    /<MetadataBadge parts=\{metadataParts\} \/>/,
-    "the stats render through the shared MetadataBadge (#743)",
-  );
-  assert.match(
-    panelCode,
-    /`(?:\$\{voice\.recipeOverviewPanel\.servingsLabel\} \$\{servingsLabel\})`/,
-    "the servings part composes the voice label with the value",
-  );
-  assert.match(
-    panelCode,
-    /prepTimeLabel \? `\$\{voice\.recipeOverviewPanel\.prepLabel\} \$\{prepTimeLabel\}` : undefined/,
-    "the Prep part exists only with a prep time",
-  );
-  assert.match(
-    panelCode,
-    /cookTimeLabel \? `\$\{voice\.recipeOverviewPanel\.cookLabel\} \$\{cookTimeLabel\}` : undefined/,
-    "the Cook part exists only with a cook time",
-  );
-  assert.ok(
-    !panelCode.includes("TagList"),
-    "no tag row renders in the panel (#974 — the guest page renders its tags below the instructions, owner parity)",
-  );
-  assert.ok(!panelCode.includes("{tag.color}22"), "no inline tag tint");
-});
-
-void test("the blocks render in the visual direction's order: hero, meta pill, title, description (#974)", () => {
-  // #974 (Stephen, 2026-12-03): the first screen is dominated by
-  // the hero photo with title + meta visible — the ONE quiet
-  // meta pill renders directly under the hero, before the
-  // title, exactly as the owner form's overview composes it.
+void test("the blocks render in the visual direction's order: hero, meta pill, title, description (#974)", async () => {
+  const html = await renderPanel(fullProps);
   const sequence = [
-    "<Thumbnail src={imageUrl} />",
-    "<MetadataBadge parts={metadataParts} />",
-    '<Text variant="heading">{title}</Text>',
-    "<Text>{description}</Text>",
+    "https://example.com/tuscan.jpg",
+    "Servings 4 • Prep 15m • Cook 30m",
+    "Tuscan Chicken",
+    "Creamy garlic chicken with sun-dried tomatoes.",
   ];
   let lastAt = -1;
   for (const marker of sequence) {
-    const at = panelCode.indexOf(marker);
+    const at = html.indexOf(marker);
     assert.ok(
       at > lastAt,
-      `overview blocks must render in direction order: ${marker} after the previous`,
+      `overview blocks render in direction order: ${marker} after the previous`,
     );
     lastAt = at;
   }
 });
 
-void test("the title carries level-1 heading semantics in the serif display treatment (#364, #974)", () => {
-  // The title Text takes the `heading` variant — the level-1
-  // treatment — with NO instance overrides (#974): the variant's
-  // registered `display` family (serif under Warm Harvest, the
-  // design brief's cookbook title face), its display weight
-  // scale, and the theme text ink govern the rendering, matching
-  // the owner form's `display`-variant title. The pre-#974
-  // fontSize/fontWeight/color props pinned a smaller raw-gray
-  // numeric-bold rendering and must not come back.
-  assert.match(
-    panelCode,
-    /<Text variant="heading">\{title\}<\/Text>/,
-    "the title is a bare heading-variant Text (the variant owns its treatment)",
-  );
+void test("the meta pill composes the voice labels with the values, Prep and Cook only when present", async () => {
+  const full = await renderPanel(fullProps);
   assert.ok(
-    !panelCode.includes("fontWeight.bold"),
-    "the title must not pin a raw numeric bold weight over the display scale",
+    full.includes("Servings 4 • Prep 15m • Cook 30m"),
+    "the stats render as one pill joining servings, prep, and cook parts",
   );
+  const servingsOnly = await renderPanel({
+    title: "Tuscan Chicken",
+    servingsLabel: "4",
+    tags: [],
+  });
+  assert.ok(servingsOnly.includes("Servings 4"), "the servings part always renders");
+  assert.ok(!servingsOnly.includes("Prep"), "no Prep part renders without a prep time");
+  assert.ok(!servingsOnly.includes("Cook"), "no Cook part renders without a cook time");
+});
+
+void test("optional content is omitted cleanly: no hero, description, or tag row without its data", async () => {
+  const html = await renderPanel({ title: "Tuscan Chicken", servingsLabel: "4", tags: [] });
+  assert.ok(!html.includes("tuscan.jpg"), "no hero renders without an imageUrl");
   assert.ok(
-    !panelCode.includes("gray10"),
-    "the title must not pin a raw gray ramp color over the theme text ink",
+    !html.includes("Creamy garlic chicken"),
+    "no description renders when none is supplied",
+  );
+  assert.ok(!html.includes("Weeknight"), "no tag row renders with no tags");
+  const loaded = await renderPanel(fullProps);
+  assert.ok(
+    !loaded.includes("Weeknight"),
+    "no tag row renders even with tags supplied (#974 — the page renders tags below the instructions)",
+  );
+});
+
+void test("the title carries level-1 heading semantics (#364, #974)", async () => {
+  const html = await renderPanel(fullProps);
+  const h1At = html.indexOf("<h1");
+  assert.ok(h1At !== -1, "the title renders as a level-1 heading on web");
+  assert.ok(
+    html.slice(h1At, html.indexOf("</h1>", h1At)).includes("Tuscan Chicken"),
+    "the level-1 heading is the recipe title",
+  );
+  assert.equal(html.split("<h1").length - 1, 1, "the panel renders exactly one level-1 heading");
+});
+
+void test("no recipe surface gains a second level-1 heading from the panel (#364)", async () => {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, {
+      state: "ready",
+      viewer: "signedOut",
+      overview: {
+        title: "Tuscan Chicken",
+        servingsLabel: "4",
+        tags: [],
+      },
+      ctas: { variant: "signedOut" },
+      onSignUpPress: () => {
+        /* noop */
+      },
+      onClonePress: () => {
+        /* noop */
+      },
+      onGetAppPress: () => {
+        /* noop */
+      },
+      ingredients: {
+        servings: 4,
+        onServingsChange: () => {
+          /* noop */
+        },
+        scaleValue: "1",
+        onScaleChange: () => {
+          /* noop */
+        },
+        ingredients: [],
+      },
+      instructions: { instructions: [] },
+    }),
   );
   assert.equal(
-    panelCode.match(/variant="heading"/g)?.length,
+    html.split("<h1").length - 1,
     1,
-    "the panel renders exactly one heading-variant Text (its title)",
+    "the guest form's sole level-1 heading is the panel's title",
   );
-  // Pin the variant's semantics against Text itself: the
-  // `heading` variant maps to heading level 1.
-  const textSource = readRepoFile("src/widgets/data/Text.tsx");
-  assert.match(
-    textSource,
-    /variant === "heading" \|\| variant === "title" \|\| variant === "formTitle" \|\| variant === "display"\s*\?\s*1/,
-    "Text maps the heading variant to heading level 1",
-  );
+  assert.ok(html.includes("Tuscan Chicken"), "the guest overview renders through the panel");
 });
 
-void test("no recipe surface gains a second level-1 heading from the panel (#364)", () => {
-  const pagesDir = join(here, "../../..", "src", "pages");
-  const readCode = (name: string) =>
-    readFileSync(join(pagesDir, name), "utf8")
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-  // Since #757 the merged RecipeDetailPage composes the panel
-  // in its guest branch and renders no level-1 heading variant
-  // of its own there — the panel's title is the guest form's
-  // sole level-1 heading (its section headings are
-  // SectionHeading, level 2).
-  const detailCode = readCode("eciperay/RecipeDetailPage.tsx");
-  assert.match(detailCode, /<RecipeOverviewPanel/);
+void test("the status badge renders the caller-resolved tone and label, only with a label", async () => {
+  const withStatus = await renderPanel(fullProps);
+  assert.ok(withStatus.includes("Family favorite"), "the caller's status label renders");
+  const withoutStatus = await renderPanel({
+    title: "Tuscan Chicken",
+    servingsLabel: "4",
+    tags: [],
+  });
   assert.ok(
-    !/variant="(heading|title|formTitle)"/.test(detailCode),
-    "RecipeDetailPage renders no level-1 heading variant besides the panel's title",
+    !withoutStatus.includes("Family favorite"),
+    "no badge renders when the caller supplies no status label (#735)",
   );
-  // The owner form does not compose the panel; its inline
-  // overview title already carries level-1 semantics through
-  // the `display` variant, so it is untouched by this change.
-  assert.match(detailCode, /<Text variant="display">\{title\}<\/Text>/);
-});
-
-void test("the status badge is the shared Badge fed caller-resolved tone and label", () => {
-  assert.match(
-    panelCode,
-    /<Badge tone=\{statusTone \?\? "neutral"\}>\{statusLabel\}<\/Badge>/,
-    "the badge is the shared Badge with the caller's tone and label",
-  );
-  assert.ok(
-    panelCode.includes("statusLabel ? ("),
-    "the badge renders only when the caller supplies a status label (#735)",
-  );
-  assert.ok(
-    !panelCode.includes("STATUS_BADGES"),
-    "the panel owns no status vocabulary — the caller resolves its statuses to tone/label",
-  );
-  assert.ok(!panelCode.includes("lineHeight"), "the panel must not set lineHeight");
 });

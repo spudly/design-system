@@ -10,331 +10,252 @@
  * stepping is no longer the only way to reach a large batch.
  *
  * The contract:
- * 1. NumberStepper gains an additive `layout` prop; "inline" renders
- *    label + stepper on ONE row, "stacked" (the default) keeps the
- *    original label-above form for existing consumers.
- * 2. The stepper's value box is a fixed width (spacing[10]) so a
- *    digit-count change never shifts the + button.
- * 3. The scale selector is PresetValueSelector (#119 dedupe — the
- *    Button-based successor to the retired chip group): ONE
- *    non-wrapping row of equal-width toggle Buttons (Button's
- *    `selected` form), presets plus a Custom slot.
- * 4. Both recipe panels use both controls: servings inline, scale
- *    as the PresetValueSelector beside its label, in one controls
- *    block above the ingredient rows.
- * 5. NumberStepper gains an additive `editable` prop (default
- *    false): the value renders as an editable numeric field —
- *    `keyboardType`/`inputMode` numeric (a text input on web, NOT
- *    `type="number"`: browsers add native spin buttons to number
- *    inputs, duplicating the stepper's own −/+ buttons, #181) — whose
- *    entry commits on blur/submit, snapped to the step and clamped
- *    to min/max; an empty or non-numeric entry commits nothing.
- *    The panel passes `editable`, so servings takes any typed
- *    number through the same onServingsChange handler.
- * 6. The selector's Custom slot: pressing it swaps it in place for
- *    a number input; committing a positive entry applies it
- *    through the same onChange (arbitrary scales like "4" or
- *    "2.5"), an invalid entry commits nothing, and a non-preset
- *    value renders the Custom button selected showing that value
- *    (the page's formatCustomValue appends the multiplier sign).
- *    Pressing a preset leaves custom editing.
- * 7. Commit timing (#315): the custom entry commits on submit,
- *    and on blur only when focus leaves the selector entirely.
- *    A blur whose focus lands inside the group (web: the blur
- *    event's relatedTarget is contained by the group element)
- *    ends the edit WITHOUT committing, so a preset press that
- *    follows applies its own value instead of being swallowed
- *    or overridden by the draft; on native, where blur carries
- *    no relatedTarget, a preset's onPressIn ahead of the blur
- *    suppresses that blur's commit the same way.
+ * 1. NumberStepper's value is directly enterable when a caller
+ *    passes `editable`: the value renders as a numeric TEXT field
+ *    (not `type="number"` — browsers add native spin buttons to
+ *    number inputs, duplicating the stepper's own −/+ buttons,
+ *    #181); without `editable` the value is read-only text.
+ * 2. The stepper's −/+ buttons are named from the label
+ *    ("Decrease Servings" / "Increase Servings") unless the
+ *    caller overrides the names through the accessibility-label
+ *    props.
+ * 3. The scale selector is PresetValueSelector (#119 dedupe):
+ *    one row of preset toggle buttons plus a Custom slot; a
+ *    non-preset value renders the Custom slot showing the
+ *    formatted applied value (the page's formatCustomValue
+ *    appends the multiplier sign).
+ * 4. Both recipe panels use both controls on the same handlers:
+ *    the owner form's details panel and the guest form's shared
+ *    ingredients panel render the inline Servings stepper and
+ *    the Scale selector with the DS-owned preset set
+ *    (½× / 1× / 2× / 3× plus Custom).
  *
- * Source-pinning test in the style of RecipeDetailPage.test.ts;
- * run via `npm test` (which builds first).
+ * Converted from source scans to runtime checks in #981: the
+ * controls and both page forms are SSR-rendered from the built
+ * output and the rendered HTML is asserted. Deleted: the
+ * fixed-width / flex-share / no-wrap layout pins (styling
+ * geometry is not runtime-observable in SSR output), the
+ * typed-entry commit pins (snapping, clamping, invalid-entry
+ * rejection — committing requires driving blur/submit events
+ * through a DOM interaction harness the repo does not have),
+ * and the #315 blur-guard internals (relatedTarget containment
+ * and the native press-in suppression are interaction state,
+ * not rendered output).
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { readRepoFile } from "../../../test/sourceRead.js";
+let runtimePromise: Promise<Record<string, unknown>> | undefined;
+function loadRuntime(): Promise<Record<string, unknown>> {
+  runtimePromise ??= (async () => {
+    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
+    const reactModule = (await import("react")) as { default: unknown };
+    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
+    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
+    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
+    const { loadInternalDist } = await import("../../../test/internalDist.js");
+    const dist: Record<string, unknown> = await loadInternalDist();
+    const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
+      string,
+      unknown
+    >;
+    const runtime: Record<string, unknown> = {
+      React,
+      renderToString: serverModule.renderToString,
+      TamaguiProvider,
+      ...dist,
+      RecipeDetailPage: page.RecipeDetailPage,
+    };
+    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
+    return runtime;
+  })();
+  return runtimePromise;
+}
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const stepper = readRepoFile("src/widgets/form/NumberStepper.tsx");
-const selector = readRepoFile("src/widgets/form/PresetValueSelector.tsx");
-const page = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
-// RecipeDetailPage's guest-mode ingredients section is the shared
-// library panel since the #331 extraction, so its control pins scan
-// the panel source (the page wires its view-model into the panel;
-// src/pages/eciperay/RecipeDetailPage.test.ts pins that wiring).
-const ingredientsPanel = readFileSync(
-  join(root, "src/views/eciperay/RecipeIngredientsPanel.tsx"),
-  "utf8",
-);
+async function renderElement(component: unknown, props: Record<string, unknown>): Promise<string> {
+  const runtime = await loadRuntime();
+  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
+  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  return renderToHtml(React.createElement(component, props));
+}
 
-void test("NumberStepper layout is additive with stacked as the default", () => {
-  assert.match(stepper, /layout\?: "stacked" \| "inline";/, "layout prop is declared");
-  assert.match(stepper, /layout = "stacked"/, "stacked stays the default");
-  assert.match(stepper, /layout === "inline"/, "the inline branch renders");
+const scaleOptions = [
+  { value: "0.5", label: "½×" },
+  { value: "1", label: "1×" },
+  { value: "2", label: "2×" },
+  { value: "3", label: "3×" },
+];
+
+void test("NumberStepper renders its label, value, and label-generated button names", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.NumberStepper, {
+    label: "Servings",
+    layout: "inline",
+    value: 4,
+    min: 1,
+    onChange: () => {
+      /* noop */
+    },
+  });
+  assert.ok(html.includes("Servings"), "the label renders");
+  assert.ok(html.includes("4"), "the current value renders");
+  assert.ok(html.includes("Decrease Servings"), "the − button is named from the label");
+  assert.ok(html.includes("Increase Servings"), "the + button is named from the label");
+  assert.ok(
+    !html.includes("<input"),
+    "without `editable` the value is read-only text, not a field",
+  );
 });
 
-void test("the stepper value box is fixed-width so digit changes cannot shift the buttons", () => {
-  assert.match(
-    stepper,
-    /minWidth=\{tokens\.spacing\[10\]\}/,
-    "value display pins minWidth to spacing[10]",
-  );
-  assert.ok(!stepper.includes("spacing[8]"), "the old narrower value box is gone");
+void test("NumberStepper button names accept accessibility-label overrides", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.NumberStepper, {
+    label: "Servings",
+    value: 4,
+    onChange: () => {
+      /* noop */
+    },
+    decreaseAccessibilityLabel: "Fewer servings",
+    increaseAccessibilityLabel: "More servings",
+  });
+  assert.ok(html.includes("Fewer servings"), "the decrease override wins");
+  assert.ok(html.includes("More servings"), "the increase override wins");
+  assert.ok(!html.includes("Decrease Servings"), "the generated name is replaced, not added");
 });
 
-void test("PresetValueSelector renders one non-wrapping row of toggle buttons, presets at equal width", () => {
-  assert.ok(!selector.includes('flexWrap="wrap"'), "the row never wraps");
-  assert.match(
-    selector,
-    /selected=\{value === option\.value\}/,
-    "each preset is a toggle button carrying its selected state",
-  );
-  assert.match(selector, /grow/, "the buttons flex to equal shares of the row");
-  assert.equal(
-    selector.split("flexBasis={0}").length - 1,
-    2,
-    "equal shares need the zero basis on both grow buttons (presets and Custom — Button's grow default is content-sized for wrapping rows)",
-  );
-  // #327: the custom slot's share is deliberately wider than a
-  // preset's — at the old quarter share (flex 0.25 of the row,
-  // level with one preset) the slot was ~68px at the ~430px VR
-  // capture width and the "Custom" label wrapped mid-word.
-  assert.match(selector, /grow=\{0\.35\}/, "the custom slot keeps its widened share (#327)");
+void test("editable NumberStepper renders a numeric text input, never a number input (#181)", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.NumberStepper, {
+    label: "Servings",
+    layout: "inline",
+    value: 4,
+    min: 1,
+    editable: true,
+    onChange: () => {
+      /* noop */
+    },
+  });
+  assert.ok(html.includes("<input"), "the editable value renders as a field");
+  assert.ok(html.includes('type="text"'), "web renders an input[type=text]");
+  assert.ok(!html.includes('type="number"'), "web must not render an input[type=number] (#181)");
+  assert.ok(html.includes('inputmode="numeric"'), "the field asks for the numeric keyboard");
 });
 
-void test("the ingredients panels use the inline stepper and the PresetValueSelector", () => {
-  for (const [name, source, servingsPattern, scalePattern] of [
-    [
-      "RecipeDetailPage",
-      page,
-      /<NumberStepper\s+label="Servings"\s+layout="inline"/,
-      /<PresetValueSelector\s+label="Scale"\s+options=\{SCALE_OPTIONS\}\s+value=\{view\.scaleValue\}\s+onChange=\{view\.onScaleChange\}/,
-    ],
-    [
-      "RecipeDetailPage guest mode (via RecipeIngredientsPanel)",
-      ingredientsPanel,
-      /<NumberStepper\s+label=\{panelVoice\.servingsLabel\}\s+layout="inline"/,
-      /<PresetValueSelector\s+label=\{panelVoice\.scaleLabel\}\s+options=\{SCALE_OPTIONS\}\s+value=\{view\.scaleValue\}\s+onChange=\{view\.onScaleChange\}/,
-    ],
-  ]) {
-    assert.match(
-      source,
-      servingsPattern,
-      `${name}: servings renders inline (label beside the stepper)`,
-    );
-    assert.match(
-      source,
-      scalePattern,
-      `${name}: scale renders as the preset-or-custom selector on the same handlers`,
-    );
-    // The contract is unchanged: the same handlers feed both controls.
-    assert.match(
-      source,
-      /onChange=\{view\.onServingsChange\}/,
-      `${name}: servings handler unchanged`,
-    );
+void test("PresetValueSelector renders the presets and the Custom slot, the preset selected", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.PresetValueSelector, {
+    label: "Scale",
+    options: scaleOptions,
+    value: "1",
+    onChange: () => {
+      /* noop */
+    },
+    customLabel: "Custom",
+    customAccessibilityLabel: "Custom scale",
+    formatCustomValue: (custom: string) => `${custom}×`,
+  });
+  for (const label of ["Scale", "½×", "1×", "2×", "3×", "Custom"]) {
+    assert.ok(html.includes(label), `the selector renders ${label}`);
+  }
+  assert.ok(html.includes("Custom scale"), "the custom slot carries its accessible name");
+});
+
+void test("a non-preset scale renders the Custom slot showing the formatted applied value", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.PresetValueSelector, {
+    label: "Scale",
+    options: scaleOptions,
+    value: "4",
+    onChange: () => {
+      /* noop */
+    },
+    customLabel: "Custom",
+    customAccessibilityLabel: "Custom scale",
+    formatCustomValue: (custom: string) => `${custom}×`,
+  });
+  assert.ok(html.includes("4×"), "the selected custom button shows the applied value (e.g. 4×)");
+});
+
+function ownerProps(): Record<string, unknown> {
+  return {
+    state: "ready",
+    overview: {
+      title: "Tuscan Chicken",
+      servingsLabel: "4",
+      cookingHref: "/recipes/1/cook",
+      tags: [],
+    },
+    ingredients: {
+      servings: 4,
+      onServingsChange: () => {
+        /* noop */
+      },
+      scaleValue: "1",
+      onScaleChange: () => {
+        /* noop */
+      },
+      ingredients: [],
+    },
+    instructions: { instructions: [] },
+    history: { cookLogs: [] },
+    nutrition: {
+      state: "unavailable",
+      onEstimatePress: () => {
+        /* noop */
+      },
+    },
+  };
+}
+
+void test("the owner form renders the inline editable Servings stepper and the Scale selector", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, ownerProps());
+  assert.ok(html.includes("Servings"), "the servings stepper renders in the details panel");
+  assert.ok(html.includes("Decrease Servings"), "the stepper's buttons are named from its label");
+  assert.ok(html.includes("<input"), "the page's servings stepper is directly editable");
+  assert.ok(html.includes("Scale"), "the scale selector renders beside its label");
+  for (const label of ["½×", "1×", "2×", "3×", "Custom"]) {
+    assert.ok(html.includes(label), `the page's scale preset set includes ${label}`);
   }
 });
 
-void test("NumberStepper editable is additive, off by default, and renders a numeric text input", () => {
-  assert.match(stepper, /editable\?: boolean;/, "editable prop is declared");
-  assert.match(stepper, /editable = false/, "direct entry is off by default");
-  // #181: NOT type="number" — browsers render native spin buttons inside
-  // a number input, duplicating the stepper's own −/+ buttons. A text
-  // input with a numeric inputMode keeps direct entry without them; the
-  // commit path parses/snaps/clamps the typed text itself.
-  assert.doesNotMatch(stepper, /type="number"/, "web must not render an input[type=number]");
-  assert.match(stepper, /type="text"/, "web renders an input[type=text]");
-  assert.match(
-    stepper,
-    /keyboardType="numeric"/,
-    "native renders the numeric keyboard (keyboardType)",
-  );
-  assert.match(stepper, /inputMode="numeric"/, "inputMode is numeric");
-  assert.match(
-    stepper,
-    /width=\{tokens\.spacing\[16\]\}/,
-    "the editable box is fixed-width (spacing[16]) so buttons never shift",
-  );
-});
-
-void test("NumberStepper button names accept accessibility-label overrides, generated names by default", () => {
-  assert.match(
-    stepper,
-    /decreaseAccessibilityLabel\?: string;/,
-    "decrease override prop is declared",
-  );
-  assert.match(
-    stepper,
-    /increaseAccessibilityLabel\?: string;/,
-    "increase override prop is declared",
-  );
-  assert.match(
-    stepper,
-    /decreaseAccessibilityLabel \?\? \(label \? `Decrease \$\{label\}` : "Decrease value"\)/,
-    "the override wins; the generated Decrease name is the fallback",
-  );
-  assert.match(
-    stepper,
-    /increaseAccessibilityLabel \?\? \(label \? `Increase \$\{label\}` : "Increase value"\)/,
-    "the override wins; the generated Increase name is the fallback",
-  );
-});
-
-void test("the stepper commits typed entries snapped and clamped, and ignores invalid ones", () => {
-  assert.match(stepper, /const parsed = Number\(draft\.trim\(\)\);/, "the entry is parsed");
-  assert.match(
-    stepper,
-    /if \(draft\.trim\(\) === ""\) \{\s+setDraft\(null\);\s+return;/,
-    'an empty entry commits nothing (Number("") is 0, so it needs its own guard)',
-  );
-  assert.match(
-    stepper,
-    /if \(!Number\.isFinite\(parsed\)\) \{\s+return;/,
-    "non-numeric entries commit nothing",
-  );
-  assert.match(
-    stepper,
-    /Math\.round\(parsed \/ step\) \* step/,
-    "the entry snaps to the step grid",
-  );
-  assert.match(stepper, /next = Math\.max\(min, next\);/, "the entry clamps to min");
-  assert.match(stepper, /next = Math\.min\(max, next\);/, "the entry clamps to max");
-  assert.match(stepper, /onBlur=\{commitDraft\}/, "the entry commits on blur");
-  assert.match(stepper, /onSubmitEditing=\{commitDraft\}/, "the entry commits on submit");
-  assert.match(
-    stepper,
-    /value=\{draft \?\? String\(value\)\}/,
-    "the field shows the draft while editing and the value otherwise",
-  );
-});
-
-void test("the ingredients panel makes servings directly editable", () => {
-  assert.match(
-    page,
-    /<NumberStepper\s+label="Servings"\s+layout="inline"\s+value=\{view\.servings\}\s+min=\{1\}\s+onChange=\{view\.onServingsChange\}\s+editable\s*\/>/,
-    "servings passes editable to the stepper (direct entry, same handler)",
-  );
-});
-
-void test("the selector's Custom slot turns into a number input in place", () => {
-  assert.match(page, /const CUSTOM_SCALE_LABEL = "Custom";/, "the custom button label is Custom");
-  assert.match(
-    page,
-    /customAccessibilityLabel="Custom scale"/,
-    "the custom control is labelled through the selector",
-  );
-  assert.match(selector, /\{isCustomEditing \? \(/, "the input replaces the button while editing");
-  assert.match(
-    selector,
-    /keyboardType="decimal-pad"/,
-    "the custom scale input uses the decimal keypad (fractions allowed)",
-  );
-  assert.match(
-    selector,
-    /onPress=\{startCustomEdit\}/,
-    "pressing the Custom button starts editing",
-  );
-  assert.match(selector, /type="number"/, "web renders an input[type=number] for the custom scale");
-});
-
-void test("committing a custom scale applies any positive multiplier and ignores invalid entries", () => {
-  assert.match(selector, /const parsed = Number\(customDraft\.trim\(\)\);/, "the entry is parsed");
-  assert.match(
-    selector,
-    /if \(Number\.isFinite\(parsed\) && parsed > 0\) \{\s+onChange\(String\(parsed\)\);/,
-    "a positive entry (e.g. 4 or 2.5) applies through onChange; else nothing commits",
-  );
-  assert.match(
-    selector,
-    /onBlur=\{handleCustomBlur\}/,
-    "blur goes through the within-group guard before it can commit",
-  );
-  assert.match(selector, /onSubmitEditing=\{commitCustom\}/, "the custom entry commits on submit");
-});
-
-void test("on web, blurring the custom editor to inside the group does not commit (#315)", () => {
-  assert.match(
-    selector,
-    /const groupRef = useRef<TamaguiElement>\(null\);/,
-    "the selector keeps a ref on its group element",
-  );
-  assert.match(selector, /<GroupRow\s+ref=\{groupRef\}/, "the group element carries the ref");
-  assert.match(
-    selector,
-    /const relatedTarget = blurEvent\.relatedTarget \?\? blurEvent\.nativeEvent\?\.relatedTarget;/,
-    "the blur destination is read from relatedTarget (direct or nativeEvent-wrapped)",
-  );
-  assert.match(
-    selector,
-    /groupElement\?\.contains\(relatedTarget as Node\)\) \{\s+setCustomEditing\(false\);\s+return;/,
-    "focus landing inside the group ends the edit without committing",
-  );
-});
-
-void test("on native, a preset press in flight suppresses the blur commit (#315)", () => {
-  // Native blur carries no relatedTarget, so the press stands in.
-  assert.match(
-    selector,
-    /onPressIn=\{\(\) => \{\s+if \(isCustomEditing\) \{\s+presetPressPendingRef\.current = true;/,
-    "a preset's onPressIn ahead of the blur marks the press pending",
-  );
-  assert.match(
-    selector,
-    /if \(presetPressPendingRef\.current\) \{\s+presetPressPendingRef\.current = false;\s+setCustomEditing\(false\);\s+return;/,
-    "the blur handler consumes a pending preset press without committing",
-  );
-  assert.match(
-    selector,
-    /onPress=\{\(\) => \{\s+if \(disabled\) \{\s+return;\s+\}\s+presetPressPendingRef\.current = false;/,
-    "the preset press clears the pending flag so a later blur still commits",
-  );
-  assert.match(
-    selector,
-    /onPressOut=\{\(\) => \{\s+\/\/ #315 cancel path:[\s\S]*?queueMicrotask\(\(\) => \{\s+presetPressPendingRef\.current = false;/,
-    "a canceled preset press (press-out with no onPress) clears the pending flag in a microtask, so a later genuine blur still commits",
-  );
-  assert.match(
-    selector,
-    /onPointerCancel=\{\(\) => \{\s+\/\/ #315 web touch-cancel path:[\s\S]*?queueMicrotask\(\(\) => \{\s+presetPressPendingRef\.current = false;/,
-    "a web touch-canceled preset press (pointer-cancel, which Tamagui does not map to press-out) clears the pending flag in a microtask, so a canceled touch followed by an outside blur still commits the draft",
-  );
-  assert.match(
-    selector,
-    /const handleCustomBlur =[\s\S]*?commitCustom\(\);\s+\};/,
-    "a blur leaving the group falls through to commitCustom",
-  );
-});
-
-void test("a non-preset scale renders the Custom button selected with its value; presets leave editing", () => {
-  assert.match(
-    selector,
-    /const isPreset = options\.some\(\(option\) => option\.value === value\);/,
-    "preset membership is derived from the option set",
-  );
-  assert.match(
-    selector,
-    /const isCustomSelected = !isPreset && !isCustomEditing;/,
-    "a non-preset value selects the Custom button",
-  );
-  assert.match(
-    page,
-    /formatCustomValue=\{\(custom\) => `\$\{formatScaleValue\(custom\)\}×`\}/,
-    "the selected custom button shows the applied value with the multiplier (e.g. 4×)",
-  );
-  assert.match(
-    selector,
-    /selected=\{isCustomSelected\}/,
-    "the Custom button exposes its selected state through Button's toggle form",
-  );
-  assert.match(
-    selector,
-    /setCustomEditing\(false\);\s+onChange\(option\.value\);/,
-    "choosing a preset leaves custom editing and applies the preset",
-  );
+void test("the guest form renders the same controls through the shared ingredients panel", async () => {
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, {
+    state: "ready",
+    viewer: "signedOut",
+    overview: {
+      title: "Tuscan Chicken",
+      servingsLabel: "4",
+      tags: [],
+    },
+    ctas: { variant: "signedOut" },
+    onSignUpPress: () => {
+      /* noop */
+    },
+    onClonePress: () => {
+      /* noop */
+    },
+    onGetAppPress: () => {
+      /* noop */
+    },
+    ingredients: {
+      servings: 4,
+      onServingsChange: () => {
+        /* noop */
+      },
+      scaleValue: "1",
+      onScaleChange: () => {
+        /* noop */
+      },
+      ingredients: [],
+    },
+    instructions: { instructions: [] },
+  });
+  assert.ok(html.includes("Servings"), "the guest servings stepper renders");
+  assert.ok(html.includes("Scale"), "the guest scale selector renders");
+  for (const label of ["½×", "1×", "2×", "3×", "Custom"]) {
+    assert.ok(html.includes(label), `the guest scale preset set includes ${label}`);
+  }
 });

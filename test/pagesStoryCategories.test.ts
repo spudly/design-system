@@ -17,93 +17,98 @@
  * Component (non-page) stories are out of scope — #70 is only
  * about the page stories' titles.
  *
- * Source scan, like the other story contract tests: the invariant
- * is a per-file property of the source, and Chromatic consumes the
- * resulting story ids in CI.
+ * Converted in #981: the titles are read off the BUILT story
+ * modules (dist/pages/<host>/*.stories.js) instead of the story
+ * sources — a compiled CSF module's default export is its meta,
+ * so `default.title` is the exact title Storybook registers, and
+ * Chromatic consumes the resulting story ids in CI.
  */
+import "./registerSvgStub.js";
+import "./registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const pagesDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "pages");
+const pagesDist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "pages");
 
 const categorized = [
-  ["RecipesPage.stories.tsx", "Pages/Eciperay/RecipesPage"],
-  ["RecipeDetailPage.stories.tsx", "Pages/Eciperay/RecipeDetailPage"],
-  ["MealPlansPage.stories.tsx", "Pages/Eciperay/MealPlansPage"],
-  ["MealPlanDetailPage.stories.tsx", "Pages/Eciperay/MealPlanDetailPage"],
-  ["RecipeFormPage.stories.tsx", "Pages/Eciperay/RecipeFormPage"],
-  ["EditRecipePage.stories.tsx", "Pages/Eciperay/EditRecipePage"],
-  ["EditVersionPage.stories.tsx", "Pages/Eciperay/EditVersionPage"],
-  ["ManualEntryPage.stories.tsx", "Pages/Eciperay/ManualEntryPage"],
-  ["MealFormPage.stories.tsx", "Pages/Eciperay/MealFormPage"],
-  ["MealPlanFormPage.stories.tsx", "Pages/Eciperay/MealPlanFormPage"],
-  ["ShoppingListPage.stories.tsx", "Pages/Eciperay/ShoppingListPage"],
-  ["MealCookingModePage.stories.tsx", "Pages/Eciperay/MealCookingModePage"],
-  ["CookingModePage.stories.tsx", "Pages/Eciperay/CookingModePage"],
-  ["MealDetailPage.stories.tsx", "Pages/Eciperay/MealDetailPage"],
-  ["MealsHubPage.stories.tsx", "Pages/Eciperay/MealsHubPage"],
-  ["SignInPage.stories.tsx", "Pages/Eciperay/SignInPage"],
-  ["SignUpPage.stories.tsx", "Pages/Eciperay/SignUpPage"],
-  ["ForgotPasswordPage.stories.tsx", "Pages/Eciperay/ForgotPasswordPage"],
-  ["ResetPasswordPage.stories.tsx", "Pages/Eciperay/ResetPasswordPage"],
-  ["ProfilePage.stories.tsx", "Pages/Eciperay/ProfilePage"],
-  ["PayPage.stories.tsx", "Pages/Eciperay/PayPage"],
-  ["ConsentPreferencesPage.stories.tsx", "Pages/Eciperay/ConsentPreferencesPage"],
-  ["AuthConfirmationPage.stories.tsx", "Pages/Eciperay/AuthConfirmationPage"],
-  ["RouteErrorPage.stories.tsx", "Pages/Eciperay/RouteErrorPage"],
-  ["ImportTextPage.stories.tsx", "Pages/Eciperay/ImportTextPage"],
-  ["ImportUrlPage.stories.tsx", "Pages/Eciperay/ImportUrlPage"],
-  ["ImportImagePage.stories.tsx", "Pages/Eciperay/ImportImagePage"],
-  ["ImportReviewPage.stories.tsx", "Pages/Eciperay/ImportReviewPage"],
-  ["HomePage.stories.tsx", "Pages/Eciperay/HomePage"],
-  ["TagsPage.stories.tsx", "Pages/Eciperay/TagsPage"],
-  ["FeedbackPage.stories.tsx", "Pages/Eciperay/FeedbackPage"],
-  ["AddRecipeMenuPage.stories.tsx", "Pages/Eciperay/AddRecipeMenuPage"],
-  ["AiSessionPage.stories.tsx", "Pages/Eciperay/AiSessionPage"],
-  ["LegalDocumentPage.stories.tsx", "Pages/Eciperay/LegalDocumentPage"],
-  ["MyVersesPage.stories.tsx", "Pages/Memorize/MyVersesPage"],
-  ["VerseSearchPage.stories.tsx", "Pages/Memorize/VerseSearchPage"],
-  ["MemorizationSessionPage.stories.tsx", "Pages/Memorize/MemorizationSessionPage"],
-  ["MemorizeReviewPage.stories.tsx", "Pages/Memorize/MemorizeReviewPage"],
-  ["MemorizeSettingsPage.stories.tsx", "Pages/Memorize/MemorizeSettingsPage"],
+  ["RecipesPage.stories.js", "Pages/Eciperay/RecipesPage"],
+  ["RecipeDetailPage.stories.js", "Pages/Eciperay/RecipeDetailPage"],
+  ["MealPlansPage.stories.js", "Pages/Eciperay/MealPlansPage"],
+  ["MealPlanDetailPage.stories.js", "Pages/Eciperay/MealPlanDetailPage"],
+  ["RecipeFormPage.stories.js", "Pages/Eciperay/RecipeFormPage"],
+  ["EditRecipePage.stories.js", "Pages/Eciperay/EditRecipePage"],
+  ["EditVersionPage.stories.js", "Pages/Eciperay/EditVersionPage"],
+  ["ManualEntryPage.stories.js", "Pages/Eciperay/ManualEntryPage"],
+  ["MealFormPage.stories.js", "Pages/Eciperay/MealFormPage"],
+  ["MealPlanFormPage.stories.js", "Pages/Eciperay/MealPlanFormPage"],
+  ["ShoppingListPage.stories.js", "Pages/Eciperay/ShoppingListPage"],
+  ["MealCookingModePage.stories.js", "Pages/Eciperay/MealCookingModePage"],
+  ["CookingModePage.stories.js", "Pages/Eciperay/CookingModePage"],
+  ["MealDetailPage.stories.js", "Pages/Eciperay/MealDetailPage"],
+  ["MealsHubPage.stories.js", "Pages/Eciperay/MealsHubPage"],
+  ["SignInPage.stories.js", "Pages/Eciperay/SignInPage"],
+  ["SignUpPage.stories.js", "Pages/Eciperay/SignUpPage"],
+  ["ForgotPasswordPage.stories.js", "Pages/Eciperay/ForgotPasswordPage"],
+  ["ResetPasswordPage.stories.js", "Pages/Eciperay/ResetPasswordPage"],
+  ["ProfilePage.stories.js", "Pages/Eciperay/ProfilePage"],
+  ["PayPage.stories.js", "Pages/Eciperay/PayPage"],
+  ["ConsentPreferencesPage.stories.js", "Pages/Eciperay/ConsentPreferencesPage"],
+  ["AuthConfirmationPage.stories.js", "Pages/Eciperay/AuthConfirmationPage"],
+  ["RouteErrorPage.stories.js", "Pages/Eciperay/RouteErrorPage"],
+  ["ImportTextPage.stories.js", "Pages/Eciperay/ImportTextPage"],
+  ["ImportUrlPage.stories.js", "Pages/Eciperay/ImportUrlPage"],
+  ["ImportImagePage.stories.js", "Pages/Eciperay/ImportImagePage"],
+  ["ImportReviewPage.stories.js", "Pages/Eciperay/ImportReviewPage"],
+  ["HomePage.stories.js", "Pages/Eciperay/HomePage"],
+  ["TagsPage.stories.js", "Pages/Eciperay/TagsPage"],
+  ["FeedbackPage.stories.js", "Pages/Eciperay/FeedbackPage"],
+  ["AddRecipeMenuPage.stories.js", "Pages/Eciperay/AddRecipeMenuPage"],
+  ["AiSessionPage.stories.js", "Pages/Eciperay/AiSessionPage"],
+  ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
+  ["MyVersesPage.stories.js", "Pages/Memorize/MyVersesPage"],
+  ["VerseSearchPage.stories.js", "Pages/Memorize/VerseSearchPage"],
+  ["MemorizationSessionPage.stories.js", "Pages/Memorize/MemorizationSessionPage"],
+  ["MemorizeReviewPage.stories.js", "Pages/Memorize/MemorizeReviewPage"],
+  ["MemorizeSettingsPage.stories.js", "Pages/Memorize/MemorizeSettingsPage"],
 ];
 
 const demoCollections = [
-  ["EciperayPages.stories.tsx", "Pages/Eciperay"],
-  ["MemorizePages.stories.tsx", "Pages/Memorize"],
+  ["EciperayPages.stories.js", "Pages/Eciperay"],
+  ["MemorizePages.stories.js", "Pages/Memorize"],
 ];
 
-function readPagesFile(name: string) {
-  // #710: pages live under src/pages/<host-app>/ since the
-  // pages-by-host-app move; resolve by bare file name.
+type StoryModule = { default?: { title?: string } };
+
+async function loadStoryModule(name: string): Promise<StoryModule> {
+  // #710: built page stories live under dist/pages/<host-app>/,
+  // mirroring the pages-by-host-app source move; resolve by bare
+  // file name.
   for (const host of ["eciperay", "memorize", "shared"]) {
-    const candidate = join(pagesDir, host, name);
-    if (existsSync(candidate)) return readFileSync(candidate, "utf8");
+    const candidate = join(pagesDist, host, name);
+    if (existsSync(candidate)) {
+      return (await import(pathToFileURL(candidate).href)) as StoryModule;
+    }
   }
-  return readFileSync(join(pagesDir, name), "utf8");
+  throw new Error(`built story module not found: ${name}`);
 }
 
-function declaredTitle(source: string) {
-  const match = /title: "([^"]+)"/.exec(source);
-  return match ? match[1] : null;
+async function declaredTitle(name: string) {
+  const storyModule = await loadStoryModule(name);
+  return storyModule.default?.title ?? null;
 }
 
-void test("every page story is nested under its app's category (#70)", () => {
+void test("every page story is nested under its app's category (#70)", async () => {
   for (const [file, title] of categorized) {
-    assert.equal(
-      declaredTitle(readPagesFile(file)),
-      title,
-      `${file} must declare title "${title}" (#70)`,
-    );
+    assert.equal(await declaredTitle(file), title, `${file} must declare title "${title}" (#70)`);
   }
 });
 
-void test("no page story keeps a flat Pages/<Page> title (#70)", () => {
+void test("no page story keeps a flat Pages/<Page> title (#70)", async () => {
   for (const [file] of [...categorized, ...demoCollections]) {
-    const title = declaredTitle(readPagesFile(file));
+    const title = await declaredTitle(file);
     assert.ok(
       title === "Pages/Eciperay" ||
         title === "Pages/Memorize" ||
@@ -115,10 +120,10 @@ void test("no page story keeps a flat Pages/<Page> title (#70)", () => {
   }
 });
 
-void test("the demo collections keep the two category titles (#70)", () => {
+void test("the demo collections keep the two category titles (#70)", async () => {
   for (const [file, title] of demoCollections) {
     assert.equal(
-      declaredTitle(readPagesFile(file)),
+      await declaredTitle(file),
       title,
       `${file} must keep title "${title}" — it is the category collection (#70)`,
     );

@@ -1,102 +1,105 @@
-import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import test from "node:test";
-
 /**
  * Contract tests for Alert (#208): the single inline message component
  * consolidating InlineAlert and DismissibleBanner (Stephen's direction
  * on PR #193). The contracts pinned here:
- * 1. Alert is exported from the barrel; the two old components and
- *    their types are gone.
- * 2. The severity set is the union (info / success / warning / error)
- *    with InlineAlert's exact semantic ramps.
- * 3. Live-region semantics follow severity: error/warning announce via
- *    accessibilityRole="alert", info/success politely.
- * 4. The dismiss button renders only when `dismissible` is set AND an
- *    `onDismiss` handler exists, and carries DismissibleBanner's
- *    treatment: 2xl glyph in the alert's text color, pulled toward the
- *    top-right corner, 44px target, "Dismiss" label.
- * 5. Content accepts both shapes: `children` (rich) wins over the
- *    `message` string; actions render as secondary buttons.
+ * 1. Alert is exported from the built widgets barrel; the two old
+ *    components are gone from the built surface.
+ * 2. Live-region semantics follow severity: error/warning announce via
+ *    role="alert", info/success politely via role="status".
+ * 3. The dismiss button renders only when `dismissible` is set AND an
+ *    `onDismiss` handler exists, named by the voice object's dismiss
+ *    label.
+ * 4. Content accepts both shapes: `children` (rich) wins over the
+ *    `message` string; actions render as buttons.
+ *
+ * Converted from source scans to runtime checks in #981: the
+ * export, live-region, dismiss, and content contracts are asserted
+ * on the SSR-rendered output. Deleted: the severity-ramp source
+ * pins (the ramps are styled-component geometry/tokens, not
+ * observable from rendered output — the severity set itself is
+ * exercised by rendering each severity), the dismiss treatment's
+ * geometry pins (glyph size, corner offsets, 44px target — styled
+ * geometry), the story source scan (story coverage is not
+ * runtime-observable), and the in-repo consumer scan
+ * (page-composition scans are pinned by the consumers' own tests).
  */
+import "../../../test/registerSvgStub.js";
+import assert from "node:assert/strict";
+import test from "node:test";
 
-const source = readFileSync("src/widgets/feedback/Alert.tsx", "utf8");
-const stories = readFileSync("src/widgets/feedback/Alert.stories.tsx", "utf8");
+import { createElement } from "react";
+import type { ReactNode } from "react";
 
-void test("Alert is exported from the components barrel and the old components are removed", () => {
-  const barrel = readFileSync("src/widgets/index.ts", "utf8");
-  assert.match(barrel, /export \{ Alert, type AlertProps \}/);
-  assert.doesNotMatch(barrel, /\bInlineAlert\b|\bDismissibleBanner\b|\bBannerAction\b/);
-  assert.equal(existsSync("src/widgets/InlineAlert.tsx"), false);
-  assert.equal(existsSync("src/widgets/DismissibleBanner.tsx"), false);
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+
+type TestComponent = (props: Record<string, unknown>, children?: ReactNode) => ReactNode;
+
+const noop = () => {
+  /* noop */
+};
+
+async function renderAlert(props: Record<string, unknown>, children?: ReactNode): Promise<string> {
+  const { dist } = await loadSsrCore();
+  const Alert = dist.Alert as TestComponent;
+  return renderSsr(createElement(Alert, props, children), { voice: true });
+}
+
+void test("Alert is exported from the built barrel and the old components are removed", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  assert.equal(typeof dist.Alert, "function", "Alert must be exported");
+  assert.equal(dist.InlineAlert, undefined, "InlineAlert must not be exported");
+  assert.equal(dist.DismissibleBanner, undefined, "DismissibleBanner must not be exported");
 });
 
-void test("severity set is the union with InlineAlert's semantic ramps", () => {
-  for (const sev of ["info", "success", "warning", "error"]) {
-    assert.ok(source.includes(`${sev}: {`), `${sev} severity missing`);
+void test("SSR: live region follows severity — alert role for error/warning, polite otherwise", async () => {
+  for (const severity of ["error", "warning"]) {
+    const html = await renderAlert({ severity, message: "Something happened" });
+    assert.ok(html.includes('role="alert"'), `${severity} announces via role="alert"`);
   }
-  assert.match(source, /background: "\$primarySubtle"/);
-  assert.match(source, /tokens\.colors\.success\.success1/);
-  assert.match(source, /tokens\.colors\.warning\.warning1/);
-  assert.match(source, /tokens\.colors\.danger\.danger1/);
-  assert.match(source, /severity = "info"/);
-});
-
-void test("live region follows severity: alert role for error/warning, polite otherwise", () => {
-  assert.match(source, /severity === "error" \|\| severity === "warning"/);
-  assert.match(source, /accessibilityRole: "alert"/);
-  assert.match(source, /politeLiveRegionProps/);
-});
-
-void test("dismiss renders only when dismissible with a handler, with the banner treatment", () => {
-  assert.match(source, /dismissible = false/);
-  assert.match(source, /const showDismiss = dismissible && onDismiss !== undefined/);
-  assert.match(source, /fontSize=\{tokens\.typography\.fontSize\["2xl"\]\}/);
-  assert.match(source, /position="relative"/);
-  assert.match(source, /top=\{-tokens\.spacing\[6\]\}/);
-  assert.match(source, /right=\{-tokens\.spacing\[5\]\}/);
-  assert.match(source, /accessibilityLabel=\{voice\.alert\.dismissLabel\}/);
-  assert.match(source, /minWidth=\{44\}/);
-  assert.match(source, /minHeight=\{44\}/);
-});
-
-void test("content takes children over message, and actions render as secondary buttons", () => {
-  assert.match(source, /const content = children \?\? message/);
-  assert.match(source, /message\?: string/);
-  assert.match(source, /actions\?: AlertAction\[\]/);
-  assert.match(source, /variant="secondary" onPress=\{action\.onPress\}/);
-});
-
-void test("stories cover the severities, the dismissible forms, and actions", () => {
-  for (const name of [
-    "Info",
-    "Success",
-    "Warning",
-    "Error",
-    "Dismissible",
-    "DismissibleWarning",
-    "WithActions",
-  ]) {
-    assert.match(stories, new RegExp(`export const ${name}: Story`), `${name} story missing`);
+  for (const severity of ["info", "success"]) {
+    const html = await renderAlert({ severity, message: "Something happened" });
+    assert.ok(html.includes('role="status"'), `${severity} announces politely via role="status"`);
+    assert.ok(!html.includes('role="alert"'), `${severity} must not use the alert role`);
   }
-  assert.match(stories, /title: "Widgets\/Feedback & Loading\/Alert"/);
+  const fallback = await renderAlert({ message: "Something happened" });
+  assert.ok(fallback.includes('role="status"'), "the default severity is info (polite)");
 });
 
-void test("in-repo consumers render Alert, not the removed components", () => {
-  for (const file of [
-    "src/views/eciperay/AccessTokensPanel.tsx",
-    "src/widgets/feedback/FixedActionBanner.tsx",
-    "src/pages/eciperay/EditVersionPage.tsx",
-    "src/pages/memorize/MemorizationSessionPage.tsx",
-    "src/pages/memorize/MemorizeSettingsPage.tsx",
-    "src/pages/eciperay/RecipeFormPage.tsx",
-    "src/pages/memorize/VerseSearchPage.tsx",
-  ]) {
-    const code = readFileSync(file, "utf8");
-    assert.doesNotMatch(
-      code,
-      /\bInlineAlert\b|\bDismissibleBanner\b/,
-      `${file} still uses a removed component`,
-    );
-  }
+void test("SSR: dismiss renders only when dismissible with a handler, named by the voice label", async () => {
+  const { fixtureVoice } = await loadVoiceRuntime();
+  const dismissLabel = (fixtureVoice as { alert: { dismissLabel: string } }).alert.dismissLabel;
+  const withDismiss = await renderAlert({
+    message: "Dismiss me",
+    dismissible: true,
+    onDismiss: noop,
+  });
+  assert.ok(
+    withDismiss.includes(`aria-label="${dismissLabel}"`),
+    "the dismiss button carries the voice dismiss label as its name",
+  );
+  const noHandler = await renderAlert({ message: "Dismiss me", dismissible: true });
+  assert.ok(
+    !noHandler.includes(`aria-label="${dismissLabel}"`),
+    "dismissible without a handler renders no dismiss button",
+  );
+  const notDismissible = await renderAlert({ message: "Dismiss me", onDismiss: noop });
+  assert.ok(
+    !notDismissible.includes(`aria-label="${dismissLabel}"`),
+    "a handler without dismissible renders no dismiss button",
+  );
+});
+
+void test("SSR: content takes children over message, and actions render as buttons", async () => {
+  const rich = await renderAlert({ message: "Plain message" }, "Rich content");
+  assert.ok(rich.includes("Rich content"), "children render");
+  assert.ok(!rich.includes("Plain message"), "children win over the message string");
+  const plain = await renderAlert({ message: "Plain message" });
+  assert.ok(plain.includes("Plain message"), "the message string renders on its own");
+  const withActions = await renderAlert({
+    message: "Try again?",
+    actions: [{ label: "Retry now", onPress: noop }],
+  });
+  assert.ok(withActions.includes("Retry now"), "the action label renders");
+  assert.ok(withActions.includes("<button"), "actions render as buttons");
 });

@@ -16,19 +16,31 @@
  *    registered dark theme's track still resolves to the theme's
  *    primarySubtle tint, and Warm Harvest / base tracks also stay
  *    their primarySubtle tints.
- * 5. ProgressBar renders its track from $progressTrack.
+ * 5. ProgressBar renders as a progressbar carrying the clamped
+ *    value (its track's $progressTrack fill is a styled-component
+ *    declaration — see the deletion note below).
  *
  * Run against the built output: `npm run build` first (the `test`
  * script does both).
+ *
+ * Converted in #981: the former source scan pinning ProgressBar's
+ * `backgroundColor: "$progressTrack"` literal was deleted — the
+ * track color is a styled() declaration compiled to atomic CSS,
+ * not observable as a value from rendered output in this
+ * harness. The role it names is pinned at the theme level by the
+ * tests above (every brand/mode resolves progressTrack, with
+ * Quiet Dawn light's gray and the ≥3:1 fill contrast), and
+ * ProgressBar's own runtime surface is pinned by the SSR test
+ * below.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+
+import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
 type SemanticTheme = {
   semantic: { progressTrack: string; primarySubtle: string };
@@ -109,13 +121,16 @@ void test("the fill keeps at least 3:1 contrast against the track in every brand
   }
 });
 
-void test("ProgressBar renders its track from $progressTrack", () => {
-  const src = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), "../..", "src", "widgets", "feedback", "ProgressBar.tsx"),
-    "utf8",
-  );
-  assert.ok(
-    src.includes('backgroundColor: "$progressTrack"'),
-    "ProgressBar's track must use the $progressTrack role (#94)",
-  );
+void test("SSR: ProgressBar renders a progressbar carrying the clamped value", async () => {
+  const { React, dist } = await loadSsrCore();
+  const ProgressBar = dist.ProgressBar as (props: { value: number }) => ReactNode;
+  const html = await renderSsr(React.createElement(ProgressBar, { value: 40 }), {
+    stripStyle: true,
+  });
+  assert.match(html, /role="progressbar"/, "the track exposes progressbar semantics");
+  assert.match(html, /aria-valuenow="40"/, "the current value is announced");
+  const clamped = await renderSsr(React.createElement(ProgressBar, { value: 150 }), {
+    stripStyle: true,
+  });
+  assert.match(clamped, /aria-valuenow="100"/, "an over-range value clamps to 100");
 });

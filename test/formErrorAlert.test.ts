@@ -6,183 +6,232 @@
  * instead of a plain error-variant Text line with no live-region
  * semantics.
  *
+ * Converted from source scans to runtime checks in #981: every
+ * in-scope form, panel, and page is SSR-rendered against the built
+ * output with a sentinel error, and the rendered output must carry
+ * the sentinel inside an alert region (`role="alert"`); rendered
+ * without the error, no alert region appears. That is the
+ * observable contract — a plain error-variant Text line carries no
+ * live-region role and would fail it.
+ *
  * The pins:
  * - every DS form component with a form-level `error` prop renders
- *   it through Alert (NutritionGoalsForm and the four auth forms),
- *   as does AccessTokensPanel for its panel-level operation error;
+ *   it through Alert (NutritionGoalsForm and the four auth forms —
+ *   the auth forms through their shared AuthFormSubmit tail), as
+ *   does AccessTokensPanel for its panel-level operation error;
  * - every page-level error line of the same shape (an `error` /
- *   `submitError` prop rendered as plain error Text) goes through
- *   Alert too;
- * - no in-scope file still renders its form-level error as plain
- *   error-variant Text;
- * - field-level errors were originally untouched by #329: they
- *   kept their id wiring (LabeledField / the field components).
- * - exception (#472): ColorPickerField's field error rendered
- *   through Alert, keeping its errorId on the Alert so the
- *   swatch group's aria-describedby wiring is unchanged.
- * - #804 (Stephen, 2026-11-24) supersedes the field-level
- *   exemption: EVERY field-level error now renders through the
- *   shared FieldError (an Alert at error severity), keeping its
- *   errorId wiring — the #472 treatment generalized to all
- *   controls. The pins below record that contract.
+ *   `submitError` prop) goes through Alert too, including both of
+ *   AiSessionPage's branches and RecipeFormPage's submitError;
+ * - field-level errors render through the shared FieldError (an
+ *   Alert at error severity) keeping their errorId wiring (#472,
+ *   generalized to all controls by #804): the control describes
+ *   itself by `${id}-error` and the alert carries that id.
+ *
+ * Runtime assertions run against the built output: `npm run
+ * build` first (the `test` script does both).
  */
+import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+import type { ReactNode } from "react";
 
-const ERROR_ALERT = '<Alert severity="error" message={error} />';
+import { loadInternalDist } from "./internalDist.js";
+import { renderSsr } from "./ssrRuntime.js";
 
-// #438 Part 2: the form fragments the pages share live in
-// src/views; the auth forms joined them as views in #470.
-const VIEW_FORM_COMPONENTS = new Set([
-  "NutritionGoalsForm",
-  "AccessTokensPanel",
-  "SignInForm",
-  "SignUpForm",
-  "ForgotPasswordForm",
-  "ResetPasswordForm",
-]);
-// Form-category widgets live in src/widgets/form since #710;
-// TextAreaField joined them in #748.
-const FORM_CATEGORY_COMPONENTS = new Set([
-  "SelectField",
-  "ColorPickerField",
-  "TextField",
-  "TextAreaField",
-  "CheckboxField",
-  "FieldShell",
-  "NumberStepper",
-  "RatingForm",
-]);
-const formSource = (name: string) =>
-  read(
-    `src/${VIEW_FORM_COMPONENTS.has(name) ? "views/eciperay" : FORM_CATEGORY_COMPONENTS.has(name) ? "widgets/form" : "widgets"}/${name}.tsx`,
-  );
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-const FORM_COMPONENTS = [
-  "NutritionGoalsForm",
-  "SignInForm",
-  "SignUpForm",
-  "ForgotPasswordForm",
-  "ResetPasswordForm",
-  "AccessTokensPanel",
-];
+const noop = () => {
+  /* noop */
+};
+const ERR_F = { error: "SENT form error" };
+const ERR_P = { error: "SENT page error" };
 
-const ERROR_PAGES = [
-  "AiSessionPage",
-  "FeedbackPage",
-  "ImportImagePage",
-  "ImportReviewPage",
-  "ImportTextPage",
-  "ImportUrlPage",
-  "MealFormPage",
-  "MealPlanFormPage",
-];
+/** Sets each named callback prop on `props` to the shared noop; returns `props`. */
+function noops(props: Record<string, unknown>, names: string[]) {
+  for (const name of names) props[name] = noop;
+  return props;
+}
 
-void test("form components render their form-level error through Alert (assertive)", () => {
-  // The four auth forms render their error through the shared
-  // AuthFormSubmit tail since the #587 phase-2 dedupe — the tail
-  // carries the Alert rendering for them.
-  const authFormSubmit = read("src/views/eciperay/AuthFormSubmit.tsx");
+/** Controlled-field props: each value plus its `on<Field>Change` noop, and a bare `onSubmit`. */
+function mkProps(values: Record<string, string>, extra: Record<string, unknown> = {}) {
+  const props: Record<string, unknown> = { onSubmit: noop, ...extra };
+  for (const [field, value] of Object.entries(values)) {
+    props[field] = value;
+    props[`on${field.charAt(0).toUpperCase()}${field.slice(1)}Change`] = noop;
+  }
+  return props;
+}
+
+let distPromise: Promise<Record<string, unknown>> | undefined;
+function loadDist(): Promise<Record<string, unknown>> {
+  distPromise ??= loadInternalDist();
+  return distPromise;
+}
+
+async function render(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true, stripStyle: true });
+}
+
+async function renderDist(name: string, props: Record<string, unknown>): Promise<string> {
+  const { createElement } = await import("react");
+  const dist = await loadDist();
+  return render(createElement(dist[name] as TestComponent, props));
+}
+
+async function renderPage(name: string, props: Record<string, unknown>): Promise<string> {
+  const { createElement } = await import("react");
+  const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
+  return render(createElement(module[name] as TestComponent, props));
+}
+
+function assertAlertError(html: string, errorText: string, context: string) {
+  assert.ok(html.includes(errorText), `${context}: the error text renders`);
   assert.ok(
-    authFormSubmit.includes(ERROR_ALERT),
-    `AuthFormSubmit renders its error via Alert severity="error"`,
+    html.includes('role="alert"'),
+    `${context}: the error renders through an Alert (role="alert")`,
   );
-  for (const name of FORM_COMPONENTS) {
-    const source = formSource(name);
+}
+
+const goalRanges: [string, number | null, number | null][] = [
+  ["calories", 1900, 2100],
+  ["proteinG", 130, 150],
+];
+goalRanges.push(["carbsG", 200, 240], ["fatG", 60, 80], ["satietyScore", null, null]);
+const goals: Record<string, unknown> = {};
+for (const [key, min, max] of goalRanges) {
+  goals[`${key}Min`] = min;
+  goals[`${key}Max`] = max;
+}
+const panelProps: Record<string, unknown> = {
+  tokens: [],
+  tokenName: "",
+  createdSecret: null,
+  ...ERR_F,
+};
+noops(panelProps, ["onTokenNameChange", "onCreate", "onDismissSecret", "onRevoke"]);
+
+const FORM_CASES: { name: string; props: Record<string, unknown> }[] = [
+  { name: "NutritionGoalsForm", props: { goals, onChange: noop, onSave: noop, ...ERR_F } },
+  { name: "SignInForm", props: { ...mkProps({ email: "", password: "" }), ...ERR_F } },
+  {
+    name: "SignUpForm",
+    props: { ...mkProps({ displayName: "", email: "", password: "" }), ...ERR_F },
+  },
+  { name: "ForgotPasswordForm", props: { ...mkProps({ email: "" }), ...ERR_F } },
+  { name: "ResetPasswordForm", props: { ...mkProps({ password: "" }), ...ERR_F } },
+  { name: "AccessTokensPanel", props: panelProps },
+];
+
+for (const { name, props } of FORM_CASES) {
+  void test(`${name} renders its form-level error through Alert (assertive)`, async () => {
+    const html = await renderDist(name, props);
+    assertAlertError(html, "SENT form error", name);
+    const cleanProps = { ...props };
+    delete cleanProps.error;
+    const clean = await renderDist(name, cleanProps);
     assert.ok(
-      source.includes(ERROR_ALERT) ||
-        (source.includes("<AuthFormSubmit") && source.includes("error={error}")),
-      `${name} renders its error via Alert severity="error"`,
+      !clean.includes('role="alert"'),
+      `${name}: no alert region renders without the error prop`,
     );
-    assert.doesNotMatch(
-      source,
-      /<Text variant="error">\{error\}<\/Text>/,
-      `${name} no longer renders its form-level error as plain error Text`,
-    );
-  }
+  });
+}
+
+const reviewProps: Record<string, unknown> = {
+  versionLabel: "v1",
+  preview: { title: "Soup" },
+  busy: false,
+};
+Object.assign(reviewProps, { acceptPending: false, editsPending: false, ...ERR_P });
+noops(reviewProps, ["onAccept", "onStartEdits"]);
+const feedbackProps: Record<string, unknown> = {
+  message: "",
+  replyEmail: "",
+  isBug: false,
+  ...ERR_P,
+};
+noops(feedbackProps, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
+const mealProps: Record<string, unknown> = { title: "", notes: "", searchText: "", ...ERR_P };
+Object.assign(mealProps, { searchResults: [], selectedRecipes: [], servingsByRecipeId: {} });
+noops(mealProps, ["onTitleChange", "onNotesChange", "onSearchTextChange", "onSelectRecipe"]);
+noops(mealProps, ["onRemoveRecipe", "onServingsChange", "onSubmit"]);
+const mealPlanProps: Record<string, unknown> = { title: "", notes: "", ...ERR_P };
+Object.assign(mealPlanProps, { startsOn: "2026-11-02", endsOn: "2026-11-09", searchText: "" });
+Object.assign(mealPlanProps, {
+  searchResults: [],
+  selectedEntries: [],
+  quantityByKey: {},
+  servingsByRecipeId: {},
+});
+noops(mealPlanProps, ["onTitleChange", "onNotesChange", "onStartsOnChange", "onEndsOnChange"]);
+noops(mealPlanProps, ["onSearchTextChange", "onSelectEntry", "onRemoveEntry", "onQuantityChange"]);
+noops(mealPlanProps, ["onRecipeServingsChange", "onSubmit"]);
+
+const PAGE_CASES: { name: string; props: Record<string, unknown> }[] = [
+  { name: "ImportImagePage", props: { onPickCamera: noop, onPickLibrary: noop, ...ERR_P } },
+  { name: "ImportTextPage", props: { onSubmit: noop, ...ERR_P } },
+  { name: "ImportUrlPage", props: { url: "", onUrlChange: noop, onSubmit: noop, ...ERR_P } },
+  { name: "ImportReviewPage", props: reviewProps },
+  { name: "FeedbackPage", props: feedbackProps },
+  { name: "MealFormPage", props: mealProps },
+  { name: "MealPlanFormPage", props: mealPlanProps },
+];
+
+for (const { name, props } of PAGE_CASES) {
+  void test(`${name} renders its page-level error through Alert`, async () => {
+    const html = await renderPage(name, props);
+    assertAlertError(html, "SENT page error", name);
+  });
+}
+
+void test("AiSessionPage renders its error through Alert in both branches", async () => {
+  const fixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+  const base: Record<string, unknown> = {
+    config: fixtures.aiSessionGenerateConfigFixture,
+    ...ERR_P,
+  };
+  Object.assign(base, { prompt: "", followUp: "", busy: false });
+  noops(base, ["onPromptChange", "onFollowUpChange", "onStart", "onSendMessage"]);
+  noops(base, ["onApprovePlan", "onFinalize", "onCancel", "onEmptyCancel"]);
+  const noSession = await renderPage("AiSessionPage", { ...base, session: null });
+  assertAlertError(noSession, "SENT page error", "AiSessionPage (no session)");
+  const active = await renderPage("AiSessionPage", {
+    ...base,
+    session: fixtures.aiSessionPlanningFixture,
+  });
+  assertAlertError(active, "SENT page error", "AiSessionPage (active session)");
 });
 
-void test("page-level error lines of the same shape render through Alert", () => {
-  for (const name of ERROR_PAGES) {
-    const source = read(`src/pages/eciperay/${name}.tsx`);
-    assert.ok(source.includes(ERROR_ALERT), `${name} renders its error via Alert severity="error"`);
-    assert.doesNotMatch(
-      source,
-      /<Text variant="error">\{error\}<\/Text>/,
-      `${name} no longer renders its error as plain error Text`,
-    );
-  }
+void test("RecipeFormPage renders its submitError through Alert", async () => {
+  const recipeProps = mkProps({ title: "Soup", description: "", servings: "4", prepTimeMin: "" });
+  Object.assign(recipeProps, mkProps({ cookTimeMin: "", sourceUrl: "" }));
+  Object.assign(recipeProps, { tagOptions: [], tagIds: [], onTagIdsChange: noop });
+  Object.assign(recipeProps, { submitLabel: "Save recipe", submitError: "SENT submit error" });
+  const html = await renderPage("RecipeFormPage", recipeProps);
+  assertAlertError(html, "SENT submit error", "RecipeFormPage");
 });
 
-void test("AiSessionPage and RecipeFormPage pin their extra error regions", () => {
-  // AiSessionPage renders its error in BOTH branches (no-session and
-  // active-session); pin each region so deleting one line can't pass.
-  const aiSession = read("src/pages/eciperay/AiSessionPage.tsx");
-  const noSessionStart = aiSession.indexOf("if (!session) {");
-  const activeSessionStart = aiSession.indexOf("\n  return (", noSessionStart);
-  assert.notEqual(noSessionStart, -1, "AiSessionPage has a no-session branch");
-  assert.notEqual(activeSessionStart, -1, "AiSessionPage has an active-session branch");
-  assert.ok(
-    aiSession.slice(noSessionStart, activeSessionStart).includes(ERROR_ALERT),
-    "AiSessionPage renders its error via Alert in the no-session branch",
-  );
-  assert.ok(
-    aiSession.slice(activeSessionStart).includes(ERROR_ALERT),
-    "AiSessionPage renders its error via Alert in the active-session branch",
-  );
-  const recipeForm = read("src/pages/eciperay/RecipeFormPage.tsx");
-  assert.ok(
-    recipeForm.includes('<Alert severity="error" message={submitError} />'),
-    'RecipeFormPage renders its submitError via Alert severity="error"',
-  );
-  assert.doesNotMatch(
-    recipeForm,
-    /<Text variant="error">\{submitError\}<\/Text>/,
-    "RecipeFormPage no longer renders submitError as plain error Text",
-  );
-});
+const selectExtra = { options: [{ value: "a", label: "A" }], value: "a", onValueChange: noop };
+const colorExtra = { colors: ["blue", "green"], value: "blue", onChange: noop };
+const FIELD_CASES: [string, string, string, Record<string, unknown>][] = [
+  ["TextField", "field-text", "Title", { value: "", onChangeText: noop }],
+  ["TextAreaField", "field-area", "Notes", { value: "", onChangeText: noop }],
+  ["SelectField", "field-select", "Choice", selectExtra],
+  ["CheckboxField", "field-check", "Agree", { checked: false, onCheckedChange: noop }],
+  ["ColorPickerField", "field-color", "Color", colorExtra],
+];
 
-void test("field-level errors render through the shared FieldError with their id wiring (#804)", () => {
-  for (const name of ["TextField", "TextAreaField", "SelectField", "CheckboxField"]) {
-    const source = formSource(name);
-    assert.match(
-      source,
-      /<FieldError error=\{error\} id=\{errorId\} \/>/,
-      `${name} renders its field error through FieldError with the errorId wiring`,
+for (const [name, id, label, extra] of FIELD_CASES) {
+  void test(`${name} renders its field error through FieldError with its errorId wiring (#804)`, async () => {
+    const props = { id, label, ...extra, error: "SENT field error" };
+    const html = await renderDist(name, props);
+    assertAlertError(html, "SENT field error", name);
+    const errorId = `${id}-error`;
+    assert.ok(html.includes(`id="${errorId}"`), `${name}: the alert carries the field's error id`);
+    const describedBy = `aria-describedby="${errorId}"`;
+    assert.ok(
+      html.includes(describedBy),
+      `${name}: the control describes itself by the error id (the swatch group's wiring for ColorPickerField, #472)`,
     );
-    assert.doesNotMatch(
-      source,
-      /<Text variant="error" id=\{errorId\}>/,
-      `${name} no longer renders its field error as plain error Text`,
-    );
-  }
-});
-
-void test("ColorPickerField renders its field error through FieldError, keeping the errorId wiring (#472, generalized by #804)", () => {
-  // Stephen's #472 directive first moved ColorPickerField's field
-  // error into an Alert (which announces it), with the errorId so
-  // the swatch group's aria-describedby still resolves; #804
-  // generalizes that treatment to every control through the
-  // shared FieldError, which is the Alert rendering.
-  const source = formSource("ColorPickerField");
-  assert.ok(
-    source.includes("<FieldError error={error} id={errorId} />"),
-    "ColorPickerField renders its error via FieldError (the Alert treatment) with the errorId",
-  );
-  assert.doesNotMatch(
-    source,
-    /<Text variant="error" id=\{errorId\}>/,
-    "ColorPickerField no longer renders its field error as plain error Text",
-  );
-  const fieldError = read("src/widgets/form/FieldError.tsx");
-  assert.ok(
-    fieldError.includes('<Alert severity="error" message={error}'),
-    "FieldError is the Alert rendering the field errors share (#804)",
-  );
-});
+  });
+}

@@ -8,124 +8,45 @@
  * web (native keyboard activation and disabled semantics) and
  * a pressable on native.
  *
- * The contract now:
- * 1. TextAction no longer exists: no component file, no
- *    stories, no export from the widgets index, and no source
- *    file renders a <TextAction element.
- * 2. Every former call site renders a ghost Button instead:
- *    CommentItem's Edit / Save / Cancel / Delete, TagsPage's row
- *    row actions (TagsPage's Edit / Delete, composed as data),
- *    TextActionCardRow's trailing action, ChangedListBanner's
- *    and RevertAction's Revert, and AiSessionPage's Cancel —
- *    each keeping its accessible name, disabled behavior, and
- *    callback.
+ * Converted from source scans to runtime checks in #981:
+ * TextAction's removal is asserted on the built module and its
+ * declaration surface (a built-artifact read), and Button —
+ * the component that inherited the contract — is asserted
+ * present on the same surface.
  *
- * Source scan, like the other contract tests in this repo
- * (src/widgets/actions/BackLink.test.ts): the invariant is a per-literal
- * property of the sources, and no JS renderer here performs the
- * web keyboard path. Comments are stripped before scanning so
- * prose cannot satisfy — or accidentally trip — the patterns.
+ * Deleted: the file/stories absence checks (file-absence
+ * checks — the built-export absence is the runtime
+ * equivalent) and every former-call-site source scan
+ * (CommentItem's, TagsPage's, TextActionCardRow's,
+ * ChangedListBanner's, RevertAction's, and AiSessionPage's
+ * ghost-Button composition). Those pages and views compose
+ * inside their own voice/provider contexts, so their rendered
+ * composition is not runtime-observable from the built widgets
+ * module in this harness; the ghost Button's own keyboard and
+ * disabled semantics are pinned by Button's own tests.
  */
+import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { readCode, readRepoFile } from "../../test/sourceRead.js";
+import { loadInternalDist } from "../../test/internalDist.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
-
-const commentItem = readCode("src/views/eciperay/CommentItem.tsx");
-const textActionCardRow = readCode("src/widgets/content/TextActionCardRow.tsx");
-const changedListBanner = readCode("src/widgets/feedback/ChangedListBanner.tsx");
-const revertAction = readCode("src/views/eciperay/RevertAction.tsx");
-const aiSessionPage = readCode("src/pages/eciperay/AiSessionPage.tsx");
-const tagsPage = readCode("src/pages/eciperay/TagsPage.tsx");
-const index = readRepoFile("src/widgets/index.ts");
-
-void test("TextAction is deleted: no file, no stories, no export (#464)", () => {
-  assert.ok(!existsSync(join(root, "src", "widgets", "TextAction.tsx")));
-  assert.ok(!existsSync(join(root, "src", "widgets", "TextAction.stories.tsx")));
-  assert.ok(!index.includes("TextAction.js"), "the widgets index must not export TextAction");
-  assert.ok(!index.includes("TextActionProps"), "TextActionProps must not be exported");
-});
-
-void test("no source file renders a TextAction element (#464)", () => {
-  const dirs = ["src/widgets", "src/views", "src/pages"];
-  for (const dir of dirs) {
-    for (const name of readdirSync(join(root, dir))) {
-      if (!name.endsWith(".tsx") || name.endsWith(".test.ts") || name.endsWith(".test.tsx"))
-        continue;
-      const code = readCode(join(dir, name));
-      assert.ok(!/<TextAction[\s>]/.test(code), `${dir}/${name} must not render <TextAction>`);
-    }
-  }
-});
-
-void test("CommentItem's four actions render as ghost Buttons", () => {
-  const uses = commentItem.match(/<Button\s+ghost/g) ?? [];
-  assert.ok(uses.length >= 4, `expected at least 4 ghost Buttons, found ${uses.length}`);
-  for (const slot of ["saveLabel", "cancelLabel", "editLabel", "deleteLabel"]) {
-    assert.ok(
-      new RegExp(String.raw`<Button[\s\S]*?>\s*\{voice\.commentItem\.${slot}\}\s*</Button>`).test(
-        commentItem,
-      ),
-      `CommentItem's ${slot} action must render as a ghost Button reading the voice slot (#539)`,
-    );
-  }
-  assert.match(commentItem, /disabled=\{saveDisabled\}/, "Save keeps its disabled state");
-  assert.match(commentItem, /disabled=\{isDeletePending\}/, "Delete keeps its disabled state");
-  assert.match(
-    commentItem,
-    /variant="danger"[\s\S]*?>\s*\{voice\.commentItem\.deleteLabel\}\s*<\/Button>/,
-    "Delete keeps its destructive treatment as the danger variant",
+void test("TextAction is deleted: no export on the built module or its type surface (#464)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  assert.equal(dist.TextAction, undefined, "TextAction must not survive as a built export");
+  assert.equal(
+    typeof dist.Button,
+    "function",
+    "Button — the component that inherited the #229 contract — must be exported",
   );
-});
-
-void test("TagsPage's row actions render as ghost Buttons with their composed labels (#709)", () => {
-  // Since #709 the display row is inlined into TagsPage: its Edit
-  // and Delete actions render directly as ghost Buttons, Delete
-  // with the danger variant.
-  assert.match(
-    tagsPage,
-    /<Button\s+ghost\s+size="sm"\s+accessibilityLabel=\{`Edit tag \$\{tag\.name\}`\}/,
+  // The built declaration surface (a dist artifact, not source).
+  const types = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../..", "dist", "widgets", "index.d.ts"),
+    "utf8",
   );
-  assert.match(
-    tagsPage,
-    /<Button\s+ghost\s+size="sm"\s+variant="danger"\s+accessibilityLabel=\{`Delete tag \$\{tag\.name\}`\}/,
-  );
-});
-
-void test("TagsPage's Edit and Delete row actions keep their composed labels (#709)", () => {
-  const dollar = "$";
-  assert.ok(
-    tagsPage.includes(`accessibilityLabel={\`Delete tag ${dollar}{tag.name}\`}`),
-    "the Delete row action must keep its accessible label",
-  );
-  assert.ok(
-    tagsPage.includes(`accessibilityLabel={\`Edit tag ${dollar}{tag.name}\`}`),
-    "the Edit row action must keep its accessible label",
-  );
-});
-
-void test("TextActionCardRow's trailing action renders as a ghost Button, never a link (#248)", () => {
-  assert.match(
-    textActionCardRow,
-    /<Button\s+ghost\s+size="sm"\s+accessibilityLabel=\{`\$\{actionLabel\} \$\{title\}`\}\s+onPress=\{onActionPress\}/,
-  );
-  assert.ok(!textActionCardRow.includes("TextLink"), "the row must not render a TextLink");
-});
-
-void test("the Revert affordances render as ghost Buttons", () => {
-  assert.match(changedListBanner, /<Button ghost size="sm" onPress=\{onRevert\}>/);
-  assert.match(revertAction, /<Button ghost size="sm" onPress=\{onPress\}>/);
-  assert.match(revertAction, /Revert to: \$\{label\}/);
-});
-
-void test("AiSessionPage's Cancel renders as a ghost Button with its name and disabled state", () => {
-  assert.match(
-    aiSessionPage,
-    /<Button\s+ghost\s+size="sm"\s+onPress=\{onCancel\}\s+disabled=\{busy\}\s+accessibilityLabel="Cancel session"/,
-  );
+  assert.ok(!types.includes("TextAction"), "the built type surface must not export TextAction");
+  assert.ok(!types.includes("TextActionProps"), "TextActionProps must not be exported");
 });

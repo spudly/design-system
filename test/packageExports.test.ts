@@ -7,12 +7,13 @@
  * The contract:
  * 1. package.json has exactly one export, the root "." — no
  *    "./pages", "./icons", or any other subpath.
- * 2. The root entry (src/index.ts → dist/index.js) re-exports the
- *    pages barrel and exactly the #411 additions beside it:
+ * 2. The root entry (dist/index.js + dist/index.d.ts, built from
+ *    src/index.ts) re-exports the pages barrel and exactly the
+ *    #411 additions beside it:
  *    the brand themes (`baseTheme`, `eciperayTheme`,
  *    `memorizeTheme`) and their types (`Theme`, `SemanticColors`,
- *    `EciperayTheme`, `MemorizeTheme`) from src/themes/;
- *    `createTamaguiConfig` from src/tamagui.config.ts.
+ *    `EciperayTheme`, `MemorizeTheme`) from the themes module;
+ *    `createTamaguiConfig` from the Tamagui config module.
  *    (#438's final major removed the former `ChunkErrorBoundary`
  *    root export; the boundary is an internal view now.)
  *    (#671, 2026-11-16, adds Stephen's minimal named exception:
@@ -29,19 +30,39 @@
  * The runtime root entry is not Node-importable (page components
  * may import react-native — the old root-Node-importability rule
  * is superseded by this contract), so the surface is pinned by
- * scanning the built declarations and the source barrels, like
- * this repo's other contract tests. Comments are stripped before
- * scanning so prose cannot satisfy or trip the patterns.
+ * scanning the built declarations.
+ *
+ * Converted in #981: the former scans of the SOURCE barrels
+ * (src/index.ts, src/pages/index.ts, and the src/ modules behind
+ * each restored name and internal barrel) are replaced by scans
+ * of the corresponding BUILT declarations (dist/index.d.ts,
+ * dist/pages/index.d.ts, dist/<module>.d.ts) — the declarations
+ * are the surface consumers actually compile against, and they
+ * carry every name the source barrels exported (types included,
+ * which the built JS erases). Reads of package.json and of dist
+ * output are data/declaration reads, not source reads. Comments
+ * are stripped before scanning so prose cannot satisfy or trip
+ * the patterns.
  */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { readCode, readRepoFile } from "./sourceRead.js";
-
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Read a built (dist) or data file verbatim, by repo-relative path. */
+function readBuilt(rel: string): string {
+  return readFileSync(join(root, rel), "utf8");
+}
+
+/** Read a built/data file with its comments stripped, ready to scan. */
+function readBuiltCode(rel: string): string {
+  return readBuilt(rel)
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+    .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
+}
 
 type PackageJson = {
   exports: Record<string, { types: string; default: string }>;
@@ -88,7 +109,7 @@ function exportSpecifiers(code: string): Set<string> {
   return specifiers;
 }
 
-const pagesNames = exportNames(readCode("src/pages/index.ts"));
+const pagesNames = exportNames(readBuiltCode("dist/pages/index.d.ts"));
 
 /** The exact #411 additions to the public surface, by source module. */
 const restoredByModule: [string, string[]][] = [
@@ -151,12 +172,12 @@ const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
 const publicNames = new Set([...pagesNames, ...restoredNames]);
 
 const internalBarrels: [string, string][] = [
-  ["widgets", "src/widgets/index.ts"],
-  ["views", "src/views/index.ts"],
-  ["icons", "src/icons/index.ts"],
-  ["tokens", "src/tokens/index.ts"],
-  ["themes", "src/themes/index.ts"],
-  ["tamagui.config", "src/tamagui.config.ts"],
+  ["widgets", "dist/widgets/index.d.ts"],
+  ["views", "dist/views/index.d.ts"],
+  ["icons", "dist/icons/index.d.ts"],
+  ["tokens", "dist/tokens/index.d.ts"],
+  ["themes", "dist/themes/index.d.ts"],
+  ["tamagui.config", "dist/tamagui.config.d.ts"],
 ];
 
 void test("package.json exports the root only — no subpaths (#298)", () => {
@@ -169,8 +190,8 @@ void test("package.json exports the root only — no subpaths (#298)", () => {
 });
 
 void test("the root entry re-exports the pages barrel and exactly the #411 additions plus the #539 voice surface", () => {
-  for (const rel of ["src/index.ts", "dist/index.js", "dist/index.d.ts"]) {
-    const code = readCode(rel);
+  for (const rel of ["dist/index.js", "dist/index.d.ts"]) {
+    const code = readBuiltCode(rel);
     assert.ok(
       code.includes('export * from "./pages/index.js";'),
       `${rel} must re-export the pages barrel`,
@@ -192,8 +213,8 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
       `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
     );
     // The built JS drops the type-only names (they are erased at
-    // compile time); the source and the built declarations carry
-    // the full restored set.
+    // compile time); the built declarations carry the full
+    // restored set.
     const expectedNames =
       rel === "dist/index.js"
         ? new Set([
@@ -228,43 +249,30 @@ void test("the pages barrel has no wildcard re-exports (#298)", () => {
   // onto the public surface without tripping the checks below, so
   // the barrel must name every export explicitly.
   assert.doesNotMatch(
-    readCode("src/pages/index.ts"),
+    readBuiltCode("dist/pages/index.d.ts"),
     /export(?:\s+type)?\s*\*/,
-    "src/pages/index.ts must name each export; a wildcard re-export (value or type) can expose internal barrels",
+    "dist/pages/index.d.ts must name each export; a wildcard re-export (value or type) can expose internal barrels",
   );
 });
 
 void test("the public surface is exactly the pages barrel's names plus the #411 additions and the #539 voice surface", () => {
   assert.ok(pagesNames.size > 0, "the pages barrel exports names");
-  // Every pages-barrel name is a page component or one of its
-  // view-model types: value exports all end in "Page"; type
-  // exports belong to a page.
-  const builtPagesTypes = readRepoFile("dist/pages/index.d.ts");
-  for (const name of pagesNames) {
-    assert.ok(
-      builtPagesTypes.includes(name),
-      `${name} is exported from src/pages/index.ts but missing from the built pages declarations`,
-    );
-  }
-  // Every restored name really exists in the module the root
-  // re-exports it from — the root cannot invent a surface the
-  // internal modules do not have.
+  // Every restored name really exists in the built module the
+  // root re-exports it from — the root cannot invent a surface
+  // the internal modules do not have. The built declarations
+  // carry the full set, type names included.
   for (const [specifier, names] of restoredByModule) {
-    const sourceRel = `src/${specifier.replace(/^\.\//, "").replace(/\.js$/, "")}`;
-    // Source modules are .ts, except component modules (.tsx, e.g.
-    // the #671 row views).
-    const sourceNames = exportNames(
-      readCode(existsSync(join(root, `${sourceRel}.tsx`)) ? `${sourceRel}.tsx` : `${sourceRel}.ts`),
-    );
+    const distRel = `dist/${specifier.replace(/^\.\//, "").replace(/\.js$/, ".d.ts")}`;
+    const distNames = exportNames(readBuiltCode(distRel));
     for (const name of names) {
-      assert.ok(sourceNames.has(name), `${name} must be exported by ${specifier}'s source module`);
+      assert.ok(distNames.has(name), `${name} must be exported by ${specifier}'s built module`);
     }
   }
 });
 
 void test("no other widget, icon, token, theme, or config name is on the public surface (#298/#411)", () => {
   for (const [label, rel] of internalBarrels) {
-    const internalNames = exportNames(readCode(rel));
+    const internalNames = exportNames(readBuiltCode(rel));
     assert.ok(internalNames.size > 0, `${label} barrel exports names (scan sanity)`);
     for (const name of internalNames) {
       if (restoredNames.has(name)) continue;

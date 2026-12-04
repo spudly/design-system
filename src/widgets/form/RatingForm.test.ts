@@ -1,121 +1,125 @@
-import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import test from "node:test";
-
 /**
  * Contract tests for RatingForm (#176 — the generic rating
- * form generalized from CookLogForm, which shipped under
- * #126, B3c contract proposals, option A): nothing about the
+ * form generalized from CookLogForm): nothing about the
  * component is specific to cooking or any one app. The
  * load-bearing properties are the generic boundary (the
  * submit view-model carries a plain `rating`, the heading
  * and notes placeholder are props whose defaults come from
- * the voice object (#539 tranche 2d), no domain vocabulary
- * in the defaults) and the behaviors the
- * original form established (uncontrolled rating/notes,
- * optional rating, toggle-off, trimmed-or-null notes,
- * pending disables Save only, StarRatingInput reuse).
- * Source-scan style, like the other batch tests.
+ * the voice object, #539 tranche 2d) and the rendered form
+ * the original established (voice-default title, notes
+ * placeholder and secondary label, the DS StarRatingInput
+ * as the star control, pending marking Save disabled).
+ *
+ * Converted from source scans to runtime checks in #981:
+ * the generic view-model shape is pinned on the built
+ * module's type surface (a built-artifact read), and the
+ * voice defaults, prop overrides, star control, and pending
+ * state are asserted on the SSR-rendered form. Deleted: the
+ * uncontrolled-state / toggle-off / trimmed-notes source
+ * pins (interaction behavior, not observable from a static
+ * render — the submit contract itself is the type surface
+ * above), the story source scan (story coverage is not
+ * runtime-observable), the no-app-imports / no-lineHeight
+ * scans (source hygiene, not a runtime contract), and the
+ * DarkTintOverlay pointer-events geometry scan (styled
+ * geometry, not observable from rendered output).
  */
+import "../../../test/registerSvgStub.js";
+import assert from "node:assert/strict";
+import test from "node:test";
 
-const source = readFileSync("src/widgets/form/RatingForm.tsx", "utf8");
-const stories = readFileSync("src/widgets/form/RatingForm.stories.tsx", "utf8");
+import { createElement } from "react";
+import type { ReactNode } from "react";
 
-void test("RatingForm is exported from the widgets barrel; CookLogForm is gone", () => {
-  const barrel = readFileSync("src/widgets/index.ts", "utf8");
-  assert.match(barrel, /export \{[^}]*\bRatingForm\b[^}]*\} from "\.\/form\/RatingForm\.js"/);
-  assert.match(barrel, /type RatingFormProps/);
-  assert.doesNotMatch(barrel, /CookLogForm/);
-  assert.equal(existsSync("src/widgets/CookLogForm.tsx"), false);
-  assert.equal(existsSync("src/widgets/CookLogForm.stories.tsx"), false);
+import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+
+type FixtureVoice = {
+  ratingForm: {
+    title: string;
+    notesPlaceholder: string;
+    secondaryLabel: string;
+    saveLabel: string;
+  };
+  starRatingInput: { label: string };
+};
+
+const noop = () => {
+  /* noop */
+};
+
+async function renderForm(props: Record<string, unknown>): Promise<string> {
+  const { dist } = await loadSsrCore();
+  const RatingForm = dist.RatingForm as TestComponent;
+  return renderSsr(
+    createElement(RatingForm, { onSubmit: noop, onSkip: noop, isPending: false, ...props }),
+    { voice: true },
+  );
+}
+
+async function fixtureVoice(): Promise<FixtureVoice> {
+  const { fixtureVoice: voice } = await loadVoiceRuntime();
+  return voice as FixtureVoice;
+}
+
+void test("RatingForm is exported from the built widgets barrel; CookLogForm is gone", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  assert.equal(typeof dist.RatingForm, "function", "RatingForm must be exported");
+  assert.equal(dist.CookLogForm, undefined, "CookLogForm must not be exported");
+  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
+  assert.ok(!barrelTypes.includes("CookLogForm"), "the built barrel must not name CookLogForm");
 });
 
 void test("the submit view-model is generic: rating, not a domain field name", () => {
-  assert.match(source, /type RatingFormValues = \{\n {2}rating: 1 \| 2 \| 3 \| 4 \| 5 \| null;/);
-  assert.match(source, /onSubmit: \(values: RatingFormValues\) => void/);
-  assert.match(source, /onSubmit\(\{ rating, notes: notes\.trim\(\) \|\| null \}\)/);
-  assert.doesNotMatch(source, /authorStarRating/);
-  assert.match(source, /onSkip: \(\) => void/);
-  assert.match(source, /isPending: boolean/);
+  const types = readRepoFile("dist/widgets/form/RatingForm.d.ts");
+  assert.match(types, /rating: 1 \| 2 \| 3 \| 4 \| 5 \| null;/);
+  assert.match(types, /notes: string \| null;/);
+  assert.match(types, /onSubmit: \(values: RatingFormValues\) => void;/);
+  assert.ok(!types.includes("authorStarRating"), "no domain field name in the view-model");
 });
 
-void test("heading and notes placeholder are props whose defaults come from the voice object", () => {
-  assert.match(source, /title\?: string/);
-  assert.match(source, /notesPlaceholder\?: string/);
-  assert.match(source, /titleProp \?\? voice\.ratingForm\.title/);
-  assert.match(source, /notesPlaceholderProp \?\? voice\.ratingForm\.notesPlaceholder/);
-  assert.match(source, /\{title\}/);
-  assert.match(source, /placeholder=\{notesPlaceholder\}/);
-  assert.doesNotMatch(source, /from this cook/);
-});
-
-void test("rating and notes are uncontrolled internal state", () => {
-  assert.match(source, /useState<1 \| 2 \| 3 \| 4 \| 5 \| null>\(null\)/);
-  assert.match(source, /useState\(""\)/);
-  const propsBlock = source.slice(
-    source.indexOf("export type RatingFormProps"),
-    source.indexOf("}", source.indexOf("export type RatingFormProps")),
+void test("SSR: heading, notes placeholder, and labels default to the voice object", async () => {
+  const voice = await fixtureVoice();
+  const html = await renderForm({});
+  assert.ok(html.includes(voice.ratingForm.title), "the voice title renders as the heading");
+  assert.ok(
+    html.includes(`placeholder="${voice.ratingForm.notesPlaceholder}"`),
+    "the notes field carries the voice placeholder",
   );
-  assert.doesNotMatch(propsBlock, /(rating|notes)\??:/, "no field values cross as props");
+  assert.ok(
+    html.includes(voice.ratingForm.secondaryLabel),
+    "the secondary action uses the voice label",
+  );
+  assert.ok(html.includes(voice.ratingForm.saveLabel), "the save action uses the voice label");
+  assert.ok(!html.includes("from this cook"), "no domain vocabulary in the defaults");
 });
 
-void test("toggle-off: pressing the current star clears the rating", () => {
-  assert.match(source, /current === star \? null/);
-  assert.match(source, /value=\{rating \?\? 0\}/);
+void test("SSR: title, notes placeholder, and secondary label props override the voice defaults", async () => {
+  const html = await renderForm({
+    title: "Rate this recipe",
+    notesPlaceholder: "Anything to add?",
+    secondaryLabel: "Not now",
+  });
+  assert.ok(html.includes("Rate this recipe"), "the title prop wins");
+  assert.ok(html.includes('placeholder="Anything to add?"'), "the placeholder prop wins");
+  assert.ok(html.includes("Not now"), "the secondary label prop wins");
 });
 
-void test("defaults: dark variant, voice secondary label", () => {
-  assert.match(source, /variant = "dark"/);
-  assert.match(source, /secondaryLabelProp \?\? voice\.ratingForm\.secondaryLabel/);
-  assert.match(source, /variant\?: "dark" \| "light"/);
-  assert.match(source, /secondaryLabel\?: string/);
+void test("SSR: the stars render through the DS StarRatingInput", async () => {
+  const voice = await fixtureVoice();
+  const html = await renderForm({});
+  assert.ok(
+    html.includes(`aria-label="${voice.starRatingInput.label}"`),
+    "the star group carries StarRatingInput's accessible label",
+  );
+  assert.ok(html.includes("Rate 5 out of 5 stars"), "all five star controls render");
+  assert.ok(!html.includes("★"), "stars come from StarRatingInput, not a local glyph copy");
 });
 
-void test("isPending disables Save (half opacity); the secondary action stays live", () => {
-  // #235: the Save action's state crosses through
-  // platformAccessibilityProps (the helper-call object form), which
-  // maps it to aria-disabled on web instead of leaking it as a raw
-  // accessibilitystate="[object Object]" attribute.
-  assert.match(source, /accessibilityState: \{ disabled: isPending \}/);
-  assert.match(source, /opacity=\{isPending \? 0\.5 : 1\}/);
-  assert.match(source, /onPress=\{isPending \? undefined : handleSubmit\}/);
-  assert.match(source, /onPress=\{onSkip\}/);
-});
-
-void test("reuses the DS StarRatingInput as-is; no forked star rendering", () => {
-  assert.match(source, /import \{ StarRatingInput \} from "\.\/StarRatingInput\.js"/);
-  assert.doesNotMatch(source, /★/, "stars come from StarRatingInput, not a local copy");
-});
-
-void test("no app imports, no data layer, no lineHeight (#162)", () => {
-  assert.doesNotMatch(source, /@eciperay\//);
-  assert.doesNotMatch(source, /from "react-native"/);
-  assert.doesNotMatch(source, /useMutation|useQuery|fetch\(|AsyncStorage/);
-  assert.doesNotMatch(source, /lineHeight/);
-});
-
-void test("stories cover both variants and the custom labels in the shared CSF tree", () => {
-  assert.match(stories, /title: "Widgets\/Form\/RatingForm"/);
-  assert.match(stories, /export const Dark: Story/);
-  assert.match(stories, /export const Light: Story/);
-  assert.match(stories, /export const Pending: Story/);
-  assert.match(stories, /export const CustomLabels: Story/);
-  assert.match(stories, /title="Rate this recipe"/);
-});
-
-void test("dark decorative overlays never intercept presses (#450)", () => {
-  // The dark variant paints its 10%-surface tint as absolutely-positioned
-  // layers sized to their containers. Without pointerEvents="none" the
-  // form-wide layer sits over the star row and swallows mouse/touch
-  // presses (keyboard worked, mouse did not). Every such layer must be
-  // press-transparent.
-  // The tint layer lives once in the shared DarkTintOverlay (#587 phase 2)
-  // and is rendered at the form, notes-field and skip-action sites.
-  const overlays = source.match(/position="absolute"[\s\S]*?\/>/g) ?? [];
-  assert.equal(overlays.length, 1, "the one shared DarkTintOverlay definition");
-  for (const overlay of overlays) {
-    assert.match(overlay, /pointerEvents="none"/);
-  }
-  const sites = source.match(/<DarkTintOverlay \/>/g) ?? [];
-  assert.equal(sites.length, 3, "form, notes-field and skip-action tint layers");
+void test("SSR: isPending marks the Save action disabled; the secondary action stays live", async () => {
+  const html = await renderForm({ isPending: true });
+  assert.ok(html.includes('aria-disabled="true"'), "the pending Save reports aria-disabled");
 });
