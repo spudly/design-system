@@ -295,28 +295,6 @@ void test("SSR: an exported page renders its footer from the footer prop", async
   );
 });
 void describe("bigFooterBrandWordmark", () => {
-  let runtimePromise: Promise<TestRuntime> | undefined;
-  function loadRuntime(): Promise<TestRuntime> {
-    runtimePromise ??= (async () => {
-      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
-        string,
-        unknown
-      >;
-      return {
-        React,
-        renderToString,
-        TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-        baseTheme: dist.baseTheme,
-        BigFooter: footerModule.BigFooter as TestComponent,
-        BigFooterShell: footerModule.BigFooterShell as TestComponent,
-        VoiceProvider: undefined as unknown as TestComponent,
-        fixtureVoice: undefined,
-      };
-    })();
-    return runtimePromise;
-  }
   const baseFooter = {
     brand: {
       label: "Eciperay",
@@ -345,28 +323,6 @@ void describe("bigFooterBrandWordmark", () => {
   });
 });
 void describe("bigFooterStoreBadges", () => {
-  let runtimePromise: Promise<TestRuntime> | undefined;
-  function loadRuntime(): Promise<TestRuntime> {
-    runtimePromise ??= (async () => {
-      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-      const footerModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
-        string,
-        unknown
-      >;
-      return {
-        React,
-        renderToString,
-        TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-        baseTheme: dist.baseTheme,
-        BigFooter: footerModule.BigFooter as TestComponent,
-        BigFooterShell: footerModule.BigFooterShell as TestComponent,
-        VoiceProvider: undefined as unknown as TestComponent,
-        fixtureVoice: undefined,
-      };
-    })();
-    return runtimePromise;
-  }
   const baseFooter = {
     brand: {
       label: "Eciperay",

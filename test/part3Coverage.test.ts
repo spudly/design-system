@@ -48,6 +48,11 @@
  *   props are pinned on the declarations), and
  *   OverlayTextPanel's `nestedScrollEnabled` (a native-only
  *   scroll prop the web build cannot surface).
+ *
+ * Fix note (#981 follow-up): the StepOverlay SSR render now
+ * passes `voice: true` to the shared harness — StepOverlay
+ * calls useVoice, and the bare render threw for want of a
+ * VoiceProvider.
  */
 import "./registerSvgStub.js";
 import "./registerReactNativeWideStub.js";
@@ -188,7 +193,11 @@ void test("StepOverlay renders its accessory above the step body (SSR)", async (
       },
       null,
     ),
-    { stripStyle: true },
+    // StepOverlay reads the voice object (useVoice), so this
+    // render needs the fixture VoiceProvider like the sibling
+    // SSR tests below — without it the render throws
+    // "useVoice: no VoiceProvider found" (#981 fix).
+    { voice: true, stripStyle: true },
   );
   const accessoryAt = html.indexOf("AccessoryMarker");
   const bodyAt = html.indexOf("Brown the chicken on both sides.");

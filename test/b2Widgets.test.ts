@@ -53,6 +53,14 @@
  *
  * Run against the built output: `npm run build` first (the `test`
  * script does both).
+ *
+ * Fix notes (#981 follow-up): the Badge shade pin now scopes
+ * to the badge's own class rules and label style — Tamagui
+ * emits every tag shade into the global stylesheet of every
+ * render, so whole-document presence proved nothing about a
+ * tone badge. The TokenRow revoked pin now checks for the
+ * rendered action button / action label, because the bare
+ * substring "Revoke" also occurs inside "(Revoked)".
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -126,6 +134,34 @@ void test("BulkSelectToolbar and CommentItem ship as views, not widgets (#712, #
   }
 });
 
+/**
+ * The badge's own rendered footprint in a full SSR document:
+ * the class list of the badge's container element, the inline
+ * style of its label, and the stylesheet declarations of the
+ * rules for exactly those classes. The global stylesheet is
+ * NOT badge-attributable: Tamagui emits the theme variables
+ * (which name every tag shade) and the rules for every Badge
+ * variant into every render's CSS, so a plain substring check
+ * over the whole document finds the shades even on a tone
+ * badge that never uses them (#981 fix — the original pin did
+ * exactly that and failed on the plain render).
+ */
+function badgeOwnFootprint(html: string): { ownCss: string; labelStyle: string } {
+  const styleEnd = html.lastIndexOf("</style>");
+  const css = styleEnd === -1 ? "" : html.slice(0, styleEnd);
+  const body = styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  const badge = /<div class="([^"]+)"><span name="Text"[^>]*style="([^"]*)">Weeknight</.exec(body);
+  assert.ok(badge, "the badge container and its label render");
+  const classes = badge[1].split(" ");
+  const ownDeclarations: string[] = [];
+  for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (classes.some((name) => rule[1].split(".").includes(name))) {
+      ownDeclarations.push(rule[2]);
+    }
+  }
+  return { ownCss: ownDeclarations.join(";"), labelStyle: badge[2] };
+}
+
 void test("Badge's colored-tag form renders the tag color's dark shade surface with its light shade label (#799)", async () => {
   const dist = await loadDist();
   const { createElement } = await import("react");
@@ -133,18 +169,21 @@ void test("Badge's colored-tag form renders the tag color's dark shade surface w
   const shades = dist.warmHarvestTagColorShades.blue;
   const html = await renderWithStyles(createElement(Badge, { color: "blue" }, "Weeknight"));
   assert.ok(html.includes("Weeknight"), "the tag label renders");
+  const tag = badgeOwnFootprint(html);
   assert.ok(
-    html.includes(shades.dark),
-    "the surface takes the resolved tag color's dark shade while unselected",
+    tag.ownCss.includes(`background-color:${shades.dark}`),
+    "the badge's own surface rule takes the resolved tag color's dark shade while unselected",
   );
   assert.ok(
-    html.includes(shades.light),
-    "the label takes the resolved tag color's light shade while unselected",
+    tag.labelStyle.includes(`color:${shades.light}`),
+    "the badge's own label takes the resolved tag color's light shade while unselected",
   );
-  const plain = await renderWithStyles(createElement(Badge, {}, "Weeknight"));
+  const plain = badgeOwnFootprint(await renderWithStyles(createElement(Badge, {}, "Weeknight")));
   assert.ok(
-    !plain.includes(shades.dark) && !plain.includes(shades.light),
-    "a tone badge carries no tag shades — the shades come from the data color",
+    !plain.ownCss.includes(shades.dark) &&
+      !plain.ownCss.includes(shades.light) &&
+      !plain.labelStyle.includes(shades.light),
+    "a tone badge's own rules and label carry no tag shades — the shades come from the data color",
   );
 });
 
@@ -322,7 +361,12 @@ void test("TokenRow hides the action when revoked and relabels it while revoking
 
   const revoked = await render(createElement(TokenRow, { ...base, revoked: true, onRevoke: noop }));
   assert.ok(revoked.includes("(Revoked)"), "the revoked marker renders");
-  assert.ok(!revoked.includes("Revoke"), "a revoked token renders no action");
+  // The action's absence is pinned on the rendered button, not
+  // on the bare word "Revoke": the "(Revoked)" marker itself
+  // contains that substring, so the former
+  // `!revoked.includes("Revoke")` pin could never pass (#981 fix).
+  assert.ok(!revoked.includes("<button"), "a revoked token renders no action button");
+  assert.ok(!revoked.includes(">Revoke<"), "a revoked token renders no Revoke action label");
 
   const revoking = await render(
     createElement(TokenRow, { ...base, revoking: true, onRevoke: noop }),

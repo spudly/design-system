@@ -24,6 +24,18 @@
  * composition is not runtime-observable from the built widgets
  * module in this harness; the ghost Button's own keyboard and
  * disabled semantics are pinned by Button's own tests.
+ *
+ * Pin-form note (#1010): Button's presence is not pinned
+ * as `typeof === "function"` — its built declaration is a
+ * React ForwardRefExoticComponent, which is an object at
+ * runtime (the same form Dropdown's test accepts for
+ * DropdownButton). The pin accepts function-or-object and
+ * requires non-null. The TextAction-absence pins on the
+ * declaration surface are word-boundary matches, not raw
+ * substrings: the barrel legitimately exports the
+ * surviving TextActionCardRow, whose name contains
+ * "TextAction" as a substring — the deleted component's
+ * exact name (and TextActionProps) must still be absent.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -37,9 +49,10 @@ import { loadInternalDist } from "../../test/internalDist.js";
 void test("TextAction is deleted: no export on the built module or its type surface (#464)", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(dist.TextAction, undefined, "TextAction must not survive as a built export");
-  assert.equal(
-    typeof dist.Button,
-    "function",
+  assert.ok(
+    dist.Button !== null &&
+      dist.Button !== undefined &&
+      ["function", "object"].includes(typeof dist.Button),
     "Button — the component that inherited the #229 contract — must be exported",
   );
   // The built declaration surface (a dist artifact, not source).
@@ -47,6 +60,8 @@ void test("TextAction is deleted: no export on the built module or its type surf
     join(dirname(fileURLToPath(import.meta.url)), "../..", "dist", "widgets", "index.d.ts"),
     "utf8",
   );
-  assert.ok(!types.includes("TextAction"), "the built type surface must not export TextAction");
-  assert.ok(!types.includes("TextActionProps"), "TextActionProps must not be exported");
+  // Word-boundary pins: TextActionCardRow is a surviving,
+  // different component whose name contains this substring.
+  assert.ok(!/\bTextAction\b/.test(types), "the built type surface must not export TextAction");
+  assert.ok(!/\bTextActionProps\b/.test(types), "TextActionProps must not be exported");
 });

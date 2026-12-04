@@ -50,6 +50,21 @@ import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 // audit plus the spinner-survivor source pins (a src-wide
 // scan with no runtime equivalent; each survivor's Spinner
 // is exercised by its own page's tests).
+//
+// Pin-form note (#1010): the `isLoading` walk below is
+// scoped to the CURRENT built surface. dist/ also contains
+// stale legacy trees with no src counterpart —
+// dist/components/ (the pre-widgets/views layout) and the
+// flat dist/pages/*.d.ts files (the pre-eciperay/memorize/
+// shared page layout) — which still declare a genuine
+// `isLoading` prop (e.g. dist/components/
+// AccessTokensPanel.d.ts). Their current counterparts
+// (dist/views/eciperay/AccessTokensPanel.d.ts,
+// dist/pages/eciperay/*.d.ts) declare `loading` only, and
+// the pre-conversion pin this replaces scanned src/ only,
+// so those stale artifacts were never in its scope. The
+// walk skips exactly those two stale locations and keeps
+// the raw `isLoading` ban everywhere else in dist/.
 
 const noop = () => {
   /* noop */
@@ -324,14 +339,31 @@ void test("the loading prop is `loading` everywhere — `isLoading` is gone from
   // pinned on the built .d.ts surface (a built-artifact read),
   // where every public/internal prop shape is declared.
   const typeFiles: string[] = [];
+  const distRoot = join(root, "dist");
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, entry.name);
+      // Stale legacy trees with no src counterpart (see the
+      // header's #1010 pin-form note): dist/components/ is
+      // the pre-widgets/views layout, and the flat files
+      // directly under dist/pages/ are the pre-subdirectory
+      // page layout (current pages live in dist/pages/
+      // eciperay|memorize|shared/; dist/pages/index.d.ts is
+      // the current pages barrel and stays in scope).
+      if (entry.isDirectory() && p === join(distRoot, "components")) continue;
+      if (
+        entry.isFile() &&
+        dir === join(distRoot, "pages") &&
+        entry.name !== "index.d.ts" &&
+        entry.name.endsWith(".d.ts")
+      ) {
+        continue;
+      }
       if (entry.isDirectory()) walk(p);
       else if (entry.name.endsWith(".d.ts")) typeFiles.push(p);
     }
   };
-  walk(join(root, "dist"));
+  walk(distRoot);
   assert.ok(typeFiles.length > 50, "the scan must cover the built type surface");
   for (const file of typeFiles) {
     assert.ok(

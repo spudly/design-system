@@ -39,8 +39,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadPageRuntime } from "../../../test/pageRuntime.js";
 
 type BehaviorElement = { type: unknown; props: Record<string, unknown> };
 
@@ -58,33 +58,16 @@ function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): Behav
   return out;
 }
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime(): Promise<Record<string, unknown>> {
-  runtimePromise ??= (async () => {
-    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
-    const reactModule = (await import("react")) as { default: unknown };
-    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
+  return loadPageRuntime(async () => {
     const page = (await import("../../../dist/pages/eciperay/ProfilePage.js")) as Record<
       string,
       unknown
     >;
     const subscriptionView =
       (await import("../../../dist/views/eciperay/SubscriptionView.js")) as Record<string, unknown>;
-    const runtime: Record<string, unknown> = {
-      React,
-      renderToString: serverModule.renderToString,
-      TamaguiProvider,
-      ...dist,
-      ProfilePage: page.ProfilePage,
-      SubscriptionView: subscriptionView.SubscriptionView,
-    };
-    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
-    return runtime;
-  })();
-  return runtimePromise;
+    return { ProfilePage: page.ProfilePage, SubscriptionView: subscriptionView.SubscriptionView };
+  });
 }
 
 type ProfilePageFn = (props: Record<string, unknown>) => unknown;
@@ -195,7 +178,13 @@ void test("the SSR error state carries the alert role, the message, Retry, and t
     }),
   );
   assert.ok(html.includes('role="alert"'), "the error severity carries the alert role");
-  assert.ok(html.includes(failureMessage), "the host's failure message renders");
+  // React's SSR HTML-escapes the apostrophe in the host's message
+  // (`Couldn't` renders as `Couldn&#x27;t`); the escaped form is
+  // the message text as it actually renders in the output.
+  assert.ok(
+    html.includes(failureMessage.replaceAll("'", "&#x27;")),
+    "the host's failure message renders",
+  );
   assert.ok(html.includes("Retry"), "the Retry action renders");
   assert.ok(html.includes("Profile"), "the title renders in the error state");
   assert.ok(html.includes("Sign Out"), "Sign Out renders in the error state");

@@ -13,7 +13,17 @@
  * trees they return are inspected — the props they hand to
  * the DS controls they compose ARE the controlled-view
  * contract, and the closures in those props are invoked to
- * observe what they report. The contracts pinned here:
+ * observe what they report. MealFormPage and
+ * MealPlanFormPage call `useLoadingScope` (a `useContext`)
+ * at their top level, so they cannot be bare-called outside
+ * a React render; they are captured through a real render
+ * instead — a probe component rendered by ReactDOMServer
+ * inside the LoadingScope provider invokes the page and
+ * returns null, so the page's own element tree is captured
+ * unrendered (see `capturePageTree`). Every assertion on
+ * those pages keeps its original form: the same props are
+ * read off the same element tree and the same closures are
+ * invoked. The contracts pinned here:
  * 1. All six pages are exported from the built pages barrel
  *    and their own built modules.
  * 2. The form pages are controlled per-field (value +
@@ -75,7 +85,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "./internalDist.js";
-import { renderSsr } from "./ssrRuntime.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -133,6 +143,65 @@ function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): T
   return out;
 }
 
+type ProbeRuntime = {
+  createElement: (
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: unknown[]
+  ) => unknown;
+  renderToString: (element: unknown) => string;
+  LoadingScope: unknown;
+};
+
+let probePromise: Promise<ProbeRuntime> | undefined;
+function loadProbeRuntime(): Promise<ProbeRuntime> {
+  probePromise ??= (async () => {
+    const core = await loadSsrCore();
+    const loadingScopeModule = (await import("../dist/contexts/LoadingScope.js")) as Record<
+      string,
+      unknown
+    >;
+    return {
+      createElement: core.h as ProbeRuntime["createElement"],
+      renderToString: core.renderToString as ProbeRuntime["renderToString"],
+      LoadingScope: loadingScopeModule.LoadingScope,
+    };
+  })();
+  return probePromise;
+}
+
+/**
+ * Capture the element tree a hook-using page returns, through
+ * a real React render. MealFormPage and MealPlanFormPage call
+ * `useLoadingScope` — a `useContext` over the LoadingScope
+ * context — at their top level, so bare-calling them throws
+ * (`Cannot read properties of null (reading 'useContext')`:
+ * no dispatcher is active outside a render). The probe
+ * component below is rendered by ReactDOMServer inside the
+ * LoadingScope provider (inactive, the context's default —
+ * the page's own `loading` prop still overrides through
+ * `useLoadingScope(loading)`), invokes the page in its body
+ * so the page's hooks run under the server dispatcher's
+ * active render, and returns null: the tree the page returns
+ * is captured before any child component renders, so its
+ * props and closures stay inspectable and invocable exactly
+ * as the bare calls intended. Pages that use no hooks keep
+ * being bare-called.
+ */
+async function capturePageTree(page: PageFn, props: Record<string, unknown>): Promise<TestElement> {
+  const { createElement, renderToString, LoadingScope } = await loadProbeRuntime();
+  let captured: TestElement | undefined;
+  function Probe(): null {
+    captured = page(props);
+    return null;
+  }
+  renderToString(createElement(LoadingScope, { active: false }, createElement(Probe, null)));
+  if (captured === undefined) {
+    throw new Error("the probe render did not capture a tree from the page");
+  }
+  return captured;
+}
+
 const noop = () => {
   /* noop */
 };
@@ -181,7 +250,8 @@ void test("MealFormPage is controlled per field and picks through the Autocomple
   const fixture = fixtures.mealFormFixture;
   const selected: string[] = [];
   const removed: string[] = [];
-  const tree = pages.MealFormPage(
+  const tree = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       searchResults: fixture.recipeOptions,
       selectedRecipes: fixture.selectedRecipes,
@@ -229,7 +299,8 @@ void test("MealFormPage servings-to-eat controls render alongside servings-to-co
   const fixture = fixtures.mealFormFixture;
   const cookEdits: [string, number][] = [];
   const eatEdits: [string, number][] = [];
-  const tree = pages.MealFormPage(
+  const tree = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       selectedRecipes: fixture.selectedRecipes,
       servingsByRecipeId: fixture.servingsByRecipeId,
@@ -269,7 +340,8 @@ void test("MealFormPage servings-to-eat controls render alongside servings-to-co
 void test("MealFormPage's eat stepper falls back only to the recipe's own servings (#659)", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealFormFixture;
-  const tree = pages.MealFormPage(
+  const tree = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       selectedRecipes: fixture.selectedRecipes,
       servingsByRecipeId: fixture.servingsByRecipeId,
@@ -293,7 +365,8 @@ void test("MealFormPage ingredient servings-to-eat round-trips blank and diverge
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealFormFixture;
   const patches: [string, Record<string, string>][] = [];
-  const tree = pages.MealFormPage(
+  const tree = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       ingredients: fixture.ingredients,
       onAddIngredient: noop,
@@ -333,7 +406,8 @@ void test("MealFormPage ingredient servings-to-eat round-trips blank and diverge
 void test("MealFormPage direct ingredients are controlled entries with an opt-in section (#440)", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealFormFixture;
-  const withHandlers = pages.MealFormPage(
+  const withHandlers = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       ingredients: fixture.ingredients,
       onAddIngredient: noop,
@@ -348,7 +422,10 @@ void test("MealFormPage direct ingredients are controlled entries with an opt-in
   const remove = buttons.find((button) => button.props.accessibilityLabel === "Remove Olive oil");
   assert.ok(remove, "each entry's remove control carries an accessible name");
 
-  const withoutHandlers = pages.MealFormPage(mealFormProps({ ingredients: fixture.ingredients }));
+  const withoutHandlers = await capturePageTree(
+    pages.MealFormPage,
+    mealFormProps({ ingredients: fixture.ingredients }),
+  );
   assert.equal(
     findAllByType(withoutHandlers, dist.Button).filter(
       (button) => button.props.accessibilityLabel === "Add ingredient",
@@ -359,7 +436,8 @@ void test("MealFormPage direct ingredients are controlled entries with an opt-in
 
   // A meal of only direct ingredients is submittable once an entry
   // has a name; an empty draft does not count.
-  const namedOnly = pages.MealFormPage(
+  const namedOnly = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       ingredients: fixture.ingredients,
       onAddIngredient: noop,
@@ -375,7 +453,8 @@ void test("MealFormPage direct ingredients are controlled entries with an opt-in
     false,
     "a named direct ingredient makes the meal submittable",
   );
-  const blankOnly = pages.MealFormPage(
+  const blankOnly = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       ingredients: [
         { id: "ing-blank", name: "  ", quantity: "", unit: "", servings: "", servingsToEat: "" },
@@ -424,7 +503,8 @@ void test("MealPlanFormPage is controlled per field and picks through the Autoco
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealPlanFormFixture;
   const selected: string[] = [];
-  const tree = pages.MealPlanFormPage(
+  const tree = await capturePageTree(
+    pages.MealPlanFormPage,
     mealPlanFormProps({
       searchResults: fixture.entryOptions,
       selectedEntries: fixture.selectedEntries,
@@ -451,7 +531,8 @@ void test("MealPlanFormPage servings-to-eat controls render alongside servings-t
   const fixture = fixtures.mealPlanFormFixture;
   const cookEdits: [string, number][] = [];
   const eatEdits: [string, number][] = [];
-  const tree = pages.MealPlanFormPage(
+  const tree = await capturePageTree(
+    pages.MealPlanFormPage,
     mealPlanFormProps({
       selectedEntries: fixture.selectedEntries,
       quantityByKey: fixture.quantityByKey,
@@ -486,7 +567,8 @@ void test("MealPlanFormPage servings-to-eat controls render alongside servings-t
     "cook edits report through the cook callback, independently of the eat callback",
   );
 
-  const fallback = pages.MealPlanFormPage(
+  const fallback = await capturePageTree(
+    pages.MealPlanFormPage,
     mealPlanFormProps({
       selectedEntries: fixture.selectedEntries,
       quantityByKey: fixture.quantityByKey,
@@ -506,13 +588,15 @@ void test("MealPlanFormPage servings-to-eat controls render alongside servings-t
 
 void test("meal form steppers floor servings and quantity at 1 (#362)", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
-  const mealTree = pages.MealFormPage(
+  const mealTree = await capturePageTree(
+    pages.MealFormPage,
     mealFormProps({
       selectedRecipes: fixtures.mealFormFixture.selectedRecipes,
       servingsByRecipeId: fixtures.mealFormFixture.servingsByRecipeId,
     }),
   );
-  const planTree = pages.MealPlanFormPage(
+  const planTree = await capturePageTree(
+    pages.MealPlanFormPage,
     mealPlanFormProps({
       selectedEntries: fixtures.mealPlanFormFixture.selectedEntries,
       quantityByKey: fixtures.mealPlanFormFixture.quantityByKey,

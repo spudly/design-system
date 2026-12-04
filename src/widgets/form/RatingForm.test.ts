@@ -23,6 +23,12 @@
  * scans (source hygiene, not a runtime contract), and the
  * DarkTintOverlay pointer-events geometry scan (styled
  * geometry, not observable from rendered output).
+ *
+ * Fix note (#981 follow-up): the star-reuse test originally
+ * pinned the absence of ★ — but StarRatingInput renders its
+ * own stars as ★ glyphs, so that pin contradicted genuine
+ * reuse. It now pins the radiogroup / radio structure, the
+ * per-star rate labels, and an exact glyph count of five.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -112,11 +118,33 @@ void test("SSR: the stars render through the DS StarRatingInput", async () => {
   const voice = await fixtureVoice();
   const html = await renderForm({});
   assert.ok(
-    html.includes(`aria-label="${voice.starRatingInput.label}"`),
-    "the star group carries StarRatingInput's accessible label",
+    html.includes(`role="radiogroup" aria-label="${voice.starRatingInput.label}"`),
+    "the star group is StarRatingInput's radiogroup, carrying its accessible label",
   );
   assert.ok(html.includes("Rate 5 out of 5 stars"), "all five star controls render");
-  assert.ok(!html.includes("★"), "stars come from StarRatingInput, not a local glyph copy");
+  assert.equal(
+    (html.match(/role="radio"/g) ?? []).length,
+    5,
+    "the stars are StarRatingInput's five radio controls",
+  );
+  for (const star of [1, 2, 3, 4, 5]) {
+    assert.ok(
+      html.includes(`aria-label="Rate ${star} out of 5 stars"`),
+      `star ${star} carries StarRatingInput's rate label`,
+    );
+  }
+  // StarRatingInput itself renders its stars as ★ glyphs (its
+  // own doc: "Interactive 5-star rating using ★ glyphs"), so a
+  // blanket no-★ pin can never hold for genuine reuse — the
+  // former assertion of exactly that was removed in this fix.
+  // The reuse pin is the count: exactly the input's five glyphs
+  // render, so a local glyph copy in RatingForm (which would
+  // add glyphs of its own) still fails here.
+  assert.equal(
+    (html.match(/★/g) ?? []).length,
+    5,
+    "exactly StarRatingInput's five star glyphs render — no local glyph copy",
+  );
 });
 
 void test("SSR: isPending marks the Save action disabled; the secondary action stays live", async () => {

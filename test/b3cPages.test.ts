@@ -48,6 +48,11 @@
  *
  * Runtime assertions run against the built output: `npm run
  * build` first (the `test` script does both).
+ *
+ * Fix note (#981 follow-up): the FeedbackPage render unescapes
+ * the &#x27; apostrophe entity, because the voice message
+ * label's accessible name contains a real apostrophe that the
+ * SSR serializer escapes in attribute values.
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -316,7 +321,16 @@ void test("FeedbackPage is fully controlled; validation crosses as a boolean, an
   const FeedbackPage = (await loadPage("FeedbackPage")) as TestComponent;
   const props = { message: "", replyEmail: "", isBug: false, submitDisabled: true };
   noops(props, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
-  const html = await render(h(FeedbackPage, props));
+  // The message label ("What's on your mind?") serializes its
+  // apostrophe as &#x27; in the rendered attributes; the
+  // accessible name itself carries the real apostrophe, so this
+  // render unescapes it before the name checks below (#981 fix —
+  // the raw-label substring check could never match the entity).
+  const html = await renderSsr(h(FeedbackPage, props), {
+    voice: true,
+    stripStyle: true,
+    unescapeApostrophes: true,
+  });
   const fb = voice.feedbackPage;
   assert.ok(html.includes(`aria-label="${fb.messageLabel}"`), "message field's accessible name");
   assert.ok(

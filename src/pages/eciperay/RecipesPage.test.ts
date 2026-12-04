@@ -29,38 +29,39 @@
  * convert to absence checks on the built barrel's type
  * surface. The dist `.d.ts` read below is a built-artifact
  * read, not a source read, and stays.
+ *
+ * Post-conversion corrections: the react-native stub
+ * registration below is load-bearing — without it the built
+ * page's BoundedList reaches react-native's Flow-typed entry
+ * (`import typeof …`), which plain Node cannot parse
+ * (SyntaxError: Unexpected token 'typeof'); the registration
+ * order matches the passing BoundedList siblings
+ * (MyVersesPage / VerseSearchPage). And the load-more error
+ * assertions pin the SSR-escaped apostrophe form (`&#x27;`)
+ * that React actually renders for "couldn't".
  */
 import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadPageRuntime } from "../../../test/pageRuntime.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
+// BoundedList imports react-native, whose Flow-typed source
+// plain Node cannot parse; the stub registrations above
+// redirect the bare specifier to an inert stub before the
+// page module is imported (the SSR render below never renders
+// the FlatList itself — web takes the whole-page flow).
+
 function loadRuntime(): Promise<Record<string, unknown>> {
-  runtimePromise ??= (async () => {
-    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
-    const reactModule = (await import("react")) as { default: unknown };
-    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const { loadInternalDist } = await import("../../../test/internalDist.js");
-    const dist: Record<string, unknown> = await loadInternalDist();
+  return loadPageRuntime(async () => {
     const page = (await import("../../../dist/pages/eciperay/RecipesPage.js")) as Record<
       string,
       unknown
     >;
-    const runtime: Record<string, unknown> = {
-      React,
-      renderToString: serverModule.renderToString,
-      TamaguiProvider,
-      ...dist,
-      RecipesPage: page.RecipesPage,
-    };
-    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
-    return runtime;
-  })();
-  return runtimePromise;
+    return { RecipesPage: page.RecipesPage };
+  });
 }
 
 async function renderPage(props: Record<string, unknown>): Promise<string> {
@@ -275,8 +276,11 @@ void test("the load-more error rows render with their retry actions, per section
       },
     }),
   );
+  // React's SSR HTML-escapes the apostrophe in these messages
+  // (`couldn't` renders as `couldn&#x27;t`); the escaped form is
+  // the message text as it actually renders in the output.
   assert.ok(
-    discovery.includes("We couldn't load more public recipes."),
+    discovery.includes("We couldn&#x27;t load more public recipes."),
     "the discovery load-more error renders after the discovery rows",
   );
   assert.ok(
@@ -292,7 +296,7 @@ void test("the load-more error rows render with their retry actions, per section
     }),
   );
   assert.ok(
-    own.includes("We couldn't load more of your recipes."),
+    own.includes("We couldn&#x27;t load more of your recipes."),
     "the own load-more error renders after the own rows",
   );
   assert.ok(own.includes("Try again"), "the own retry action renders");

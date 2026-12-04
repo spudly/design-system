@@ -30,8 +30,12 @@
  * scans (styling internals are not runtime-observable in SSR
  * output), and the inline tag-tint scan (an implementation
  * detail; the absent tag row is pinned instead). The
- * second-level-1-heading check converts to counting `<h1>`
- * elements in the guest RecipeDetailPage's rendered output.
+ * second-level-1-heading check converts to counting level-1
+ * heading surfaces in the guest RecipeDetailPage's rendered
+ * output: Tamagui SSR renders Text's heading treatment as a
+ * span with `role="heading"` and `aria-level="1"`, not an
+ * `<h1>` element, so the count covers both forms (an `<h1>`
+ * tag or a heading-role element at level 1).
  * The dist `.d.ts` read below is a built-artifact read, not
  * a source read, and stays.
  */
@@ -41,31 +45,16 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadPageRuntime } from "../../../test/pageRuntime.js";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
 function loadRuntime(): Promise<Record<string, unknown>> {
-  runtimePromise ??= (async () => {
-    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
-    const reactModule = (await import("react")) as { default: unknown };
-    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const dist: Record<string, unknown> = await loadInternalDist();
+  return loadPageRuntime(async () => {
     const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
       string,
       unknown
     >;
-    const runtime: Record<string, unknown> = {
-      React,
-      renderToString: serverModule.renderToString,
-      TamaguiProvider,
-      ...dist,
-      RecipeDetailPage: page.RecipeDetailPage,
-    };
-    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
-    return runtime;
-  })();
-  return runtimePromise;
+    return { RecipeDetailPage: page.RecipeDetailPage };
+  });
 }
 
 const fullProps: Record<string, unknown> = {
@@ -151,15 +140,24 @@ void test("optional content is omitted cleanly: no hero, description, or tag row
   );
 });
 
+// A level-1 heading surface in the rendered output is either an
+// `<h1>` element or an element carrying the heading role at
+// level 1. Tamagui SSR renders Text's heading treatment the
+// second way (`role="heading" aria-level="1"` on a span), so
+// counting only `<h1>` tags would miss the real semantics.
+function countLevel1Headings(html: string): number {
+  const h1Tags = html.split("<h1").length - 1;
+  const ariaLevel1 = html.split('role="heading" aria-level="1"').length - 1;
+  return h1Tags + ariaLevel1;
+}
+
 void test("the title carries level-1 heading semantics (#364, #974)", async () => {
   const html = await renderPanel(fullProps);
-  const h1At = html.indexOf("<h1");
-  assert.ok(h1At !== -1, "the title renders as a level-1 heading on web");
   assert.ok(
-    html.slice(h1At, html.indexOf("</h1>", h1At)).includes("Tuscan Chicken"),
-    "the level-1 heading is the recipe title",
+    /role="heading" aria-level="1"[^>]*>Tuscan Chicken</.test(html),
+    "the title renders as a level-1 heading on web (heading role at level 1)",
   );
-  assert.equal(html.split("<h1").length - 1, 1, "the panel renders exactly one level-1 heading");
+  assert.equal(countLevel1Headings(html), 1, "the panel renders exactly one level-1 heading");
 });
 
 void test("no recipe surface gains a second level-1 heading from the panel (#364)", async () => {
@@ -200,9 +198,13 @@ void test("no recipe surface gains a second level-1 heading from the panel (#364
     }),
   );
   assert.equal(
-    html.split("<h1").length - 1,
+    countLevel1Headings(html),
     1,
     "the guest form's sole level-1 heading is the panel's title",
+  );
+  assert.ok(
+    /role="heading" aria-level="1"[^>]*>Tuscan Chicken</.test(html),
+    "the guest form's level-1 heading is the panel's title",
   );
   assert.ok(html.includes("Tuscan Chicken"), "the guest overview renders through the panel");
 });

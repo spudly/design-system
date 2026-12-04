@@ -35,6 +35,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { loadPageRuntime } from "../../../test/pageRuntime.js";
 
 // ---------------------------------------------------------------------------
 // Versions-history behavior tests (#936): rendered-output and
@@ -105,37 +106,33 @@ function behaviorOwnerProps(extra: Record<string, unknown> = {}): Record<string,
   };
 }
 
-let behaviorRuntimePromise: Promise<Record<string, unknown>> | undefined;
 function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
-  behaviorRuntimePromise ??= (async () => {
-    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
-    const reactModule = (await import("react")) as { default: unknown };
-    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const { loadInternalDist } = await import("../../../test/internalDist.js");
-    const dist: Record<string, unknown> = await loadInternalDist();
+  return loadPageRuntime(async () => {
     const pages = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
       string,
       unknown
     >;
-    const runtime: Record<string, unknown> = {
-      React,
-      renderToString: serverModule.renderToString,
-      TamaguiProvider,
-      ...dist,
-      RecipeDetailPage: pages.RecipeDetailPage,
-    };
-    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
-    return runtime;
-  })();
-  return behaviorRuntimePromise;
+    return { RecipeDetailPage: pages.RecipeDetailPage };
+  });
+}
+
+type BehaviorKit = {
+  runtime: Record<string, unknown>;
+  React: { createElement: (...args: unknown[]) => unknown };
+  renderToHtml: (element: unknown) => Promise<string>;
+};
+
+/** The behavior tests' shared kit: the runtime plus typed handles
+ * on its React and its HTML renderer. */
+async function behaviorKit(): Promise<BehaviorKit> {
+  const runtime = await loadBehaviorRuntime();
+  const React = runtime.React as BehaviorKit["React"];
+  const renderToHtml = runtime.renderToHtml as BehaviorKit["renderToHtml"];
+  return { runtime, React, renderToHtml };
 }
 
 void test("behavior: version rows render in History with summary, date fallback, and the Current marker (#936)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -163,9 +160,7 @@ void test("behavior: version rows render in History with summary, date fallback,
 });
 
 void test("behavior: read-only version history renders rows without Restore actions (#936)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -339,9 +334,7 @@ function assertNoAttribution(html: string, form: string): void {
 }
 
 void test("behavior: owner attribution with an href renders as a link named by its label (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -354,9 +347,7 @@ void test("behavior: owner attribution with an href renders as a link named by i
 });
 
 void test("behavior: owner attribution without an href renders as plain text (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -369,9 +360,7 @@ void test("behavior: owner attribution without an href renders as plain text (#9
 });
 
 void test("behavior: owner overview renders no attribution when it is absent or null (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   assertNoAttribution(
     await renderToHtml(React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps())),
     "owner form (absent)",
@@ -390,9 +379,7 @@ void test("behavior: owner overview renders no attribution when it is absent or 
 });
 
 void test("behavior: guest attribution with an href renders as a link named by its label (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -405,9 +392,7 @@ void test("behavior: guest attribution with an href renders as a link named by i
 });
 
 void test("behavior: guest attribution without an href renders as plain text (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -432,9 +417,7 @@ const behaviorWarningLineOne = "Missing photo: this recipe has no hero image yet
 const behaviorWarningLineTwo = "Nutrition has not been estimated for the current version.";
 
 void test("behavior: owner warnings render the heading and each line above the overview (#948)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -462,9 +445,7 @@ void test("behavior: owner warnings render the heading and each line above the o
 });
 
 void test("behavior: owner overview renders no warnings when they are absent, null, or empty (#948)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   for (const extra of [
     {},
     { warnings: null },
@@ -483,9 +464,7 @@ void test("behavior: owner overview renders no warnings when they are absent, nu
 });
 
 void test("behavior: guest overview renders no attribution when it is absent or null (#945)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   assertNoAttribution(
     await renderToHtml(React.createElement(runtime.RecipeDetailPage, behaviorGuestProps())),
     "guest form (absent)",
@@ -532,9 +511,7 @@ void test("RecipeDetailPage is exported from the built pages barrel", async () =
 });
 
 void test("behavior: the loading state renders skeletons, never the recipe chrome (#278)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, { state: "loading" }),
   );
@@ -545,9 +522,7 @@ void test("behavior: the loading state renders skeletons, never the recipe chrom
 });
 
 void test("behavior: the owner sections render in tab order in one scroll, details below Start Cooking (#71, #721)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
   );
@@ -569,9 +544,7 @@ void test("behavior: the owner sections render in tab order in one scroll, detai
 });
 
 void test("behavior: optional content is omitted cleanly, never rendered as a shell", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const minimal = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
   );
@@ -596,9 +569,7 @@ void test("behavior: optional content is omitted cleanly, never rendered as a sh
 });
 
 void test("behavior: the overview pill and cooking tips render from the overview data (#721, #918)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -667,9 +638,7 @@ void test("behavior: the cook-log form replaces the Log a cook button while the 
 });
 
 void test("behavior: cook-log entries carry an entry-specific Delete action only with the callback (#266)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const withDelete = behaviorOwnerProps();
   (withDelete.history as Record<string, unknown>).cookLogs = [
     { id: "log-1", dateLabel: "Oct 12, 2026", starRating: 5 },
@@ -782,9 +751,7 @@ void test("behavior: print/share name the icons by name, and the draft/tweak act
 // ---------------------------------------------------------------------------
 
 void test("behavior: guest error states render the web surface's verbatim copy (#757)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const notFound = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, { state: "notFound" }),
   );
@@ -804,9 +771,7 @@ void test("behavior: guest error states render the web surface's verbatim copy (
 });
 
 void test("behavior: guest sections render in the public order (#757, #974)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, behaviorGuestProps()),
   );
@@ -823,9 +788,7 @@ void test("behavior: guest mode renders no CTA bar anywhere — the card is remo
   // Stephen's decision (2026-12-03, #974): the sign-up / save-a-copy /
   // get-the-app card is deleted from the guest composition altogether;
   // the view-model, its labels, and its intents left the contract with it.
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const signedOut = await renderToHtml(
     React.createElement(runtime.RecipeDetailPage, behaviorGuestProps()),
   );
@@ -843,9 +806,7 @@ void test("behavior: guest mode renders no CTA bar anywhere — the card is remo
 });
 
 void test("behavior: guest overview renders the plural cooking tips, one line each (#939)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
+  const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,

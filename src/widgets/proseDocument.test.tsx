@@ -25,6 +25,11 @@
  * the source-level no-press-callbacks scan (link spans
  * rendering as real anchors with hrefs is asserted on the
  * SSR output below — the link-naming rule's runtime form).
+ *
+ * Pin-form note (#1010): the built .d.ts emits each
+ * discriminated shape multi-line (one field per line), so
+ * the span/block pins below match that emitted formatting
+ * exactly instead of the single-line source form.
  */
 import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -53,12 +58,14 @@ void test("ProseDocument is not a library component — the page carries the mod
 });
 void test("the content model is structured data — spans, blocks, sections (built type surface)", () => {
   const types = readRepoFile("dist/pages/eciperay/LegalDocumentPage.d.ts");
-  assert.match(types, /\{ type: "text"; text: string \}/);
-  assert.match(types, /\{ type: "strong"; text: string \}/);
-  assert.match(types, /\{ type: "code"; text: string \}/);
-  assert.match(types, /\{ type: "link"; label: string; href: string \}/);
-  assert.match(types, /\{ type: "paragraph"; spans: LegalDocumentSpan\[\] \}/);
-  assert.match(types, /\{ type: "list"; items: LegalDocumentSpan\[\]\[\] \}/);
+  // The built declaration emits each shape multi-line, one
+  // field per line (verified against the actual .d.ts).
+  assert.match(types, /\{\n\s+type: "text";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "strong";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "code";\n\s+text: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "link";\n\s+label: string;\n\s+href: string;\n\}/);
+  assert.match(types, /\{\n\s+type: "paragraph";\n\s+spans: LegalDocumentSpan\[\];\n\}/);
+  assert.match(types, /\{\n\s+type: "list";\n\s+items: LegalDocumentSpan\[\]\[\];\n\}/);
   assert.match(types, /title: string;\s+blocks: LegalDocumentBlock\[\];/);
   assert.ok(!/\binterface\b/.test(types), "the model types are aliases, never interfaces");
 });

@@ -30,6 +30,16 @@
  * source pins are superseded by the SSR tests below, which
  * assert the translator's rendered output through Button and
  * BlankWord directly.
+ *
+ * Pin-form note (#1010): the icon-prop pin below is scoped
+ * to the ButtonProps declaration slice (ButtonOwnProps
+ * through ButtonProps). The whole-file form matched
+ * `iconSize` in the Tamagui StyledButton base declaration
+ * that precedes ButtonOwnProps in the built .d.ts — that
+ * base's icon/iconSize entries are omitted/redeclared by
+ * ButtonOwnProps and are not ButtonProps; the forbidden-prop
+ * contract applies to ButtonProps only, and is asserted
+ * there as prop declarations.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -102,14 +112,23 @@ void describe("buttonIcon", () => {
   });
   void test("the icon slot takes an icon NAME on the built type surface (#178)", () => {
     const types = readRepoFile("dist/widgets/actions/Button.d.ts");
-    assert.match(types, /icon\?: IconName;/, "the slot is typed by icon name, not a component");
+    // Scope to Button's own props: the built file first
+    // declares Tamagui's StyledButton base, whose own
+    // icon/iconSize surface ButtonOwnProps omits and
+    // redeclares — those base entries are not ButtonProps.
+    const ownStart = types.indexOf("type ButtonOwnProps");
+    const ownEnd = types.indexOf("export declare const Button");
+    assert.ok(ownStart !== -1 && ownEnd > ownStart, "the built file declares Button's own props");
+    const ownTypes = types.slice(ownStart, ownEnd);
+    assert.match(ownTypes, /icon\?: IconName;/, "the slot is typed by icon name, not a component");
+    assert.match(ownTypes, /icon: IconName;/, "the icon shapes carry the icon name");
     assert.ok(
       !types.includes("ComponentType<IconComponentProps>"),
       "the slot no longer takes a caller-supplied icon component",
     );
     assert.ok(
-      !/icon(Color|Size|Style|StrokeWidth)/.test(types),
-      "no icon color/size/style props may exist on Button — Button owns the glyph's size and ink",
+      !/icon(?:Color|Size|Style|StrokeWidth)\s*\??:/.test(ownTypes),
+      "no icon color/size/style props may exist on ButtonProps — Button owns the glyph's size and ink",
     );
   });
 

@@ -57,8 +57,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadSsrCore } from "../../test/ssrRuntime.js";
-
 type PaginationOptions = {
   onLoadMore?: (() => void) | undefined;
   isFetchingNextPage?: boolean;
@@ -91,6 +89,35 @@ const hookModule = (await import("../../dist/pages/shared/useCatalogPagination.j
 };
 const { useCatalogPagination } = hookModule;
 
+type ProbeRuntime = {
+  React: typeof import("react");
+  renderToString: (element: import("react").ReactNode) => string;
+};
+
+let probeRuntimePromise: Promise<ProbeRuntime> | undefined;
+
+/**
+ * The probe's runtime: React + react-dom/server only, loaded
+ * directly instead of through the shared SSR core. The hook's
+ * built module imports nothing but React, while the SSR core
+ * also loads Tamagui and the whole internal dist surface —
+ * whose module graph reaches react-native-svg and with it
+ * react-native, whose Flow-typed source the test loader cannot
+ * transform. Loading only what the probe needs keeps this file
+ * out of that chain entirely.
+ */
+function loadProbeRuntime(): Promise<ProbeRuntime> {
+  probeRuntimePromise ??= (async () => {
+    const reactModule = await import("react");
+    const React = reactModule.default;
+    const { renderToString } = (await import("react-dom/server")) as {
+      renderToString: ProbeRuntime["renderToString"];
+    };
+    return { React, renderToString };
+  })();
+  return probeRuntimePromise;
+}
+
 /**
  * Render a probe component that captures the hook's return for
  * one options object. Each capture is a fresh render, so the
@@ -98,7 +125,7 @@ const { useCatalogPagination } = hookModule;
  * invoked directly to drive the pattern.
  */
 async function capture(options: PaginationOptions): Promise<CatalogPagination> {
-  const { React, renderToString } = await loadSsrCore();
+  const { React, renderToString } = await loadProbeRuntime();
   let captured: CatalogPagination | undefined;
   function Probe(): null {
     captured = useCatalogPagination(options);

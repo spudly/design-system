@@ -46,31 +46,16 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-let runtimePromise: Promise<Record<string, unknown>> | undefined;
+import { loadPageRuntime } from "../../../test/pageRuntime.js";
+
 function loadRuntime(): Promise<Record<string, unknown>> {
-  runtimePromise ??= (async () => {
-    const { makeRenderToHtml } = await import("../../../test/wholePageFlow.js");
-    const reactModule = (await import("react")) as { default: unknown };
-    const React = reactModule.default as { createElement: (...args: unknown[]) => unknown };
-    const serverModule = (await import("react-dom/server")) as Record<string, unknown>;
-    const { TamaguiProvider } = (await import("tamagui")) as Record<string, unknown>;
-    const { loadInternalDist } = await import("../../../test/internalDist.js");
-    const dist: Record<string, unknown> = await loadInternalDist();
+  return loadPageRuntime(async () => {
     const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
       string,
       unknown
     >;
-    const runtime: Record<string, unknown> = {
-      React,
-      renderToString: serverModule.renderToString,
-      TamaguiProvider,
-      ...dist,
-      RecipeDetailPage: page.RecipeDetailPage,
-    };
-    runtime.renderToHtml = makeRenderToHtml(() => Promise.resolve(runtime));
-    return runtime;
-  })();
-  return runtimePromise;
+    return { RecipeDetailPage: page.RecipeDetailPage };
+  });
 }
 
 async function renderElement(component: unknown, props: Record<string, unknown>): Promise<string> {
@@ -139,7 +124,11 @@ void test("editable NumberStepper renders a numeric text input, never a number i
   assert.ok(html.includes("<input"), "the editable value renders as a field");
   assert.ok(html.includes('type="text"'), "web renders an input[type=text]");
   assert.ok(!html.includes('type="number"'), "web must not render an input[type=number] (#181)");
-  assert.ok(html.includes('inputmode="numeric"'), "the field asks for the numeric keyboard");
+  // Tamagui's SSR output renders the React prop name verbatim —
+  // `inputMode="numeric"` (camelCase), not the lowercase HTML
+  // attribute spelling — and that is the rendered form that asks
+  // for the numeric keyboard.
+  assert.ok(html.includes('inputMode="numeric"'), "the field asks for the numeric keyboard");
 });
 
 void test("PresetValueSelector renders the presets and the Custom slot, the preset selected", async () => {
