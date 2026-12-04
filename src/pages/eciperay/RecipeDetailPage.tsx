@@ -803,22 +803,22 @@ function OverviewSection({
   attribution,
   meta,
 }: {
-  imageUrl?: string | null;
+  imageUrl: string | null | undefined;
   title: string;
-  description?: string | null;
-  attribution?: RecipeDetailPageAttribution | null;
+  description: string | null | undefined;
+  attribution: RecipeDetailPageAttribution | null | undefined;
   meta:
     | {
         kind: "owner";
         servingsLabel: string;
-        categoryLabel?: string;
-        totalTimeLabel?: string;
+        categoryLabel: string | undefined;
+        totalTimeLabel: string | undefined;
       }
     | {
         kind: "guest";
         servingsLabel: string;
-        prepTimeLabel?: string;
-        cookTimeLabel?: string;
+        prepTimeLabel: string | undefined;
+        cookTimeLabel: string | undefined;
       };
 }) {
   const voice = useVoice();
@@ -872,7 +872,7 @@ function OverviewSection({
  * form renders them under Start Cooking (StartCookingPanel),
  * the guest form renders them last (#974).
  */
-function CookingTipLines({ labels }: { labels?: string[] }) {
+function CookingTipLines({ labels }: { labels: string[] | undefined }) {
   return (
     <>
       {(labels ?? []).map((tip, index) => (
