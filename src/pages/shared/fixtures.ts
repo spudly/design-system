@@ -464,6 +464,102 @@ export const landingFixture = {
 };
 
 /**
+ * Unified landing fixture (#1002): the shared rail + five
+ * feature showcases both variants render, plus each variant's
+ * lead data. Rail items are data-shaped like the host's
+ * PublicRecipeDiscoveryItem, server-ordered rating-first.
+ */
+export const unifiedLandingSharedFixture = {
+  recipeRailTitle: "From the community",
+  recipeRailEmptyMessage: "No public recipes yet — check back soon.",
+  recipeRail: [
+    {
+      id: "tuscan-chicken",
+      slug: "tuscan-chicken",
+      title: "Tuscan Chicken",
+      imageUrl: null,
+      communityRating: 4.8,
+      authorDisplayName: "Maria",
+      href: "/recipe/tuscan-chicken/tuscan-chicken",
+    },
+    {
+      id: "fudgy-brownies",
+      slug: "fudgy-brownies",
+      title: "Fudgy Brownies",
+      imageUrl: null,
+      communityRating: 4.5,
+      authorDisplayName: "Jordan",
+      href: "/recipe/fudgy-brownies/fudgy-brownies",
+    },
+  ],
+  featuresTitle: "Everything you need to cook",
+  featureAiTweak: {
+    title: "AI Tweak",
+    description: "Ask AI to adjust a recipe — swap an ingredient, scale servings, or make it spicier.",
+    href: "/ai-tweak",
+    ctaLabel: "Try AI Tweak",
+  },
+  featureImport: {
+    title: "Import from anywhere",
+    description: "Paste a URL, photo, or notes and let AI turn it into a structured recipe.",
+    href: "/import",
+    ctaLabel: "Import a recipe",
+  },
+  featureMealPlanning: {
+    title: "Meal planning",
+    description: "Plan the week, generate a shopping list, and know what's for dinner.",
+    href: "/meal-plans",
+    ctaLabel: "Plan your meals",
+  },
+  featureCookMode: {
+    title: "Cook mode",
+    description: "Follow step-by-step cooking mode with timers and hands-free navigation.",
+    href: "/cook-mode",
+    ctaLabel: "See cook mode",
+  },
+  featureMcp: {
+    title: "MCP server",
+    description: "Connect your AI tools to your recipes with the Eciperay MCP server.",
+    href: "/mcp",
+    ctaLabel: "Explore the MCP server",
+  },
+};
+
+export const unifiedLandingGuestFixture = {
+  variant: "guest" as const,
+  heroTitle: "Your recipes, organized and ready to cook",
+  heroSubtitle:
+    "Save recipes from anywhere, tweak them with AI, and share what you love with friends or the community.",
+  signInCta: { label: "Sign in", href: "/signin" },
+  signUpCta: { label: "Sign up free", href: "/signup" },
+};
+
+export const unifiedLandingSignedInFixture = {
+  variant: "signed-in" as const,
+  title: "Welcome back",
+  subtitle: "Pick up where you left off.",
+  todaysMealPlanTitle: "Today's meal plan",
+  todaysMealPlan: {
+    planTitle: "Weeknight plan",
+    entries: [
+      { id: "entry-1", title: "Tuscan Chicken", subtitle: "Dinner", href: "/recipes/tuscan-chicken" },
+      { id: "entry-2", title: "Fudgy Brownies", subtitle: "Dessert", href: "/recipes/fudgy-brownies" },
+    ],
+  },
+  recentTitle: "Recently viewed",
+  recentEmptyMessage: "No recipes yet. Add your first recipe to get started.",
+  recentRecipes: [
+    {
+      id: "tuscan-chicken",
+      href: "/recipes/tuscan-chicken",
+      title: "Tuscan Chicken",
+      subtitle: "4 servings · 45 min",
+      rating: 4,
+    },
+  ],
+};
+
+/**
  * Tags fixture (#126): tag view-models plus the selectable swatch
  * palette, which crosses as a prop in token names (#207 — the
  * canonical `tagColorNames` list).
