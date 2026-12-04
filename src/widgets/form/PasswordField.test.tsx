@@ -24,45 +24,19 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
-  PasswordField: TestComponent;
-};
+type Runtime = VoiceComponentRuntime<{ PasswordField: TestComponent }>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: VoiceProvider as TestComponent,
-      fixtureVoice,
-      PasswordField: dist.PasswordField as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceComponentRuntime((dist) => ({ PasswordField: dist.PasswordField as TestComponent }));
   return runtimePromise;
 }
 
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true });
-}
+const renderToHtml = renderVoiceSsr;
 
 const fieldProps = {
   label: "Password",

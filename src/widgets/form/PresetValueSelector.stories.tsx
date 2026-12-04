@@ -19,84 +19,40 @@ const SCALE_OPTIONS = [
   { value: "3", label: "3×" },
 ];
 
-export const Default: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [value, setValue] = useState("1");
-    return (
-      <YStack maxWidth={430} padding="$4">
-        <PresetValueSelector
-          label="Scale"
-          options={SCALE_OPTIONS}
-          value={value}
-          onChange={setValue}
-          customLabel="Custom"
-          customAccessibilityLabel="Custom scale"
-          formatCustomValue={(custom) => `${custom}×`}
-        />
-      </YStack>
-    );
-  },
-};
+/** Shared scale-selector story shell (#979 tranche 2): stateful value plus the story's extra props. */
+function ScaleStory({
+  initialValue,
+  disabled = false,
+  error,
+}: {
+  initialValue: string;
+  disabled?: boolean;
+  error?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <YStack maxWidth={430} padding="$4">
+      <PresetValueSelector
+        label="Scale"
+        options={SCALE_OPTIONS}
+        value={value}
+        onChange={setValue}
+        customLabel="Custom"
+        customAccessibilityLabel="Custom scale"
+        formatCustomValue={(custom) => `${custom}×`}
+        disabled={disabled}
+        {...(error === undefined ? {} : { error })}
+      />
+    </YStack>
+  );
+}
 
-export const CustomSelected: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [value, setValue] = useState("2.5");
-    return (
-      <YStack maxWidth={430} padding="$4">
-        <PresetValueSelector
-          label="Scale"
-          options={SCALE_OPTIONS}
-          value={value}
-          onChange={setValue}
-          customLabel="Custom"
-          customAccessibilityLabel="Custom scale"
-          formatCustomValue={(custom) => `${custom}×`}
-        />
-      </YStack>
-    );
-  },
-};
+export const Default: Story = { render: () => <ScaleStory initialValue="1" /> };
 
-export const Disabled: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [value, setValue] = useState("1");
-    return (
-      <YStack maxWidth={430} padding="$4">
-        <PresetValueSelector
-          label="Scale"
-          options={SCALE_OPTIONS}
-          value={value}
-          onChange={setValue}
-          customLabel="Custom"
-          customAccessibilityLabel="Custom scale"
-          formatCustomValue={(custom) => `${custom}×`}
-          disabled
-        />
-      </YStack>
-    );
-  },
-};
+export const CustomSelected: Story = { render: () => <ScaleStory initialValue="2.5" /> };
+
+export const Disabled: Story = { render: () => <ScaleStory initialValue="1" disabled /> };
 
 export const WithError: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [value, setValue] = useState("1");
-    return (
-      <YStack maxWidth={430} padding="$4">
-        <PresetValueSelector
-          label="Scale"
-          options={SCALE_OPTIONS}
-          value={value}
-          onChange={setValue}
-          customLabel="Custom"
-          customAccessibilityLabel="Custom scale"
-          formatCustomValue={(custom) => `${custom}×`}
-          error="Choose a scale."
-        />
-      </YStack>
-    );
-  },
+  render: () => <ScaleStory initialValue="1" error="Choose a scale." />,
 };

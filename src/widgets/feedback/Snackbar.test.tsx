@@ -35,7 +35,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
 
 const snackbar = readCode("src/widgets/feedback/Snackbar.tsx");
 const stories = readCode("src/widgets/feedback/Snackbar.stories.tsx");
@@ -95,12 +95,7 @@ void test("stories cover the default, action-only, long-message, and closed form
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = SsrRuntimeBase & {
   Snackbar: TestComponent;
 };
 

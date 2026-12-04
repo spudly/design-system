@@ -3,6 +3,7 @@ import { Alert } from "../../widgets/feedback/Alert.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { FormScreenLayout } from "../../widgets/layout/FormScreenLayout.js";
 import { Text } from "../../widgets/data/Text.js";
+import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 
 /**
  * ImportImagePage (#126, B3c): the import-from-image step —
@@ -16,9 +17,14 @@ import { Text } from "../../widgets/data/Text.js";
  *
  * De-styled for #119: the page renders no layout primitives
  * and sets no styling props. The title is Text's `formTitle`
- * variant, the importing status is the muted `hint`
- * treatment, and the section rhythm is FormScreenLayout's
- * own.
+ * variant, and the section rhythm is FormScreenLayout's own.
+ *
+ * Loading (#996): while the host's import runs, the page shows
+ * a one-line text skeleton where the importing status used to
+ * render as plain muted text — Stephen's direction was a
+ * skeleton or spinner treatment, and the skeleton family is
+ * the DS's page-loading pattern (#278); the buttons' disabled
+ * state still carries that the import is in flight.
  */
 
 export type ImportImagePageProps = {
@@ -71,7 +77,7 @@ export function ImportImagePage({
         >
           Choose from Library
         </Button>
-        {loading ? <Text variant="hint">Importing…</Text> : null}
+        {loading ? <TextSkeleton lines={1} size="sm" /> : null}
         {error ? <Alert severity="error" message={error} /> : null}
         {onImportAnyway ? (
           <Button variant="primary" disabled={loading} onPress={onImportAnyway}>

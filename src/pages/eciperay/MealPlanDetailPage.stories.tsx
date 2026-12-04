@@ -102,6 +102,39 @@ export const Default: Story = {
   ),
 };
 
+
+/** Shared "This week" plan props for the stories (#979 tranche 2). */
+const weekPlanProps = {
+  state: "ready",
+  title: "This week",
+  notes: "Family dinners — keep weeknights simple.",
+  dateRangeLabel: "2026-10-19 – 2026-10-25",
+  nutritionLabel: "2,140 cal · Protein 118 g",
+  nutritionGoals: detailGoals,
+  goalsHref: "/meal-plans/this-week/goals",
+  shoppingListHref: "/meal-plans/this-week/shopping-list",
+  editHref: "/meal-plans/this-week/edit",
+} as const;
+
+/** The week shell without the meta bands (day/drag stories). */
+const weekShellProps = {
+  state: "ready",
+  title: "This week",
+  dateRangeLabel: "2026-10-19 – 2026-10-25",
+  shoppingListHref: "/meal-plans/this-week/shopping-list",
+  editHref: "/meal-plans/this-week/edit",
+} as const;
+
+/** Shared "October plan" month props for the stories (#979 tranche 2). */
+const monthPlanProps = {
+  state: "ready",
+  title: "October plan",
+  dateRangeLabel: "2026-10-01 – 2026-10-31",
+  shoppingListHref: "/meal-plans/october/shopping-list",
+  editHref: "/meal-plans/october/edit",
+  entries: detailEntries,
+} as const;
+
 // The #414 band's fixture: weekly totals and per-day averages
 // for the plan's nutrition fields, as the app composes them
 // from servings eaten (averages over the days with entries).
@@ -127,16 +160,8 @@ export const WeeklyTotals: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
+        {...weekPlanProps}
         weeklyTotals={detailWeeklyTotals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
         entries={detailEntries}
       />
     </>
@@ -176,16 +201,8 @@ export const WeekView: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
+        {...weekPlanProps}
         weeklyTotals={detailWeeklyTotals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
         entries={detailEntries}
         weekView={{ days: weekDays }}
       />
@@ -485,15 +502,7 @@ export const Editable: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekPlanProps}
         entries={editableEntries}
         weekView={{ days: editableDays }}
         onAddMealToDay={noop}
@@ -517,11 +526,7 @@ export const DayView: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="This week"
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekShellProps}
         entries={editableEntries}
         weekView={{ days: editableDays }}
         focusedDayId={editableDays[0]?.id ?? null}
@@ -612,12 +617,7 @@ export const MonthView: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="October plan"
-        dateRangeLabel="2026-10-01 – 2026-10-31"
-        shoppingListHref="/meal-plans/october/shopping-list"
-        editHref="/meal-plans/october/edit"
-        entries={detailEntries}
+        {...monthPlanProps}
         monthView={populatedMonthView}
         onMonthChange={noop}
         onFocusedDayChange={noop}
@@ -632,12 +632,7 @@ export const MonthViewSparse: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="October plan"
-        dateRangeLabel="2026-10-01 – 2026-10-31"
-        shoppingListHref="/meal-plans/october/shopping-list"
-        editHref="/meal-plans/october/edit"
-        entries={detailEntries}
+        {...monthPlanProps}
         monthView={{
           label: "October 2026",
           weeks: buildMonthWeeks((dayIndex) =>
@@ -658,12 +653,7 @@ export const MonthViewOverflow: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="October plan"
-        dateRangeLabel="2026-10-01 – 2026-10-31"
-        shoppingListHref="/meal-plans/october/shopping-list"
-        editHref="/meal-plans/october/edit"
-        entries={detailEntries}
+        {...monthPlanProps}
         monthView={{
           label: "October 2026",
           weeks: buildMonthWeeks((dayIndex) =>
@@ -701,11 +691,7 @@ export const DragAndDrop: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="This week"
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekShellProps}
         entries={editableEntries}
         weekView={{
           days: editableDays.map((day, dayIndex) => ({
@@ -741,12 +727,7 @@ export const MonthViewDropTarget: Story = {
   render: () => (
     <>
       <MealPlanDetailPage
-        state="ready"
-        title="October plan"
-        dateRangeLabel="2026-10-01 – 2026-10-31"
-        shoppingListHref="/meal-plans/october/shopping-list"
-        editHref="/meal-plans/october/edit"
-        entries={detailEntries}
+        {...monthPlanProps}
         monthView={{
           label: "October 2026",
           weeks: buildMonthWeeks((dayIndex) =>

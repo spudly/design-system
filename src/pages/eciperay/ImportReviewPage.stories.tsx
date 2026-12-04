@@ -41,6 +41,19 @@ const provenanceOptionsFixture = [
   },
 ];
 
+
+/** Shared story props (#979 tranche 2): footer, version, preview, and idle handlers. */
+const reviewBase = {
+  footer: eciperayFooterFixture,
+  versionLabel: "v1",
+  preview: previewFixture,
+  busy: false,
+  acceptPending: false,
+  editsPending: false,
+  onAccept: () => { /* noop */ },
+  onStartEdits: () => { /* noop */ },
+};
+
 export const Ready: Story = {
   render: () => (
     <>
@@ -77,18 +90,11 @@ export const WithProvenance: Story = {
   render: () => (
     <>
       <ImportReviewPage
-        footer={eciperayFooterFixture}
-        versionLabel="v1"
-        preview={previewFixture}
+        {...reviewBase}
         provenanceOptions={provenanceOptionsFixture}
         provenanceValue=""
         onProvenanceTypeChange={() => { /* noop */ }}
         onProvenanceValueChange={() => { /* noop */ }}
-        busy={false}
-        acceptPending={false}
-        editsPending={false}
-        onAccept={() => { /* noop */ }}
-        onStartEdits={() => { /* noop */ }}
       />
     </>
   ),
@@ -102,19 +108,12 @@ export const WithProvenanceTypeNoValue: Story = {
   render: () => (
     <>
       <ImportReviewPage
-        footer={eciperayFooterFixture}
-        versionLabel="v1"
-        preview={previewFixture}
+        {...reviewBase}
         provenanceOptions={provenanceOptionsFixture}
         provenanceTypeId="family"
         provenanceValue=""
         onProvenanceTypeChange={() => { /* noop */ }}
         onProvenanceValueChange={() => { /* noop */ }}
-        busy={false}
-        acceptPending={false}
-        editsPending={false}
-        onAccept={() => { /* noop */ }}
-        onStartEdits={() => { /* noop */ }}
       />
     </>
   ),
@@ -129,19 +128,12 @@ export const WithProvenanceCookbookValue: Story = {
   render: () => (
     <>
       <ImportReviewPage
-        footer={eciperayFooterFixture}
-        versionLabel="v1"
-        preview={previewFixture}
+        {...reviewBase}
         provenanceOptions={provenanceOptionsFixture}
         provenanceTypeId="cookbook"
         provenanceValue="The Joy of Cooking"
         onProvenanceTypeChange={() => { /* noop */ }}
         onProvenanceValueChange={() => { /* noop */ }}
-        busy={false}
-        acceptPending={false}
-        editsPending={false}
-        onAccept={() => { /* noop */ }}
-        onStartEdits={() => { /* noop */ }}
       />
     </>
   ),

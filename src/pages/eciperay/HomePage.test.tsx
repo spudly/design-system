@@ -26,6 +26,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { findAllByType } from "../../../test/elementTree.js";
 
 const onLogCookPress = () => {
   /* noop */
@@ -58,17 +59,6 @@ type RowRuntime = TestRuntime & {
 
 // Collect, in document order, every element in a tree whose
 // type is the given component.
-function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findAllByType(child, type, out);
-    return out;
-  }
-  const element = node as TestElement;
-  if (element.type === type) out.push(element);
-  findAllByType(element.props.children, type, out);
-  return out;
-}
 
 async function loadRow(): Promise<RowRuntime> {
   const runtime = await loadRuntime();

@@ -34,7 +34,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, sentinelVoice, renderWithVoice } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -82,19 +82,6 @@ function loadRuntime(): Promise<Runtime> {
     };
   })();
   return runtimePromise;
-}
-
-/** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(
-  fixtureVoice: FixtureVoice,
-  section: string,
-  overrides: Record<string, unknown>,
-): FixtureVoice {
-  return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
-}
-
-async function renderWithVoice(element: ReactNode, voice: unknown): Promise<string> {
-  return renderSsr(element, { voiceValue: voice, unescapeApostrophes: true });
 }
 
 const noop = () => {

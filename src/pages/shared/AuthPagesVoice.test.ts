@@ -26,7 +26,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { renderSsr, loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, sentinelVoice, renderWithVoice, loadDistModules } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -51,15 +51,9 @@ function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    const pages: Record<string, unknown> = {};
-    for (const name of [
-      "eciperay/SignInPage",
-      "eciperay/SignUpPage",
-      "eciperay/ForgotPasswordPage",
-      "eciperay/ResetPasswordPage",
-    ]) {
-      Object.assign(pages, await import(`../../../dist/pages/${name}.js`));
-    }
+    const pages = await loadDistModules([
+      "eciperay/SignInPage", "eciperay/SignUpPage", "eciperay/ForgotPasswordPage", "eciperay/ResetPasswordPage"
+    ].map((name) => `pages/${name}`));
     return {
       h,
       renderToString,
@@ -75,19 +69,6 @@ function loadRuntime(): Promise<Runtime> {
     };
   })();
   return runtimePromise;
-}
-
-/** The fixture voice with one section's slots replaced by sentinels. */
-function sentinelVoice(
-  fixtureVoice: FixtureVoice,
-  section: string,
-  overrides: Record<string, string>,
-): FixtureVoice {
-  return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
-}
-
-async function renderWithVoice(element: ReactNode, voice: FixtureVoice): Promise<string> {
-  return renderSsr(element, { voiceValue: voice, unescapeApostrophes: true });
 }
 
 const noop = () => {

@@ -1,5 +1,4 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { Picker } from "@react-native-picker/picker";
 import { Label, View, isWeb, styled, useTheme } from "tamagui";
 
 import { platformAccessibilityProps } from "../accessibility.js";
@@ -7,6 +6,7 @@ import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
 import { useVoice } from "../../voice/index.js";
 
+import { Picker } from "./nativePicker.js";
 import { FieldError } from "./FieldError.js";
 
 const StyledNativeFrame = styled(View, {

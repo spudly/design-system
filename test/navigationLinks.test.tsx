@@ -48,7 +48,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime } from "./ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime } from "./ssrRuntime.js";
 
 const button = readCode("src/widgets/actions/Button.tsx");
 const textLink = readCode("src/widgets/actions/TextLink.tsx");
@@ -172,24 +172,7 @@ void test("Tabs: link variant items carry hrefs, the variant takes no change cal
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type CreateElement = (
-  type: unknown,
-  props: Record<string, unknown> | null,
-  ...children: ReactNode[]
-) => ReactNode;
-type TestRuntime = {
-  React: { createElement: CreateElement };
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  Button: TestComponent;
-  BackLink: TestComponent;
-  Tabs: TestComponent;
-  TextLink: TestComponent;
-};
+type TestRuntime = SsrPageRuntime<{ Button: TestComponent, BackLink: TestComponent, Tabs: TestComponent, TextLink: TestComponent }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {

@@ -43,32 +43,14 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  makeRenderList,
+  registerDragHandleTests,
+  testListViewsShipInBuiltSurface,
+} from "../../../test/listViewTests.js";
 
-void test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
-  const distRuntime = await loadInternalDist();
-  assert.equal(typeof distRuntime.RecipeInstructionListView, "function");
-  assert.equal(typeof distRuntime.RecipeInstructionRowView, "function");
-  assert.equal(typeof distRuntime.DragHandleView, "function");
-  const { readFileSync } = await import("node:fs");
-  const { dirname, join } = await import("node:path");
-  const { fileURLToPath } = await import("node:url");
-  const rootTypes = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "index.d.ts"),
-    "utf8",
-  );
-  assert.doesNotMatch(
-    rootTypes,
-    /\bRecipeInstructionListView\b/,
-    "the list view stays off the public surface",
-  );
-  assert.match(
-    rootTypes,
-    /\bRecipeInstructionRowView\b/,
-    "the row view is exported from the package root (#671)",
-  );
-});
+
+testListViewsShipInBuiltSurface("RecipeInstructionListView", "RecipeInstructionRowView");
 const rows = [
   {
     key: "sear",
@@ -79,12 +61,8 @@ const rows = [
     body: "Pour in the cream and simmer gently.",
   },
 ];
-type ViewFn = (props: Record<string, unknown>) => unknown;
 
-async function renderList(props: Record<string, unknown>): Promise<string> {
-  const { h, dist } = await loadSsrCore();
-  return renderSsr(h(dist.RecipeInstructionListView as ViewFn, props), { voice: true });
-}
+const renderList = makeRenderList("RecipeInstructionListView");
 const baseProps = {
   rows,
   onAdd: () => {
@@ -113,34 +91,7 @@ void test("populated list: label, add action, numbered step bodies, handles, and
   assert.ok(html.includes("Remove step 1"), "the first remove action is named by position");
   assert.ok(html.includes("Step 2"), "the step fields are named by position");
 });
-void test("default drag handle: the DS grip renders when no renderDragHandle is given (#878)", async () => {
-  const html = await renderList({ ...baseProps });
-  assert.ok(
-    html.includes('aria-label="Drag to reorder"'),
-    "the default DS grip renders on the rows",
-  );
-  assert.ok(!html.includes("HANDLE"), "no host handle renders");
-});
-void test("callback receives the DS grip: renderDragHandle gets the grip as its third argument (#926)", async () => {
-  const { createElement: h } = await import("react");
-  const received: unknown[] = [];
-  const html = await renderList({
-    ...baseProps,
-    renderDragHandle: (_row: unknown, _index: unknown, grip: unknown) => {
-      received.push(grip);
-      return h("span", null, grip as never);
-    },
-  });
-  assert.equal(received.length, rows.length, "the callback runs once per row");
-  assert.ok(
-    received.every((grip) => grip !== null && grip !== undefined),
-    "every call receives a grip element",
-  );
-  assert.ok(
-    html.includes('aria-label="Drag to reorder"'),
-    "the DS grip renders inside the host's wrapper",
-  );
-});
+registerDragHandleTests(renderList, baseProps, rows.length);
 void test("empty list: the empty line renders and the add action stays", async () => {
   const html = await renderList({
     ...baseProps,

@@ -355,3 +355,20 @@ void test("public variant: the former DiscoverPage contract renders through this
     "public mode renders its first-load error",
   );
 });
+
+void test("signed-in variant: the caller-supplied page title renders as the page heading (#984)", async () => {
+  const titled = await renderPage(baseProps({ title: "Recipe collection" }));
+  assert.ok(
+    titled.includes("Recipe collection"),
+    "the signed-in variant renders the title prop as its page heading",
+  );
+  assert.ok(
+    titled.indexOf("Recipe collection") < titled.indexOf("Your recipes"),
+    "the page heading renders above the own section",
+  );
+  const untitled = await renderPage(baseProps());
+  assert.ok(
+    !untitled.includes("Recipe collection"),
+    "no page heading renders when the caller supplies no title",
+  );
+});

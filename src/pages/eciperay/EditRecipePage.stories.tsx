@@ -1,7 +1,7 @@
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { useRecipeFormStoryProps } from "../shared/recipeFormStory.js";
 
 import { EditRecipePage } from "./EditRecipePage.js";
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
@@ -23,33 +23,7 @@ export default meta;
 type Story = StoryObj<typeof EditRecipePage>;
 
 function useFormProps(): RecipeFormPageProps {
-  const fixture = recipeFormFixture;
-  const [title, setTitle] = useState(fixture.title);
-  const [description, setDescription] = useState(fixture.description);
-  const [servings, setServings] = useState(fixture.servings);
-  const [prepTimeMin, setPrepTimeMin] = useState(fixture.prepTimeMin);
-  const [cookTimeMin, setCookTimeMin] = useState(fixture.cookTimeMin);
-  const [sourceUrl, setSourceUrl] = useState(fixture.sourceUrl);
-  const [tagIds, setTagIds] = useState<string[]>(fixture.tagIds);
-  return {
-    title,
-    onTitleChange: setTitle,
-    description,
-    onDescriptionChange: setDescription,
-    servings,
-    onServingsChange: setServings,
-    prepTimeMin,
-    onPrepTimeMinChange: setPrepTimeMin,
-    cookTimeMin,
-    onCookTimeMinChange: setCookTimeMin,
-    sourceUrl,
-    onSourceUrlChange: setSourceUrl,
-    tagOptions: fixture.tagOptions,
-    tagIds,
-    onTagIdsChange: setTagIds,
-    submitLabel: "Save Changes",
-    onSubmit: () => { /* noop */ },
-  };
+  return useRecipeFormStoryProps();
 }
 
 function Shell() {

@@ -27,18 +27,17 @@ type Story = StoryObj<typeof Dropdown>;
  * header pattern) whose activation reports out and closes the menu
  * through useDropdownClose (close-on-select).
  */
-function MenuRow({
-  icon,
+
+/** Shared menu-row shell (#979 tranche 2): activation, keyboard handling, and row geometry. */
+function MenuRowShell({
   label,
-  destructive = false,
   onAction,
+  children,
 }: {
-  icon?: IconName;
   label: string;
-  destructive?: boolean;
   onAction: (label: string) => void;
+  children: import("react").ReactNode;
 }) {
-  const Icon = icon === undefined ? undefined : iconsByName[icon];
   const close = useDropdownClose();
   const activate = () => {
     onAction(label);
@@ -67,6 +66,25 @@ function MenuRow({
       paddingVertical={tokens.spacing[2]}
       borderRadius={tokens.radii.md}
     >
+      {children}
+    </XStack>
+  );
+}
+
+function MenuRow({
+  icon,
+  label,
+  destructive = false,
+  onAction,
+}: {
+  icon?: IconName;
+  label: string;
+  destructive?: boolean;
+  onAction: (label: string) => void;
+}) {
+  const Icon = icon === undefined ? undefined : iconsByName[icon];
+  return (
+    <MenuRowShell label={label} onAction={onAction}>
       {Icon ? (
         <Icon
           size={18}
@@ -74,7 +92,7 @@ function MenuRow({
         />
       ) : null}
       <Text style={destructive ? { color: tokens.colors.danger.danger7 } : undefined}>{label}</Text>
-    </XStack>
+    </MenuRowShell>
   );
 }
 
@@ -254,37 +272,11 @@ function MatchedWidthRow({
   label: string;
   onAction: (label: string) => void;
 }) {
-  const close = useDropdownClose();
-  const activate = () => {
-    onAction(label);
-    close();
-  };
-  const handleKeyDown = (event: { key: string; preventDefault: () => void }) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      activate();
-    }
-  };
   return (
-    <XStack
-      {...platformAccessibilityProps({
-        accessibilityRole: "button",
-        accessibilityLabel: label,
-      })}
-      onPress={activate}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      cursor="web:pointer"
-      alignItems="center"
-      gap={tokens.spacing[2]}
-      minHeight={44}
-      paddingHorizontal={tokens.spacing[3]}
-      paddingVertical={tokens.spacing[2]}
-      borderRadius={tokens.radii.md}
-    >
+    <MenuRowShell label={label} onAction={onAction}>
       <Text fontWeight={tokens.typography.fontWeight.semibold}>{label}</Text>
       <View width={tokens.spacing[3]} />
-    </XStack>
+    </MenuRowShell>
   );
 }
 
