@@ -13,6 +13,19 @@ const meta: Meta<typeof ImportImagePage> = {
 export default meta;
 type Story = StoryObj<typeof ImportImagePage>;
 
+export const Loading: Story = {
+  render: () => (
+    <>
+      <ImportImagePage
+        footer={eciperayFooterFixture}
+        loading
+        onPickCamera={() => undefined}
+        onPickLibrary={() => undefined}
+      />
+    </>
+  ),
+};
+
 export const Idle: Story = {
   render: () => (
     <>
