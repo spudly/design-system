@@ -22,7 +22,11 @@ const noop = () => { /* noop */ };
 /** The two-entry day column Default and OverLimit share (#979 tranche 2). */
 function EntryDayColumn({ moreCount, satiety = true }: { moreCount?: number; satiety?: boolean }) {
   return (
-    <WeekDayColumn label="Monday" dateLabel="2026-10-19" moreCount={moreCount}>
+    <WeekDayColumn
+      label="Monday"
+      dateLabel="2026-10-19"
+      {...(moreCount === undefined ? null : { moreCount })}
+    >
       <Col>
         <ListItem
           prefix="Meal · "

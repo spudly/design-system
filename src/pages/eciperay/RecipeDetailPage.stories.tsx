@@ -14,6 +14,8 @@ import {
 import {
   RecipeDetailPage,
   type RecipeDetailPageAttribution,
+  type RecipeDetailPageIngredientsProps,
+  type RecipeDetailPageInstructionsProps,
   type RecipeDetailPageProps,
 } from "./RecipeDetailPage.js";
 import { AppShellPage } from "./AppShellPage.js";
@@ -145,7 +147,7 @@ function buildIngredientsSection(args: {
   missing: ReadonlySet<string>;
   toggleMissing: (id: string) => void;
   isFull: boolean;
-}): RecipeDetailPageProps["ingredients"] {
+}): RecipeDetailPageIngredientsProps {
   const { servings, baseServings, setServings, demoIngredients, missing, toggleMissing, isFull } =
     args;
   return {
@@ -179,7 +181,7 @@ function buildIngredientsSection(args: {
 }
 
 /** The instructions section both demos build identically (#979 tranche 2). */
-function buildInstructionsSection(isFull: boolean): RecipeDetailPageProps["instructions"] {
+function buildInstructionsSection(isFull: boolean): RecipeDetailPageInstructionsProps {
   return {
     instructions: isFull
       ? recipeDetailFixture.steps.map((body, i) => ({

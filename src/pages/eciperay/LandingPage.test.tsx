@@ -53,7 +53,7 @@ import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
-import { findAllByType } from "../../../test/ssrRuntime.jselementTree.js";
+import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;

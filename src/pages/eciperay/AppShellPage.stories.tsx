@@ -87,29 +87,49 @@ const installBannerFixture = {
 };
 
 
-const signOutActions: AppShellPageProps["actions"] = [
+const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
   { id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } },
 ];
 
 /**
  * Shared shell rendering for the stories (#979 tranche 2):
  * every story renders the same brand/nav/footer chrome; only
- * the story-specific props differ, passed as `extra`.
+ * the story-specific props differ, passed as `extra`. A key
+ * present with an explicit `undefined` value means "omit this
+ * prop" (e.g. no actions, no footer) — under
+ * exactOptionalPropertyTypes the key must be left off the
+ * props object entirely rather than passed through as
+ * `undefined`, so `renderShell` builds the optional props by
+ * presence, not by spread.
  */
-function renderShell(extra: Partial<AppShellPageProps> = {}, children?: import("react").ReactNode) {
+type ShellExtra = {
+  [K in keyof AppShellPageProps]?: AppShellPageProps[K] | undefined;
+};
+
+function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNode) {
+  const has = (key: keyof ShellExtra) => Object.prototype.hasOwnProperty.call(extra, key);
+  const props: AppShellPageProps = {
+    brand: { label: "Eciperay", href: "/", mark: "eciperay" },
+    navItems: extra.navItems ?? eciperayNav,
+    navLabel: "Eciperay sections",
+    activeItemId: extra.activeItemId ?? "recipes",
+    children: children ?? <RecipesContent />,
+  };
+  const { actions, footer, search, notice, consentBanner, installBanner, tabBar, onReload } =
+    extra;
+  if (actions !== undefined) props.actions = actions;
+  else if (!has("actions")) props.actions = signOutActions;
+  if (footer !== undefined) props.footer = footer;
+  else if (!has("footer")) props.footer = eciperayFooterFixture;
+  if (search !== undefined) props.search = search;
+  if (notice !== undefined) props.notice = notice;
+  if (consentBanner !== undefined) props.consentBanner = consentBanner;
+  if (installBanner !== undefined) props.installBanner = installBanner;
+  if (tabBar !== undefined) props.tabBar = tabBar;
+  if (onReload !== undefined) props.onReload = onReload;
   return (
     <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={signOutActions}
-        footer={eciperayFooterFixture}
-        {...extra}
-      >
-        {children ?? <RecipesContent />}
-      </AppShellPage>
+      <AppShellPage {...props} />
     </>
   );
 }

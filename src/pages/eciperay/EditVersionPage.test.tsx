@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadSsrCore } from "../../../test/ssrRuntime.js";
-import { findAllByType } from "../../../test/ssrRuntime.jselementTree.js";
+import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;

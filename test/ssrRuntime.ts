@@ -148,13 +148,6 @@ export async function loadDistModules(names: string[]): Promise<Record<string, u
   return merged;
 }
 
-/** The combined SSR + voice core a voice contract test's runtime builds on. */
-export async function loadVoiceSsrCore() {
-  const core = await loadSsrCore();
-  const voice = await loadVoiceRuntime();
-  return { ...core, ...voice };
-}
-
 /**
  * The common core of the per-file `Runtime` types (#979 tranche
  * 2): every SSR contract test's runtime carries these five
@@ -188,7 +181,7 @@ export async function loadVoiceComponentRuntime<T extends Record<string, unknown
     React: core.React,
     renderToString: core.renderToString,
     TamaguiProvider: core.TamaguiProvider,
-    createTamaguiConfig: core.createTamaguiConfig as (theme: unknown) => unknown,
+    createTamaguiConfig: core.createTamaguiConfig,
     baseTheme: core.baseTheme,
     VoiceProvider: voice.VoiceProvider,
     fixtureVoice: voice.fixtureVoice,
@@ -202,7 +195,7 @@ export async function renderVoiceSsr(element: ReactNode): Promise<string> {
 }
 
 /** createElement shape the element-tree page tests use (#979 tranche 2). */
-export type SsrCreateElement = (
+type SsrCreateElement = (
   type: unknown,
   props: Record<string, unknown> | null,
   ...children: ReactNode[]

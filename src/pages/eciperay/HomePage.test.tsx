@@ -26,7 +26,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadSsrCore } from "../../../test/ssrRuntime.js";
-import { findAllByType } from "../../../test/ssrRuntime.jselementTree.js";
+import { findAllByType } from "../../../test/elementTree.js";
 
 const onLogCookPress = () => {
   /* noop */

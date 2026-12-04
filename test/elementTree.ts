@@ -42,7 +42,7 @@ export function screenChildren(tree: TestElement): TestElement[] {
 }
 
 /** A minimal element shape for tests that walk trees by component type (#979 tranche 2). */
-export type TypedTestElement = { type: unknown; props: Record<string, unknown> };
+type TypedTestElement = { type: unknown; props: Record<string, unknown> };
 
 /** Collect every element in a rendered tree whose type matches (#979 tranche 2). */
 export function findAllByType(
