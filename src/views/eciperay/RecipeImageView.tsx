@@ -85,7 +85,7 @@ export type RecipeImageViewProps = {
    * (the web field) pass it; a single-picker host omits it.
    */
   onTakePhotoRequest?: () => void;
-  /** Bare intent: generate an image with AI. Renders only
+  /** Bare intent: generate an image. Renders only
    * when provided. */
   onGenerateImageRequest?: () => void;
   /** Bare intent: remove the current image. The action
@@ -104,7 +104,7 @@ export type RecipeImageViewProps = {
  * The view owns the field's chrome: the labeled preview frame
  * (the current image through Thumbnail's hero treatment, or
  * the empty-state line) and the action row — pick, optional
- * take-photo, optional AI generate, and remove while a
+ * take-photo, optional generate, and remove while a
  * preview shows. Busy presentation is the hosts' own: while
  * an upload or generation is in flight the pick / generate
  * actions read the voice object's uploading / generating
@@ -113,7 +113,7 @@ export type RecipeImageViewProps = {
  * Everything else stays with the host, exactly as the #124
  * decision drew it: the picker invocation itself, file
  * validation, the pending-selection crop flow, paste / drop
- * staging, the upload, and the AI call. Those report back
+ * staging, the upload, and the generation call. Those report back
  * through the props above — a finished upload lands as a new
  * `imagePreviewUri`, a failure as `error`.
  */

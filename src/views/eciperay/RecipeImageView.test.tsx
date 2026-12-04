@@ -85,7 +85,7 @@ void test("empty state: pick / take-photo / generate render, remove does not", a
   assert.ok(html.includes("Choose an image from your library"), "the empty line renders");
   assert.ok(html.includes("Browse images"), "the pick action renders");
   assert.ok(html.includes("Take photo"), "the take-photo action renders");
-  assert.ok(html.includes("Generate with AI"), "the generate action renders");
+  assert.ok(html.includes("Generate"), "the generate action renders");
   assert.ok(!html.includes("Remove image"), "no remove action without a preview");
 });
 void test("with a preview: the image and the remove action render", async () => {
@@ -107,7 +107,7 @@ void test("optional intents: no take-photo or generate handler, no such actions"
     },
   });
   assert.ok(!html.includes("Take photo"), "no take-photo action without its intent");
-  assert.ok(!html.includes("Generate with AI"), "no generate action without its intent");
+  assert.ok(!html.includes("Generate"), "no generate action without its intent");
 });
 void test("uploading: the pick action reads Uploading… and every action disables", async () => {
   const html = await renderView({
@@ -118,7 +118,7 @@ void test("uploading: the pick action reads Uploading… and every action disabl
   assert.ok(html.includes("Uploading…"), "the pick action reads its in-flight label");
   assert.match(buttonAttrs(html, "Uploading…"), /aria-disabled="true"/);
   assert.match(buttonAttrs(html, "Remove image"), /aria-disabled="true"/);
-  assert.match(buttonAttrs(html, "Generate with AI"), /aria-disabled="true"/);
+  assert.match(buttonAttrs(html, "Generate"), /aria-disabled="true"/);
 });
 void test("generating: the generate action reads Generating…; the generate gate disables it alone", async () => {
   const generating = await renderView({
@@ -131,7 +131,7 @@ void test("generating: the generate action reads Generating…; the generate gat
     ...baseProps,
     canGenerateImage: false,
   });
-  assert.match(buttonAttrs(gated, "Generate with AI"), /aria-disabled="true"/);
+  assert.match(buttonAttrs(gated, "Generate"), /aria-disabled="true"/);
   assert.match(buttonAttrs(gated, "Browse images"), /aria-disabled="false"/);
 });
 void test("error: the alert renders and the preview stays", async () => {

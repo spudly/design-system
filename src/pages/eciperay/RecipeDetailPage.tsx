@@ -370,7 +370,7 @@ export type RecipeDetailPageOverviewProps = {
    * Omit (or pass null) to hide the section. */
   lifecycle?: RecipeDetailPageLifecycle | null;
   onTweakManuallyPress?: () => void;
-  /** The tweak-with-AI destination (#248: navigation crosses as
+  /** The tweak destination (#248: navigation crosses as
    * an href); the control renders only when the href is
    * provided. */
   tweakAiHref?: string;
@@ -702,7 +702,7 @@ const UNAVAILABLE_MESSAGE = "This recipe link is invalid or has expired.";
  * chip components (buttons everywhere), so they render as
  * small Buttons.
  *
- * The tweak controls split on the #248 ruling: "Tweak with AI"
+ * The tweak controls split on the #248 ruling: "Tweak"
  * navigates, so it is the primary button's href form; "Tweak
  * manually" is exempt — its primary job is the mutation (create
  * the draft, then open the editor), so it stays a callback and
@@ -732,7 +732,7 @@ function LifecycleSection({
       ) : null}
       {tweakAiHref ? (
         <Button variant="primary" size="sm" href={tweakAiHref}>
-          Tweak with AI
+          Tweak
         </Button>
       ) : null}
     </ButtonRow>

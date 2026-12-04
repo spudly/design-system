@@ -89,7 +89,7 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   on the active version.
  *
  * Documented deviations from the app form's current rendering:
- * - The "Generate with AI" buttons use the DS ghost Button
+ * - The "Generate" buttons use the DS ghost Button
  *   treatment as designed; the app form's instance-level border /
  *   background overrides on those buttons do not cross.
  * - The app form's label rows were bespoke text; here every label
@@ -298,11 +298,11 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
                   <Button
                     ghost
                     size="sm"
-                    accessibilityLabel="Generate description with AI"
+                    accessibilityLabel="Generate description"
                     disabled={!title.trim() || isGeneratingDescription}
                     onPress={onGenerateDescription}
                   >
-                    {isGeneratingDescription ? "Generating…" : "Generate with AI"}
+                    {isGeneratingDescription ? "Generating…" : "Generate"}
                   </Button>
                 ) : null}
               </>
