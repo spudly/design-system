@@ -104,6 +104,22 @@ void test("the guarded handlers are wired onto the inner input (#562)", () => {
   assert.match(searchField, /\{\.\.\.compositionProps\}/);
 });
 
+void test("SearchField defaults to search keyboard semantics, translated per platform (#994)", () => {
+  // Both vocabularies are destructured out of rest, so neither
+  // can reach the input untranslated through the rest spread.
+  assert.match(searchField, /\n {4}enterKeyHint,/);
+  assert.match(searchField, /\n {4}returnKeyType,/);
+  // Web gets only enterKeyHint, native only returnKeyType, each
+  // defaulting to "search"; a caller value in either vocabulary
+  // wins over the default on both platforms.
+  assert.match(
+    searchField,
+    /isWeb\s*\?\s*\{ enterKeyHint: enterKeyHint \?\? returnKeyType \?\? "search" \}\s*:\s*\{ returnKeyType: returnKeyType \?\? enterKeyHint \?\? "search" \}/,
+    "the platform split defaults both vocabularies to search",
+  );
+  assert.match(searchField, /\{\.\.\.searchKeyboardProps\}/);
+});
+
 void test("SearchField passes its callbacks to the shared guard hook and binds the returned handlers (#587)", () => {
   // The guard call itself lives in FieldShell (#587 phase 3):
   // SearchField hands its callbacks to the shell, and the shell

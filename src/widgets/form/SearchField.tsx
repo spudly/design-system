@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- single cohesive form-field component (props, styles, render in one definition); splitting it would scatter one component across files (#902 T4) */
 import { forwardRef, useId } from "react";
 import type { ReactNode } from "react";
-import { Input as TamaguiInput, View, XStack, styled } from "tamagui";
+import { Input as TamaguiInput, View, XStack, isWeb, styled } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
 import { CloseIcon } from "../../icons/CloseIcon.js";
@@ -265,6 +265,11 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
  * caller that must move focus back to the field — the
  * AutocompletePicker after a selection unmounts the focused
  * result row — can do so through the input's own `focus()`.
+ *
+ * The keyboard action key is a Search action by default
+ * (#994): `enterKeyHint="search"` on web, `returnKeyType=
+ * "search"` on native — a caller-supplied value in either
+ * vocabulary overrides the default.
  */
 export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
   {
@@ -278,6 +283,8 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
     error,
     searchHelp,
     disabled = false,
+    enterKeyHint,
+    returnKeyType,
     onSubmitEditing,
     onCompositionStart,
     onCompositionEnd,
@@ -288,6 +295,28 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
+
+  // Search keyboard semantics (#994): a search field must present
+  // itself as one, or a mobile keyboard offers its generic
+  // "next field" action instead of Search and Enter moves focus
+  // instead of firing submit editing. The hint is named
+  // `enterKeyHint` on web and `returnKeyType` on native, so —
+  // following TextField's per-platform prop translation (#321) —
+  // each platform gets only its own vocabulary, defaulting to
+  // "search" on both. A caller-supplied value in either
+  // vocabulary wins over the default on both platforms (the two
+  // vocabularies share the "search" value), so an explicit
+  // override is never silently dropped for naming the other
+  // platform's prop. Unlike TextField's translations, no
+  // undefined-filter is needed on the entries here: the
+  // "search" default means the emitted value is always defined.
+  const searchKeyboardProps = Object.fromEntries(
+    Object.entries(
+      isWeb
+        ? { enterKeyHint: enterKeyHint ?? returnKeyType ?? "search" }
+        : { returnKeyType: returnKeyType ?? enterKeyHint ?? "search" },
+    ),
+  ) as Pick<StyledInputProps, "enterKeyHint" | "returnKeyType">;
 
   return (
     <FieldShell
@@ -318,6 +347,7 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
               {...rest}
+              {...searchKeyboardProps}
               {...submitEditingProps}
               {...compositionProps}
             />
