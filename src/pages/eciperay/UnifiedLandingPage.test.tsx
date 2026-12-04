@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one contract suite per page; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract test for UnifiedLandingPage (spudly/design-system#1002,
  * companion to eciperay#832). Stephen approved the unified
@@ -206,8 +207,12 @@ void test("banners (#879): absent by default; consent data crosses unchanged whe
     linkLabel: "privacy policy",
     linkHref: "/privacy",
     messageAfterLink: ".",
-    onAccept: () => undefined,
-    onDecline: () => undefined,
+    onAccept: () => {
+      /* noop */
+    },
+    onDecline: () => {
+      /* noop */
+    },
   };
   const withBanner = UnifiedLandingPage({ ...guestProps, consentBanner });
   const els = findAllByType(withBanner, ConsentBannerView);
