@@ -307,13 +307,15 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
   // vocabulary wins over the default on both platforms (the two
   // vocabularies share the "search" value), so an explicit
   // override is never silently dropped for naming the other
-  // platform's prop.
+  // platform's prop. Unlike TextField's translations, no
+  // undefined-filter is needed on the entries here: the
+  // "search" default means the emitted value is always defined.
   const searchKeyboardProps = Object.fromEntries(
     Object.entries(
       isWeb
         ? { enterKeyHint: enterKeyHint ?? returnKeyType ?? "search" }
         : { returnKeyType: returnKeyType ?? enterKeyHint ?? "search" },
-    ).filter(([, value]) => value !== undefined),
+    ),
   ) as Pick<StyledInputProps, "enterKeyHint" | "returnKeyType">;
 
   return (
