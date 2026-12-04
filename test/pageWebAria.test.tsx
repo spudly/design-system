@@ -84,7 +84,7 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime } from "./ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -329,23 +329,7 @@ type CreateElement = (
   props: Record<string, unknown> | null,
   ...children: ReactNode[]
 ) => ReactNode;
-type TestRuntime = {
-  React: { createElement: CreateElement };
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  ChecklistRow: TestComponent;
-  ProgressBar: TestComponent;
-  TextField: TestComponent;
-  CheckboxField: TestComponent;
-  TextLink: TestComponent;
-  BackLink: TestComponent;
-  OptionCard: TestComponent;
-  Alert: TestComponent;
-};
+type TestRuntime = SsrPageRuntime<{ ChecklistRow: TestComponent, ProgressBar: TestComponent, TextField: TestComponent, CheckboxField: TestComponent, TextLink: TestComponent, BackLink: TestComponent, OptionCard: TestComponent, Alert: TestComponent }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {

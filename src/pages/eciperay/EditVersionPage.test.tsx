@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { findAllByType } from "../../../test/ssrRuntime.jselementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
@@ -36,17 +37,6 @@ type TestRuntime = {
   TextField: unknown;
 };
 
-function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findAllByType(child, type, out);
-    return out;
-  }
-  const element = node as TestElement;
-  if (element.type === type) out.push(element);
-  findAllByType(element.props.children, type, out);
-  return out;
-}
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
-import { RecipeOverviewPanel } from "./RecipeOverviewPanel.js";
+import { RecipeOverviewPanel, type RecipeOverviewPanelProps } from "./RecipeOverviewPanel.js";
 
 const meta: Meta<typeof RecipeOverviewPanel> = {
   title: "Views/Eciperay/RecipeOverviewPanel",
@@ -11,18 +11,21 @@ const meta: Meta<typeof RecipeOverviewPanel> = {
 export default meta;
 type Story = StoryObj<typeof RecipeOverviewPanel>;
 
+const panelProps: RecipeOverviewPanelProps = {
+  title: "Tuscan Garlic Chicken",
+  description:
+    "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
+  statusTone: "success",
+  statusLabel: "Perfected",
+  servingsLabel: "4",
+  prepTimeLabel: "15m",
+  cookTimeLabel: "30m",
+};
+
 export const Default: Story = {
   render: () => (
     <YStack width={640} maxWidth="100%">
-      <RecipeOverviewPanel
-        title="Tuscan Garlic Chicken"
-        description="A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach."
-        statusTone="success"
-        statusLabel="Perfected"
-        servingsLabel="4"
-        prepTimeLabel="15m"
-        cookTimeLabel="30m"
-      />
+      <RecipeOverviewPanel {...panelProps} />
     </YStack>
   ),
 };
@@ -30,16 +33,7 @@ export const Default: Story = {
 export const Loading: Story = {
   render: () => (
     <YStack width={640} maxWidth="100%">
-      <RecipeOverviewPanel
-        title="Tuscan Garlic Chicken"
-        description="A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach."
-        statusTone="success"
-        statusLabel="Perfected"
-        servingsLabel="4"
-        prepTimeLabel="15m"
-        cookTimeLabel="30m"
-        loading
-      />
+      <RecipeOverviewPanel {...panelProps} loading />
     </YStack>
   ),
 };
@@ -48,15 +42,7 @@ export const Loading: Story = {
 export const LoadingOverlay: Story = {
   render: () => (
     <YStack position="relative" width={640} maxWidth="100%">
-      <RecipeOverviewPanel
-        title="Tuscan Garlic Chicken"
-        description="A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach."
-        statusTone="success"
-        statusLabel="Perfected"
-        servingsLabel="4"
-        prepTimeLabel="15m"
-        cookTimeLabel="30m"
-      />
+      <RecipeOverviewPanel {...panelProps} />
       <YStack
         position="absolute"
         top={0}
@@ -66,16 +52,7 @@ export const LoadingOverlay: Story = {
         opacity={0.45}
         pointerEvents="none"
       >
-        <RecipeOverviewPanel
-          title="Tuscan Garlic Chicken"
-          description="A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach."
-          statusTone="success"
-          statusLabel="Perfected"
-          servingsLabel="4"
-          prepTimeLabel="15m"
-          cookTimeLabel="30m"
-            loading
-        />
+        <RecipeOverviewPanel {...panelProps} loading />
       </YStack>
     </YStack>
   ),

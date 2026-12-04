@@ -7,7 +7,11 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { eciperayFooterFixture } from "../shared/fixtures.js";
 
-import { AppShellPage, type AppShellPageNavItem } from "./AppShellPage.js";
+import {
+  AppShellPage,
+  type AppShellPageNavItem,
+  type AppShellPageProps,
+} from "./AppShellPage.js";
 
 /**
  * Stories for AppShellPage (#437) — the routed app shell
@@ -82,214 +86,108 @@ const installBannerFixture = {
   onDismiss: () => { /* noop */ },
 };
 
-/** The Eciperay shell as the app renders it: icon nav, Recipes current, account action, footer. */
-export const Default: Story = {
-  render: () => (
+
+const signOutActions: AppShellPageProps["actions"] = [
+  { id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } },
+];
+
+/**
+ * Shared shell rendering for the stories (#979 tranche 2):
+ * every story renders the same brand/nav/footer chrome; only
+ * the story-specific props differ, passed as `extra`.
+ */
+function renderShell(extra: Partial<AppShellPageProps> = {}, children?: import("react").ReactNode) {
+  return (
     <>
       <AppShellPage
         brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
         navItems={eciperayNav}
         navLabel="Eciperay sections"
         activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
+        actions={signOutActions}
         footer={eciperayFooterFixture}
+        {...extra}
       >
-        <RecipesContent />
+        {children ?? <RecipesContent />}
       </AppShellPage>
     </>
-  ),
+  );
+}
+
+/** The Eciperay shell as the app renders it: icon nav, Recipes current, account action, footer. */
+export const Default: Story = {
+    render: () => renderShell(),
 };
 
 /** Header search supplied (#542): the shell keeps the host's header search as DS chrome. */
 export const WithSearch: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        search={{
+    render: () => renderShell({
+        search: {
           label: "Search recipes",
           placeholder: "Search recipes",
           value: "soup",
           onValueChange: () => { /* noop */ },
           onSubmit: () => { /* noop */ },
-        }}
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+        },
+      }),
 };
 
 /** Nav items may omit the icon name — the label alone renders. */
 export const NoIcons: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={labelOnlyNav}
-        navLabel="Eciperay sections"
-        activeItemId="home"
-        footer={eciperayFooterFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ navItems: labelOnlyNav, activeItemId: "home", actions: undefined }),
 };
 
 /** The signed-out shell: header actions are links (Sign in / Create account navigate). */
 export const LinkActions: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="home"
-        actions={[
+    render: () => renderShell({
+        activeItemId: "home",
+        actions: [
           { id: "sign-in", label: "Sign in", href: "/sign-in" },
           { id: "create-account", label: "Create account", href: "/sign-up" },
-        ]}
-        footer={eciperayFooterFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+        ],
+      }),
 };
 
 /** No footer data supplied: no footer band renders and none is reserved. */
 export const NoFooter: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="meals"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ activeItemId: "meals", footer: undefined }),
 };
 
 /** With a non-blocking notice (#765): message only, above the content. */
 export const WithNotice: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-        notice={{ message: "Your profile could not be loaded." }}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ notice: { message: "Your profile could not be loaded." } }),
 };
 
 /** With a notice carrying a recovery action (#765): message plus a retry Button. */
 export const WithNoticeAction: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-        notice={{
+    render: () => renderShell({
+        notice: {
           message: "Your profile could not be loaded.",
           action: { label: "Try again", onPress: () => { /* noop */ } },
-        }}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+        },
+      }),
 };
 
 /** Consent outstanding (#879): the shell renders the bottom-pinned consent banner itself. */
 export const WithConsentBanner: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-        consentBanner={consentBannerFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ consentBanner: consentBannerFixture }),
 };
 
 /** Install prompt not yet dismissed (#879): the shell renders the top-pinned install banner itself. */
 export const WithInstallBanner: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-        installBanner={installBannerFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ installBanner: installBannerFixture }),
 };
 
 /** Both banners visible (#879): the install banner pins to the top, the consent banner to the bottom. */
 export const WithBanners: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
-        footer={eciperayFooterFixture}
-        consentBanner={consentBannerFixture}
-        installBanner={installBannerFixture}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+    render: () => renderShell({ consentBanner: consentBannerFixture, installBanner: installBannerFixture }),
 };
 
 /** Native tab bar (#933): the shell renders the bottom tab bar itself from the tabBar data. */
 export const WithTabBar: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        footer={eciperayFooterFixture}
-        tabBar={{
+    render: () => renderShell({
+        actions: undefined,
+        tabBar: {
           tabs: [
             { id: "home", label: "Home" },
             { id: "recipes", label: "Recipes" },
@@ -300,12 +198,8 @@ export const WithTabBar: Story = {
           activeTabId: "recipes",
           onTabSelect: () => { /* noop */ },
           label: "Eciperay sections",
-        }}
-      >
-        <RecipesContent />
-      </AppShellPage>
-    </>
-  ),
+        },
+      }),
 };
 
 /** A child that fails the way a rejected lazy chunk import does. */
@@ -319,22 +213,12 @@ function FailingContent(): never {
  * the surface; the shell stays usable around it.
  */
 export const ChunkFailedContent: Story = {
-  render: () => (
-    <>
-      <AppShellPage
-        brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
-        navItems={eciperayNav}
-        navLabel="Eciperay sections"
-        activeItemId="recipes"
-        footer={eciperayFooterFixture}
+    render: () => renderShell(
         // A no-op reload in Storybook so the fallback stays on
         // screen for inspection instead of reloading the page.
-        onReload={() => { /* noop */ }}
-      >
-        <FailingContent />
-      </AppShellPage>
-    </>
-  ),
+        { actions: undefined, onReload: () => { /* noop */ } },
+        <FailingContent />,
+      ),
 };
 
 /**

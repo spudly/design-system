@@ -18,7 +18,7 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { renderSsr, loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
 
 const code = readCode("src/widgets/data/RatingsCard.tsx");
 void test("RatingsCard is exported from the built internal components barrel", async () => {
@@ -52,38 +52,14 @@ void test("the viewer's star input keeps the adapter's clear-on-repress and pend
 // a handler-less (read-only) card renders no star controls at all.
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
-  RatingsCard: TestComponent;
-};
+type Runtime = VoiceComponentRuntime<{ RatingsCard: TestComponent }>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: VoiceProvider as TestComponent,
-      fixtureVoice,
-      RatingsCard: dist.RatingsCard as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceComponentRuntime((dist) => ({ RatingsCard: dist.RatingsCard as TestComponent }));
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true });
-}
+const renderToHtml = renderVoiceSsr;
 const noop = () => null;
 const community = {
   stars: "★★★★☆",

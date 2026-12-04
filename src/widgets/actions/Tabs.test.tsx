@@ -5,16 +5,11 @@ import { describe, test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = SsrRuntimeBase & {
   Tabs: TestComponent;
 };
 
@@ -35,6 +30,25 @@ function typeBlock(source: string, name: string): string {
   return match[1]!;
 }
 
+let runtimePromise: Promise<Runtime> | undefined;
+function loadRuntime(): Promise<Runtime> {
+  runtimePromise ??= (async () => {
+    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    return {
+      React,
+      renderToString,
+      TamaguiProvider: TamaguiProvider as TestComponent,
+      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
+      baseTheme: dist.baseTheme,
+      Tabs: dist.Tabs as TestComponent,
+    };
+  })();
+  return runtimePromise;
+}
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true });
+}
+
 void describe("tabsAriaControls", () => {
   void test("source: the button variant suppresses the primitive's dangling aria-controls", () => {
     const tabs = codeOf("src/widgets/actions/Tabs.tsx");
@@ -45,26 +59,6 @@ void describe("tabsAriaControls", () => {
     );
   });
 
-  // Runtime imports are lazy, like the tabsIcon block in this file, so the
-  // source scans still report when the build output is missing.
-  let runtimePromise: Promise<Runtime> | undefined;
-  function loadRuntime(): Promise<Runtime> {
-    runtimePromise ??= (async () => {
-      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-      return {
-        React,
-        renderToString,
-        TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-        baseTheme: dist.baseTheme,
-        Tabs: dist.Tabs as TestComponent,
-      };
-    })();
-    return runtimePromise;
-  }
-  async function renderToHtml(element: ReactNode): Promise<string> {
-    return renderSsr(element, { stripStyle: true });
-  }
   void test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
@@ -142,26 +136,6 @@ void describe("tabsIcon", () => {
     );
   });
 
-  // Runtime imports are lazy, like the buttonIcon block in Button.test.ts, so the
-  // source scans still report when the build output is missing.
-  let runtimePromise: Promise<Runtime> | undefined;
-  function loadRuntime(): Promise<Runtime> {
-    runtimePromise ??= (async () => {
-      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-      return {
-        React,
-        renderToString,
-        TamaguiProvider: TamaguiProvider as TestComponent,
-        createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-        baseTheme: dist.baseTheme,
-        Tabs: dist.Tabs as TestComponent,
-      };
-    })();
-    return runtimePromise;
-  }
-  async function renderToHtml(element: ReactNode): Promise<string> {
-    return renderSsr(element, { stripStyle: true });
-  }
   void test("SSR: the button variant names its tab list and marks the active tab selected", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(

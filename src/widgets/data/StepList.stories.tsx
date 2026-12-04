@@ -52,23 +52,7 @@ export const Loading: Story = {
   render: () => (
     <YStack maxWidth={430} padding="$4">
       <StepList
-        steps={[
-          {
-            id: "s1",
-            label: "Step 1",
-            body: "Season the chicken and sear until golden, 6 minutes per side.",
-          },
-          {
-            id: "s2",
-            label: "Step 2",
-            body: "Add the rice and broth, cover, and simmer 18 minutes.",
-          },
-          {
-            id: "s3",
-            label: "Step 3",
-            body: "Rest 5 minutes, then fluff and fold in the spinach.",
-          },
-        ]}
+        steps={steps}
         loading
       />
     </YStack>
@@ -80,23 +64,7 @@ export const LoadingOverlay: Story = {
   render: () => (
     <YStack position="relative" maxWidth={430} padding="$4">
       <StepList
-        steps={[
-          {
-            id: "s1",
-            label: "Step 1",
-            body: "Season the chicken and sear until golden, 6 minutes per side.",
-          },
-          {
-            id: "s2",
-            label: "Step 2",
-            body: "Add the rice and broth, cover, and simmer 18 minutes.",
-          },
-          {
-            id: "s3",
-            label: "Step 3",
-            body: "Rest 5 minutes, then fluff and fold in the spinach.",
-          },
-        ]}
+        steps={steps}
       />
       <YStack
         position="absolute"
@@ -108,23 +76,7 @@ export const LoadingOverlay: Story = {
         pointerEvents="none"
       >
         <StepList
-        steps={[
-          {
-            id: "s1",
-            label: "Step 1",
-            body: "Season the chicken and sear until golden, 6 minutes per side.",
-          },
-          {
-            id: "s2",
-            label: "Step 2",
-            body: "Add the rice and broth, cover, and simmer 18 minutes.",
-          },
-          {
-            id: "s3",
-            label: "Step 3",
-            body: "Rest 5 minutes, then fluff and fold in the spinach.",
-          },
-        ]}
+        steps={steps}
           loading
         />
       </YStack>

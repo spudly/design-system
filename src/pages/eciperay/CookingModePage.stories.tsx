@@ -19,26 +19,26 @@ const steps = [
   { stepNumber: 3, body: "Stir in the sauce and simmer until thickened." },
 ];
 
+
+const noop = () => { /* noop */ };
+
+/** Shared story props (#979 tranche 2): the skillet-chicken recipe and its nav handlers. */
+const cookingBase = {
+  recipeTitle: "Skillet Chicken",
+  onPrev: noop,
+  onNext: noop,
+  onDone: noop,
+};
+
+const ingredientsPanel = {
+  heading: "Ingredients · 4 servings (scaled ×2)",
+  lines: ["2 lb chicken thighs", "2 tbsp olive oil", "1 cup tomato sauce", "1 tsp smoked paprika"],
+};
+
 export const WithIngredientsPanel: Story = {
   render: () => (
     <>
-      <CookingModePage
-        recipeTitle="Skillet Chicken"
-        steps={steps}
-        stepIndex={1}
-        ingredients={{
-          heading: "Ingredients · 4 servings (scaled ×2)",
-          lines: [
-            "2 lb chicken thighs",
-            "2 tbsp olive oil",
-            "1 cup tomato sauce",
-            "1 tsp smoked paprika",
-          ],
-        }}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
-      />
+      <CookingModePage {...cookingBase} steps={steps} stepIndex={1} ingredients={ingredientsPanel} />
     </>
   ),
 };
@@ -51,23 +51,7 @@ export const WithIngredientsPanel: Story = {
 export const NoFooter: Story = {
   render: () => (
     <>
-      <CookingModePage
-        recipeTitle="Skillet Chicken"
-        steps={steps}
-        stepIndex={1}
-        ingredients={{
-          heading: "Ingredients · 4 servings (scaled ×2)",
-          lines: [
-            "2 lb chicken thighs",
-            "2 tbsp olive oil",
-            "1 cup tomato sauce",
-            "1 tsp smoked paprika",
-          ],
-        }}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
-      />
+      <CookingModePage {...cookingBase} steps={steps} stepIndex={1} ingredients={ingredientsPanel} />
     </>
   ),
 };
@@ -75,15 +59,7 @@ export const NoFooter: Story = {
 export const Loading: Story = {
   render: () => (
     <>
-      <CookingModePage
-        recipeTitle="Skillet Chicken"
-        steps={[]}
-        stepIndex={0}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
-        loading
-      />
+      <CookingModePage {...cookingBase} steps={[]} stepIndex={0} loading />
     </>
   ),
 };
@@ -91,14 +67,7 @@ export const Loading: Story = {
 export const FirstStep: Story = {
   render: () => (
     <>
-      <CookingModePage
-        recipeTitle="Skillet Chicken"
-        steps={steps}
-        stepIndex={0}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
-      />
+      <CookingModePage {...cookingBase} steps={steps} stepIndex={0} />
     </>
   ),
 };
@@ -113,17 +82,10 @@ export const CookLogFormOpen: Story = {
   render: () => (
     <>
       <CookingModePage
-        recipeTitle="Skillet Chicken"
+        {...cookingBase}
         steps={steps}
         stepIndex={1}
-        cookLogForm={{
-          onSubmit: () => { /* noop */ },
-          onSkip: () => { /* noop */ },
-          isPending: false,
-        }}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
+        cookLogForm={{ onSubmit: noop, onSkip: noop, isPending: false }}
       />
     </>
   ),

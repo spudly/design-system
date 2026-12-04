@@ -34,3 +34,8 @@ export function stripComments(source: string): string {
 export function readCode(rel: string): string {
   return stripComments(readRepoFile(rel));
 }
+
+/** Read several repo files, comments stripped, concatenated in order. */
+export function readCodeFiles(rels: string[]): string {
+  return rels.map((rel) => readCode(rel)).join("");
+}

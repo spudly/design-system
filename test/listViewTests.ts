@@ -1,0 +1,82 @@
+/**
+ * Shared contract-test scaffolding for the sortable recipe
+ * list views (#979 tranche 2): RecipeIngredientListView and
+ * RecipeInstructionListView carried near-identical copies of
+ * the built-surface test, the SSR list renderer, and the two
+ * drag-handle tests. The common core lives here; each view's
+ * test file keeps its own rows, base props, and content pins.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { loadInternalDist } from "./internalDist.js";
+import { readRepoFile } from "./sourceRead.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+
+type ViewFn = (props: Record<string, unknown>) => unknown;
+
+/** The built-surface pin: the list stays internal, the row is public (#671). */
+export function testListViewsShipInBuiltSurface(listName: string, rowName: string): void {
+  void test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
+    const distRuntime = await loadInternalDist();
+    assert.equal(typeof distRuntime[listName], "function");
+    assert.equal(typeof distRuntime[rowName], "function");
+    assert.equal(typeof distRuntime.DragHandleView, "function");
+    const rootTypes = readRepoFile("dist/index.d.ts");
+    assert.doesNotMatch(
+      rootTypes,
+      new RegExp(String.raw`\b${listName}\b`),
+      "the list view stays off the public surface",
+    );
+    assert.match(
+      rootTypes,
+      new RegExp(String.raw`\b${rowName}\b`),
+      "the row view is exported from the package root (#671)",
+    );
+  });
+}
+
+/** Build the SSR renderer for one list view from the built dist surface. */
+export function makeRenderList(listName: string): (props: Record<string, unknown>) => Promise<string> {
+  return async (props: Record<string, unknown>): Promise<string> => {
+    const { h, dist } = await loadSsrCore();
+    return renderSsr(h(dist[listName] as ViewFn, props), { voice: true });
+  };
+}
+
+/** The two drag-handle tests both list views share verbatim (#878, #926). */
+export function registerDragHandleTests(
+  renderList: (props: Record<string, unknown>) => Promise<string>,
+  baseProps: Record<string, unknown>,
+  rowCount: number,
+): void {
+  void test("default drag handle: the DS grip renders when no renderDragHandle is given (#878)", async () => {
+    const html = await renderList({ ...baseProps });
+    assert.ok(
+      html.includes('aria-label="Drag to reorder"'),
+      "the default DS grip renders on the rows",
+    );
+    assert.ok(!html.includes("HANDLE"), "no host handle renders");
+  });
+  void test("callback receives the DS grip: renderDragHandle gets the grip as its third argument (#926)", async () => {
+    const { createElement: h } = await import("react");
+    const received: unknown[] = [];
+    const html = await renderList({
+      ...baseProps,
+      renderDragHandle: (_row: unknown, _index: unknown, grip: unknown) => {
+        received.push(grip);
+        return h("span", null, grip as never);
+      },
+    });
+    assert.equal(received.length, rowCount, "the callback runs once per row");
+    assert.ok(
+      received.every((grip) => grip !== null && grip !== undefined),
+      "every call receives a grip element",
+    );
+    assert.ok(
+      html.includes('aria-label="Drag to reorder"'),
+      "the DS grip renders inside the host's wrapper",
+    );
+  });
+}
+
