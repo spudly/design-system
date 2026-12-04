@@ -138,7 +138,9 @@ export function SelectField({
         aria-disabled={disabled || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        onChange={(event) => { handleChange(event.target.value); }}
+        onChange={(event) => {
+          handleChange(event.target.value);
+        }}
         style={webSelectStyle}
       >
         {/* The placeholder is the empty-value option: a native
@@ -181,7 +183,9 @@ export function SelectField({
           {...(platformAccessibilityProps({ accessibilityLabel: resolvedLabel }) as {
             accessibilityLabel: string;
           })}
-          onValueChange={(next) => { handleChange(next); }}
+          onValueChange={(next) => {
+            handleChange(next);
+          }}
         >
           {/* Same empty-value placeholder option as web, so an
               unchosen field prompts instead of silently showing
