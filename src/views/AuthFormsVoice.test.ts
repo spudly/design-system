@@ -24,7 +24,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr, renderWithVoice } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -64,10 +64,6 @@ function loadRuntime(): Promise<Runtime> {
     };
   })();
   return runtimePromise;
-}
-
-async function renderWithVoice(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true });
 }
 
 async function renderWithoutVoice(element: ReactNode): Promise<string> {

@@ -14,6 +14,8 @@ import {
 import {
   RecipeDetailPage,
   type RecipeDetailPageAttribution,
+  type RecipeDetailPageIngredientsProps,
+  type RecipeDetailPageInstructionsProps,
   type RecipeDetailPageProps,
 } from "./RecipeDetailPage.js";
 import { AppShellPage } from "./AppShellPage.js";
@@ -118,6 +120,85 @@ const minimalIngredients: DemoIngredient[] = [
   { id: "tomatoes", name: "crushed tomatoes" },
 ];
 
+
+/** Shared missing-ingredient toggle state for the demos (#979 tranche 2). */
+function useMissingToggle(initialMissing: string[]) {
+  const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set(initialMissing));
+  const toggleMissing = (id: string) => {
+    setMissing((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+  return { missing, toggleMissing };
+}
+
+/** The ingredients section both demos build identically (#979 tranche 2). */
+function buildIngredientsSection(args: {
+  servings: number;
+  baseServings: number;
+  setServings: (value: number) => void;
+  demoIngredients: DemoIngredient[];
+  missing: ReadonlySet<string>;
+  toggleMissing: (id: string) => void;
+  isFull: boolean;
+}): RecipeDetailPageIngredientsProps {
+  const { servings, baseServings, setServings, demoIngredients, missing, toggleMissing, isFull } =
+    args;
+  return {
+    servings,
+    onServingsChange: setServings,
+    scaleValue: scaleValueFor(baseServings, servings),
+    onScaleChange: (value: string) => {
+      setServings(Math.max(1, Math.round(baseServings * Number(value))));
+    },
+    ingredients: demoIngredients.map((ingredient) => {
+      const prefix =
+        ingredient.quantityByServings?.[servings] ?? ingredient.quantityByServings?.[baseServings];
+      return {
+        id: ingredient.id,
+        label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
+        isOptional: ingredient.isOptional ?? false,
+        isMissing: missing.has(ingredient.id),
+      };
+    }),
+    onIngredientPress: toggleMissing,
+    substitutions:
+      isFull && missing.has("heavy-cream")
+        ? [
+            {
+              ingredient: "Heavy cream",
+              suggestions: "Half-and-half, evaporated milk, or coconut cream",
+            },
+          ]
+        : [],
+  };
+}
+
+/** The instructions section both demos build identically (#979 tranche 2). */
+function buildInstructionsSection(isFull: boolean): RecipeDetailPageInstructionsProps {
+  return {
+    instructions: isFull
+      ? recipeDetailFixture.steps.map((body, i) => ({
+          id: `step-${i + 1}`,
+          stepNumber: i + 1,
+          body,
+        }))
+      : [
+          {
+            id: "step-1",
+            stepNumber: 1,
+            body: "Boil the pasta, warm the tomatoes through, combine.",
+          },
+        ],
+  };
+}
+
 function RecipeDetailPageDemo({
   variant = "full",
   initialMissing = [],
@@ -156,21 +237,10 @@ function RecipeDetailPageDemo({
   const demoIngredients = isFull ? fullIngredients : minimalIngredients;
 
   const [servings, setServings] = useState(baseServings);
-  const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set(initialMissing));
+  const { missing, toggleMissing } = useMissingToggle(initialMissing);
   const [viewerRating, setViewerRating] = useState<number | null>(isFull ? 4 : null);
   const [formOpen, setFormOpen] = useState(cookLogFormOpen);
 
-  const toggleMissing = (id: string) => {
-    setMissing((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
@@ -327,50 +397,16 @@ function RecipeDetailPageDemo({
           }
         : {}),
     },
-    ingredients: {
+    ingredients: buildIngredientsSection({
       servings,
-      onServingsChange: setServings,
-      scaleValue: scaleValueFor(baseServings, servings),
-      onScaleChange: (value) => {
-        setServings(Math.max(1, Math.round(baseServings * Number(value))));
-      },
-      ingredients: demoIngredients.map((ingredient) => {
-        const prefix =
-          ingredient.quantityByServings?.[servings] ??
-          ingredient.quantityByServings?.[baseServings];
-        return {
-          id: ingredient.id,
-          label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
-          isOptional: ingredient.isOptional ?? false,
-          isMissing: missing.has(ingredient.id),
-        };
-      }),
-      onIngredientPress: toggleMissing,
-      substitutions:
-        isFull && missing.has("heavy-cream")
-          ? [
-              {
-                ingredient: "Heavy cream",
-                suggestions: "Half-and-half, evaporated milk, or coconut cream",
-              },
-            ]
-          : [],
-    },
-    instructions: {
-      instructions: isFull
-        ? recipeDetailFixture.steps.map((body, i) => ({
-            id: `step-${i + 1}`,
-            stepNumber: i + 1,
-            body,
-          }))
-        : [
-            {
-              id: "step-1",
-              stepNumber: 1,
-              body: "Boil the pasta, warm the tomatoes through, combine.",
-            },
-          ],
-    },
+      baseServings,
+      setServings,
+      demoIngredients,
+      missing,
+      toggleMissing,
+      isFull,
+    }),
+    instructions: buildInstructionsSection(isFull),
     history: {
       cookLogs: isFull
         ? [
@@ -610,20 +646,9 @@ function RecipeDetailGuestDemo({
   const demoIngredients = isFull ? fullIngredients : minimalIngredients;
 
   const [servings, setServings] = useState(baseServings);
-  const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set(initialMissing));
+  const { missing, toggleMissing } = useMissingToggle(initialMissing);
   const [viewerRating, setViewerRating] = useState<number | null>(4);
 
-  const toggleMissing = (id: string) => {
-    setMissing((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  };
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
@@ -665,50 +690,16 @@ function RecipeDetailGuestDemo({
           ]
         : [],
     },
-    ingredients: {
+    ingredients: buildIngredientsSection({
       servings,
-      onServingsChange: setServings,
-      scaleValue: scaleValueFor(baseServings, servings),
-      onScaleChange: (value) => {
-        setServings(Math.max(1, Math.round(baseServings * Number(value))));
-      },
-      ingredients: demoIngredients.map((ingredient) => {
-        const prefix =
-          ingredient.quantityByServings?.[servings] ??
-          ingredient.quantityByServings?.[baseServings];
-        return {
-          id: ingredient.id,
-          label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
-          isOptional: ingredient.isOptional ?? false,
-          isMissing: missing.has(ingredient.id),
-        };
-      }),
-      onIngredientPress: toggleMissing,
-      substitutions:
-        isFull && missing.has("heavy-cream")
-          ? [
-              {
-                ingredient: "Heavy cream",
-                suggestions: "Half-and-half, evaporated milk, or coconut cream",
-              },
-            ]
-          : [],
-    },
-    instructions: {
-      instructions: isFull
-        ? recipeDetailFixture.steps.map((body, i) => ({
-            id: `step-${i + 1}`,
-            stepNumber: i + 1,
-            body,
-          }))
-        : [
-            {
-              id: "step-1",
-              stepNumber: 1,
-              body: "Boil the pasta, warm the tomatoes through, combine.",
-            },
-          ],
-    },
+      baseServings,
+      setServings,
+      demoIngredients,
+      missing,
+      toggleMissing,
+      isFull,
+    }),
+    instructions: buildInstructionsSection(isFull),
     ...(isFull
       ? {
           ratings: {

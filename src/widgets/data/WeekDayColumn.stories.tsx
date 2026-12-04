@@ -16,32 +16,63 @@ const meta: Meta<typeof WeekDayColumn> = {
 export default meta;
 type Story = StoryObj<typeof WeekDayColumn>;
 
+
+const noop = () => { /* noop */ };
+
+/** The two-entry day column Default and OverLimit share (#979 tranche 2). */
+function EntryDayColumn({ moreCount, satiety = true }: { moreCount?: number; satiety?: boolean }) {
+  return (
+    <WeekDayColumn
+      label="Monday"
+      dateLabel="2026-10-19"
+      {...(moreCount === undefined ? null : { moreCount })}
+    >
+      <Col>
+        <ListItem
+          prefix="Meal · "
+          title="Sunday Dinner leftovers"
+          subtitle="Qty 1 · 3 recipes"
+          onPress={noop}
+        />
+        <ListItem
+          prefix="Recipe · "
+          title="Test Recipe"
+          subtitle="Qty 1 · 4 servings · 520 cal"
+          onPress={noop}
+        />
+      </Col>
+      <DetailRow label="Calories" value="1,850 cal" />
+      {satiety ? <DetailRow label="Satiety" value="62" /> : null}
+    </WeekDayColumn>
+  );
+}
+
+/** An empty day column (#979 tranche 2). */
+function EmptyDayColumn({
+  label,
+  dateLabel,
+  isDropTarget = false,
+  isDropActive = false,
+}: {
+  label: string;
+  dateLabel: string;
+  isDropTarget?: boolean;
+  isDropActive?: boolean;
+}) {
+  return (
+    <WeekDayColumn label={label} dateLabel={dateLabel} isDropTarget={isDropTarget} isDropActive={isDropActive}>
+      <Text variant="hint">No entries</Text>
+      <DetailRow label="Calories" value="0 cal" />
+    </WeekDayColumn>
+  );
+}
+
 export const Default: Story = {
   render: () => (
     <YStack maxWidth={860}>
       <WeekDayColumns>
-        <WeekDayColumn label="Monday" dateLabel="2026-10-19">
-          <Col>
-            <ListItem
-              prefix="Meal · "
-              title="Sunday Dinner leftovers"
-              subtitle="Qty 1 · 3 recipes"
-              onPress={() => { /* noop */ }}
-            />
-            <ListItem
-              prefix="Recipe · "
-              title="Test Recipe"
-              subtitle="Qty 1 · 4 servings · 520 cal"
-              onPress={() => { /* noop */ }}
-            />
-          </Col>
-          <DetailRow label="Calories" value="1,850 cal" />
-          <DetailRow label="Satiety" value="62" />
-        </WeekDayColumn>
-        <WeekDayColumn label="Tuesday" dateLabel="2026-10-20">
-          <Text variant="hint">No entries</Text>
-          <DetailRow label="Calories" value="0 cal" />
-        </WeekDayColumn>
+        <EntryDayColumn />
+        <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" />
       </WeekDayColumns>
     </YStack>
   ),
@@ -72,27 +103,8 @@ export const OverLimit: Story = {
   render: () => (
     <YStack maxWidth={860}>
       <WeekDayColumns>
-        <WeekDayColumn label="Monday" dateLabel="2026-10-19" moreCount={3}>
-          <Col>
-            <ListItem
-              prefix="Meal · "
-              title="Sunday Dinner leftovers"
-              subtitle="Qty 1 · 3 recipes"
-              onPress={() => { /* noop */ }}
-            />
-            <ListItem
-              prefix="Recipe · "
-              title="Test Recipe"
-              subtitle="Qty 1 · 4 servings · 520 cal"
-              onPress={() => { /* noop */ }}
-            />
-          </Col>
-          <DetailRow label="Calories" value="1,850 cal" />
-        </WeekDayColumn>
-        <WeekDayColumn label="Tuesday" dateLabel="2026-10-20">
-          <Text variant="hint">No entries</Text>
-          <DetailRow label="Calories" value="0 cal" />
-        </WeekDayColumn>
+        <EntryDayColumn moreCount={3} satiety={false} />
+        <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" />
       </WeekDayColumns>
     </YStack>
   ),
@@ -104,18 +116,9 @@ export const DropTarget: Story = {
   render: () => (
     <YStack maxWidth={860}>
       <WeekDayColumns>
-        <WeekDayColumn label="Monday" dateLabel="2026-10-19">
-          <Text variant="hint">No entries</Text>
-          <DetailRow label="Calories" value="0 cal" />
-        </WeekDayColumn>
-        <WeekDayColumn label="Tuesday" dateLabel="2026-10-20" isDropTarget>
-          <Text variant="hint">No entries</Text>
-          <DetailRow label="Calories" value="0 cal" />
-        </WeekDayColumn>
-        <WeekDayColumn label="Wednesday" dateLabel="2026-10-21" isDropTarget isDropActive>
-          <Text variant="hint">No entries</Text>
-          <DetailRow label="Calories" value="0 cal" />
-        </WeekDayColumn>
+        <EmptyDayColumn label="Monday" dateLabel="2026-10-19" />
+        <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" isDropTarget />
+        <EmptyDayColumn label="Wednesday" dateLabel="2026-10-21" isDropTarget isDropActive />
       </WeekDayColumns>
     </YStack>
   ),

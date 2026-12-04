@@ -24,7 +24,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderWithVoice } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -92,10 +92,6 @@ function loadRuntime(): Promise<TestRuntime> {
     };
   })();
   return runtimePromise;
-}
-
-async function renderWithVoice(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true, unescapeApostrophes: true });
 }
 
 const noop = () => {

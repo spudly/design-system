@@ -406,7 +406,9 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // BoundedList is scaffolding exercised through the page stories;
   // fixtures.ts is data; useCatalogPagination.ts is the shared hook
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
-  // None is exported from the pages barrel. (PageFrame, the other
+  // recipeFormStory.ts is the shared recipe-form story hook
+  // (#979 tranche 2) exercised through the EditRecipePage and
+  // EditVersionPage stories. None is exported from the pages barrel. (PageFrame, the other
   // scaffolding file, moved to src/widgets for #119 — see the
   // components scan's exceptions.)
   // (Names below are the built .js forms of those source files.)
@@ -414,6 +416,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "BoundedList.js",
     "StepNavControls.js",
     "recipeRow.js",
+    "recipeFormStory.js",
     "fixtures.js",
     "useCatalogPagination.js",
     "index.js",

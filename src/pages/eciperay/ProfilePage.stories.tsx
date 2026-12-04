@@ -12,6 +12,72 @@ const meta: Meta<typeof ProfilePage> = {
 };
 
 export default meta;
+
+const legalLinksFixture = [
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+];
+
+const nutritionGoalsSection = {
+  goals: nutritionGoalsFixture,
+  onChange: () => { /* noop */ },
+  onSave: () => { /* noop */ },
+};
+
+const accessTokensSection = {
+  tokens: accessTokensFixture.tokens,
+  tokenName: "",
+  onTokenNameChange: () => { /* noop */ },
+  onCreate: () => { /* noop */ },
+  createdSecret: null,
+  onDismissSecret: () => { /* noop */ },
+  onRevoke: () => { /* noop */ },
+};
+
+const feedbackPreferenceSectionFixture = {
+  shortcutEnabled: true,
+  onShortcutEnabledChange: () => { /* noop */ },
+  consent: true,
+  consentStatusText: "Analytics consent: Accepted",
+  onAcceptConsent: () => { /* noop */ },
+  onDeclineConsent: () => { /* noop */ },
+  onWithdrawConsent: () => { /* noop */ },
+  choicesHref: "/privacy/consent",
+};
+
+const subscriptionSection = {
+  planLabel: "Plus plan",
+  statusText: "Your Plus plan is active and renews on Dec 1, 2026.",
+  onManage: () => { /* noop */ },
+};
+
+const authorDisplaySection = {
+  settings: { displayName: "Jamie Cook", showOnPublicRecipes: true },
+  onChange: () => { /* noop */ },
+  onSave: () => { /* noop */ },
+};
+
+const familySharingSection = {
+  grants: [
+    {
+      recipientUserId: "user-1",
+      recipientEmail: "alex@example.com",
+      recipientDisplayName: "Alex Cook",
+      createdAt: "2026-10-02T12:00:00.000Z",
+    },
+  ],
+  email: "",
+  onEmailChange: () => { /* noop */ },
+  onAdd: () => { /* noop */ },
+  onRemove: () => { /* noop */ },
+};
+
+const accountDataSection = {
+  onExportData: () => { /* noop */ },
+  onDeleteAccount: () => { /* noop */ },
+};
+
+
 type Story = StoryObj<typeof ProfilePage>;
 
 /**
@@ -28,34 +94,10 @@ export const WithSections: Story = {
         email="cook@example.com"
         onSignOut={() => { /* noop */ }}
         tagsHref="/profile/tags"
-        nutritionGoals={{
-          goals: nutritionGoalsFixture,
-          onChange: () => { /* noop */ },
-          onSave: () => { /* noop */ },
-        }}
-        accessTokens={{
-          tokens: accessTokensFixture.tokens,
-          tokenName: "",
-          onTokenNameChange: () => { /* noop */ },
-          onCreate: () => { /* noop */ },
-          createdSecret: null,
-          onDismissSecret: () => { /* noop */ },
-          onRevoke: () => { /* noop */ },
-        }}
-        feedbackPreferenceSection={{
-          shortcutEnabled: true,
-          onShortcutEnabledChange: () => { /* noop */ },
-          consent: true,
-          consentStatusText: "Analytics consent: Accepted",
-          onAcceptConsent: () => { /* noop */ },
-          onDeclineConsent: () => { /* noop */ },
-          onWithdrawConsent: () => { /* noop */ },
-          choicesHref: "/privacy/consent",
-        }}
-        legalLinks={[
-          { label: "Terms of Service", href: "/terms" },
-          { label: "Privacy Policy", href: "/privacy" },
-        ]}
+        nutritionGoals={nutritionGoalsSection}
+        accessTokens={accessTokensSection}
+        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
+        legalLinks={legalLinksFixture}
       />
     </>
   ),
@@ -72,62 +114,14 @@ export const Loading: Story = {
         email="cook@example.com"
         onSignOut={() => { /* noop */ }}
         loading
-        subscription={{
-          planLabel: "Plus plan",
-          statusText: "Your Plus plan is active and renews on Dec 1, 2026.",
-          onManage: () => { /* noop */ },
-        }}
-        authorDisplay={{
-          settings: { displayName: "Jamie Cook", showOnPublicRecipes: true },
-          onChange: () => { /* noop */ },
-          onSave: () => { /* noop */ },
-        }}
-        familySharing={{
-          grants: [
-            {
-              recipientUserId: "user-1",
-              recipientEmail: "alex@example.com",
-              recipientDisplayName: "Alex Cook",
-              createdAt: "2026-10-02T12:00:00.000Z",
-            },
-          ],
-          email: "",
-          onEmailChange: () => { /* noop */ },
-          onAdd: () => { /* noop */ },
-          onRemove: () => { /* noop */ },
-        }}
-        feedbackPreferenceSection={{
-          shortcutEnabled: true,
-          onShortcutEnabledChange: () => { /* noop */ },
-          consent: true,
-          consentStatusText: "Analytics consent: Accepted",
-          onAcceptConsent: () => { /* noop */ },
-          onDeclineConsent: () => { /* noop */ },
-          onWithdrawConsent: () => { /* noop */ },
-          choicesHref: "/privacy/consent",
-        }}
-        accountData={{
-          onExportData: () => { /* noop */ },
-          onDeleteAccount: () => { /* noop */ },
-        }}
-        nutritionGoals={{
-          goals: nutritionGoalsFixture,
-          onChange: () => { /* noop */ },
-          onSave: () => { /* noop */ },
-        }}
-        accessTokens={{
-          tokens: accessTokensFixture.tokens,
-          tokenName: "",
-          onTokenNameChange: () => { /* noop */ },
-          onCreate: () => { /* noop */ },
-          createdSecret: null,
-          onDismissSecret: () => { /* noop */ },
-          onRevoke: () => { /* noop */ },
-        }}
-        legalLinks={[
-          { label: "Terms of Service", href: "/terms" },
-          { label: "Privacy Policy", href: "/privacy" },
-        ]}
+        subscription={subscriptionSection}
+        authorDisplay={authorDisplaySection}
+        familySharing={familySharingSection}
+        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
+        accountData={accountDataSection}
+        nutritionGoals={nutritionGoalsSection}
+        accessTokens={accessTokensSection}
+        legalLinks={legalLinksFixture}
       />
     </>
   ),
@@ -145,10 +139,7 @@ export const LoadError: Story = {
         onSignOut={() => { /* noop */ }}
         errorMessage="Couldn't load your profile. Please try again."
         onRetry={() => { /* noop */ }}
-        legalLinks={[
-          { label: "Terms of Service", href: "/terms" },
-          { label: "Privacy Policy", href: "/privacy" },
-        ]}
+        legalLinks={legalLinksFixture}
       />
     </>
   ),
@@ -168,11 +159,7 @@ export const WithCoverageSections: Story = {
         footer={eciperayFooterFixture}
         email="cook@example.com"
         onSignOut={() => { /* noop */ }}
-        subscription={{
-          planLabel: "Plus plan",
-          statusText: "Your Plus plan is active and renews on Dec 1, 2026.",
-          onManage: () => { /* noop */ },
-        }}
+        subscription={subscriptionSection}
         showLess={{
           entries: [
             { sourceRecipeId: "recipe-1", title: "Spicy Tuna Casserole" },
@@ -180,35 +167,9 @@ export const WithCoverageSections: Story = {
           ],
           onUndo: () => { /* noop */ },
         }}
-        authorDisplay={{
-          settings: { displayName: "Jamie Cook", showOnPublicRecipes: true },
-          onChange: () => { /* noop */ },
-          onSave: () => { /* noop */ },
-        }}
-        familySharing={{
-          grants: [
-            {
-              recipientUserId: "user-1",
-              recipientEmail: "alex@example.com",
-              recipientDisplayName: "Alex Cook",
-              createdAt: "2026-10-02T12:00:00.000Z",
-            },
-          ],
-          email: "",
-          onEmailChange: () => { /* noop */ },
-          onAdd: () => { /* noop */ },
-          onRemove: () => { /* noop */ },
-        }}
-        feedbackPreferenceSection={{
-          shortcutEnabled: true,
-          onShortcutEnabledChange: () => { /* noop */ },
-          consent: true,
-          consentStatusText: "Analytics consent: Accepted",
-          onAcceptConsent: () => { /* noop */ },
-          onDeclineConsent: () => { /* noop */ },
-          onWithdrawConsent: () => { /* noop */ },
-          choicesHref: "/privacy/consent",
-        }}
+        authorDisplay={authorDisplaySection}
+        familySharing={familySharingSection}
+        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
         transfer={{
           exportPicker: {
             search: "",
@@ -226,28 +187,10 @@ export const WithCoverageSections: Story = {
           },
           onImportPress: () => { /* noop */ },
         }}
-        accountData={{
-          onExportData: () => { /* noop */ },
-          onDeleteAccount: () => { /* noop */ },
-        }}
-        nutritionGoals={{
-          goals: nutritionGoalsFixture,
-          onChange: () => { /* noop */ },
-          onSave: () => { /* noop */ },
-        }}
-        accessTokens={{
-          tokens: accessTokensFixture.tokens,
-          tokenName: "",
-          onTokenNameChange: () => { /* noop */ },
-          onCreate: () => { /* noop */ },
-          createdSecret: null,
-          onDismissSecret: () => { /* noop */ },
-          onRevoke: () => { /* noop */ },
-        }}
-        legalLinks={[
-          { label: "Terms of Service", href: "/terms" },
-          { label: "Privacy Policy", href: "/privacy" },
-        ]}
+        accountData={accountDataSection}
+        nutritionGoals={nutritionGoalsSection}
+        accessTokens={accessTokensSection}
+        legalLinks={legalLinksFixture}
       />
     </>
   ),

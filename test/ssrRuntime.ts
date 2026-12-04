@@ -111,3 +111,108 @@ export async function renderSsr(
   }
   return html;
 }
+
+/** Fixture-voice shape the voice contract tests use (#979 tranche 2). */
+export type FixtureVoice = Record<string, Record<string, string>>;
+
+/** The fixture voice with one section's slots replaced by sentinels. */
+export function sentinelVoice(
+  fixtureVoice: FixtureVoice,
+  section: string,
+  overrides: Record<string, string>,
+): FixtureVoice {
+  return { ...fixtureVoice, [section]: { ...fixtureVoice[section], ...overrides } };
+}
+
+/**
+ * Render SSR HTML under a voice (#979 tranche 2): with a supplied
+ * voice value, or under the fixture voice when none is given.
+ * Apostrophes are unescaped either way.
+ */
+export async function renderWithVoice(element: ReactNode, voice?: unknown): Promise<string> {
+  return voice === undefined
+    ? renderSsr(element, { voice: true, unescapeApostrophes: true })
+    : renderSsr(element, { voiceValue: voice, unescapeApostrophes: true });
+}
+
+/**
+ * Load several built dist modules by path (relative to `dist/`,
+ * no extension) and merge their exports — the page/view module
+ * fan-out the voice contract tests' loaders share.
+ */
+export async function loadDistModules(names: string[]): Promise<Record<string, unknown>> {
+  const merged: Record<string, unknown> = {};
+  for (const name of names) {
+    Object.assign(merged, (await import(`../dist/${name}.js`)) as Record<string, unknown>);
+  }
+  return merged;
+}
+
+/**
+ * The common core of the per-file `Runtime` types (#979 tranche
+ * 2): every SSR contract test's runtime carries these five
+ * members; files intersect it with their own component picks.
+ */
+export type SsrRuntimeBase = {
+  React: unknown;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+};
+
+/** Runtime shape for a voice-wrapped single-component SSR test (#979 tranche 2). */
+export type VoiceComponentRuntime<T extends Record<string, unknown>> = SsrRuntimeBase & {
+  VoiceProvider: TestComponent;
+  fixtureVoice: unknown;
+} & T;
+
+/**
+ * Load the SSR + voice core and pick components from the dist
+ * surface — the loader the voice-wrapped component contract
+ * tests share verbatim (#979 tranche 2).
+ */
+export async function loadVoiceComponentRuntime<T extends Record<string, unknown>>(
+  pick: (dist: Record<string, unknown>) => T,
+): Promise<VoiceComponentRuntime<T>> {
+  const core = await loadSsrCore();
+  const voice = await loadVoiceRuntime();
+  return {
+    React: core.React,
+    renderToString: core.renderToString,
+    TamaguiProvider: core.TamaguiProvider,
+    createTamaguiConfig: core.createTamaguiConfig,
+    baseTheme: core.baseTheme,
+    VoiceProvider: voice.VoiceProvider,
+    fixtureVoice: voice.fixtureVoice,
+    ...pick(core.dist),
+  };
+}
+
+/** Render SSR HTML under the fixture voice (no apostrophe unescaping). */
+export async function renderVoiceSsr(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
+}
+
+/** createElement shape the element-tree page tests use (#979 tranche 2). */
+type SsrCreateElement = (
+  type: unknown,
+  props: Record<string, unknown> | null,
+  ...children: ReactNode[]
+) => ReactNode;
+
+/**
+ * The common core of the element-tree page tests' `TestRuntime`
+ * types (#979 tranche 2): React with a typed createElement, the
+ * SSR renderer, providers, voice fixture, and config builder;
+ * files intersect it with their own component picks.
+ */
+export type SsrPageRuntime<Extra extends Record<string, unknown>> = {
+  React: { createElement: SsrCreateElement };
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
+  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
+  fixtureVoice: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+} & Extra;

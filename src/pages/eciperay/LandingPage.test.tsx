@@ -53,6 +53,7 @@ import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
@@ -70,17 +71,6 @@ type TestRuntime = {
 
 // Collect, in document order, every element in a tree whose
 // type is the given component.
-function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findAllByType(child, type, out);
-    return out;
-  }
-  const element = node as TestElement;
-  if (element.type === type) out.push(element);
-  findAllByType(element.props.children, type, out);
-  return out;
-}
 
 void test("LandingPage is exported from the built pages barrel", async () => {
   const { LandingPage } = await loadRuntime();

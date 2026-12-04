@@ -17,6 +17,85 @@ const meta: Meta<typeof TagsPage> = {
 export default meta;
 type Story = StoryObj<typeof TagsPage>;
 
+
+const noop = () => { /* noop */ };
+
+/** Static (non-editing) TagsPage props shared by the loading stories (#979 tranche 2). */
+const staticTagsProps = {
+  footer: eciperayFooterFixture,
+  colorOptions: tagsFixture.colorOptions,
+  onNameChange: noop,
+  onColorChange: noop,
+  onCreate: noop,
+  onDelete: noop,
+};
+
+/**
+ * The stateful inline-edit story shell (#979 tranche 2): holds
+ * the tag list and the editor draft the way a host screen
+ * would. `failing` makes every mutating handler report failure
+ * (#374); `startEditing` opens the first tag's editor.
+ */
+function EditableTagsStory({
+  initialTags,
+  name,
+  color,
+  startEditing = false,
+  failing = false,
+}: {
+  initialTags: TagsPageTag[];
+  name: string;
+  color: TagColorName;
+  startEditing?: boolean;
+  failing?: boolean;
+}) {
+  const [tags, setTags] = useState<TagsPageTag[]>(initialTags);
+  const [editingTagId, setEditingTagId] = useState<string | null>(
+    startEditing ? (initialTags[0]?.id ?? null) : null,
+  );
+  const [editName, setEditName] = useState(initialTags[0]?.name ?? "");
+  const [editColor, setEditColor] = useState<TagColorName>(initialTags[0]?.color ?? "indigo");
+  return (
+    <TagsPage
+      footer={eciperayFooterFixture}
+      tags={failing ? initialTags : tags}
+      name={name}
+      color={color}
+      colorOptions={tagsFixture.colorOptions}
+      onNameChange={noop}
+      onColorChange={noop}
+      onCreate={failing ? () => false : noop}
+      onDelete={failing ? () => false : noop}
+      {...(failing ? { initialFailedOperation: "create" as const } : {})}
+      editingTagId={editingTagId}
+      editName={editName}
+      editColor={editColor}
+      onStartEdit={(tag: TagsPageTag) => {
+        setEditingTagId(tag.id);
+        setEditName(tag.name);
+        setEditColor(tag.color);
+      }}
+      onEditNameChange={setEditName}
+      onEditColorChange={setEditColor}
+      onSaveEdit={
+        failing
+          ? () => false
+          : () => {
+              setTags((current) =>
+                current.map((tag) =>
+                  tag.id === editingTagId ? { ...tag, name: editName, color: editColor } : tag,
+                ),
+              );
+              setEditingTagId(null);
+            }
+      }
+      onCancelEdit={() => {
+        setEditingTagId(null);
+      }}
+    />
+  );
+}
+
 /**
  * The page's primary story wires the full inline-edit contract
  * (eciperay#254) the way a host screen would: rows offer Edit, and
@@ -30,57 +109,16 @@ type Story = StoryObj<typeof TagsPage>;
  * pre-#375 behavior.
  */
 export const WithTags: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [tags, setTags] = useState<TagsPageTag[]>([
-      ...tagsFixture.tags,
-      { id: "tag-preset", name: "Preset", color: "gray", canEdit: false, canDelete: false },
-    ]);
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editingTagId, setEditingTagId] = useState<string | null>(null);
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editName, setEditName] = useState(tagsFixture.tags[0]?.name ?? "");
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editColor, setEditColor] = useState<TagColorName>(
-      tagsFixture.tags[0]?.color ?? "indigo",
-    );
-    return (
-      <>
-        <TagsPage
-          footer={eciperayFooterFixture}
-          tags={tags}
-          name="Baking"
-          color="purple"
-          colorOptions={tagsFixture.colorOptions}
-          onNameChange={() => { /* noop */ }}
-          onColorChange={() => { /* noop */ }}
-          onCreate={() => { /* noop */ }}
-          onDelete={() => { /* noop */ }}
-          editingTagId={editingTagId}
-          editName={editName}
-          editColor={editColor}
-          onStartEdit={(tag: TagsPageTag) => {
-            setEditingTagId(tag.id);
-            setEditName(tag.name);
-            setEditColor(tag.color);
-          }}
-          onEditNameChange={setEditName}
-          onEditColorChange={setEditColor}
-          onSaveEdit={() => {
-            setTags((current) =>
-              current.map((tag) =>
-                tag.id === editingTagId ? { ...tag, name: editName, color: editColor } : tag,
-              ),
-            );
-            setEditingTagId(null);
-          }}
-          onCancelEdit={() => {
-            setEditingTagId(null);
-          }}
-        />
-      </>
-    );
-  },
+  render: () => (
+    <EditableTagsStory
+      initialTags={[
+        ...tagsFixture.tags,
+        { id: "tag-preset", name: "Preset", color: "gray", canEdit: false, canDelete: false },
+      ]}
+      name="Baking"
+      color="purple"
+    />
+  ),
 };
 
 /**
@@ -89,56 +127,14 @@ export const WithTags: Story = {
  * The story holds the draft the way a host screen would.
  */
 export const Editing: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [tags, setTags] = useState<TagsPageTag[]>(tagsFixture.tags);
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editingTagId, setEditingTagId] = useState<string | null>(
-      tagsFixture.tags[0]?.id ?? null,
-    );
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editName, setEditName] = useState(tagsFixture.tags[0]?.name ?? "");
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editColor, setEditColor] = useState<TagColorName>(
-      tagsFixture.tags[0]?.color ?? "indigo",
-    );
-    return (
-      <>
-        <TagsPage
-          footer={eciperayFooterFixture}
-          tags={tags}
-          name=""
-          color={tagsFixture.colorOptions[0] ?? "indigo"}
-          colorOptions={tagsFixture.colorOptions}
-          onNameChange={() => { /* noop */ }}
-          onColorChange={() => { /* noop */ }}
-          onCreate={() => { /* noop */ }}
-          onDelete={() => { /* noop */ }}
-          editingTagId={editingTagId}
-          editName={editName}
-          editColor={editColor}
-          onStartEdit={(tag: TagsPageTag) => {
-            setEditingTagId(tag.id);
-            setEditName(tag.name);
-            setEditColor(tag.color);
-          }}
-          onEditNameChange={setEditName}
-          onEditColorChange={setEditColor}
-          onSaveEdit={() => {
-            setTags((current) =>
-              current.map((tag) =>
-                tag.id === editingTagId ? { ...tag, name: editName, color: editColor } : tag,
-              ),
-            );
-            setEditingTagId(null);
-          }}
-          onCancelEdit={() => {
-            setEditingTagId(null);
-          }}
-        />
-      </>
-    );
-  },
+  render: () => (
+    <EditableTagsStory
+      initialTags={tagsFixture.tags}
+      name=""
+      color={tagsFixture.colorOptions[0] ?? "indigo"}
+      startEditing
+    />
+  ),
 };
 
 /**
@@ -154,67 +150,19 @@ export const Editing: Story = {
  * error surface this story exists to pin.
  */
 export const FailingSaves: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editingTagId, setEditingTagId] = useState<string | null>(
-      tagsFixture.tags[0]?.id ?? null,
-    );
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editName, setEditName] = useState(tagsFixture.tags[0]?.name ?? "");
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [editColor, setEditColor] = useState<TagColorName>(
-      tagsFixture.tags[0]?.color ?? "indigo",
-    );
-    return (
-      <>
-        <TagsPage
-          footer={eciperayFooterFixture}
-          tags={tagsFixture.tags}
-          name="Baking"
-          color="purple"
-          colorOptions={tagsFixture.colorOptions}
-          onNameChange={() => { /* noop */ }}
-          onColorChange={() => { /* noop */ }}
-          onCreate={() => false}
-          onDelete={() => false}
-          initialFailedOperation="create"
-          editingTagId={editingTagId}
-          editName={editName}
-          editColor={editColor}
-          onStartEdit={(tag: TagsPageTag) => {
-            setEditingTagId(tag.id);
-            setEditName(tag.name);
-            setEditColor(tag.color);
-          }}
-          onEditNameChange={setEditName}
-          onEditColorChange={setEditColor}
-          onSaveEdit={() => false}
-          onCancelEdit={() => {
-            setEditingTagId(null);
-          }}
-        />
-      </>
-    );
-  },
+  render: () => (
+    <EditableTagsStory
+      initialTags={tagsFixture.tags}
+      name="Baking"
+      color="purple"
+      startEditing
+      failing
+    />
+  ),
 };
 
 export const Loading: Story = {
-  render: () => (
-    <>
-      <TagsPage
-        footer={eciperayFooterFixture}
-        tags={[]}
-        loading
-        name=""
-        color={tagsFixture.colorOptions[0] ?? "indigo"}
-        colorOptions={tagsFixture.colorOptions}
-        onNameChange={() => { /* noop */ }}
-        onColorChange={() => { /* noop */ }}
-        onCreate={() => { /* noop */ }}
-        onDelete={() => { /* noop */ }}
-      />
-    </>
-  ),
+  render: () => <TagsPage {...staticTagsProps} tags={[]} loading name="" color={tagsFixture.colorOptions[0] ?? "indigo"} />,
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
@@ -222,38 +170,20 @@ export const LoadingOverlay: Story = {
   render: () => (
     <View position="relative" height="100%">
       <TagsPage
-        footer={eciperayFooterFixture}
+        {...staticTagsProps}
         tags={tagsFixture.tags}
         name=""
         color={tagsFixture.colorOptions[0] ?? "indigo"}
-        colorOptions={tagsFixture.colorOptions}
-        onNameChange={() => { /* noop */ }}
-        onColorChange={() => { /* noop */ }}
-        onCreate={() => { /* noop */ }}
-        onDelete={() => { /* noop */ }}
-        onStartEdit={() => { /* noop */ }}
+        onStartEdit={noop}
       />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+      <View position="absolute" top={0} left={0} right={0} bottom={0} opacity={0.45} pointerEvents="none">
         <TagsPage
-          footer={eciperayFooterFixture}
+          {...staticTagsProps}
           tags={tagsFixture.tags}
           loading
           name=""
           color={tagsFixture.colorOptions[0] ?? "indigo"}
-          colorOptions={tagsFixture.colorOptions}
-          onNameChange={() => { /* noop */ }}
-          onColorChange={() => { /* noop */ }}
-          onCreate={() => { /* noop */ }}
-          onDelete={() => { /* noop */ }}
-          onStartEdit={() => { /* noop */ }}
+          onStartEdit={noop}
         />
       </View>
     </View>

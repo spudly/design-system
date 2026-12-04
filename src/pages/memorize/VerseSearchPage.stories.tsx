@@ -58,19 +58,27 @@ const etherResult: VerseSearchPageItem[] = [
   },
 ];
 
+
+const noop = () => { /* noop */ };
+
+/** Shared story props (#979 tranche 2): footer, handlers, and the idle search state. */
+const searchBase = {
+  footer: memorizeFooterFixture,
+  onQueryChange: noop,
+  onSearch: noop,
+  isSearching: false,
+  usingDemo: false,
+  errorMessage: null,
+  onAddVerse: noop,
+};
+
 export const Default: Story = {
   render: () => (
     <>
       <VerseSearchPage
-        footer={memorizeFooterFixture}
+        {...searchBase}
         query="charity"
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching={false}
-        usingDemo={false}
-        errorMessage={null}
         results={charityResults}
-        onAddVerse={() => { /* noop */ }}
       />
     </>
   ),
@@ -83,17 +91,11 @@ export const WithAddedResult: Story = {
   render: () => (
     <>
       <VerseSearchPage
-        footer={memorizeFooterFixture}
+        {...searchBase}
         query="charity"
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching={false}
-        usingDemo={false}
-        errorMessage={null}
         results={charityResults.map((verse, index) =>
           index === 0 ? { ...verse, added: true } : verse,
         )}
-        onAddVerse={() => { /* noop */ }}
       />
     </>
   ),
@@ -105,15 +107,10 @@ export const DemoMode: Story = {
   render: () => (
     <>
       <VerseSearchPage
-        footer={memorizeFooterFixture}
+        {...searchBase}
         query=""
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching={false}
         usingDemo
-        errorMessage={null}
         results={[]}
-        onAddVerse={() => { /* noop */ }}
       />
     </>
   ),
@@ -124,17 +121,7 @@ export const Searching: Story = {
   // the previous search's results stay mounted under it.
   render: () => (
     <>
-      <VerseSearchPage
-        footer={memorizeFooterFixture}
-        query="Ether 12:27"
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching
-        usingDemo={false}
-        errorMessage={null}
-        results={etherResult}
-        onAddVerse={() => { /* noop */ }}
-      />
+      <VerseSearchPage {...searchBase} query="Ether 12:27" isSearching results={etherResult} />
     </>
   ),
 };
@@ -144,17 +131,7 @@ export const Error: Story = {
   // error's own message crosses the same prop in production).
   render: () => (
     <>
-      <VerseSearchPage
-        footer={memorizeFooterFixture}
-        query="charity"
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching={false}
-        usingDemo={false}
-        errorMessage="Search failed"
-        results={[]}
-        onAddVerse={() => { /* noop */ }}
-      />
+      <VerseSearchPage {...searchBase} query="charity" errorMessage="Search failed" results={[]} />
     </>
   ),
 };
@@ -165,17 +142,7 @@ export const NoResults: Story = {
   // pre-search state (DemoMode) still renders no message.
   render: () => (
     <>
-      <VerseSearchPage
-        footer={memorizeFooterFixture}
-        query="xyz"
-        onQueryChange={() => { /* noop */ }}
-        onSearch={() => { /* noop */ }}
-        isSearching={false}
-        usingDemo={false}
-        errorMessage={null}
-        results={[]}
-        hasSearched
-        onAddVerse={() => { /* noop */ }}
+      <VerseSearchPage {...searchBase} query="xyz" results={[]} hasSearched
       />
     </>
   ),
