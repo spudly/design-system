@@ -5,6 +5,7 @@ import { LegalSection } from "../../widgets/content/LegalSection.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Text } from "../../widgets/data/Text.js";
+import { Alert } from "../../widgets/feedback/Alert.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import {
   AccountDataView,
@@ -38,10 +39,7 @@ import {
   FamilySharingView,
   type FamilySharingViewProps,
 } from "../../views/eciperay/FamilySharingView.js";
-import {
-  ShowLessView,
-  type ShowLessViewProps,
-} from "../../views/eciperay/ShowLessView.js";
+import { ShowLessView, type ShowLessViewProps } from "../../views/eciperay/ShowLessView.js";
 
 // The section view-models live with the views (#438 Part 3);
 // the page's contract names are aliases, so consumers of the
@@ -87,6 +85,13 @@ export type ProfilePageLegalLink = {
  *   label + href data and the page renders them itself inside
  *   the Legal section it frames (LegalSection, #119; #686).
  *
+ * Load-error state (#987): the `errorMessage` / `onRetry`
+ * props carry the profile load's failure, so the host passes
+ * the message and the retry callback only and drops its own
+ * Tamagui error composition (eciperay#812). The error renders
+ * as the established page-level error pattern — an error
+ * `Alert` with a Retry action — in place of the sections.
+ *
  * Sign out is a bare intent: the session teardown is app-side
  * business logic and never enters the DS.
  *
@@ -111,6 +116,25 @@ export type ProfilePageProps = {
    * The static chrome (title, Legal links, Sign Out) is
    * not data and renders as usual. */
   loading?: boolean;
+  /** Load-error state (#987): the profile load's failure
+   * message; a non-empty value selects the error state —
+   * an error `Alert` (whose error severity carries the
+   * alert role) renders in place of every section view,
+   * because a failed load has no section data to show.
+   * The static chrome (title, Legal links, Sign Out) is
+   * not data and renders as usual, as in the loading
+   * state. Null/absent renders no error state (the
+   * RecipesPage / VerseSearchPage `errorMessage`
+   * convention). The host passes only this message and
+   * `onRetry` — it composes no error UI itself
+   * (eciperay#812). */
+  errorMessage?: string | null;
+  /** The load-error state's retry intent (#987): when
+   * supplied, the error Alert carries a Retry action
+   * reporting it (the VerseSearchPage / RecipesPage Alert
+   * action pattern); omitted, the Alert renders with no
+   * action. */
+  onRetry?: () => void;
   email?: string | null;
   onSignOut: () => void;
   /** The tags destination (#248: navigation crosses as an href,
@@ -161,6 +185,8 @@ export type ProfilePageProps = {
 
 export function ProfilePage({
   loading = false,
+  errorMessage,
+  onRetry,
   email,
   onSignOut,
   tagsHref,
@@ -177,6 +203,7 @@ export function ProfilePage({
   accessTokens,
   footer,
 }: ProfilePageProps) {
+  const hasLoadError = !!errorMessage;
   return (
     <BigFooterShell footer={footer}>
       <ScreenContainer variant="padded">
@@ -186,27 +213,28 @@ export function ProfilePage({
         ) : email ? (
           <Text variant="muted">{email}</Text>
         ) : null}
+        {errorMessage ? (
+          <Alert severity="error" message={errorMessage} {...(onRetry ? { actions: [{ label: "Retry", onPress: onRetry }] } : {})} />
+        ) : null}
         {showcaseHref ? (
           <Button variant="secondary" href={showcaseHref}>
             Component Showcase
           </Button>
         ) : null}
-        {subscription ? <SubscriptionView {...subscription} loading={!!(loading || subscription.loading)} /> : null}
-        {nutritionGoals ? <NutritionGoalsForm {...nutritionGoals} loading={!!(loading || nutritionGoals.loading)} /> : null}
-        {accessTokens ? <AccessTokensPanel {...accessTokens} loading={!!(loading || accessTokens.loading)} /> : null}
+        {!hasLoadError && subscription ? <SubscriptionView {...subscription} loading={!!(loading || subscription.loading)} /> : null}
+        {!hasLoadError && nutritionGoals ? <NutritionGoalsForm {...nutritionGoals} loading={!!(loading || nutritionGoals.loading)} /> : null}
+        {!hasLoadError && accessTokens ? <AccessTokensPanel {...accessTokens} loading={!!(loading || accessTokens.loading)} /> : null}
         {tagsHref ? (
           <Button variant="secondary" href={tagsHref}>
             Manage Tags
           </Button>
         ) : null}
-        {showLess ? <ShowLessView {...showLess} loading={!!(loading || showLess.loading)} /> : null}
-        {authorDisplay ? <AuthorDisplayView {...authorDisplay} loading={!!(loading || authorDisplay.loading)} /> : null}
-        {familySharing ? <FamilySharingView {...familySharing} loading={!!(loading || familySharing.loading)} /> : null}
-        {feedbackPreferenceSection ? (
-          <FeedbackPreferenceView {...feedbackPreferenceSection} loading={!!(loading || feedbackPreferenceSection.loading)} />
-        ) : null}
-        {transfer ? <TransferRecipesView {...transfer} loading={!!(loading || transfer.loading)} /> : null}
-        {accountData ? <AccountDataView {...accountData} loading={!!(loading || accountData.loading)} /> : null}
+        {!hasLoadError && showLess ? <ShowLessView {...showLess} loading={!!(loading || showLess.loading)} /> : null}
+        {!hasLoadError && authorDisplay ? <AuthorDisplayView {...authorDisplay} loading={!!(loading || authorDisplay.loading)} /> : null}
+        {!hasLoadError && familySharing ? <FamilySharingView {...familySharing} loading={!!(loading || familySharing.loading)} /> : null}
+        {!hasLoadError && feedbackPreferenceSection ? <FeedbackPreferenceView {...feedbackPreferenceSection} loading={!!(loading || feedbackPreferenceSection.loading)} /> : null}
+        {!hasLoadError && transfer ? <TransferRecipesView {...transfer} loading={!!(loading || transfer.loading)} /> : null}
+        {!hasLoadError && accountData ? <AccountDataView {...accountData} loading={!!(loading || accountData.loading)} /> : null}
         <LegalSection title="Legal">
           <Col gap="s">
             {(legalLinks ?? []).map((link) => (
