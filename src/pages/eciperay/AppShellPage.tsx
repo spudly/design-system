@@ -284,7 +284,7 @@ export function AppShellPage({
             {...(search === undefined ? null : { search })}
             {...(actions === undefined ? null : { actions })}
           />
-        ) : null}
+        )}
         {notice ? (
           <Row middle between gap="l">
             <StatusMessage message={notice.message} />
