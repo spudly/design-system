@@ -1,17 +1,26 @@
-import { useState } from "react";
+import type { FC } from "react";
 
 import { Button } from "../../widgets/actions/Button.js";
-import { Tabs } from "../../widgets/actions/Tabs.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
-import { Switch } from "../../widgets/form/Switch.js";
 import { Card } from "../../widgets/layout/Card.js";
+import { Col } from "../../widgets/layout/Col.js";
+import { Row } from "../../widgets/layout/Row.js";
 
+import { UnifiedLandingPageShowcaseComparison } from "./UnifiedLandingPageShowcaseComparison.js";
+import { UnifiedLandingPageShowcaseExamples } from "./UnifiedLandingPageShowcaseExamples.js";
 import type {
   UnifiedLandingPageFeature,
-  UnifiedLandingPageFeatureComparison,
-  UnifiedLandingPageFeatureExample,
+  UnifiedLandingPageFeatureImageSide,
 } from "./UnifiedLandingPageTypes.js";
+
+export type UnifiedLandingPageShowcaseProps = {
+  feature: UnifiedLandingPageFeature;
+  /** The side the section assigned this showcase's image
+   * (alternating down the page); the feature's own
+   * `imageSide` wins when it sets one. */
+  imageSide?: UnifiedLandingPageFeatureImageSide;
+};
 
 /**
  * One feature showcase of UnifiedLandingPage (#1002 rework,
@@ -19,93 +28,69 @@ import type {
  * not a feature index — each feature renders as a
  * photo-forward section with a full pitch (the description
  * plus the optional longer `detail`), concrete usage
- * examples, and its real entry point. Internal composition
- * only — never exported from the package.
+ * examples, and its real entry point. This module exports
+ * exactly one React component, named after the module
+ * (Stephen's 2026-12-04 review of #1006); the examples and
+ * comparison blocks live in their own modules.
  *
- * Interactivity (Stephen's direction: the page must not be
- * a static wall; the exact mechanics are the implementer's
- * call within DS patterns):
- * - Examples render through the DS Tabs (button variant):
- *   one tab per example, the active example's prompt — in
- *   the user's own words, the way they would actually ask —
- *   and its result in a muted panel under the tab list.
- * - A feature's before/after comparison renders through
- *   the DS Switch: off shows the "before" text, on shows
- *   the "after" text (Tweak's original vs. tweaked recipe
- *   is the canonical case).
- * Both controls are DS widgets with their own semantics;
- * this module holds only the selection state.
+ * Layout (Stephen's 2026-12-04 review): the feature's photo
+ * renders to the SIDE of the copy, never on top. The side
+ * comes from the feature's `imageSide` prop when set, else
+ * the side the features section assigns (showcases
+ * alternate sides down the page). The CTA is a primary
+ * button — these are the actions the page wants clicked.
+ * Internal composition only — never exported from the
+ * package.
  */
-
-function ExamplesBlock(props: {
-  title?: string;
-  featureTitle: string;
-  examples: UnifiedLandingPageFeatureExample[];
-}) {
-  const [tab, setTab] = useState("0");
-  const active = props.examples[Number(tab)] ?? props.examples[0];
-  if (!active) return null;
-  return (
-    <>
-      {props.title ? <Text variant="label">{props.title}</Text> : null}
-      <Tabs
-        label={props.title ?? props.featureTitle}
-        tabs={props.examples.map((example, index) => ({
-          value: String(index),
-          label: example.label,
-        }))}
-        value={tab}
-        onValueChange={setTab}
+export const UnifiedLandingPageShowcase: FC<UnifiedLandingPageShowcaseProps> = ({
+  feature,
+  imageSide,
+}) => {
+  const side = feature.imageSide ?? imageSide ?? "left";
+  const image = feature.imageUrl ? (
+    <Col grow shrink>
+      <Thumbnail
+        src={feature.imageUrl}
+        variant="hero"
+        {...(feature.imageAlt ? { accessibilityLabel: feature.imageAlt } : {})}
       />
-      <Card variant="muted">
-        <Text>{active.prompt}</Text>
-        {active.result ? <Text color="$textMuted">{active.result}</Text> : null}
-      </Card>
-    </>
-  );
-}
-
-function ComparisonBlock(props: { comparison: UnifiedLandingPageFeatureComparison }) {
-  const [showAfter, setShowAfter] = useState(false);
-  const { comparison } = props;
-  return (
-    <>
-      <Switch
-        label={comparison.toggleLabel}
-        checked={showAfter}
-        onCheckedChange={setShowAfter}
-      />
-      <Text variant="label">{showAfter ? comparison.afterLabel : comparison.beforeLabel}</Text>
-      <Text color="$textMuted">{showAfter ? comparison.afterText : comparison.beforeText}</Text>
-    </>
-  );
-}
-
-export function FeatureShowcase(props: { feature: UnifiedLandingPageFeature }) {
-  const { feature } = props;
-  return (
-    <Card>
-      {feature.imageUrl ? (
-        <Thumbnail
-          src={feature.imageUrl}
-          variant="banner"
-          {...(feature.imageAlt ? { accessibilityLabel: feature.imageAlt } : {})}
-        />
-      ) : null}
+    </Col>
+  ) : null;
+  const copy = (
+    <Col gap="m" grow shrink>
       <Text variant="subheading">{feature.title}</Text>
       <Text color="$textMuted">{feature.description}</Text>
       {feature.detail ? <Text color="$textMuted">{feature.detail}</Text> : null}
       {feature.examples && feature.examples.length > 0 ? (
-        <ExamplesBlock
+        <UnifiedLandingPageShowcaseExamples
           {...(feature.examplesTitle ? { title: feature.examplesTitle } : {})}
           featureTitle={feature.title}
           examples={feature.examples}
         />
       ) : null}
-      {feature.comparison ? <ComparisonBlock comparison={feature.comparison} /> : null}
-      <Button href={feature.href} variant="secondary">
+      {feature.comparison ? (
+        <UnifiedLandingPageShowcaseComparison comparison={feature.comparison} />
+      ) : null}
+      <Button href={feature.href} variant="primary">
         {feature.ctaLabel}
       </Button>
+    </Col>
+  );
+  return (
+    <Card>
+      <Row gap="l" top>
+        {side === "left" ? (
+          <>
+            {image}
+            {copy}
+          </>
+        ) : (
+          <>
+            {copy}
+            {image}
+          </>
+        )}
+      </Row>
     </Card>
   );
-}
+};

@@ -1,11 +1,15 @@
+import type { FC } from "react";
+
 import { BigFooterShell } from "../../widgets/content/BigFooter.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { ConsentBannerView } from "../../views/shared/ConsentBannerView.js";
 import { InstallBannerView } from "../../views/shared/InstallBannerView.js";
 
-import { GuestLead, SignedInLead } from "./UnifiedLandingPageLead.js";
-import { FeaturesSection, RecipeRailSection } from "./UnifiedLandingPageSections.js";
+import { UnifiedLandingPageFeaturesSection } from "./UnifiedLandingPageFeaturesSection.js";
+import { UnifiedLandingPageGuestLead } from "./UnifiedLandingPageGuestLead.js";
+import { UnifiedLandingPageRecipeRailSection } from "./UnifiedLandingPageRecipeRailSection.js";
+import { UnifiedLandingPageSignedInLead } from "./UnifiedLandingPageSignedInLead.js";
 import type { UnifiedLandingPageProps } from "./UnifiedLandingPageTypes.js";
 
 export type {
@@ -14,6 +18,7 @@ export type {
   UnifiedLandingPageFeature,
   UnifiedLandingPageFeatureComparison,
   UnifiedLandingPageFeatureExample,
+  UnifiedLandingPageFeatureImageSide,
   UnifiedLandingPageInstallBanner,
   UnifiedLandingPageMealPlan,
   UnifiedLandingPageMealPlanEntry,
@@ -56,17 +61,16 @@ export type {
  *   DiscoveryCard, server-ordered by the host (rating-first,
  *   recency tiebreak). Public-only for everyone — the host
  *   fetches the same rail for both variants.
- * - Five feature showcases with real entry points (hrefs):
- *   Tweak, recipe import, meal planning, cook mode, and
- *   the MCP server (Stephen's decision: MCP is a section on
- *   this page, not a separate page). Like LandingPage's
- *   features they are FIXED slots, not an array — the page's
- *   structure is fixed, and adding a sixth feature is a
- *   deliberate contract change. Per Stephen's 2026-12-04
- *   rework direction they are photo-forward marketing
- *   sections — a full pitch per feature, concrete usage
- *   examples behind DS Tabs, and a before/after comparison
- *   behind a DS Switch where a feature carries one — not a
+ * - The feature showcases: the host passes the features as
+ *   ONE array prop and the page renders them in array order
+ *   (Stephen's 2026-12-04 review of #1006 — no per-feature
+ *   props). Per Stephen's 2026-12-04 rework direction they
+ *   are photo-forward marketing sections — the photo beside
+ *   the copy (sides alternating down the page, or the side
+ *   a feature chooses via its `imageSide`), a full pitch
+ *   per feature, concrete usage examples behind DS Tabs,
+ *   a before/after comparison behind a DS Switch where a
+ *   feature carries one, and a primary-button CTA — not a
  *   list of buttons with one-liners.
  *
  * Banners/footer keep the LandingPage conventions (#879):
@@ -75,25 +79,31 @@ export type {
  * footer object. The page composes DS components only
  * (#119): it applies no styling of its own.
  *
- * The leads and shared sections live in the colocated
- * UnifiedLandingPageLead / UnifiedLandingPageSections
- * modules, and the prop types in UnifiedLandingPageTypes,
- * so every module stays under the max-lines limit.
+ * Every landing module exports exactly one React component
+ * named after the module (Stephen's 2026-12-04 review of
+ * #1006): the leads, the two shared sections, and the
+ * showcase (with its examples/comparison blocks) each live
+ * in their own colocated module, and the prop types in
+ * UnifiedLandingPageTypes, so every module also stays
+ * under the max-lines limit.
  */
-
-export function UnifiedLandingPage(props: UnifiedLandingPageProps) {
+export const UnifiedLandingPage: FC<UnifiedLandingPageProps> = (props) => {
   const { footer, consentBanner, installBanner, variant } = props;
   return (
     <BigFooterShell footer={footer}>
       <ScreenContainer>
         <Col gap="xxl">
           {installBanner ? <InstallBannerView {...installBanner} pinning="flow" /> : null}
-          {variant === "guest" ? GuestLead(props) : SignedInLead(props)}
-          {RecipeRailSection(props)}
-          {FeaturesSection(props)}
+          {variant === "guest" ? (
+            <UnifiedLandingPageGuestLead {...props} />
+          ) : (
+            <UnifiedLandingPageSignedInLead {...props} />
+          )}
+          <UnifiedLandingPageRecipeRailSection {...props} />
+          <UnifiedLandingPageFeaturesSection {...props} />
           {consentBanner ? <ConsentBannerView {...consentBanner} /> : null}
         </Col>
       </ScreenContainer>
     </BigFooterShell>
   );
-}
+};

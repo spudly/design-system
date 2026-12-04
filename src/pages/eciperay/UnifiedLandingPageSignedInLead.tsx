@@ -1,5 +1,5 @@
-import { Button } from "../../widgets/actions/Button.js";
-import { StackedButtonRow } from "../../widgets/actions/StackedButtonRow.js";
+import type { FC } from "react";
+
 import { CenteredText } from "../../widgets/content/CenteredText.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { LoadingCardRow } from "../../widgets/feedback/LoadingCardRow.js";
@@ -10,48 +10,9 @@ import { RecipeRow } from "../shared/recipeRow.js";
 
 import type { UnifiedLandingPageProps } from "./UnifiedLandingPageTypes.js";
 
-/**
- * The auth-variant leads for UnifiedLandingPage (#1002),
- * split out so each module stays under the max-lines limit.
- * Internal compositions only — never exported from the
- * package; the page module composes them.
- */
+const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
-export const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
-
-type GuestLeadProps = Pick<
-  UnifiedLandingPageProps,
-  "heroTitle" | "heroSubtitle" | "signInCta" | "signUpCta"
->;
-
-export function GuestLead(props: GuestLeadProps) {
-  return (
-    <>
-      <Col center gap="m">
-        <Text variant="heading" textAlign="center">
-          {props.heroTitle}
-        </Text>
-        <Text color="$textMuted" textAlign="center">
-          {props.heroSubtitle}
-        </Text>
-      </Col>
-      <StackedButtonRow>
-        {props.signInCta ? (
-          <Button href={props.signInCta.href} variant="primary">
-            {props.signInCta.label}
-          </Button>
-        ) : null}
-        {props.signUpCta ? (
-          <Button href={props.signUpCta.href} variant="secondary">
-            {props.signUpCta.label}
-          </Button>
-        ) : null}
-      </StackedButtonRow>
-    </>
-  );
-}
-
-type SignedInLeadProps = Pick<
+export type UnifiedLandingPageSignedInLeadProps = Pick<
   UnifiedLandingPageProps,
   | "title"
   | "subtitle"
@@ -65,7 +26,20 @@ type SignedInLeadProps = Pick<
   | "loadingRecent"
 >;
 
-export function SignedInLead(props: SignedInLeadProps) {
+/**
+ * The signed-in lead of UnifiedLandingPage (#1002) — the
+ * personalized lead: a title/subtitle, today's meal plan
+ * (plan title + the day's entries, as data from the host's
+ * homeTodaysMealPlan query), and the user's recent recipes
+ * (the HomePage row data + cook-log form contract, rendered
+ * through the shared RecipeRow exactly as HomePage renders
+ * it, #657/#930). Split into its own module so every
+ * landing module exports exactly one React component named
+ * after the module (Stephen's 2026-12-04 review of #1006).
+ * Internal composition only — never exported from the
+ * package.
+ */
+export const UnifiedLandingPageSignedInLead: FC<UnifiedLandingPageSignedInLeadProps> = (props) => {
   return (
     <>
       <Text variant="heading">{props.title}</Text>
@@ -74,7 +48,7 @@ export function SignedInLead(props: SignedInLeadProps) {
         <>
           <Text variant="subheading">{props.todaysMealPlanTitle}</Text>
           <Text color="$textMuted">{props.todaysMealPlan.planTitle}</Text>
-          <Col>
+          <Col gap="m">
             {props.todaysMealPlan.entries.map((entry) => (
               <RecipeRow
                 key={entry.id}
@@ -93,7 +67,7 @@ export function SignedInLead(props: SignedInLeadProps) {
       <Text variant="subheading">{props.recentTitle}</Text>
       {props.loadingRecent ? (
         <LoadingScope active>
-          <Col>
+          <Col gap="m">
             {LOADING_ROW_KEYS.map((key) => (
               <LoadingCardRow key={key} />
             ))}
@@ -102,7 +76,7 @@ export function SignedInLead(props: SignedInLeadProps) {
       ) : !props.recentRecipes || props.recentRecipes.length === 0 ? (
         <CenteredText>{props.recentEmptyMessage}</CenteredText>
       ) : (
-        <Col>
+        <Col gap="m">
           {props.recentRecipes.map((recipe) => {
             const accessory =
               props.cookLogForm && props.cookLogForm.recipeId === recipe.id ? (
@@ -129,4 +103,4 @@ export function SignedInLead(props: SignedInLeadProps) {
       )}
     </>
   );
-}
+};

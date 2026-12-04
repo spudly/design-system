@@ -28,18 +28,21 @@ SignedIn, SignedInWide, SignedInEmpty, Loading.
    host's order, each a real link to the recipe permalink, with
    photo, title, and the "By {author} · Rated {rating} out of 5"
    line where the data supplies author/rating.
-4. Both variants: exactly five feature showcase sections render
-   in slot order — Tweak, Import, Meal planning, Cook mode, MCP.
-   Each is a photo-forward marketing section (not a button
-   list): a banner photograph, the full pitch (description plus
-   the detail paragraph), a real link entry point, and its
-   interactive material — usage examples behind tabs (choosing
-   a tab swaps the example prompt/result shown; the first
-   example shows initially) and, on Tweak, the before/after
-   comparison behind its switch (before shows until the switch
-   is turned on, then the tweaked version shows).
+4. Both variants: the feature showcase sections render in the
+   `features` array's order — Tweak, Import, Meal planning,
+   Cook mode, MCP in the story fixtures. Each is a
+   photo-forward marketing section (not a button list): the
+   photograph beside the copy (sides alternate down the page
+   unless a feature sets its own `imageSide`), the full pitch
+   (description plus the detail paragraph), a primary-button
+   link entry point, and its interactive material — usage
+   examples behind tabs (choosing a tab swaps the example
+   prompt/result shown; the first example shows initially)
+   and, on Tweak, the before/after comparison behind its
+   switch (before shows until the switch is turned on, then
+   the tweaked version shows).
 5. SignedInEmpty: no meal-plan section, the recent empty message,
-   and the rail empty message render; the five features still
+   and the rail empty message render; the features still
    render. Loading: skeleton rows appear in the recent and rail
    regions while the frame stays intact.
 

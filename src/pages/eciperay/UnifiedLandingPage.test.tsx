@@ -15,12 +15,15 @@
  *    communityRating, authorDisplayName) render through
  *    DiscoveryCard in the host's server order, with the
  *    author/rating composed into the card subtitle.
- * 3. Shared feature showcases: FIVE fixed slots (AI Tweak,
- *    import, meal planning, cook mode, MCP) — not an array —
- *    each with a real entry point (href) rendered as a link.
- *    Rework (Stephen, 2026-12-04): the showcases are
- *    photo-forward marketing sections, not a button list —
- *    each renders its photo, its full pitch (description +
+ * 3. Shared feature showcases: the features arrive as ONE
+ *    array prop and render in array order (Stephen's
+ *    2026-12-04 review of #1006 — no per-feature props),
+ *    each with a real entry point (href) rendered as a
+ *    primary-button link. Rework (Stephen, 2026-12-04): the
+ *    showcases are photo-forward marketing sections, not a
+ *    button list — each renders its photo beside its copy
+ *    (sides alternate down the page unless a feature sets
+ *    its own `imageSide`), its full pitch (description +
  *    detail), its usage examples through DS Tabs (the first
  *    example active; the others' prompts do not render until
  *    their tab is chosen), and its before/after comparison
@@ -104,7 +107,8 @@ const sharedProps = {
     },
   ],
   featuresTitle: "Features Title Sentinel",
-  featureAiTweak: {
+  features: [
+    {
     title: "AI Tweak Sentinel",
     description: "Tweak desc.",
     detail: "Tweak detail sentinel.",
@@ -125,16 +129,24 @@ const sharedProps = {
       afterText: "After Text Sentinel",
     },
   },
-  featureImport: { title: "Import Sentinel", description: "Import desc.", href: "/import", ctaLabel: "Import" },
-  featureMealPlanning: { title: "Planning Sentinel", description: "Plan desc.", href: "/plans", ctaLabel: "Plan" },
-  featureCookMode: { title: "Cook Mode Sentinel", description: "Cook desc.", href: "/cook", ctaLabel: "Cook" },
-  featureMcp: {
+    {
+      title: "Import Sentinel",
+      description: "Import desc.",
+      href: "/import",
+      ctaLabel: "Import",
+      imageUrl: "https://example.com/import.jpg",
+      imageAlt: "Import photo sentinel",
+    },
+    { title: "Planning Sentinel", description: "Plan desc.", href: "/plans", ctaLabel: "Plan" },
+    { title: "Cook Mode Sentinel", description: "Cook desc.", href: "/cook", ctaLabel: "Cook" },
+    {
     title: "MCP Sentinel",
     description: "MCP desc.",
     href: "/mcp",
     ctaLabel: "MCP",
     examples: [{ label: "MCP Example", prompt: "MCP Prompt Sentinel", result: "MCP Result Sentinel" }],
   },
+  ],
 };
 
 const guestProps = {
@@ -174,22 +186,17 @@ void test("UnifiedLandingPage is exported from the built pages barrel", async ()
   assert.match(types, /type UnifiedLandingPageMealPlan/);
 });
 
-void test("the shell is BigFooterShell; the rail renders DiscoveryCards in host order with composed subtitles", async () => {
-  const { UnifiedLandingPage, BigFooterShell, DiscoveryCard } = await loadRuntime();
+void test("the shell is BigFooterShell; the rail renders its cards in host order with composed subtitles", async () => {
+  const { UnifiedLandingPage, BigFooterShell } = await loadRuntime();
   const tree = UnifiedLandingPage({ ...guestProps });
   assert.equal(tree.type, BigFooterShell);
-  const cards = findAllByType(tree, DiscoveryCard);
-  assert.deepEqual(
-    cards.map((c) => ({ title: c.props.title, subtitle: c.props.subtitle, href: c.props.href })),
-    [
-      {
-        title: "Rail One Sentinel",
-        subtitle: "By Author Sentinel · Rated 4.5 out of 5",
-        href: "/recipe/rail-1/rail-one",
-      },
-      { title: "Rail Two Sentinel", subtitle: undefined, href: "/recipe/rail-2/rail-two" },
-    ],
-  );
+  const html = await renderSsr(await renderElement(guestProps), { stripStyle: true });
+  const one = html.indexOf("Rail One Sentinel");
+  const two = html.indexOf("Rail Two Sentinel");
+  assert.ok(one !== -1 && two !== -1 && one < two, "rail cards render in host order");
+  assert.ok(html.includes("By Author Sentinel · Rated 4.5 out of 5"), "the card subtitle composes author + rating");
+  assert.ok(html.includes('href="/recipe/rail-1/rail-one"'), "the first card links to its permalink");
+  assert.ok(html.includes('href="/recipe/rail-2/rail-two"'), "the second card links to its permalink");
 });
 
 void test("guest lead renders hero + sign-in/sign-up links and no meal plan; signed-in lead renders plan + recents and no hero CTAs", async () => {
@@ -211,7 +218,7 @@ void test("guest lead renders hero + sign-in/sign-up links and no meal plan; sig
   assert.ok(!signedInHtml.includes('href="/signup"'));
 });
 
-void test("SSR: all five feature showcases render in slot order with their href entry points, in both variants", async () => {
+void test("SSR: all five feature showcases render in array order with their href entry points, in both variants", async () => {
   for (const props of [guestProps, signedInProps]) {
     const html = await renderSsr(await renderElement(props), { stripStyle: true });
     const markers = [
@@ -223,7 +230,7 @@ void test("SSR: all five feature showcases render in slot order with their href 
     ];
     const positions = markers.map((m) => html.indexOf(m));
     assert.ok(positions.every((at) => at !== -1), "all five features render");
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "features render in slot order");
+    assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "features render in array order");
     for (const href of ["/ai", "/import", "/plans", "/cook", "/mcp"]) {
       assert.ok(html.includes(`href="${href}"`), `feature entry point ${href} renders as a link`);
     }
@@ -242,6 +249,25 @@ void test("showcase rework: photo, full pitch, tabbed examples (first active onl
   assert.ok(html.includes("MCP Prompt Sentinel"), "the MCP example renders in its showcase");
   assert.ok(html.includes("Before Text Sentinel"), "the comparison shows its before text");
   assert.ok(!html.includes("After Text Sentinel"), "the comparison hides its after text until toggled");
+});
+
+void test("showcase images render beside the copy and alternate sides; a feature's own imageSide wins", async () => {
+  const html = await renderSsr(await renderElement(guestProps), { stripStyle: true });
+  const tweakImage = html.indexOf("https://example.com/tweak.jpg");
+  const tweakTitle = html.indexOf("AI Tweak Sentinel");
+  assert.ok(tweakImage !== -1 && tweakTitle !== -1 && tweakImage < tweakTitle, "first showcase: image on the left of the copy");
+  const importImage = html.indexOf("https://example.com/import.jpg");
+  const importTitle = html.indexOf("Import Sentinel");
+  assert.ok(importImage !== -1 && importTitle !== -1 && importTitle < importImage, "second showcase: sides alternate — image on the right");
+  const flipped = {
+    ...guestProps,
+    features: guestProps.features.map((f, i) => (i === 0 ? { ...f, imageSide: "right" as const } : f)),
+  };
+  const flippedHtml = await renderSsr(await renderElement(flipped), { stripStyle: true });
+  assert.ok(
+    flippedHtml.indexOf("AI Tweak Sentinel") < flippedHtml.indexOf("https://example.com/tweak.jpg"),
+    "a feature's imageSide prop overrides the alternation",
+  );
 });
 
 void test("banners (#879): absent by default; consent data crosses unchanged when present", async () => {

@@ -27,7 +27,8 @@ const noop = () => {
  * Guest renders the hero + sign-in/sign-up CTAs; SignedIn
  * renders the personalized lead (today's meal plan + recent
  * recipes with the cook-log contract). Both share the public
- * recipe rail and the five feature showcases.
+ * recipe rail and the feature showcases (one `features`
+ * array, rendered in array order).
  */
 export const Guest: Story = {
   render: () => (

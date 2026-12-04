@@ -49,19 +49,26 @@ export type UnifiedLandingPageFeatureComparison = {
   afterText: string;
 };
 
+/** Which side of a feature showcase its image renders on
+ * (Stephen's 2026-12-04 review of #1006): "left" or "right".
+ * A feature may choose its own side via
+ * `UnifiedLandingPageFeature.imageSide`; when it does not,
+ * the features section alternates sides down the page. */
+export type UnifiedLandingPageFeatureImageSide = "left" | "right";
+
 /** One feature showcase: a photo-forward marketing section
  * (Stephen 2026-12-04 — the landing page sells the app, it
  * does not index it). `description` is the feature's pitch
  * and `detail` an optional second pitch paragraph — what it
  * does, why it is different, how it is actually used, never
  * a one-liner. `imageUrl` is the section's real photography
- * (a banner photo heading the section; `imageAlt` names it
- * when it carries meaning). `examples` / `comparison` carry
- * the interactive usage material (see their types). Copy
- * follows #1000's voice rule: Eciperay speaks in first
- * person and is the actor — no copy credits AI with doing
- * the work. The section's CTA is a link carrying `href`
- * (#248), never a press callback. */
+ * (rendered to the side of the copy — see `imageSide`;
+ * `imageAlt` names it when it carries meaning). `examples`
+ * / `comparison` carry the interactive usage material (see
+ * their types). Copy follows #1000's voice rule: Eciperay
+ * speaks in first person and is the actor — no copy credits
+ * AI with doing the work. The section's CTA is a primary
+ * button carrying `href` (#248), never a press callback. */
 export type UnifiedLandingPageFeature = {
   title: string;
   description: string;
@@ -69,6 +76,9 @@ export type UnifiedLandingPageFeature = {
   ctaLabel: string;
   imageUrl?: string | null;
   imageAlt?: string;
+  /** The side this showcase's image renders on; absent, the
+   * features section alternates sides by position. */
+  imageSide?: UnifiedLandingPageFeatureImageSide;
   detail?: string;
   examplesTitle?: string;
   examples?: UnifiedLandingPageFeatureExample[];
@@ -157,11 +167,9 @@ export type UnifiedLandingPageProps = {
   recipeRail: UnifiedLandingPageRecipeRailItem[];
   recipeRailEmptyMessage?: string;
   loadingRecipeRail?: boolean;
-  // Shared: the five fixed feature showcases.
+  // Shared: the feature showcases, as ONE array rendered in
+  // array order (Stephen's 2026-12-04 review of #1006 — no
+  // per-feature props, no enumerated slots).
   featuresTitle: string;
-  featureAiTweak: UnifiedLandingPageFeature;
-  featureImport: UnifiedLandingPageFeature;
-  featureMealPlanning: UnifiedLandingPageFeature;
-  featureCookMode: UnifiedLandingPageFeature;
-  featureMcp: UnifiedLandingPageFeature;
+  features: UnifiedLandingPageFeature[];
 };

@@ -1,3 +1,5 @@
+import type { FC } from "react";
+
 import { CenteredText } from "../../widgets/content/CenteredText.js";
 import { DiscoveryCard } from "../../widgets/content/DiscoveryCard.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
@@ -5,28 +7,25 @@ import { LoadingCardRow } from "../../widgets/feedback/LoadingCardRow.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Text } from "../../widgets/data/Text.js";
 
-import { LOADING_ROW_KEYS } from "./UnifiedLandingPageLead.js";
-import { FeatureShowcase } from "./UnifiedLandingPageShowcase.js";
 import type {
-  UnifiedLandingPageFeature,
   UnifiedLandingPageProps,
   UnifiedLandingPageRecipeRailItem,
 } from "./UnifiedLandingPageTypes.js";
 
-/**
- * The shared sections of UnifiedLandingPage (#1002) — the
- * public recipe rail and the five fixed feature showcases —
- * split out so each module stays under the max-lines limit.
- * Internal compositions only — never exported from the
- * package; the page module composes them.
- *
- * The showcases are photo-forward marketing sections, not
- * a card grid of one-liners (Stephen's 2026-12-04 rework
- * direction): they stack full-width, one per feature, each
- * rendered by UnifiedLandingPageShowcase with its photo,
- * full pitch, interactive examples, and entry point.
- */
+const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
+/**
+ * The public recipe rail of UnifiedLandingPage (#1002):
+ * public recipe cards (photo, title, community rating,
+ * author) rendered through DiscoveryCard, server-ordered
+ * by the host (rating-first, recency tiebreak). Split into
+ * its own module so every landing module exports exactly
+ * one React component named after the module (Stephen's
+ * 2026-12-04 review of #1006). The card column carries a
+ * vertical gap (Stephen's same review: the cards had no
+ * vertical spacing between them). Internal composition
+ * only — never exported from the package.
+ */
 function railSubtitle(item: UnifiedLandingPageRecipeRailItem): string | undefined {
   const parts: string[] = [];
   if (item.authorDisplayName) parts.push(`By ${item.authorDisplayName}`);
@@ -36,19 +35,21 @@ function railSubtitle(item: UnifiedLandingPageRecipeRailItem): string | undefine
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }
 
-type RecipeRailSectionProps = Pick<
+export type UnifiedLandingPageRecipeRailSectionProps = Pick<
   UnifiedLandingPageProps,
   "recipeRailTitle" | "recipeRail" | "recipeRailEmptyMessage" | "loadingRecipeRail"
 >;
 
-export function RecipeRailSection(props: RecipeRailSectionProps) {
+export const UnifiedLandingPageRecipeRailSection: FC<UnifiedLandingPageRecipeRailSectionProps> = (
+  props,
+) => {
   const { recipeRailTitle, recipeRail, recipeRailEmptyMessage, loadingRecipeRail = false } = props;
   return (
     <>
       <Text variant="subheading">{recipeRailTitle}</Text>
       {loadingRecipeRail ? (
         <LoadingScope active>
-          <Col>
+          <Col gap="m">
             {LOADING_ROW_KEYS.map((key) => (
               <LoadingCardRow key={key} />
             ))}
@@ -59,7 +60,7 @@ export function RecipeRailSection(props: RecipeRailSectionProps) {
           <CenteredText>{recipeRailEmptyMessage}</CenteredText>
         ) : null
       ) : (
-        <Col>
+        <Col gap="m">
           {recipeRail.map((item) => {
             const subtitle = railSubtitle(item);
             return (
@@ -76,34 +77,4 @@ export function RecipeRailSection(props: RecipeRailSectionProps) {
       )}
     </>
   );
-}
-
-type FeaturesSectionProps = Pick<
-  UnifiedLandingPageProps,
-  | "featuresTitle"
-  | "featureAiTweak"
-  | "featureImport"
-  | "featureMealPlanning"
-  | "featureCookMode"
-  | "featureMcp"
->;
-
-export function FeaturesSection(props: FeaturesSectionProps) {
-  const features: UnifiedLandingPageFeature[] = [
-    props.featureAiTweak,
-    props.featureImport,
-    props.featureMealPlanning,
-    props.featureCookMode,
-    props.featureMcp,
-  ];
-  return (
-    <>
-      <Text variant="subheading">{props.featuresTitle}</Text>
-      <Col gap="xl">
-        {features.map((feature) => (
-          <FeatureShowcase key={feature.title} feature={feature} />
-        ))}
-      </Col>
-    </>
-  );
-}
+};

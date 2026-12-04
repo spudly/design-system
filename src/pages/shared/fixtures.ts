@@ -473,9 +473,9 @@ export const landingFixture = {
 };
 
 /**
- * Unified landing fixture (#1002): the shared rail + five
- * feature showcases both variants render, plus each variant's
- * lead data. Rail items are data-shaped like the host's
+ * Unified landing fixture (#1002): the shared rail + the
+ * feature showcases both variants render (one `features`
+ * array, in render order), plus each variant's lead data. Rail items are data-shaped like the host's
  * PublicRecipeDiscoveryItem, server-ordered rating-first.
  */
 export const unifiedLandingSharedFixture = {
@@ -502,7 +502,8 @@ export const unifiedLandingSharedFixture = {
     },
   ],
   featuresTitle: "Everything you need to cook",
-  featureAiTweak: {
+  features: [
+    {
     title: "Tweak",
     description:
       "Love a recipe but need it to fit your life? Tell me what to change — in plain words — and I'll rewrite the recipe for you: ingredients, amounts, and steps, all adjusted together, saved as your own version alongside the original.",
@@ -536,7 +537,7 @@ export const unifiedLandingSharedFixture = {
         "Tuscan Chicken (low-carb, with heat) — serves 4 · zucchini noodles · ¾ cup cream · 1½ tsp red-pepper flakes and a pinch of cayenne",
     },
   },
-  featureImport: {
+    {
     title: "Import from anywhere",
     description:
       "Your recipes live everywhere — a blog post here, a photo of a handwritten card there, a wall of text in your notes. Send me any of them and I'll turn it into a proper recipe: titled, portioned, and broken into ingredients and steps you can cook from, search, and plan with.",
@@ -565,7 +566,7 @@ export const unifiedLandingSharedFixture = {
       },
     ],
   },
-  featureMealPlanning: {
+    {
     title: "Meal planning",
     description:
       "Decide dinner once, not every night at 6 p.m. Line up the week's meals from your own recipes, and I'll build the shopping list from the plan — every ingredient across every recipe, combined and organized, so one trip covers the week.",
@@ -591,7 +592,7 @@ export const unifiedLandingSharedFixture = {
       },
     ],
   },
-  featureCookMode: {
+    {
     title: "Cook mode",
     description:
       "When your hands are covered in flour, the last thing you need is a tiny scrolling recipe. Cook mode puts one step at a time on screen in big, readable type, keeps the screen awake, and runs your timers alongside — so the recipe keeps up with you, not the other way around.",
@@ -615,7 +616,7 @@ export const unifiedLandingSharedFixture = {
       },
     ],
   },
-  featureMcp: {
+    {
     title: "Connect your assistant",
     description:
       "Your recipes shouldn't be locked inside one app. Connect Eciperay to the assistant you already talk to, and your whole collection becomes something you can ask for out loud: imports, searches, and meal plans that draw on your real recipes and your real calendar.",
@@ -641,7 +642,8 @@ export const unifiedLandingSharedFixture = {
           "Built a plan around your week: quick recipes on your late nights, the big batch stew on Saturday, and nothing planned for Friday's dinner out.",
       },
     ],
-  },
+    },
+  ],
 };
 
 export const unifiedLandingGuestFixture = {

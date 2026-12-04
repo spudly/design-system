@@ -427,13 +427,18 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "fixtures.js",
     "useCatalogPagination.js",
     // UnifiedLandingPage's page-local modules (#1002): its type
-    // module and the Lead/Sections scaffolding it composes —
-    // exercised through the UnifiedLandingPage stories, not
-    // exported from src/pages/index.ts.
+    // module and the one-component-per-module lead/section/
+    // showcase scaffolding it composes — exercised through the
+    // UnifiedLandingPage stories, not exported from
+    // src/pages/index.ts.
     "UnifiedLandingPageTypes.js",
-    "UnifiedLandingPageLead.js",
-    "UnifiedLandingPageSections.js",
+    "UnifiedLandingPageGuestLead.js",
+    "UnifiedLandingPageSignedInLead.js",
+    "UnifiedLandingPageRecipeRailSection.js",
+    "UnifiedLandingPageFeaturesSection.js",
     "UnifiedLandingPageShowcase.js",
+    "UnifiedLandingPageShowcaseExamples.js",
+    "UnifiedLandingPageShowcaseComparison.js",
     "index.js",
   ]);
   assert.ok(

@@ -173,6 +173,7 @@ export {
   type UnifiedLandingPageFeature,
   type UnifiedLandingPageFeatureComparison,
   type UnifiedLandingPageFeatureExample,
+  type UnifiedLandingPageFeatureImageSide,
   type UnifiedLandingPageInstallBanner,
   type UnifiedLandingPageMealPlan,
   type UnifiedLandingPageMealPlanEntry,
