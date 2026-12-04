@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
-import { tagsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { tagsFixture, eciperayFooterFixture, adminTagsNavFixture } from "../shared/fixtures.js";
 
 import { TagsPage, type TagsPageTag } from "./TagsPage.js";
 
@@ -48,6 +48,7 @@ export const WithTags: Story = {
       <>
         <TagsPage
           footer={eciperayFooterFixture}
+          adminNav={adminTagsNavFixture}
           tags={tags}
           name="Baking"
           color="purple"
@@ -106,6 +107,7 @@ export const Editing: Story = {
       <>
         <TagsPage
           footer={eciperayFooterFixture}
+          adminNav={adminTagsNavFixture}
           tags={tags}
           name=""
           color={tagsFixture.colorOptions[0] ?? "indigo"}
@@ -169,6 +171,7 @@ export const FailingSaves: Story = {
       <>
         <TagsPage
           footer={eciperayFooterFixture}
+          adminNav={adminTagsNavFixture}
           tags={tagsFixture.tags}
           name="Baking"
           color="purple"
@@ -203,6 +206,7 @@ export const Loading: Story = {
     <>
       <TagsPage
         footer={eciperayFooterFixture}
+        adminNav={adminTagsNavFixture}
         tags={[]}
         loading
         name=""
@@ -223,6 +227,7 @@ export const LoadingOverlay: Story = {
     <View position="relative" height="100%">
       <TagsPage
         footer={eciperayFooterFixture}
+        adminNav={adminTagsNavFixture}
         tags={tagsFixture.tags}
         name=""
         color={tagsFixture.colorOptions[0] ?? "indigo"}
@@ -244,6 +249,7 @@ export const LoadingOverlay: Story = {
       >
         <TagsPage
           footer={eciperayFooterFixture}
+          adminNav={adminTagsNavFixture}
           tags={tagsFixture.tags}
           loading
           name=""

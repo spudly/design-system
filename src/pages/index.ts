@@ -172,6 +172,10 @@ export {
   type TagsPageTag,
 } from "./eciperay/TagsPage.js";
 export {
+  type AdminSectionNavData,
+  type AdminSectionNavItem,
+} from "./shared/AdminSectionNav.js";
+export {
   AdminDataQualityPage,
   adminDataQualityIssueKindLabels,
   adminDataQualityProvenanceOptions,
