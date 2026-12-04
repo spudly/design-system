@@ -165,6 +165,14 @@ export function SelectField({
       </select>
     );
   } else {
+    // This branch is native-only, where platformAccessibilityProps
+    // passes accessibilityLabel through untouched, and resolvedLabel
+    // is always a defined string (the voice fallback covers a missing
+    // or blank label). The Picker's own prop type declares
+    // accessibilityLabel?: string without | undefined, so under
+    // exactOptionalPropertyTypes the helper's wider return type must
+    // be narrowed to the defined-string shape it actually holds here.
+    const resolvedLabel = label?.trim() ? label : voice.selectField.selectOptionLabel;
     control = (
       <StyledNativeFrame
         {...(grow ? { flex: 1 } : {})}
@@ -175,8 +183,8 @@ export function SelectField({
           selectedValue={selectedValue}
           enabled={!disabled}
           mode="dropdown"
-          {...platformAccessibilityProps({
-            accessibilityLabel: label?.trim() ? label : voice.selectField.selectOptionLabel,
+          {...(platformAccessibilityProps({ accessibilityLabel: resolvedLabel }) as {
+            accessibilityLabel: string;
           })}
           onValueChange={(next) => {
             handleChange(next);
