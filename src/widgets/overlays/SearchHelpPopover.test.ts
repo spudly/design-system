@@ -15,6 +15,9 @@
  * 5. Syntax tokens get the mono treatment; entries render as a
  *    definition-style list keyed by syntax.
  * 6. DS hard rules: type aliases only, no margins for spacing.
+ * 7. The touch Sheet wraps its contents in a styled Sheet.Container
+ *    panel (#995, the SelectField #991 pattern): without the
+ *    container the help renders as bare text over the page.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -55,6 +58,30 @@ void test("content is data props: title, optional intro, syntax/description entr
 
 void test("syntax tokens render in the mono treatment", () => {
   assert.match(widget, /fontFamily=\{tokens\.typography\.fontFamily\.mono\}/);
+});
+
+/**
+ * Touch-sheet panel contract (#995): on touch-capable web the
+ * Adapt platform="touch" path is active, Popover.Content renders
+ * bare, and the help lives in the Sheet — so the Sheet must carry
+ * its panel surface. In Tamagui v3 that surface is Sheet.Container
+ * (the v2 Sheet.Frame successor): it supplies the frame sizing the
+ * sheet measures and the visible panel. Without it the help
+ * rendered as unpositioned bare text over the page. Mirrors the
+ * SelectField contract tests (#991).
+ */
+void test("the touch sheet wraps its contents in a Sheet.Container panel (#995)", () => {
+  assert.match(widget, /styled\(Sheet\.Container/);
+  assert.match(widget, /<StyledSheetContainer>\s*<Sheet\.ScrollView>\s*<Adapt\.Contents \/>/);
+});
+void test("the sheet container carries the DS surface treatment (#995)", () => {
+  assert.match(widget, /backgroundColor: "\$surface"/);
+  assert.match(widget, /borderColor: "\$borderColor"/);
+  assert.match(widget, /borderTopLeftRadius: tokens\.radii\.lg/);
+  assert.match(widget, /borderTopRightRadius: tokens\.radii\.lg/);
+});
+void test("the sheet fits its content instead of snapping to a fixed height (#995)", () => {
+  assert.match(widget, /snapPointsMode="fit"/);
 });
 
 void test("type aliases only and no margin spacing", () => {
