@@ -25,43 +25,17 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime, sentinelVoice, renderWithVoice } from "../../test/ssrRuntime.js";
+import { sentinelVoice, renderWithVoice, loadVoiceDistRuntime, type VoiceDistRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, string>>;
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  RecipeOverviewPanel: TestComponent;
-  RecipeIngredientsPanel: TestComponent;
-};
+type Runtime = VoiceDistRuntime<{ RecipeOverviewPanel: TestComponent; RecipeIngredientsPanel: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      RecipeOverviewPanel: dist.RecipeOverviewPanel as TestComponent,
-      RecipeIngredientsPanel: dist.RecipeIngredientsPanel as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["RecipeOverviewPanel", "RecipeIngredientsPanel"]);
   return runtimePromise;
 }
 

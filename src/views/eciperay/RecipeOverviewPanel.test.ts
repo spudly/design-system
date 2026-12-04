@@ -45,17 +45,8 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps } from "../../../test/recipeDetailFixtures.js";
 
-function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { RecipeDetailPage: page.RecipeDetailPage };
-  });
-}
 
 const fullProps: Record<string, unknown> = {
   imageUrl: "https://example.com/tuscan.jpg",
@@ -165,37 +156,7 @@ void test("no recipe surface gains a second level-1 heading from the panel (#364
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, {
-      state: "ready",
-      viewer: "signedOut",
-      overview: {
-        title: "Tuscan Chicken",
-        servingsLabel: "4",
-        tags: [],
-      },
-      ctas: { variant: "signedOut" },
-      onSignUpPress: () => {
-        /* noop */
-      },
-      onClonePress: () => {
-        /* noop */
-      },
-      onGetAppPress: () => {
-        /* noop */
-      },
-      ingredients: {
-        servings: 4,
-        onServingsChange: () => {
-          /* noop */
-        },
-        scaleValue: "1",
-        onScaleChange: () => {
-          /* noop */
-        },
-        ingredients: [],
-      },
-      instructions: { instructions: [] },
-    }),
+    React.createElement(runtime.RecipeDetailPage, recipeDetailGuestProps()),
   );
   assert.equal(
     countLevel1Headings(html),

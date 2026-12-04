@@ -351,6 +351,10 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // tabIconsById.ts is likewise a data module (the shared #880
   // tab-identity → glyph map TabBarView and TabbedShellPage
   // compose, #933), not a view component — no story of its own.
+  // recipeListStory.tsx is likewise an internal helper (the
+  // shared story harness the two recipe list views' stories
+  // compose, #979 tranche 3), not a view component — no story
+  // of its own.
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "index.js",
@@ -361,6 +365,7 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
     "LabeledListSection.js",
     "AuthFormSubmit.js",
     "SectionMutedText.js",
+    "recipeListStory.js",
   ]);
   // #710: views live in per-host-app subdirectories
   // (dist/views/<eciperay|memorize|shared>/, built from

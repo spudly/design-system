@@ -140,7 +140,7 @@ export async function renderWithVoice(element: ReactNode, voice?: unknown): Prom
  * no extension) and merge their exports — the page/view module
  * fan-out the voice contract tests' loaders share.
  */
-export async function loadDistModules(names: string[]): Promise<Record<string, unknown>> {
+async function loadDistModules(names: string[]): Promise<Record<string, unknown>> {
   const merged: Record<string, unknown> = {};
   for (const name of names) {
     Object.assign(merged, (await import(`../dist/${name}.js`)) as Record<string, unknown>);
@@ -216,3 +216,87 @@ export type SsrPageRuntime<Extra extends Record<string, unknown>> = {
   createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
   baseTheme: unknown;
 } & Extra;
+
+/** Runtime shape for a voice-wrapped page-module SSR test (#979 tranche 3). */
+export type VoicePagesRuntime<T extends Record<string, unknown>, V = FixtureVoice> = {
+  h: typeof createElement;
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: V;
+} & T;
+
+/**
+ * Load the SSR + voice core plus several built page modules —
+ * the loader the page voice contract tests shared verbatim
+ * (#979 tranche 3): core, voice pair, and the `loadDistModules`
+ * fan-out, mapped onto the caller's component picks.
+ */
+export async function loadVoicePagesRuntime<
+  T extends Record<string, unknown>,
+  V = FixtureVoice,
+>(names: string[]): Promise<VoicePagesRuntime<T, V>> {
+  const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+  const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
+  const pages = await loadDistModules(names);
+  return {
+    h,
+    renderToString,
+    TamaguiProvider,
+    VoiceProvider,
+    createTamaguiConfig: dist.createTamaguiConfig as (theme: unknown) => unknown,
+    baseTheme: dist.baseTheme,
+    fixtureVoice: fixtureVoice as V,
+    ...pages,
+  } as VoicePagesRuntime<T, V>;
+}
+
+/** Runtime shape for a voice-wrapped dist-surface SSR test (#979 tranche 3). */
+export type VoiceDistRuntime<T extends Record<string, unknown>, V = FixtureVoice> = {
+  React: SsrCore["React"];
+  h: SsrCore["h"];
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: TestComponent;
+  VoiceProvider: TestComponent;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+  fixtureVoice: V;
+  fixtureVoicePseudoLocale: V;
+} & T;
+
+/**
+ * Load the SSR + voice core and pick named components from the
+ * dist surface — the loader the voice contract tests for views
+ * and widgets shared verbatim (#979 tranche 3).
+ */
+export async function loadVoiceDistRuntime<
+  T extends Record<string, unknown>,
+  V = FixtureVoice,
+>(names: string[]): Promise<VoiceDistRuntime<T, V>> {
+  const core = await loadSsrCore();
+  const voice = await loadVoiceRuntime();
+  const picks: Record<string, unknown> = {};
+  for (const name of names) picks[name] = core.dist[name];
+  return {
+    React: core.React,
+    h: core.h,
+    renderToString: core.renderToString,
+    TamaguiProvider: core.TamaguiProvider,
+    VoiceProvider: voice.VoiceProvider,
+    createTamaguiConfig: core.createTamaguiConfig,
+    baseTheme: core.baseTheme,
+    fixtureVoice: voice.fixtureVoice as V,
+    fixtureVoicePseudoLocale: voice.fixtureVoicePseudoLocale as V,
+    ...picks,
+  } as VoiceDistRuntime<T, V>;
+}
+/** Render SSR HTML under the fixture voice, or without any
+ * voice provider when `withVoice` is false (#979 tranche 3) —
+ * the render wrapper the banner/editor voice tests shared. */
+export async function renderFixtureVoiceSsr(element: ReactNode, withVoice = true): Promise<string> {
+  return withVoice
+    ? renderSsr(element, { voice: true, unescapeApostrophes: true })
+    : renderSsr(element, { unescapeApostrophes: true });
+}
