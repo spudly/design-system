@@ -68,6 +68,13 @@ export type NumberStepperProps = {
    */
   decreaseAccessibilityLabel?: string;
   increaseAccessibilityLabel?: string;
+  /**
+   * The −/+ buttons render as bare circled outlines (transparent
+   * fill, full radius — the bottom-sheet treatment, #1067)
+   * instead of the filled secondary buttons. The value field and
+   * the stepping semantics are unchanged.
+   */
+  circledOutlineButtons?: boolean;
   /** When true, the whole stepper is inert and dimmed: both buttons (and the editable field, when present) are disabled. */
   disabled?: boolean;
   /**
@@ -105,6 +112,7 @@ export function NumberStepper({
   editable = false,
   decreaseAccessibilityLabel,
   increaseAccessibilityLabel,
+  circledOutlineButtons = false,
   disabled = false,
   error,
   id: idProp,
@@ -166,6 +174,9 @@ export function NumberStepper({
       <Button
         variant="secondary"
         size="md"
+        {...(circledOutlineButtons
+          ? { borderRadius: tokens.radii.full, backgroundColor: "transparent" as const }
+          : {})}
         disabled={disabled || !canDecrement}
         onPress={() => {
           if (disabled) {
@@ -208,6 +219,9 @@ export function NumberStepper({
       <Button
         variant="secondary"
         size="md"
+        {...(circledOutlineButtons
+          ? { borderRadius: tokens.radii.full, backgroundColor: "transparent" as const }
+          : {})}
         disabled={disabled || !canIncrement}
         onPress={() => {
           if (disabled) {

@@ -6,11 +6,25 @@ import { Text } from "../data/Text.js";
 
 const STAR_STEPS = [1, 2, 3, 4, 5] as const;
 
+/** Glyph size steps: `sm` and `lg` flank the default reading
+ * size so two rows set at different steps read as deliberately
+ * different weights (the recipe hero's small community row over
+ * its large personal row, #1067 — roughly 2× apart). */
+export type RatingStarsSize = "sm" | "md" | "lg";
+
+const STAR_FONT_SIZES: Record<RatingStarsSize, number> = {
+  sm: tokens.typography.fontSize.sm,
+  md: tokens.typography.fontSize.lg,
+  lg: tokens.typography.fontSize["3xl"],
+};
+
 type RatingStarsBase = {
   /** Display rating, 0–5, or null/absent when unrated. The app
    * computes it by its display-rating rule; the composition
    * renders it and never formats it into text. */
   rating?: number | null | undefined;
+  /** Glyph size step; defaults to the reading size (`md`). */
+  size?: RatingStarsSize | undefined;
 };
 
 export type RatingStarsProps =
@@ -45,9 +59,10 @@ export type RatingStarsProps =
  */
 export function RatingStars(props: RatingStarsProps) {
   if (!props.onPress) {
-    return <RatingStarRow rating={props.rating} />;
+    return <RatingStarRow rating={props.rating} size={props.size ?? "md"} />;
   }
   const { rating, onPress, accessibilityLabel } = props;
+  const size = props.size ?? "md";
   const handlePress = (event: { preventDefault: () => void }) => {
     event.preventDefault();
     onPress();
@@ -78,9 +93,9 @@ export function RatingStars(props: RatingStarsProps) {
       })}
     >
       {rating !== null && rating !== undefined && rating > 0 ? (
-        <RatingStarRow rating={rating} />
+        <RatingStarRow rating={rating} size={size} />
       ) : (
-        <Text style={{ fontSize: tokens.typography.fontSize.lg, color: tokens.colors.gray.gray4 }}>
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>
           ★
         </Text>
       )}
@@ -89,7 +104,13 @@ export function RatingStars(props: RatingStarsProps) {
 }
 
 /** The five glyphs themselves, filled by the rounded rating. */
-function RatingStarRow({ rating }: { rating?: number | null | undefined }) {
+function RatingStarRow({
+  rating,
+  size,
+}: {
+  rating?: number | null | undefined;
+  size: RatingStarsSize;
+}) {
   const filled =
     rating !== null && rating !== undefined && rating > 0
       ? Math.min(5, Math.max(1, Math.round(rating)))
@@ -100,7 +121,7 @@ function RatingStarRow({ rating }: { rating?: number | null | undefined }) {
         <Text
           key={star}
           style={{
-            fontSize: tokens.typography.fontSize.lg,
+            fontSize: STAR_FONT_SIZES[size],
             color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
           }}
         >
