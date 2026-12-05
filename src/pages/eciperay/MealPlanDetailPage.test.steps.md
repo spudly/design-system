@@ -176,3 +176,28 @@ MonthViewSparse, MonthViewOverflow, MonthViewDropTarget.
 
 **Run when:** `src/pages/eciperay/MealPlanDetailPage.tsx`,
 its stories, or a changeset naming the page.
+
+## Entry / move picker panels & move trigger (#1062)
+
+Open in `Pages/Eciperay/MealPlanDetailPage`: EntryPicker,
+MovePicker, MoveTrigger.
+
+1. EntryPicker: the picker panel anchors to the bottom of
+   the page over the plan, titled "Add a recipe to Friday",
+   with the search field (labelled "Search recipes to add")
+   above the two recipe option rows and a "Cancel" close
+   control (accessible name "Cancel adding").
+2. MovePicker: the "Move to day…" trigger renders at the top
+   of the Entries card, and the panel lists the days for
+   "Grilled chicken" — Tuesday disabled with its "(current
+   day)" suffix, Friday in the selected treatment — with a
+   "Cancel" close control (accessible name "Cancel moving").
+3. MoveTrigger: only the trigger renders (no panel); every
+   other story shows neither trigger nor panel.
+4. In an interactive Storybook, option rows are focusable
+   and Enter / Space activates a row, as on the panel's own
+   stories.
+
+**Run when:** `src/pages/eciperay/MealPlanDetailPage.tsx`,
+its stories, `src/widgets/overlays/MealPlanPickerPanel.tsx`,
+or a changeset naming either.
