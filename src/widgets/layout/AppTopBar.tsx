@@ -359,6 +359,15 @@ const StyledNavLink = styled(Anchor, {
         fontWeight: tokens.typography.fontWeight.regular,
       },
     },
+    // Icon-only (#1066): the mobile item keeps its 44px touch
+    // height but narrows its horizontal padding, so the whole
+    // icon row fits a phone-width bar without overflowing into
+    // the search trigger and actions beside it.
+    iconOnly: {
+      true: {
+        paddingHorizontal: tokens.spacing[1],
+      },
+    },
   } as const,
 });
 
@@ -419,6 +428,7 @@ function NavItem({
       <StyledNavLink
         href={item.href}
         active={active}
+        iconOnly={iconOnly}
         cursor="web:pointer"
         {...platformAccessibilityProps({
           accessibilityRole: "link",
@@ -454,7 +464,7 @@ function NavItem({
       middle
       center
       gap="s"
-      px="m"
+      px={iconOnly ? "xs" : "m"}
       py="s"
       minHeight={44}
       borderRadius="$radiusMd"
@@ -539,7 +549,7 @@ export function AppTopBar({
     <PageContentColumn>
       <Row
         middle
-        gap="m"
+        gap={isMobile ? "s" : "m"}
         position="relative"
         onLayout={(event) => {
           setBarWidth(event.nativeEvent.layout.width);
