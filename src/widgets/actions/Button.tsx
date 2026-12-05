@@ -31,7 +31,7 @@ const buttonFrameConfig = {
   // Tamagui theme (e.g. terracotta for Eciperay Warm Harvest), not the raw
   // brand-neutral primary ramp.
   backgroundColor: "$primary",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
   // Every filled variant carries a 1px border so the variants share
   // one geometry: the secondary variant's border is visible (#459),
   // the primary/danger borders are transparent — a borderless
@@ -648,7 +648,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
       height={
         ghostLabelBoneHeights[size as keyof typeof ghostLabelBoneHeights]
       }
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
     />
   ) : null;
   // `variant`'s prop type also admits Tamagui Button's built-in variant

@@ -36,6 +36,11 @@ const animations = createAnimations({
   },
 });
 
+/** A brand theme's radius scale: the token steps widened to
+ * numbers, so a theme may override steps with its own values
+ * (the BrandFontFamily widening pattern). */
+type RadiiScale = { [K in keyof typeof tokens.radii]: number };
+
 /**
  * Convert our semantic color roles into a Tamagui theme object.
  * Tamagui components resolve `background`, `color`, `borderColor` (+ state
@@ -46,6 +51,7 @@ function toTamaguiTheme(
   dark: boolean,
   tagColors: TagColorValues,
   tagColorShades: TagColorShades = warmHarvestTagColorShades,
+  radiiScale: RadiiScale = tokens.radii,
 ) {
   return {
     background: semantic.background,
@@ -80,6 +86,25 @@ function toTamaguiTheme(
     success: semantic.success,
     warning: semantic.warning,
     danger: semantic.danger,
+    // Per-theme radii (#1044): components reference these as
+    // `$radius*` style values, so the active brand theme's scale —
+    // not the package-global tokens — decides their corners
+    // (Eciperay squares its component steps; imagery keeps the
+    // `image` steps). `zero` and `full` are the same in every theme
+    // and stay referenced from the static tokens at the call sites.
+    // The values are px strings, not numbers: Tamagui's variable
+    // registry deduplicates theme values against token values, and
+    // a numeric 12 or 16 is aliased to the font-size token variable
+    // of the same value — a variable scoped to font elements, so
+    // the radius silently resolved to nothing outside them
+    // (verified in Storybook captures). A "12px" string registers
+    // as its own variable instead.
+    radiusSm: `${radiiScale.sm}px`,
+    radiusMd: `${radiiScale.md}px`,
+    radiusLg: `${radiiScale.lg}px`,
+    radiusXl: `${radiiScale.xl}px`,
+    radiusImage: `${radiiScale.image}px`,
+    radiusImageSm: `${radiiScale.imageSm}px`,
     // Named tag colors (#207), registered under tagColorThemeKey(name)
     // so components resolve the active theme's shade for a tag color
     // name. The same values serve light and dark: tag colors were
@@ -122,38 +147,45 @@ function toTamaguiTheme(
  * NOTE: media breakpoints and font configs are intentionally minimal here;
  * they grow with the first real design direction.
  */
-const tamaguiTokens = {
-  color: {
-    ...tokens.colors.gray,
-    ...tokens.colors.primary,
-    ...tokens.colors.success,
-    ...tokens.colors.warning,
-    ...tokens.colors.danger,
-  },
-  space: { ...tokens.spacing },
-  size: { ...tokens.spacing },
-  // Tamagui requires radius/zIndex keys to be a subset of the size keys.
-  // Map our semantic radii onto the numeric size scale (0->0px, 1->4px,
-  // 2->8px, 3->12px, 4->16px, matching the 4px-base spacing scale).
-  radius: {
-    0: tokens.radii.zero,
-    1: tokens.radii.sm,
-    2: tokens.radii.md,
-    3: tokens.radii.lg,
-    4: tokens.radii.xl,
-  },
-  zIndex: {
-    0: 0, // base
-    1: 10, // above
-    2: 100, // modal
-  },
-};
+function buildTamaguiTokens(radiiScale: RadiiScale) {
+  return {
+    color: {
+      ...tokens.colors.gray,
+      ...tokens.colors.primary,
+      ...tokens.colors.success,
+      ...tokens.colors.warning,
+      ...tokens.colors.danger,
+    },
+    space: { ...tokens.spacing },
+    size: { ...tokens.spacing },
+    // Tamagui requires radius/zIndex keys to be a subset of the size keys.
+    // Map our semantic radii onto the numeric size scale (0->0px, 1->4px,
+    // 2->8px, 3->12px, 4->16px, matching the 4px-base spacing scale).
+    // The scale comes from the brand theme (#1044): an app config
+    // built for Eciperay carries its squared steps here too.
+    radius: {
+      0: radiiScale.zero,
+      1: radiiScale.sm,
+      2: radiiScale.md,
+      3: radiiScale.lg,
+      4: radiiScale.xl,
+    },
+    zIndex: {
+      0: 0, // base
+      1: 10, // above
+      2: 100, // modal
+    },
+  };
+}
+
+const tamaguiTokens = buildTamaguiTokens(tokens.radii);
 
 /** Build the light/dark Tamagui theme pair for one brand theme. */
 function buildTamaguiThemes(theme: {
   semantic: SemanticColors;
   tagColors?: TagColorValues;
   tagColorShades?: TagColorShades;
+  tokens?: { radii?: RadiiScale };
 }) {
   // A semantic-only caller (the factory's original input shape) gets
   // the canonical palette — the Warm Harvest tag values.
@@ -192,9 +224,10 @@ function buildTamaguiThemes(theme: {
     danger: theme.semantic.danger,
   };
 
+  const radiiScale = theme.tokens?.radii ?? tokens.radii;
   return {
-    light: toTamaguiTheme(theme.semantic, false, tagColors, tagColorShades),
-    dark: toTamaguiTheme(darkSemantic, true, tagColors, tagColorShades),
+    light: toTamaguiTheme(theme.semantic, false, tagColors, tagColorShades, radiiScale),
+    dark: toTamaguiTheme(darkSemantic, true, tagColors, tagColorShades, radiiScale),
   };
 }
 
@@ -426,6 +459,7 @@ export function createTamaguiConfig(theme: {
   tagColorShades?: TagColorShades;
   tokens?: {
     typography: { fontFamily: BrandFontFamily; displayFontWeight?: BrandDisplayFontWeight };
+    radii?: RadiiScale;
   };
 }) {
   return createTamagui({
@@ -456,7 +490,7 @@ export function createTamaguiConfig(theme: {
       // display font's weight scale carries them.
       theme.tokens?.typography.displayFontWeight,
     ),
-    tokens: tamaguiTokens,
+    tokens: buildTamaguiTokens(theme.tokens?.radii ?? tokens.radii),
     themes: buildTamaguiThemes(theme),
   });
 }

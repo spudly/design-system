@@ -75,7 +75,7 @@ export function CandidateList({
             <Col
               key={candidate.id}
               width="100%"
-              borderRadius={tokens.radii.md}
+              borderRadius="$radiusMd"
               borderWidth={1}
               borderColor="transparent"
               backgroundColor="$primarySubtle"
@@ -122,7 +122,7 @@ export function CandidateList({
       {candidates.map((candidate) => (
         <Col
           key={candidate.id}
-          borderRadius={tokens.radii.md}
+          borderRadius="$radiusMd"
           borderWidth={1}
           borderColor={tokens.colors.terracotta.terracotta3}
           backgroundColor="$primarySubtle"

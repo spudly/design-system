@@ -88,7 +88,7 @@ void test("MealPlanPickerPanel is a bottom-anchored panel in tokens (#986)", () 
   assert.match(panel, /bottom: tokens\.spacing\[4\]/);
   assert.match(panel, /backgroundColor="\$surface"/);
   assert.match(panel, /borderColor="\$borderColor"/);
-  assert.match(panel, /borderRadius=\{tokens\.radii\.xl\}/);
+  assert.match(panel, /borderRadius="\$radiusXl"/);
 });
 
 void test("the search field is the DS SearchField, gated on the search props (#986)", () => {

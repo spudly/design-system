@@ -267,6 +267,16 @@ const BoneBase = styled(View, {
   name: "SkeletonBone",
 });
 
+/** The per-theme radius steps a bone may reference (#1044). */
+export type RadiusThemeReference =
+  | "$radiusSm"
+  | "$radiusMd"
+  | "$radiusLg"
+  | "$radiusXl"
+  | "$radiusImage"
+  | "$radiusImageSm";
+type RadiusThemeKey = RadiusThemeReference extends `$${infer K}` ? K : never;
+
 export type SkeletonBoneProps = {
   width?: number | `${number}%`;
   height?: number;
@@ -274,7 +284,15 @@ export type SkeletonBoneProps = {
    * fixed height — for bones standing in for aspect-shaped media
    * (Thumbnail's hero frame, #721). */
   aspectRatio?: number;
-  borderRadius?: number;
+  /**
+   * A corner radius: a plain number, or a `$radius*` theme
+   * reference (#1044) for a step that varies per brand theme —
+   * the bone renders through a plain style object, which cannot
+   * resolve Tamagui references, so the widget resolves the
+   * reference against the active theme itself (the fill pattern
+   * below).
+   */
+  borderRadius?: number | RadiusThemeReference;
 };
 
 /**
@@ -287,6 +305,18 @@ export type SkeletonBoneProps = {
 export function SkeletonBone({ width, height, aspectRatio, borderRadius }: SkeletonBoneProps) {
   const opacity = useSkeletonOpacity();
   const theme = useTheme();
+  // A `$radius*` reference resolves to the active theme's step
+  // value; a number passes through unchanged.
+  let radiusValue = typeof borderRadius === "number" ? borderRadius : undefined;
+  if (typeof borderRadius === "string") {
+    // Theme radius values are px strings ("12px"); a numeric val
+    // is accepted too, in case the registration ever changes.
+    const themeValue = theme[borderRadius.slice(1) as RadiusThemeKey]?.val;
+    const parsed = typeof themeValue === "string" ? Number.parseFloat(themeValue) : themeValue;
+    if (typeof parsed === "number" && !Number.isNaN(parsed)) {
+      radiusValue = parsed;
+    }
+  }
   // The fill is the theme's border role; read it from the active
   // theme (the tag-color / button-glyph pattern) so the bone is
   // the same color on web and native renderers alike. The
@@ -296,7 +326,7 @@ export function SkeletonBone({ width, height, aspectRatio, borderRadius }: Skele
     typeof theme.borderColor?.val === "string" ? theme.borderColor.val : tokens.colors.gray.gray3;
   return (
     <BoneBase
-      style={{ width, height, aspectRatio, borderRadius, opacity, backgroundColor: fill }}
+      style={{ width, height, aspectRatio, borderRadius: radiusValue, opacity, backgroundColor: fill }}
       {...platformAccessibilityProps({ accessibilityElementsHidden: true })}
     />
   );

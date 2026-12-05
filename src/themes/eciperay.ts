@@ -69,6 +69,16 @@ export const eciperayTheme = {
   // steps. Everything else in the typography tokens is inherited.
   tokens: {
     ...tokens,
+    // Square corners (#1044): this theme's component steps drop to
+    // zero; the image steps and `full` are inherited unchanged, so
+    // imagery and circular shapes keep their rounding.
+    radii: {
+      ...tokens.radii,
+      sm: 0,
+      md: 0,
+      lg: 0,
+      xl: 0,
+    },
     typography: {
       ...tokens.typography,
       fontFamily: {

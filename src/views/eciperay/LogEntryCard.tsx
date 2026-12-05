@@ -92,7 +92,7 @@ export function LogEntryCard({
     return (
       <LoadingScope active>
         <Col
-          borderRadius={tokens.radii.md}
+          borderRadius="$radiusMd"
           borderWidth={1}
           borderColor={tokens.colors.gray.gray2}
           backgroundColor={tokens.colors.gray.gray1}
@@ -114,7 +114,7 @@ export function LogEntryCard({
   }
   return (
     <Col
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       borderWidth={1}
       borderColor={tokens.colors.gray.gray2}
       backgroundColor={tokens.colors.gray.gray1}

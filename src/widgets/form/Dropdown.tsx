@@ -143,7 +143,7 @@ const StyledContent = styled(Popover.Content, {
   backgroundColor: "$surface",
   borderWidth: 1,
   borderColor: "$borderColor",
-  borderRadius: tokens.radii.lg,
+  borderRadius: "$radiusLg",
   padding: tokens.spacing[2],
   minWidth: 200,
   // The floating panel's shadow: the Toast precedent (the four RN

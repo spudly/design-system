@@ -56,7 +56,7 @@ export function PreviewCard({ title, actions, children, loading = false }: Previ
     return (
       <LoadingScope active>
         <Col
-          borderRadius={tokens.radii.lg}
+          borderRadius="$radiusLg"
           borderWidth={1}
           borderColor={tokens.colors.gray.gray3}
           backgroundColor="$surface"
@@ -82,7 +82,7 @@ export function PreviewCard({ title, actions, children, loading = false }: Previ
   }
   return (
     <Col
-      borderRadius={tokens.radii.lg}
+      borderRadius="$radiusLg"
       borderWidth={1}
       borderColor={tokens.colors.gray.gray3}
       backgroundColor="$surface"

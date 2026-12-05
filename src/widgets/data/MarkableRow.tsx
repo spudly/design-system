@@ -93,7 +93,7 @@ export function MarkableRow({
           middle
           width={tokens.spacing[6]}
           height={tokens.spacing[6]}
-          borderRadius={tokens.radii.sm}
+          borderRadius="$radiusSm"
           borderWidth={2}
           borderColor="$primary"
           backgroundColor="$surface"

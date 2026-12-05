@@ -79,7 +79,7 @@ void test("Snackbar is a bottom-anchored panel in tokens (#969)", () => {
   assert.match(snackbar, /bottom: tokens\.spacing\[4\]/);
   assert.match(snackbar, /backgroundColor="\$surface"/);
   assert.match(snackbar, /borderColor="\$borderColor"/);
-  assert.match(snackbar, /borderRadius=\{tokens\.radii\.xl\}/);
+  assert.match(snackbar, /borderRadius="\$radiusXl"/);
 });
 
 void test("Snackbar announces politely and names its controls from host labels (#969)", () => {
