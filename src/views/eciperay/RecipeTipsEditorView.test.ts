@@ -130,6 +130,11 @@ void test("the row composes the DS field and buttons and owns no styling (#1056)
     "the row's actions are the DS Button",
   );
   assert.ok(rowView.includes("<TextField"), "the row renders its tip through TextField");
+  assert.ok(
+    rowView.includes('import { ButtonRow } from "../../widgets/actions/ButtonRow.js";'),
+    "the row's actions compose in a ButtonRow under the field, so the field keeps the row's full width",
+  );
+  assert.ok(rowView.includes("<ButtonRow>"), "the row renders its actions in the ButtonRow");
   assert.ok(!rowView.includes('from "tamagui"'), "no raw Tamagui input or pressable");
   assert.ok(!rowView.includes("style="), "no inline style channel");
   assert.ok(!rowView.includes("YStack"), "the host's Tamagui stack does not reappear");

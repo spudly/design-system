@@ -1,5 +1,6 @@
 import { Button } from "../../widgets/actions/Button.js";
-import { FieldRow } from "../../widgets/form/FieldRow.js";
+import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
+import { Col } from "../../widgets/layout/Col.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { useVoice } from "../../voice/index.js";
 
@@ -45,9 +46,13 @@ export type RecipeTipRowViewProps = {
 
 /**
  * RecipeTipRowView (#1056): one editable recipe tip as a
- * view — the tip's text field, the move up / move down
- * actions, and the remove action, composed from the DS
- * fields so hosts no longer build the row from raw inputs.
+ * view — the tip's text field over its move up / move down
+ * and remove actions, composed from the DS fields so hosts
+ * no longer build the row from raw inputs. The actions sit
+ * under the field, not beside it: three labeled actions
+ * beside the field would squeeze a sentence-length tip to a
+ * sliver of the row, so the field keeps the row's full
+ * width and the actions take their own line.
  *
  * The row is controlled and owns no state: the text crosses
  * as the view-model, every edit reports the row's key, and
@@ -71,9 +76,8 @@ export function RecipeTipRowView({
   const voice = useVoice();
   const position = index + 1;
   return (
-    <FieldRow>
+    <Col gap="s">
       <TextField
-        grow
         accessibilityLabel={voice.recipeTipRowView.tipLabel(position)}
         placeholder={voice.recipeTipRowView.placeholder}
         readOnly={onTextChange === undefined}
@@ -82,44 +86,48 @@ export function RecipeTipRowView({
           onTextChange?.(row.key, value);
         }}
       />
-      {onMove ? (
-        <>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!canMoveUp}
-            accessibilityLabel={voice.recipeTipRowView.moveTipUpLabel(position)}
-            onPress={() => {
-              onMove(row.key, "up");
-            }}
-          >
-            {voice.recipeTipRowView.moveUpLabel}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!canMoveDown}
-            accessibilityLabel={voice.recipeTipRowView.moveTipDownLabel(position)}
-            onPress={() => {
-              onMove(row.key, "down");
-            }}
-          >
-            {voice.recipeTipRowView.moveDownLabel}
-          </Button>
-        </>
+      {onMove || onRemove ? (
+        <ButtonRow>
+          {onMove ? (
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!canMoveUp}
+                accessibilityLabel={voice.recipeTipRowView.moveTipUpLabel(position)}
+                onPress={() => {
+                  onMove(row.key, "up");
+                }}
+              >
+                {voice.recipeTipRowView.moveUpLabel}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!canMoveDown}
+                accessibilityLabel={voice.recipeTipRowView.moveTipDownLabel(position)}
+                onPress={() => {
+                  onMove(row.key, "down");
+                }}
+              >
+                {voice.recipeTipRowView.moveDownLabel}
+              </Button>
+            </>
+          ) : null}
+          {onRemove ? (
+            <Button
+              variant="danger"
+              size="sm"
+              accessibilityLabel={voice.recipeTipRowView.removeTipLabel(position)}
+              onPress={() => {
+                onRemove(row.key);
+              }}
+            >
+              {voice.recipeTipRowView.removeLabel}
+            </Button>
+          ) : null}
+        </ButtonRow>
       ) : null}
-      {onRemove ? (
-        <Button
-          variant="danger"
-          size="sm"
-          accessibilityLabel={voice.recipeTipRowView.removeTipLabel(position)}
-          onPress={() => {
-            onRemove(row.key);
-          }}
-        >
-          {voice.recipeTipRowView.removeLabel}
-        </Button>
-      ) : null}
-    </FieldRow>
+    </Col>
   );
 }
