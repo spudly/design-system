@@ -3,7 +3,7 @@ import { createAnimations } from "@tamagui/animations-css/extras";
 // Platform constants come from Tamagui's own constants package: the
 // `tamagui` entry re-exports `isWeb` but not `isAndroid`/`isIos`.
 import { isAndroid, isWeb } from "@tamagui/constants";
-import { createFont, createTamagui } from "tamagui";
+import { createFont, createTamagui, createVariable, type Variable } from "tamagui";
 
 import { tokens } from "./tokens/index.js";
 import { baseTheme, eciperayTheme, memorizeTheme, type SemanticColors } from "./themes/index.js";
@@ -40,6 +40,23 @@ const animations = createAnimations({
  * numbers, so a theme may override steps with its own values
  * (the BrandFontFamily widening pattern). */
 type RadiiScale = { [K in keyof typeof tokens.radii]: number };
+
+/**
+ * A radius theme value as a pre-formed Tamagui variable carrying
+ * the px string itself. Passing the bare string to createTamagui
+ * does not preserve it: Tamagui's variable factory rewrites every
+ * px string into a numeric val plus a needsPx flag (including
+ * "0px" → 0), so the registered theme value no longer reads as
+ * the px string the radius contract — and SkeletonBone's theme
+ * read — is written against. A variable whose name matches its
+ * key is kept as-is by Tamagui's theme registration, and Tamagui's
+ * style normalization parses px strings back to numbers on
+ * native, so the string form is safe on every platform.
+ */
+function radiusThemeValue(key: string, value: number): Variable<string> {
+  const pxValue = `${value}px`;
+  return { ...createVariable({ key, name: key, val: pxValue }), val: pxValue, needsPx: false };
+}
 
 /**
  * Convert our semantic color roles into a Tamagui theme object.
@@ -104,13 +121,15 @@ function toTamaguiTheme({
     // of the same value — a variable scoped to font elements, so
     // the radius silently resolved to nothing outside them
     // (verified in Storybook captures). A "12px" string registers
-    // as its own variable instead.
-    radiusSm: `${radiiScale.sm}px`,
-    radiusMd: `${radiiScale.md}px`,
-    radiusLg: `${radiiScale.lg}px`,
-    radiusXl: `${radiiScale.xl}px`,
-    radiusImage: `${radiiScale.image}px`,
-    radiusImageSm: `${radiiScale.imageSm}px`,
+    // as its own variable instead — carried as a pre-formed
+    // variable (radiusThemeValue), because Tamagui's factory
+    // would otherwise rewrite the string back to a number.
+    radiusSm: radiusThemeValue("radiusSm", radiiScale.sm),
+    radiusMd: radiusThemeValue("radiusMd", radiiScale.md),
+    radiusLg: radiusThemeValue("radiusLg", radiiScale.lg),
+    radiusXl: radiusThemeValue("radiusXl", radiiScale.xl),
+    radiusImage: radiusThemeValue("radiusImage", radiiScale.image),
+    radiusImageSm: radiusThemeValue("radiusImageSm", radiiScale.imageSm),
     // Named tag colors (#207), registered under tagColorThemeKey(name)
     // so components resolve the active theme's shade for a tag color
     // name. The same values serve light and dark: tag colors were

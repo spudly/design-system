@@ -311,7 +311,8 @@ export function SkeletonBone({ width, height, aspectRatio, borderRadius }: Skele
   if (typeof borderRadius === "string") {
     // Theme radius values are px strings ("12px"); a numeric val
     // is accepted too, in case the registration ever changes.
-    const themeValue = theme[borderRadius.slice(1) as RadiusThemeKey].val;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Tamagui theme values are possibly undefined under the standalone strict tsc check (TagsPage compat tests); the chain is load-bearing there.
+    const themeValue = theme[borderRadius.slice(1) as RadiusThemeKey]?.val;
     const parsed = typeof themeValue === "string" ? Number.parseFloat(themeValue) : themeValue;
     if (typeof parsed === "number" && !Number.isNaN(parsed)) {
       radiusValue = parsed;
