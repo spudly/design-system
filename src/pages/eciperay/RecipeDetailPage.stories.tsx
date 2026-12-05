@@ -239,7 +239,6 @@ function RecipeDetailPageDemo({
 
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
-  const [viewerRating, setViewerRating] = useState<number | null>(isFull ? 4 : null);
   const [formOpen, setFormOpen] = useState(cookLogFormOpen);
 
 
@@ -345,11 +344,20 @@ function RecipeDetailPageDemo({
             { id: "one-pan", name: "One pan", color: tagColorNameForHex("#14b8a6") },
           ]
         : [],
-      ratings: {
-        community: isFull ? { stars: "★★★★★", label: "4.6 (9)" } : null,
-        viewer: isFull ? { value: viewerRating } : null,
-      },
-      onViewerRatingChange: setViewerRating,
+      // The hero ratings overlay (#1067): the large personal
+      // row (4 stars) over the small community row (4.6 average);
+      // the personal row's press opens the story's cook-log
+      // form, the host flow where the rating is entered.
+      ratings: isFull
+        ? {
+            communityRating: 4.6,
+            personalRating: 4,
+            onCommunityRatingPress: () => { /* noop */ },
+            onPersonalRatingPress: () => {
+              setFormOpen(true);
+            },
+          }
+        : null,
       ...(withCoverageSections
         ? {
             sharing: {
@@ -391,9 +399,6 @@ function RecipeDetailPageDemo({
                 },
               ],
               staleHintLabel: "Based on an older version",
-              draft: "",
-              onDraftChange: () => { /* noop */ },
-              onPost: () => { /* noop */ },
             },
           }
         : {}),
@@ -636,7 +641,6 @@ function RecipeDetailGuestDemo({
 
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
-  const [viewerRating, setViewerRating] = useState<number | null>(4);
 
 
   const readyProps: RecipeDetailPageProps = {
@@ -691,21 +695,23 @@ function RecipeDetailGuestDemo({
     instructions: buildInstructionsSection(isFull),
     ...(isFull
       ? {
+          // The hero ratings overlay (#1067): signed out, the
+          // personal rating is null — the large row collapses
+          // to the single gray star; signed in, it shows the
+          // viewer's 4 stars.
           ratings: {
-            community: { stars: "★★★★★", label: "4.6 (9)" },
-            // Signed out, the viewer is null and the star input
-            // hides — the anonymous audience sees the community
-            // rating only.
-            viewer: signedIn ? { value: viewerRating } : null,
+            communityRating: 4.6,
+            personalRating: signedIn ? 4 : null,
+            onCommunityRatingPress: () => { /* noop */ },
+            onPersonalRatingPress: () => { /* noop */ },
           },
-          onViewerRatingChange: setViewerRating,
         }
       : {}),
     ...(showCommentsData
       ? {
           // The comments section as data (#130 T7): the page renders
-          // RecipeCommentsView from the view-model; signed out, no
-          // `onPost` is passed, so no composer renders.
+          // RecipeCommentsView from the view-model when the recipe
+          // has comments; there is no composer (#1067).
           comments: {
             comments: [
               {
@@ -750,7 +756,7 @@ export const SignedOutAttribution: Story = {
 
 export const CommentsAsData: Story = {
   // The comments section supplied as data (#130 T7): the page
-  // renders RecipeCommentsView under the ratings card, signed
+  // renders RecipeCommentsView from the data, signed
   // out — the comment list with no composer.
   parameters: guestParameters,
   render: () => <RecipeDetailGuestDemo showCommentsData />,

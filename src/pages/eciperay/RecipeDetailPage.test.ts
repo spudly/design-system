@@ -475,9 +475,9 @@ void test("behavior: the owner sections render in tab order in one scroll, detai
   const sequence = [
     "Tuscan Chicken",
     "Ingredients",
+    "4 servings",
     "Instructions",
     "Start Cooking",
-    "Servings",
     "History",
     "Nutrition",
   ];
@@ -487,6 +487,127 @@ void test("behavior: the owner sections render in tab order in one scroll, detai
     assert.ok(at > lastAt, `${marker} renders after the previous marker in the one scroll`);
     lastAt = at;
   }
+});
+
+// ---------------------------------------------------------------------------
+// Star-overlay ratings, servings pill + sheet, and
+// comments-only-when-present (#1067): rendered-output checks on
+// the SSR HTML plus element-tree pins for the wiring the SSR
+// output cannot show (the overlay's ratings prop, the sheet's
+// ingredients view-model). The ratings card's copy and the
+// in-flow servings/scale controls must be gone from the
+// rendered page; the sheet's controls render only inside the
+// (closed, portalled) sheet, never in the page flow.
+// ---------------------------------------------------------------------------
+
+function countStars(html: string): number {
+  return html.split("★").length - 1;
+}
+
+void test("behavior: the hero overlay renders the personal row over the community row, with no ratings card (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: {
+          communityRating: 4.6,
+          personalRating: 4,
+          onCommunityRatingPress: () => {
+            /* noop */
+          },
+          onPersonalRatingPress: () => {
+            /* noop */
+          },
+        },
+      }),
+    ),
+  );
+  assert.equal(countStars(html), 10, "both five-star rows render over the hero");
+  assert.ok(html.includes("Community rating"), "the community row carries its accessible name");
+  assert.ok(html.includes("Your rating"), "the personal row carries its accessible name");
+  assert.ok(
+    html.indexOf("Your rating") < html.indexOf("Community rating"),
+    "the personal row renders above the community row",
+  );
+  assert.ok(!html.includes("No community ratings yet"), "no ratings-card copy renders");
+  assert.ok(!html.includes("COMMUNITY RATING"), "no ratings-card heading renders");
+});
+
+void test("behavior: no community rating hides the small row; no personal rating collapses the large row to one gray star (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const unrated = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: { personalRating: null },
+      }),
+    ),
+  );
+  assert.equal(countStars(unrated), 1, "only the single gray personal star renders");
+  const noOverlay = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ imageUrl: "https://example.com/hero.jpg" }),
+    ),
+  );
+  assert.equal(countStars(noOverlay), 0, "no ratings prop renders no overlay stars");
+});
+
+void test("behavior: the servings pill sits in the page flow and the sheet's controls do not (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
+  );
+  assert.ok(html.includes("4 servings"), "the pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no in-flow servings stepper renders");
+  assert.ok(!html.includes("Custom scale"), "no in-flow scale selector renders");
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const tree = Page(behaviorOwnerProps());
+  const sheet = findBehaviorElements(tree).find(
+    (element) => element.props.view !== undefined && element.props.overview === undefined,
+  );
+  assert.ok(sheet, "the page renders its servings sheet from the ingredients view-model");
+});
+
+void test("behavior: comments render only when the recipe has them, in both forms (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const ownerEmpty = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ comments: { comments: [] } }),
+    ),
+  );
+  assert.ok(!ownerEmpty.includes("Comments"), "an empty owner comments list renders no section");
+  const ownerWith = behaviorOwnerPropsWithOverview({
+    comments: {
+      comments: [{ id: "c1", authorName: "Alex", body: "Doubled the garlic — perfect." }],
+    },
+  });
+  const ownerHtml = await renderToHtml(React.createElement(runtime.RecipeDetailPage, ownerWith));
+  assert.ok(ownerHtml.includes("Doubled the garlic — perfect."), "the owner comment renders");
+  const guestEmptyProps = behaviorGuestProps({});
+  guestEmptyProps.comments = { comments: [] };
+  const guestEmpty = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, guestEmptyProps),
+  );
+  assert.ok(!guestEmpty.includes("Comments"), "an empty guest comments list renders no section");
+  const guestWith = behaviorGuestProps({});
+  guestWith.comments = {
+    comments: [{ id: "c1", authorName: "Jamie", body: "Made this last night." }],
+  };
+  const guestHtml = await renderToHtml(React.createElement(runtime.RecipeDetailPage, guestWith));
+  assert.ok(guestHtml.includes("Made this last night."), "the guest comment renders");
+});
+
+void test("behavior: the built contract carries the #1067 ratings and drops the card contract", () => {
+  const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
+  assert.ok(types.includes("onCommunityRatingPress"), "the community press intent is in the contract");
+  assert.ok(types.includes("onPersonalRatingPress"), "the personal press intent is in the contract");
+  assert.ok(!types.includes("onViewerRatingChange"), "the card's rating-change callback is gone");
+  assert.ok(!types.includes("RecipeDetailPageViewerRating"), "the card's viewer type is gone");
 });
 
 void test("behavior: optional content is omitted cleanly, never rendered as a shell", async () => {
