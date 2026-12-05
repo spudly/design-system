@@ -607,7 +607,7 @@ export function AppTopBar({
             <Button
               ghost
               icon="search"
-              accessibilityLabel={search?.label ?? "Search"}
+              accessibilityLabel={search.label}
               onPress={() => {
                 setSearchExpanded(true);
               }}
