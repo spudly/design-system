@@ -14,9 +14,9 @@
  * it no longer supplies its own visual.
  *
  * The contracts pinned here:
- * 1. The views are exported from the views barrel (the list
- *    view stays internal; the row view is also exported from
- *    the package root under the #671 exception); RecipeFormPage renders the list from the
+ * 1. The views are exported from the views barrel (both stay
+ *    internal; the row view's #671 package-root exception was
+ *    removed in #1046); RecipeFormPage renders the list from the
  *    `instructions` data prop — its former render slot was
  *    removed in #683, so the data prop is the only path.
  * 2. The views are controlled and drag-free: no state of their
@@ -30,9 +30,8 @@
  *
  * Converted in #733 tranche 5: the barrel / root / page-
  * composition source scan was replaced by runtime checks on
- * the built modules (both views ship in the built surface;
- * the list view stays off the built package root while the
- * row view is on it under the #671 exception; page
+ * the built modules (both views ship in the built surface
+ * and both stay off the built package root; page
  * composition is pinned by RecipeFormPage's own tests), and
  * the controlled / drag-free source scan was deleted — state
  * ownership and library imports are not observable from the
@@ -46,6 +45,7 @@ import { test } from "node:test";
 import {
   makeRenderList,
   registerDragHandleTests,
+  registerEmptyAndIntentsTests,
   testListViewsShipInBuiltSurface,
 } from "../../../test/listViewTests.js";
 
@@ -92,20 +92,8 @@ void test("populated list: label, add action, numbered step bodies, handles, and
   assert.ok(html.includes("Step 2"), "the step fields are named by position");
 });
 registerDragHandleTests(renderList, baseProps, rows.length);
-void test("empty list: the empty line renders and the add action stays", async () => {
-  const html = await renderList({
-    ...baseProps,
-    rows: [],
-  });
-  assert.ok(html.includes("No instructions yet"), "the empty line renders");
-  assert.ok(html.includes("+ Add"), "the add action renders");
-  assert.ok(!html.includes("Remove step"), "no rows render");
-});
-void test("no intents: no add or remove actions render", async () => {
-  const html = await renderList({
-    rows,
-  });
-  assert.ok(!html.includes("+ Add"), "no add action without its intent");
-  assert.ok(!html.includes("Remove step"), "no remove actions without their intent");
-  assert.ok(html.includes("Season the chicken"), "the rows still render");
+registerEmptyAndIntentsTests(renderList, baseProps, rows, {
+  emptyLine: "No instructions yet",
+  removeLabel: "Remove step",
+  firstRowText: "Season the chicken",
 });

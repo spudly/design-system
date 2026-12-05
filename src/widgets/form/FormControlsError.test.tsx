@@ -20,17 +20,14 @@ import { test } from "node:test";
 
 import type { ComponentType, ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  loadVoiceComponentRuntime,
+  renderSsr,
+  type VoiceComponentRuntime,
+} from "../../../test/ssrRuntime.js";
 
 type TestComponent = ComponentType<Record<string, unknown>>;
-type TestRuntime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  fixtureVoice: unknown;
+type TestRuntime = VoiceComponentRuntime<{
   TextField: TestComponent;
   SearchField: TestComponent;
   Switch: TestComponent;
@@ -39,31 +36,20 @@ type TestRuntime = {
   CheckboxSelectList: TestComponent;
   PresetValueSelector: TestComponent;
   AutocompletePicker: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice,
-      TextField: dist.TextField as TestComponent,
-      SearchField: dist.SearchField as TestComponent,
-      Switch: dist.Switch as TestComponent,
-      NumberStepper: dist.NumberStepper as TestComponent,
-      StarRatingInput: dist.StarRatingInput as TestComponent,
-      CheckboxSelectList: dist.CheckboxSelectList as TestComponent,
-      PresetValueSelector: dist.PresetValueSelector as TestComponent,
-      AutocompletePicker: dist.AutocompletePicker as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceComponentRuntime((dist) => ({
+    TextField: dist.TextField as TestComponent,
+    SearchField: dist.SearchField as TestComponent,
+    Switch: dist.Switch as TestComponent,
+    NumberStepper: dist.NumberStepper as TestComponent,
+    StarRatingInput: dist.StarRatingInput as TestComponent,
+    CheckboxSelectList: dist.CheckboxSelectList as TestComponent,
+    PresetValueSelector: dist.PresetValueSelector as TestComponent,
+    AutocompletePicker: dist.AutocompletePicker as TestComponent,
+  }));
   return runtimePromise;
 }
 

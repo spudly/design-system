@@ -10,10 +10,6 @@ const meta: Meta<typeof CheckboxSkeletonRow> = {
 export default meta;
 type Story = StoryObj<typeof CheckboxSkeletonRow>;
 
-export const Default: Story = {
-  render: () => <CheckboxSkeletonRow />,
-};
+export const Default: Story = { render: () => <CheckboxSkeletonRow /> };
 
-export const WithDescription: Story = {
-  render: () => <CheckboxSkeletonRow description />,
-};
+export const WithDescription: Story = { render: () => <CheckboxSkeletonRow description /> };

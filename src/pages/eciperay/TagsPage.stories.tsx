@@ -4,7 +4,9 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
-import { tagsFixture, eciperayFooterFixture, adminTagsNavFixture } from "../shared/fixtures.js";
+import { tagsFixture } from "../shared/fixtures/tagsFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { adminTagsNavFixture } from "../shared/fixtures/adminTagsNavFixture.js";
 
 import { TagsPage, type TagsPageTag } from "./TagsPage.js";
 
@@ -163,9 +165,7 @@ export const FailingSaves: Story = {
   ),
 };
 
-export const Loading: Story = {
-  render: () => <TagsPage {...staticTagsProps} tags={[]} loading name="" color={tagsFixture.colorOptions[0] ?? "indigo"} />,
-};
+export const Loading: Story = { render: () => <TagsPage {...staticTagsProps} tags={[]} loading name="" color={tagsFixture.colorOptions[0] ?? "indigo"} /> };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {

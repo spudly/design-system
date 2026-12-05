@@ -39,13 +39,9 @@ function TabsDemo({ tabs }: { tabs: { value: string; label: string }[] }) {
   );
 }
 
-export const RecipeDetail: Story = {
-  render: () => <TabsDemo tabs={recipeTabs} />,
-};
+export const RecipeDetail: Story = { render: () => <TabsDemo tabs={recipeTabs} /> };
 
-export const AppNavigation: Story = {
-  render: () => <TabsDemo tabs={studyTabs} />,
-};
+export const AppNavigation: Story = { render: () => <TabsDemo tabs={studyTabs} /> };
 
 const studyLinkTabs = [
   { value: "verses", label: "My verses", href: "/verses" },

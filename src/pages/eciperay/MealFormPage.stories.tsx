@@ -2,8 +2,10 @@
 import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { mealFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { mealFormFixture } from "../shared/fixtures/mealFormFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
+import { formStoryOf, useServingsByRecipe } from "./mealFormStory.js";
 import {
   MealFormPage,
   type MealFormPageIngredient,
@@ -61,10 +63,8 @@ function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps
   const [selectedRecipes, setSelectedRecipes] = useState<MealFormPageRecipeOption[]>(
     initialSelectedRecipes ?? fixture.selectedRecipes,
   );
-  const [servingsByRecipeId, setServingsByRecipeId] = useState<Record<string, number>>(
+  const servings = useServingsByRecipe(
     initialServingsByRecipeId ?? fixture.servingsByRecipeId,
-  );
-  const [servingsToEatByRecipeId, setServingsToEatByRecipeId] = useState<Record<string, number>>(
     initialServingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
   );
   const [ingredients, setIngredients] = useState<MealFormPageIngredient[]>(
@@ -88,8 +88,8 @@ function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps
     onSearchTextChange: setSearchText,
     searchResults,
     selectedRecipes,
-    servingsByRecipeId,
-    servingsToEatByRecipeId,
+    servingsByRecipeId: servings.servingsByRecipeId,
+    servingsToEatByRecipeId: servings.servingsToEatByRecipeId,
     onSelectRecipe: (recipeId) => {
       const recipe = fixture.recipeOptions.find((option) => option.id === recipeId);
       if (recipe) {
@@ -101,12 +101,8 @@ function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps
     onRemoveRecipe: (recipeId) => {
       setSelectedRecipes((current) => current.filter((option) => option.id !== recipeId));
     },
-    onServingsChange: (recipeId, servings) => {
-      setServingsByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
-    onServingsToEatChange: (recipeId, servings) => {
-      setServingsToEatByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
+    onServingsChange: servings.onServingsChange,
+    onServingsToEatChange: servings.onServingsToEatChange,
     // Direct ingredients (#440): the section renders only for
     // stories that opt in by passing initial ingredients — the
     // harness wires the callbacks only then, mirroring a host
@@ -137,7 +133,11 @@ function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps
           },
         }
       : {}),
-    onSubmit: restOverrides.onSubmit ?? (() => { /* noop */ }),
+    onSubmit:
+      restOverrides.onSubmit ??
+      (() => {
+        /* noop */
+      }),
   };
 }
 
@@ -146,53 +146,35 @@ function Form(props: Partial<MealFormPageProps>) {
   return <MealFormPage footer={eciperayFooterFixture} {...formProps} />;
 }
 
-export const Default: Story = {
-  render: () => (
-    <>
-      <Form />
-    </>
-  ),
-};
+/** One story from form props (#979 tranche 4): every story below is the same Form render with different props. */
+function formStory(props: Partial<MealFormPageProps> = {}): Story {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- formStoryOf is generic over the form's props, not the page's Story type; the assertion bridges the two StoryObj instantiations
+  return formStoryOf(Form, props) as Story;
+}
 
-export const NoSelection: Story = {
-  render: () => (
-    <>
-      <Form selectedRecipes={[]} servingsByRecipeId={{}} servingsToEatByRecipeId={{}} searchText="" searchResults={[]} />
-    </>
-  ),
-};
+export const Default: Story = formStory();
+
+export const NoSelection: Story = formStory({
+  selectedRecipes: [],
+  servingsByRecipeId: {},
+  servingsToEatByRecipeId: {},
+  searchText: "",
+  searchResults: [],
+});
 
 /** The loading state (#874): the form's at-rest shape as
  * bones — heading, the title field's stack, the notes box,
  * the recipe picker's box, and the submit button's box —
  * while the meal the form edits is still resolving. */
-export const Loading: Story = {
-  render: () => (
-    <>
-      <Form loading />
-    </>
-  ),
-};
+export const Loading: Story = formStory({ loading: true });
 
-export const WithDirectIngredients: Story = {
-  render: () => (
-    <>
-      <Form
-        selectedRecipes={[]}
-        servingsByRecipeId={{}}
-        servingsToEatByRecipeId={{}}
-        searchText=""
-        searchResults={[]}
-        ingredients={mealFormFixture.ingredients}
-      />
-    </>
-  ),
-};
+export const WithDirectIngredients: Story = formStory({
+  selectedRecipes: [],
+  servingsByRecipeId: {},
+  servingsToEatByRecipeId: {},
+  searchText: "",
+  searchResults: [],
+  ingredients: mealFormFixture.ingredients,
+});
 
-export const SaveError: Story = {
-  render: () => (
-    <>
-      <Form error="Could not save the meal. Try again." />
-    </>
-  ),
-};
+export const SaveError: Story = formStory({ error: "Could not save the meal. Try again." });

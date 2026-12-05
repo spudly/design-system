@@ -50,8 +50,20 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
-import { FailingContent, loadShellRuntimeBase, PendingContent } from "../../../test/shellRuntime.js";
+import { loadVoiceRuntime } from "../../../test/ssrRuntime.js";
+import {
+  assertBannerNotice,
+  assertContentShellTree,
+  FailingContent,
+  loadShellRuntimeBase,
+  makeBannerTestData,
+  PendingContent,
+  renderShellToHtml as renderToHtml,
+  shellScreenChildren as screenChildren,
+  type ShellTestComponent,
+  type ShellTestElement,
+  type ShellTestRuntime,
+} from "../../../test/shellRuntime.js";
 
 void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
@@ -65,6 +77,7 @@ void test("AppShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type AppShellPageConsentBanner/);
   assert.match(types, /type AppShellPageInstallBanner/);
   assert.match(types, /type AppShellPageTabBar/);
+  assert.match(types, /type AppShellPageFeedbackBubble/);
 });
 
 void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
@@ -77,14 +90,7 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
     footer,
     children: <span>PAGE SURFACE</span>,
   });
-  assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell (#410)");
-  assert.equal(tree.props.scrollMode, "content");
-  assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
-  assert.equal(
-    (tree.props.children as TestElement).type,
-    ScreenContainer,
-    "the content renders inside the plain ScreenContainer (#547)",
-  );
+  assertContentShellTree(tree, { BigFooterShell, ScreenContainer }, footer);
 });
 
 void test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
@@ -109,40 +115,14 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  onPress: () => void;
-  onAccept: () => void;
-  onDecline: () => void;
-  onDismiss: () => void;
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: unknown;
-  key: string | null;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  BigFooterShell: unknown;
-  ScreenContainer: unknown;
+type TestElement = ShellTestElement;
+type TestComponent = ShellTestComponent;
+type TestRuntime = ShellTestRuntime<{
   AppShellPage: TestComponent;
   TabbedShellPage: TestComponent;
-  distViews: Record<string, unknown>;
-  distWidgets: Record<string, unknown>;
   VoiceProvider: (props: Record<string, unknown>) => ReactNode;
   fixtureVoice: { consentBannerView: { acceptLabel: string; declineLabel: string } };
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
@@ -164,13 +144,6 @@ function loadRuntime(): Promise<TestRuntime> {
   return runtimePromise;
 }
 
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  return screen.props.children as TestElement[];
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
 const sentinelNav = [
   {
     id: "home",
@@ -479,17 +452,13 @@ void test("notice (#765): absent by default; when present it forwards message + 
     children: <span>PAGE SURFACE</span>,
   });
   const noticeEl = screenChildren(withNotice)[2];
-  assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
-  assert.equal(
-    messageEl.type,
-    distViews.StatusMessage,
-    "the message renders through StatusMessage",
-  );
-  assert.equal(messageEl.props.message, "Your profile could not be loaded.");
-  assert.equal(actionEl.type, distWidgets.Button, "the notice action renders as a DS Button");
-  assert.equal(actionEl.props.children, "Try again");
-  assert.equal(actionEl.props.onPress, onPress, "the host callback is forwarded to the Button");
+  const actionEl = assertBannerNotice({
+    noticeEl,
+    widgets: distWidgets,
+    views: distViews,
+    message: "Your profile could not be loaded.",
+    onPress,
+  });
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
   const messageOnly = AppShellPage({
@@ -541,28 +510,7 @@ void test("banners (#879): absent by default; when present the shell renders the
   const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[4], null, "no consent banner data — no consent banner renders");
-  let accepts = 0;
-  let declines = 0;
-  let dismissals = 0;
-  const consentBanner = {
-    messageBeforeLink: "We use cookies as described in our",
-    linkLabel: "privacy policy",
-    linkHref: "/privacy",
-    messageAfterLink: ".",
-    onAccept: () => {
-      accepts += 1;
-    },
-    onDecline: () => {
-      declines += 1;
-    },
-  };
-  const installBanner = {
-    message: "Get the app for the best experience.",
-    links: [{ label: "App Store", href: "https://apps.example.test/install" }],
-    onDismiss: () => {
-      dismissals += 1;
-    },
-  };
+  const { consentBanner, installBanner, counts } = makeBannerTestData();
   const withBanners = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
     navItems: sentinelNav,
@@ -593,9 +541,52 @@ void test("banners (#879): absent by default; when present the shell renders the
   consentEl.props.onAccept();
   consentEl.props.onDecline();
   installEl.props.onDismiss();
-  assert.equal(accepts, 1, "the accept callback fires");
-  assert.equal(declines, 1, "the decline callback fires");
-  assert.equal(dismissals, 1, "the dismiss callback fires");
+  assert.equal(counts.accepts, 1, "the accept callback fires");
+  assert.equal(counts.declines, 1, "the decline callback fires");
+  assert.equal(counts.dismissals, 1, "the dismiss callback fires");
+});
+void test("feedback bubble (#1046): absent by default; when present the shell renders FeedbackBubbleView with the host data and form slot forwarded", async () => {
+  const { AppShellPage, distViews } = await loadRuntime();
+  const bare = AppShellPage({
+    brand: { label: "Eciperay", href: "/" },
+    navItems: sentinelNav,
+    activeItemId: "recipes",
+    children: <span>PAGE SURFACE</span>,
+  });
+  assert.equal(
+    screenChildren(bare)[6],
+    null,
+    "no feedback bubble data — no bubble renders",
+  );
+  let toggles = 0;
+  const form = <span>FEEDBACK FORM</span>;
+  const feedbackBubble = {
+    open: true,
+    onToggle: () => {
+      toggles += 1;
+    },
+    children: form,
+  };
+  const withBubble = AppShellPage({
+    brand: { label: "Eciperay", href: "/" },
+    navItems: sentinelNav,
+    activeItemId: "recipes",
+    feedbackBubble,
+    children: <span>PAGE SURFACE</span>,
+  });
+  const bubbleEl = screenChildren(withBubble)[6] as unknown as TestElement;
+  assert.equal(
+    bubbleEl.type,
+    distViews.FeedbackBubbleView,
+    "the feedback bubble renders through FeedbackBubbleView",
+  );
+  assert.deepEqual(
+    bubbleEl.props,
+    feedbackBubble,
+    "the bubble data, toggle, and form slot cross unchanged",
+  );
+  (bubbleEl.props as { onToggle: () => void }).onToggle();
+  assert.equal(toggles, 1, "the toggle callback fires");
 });
 void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
   const {

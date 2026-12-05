@@ -33,9 +33,7 @@ function PrefixedDemo() {
   );
 }
 
-export const Prefixed: Story = {
-  render: () => <PrefixedDemo />,
-};
+export const Prefixed: Story = { render: () => <PrefixedDemo /> };
 
 export const Plain: Story = {
   render: (args) => (

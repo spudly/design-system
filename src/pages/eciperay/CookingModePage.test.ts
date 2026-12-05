@@ -16,19 +16,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCode } from "../../../test/sourceRead.js";
+import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const page = readCode("src/pages/eciperay/CookingModePage.tsx");
 const stories = readCode("src/pages/eciperay/CookingModePage.stories.tsx");
 const pagesBarrel = readCode("src/pages/index.ts");
 
-function typeBlock(source: string, name: string) {
-  const start = source.indexOf(`export type ${name} = {`);
-  assert.ok(start !== -1, `${name} must be an exported object type`);
-  const end = source.indexOf("};", start);
-  assert.ok(end > start, `${name} must close`);
-  return source.slice(start, end);
-}
 
 void test("the cookLogForm prop and its types follow the #687 shape (#871)", () => {
   assert.match(

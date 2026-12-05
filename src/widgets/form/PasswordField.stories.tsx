@@ -37,14 +37,10 @@ function PasswordDemo({ defaultRevealed = false }: { defaultRevealed?: boolean }
 }
 
 /** Concealed (the default): the value is masked and the eye toggle offers to show it. */
-export const Concealed: Story = {
-  render: () => <PasswordDemo />,
-};
+export const Concealed: Story = { render: () => <PasswordDemo /> };
 
 /** Revealed: the value reads in plain text and the eye-off toggle offers to hide it. */
-export const Revealed: Story = {
-  render: () => <PasswordDemo defaultRevealed={true} />,
-};
+export const Revealed: Story = { render: () => <PasswordDemo defaultRevealed={true} /> };
 
 export const WithError: Story = {
   render: () => {

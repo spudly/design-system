@@ -21,6 +21,10 @@ import {
   type ConsentBannerViewProps,
 } from "../../views/shared/ConsentBannerView.js";
 import {
+  FeedbackBubbleView,
+  type FeedbackBubbleViewProps,
+} from "../../views/shared/FeedbackBubbleView.js";
+import {
   InstallBannerView,
   type InstallBannerViewProps,
 } from "../../views/shared/InstallBannerView.js";
@@ -94,6 +98,17 @@ import { TabBarView, type TabBarViewProps } from "../../views/shared/TabBarView.
  *   edge: install to the top, consent to the bottom), so there
  *   is no visual change. Omit a prop (or pass null) and that
  *   banner does not render.
+ * - Feedback bubble (#1046): the floating feedback bubble and
+ *   its panel render from this shell the same way — the host
+ *   passes the bubble's state as DATA plus its feedback form
+ *   as the slot (`feedbackBubble`: the bubble view's own prop
+ *   shape, whose `children` is the host's form). The gating
+ *   (shortcut enabled, consent, analytics key) and the open
+ *   state stay host-side; the view is NOT exported for hosts
+ *   to mount — the shell renders it internally, after the
+ *   content slot, so the #298 pages-only surface holds with
+ *   no view exceptions. Omit the prop (or pass null) and no
+ *   bubble renders.
  *
  * No styling props, no domain concepts: nav labels, hrefs, and
  * actions are caller data; nothing Eciperay- or
@@ -130,6 +145,9 @@ export type AppShellPageInstallBanner = InstallBannerViewProps;
 
 /** The bottom tab bar as data (#933): the TabBarView prop shape, aliased per the page-prop rule. */
 export type AppShellPageTabBar = TabBarViewProps;
+
+/** The feedback bubble as data + slot (#1046): the FeedbackBubbleView prop shape, aliased per the page-prop rule — its `children` slot carries the host's feedback form. */
+export type AppShellPageFeedbackBubble = FeedbackBubbleViewProps;
 
 export type AppShellPageProps = {
   /**
@@ -226,6 +244,17 @@ export type AppShellPageProps = {
    */
   tabBar?: AppShellPageTabBar | null;
   /**
+   * The floating feedback bubble as data + slot (#1046): when
+   * present, the shell renders FeedbackBubbleView itself after
+   * the content slot (the view pins itself to the viewport's
+   * bottom-right). The open state and toggle cross as data and
+   * a bare callback; the host's feedback form crosses as the
+   * prop shape's `children` slot. The gating that decides
+   * whether the bubble exists at all stays host-side — omit
+   * (or pass null) while it is gated off and no bubble renders.
+   */
+  feedbackBubble?: AppShellPageFeedbackBubble | null;
+  /**
    * The page footer (#410): caller-supplied BigFooter data, in
    * the standard shape every page takes. Omitted, no footer
    * band renders.
@@ -264,6 +293,7 @@ export function AppShellPage({
   consentBanner,
   installBanner,
   tabBar,
+  feedbackBubble,
   footer,
   onReload,
   contentKey,
@@ -301,6 +331,7 @@ export function AppShellPage({
         </LazySlot>
         {consentBanner ? <ConsentBannerView {...consentBanner} /> : null}
         {tabBar ? <TabBarView {...tabBar} /> : null}
+        {feedbackBubble ? <FeedbackBubbleView {...feedbackBubble} /> : null}
       </ScreenContainer>
     </BigFooterShell>
   );

@@ -52,8 +52,8 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { renderSsr } from "../../../test/ssrRuntime.js";
-import { loadShellRuntimeBase } from "../../../test/shellRuntime.js";
+import { renderedHeadings, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadShellRuntimeBase, makeBannerTestData } from "../../../test/shellRuntime.js";
 import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
@@ -217,20 +217,6 @@ function renderedAnchors(html: string) {
 }
 
 // [{ level, text }] for every rendered heading, in document order.
-function renderedHeadings(html: string) {
-  const headings = [];
-  const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
-  let match;
-  while ((match = pattern.exec(html)) !== null) {
-    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
-    const level = /aria-level="(\d)"/.exec(tag);
-    headings.push({
-      level: level ? Number(level[1]) : null,
-      text: match[1].trim(),
-    });
-  }
-  return headings;
-}
 void test("SSR: the three CTAs render as real anchor links with the props' hrefs and labels", async () => {
   const html = await renderLanding();
   const anchors = renderedAnchors(html);
@@ -327,27 +313,7 @@ void test("banners (#879): absent by default; when present the page renders the 
     0,
     "no install banner data — no install banner renders",
   );
-  let accepts = 0;
-  let dismissals = 0;
-  const consentBanner = {
-    messageBeforeLink: "We use cookies as described in our",
-    linkLabel: "privacy policy",
-    linkHref: "/privacy",
-    messageAfterLink: ".",
-    onAccept: () => {
-      accepts += 1;
-    },
-    onDecline: () => {
-      /* noop */
-    },
-  };
-  const installBanner = {
-    message: "Get the app for the best experience.",
-    links: [{ label: "App Store", href: "https://apps.example.test/install" }],
-    onDismiss: () => {
-      dismissals += 1;
-    },
-  };
+  const { consentBanner, installBanner, counts } = makeBannerTestData();
   const withBanners = LandingPage({ ...sentinelProps, consentBanner, installBanner });
   const consentEls = findAllByType(withBanners, consentModule.ConsentBannerView);
   const installEls = findAllByType(withBanners, installModule.InstallBannerView);
@@ -361,6 +327,6 @@ void test("banners (#879): absent by default; when present the page renders the 
   );
   consentEls[0].props.onAccept();
   installEls[0].props.onDismiss();
-  assert.equal(accepts, 1, "the accept callback fires");
-  assert.equal(dismissals, 1, "the dismiss callback fires");
+  assert.equal(counts.accepts, 1, "the accept callback fires");
+  assert.equal(counts.dismissals, 1, "the dismiss callback fires");
 });

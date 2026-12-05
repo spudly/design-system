@@ -5,13 +5,11 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Card } from "../../widgets/layout/Card.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { eciperayInstallBannerFixture } from "../shared/fixtures/eciperayInstallBannerFixture.js";
+import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBannerFixture.js";
 
-import {
-  AppShellPage,
-  type AppShellPageNavItem,
-  type AppShellPageProps,
-} from "./AppShellPage.js";
+import { AppShellPage, type AppShellPageNavItem, type AppShellPageProps } from "./AppShellPage.js";
 
 /**
  * Stories for AppShellPage (#437) — the routed app shell
@@ -66,29 +64,14 @@ const eciperayNav: AppShellPageNavItem[] = [
 
 const labelOnlyNav: AppShellPageNavItem[] = eciperayNav.map(({ kind: _kind, ...item }) => item);
 
-/** Consent banner data (#879): Eciperay's analytics-consent copy as the host passes it. */
-const consentBannerFixture = {
-  messageBeforeLink: "We use cookies and analytics as described in our",
-  linkLabel: "privacy policy",
-  linkHref: "/privacy",
-  messageAfterLink: ".",
-  onAccept: () => { /* noop */ },
-  onDecline: () => { /* noop */ },
-};
-
-/** Install banner data (#879): the mobile-app prompt as the host passes it. */
-const installBannerFixture = {
-  message: "Get the Eciperay app for the best cooking experience.",
-  links: [
-    { label: "Download on the App Store", href: "/get-the-app" },
-    { label: "Get it on Google Play", href: "/get-the-app" },
-  ],
-  onDismiss: () => { /* noop */ },
-};
-
-
 const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
-  { id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } },
+  {
+    id: "sign-out",
+    label: "Sign out",
+    onPress: () => {
+      /* noop */
+    },
+  },
 ];
 
 /**
@@ -115,8 +98,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
     activeItemId: extra.activeItemId ?? "recipes",
     children: children ?? <RecipesContent />,
   };
-  const { actions, footer, search, notice, consentBanner, installBanner, tabBar, onReload } =
-    extra;
+  const { actions, footer, search, notice, consentBanner, installBanner, tabBar, feedbackBubble, onReload } = extra;
   if (actions !== undefined) props.actions = actions;
   else if (!has("actions")) props.actions = signOutActions;
   if (footer !== undefined) props.footer = footer;
@@ -126,6 +108,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   if (consentBanner !== undefined) props.consentBanner = consentBanner;
   if (installBanner !== undefined) props.installBanner = installBanner;
   if (tabBar !== undefined) props.tabBar = tabBar;
+  if (feedbackBubble !== undefined) props.feedbackBubble = feedbackBubble;
   if (onReload !== undefined) props.onReload = onReload;
   return (
     <>
@@ -136,90 +119,109 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
 
 /** The Eciperay shell as the app renders it: icon nav, Recipes current, account action, footer. */
 export const Default: Story = {
-    render: () => renderShell(),
+  render: () => renderShell(),
 };
 
 /** Header search supplied (#542): the shell keeps the host's header search as DS chrome. */
 export const WithSearch: Story = {
-    render: () => renderShell({
-        search: {
-          label: "Search recipes",
-          placeholder: "Search recipes",
-          value: "soup",
-          onValueChange: () => { /* noop */ },
-          onSubmit: () => { /* noop */ },
+  render: () =>
+    renderShell({
+      search: {
+        label: "Search recipes",
+        placeholder: "Search recipes",
+        value: "soup",
+        onValueChange: () => {
+          /* noop */
         },
-      }),
+        onSubmit: () => {
+          /* noop */
+        },
+      },
+    }),
 };
 
 /** Nav items may omit the icon name — the label alone renders. */
 export const NoIcons: Story = {
-    render: () => renderShell({ navItems: labelOnlyNav, activeItemId: "home", actions: undefined }),
+  render: () => renderShell({ navItems: labelOnlyNav, activeItemId: "home", actions: undefined }),
 };
 
 /** The signed-out shell: header actions are links (Sign in / Create account navigate). */
 export const LinkActions: Story = {
-    render: () => renderShell({
-        activeItemId: "home",
-        actions: [
-          { id: "sign-in", label: "Sign in", href: "/sign-in" },
-          { id: "create-account", label: "Create account", href: "/sign-up" },
-        ],
-      }),
+  render: () =>
+    renderShell({
+      activeItemId: "home",
+      actions: [
+        { id: "sign-in", label: "Sign in", href: "/sign-in" },
+        { id: "create-account", label: "Create account", href: "/sign-up" },
+      ],
+    }),
 };
 
 /** No footer data supplied: no footer band renders and none is reserved. */
 export const NoFooter: Story = {
-    render: () => renderShell({ activeItemId: "meals", footer: undefined }),
+  render: () => renderShell({ activeItemId: "meals", footer: undefined }),
 };
 
 /** With a non-blocking notice (#765): message only, above the content. */
 export const WithNotice: Story = {
-    render: () => renderShell({ notice: { message: "Your profile could not be loaded." } }),
+  render: () => renderShell({ notice: { message: "Your profile could not be loaded." } }),
 };
 
 /** With a notice carrying a recovery action (#765): message plus a retry Button. */
 export const WithNoticeAction: Story = {
-    render: () => renderShell({
-        notice: {
-          message: "Your profile could not be loaded.",
-          action: { label: "Try again", onPress: () => { /* noop */ } },
+  render: () =>
+    renderShell({
+      notice: {
+        message: "Your profile could not be loaded.",
+        action: {
+          label: "Try again",
+          onPress: () => {
+            /* noop */
+          },
         },
-      }),
+      },
+    }),
 };
 
 /** Consent outstanding (#879): the shell renders the bottom-pinned consent banner itself. */
 export const WithConsentBanner: Story = {
-    render: () => renderShell({ consentBanner: consentBannerFixture }),
+  render: () => renderShell({ consentBanner: shellConsentBannerFixture }),
 };
 
 /** Install prompt not yet dismissed (#879): the shell renders the top-pinned install banner itself. */
 export const WithInstallBanner: Story = {
-    render: () => renderShell({ installBanner: installBannerFixture }),
+  render: () => renderShell({ installBanner: eciperayInstallBannerFixture }),
 };
 
 /** Both banners visible (#879): the install banner pins to the top, the consent banner to the bottom. */
 export const WithBanners: Story = {
-    render: () => renderShell({ consentBanner: consentBannerFixture, installBanner: installBannerFixture }),
+  render: () =>
+    renderShell({
+      consentBanner: shellConsentBannerFixture,
+      installBanner: eciperayInstallBannerFixture,
+    }),
 };
 
 /** Native tab bar (#933): the shell renders the bottom tab bar itself from the tabBar data. */
 export const WithTabBar: Story = {
-    render: () => renderShell({
-        actions: undefined,
-        tabBar: {
-          tabs: [
-            { id: "home", label: "Home" },
-            { id: "recipes", label: "Recipes" },
-            { id: "meals", label: "Meals" },
-            { id: "add", label: "Add" },
-            { id: "profile", label: "Profile" },
-          ],
-          activeTabId: "recipes",
-          onTabSelect: () => { /* noop */ },
-          label: "Eciperay sections",
+  render: () =>
+    renderShell({
+      actions: undefined,
+      tabBar: {
+        tabs: [
+          { id: "home", label: "Home" },
+          { id: "recipes", label: "Recipes" },
+          { id: "meals", label: "Meals" },
+          { id: "add", label: "Add" },
+          { id: "profile", label: "Profile" },
+        ],
+        activeTabId: "recipes",
+        onTabSelect: () => {
+          /* noop */
         },
-      }),
+        label: "Eciperay sections",
+      },
+    }),
 };
 
 /** A child that fails the way a rejected lazy chunk import does. */
@@ -233,12 +235,18 @@ function FailingContent(): never {
  * the surface; the shell stays usable around it.
  */
 export const ChunkFailedContent: Story = {
-    render: () => renderShell(
-        // A no-op reload in Storybook so the fallback stays on
-        // screen for inspection instead of reloading the page.
-        { actions: undefined, onReload: () => { /* noop */ } },
-        <FailingContent />,
-      ),
+  render: () =>
+    renderShell(
+      // A no-op reload in Storybook so the fallback stays on
+      // screen for inspection instead of reloading the page.
+      {
+        actions: undefined,
+        onReload: () => {
+          /* noop */
+        },
+      },
+      <FailingContent />,
+    ),
 };
 
 /**
@@ -255,7 +263,11 @@ function ContextualHeaderDemo() {
       contextualHeader={{
         title: "Recipe",
         back: { href: "/recipes" },
-        share: { onPress: () => { /* noop */ } },
+        share: {
+          onPress: () => {
+            /* noop */
+          },
+        },
         favorite: {
           isFavorite,
           onPress: () => {
@@ -270,9 +282,7 @@ function ContextualHeaderDemo() {
   );
 }
 
-export const ContextualHeader: Story = {
-  render: () => <ContextualHeaderDemo />,
-};
+export const ContextualHeader: Story = { render: () => <ContextualHeaderDemo /> };
 
 /** The contextual header with the favorite already on (host state in). */
 export const ContextualHeaderFavorited: Story = {
@@ -281,9 +291,22 @@ export const ContextualHeaderFavorited: Story = {
       <AppShellPage
         contextualHeader={{
           title: "Recipe",
-          back: { onPress: () => { /* noop */ } },
-          share: { onPress: () => { /* noop */ } },
-          favorite: { isFavorite: true, onPress: () => { /* noop */ } },
+          back: {
+            onPress: () => {
+              /* noop */
+            },
+          },
+          share: {
+            onPress: () => {
+              /* noop */
+            },
+          },
+          favorite: {
+            isFavorite: true,
+            onPress: () => {
+              /* noop */
+            },
+          },
         }}
         footer={eciperayFooterFixture}
       >
@@ -291,4 +314,28 @@ export const ContextualHeaderFavorited: Story = {
       </AppShellPage>
     </>
   ),
+};
+
+/** Stateful shell carrying the feedback bubble (#1046): the open state lives here the way it lives host-side in the app. */
+function ShellWithFeedbackBubble({ initiallyOpen }: { initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  return renderShell({
+    feedbackBubble: {
+      open,
+      onToggle: () => {
+        setOpen((current) => !current);
+      },
+      children: <Text>The host&apos;s feedback form renders here.</Text>,
+    },
+  });
+}
+
+/** Feedback bubble closed (#1046): the shell renders the floating bubble itself; the host supplies only the form slot and open state. */
+export const WithFeedbackBubble: Story = {
+  render: () => <ShellWithFeedbackBubble initiallyOpen={false} />,
+};
+
+/** Feedback bubble open (#1046): the panel renders the host's form inside the shell-owned chrome. */
+export const WithFeedbackBubbleOpen: Story = {
+  render: () => <ShellWithFeedbackBubble initiallyOpen={true} />,
 };

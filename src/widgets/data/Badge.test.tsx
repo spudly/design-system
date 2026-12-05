@@ -41,34 +41,25 @@ import type { ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  loadSsrComponentRuntime,
+  renderSsr,
+  type SsrComponentRuntime,
+} from "../../../test/ssrRuntime.js";
 
 // Runtime imports are lazy (inside the SSR tests) so the
 // export checks above still run and report when the build
 // output is missing or broken.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type TestRuntime = {
-  React: { createElement: unknown };
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
+type TestRuntime = SsrComponentRuntime<{
   Badge: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      Badge: dist.Badge as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    Badge: dist.Badge as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

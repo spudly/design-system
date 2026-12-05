@@ -48,18 +48,23 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { readCode } from "./sourceRead.js";
+import { collectFiles, readCode } from "./sourceRead.js";
 import { legalDocumentChrome, publicRecipeReadyFixture } from "./pageFixtures.js";
-import { loadSsrCore } from "./ssrRuntime.js";
+import { loadSsrCore , renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const sourceFiles = (dir: string): string[] =>
+  collectFiles(
+    dir,
+    (name) => /\.tsx?$/.test(name) && !name.endsWith(".test.ts") && !name.endsWith(".test.tsx"),
+  );
 
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
@@ -106,20 +111,7 @@ void test("no other source file adds a landmark role — no duplicates inside th
     // recipe surface now the frame page is retired.
     join(srcDir, "widgets", "layout", "MainLandmark.tsx"),
   ]);
-  function files(dir: string): string[] {
-    return readdirSync(dir, {
-      withFileTypes: true,
-    }).flatMap((entry) => {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) return files(path);
-      return /\.tsx?$/.test(entry.name) &&
-        !entry.name.endsWith(".test.ts") &&
-        !entry.name.endsWith(".test.tsx")
-        ? [path]
-        : [];
-    });
-  }
-  for (const file of files(srcDir)) {
+  for (const file of sourceFiles(srcDir)) {
     if (owners.has(file)) continue;
     const code = readCode(file.slice(root.length + 1));
     assert.ok(
@@ -155,7 +147,7 @@ function loadRuntime(): Promise<Runtime> {
       (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     const { RecipeDetailPage } =
       (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
-    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<
+    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<
       string,
       unknown
     >;
@@ -180,26 +172,7 @@ function loadRuntime(): Promise<Runtime> {
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { React, renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  // #539: compositions under test can contain voice-reading widgets
-  // (the recipe page's overview panel); supply the fixture voice
-  // the same way the whole-page-flow helper does.
-  const { VoiceProvider } = (await import("../dist/voice/index.js")) as {
-    VoiceProvider: TestComponent;
-  };
-  const { fixtureVoice } = (await import("../dist/voice/fixtures.js")) as {
-    fixtureVoice: unknown;
-  };
-  const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {inner}
-    </TamaguiProvider>,
-  );
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  return renderSsr(element, { voice: true, stripStyle: true });
 }
 function countRole(html: string, role: string) {
   return (html.match(new RegExp(`role="${role}"`, "g")) ?? []).length;

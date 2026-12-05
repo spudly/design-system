@@ -1014,7 +1014,7 @@ function DetailsPanel({
   // font-dependent sizes. Do not reintroduce text glyphs or
   // hand-drawn icons for these: icons come from src/icons (see
   // that module's header).
-  const showLifecycle = lifecycle !== undefined && lifecycle !== null && lifecycle.isEditable;
+  const showLifecycle = lifecycle?.isEditable;
   // The sections render from their data props (#438 Part 3).
   const sharingControls = sharing ? <RecipeSharingView {...sharing} /> : null;
   const comments = commentsData ? <RecipeCommentsView {...commentsData} /> : null;

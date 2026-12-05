@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { Text } from "../../widgets/data/Text.js";
 
 import { ResetPasswordPage } from "./ResetPasswordPage.js";
@@ -48,10 +48,6 @@ function Interactive({ initialLoading = false }: { initialLoading?: boolean }) {
   );
 }
 
-export const Filled: Story = {
-  render: () => <Interactive />,
-};
+export const Filled: Story = { render: () => <Interactive /> };
 
-export const Loading: Story = {
-  render: () => <Interactive initialLoading />,
-};
+export const Loading: Story = { render: () => <Interactive initialLoading /> };

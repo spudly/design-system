@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
 
 
@@ -275,9 +275,7 @@ export const WithLeadImage: Story = {
   render: () => <RecipesPageDemo withLeadImage />,
 };
 
-export const Filtered: Story = {
-  render: () => <RecipesPageDemo initialSearch="chicken" />,
-};
+export const Filtered: Story = { render: () => <RecipesPageDemo initialSearch="chicken" /> };
 
 export const Empty: Story = {
   // Both sections empty: each collapses to its own empty state

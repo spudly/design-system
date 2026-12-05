@@ -1,10 +1,12 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { Card } from "../../widgets/layout/Card.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
+import { memorizeInstallBannerFixture } from "../shared/fixtures/memorizeInstallBannerFixture.js";
+import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBannerFixture.js";
 
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage.js";
 
@@ -132,24 +134,32 @@ export const IconTabs: Story = {
 /** A child that suspends the way a pending lazy chunk does. */
 function PendingContent(): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-  throw new Promise(() => { /* noop */ });
+  throw new Promise(() => {
+    /* noop */
+  });
 }
 
 /** The active tab's chunk is still loading: the slot shows the DS loading state. */
+function shellTabs(searchContent: ReactNode) {
+  return [
+    { id: "verses", label: "My verses", content: <VersesContent /> },
+    { id: "search", label: "Search", content: searchContent },
+    { id: "review", label: "Review", content: <ReviewContent /> },
+    { id: "settings", label: "Settings", content: <SettingsContent /> },
+  ];
+}
+
 export const LoadingTabContent: Story = {
   render: () => (
     <>
       <TabbedShellPage
         title="Memorize"
         tabsLabel="Memorize sections"
-        tabs={[
-          { id: "verses", label: "My verses", content: <VersesContent /> },
-          { id: "search", label: "Search", content: <PendingContent /> },
-          { id: "review", label: "Review", content: <ReviewContent /> },
-          { id: "settings", label: "Settings", content: <SettingsContent /> },
-        ]}
+        tabs={shellTabs(<PendingContent />)}
         activeTabId="search"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -171,17 +181,16 @@ export const ChunkFailedTabContent: Story = {
       <TabbedShellPage
         title="Memorize"
         tabsLabel="Memorize sections"
-        tabs={[
-          { id: "verses", label: "My verses", content: <VersesContent /> },
-          { id: "search", label: "Search", content: <FailingContent /> },
-          { id: "review", label: "Review", content: <ReviewContent /> },
-          { id: "settings", label: "Settings", content: <SettingsContent /> },
-        ]}
+        tabs={shellTabs(<FailingContent />)}
         activeTabId="search"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         // A no-op reload in Storybook so the fallback stays on
         // screen for inspection instead of reloading the page.
-        onReload={() => { /* noop */ }}
+        onReload={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -199,7 +208,9 @@ export const DrillOpen: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId={null}
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
       >
         <SectionCard title="Drill — Alma 37:37">
           <Text variant="verse">
@@ -220,7 +231,9 @@ export const WithNotice: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         notice={{ message: "Your verses could not be refreshed." }}
       />
     </>
@@ -236,34 +249,21 @@ export const WithNoticeAction: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         notice={{
           message: "Your verses could not be refreshed.",
-          action: { label: "Try again", onPress: () => { /* noop */ } },
+          action: {
+            label: "Try again",
+            onPress: () => {
+              /* noop */
+            },
+          },
         }}
       />
     </>
   ),
-};
-
-/** Consent banner data (#879): the analytics-consent copy as the host passes it. */
-const consentBannerFixture = {
-  messageBeforeLink: "We use cookies and analytics as described in our",
-  linkLabel: "privacy policy",
-  linkHref: "/privacy",
-  messageAfterLink: ".",
-  onAccept: () => { /* noop */ },
-  onDecline: () => { /* noop */ },
-};
-
-/** Install banner data (#879): the mobile-app prompt as the host passes it. */
-const installBannerFixture = {
-  message: "Get the Memorize app for daily review reminders.",
-  links: [
-    { label: "Download on the App Store", href: "/get-the-app" },
-    { label: "Get it on Google Play", href: "/get-the-app" },
-  ],
-  onDismiss: () => { /* noop */ },
 };
 
 /** Consent outstanding (#879): the shell renders the bottom-pinned consent banner itself. */
@@ -275,8 +275,10 @@ export const WithConsentBanner: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
-        consentBanner={consentBannerFixture}
+        onTabSelect={() => {
+          /* noop */
+        }}
+        consentBanner={shellConsentBannerFixture}
       />
     </>
   ),
@@ -291,8 +293,10 @@ export const WithInstallBanner: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
-        installBanner={installBannerFixture}
+        onTabSelect={() => {
+          /* noop */
+        }}
+        installBanner={memorizeInstallBannerFixture}
       />
     </>
   ),

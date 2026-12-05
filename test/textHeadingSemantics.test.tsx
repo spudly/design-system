@@ -35,7 +35,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { loadSsrComponentRuntime, renderSsr, type SsrComponentRuntime } from "./ssrRuntime.js";
 
 void test("Text defaults heading variants to the header role with a level (#256)", () => {
   const source = readCode("src/widgets/data/Text.tsx");
@@ -74,30 +74,17 @@ void test("the translator passes aria-level on web and drops it on native (#256)
 // source-scan tests above still run when the build output is missing.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
+type TestRuntime = SsrComponentRuntime<{
   Text: TestComponent;
   SectionHeading: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      Text: dist.Text as TestComponent,
-      SectionHeading: dist.SectionHeading as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    Text: dist.Text as TestComponent,
+    SectionHeading: dist.SectionHeading as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

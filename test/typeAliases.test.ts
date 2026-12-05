@@ -200,7 +200,8 @@ export function findInterfaceDeclarations(code: string) {
   const blanked = blankNonCode(code);
   const found: { name: string; index: number }[] = [];
   for (const match of blanked.matchAll(DECLARATION)) {
-    found.push({ name: match[1] as string, index: match.index });
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
+    found.push({ name: match[1]!, index: match.index });
   }
   return found;
 }

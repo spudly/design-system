@@ -36,7 +36,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, buttonAttrs} from "../../../test/ssrRuntime.js";
 
 void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const distRuntime = await loadInternalDist();
@@ -55,13 +55,6 @@ type ViewFn = (props: Record<string, unknown>) => unknown;
 async function renderView(props: Record<string, unknown>): Promise<string> {
   const { h, dist } = await loadSsrCore();
   return renderSsr(h(dist.RecipeImageView as ViewFn, props), { voice: true });
-}
-function buttonAttrs(html: string, label: string): string {
-  const idx = html.indexOf(label);
-  assert.ok(idx !== -1, `the "${label}" button renders`);
-  const start = html.lastIndexOf("<button", idx);
-  const end = html.indexOf(">", start);
-  return html.slice(start, end);
 }
 const baseProps = {
   onPickImageRequest: () => {

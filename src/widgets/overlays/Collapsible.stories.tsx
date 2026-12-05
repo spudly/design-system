@@ -55,6 +55,4 @@ function InteractiveDemo() {
   );
 }
 
-export const Interactive: Story = {
-  render: () => <InteractiveDemo />,
-};
+export const Interactive: Story = { render: () => <InteractiveDemo /> };

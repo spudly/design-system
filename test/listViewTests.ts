@@ -15,9 +15,9 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
-/** The built-surface pin: the list stays internal, the row is public (#671). */
+/** The built-surface pin: both views stay internal (#1046 removed the #671 root exception). */
 export function testListViewsShipInBuiltSurface(listName: string, rowName: string): void {
-  void test("the views ship in the built surface; the list stays internal, the row is public (#671)", async () => {
+  void test("the views ship in the built surface; both stay internal (#1046)", async () => {
     const distRuntime = await loadInternalDist();
     assert.equal(typeof distRuntime[listName], "function");
     assert.equal(typeof distRuntime[rowName], "function");
@@ -28,10 +28,10 @@ export function testListViewsShipInBuiltSurface(listName: string, rowName: strin
       new RegExp(String.raw`\b${listName}\b`),
       "the list view stays off the public surface",
     );
-    assert.match(
+    assert.doesNotMatch(
       rootTypes,
       new RegExp(String.raw`\b${rowName}\b`),
-      "the row view is exported from the package root (#671)",
+      "the row view stays off the public surface — the #671 root exception is removed",
     );
   });
 }
@@ -80,3 +80,29 @@ export function registerDragHandleTests(
   });
 }
 
+
+/** The empty-list and no-intents tests both list views share verbatim (#979 final tranche). */
+export function registerEmptyAndIntentsTests(
+  renderList: (props: Record<string, unknown>) => Promise<string>,
+  baseProps: Record<string, unknown>,
+  rows: unknown,
+  labels: { emptyLine: string; removeLabel: string; firstRowText: string },
+): void {
+  void test("empty list: the empty line renders and the add action stays", async () => {
+    const html = await renderList({
+      ...baseProps,
+      rows: [],
+    });
+    assert.ok(html.includes(labels.emptyLine), "the empty line renders");
+    assert.ok(html.includes("+ Add"), "the add action renders");
+    assert.ok(!html.includes(labels.removeLabel), "no rows render");
+  });
+  void test("no intents: no add or remove actions render", async () => {
+    const html = await renderList({
+      rows,
+    });
+    assert.ok(!html.includes("+ Add"), "no add action without its intent");
+    assert.ok(!html.includes(labels.removeLabel), "no remove actions without their intent");
+    assert.ok(html.includes(labels.firstRowText), "the rows still render");
+  });
+}

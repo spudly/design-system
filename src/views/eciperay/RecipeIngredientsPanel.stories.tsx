@@ -57,35 +57,10 @@ function IngredientsDemo({
   );
 }
 
-export const Default: Story = {
-  render: () => (
-    <YStack width={640} maxWidth="100%">
-      <IngredientsDemo
-        initial={{
-          ingredients: [
-            { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
-            { id: "garlic", label: "4 garlic cloves, minced" },
-            { id: "cream", label: "1 cup heavy cream", isMissing: true },
-            { id: "parmesan", label: "1/2 cup Parmesan cheese, grated", isOptional: true },
-          ],
-          onIngredientPress: () => { /* noop */ },
-          substitutions: [
-            {
-              ingredient: "Heavy cream",
-              suggestions: "Half-and-half, evaporated milk, or coconut cream",
-            },
-          ],
-        }}
-      />
-    </YStack>
-  ),
-};
-
-const LOADING_VIEW: RecipeIngredientsPanelView = {
-  servings: 4,
-  onServingsChange: () => { /* noop */ },
-  scaleValue: "1",
-  onScaleChange: () => { /* noop */ },
+const PANEL_VIEW: Omit<
+  RecipeIngredientsPanelView,
+  "servings" | "onServingsChange" | "scaleValue" | "onScaleChange"
+> = {
   ingredients: [
     { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
     { id: "garlic", label: "4 garlic cloves, minced" },
@@ -99,6 +74,22 @@ const LOADING_VIEW: RecipeIngredientsPanelView = {
       suggestions: "Half-and-half, evaporated milk, or coconut cream",
     },
   ],
+};
+
+export const Default: Story = {
+  render: () => (
+    <YStack width={640} maxWidth="100%">
+      <IngredientsDemo initial={PANEL_VIEW} />
+    </YStack>
+  ),
+};
+
+const LOADING_VIEW: RecipeIngredientsPanelView = {
+  servings: 4,
+  onServingsChange: () => { /* noop */ },
+  scaleValue: "1",
+  onScaleChange: () => { /* noop */ },
+  ...PANEL_VIEW,
 };
 
 export const Loading: Story = {

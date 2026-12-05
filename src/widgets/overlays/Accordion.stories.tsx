@@ -25,13 +25,9 @@ const faqSections: AccordionItem[] = [
   { value: "help", title: "Where can I get help?", content: <Text>{CONTENT}</Text> },
 ];
 
-export const Default: Story = {
-  render: () => <Accordion sections={faqSections} />,
-};
+export const Default: Story = { render: () => <Accordion sections={faqSections} /> };
 
-export const FirstOpen: Story = {
-  render: () => <Accordion sections={faqSections} defaultOpenValue="what" />,
-};
+export const FirstOpen: Story = { render: () => <Accordion sections={faqSections} defaultOpenValue="what" /> };
 
 function ControlledDemo() {
   const [openValue, setOpenValue] = useState<string | null>("how");
@@ -43,9 +39,7 @@ function ControlledDemo() {
   );
 }
 
-export const Controlled: Story = {
-  render: () => <ControlledDemo />,
-};
+export const Controlled: Story = { render: () => <ControlledDemo /> };
 
 export const SingleSection: Story = {
   render: () => (

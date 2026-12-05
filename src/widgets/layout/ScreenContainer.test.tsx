@@ -47,7 +47,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
 void test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
@@ -133,29 +133,21 @@ void test("the container resolves the caller's gap over its own 16px default (#2
 // Runtime imports are lazy (inside the SSR tests) so the source scan
 // above still runs and reports when the build output is missing or
 // broken, instead of the whole file failing at import time.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   eciperayTheme: unknown;
   applyPageBackgroundToBody: (color: string) => () => void;
   ScreenContainer: import("react").ComponentType<Record<string, unknown>>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const bodyModule = (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
-      string,
-      unknown
-    >;
+    const bodyModule =
+      (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
+        string,
+        unknown
+      >;
     return {
       React,
       renderToString,
@@ -180,11 +172,21 @@ function declarationsFor(html: string, className: string) {
   return match ? match[1] : "";
 }
 
-/** The gap value (e.g. "16px") the named element's classes generate, or null. */
-function renderedGap(html: string, elementName: string) {
+/** The class names the named rendered element carries. */
+function elementClasses(html: string, elementName: string): string[] {
   const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
   assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
-  for (const className of element[1].split(/\s+/)) {
+  return element[1].split(/\s+/);
+}
+
+/** Every CSS rule block generated for one class in the SSR style block. */
+function classBlocks(html: string, className: string): string[] {
+  return html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
+}
+
+/** The gap value (e.g. "16px") the named element's classes generate, or null. */
+function renderedGap(html: string, elementName: string) {
+  for (const className of elementClasses(html, elementName)) {
     const declarations = declarationsFor(html, className);
     const gap = declarations.match(/(?:^|;)gap:([\d.]+px)/);
     if (gap) return gap[1];
@@ -203,14 +205,11 @@ async function renderShell(props: Record<string, unknown> | null) {
 }
 /** The flex declaration (e.g. "1 0px") the named element's classes generate, or null. */
 function renderedFlex(html: string, elementName: string) {
-  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
-  assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
-  for (const className of element[1].split(/\s+/)) {
+  for (const className of elementClasses(html, elementName)) {
     // Tamagui emits one rule block per declaration group under the
     // same class, so scan every block for this class, not just the
     // first (declarationsFor returns the first block only).
-    const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
-    for (const block of blocks) {
+    for (const block of classBlocks(html, className)) {
       const flex = /\{flex:([^;}]+)/.exec(block);
       if (flex) return flex[1];
     }
@@ -258,11 +257,8 @@ void test("SSR: the auth shell's capped column carries the 16px gap with no call
 
 /** The background-color value (e.g. "#fbf4e8") the named element's classes generate, or null. */
 function renderedBackground(html: string, elementName: string) {
-  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
-  assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
-  for (const className of element[1].split(/\s+/)) {
-    const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
-    for (const block of blocks) {
+  for (const className of elementClasses(html, elementName)) {
+    for (const block of classBlocks(html, className)) {
       const bg = /\{[^}]*background-color:([^;}]+)/.exec(block);
       if (bg) return bg[1];
     }
@@ -272,12 +268,9 @@ function renderedBackground(html: string, elementName: string) {
 
 /** Every min-height value the named element's classes generate. */
 function renderedMinHeights(html: string, elementName: string) {
-  const element = new RegExp(`<div name="${elementName}" class="([^"]*)"`).exec(html);
-  assert.ok(element, `expected a rendered element named ${elementName} in: ${html.slice(-600)}`);
   const values: string[] = [];
-  for (const className of element[1].split(/\s+/)) {
-    const blocks = html.match(new RegExp(String.raw`\.${className}\{[^}]*\}`, "g")) ?? [];
-    for (const block of blocks) {
+  for (const className of elementClasses(html, elementName)) {
+    for (const block of classBlocks(html, className)) {
       const mh = /min-height:([^;}]+)/.exec(block);
       if (mh) values.push(mh[1]);
     }
@@ -333,7 +326,11 @@ void test("the body paint sets the body element's background and restores the pr
       "the page background is applied to the body element itself (#971)",
     );
     restore();
-    assert.equal(body.style.backgroundColor, "rgb(1, 2, 3)", "unmount restores the prior body background");
+    assert.equal(
+      body.style.backgroundColor,
+      "rgb(1, 2, 3)",
+      "unmount restores the prior body background",
+    );
   } finally {
     globalRef.document = previousDocument;
   }

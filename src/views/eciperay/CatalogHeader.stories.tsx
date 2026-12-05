@@ -27,13 +27,9 @@ function HeaderDemo({ loading = false }: { loading?: boolean }) {
   );
 }
 
-export const Default: Story = {
-  render: () => <HeaderDemo />,
-};
+export const Default: Story = { render: () => <HeaderDemo /> };
 
-export const Loading: Story = {
-  render: () => <HeaderDemo loading />,
-};
+export const Loading: Story = { render: () => <HeaderDemo loading /> };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {

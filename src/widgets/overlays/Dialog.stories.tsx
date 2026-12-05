@@ -49,9 +49,7 @@ function DialogDemo() {
   );
 }
 
-export const Interactive: Story = {
-  render: () => <DialogDemo />,
-};
+export const Interactive: Story = { render: () => <DialogDemo /> };
 
 export const WithoutActions: Story = {
   render: () => {
@@ -116,6 +114,4 @@ function NestedDialogsDemo() {
   );
 }
 
-export const NestedDialogs: Story = {
-  render: () => <NestedDialogsDemo />,
-};
+export const NestedDialogs: Story = { render: () => <NestedDialogsDemo /> };

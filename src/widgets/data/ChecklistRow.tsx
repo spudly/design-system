@@ -12,7 +12,7 @@ const StyledCheckbox = styled(TamaguiCheckbox, {
 
   width: tokens.spacing[6],
   height: tokens.spacing[6],
-  borderRadius: tokens.radii.sm,
+  borderRadius: "$radiusSm",
   borderWidth: 2,
   // Visual direction (#713): the box is unfilled in both states with
   // a $primary outline in both states — no fill, no outline change;

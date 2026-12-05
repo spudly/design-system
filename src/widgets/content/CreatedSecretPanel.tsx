@@ -37,7 +37,7 @@ export function CreatedSecretPanel({
   return (
     <Col py="l">
       <Col
-        borderRadius={tokens.radii.md}
+        borderRadius="$radiusMd"
         borderWidth={1}
         borderColor={tokens.colors.warning.warning4}
         backgroundColor={tokens.colors.warning.warning1}
@@ -51,7 +51,7 @@ export function CreatedSecretPanel({
         >
           {title}
         </Text>
-        <Col borderRadius={tokens.radii.sm} backgroundColor="$surface" p="m">
+        <Col borderRadius="$radiusSm" backgroundColor="$surface" p="m">
           <Text
             userSelect="text"
             color={tokens.colors.gray.gray10}

@@ -40,11 +40,20 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { renderSsr } from "../../../test/ssrRuntime.js";
-import { FailingContent, loadShellRuntimeBase, PendingContent } from "../../../test/shellRuntime.js";
+import {
+  assertBannerNotice,
+  assertContentShellTree,
+  FailingContent,
+  loadShellRuntimeBase,
+  makeBannerTestData,
+  PendingContent,
+  renderShellToHtml as renderToHtml,
+  shellScreenChildren as screenChildren,
+  type ShellTestComponent,
+  type ShellTestElement,
+  type ShellTestRuntime,
+} from "../../../test/shellRuntime.js";
 
 const onTabSelect = () => {
   /* noop */
@@ -74,49 +83,17 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
     },
     footer,
   });
-  assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell (#410)");
-  assert.equal(tree.props.scrollMode, "content");
-  assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
-  assert.equal(
-    (tree.props.children as TestElement).type,
-    ScreenContainer,
-    "the content renders inside the plain ScreenContainer (#547)",
-  );
+  assertContentShellTree(tree, { BigFooterShell, ScreenContainer }, footer);
 });
 
 // Runtime imports are lazy, like LandingPage.test.ts: the page
 // is loaded from its own module (the pages barrel is not
 // Node-importable).
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  onPress: () => void;
-  onAccept: () => void;
-  onDismiss: () => void;
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: unknown;
-  key: string | null;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  BigFooterShell: unknown;
-  ScreenContainer: unknown;
+type TestElement = ShellTestElement;
+type TestComponent = ShellTestComponent;
+type TestRuntime = ShellTestRuntime<{
   TabbedShellPage: TestComponent;
-  distViews: Record<string, unknown>;
-  distWidgets: Record<string, unknown>;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
@@ -130,13 +107,6 @@ function loadRuntime(): Promise<TestRuntime> {
     } as TestRuntime;
   })();
   return runtimePromise;
-}
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  return screen.props.children as TestElement[];
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
 }
 const sentinelTabs = (_React: unknown) => [
   {
@@ -356,17 +326,13 @@ void test("notice (#765): absent by default; when present it forwards message + 
     },
   });
   const noticeEl = screenChildren(withNotice)[3];
-  assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
-  assert.equal(
-    messageEl.type,
-    distViews.StatusMessage,
-    "the message renders through StatusMessage",
-  );
-  assert.equal(messageEl.props.message, "Your verses could not be refreshed.");
-  assert.equal(actionEl.type, distWidgets.Button, "the notice action renders as a DS Button");
-  assert.equal(actionEl.props.children, "Try again");
-  assert.equal(actionEl.props.onPress, onPress, "the host callback is forwarded to the Button");
+  const actionEl = assertBannerNotice({
+    noticeEl,
+    widgets: distWidgets,
+    views: distViews,
+    message: "Your verses could not be refreshed.",
+    onPress,
+  });
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
 });
@@ -409,27 +375,7 @@ void test("banners (#879): absent by default; when present the shell renders the
   const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[5], null, "no consent banner data — no consent banner renders");
-  let accepts = 0;
-  let dismissals = 0;
-  const consentBanner = {
-    messageBeforeLink: "We use cookies as described in our",
-    linkLabel: "privacy policy",
-    linkHref: "/privacy",
-    messageAfterLink: ".",
-    onAccept: () => {
-      accepts += 1;
-    },
-    onDecline: () => {
-      /* noop */
-    },
-  };
-  const installBanner = {
-    message: "Get the app for the best experience.",
-    links: [{ label: "App Store", href: "https://apps.example.test/install" }],
-    onDismiss: () => {
-      dismissals += 1;
-    },
-  };
+  const { consentBanner, installBanner, counts } = makeBannerTestData();
   const withBanners = TabbedShellPage({
     title: "Memorize",
     tabs: sentinelTabs(React),
@@ -459,6 +405,6 @@ void test("banners (#879): absent by default; when present the shell renders the
   assert.deepEqual(children[5].props, consentBanner, "the consent banner data crosses unchanged");
   children[5].props.onAccept();
   children[0].props.onDismiss();
-  assert.equal(accepts, 1, "the accept callback fires");
-  assert.equal(dismissals, 1, "the dismiss callback fires");
+  assert.equal(counts.accepts, 1, "the accept callback fires");
+  assert.equal(counts.dismissals, 1, "the dismiss callback fires");
 });

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { mealPlanFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { mealPlanFormFixture } from "../shared/fixtures/mealPlanFormFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
+import { formStoryOf, useServingsByRecipe } from "./mealFormStory.js";
 import {
   MealPlanFormPage,
   type MealPlanFormPageEntryOption,
@@ -67,10 +69,8 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
   const [quantityByKey, setQuantityByKey] = useState<Record<string, number>>(
     initialQuantityByKey ?? fixture.quantityByKey,
   );
-  const [servingsByRecipeId, setServingsByRecipeId] = useState<Record<string, number>>(
+  const servings = useServingsByRecipe(
     initialServingsByRecipeId ?? fixture.servingsByRecipeId,
-  );
-  const [servingsToEatByRecipeId, setServingsToEatByRecipeId] = useState<Record<string, number>>(
     initialServingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
   );
   const [dayByKey, setDayByKey] = useState<Record<string, string>>(
@@ -95,8 +95,8 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
     searchResults,
     selectedEntries,
     quantityByKey,
-    servingsByRecipeId,
-    servingsToEatByRecipeId,
+    servingsByRecipeId: servings.servingsByRecipeId,
+    servingsToEatByRecipeId: servings.servingsToEatByRecipeId,
     dayByKey,
     onSelectEntry: (key) => {
       const entry = fixture.entryOptions.find((option) => option.key === key);
@@ -112,16 +112,16 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
     onQuantityChange: (key, quantity) => {
       setQuantityByKey((current) => ({ ...current, [key]: quantity }));
     },
-    onRecipeServingsChange: (recipeId, servings) => {
-      setServingsByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
-    onRecipeServingsToEatChange: (recipeId, servings) => {
-      setServingsToEatByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
+    onRecipeServingsChange: servings.onServingsChange,
+    onRecipeServingsToEatChange: servings.onServingsToEatChange,
     onDayChange: (key, day) => {
       setDayByKey((current) => ({ ...current, [key]: day }));
     },
-    onSubmit: restOverrides.onSubmit ?? (() => { /* noop */ }),
+    onSubmit:
+      restOverrides.onSubmit ??
+      (() => {
+        /* noop */
+      }),
   };
 }
 
@@ -130,41 +130,29 @@ function Form(props: Partial<MealPlanFormPageProps>) {
   return <MealPlanFormPage footer={eciperayFooterFixture} {...formProps} />;
 }
 
-export const Default: Story = {
-  render: () => (
-    <>
-      <Form />
-    </>
-  ),
-};
+/** One story from form props (#979 tranche 4): every story below is the same Form render with different props. */
+function formStory(props: Partial<MealPlanFormPageProps> = {}): Story {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- formStoryOf is generic over the form's props, not the page's Story type; the assertion bridges the two StoryObj instantiations
+  return formStoryOf(Form, props) as Story;
+}
 
-export const NoSelection: Story = {
-  render: () => (
-    <>
-      <Form
-        selectedEntries={[]}
-        quantityByKey={{}}
-        servingsByRecipeId={{}}
-        servingsToEatByRecipeId={{}}
-        dayByKey={{}}
-        searchText=""
-        searchResults={[]}
-      />
-    </>
-  ),
-};
+export const Default: Story = formStory();
+
+export const NoSelection: Story = formStory({
+  selectedEntries: [],
+  quantityByKey: {},
+  servingsByRecipeId: {},
+  servingsToEatByRecipeId: {},
+  dayByKey: {},
+  searchText: "",
+  searchResults: [],
+});
 
 /** The loading state (#874): the form's at-rest shape as
  * bones — heading, field stacks, the notes box, the entry
  * picker's box, and the submit button's box — while the plan
  * the form edits is still resolving. */
-export const Loading: Story = {
-  render: () => (
-    <>
-      <Form loading />
-    </>
-  ),
-};
+export const Loading: Story = formStory({ loading: true });
 
 export const DetailsOnly: Story = {
   // Details-only mode (eciperay #646, tranche 1): the host
@@ -176,14 +164,24 @@ export const DetailsOnly: Story = {
     <MealPlanFormPage
       footer={eciperayFooterFixture}
       title="New plan"
-      onTitleChange={() => { /* noop */ }}
+      onTitleChange={() => {
+        /* noop */
+      }}
       notes=""
-      onNotesChange={() => { /* noop */ }}
+      onNotesChange={() => {
+        /* noop */
+      }}
       startsOn="2026-10-19"
-      onStartsOnChange={() => { /* noop */ }}
+      onStartsOnChange={() => {
+        /* noop */
+      }}
       endsOn="2026-10-25"
-      onEndsOnChange={() => { /* noop */ }}
-      onSubmit={() => { /* noop */ }}
+      onEndsOnChange={() => {
+        /* noop */
+      }}
+      onSubmit={() => {
+        /* noop */
+      }}
     />
   ),
 };

@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import {
   MealPlanDetailPage,
@@ -87,21 +87,12 @@ export const Default: Story = {
     <>
       <MealPlanDetailPage
         footer={eciperayFooterFixture}
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekPlanProps}
         entries={detailEntries}
       />
     </>
   ),
 };
-
 
 /** Shared "This week" plan props for the stories (#979 tranche 2). */
 const weekPlanProps = {
@@ -340,15 +331,7 @@ export const UndoNotice: Story = {
     <>
       <MealPlanDetailPage
         footer={eciperayFooterFixture}
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekPlanProps}
         entries={detailEntries}
         undoNotice={{
           message: "Deleted “Sunday Dinner”",
@@ -357,8 +340,12 @@ export const UndoNotice: Story = {
           dismissLabel: "Dismiss",
           dismissAccessibilityLabel: "Dismiss the undo message",
         }}
-        onUndo={() => { /* noop */ }}
-        onDismiss={() => { /* noop */ }}
+        onUndo={() => {
+          /* noop */
+        }}
+        onDismiss={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -414,15 +401,7 @@ export const LoadingOverlay: Story = {
     <View position="relative" height="100%">
       <MealPlanDetailPage
         footer={eciperayFooterFixture}
-        state="ready"
-        title="This week"
-        notes="Family dinners — keep weeknights simple."
-        dateRangeLabel="2026-10-19 – 2026-10-25"
-        nutritionLabel="2,140 cal · Protein 118 g"
-        nutritionGoals={detailGoals}
-        goalsHref="/meal-plans/this-week/goals"
-        shoppingListHref="/meal-plans/this-week/shopping-list"
-        editHref="/meal-plans/this-week/edit"
+        {...weekPlanProps}
         entries={detailEntries}
       />
       <View
@@ -496,7 +475,22 @@ const editableDays: MealPlanDetailPageDay[] = weekDays.map((day, index) => ({
   entries: index === 0 ? editableEntries : day.entries,
 }));
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
+
+/** The editable week/day stories' shared no-op handlers (#979 tranche 4). */
+const editableHandlers = {
+  onAddMealToDay: noop,
+  onAddRecipeToDay: noop,
+  onAddRecipeToMeal: noop,
+  onDeleteEntry: noop,
+  onEntryQuantityChange: noop,
+  onEntryServingsChange: noop,
+  onDeleteMember: noop,
+  onMemberServingsChange: noop,
+  onFocusedDayChange: noop,
+};
 
 export const Editable: Story = {
   render: () => (
@@ -505,15 +499,7 @@ export const Editable: Story = {
         {...weekPlanProps}
         entries={editableEntries}
         weekView={{ days: editableDays }}
-        onAddMealToDay={noop}
-        onAddRecipeToDay={noop}
-        onAddRecipeToMeal={noop}
-        onDeleteEntry={noop}
-        onEntryQuantityChange={noop}
-        onEntryServingsChange={noop}
-        onDeleteMember={noop}
-        onMemberServingsChange={noop}
-        onFocusedDayChange={noop}
+        {...editableHandlers}
       />
     </>
   ),
@@ -530,15 +516,7 @@ export const DayView: Story = {
         entries={editableEntries}
         weekView={{ days: editableDays }}
         focusedDayId={editableDays[0]?.id ?? null}
-        onAddMealToDay={noop}
-        onAddRecipeToDay={noop}
-        onAddRecipeToMeal={noop}
-        onDeleteEntry={noop}
-        onEntryQuantityChange={noop}
-        onEntryServingsChange={noop}
-        onDeleteMember={noop}
-        onMemberServingsChange={noop}
-        onFocusedDayChange={noop}
+        {...editableHandlers}
       />
     </>
   ),
@@ -582,7 +560,8 @@ const buildMonthWeeks = (
     Array.from({ length: 7 }, (_, weekdayIndex) => {
       const dayIndex = weekIndex * 7 + weekdayIndex;
       // Sep 28 2026 is a Monday; October has 31 days.
-      const dayOfMonth = dayIndex - 2 > 0 ? (dayIndex - 2 <= 31 ? dayIndex - 2 : dayIndex - 33) : 28 + dayIndex;
+      const dayOfMonth =
+        dayIndex - 2 > 0 ? (dayIndex - 2 <= 31 ? dayIndex - 2 : dayIndex - 33) : 28 + dayIndex;
       const monthDay = dayIndex - 2;
       const inOctober = monthDay >= 1 && monthDay <= 31;
       return {
@@ -709,7 +688,14 @@ export const DragAndDrop: Story = {
         renderDayDropTarget={(_day, children) => (
           // The wrapper takes the column's equal share of the
           // grid row (the column's own flex lives inside it).
-          <View flex={1} flexBasis={0} minWidth={0} display="flex" flexDirection="row" alignSelf="stretch">
+          <View
+            flex={1}
+            flexBasis={0}
+            minWidth={0}
+            display="flex"
+            flexDirection="row"
+            alignSelf="stretch"
+          >
             {children}
           </View>
         )}

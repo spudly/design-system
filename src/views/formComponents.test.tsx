@@ -47,7 +47,11 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
+import {
+  loadVoiceComponentRuntime,
+  renderSsr,
+  type VoiceComponentRuntime,
+} from "../../test/ssrRuntime.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = await loadInternalDist();
@@ -91,14 +95,7 @@ void test("FieldStack does not survive the #477 consolidation", () => {
 // output is missing or broken, instead of the whole file
 // failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type TestRuntime = {
-  React: { createElement: unknown };
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
+type TestRuntime = VoiceComponentRuntime<{
   LabeledField: TestComponent;
   TextField: TestComponent;
   FieldLabel: TestComponent;
@@ -109,34 +106,22 @@ type TestRuntime = {
   FormHeading: TestComponent;
   Col: TestComponent;
   EqualColumns: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the components under test; tests ship no page code
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      fixtureVoice,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      LabeledField: dist.LabeledField as TestComponent,
-      TextField: dist.TextField as TestComponent,
-      FieldLabel: dist.FieldLabel as TestComponent,
-      LabeledGroup: dist.LabeledGroup as TestComponent,
-      Text: dist.Text as TestComponent,
-      RevertAction: dist.RevertAction as TestComponent,
-      ChangedListBanner: dist.ChangedListBanner as TestComponent,
-      FormHeading: dist.FormHeading as TestComponent,
-      Col: dist.Col as TestComponent,
-      EqualColumns: dist.EqualColumns as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceComponentRuntime((dist) => ({
+    LabeledField: dist.LabeledField as TestComponent,
+    TextField: dist.TextField as TestComponent,
+    FieldLabel: dist.FieldLabel as TestComponent,
+    LabeledGroup: dist.LabeledGroup as TestComponent,
+    Text: dist.Text as TestComponent,
+    RevertAction: dist.RevertAction as TestComponent,
+    ChangedListBanner: dist.ChangedListBanner as TestComponent,
+    FormHeading: dist.FormHeading as TestComponent,
+    Col: dist.Col as TestComponent,
+    EqualColumns: dist.EqualColumns as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

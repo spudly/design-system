@@ -29,6 +29,4 @@ function RevertDemo() {
   );
 }
 
-export const Default: Story = {
-  render: () => <RevertDemo />,
-};
+export const Default: Story = { render: () => <RevertDemo /> };

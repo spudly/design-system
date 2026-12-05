@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { Text } from "../../widgets/data/Text.js";
 
 import { ForgotPasswordPage } from "./ForgotPasswordPage.js";
@@ -54,14 +54,8 @@ function Interactive({
   );
 }
 
-export const Filled: Story = {
-  render: () => <Interactive />,
-};
+export const Filled: Story = { render: () => <Interactive /> };
 
-export const WithEmailError: Story = {
-  render: () => <Interactive emailError="Enter a valid email address." />,
-};
+export const WithEmailError: Story = { render: () => <Interactive emailError="Enter a valid email address." /> };
 
-export const Loading: Story = {
-  render: () => <Interactive initialLoading />,
-};
+export const Loading: Story = { render: () => <Interactive initialLoading /> };

@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
 
 import { StepOverlay } from "./StepOverlay.js";
+import { StepDots } from "./stepDots.js";
 
 const meta: Meta<typeof StepOverlay> = {
   title: "Widgets/Overlays & Disclosure/StepOverlay",
@@ -58,18 +58,7 @@ function Demo({
               setOpen(false);
             }}
           >
-            <XStack gap={tokens.spacing[2]} justifyContent="center" paddingBlockEnd="$6">
-              {steps.map((step, index) => (
-                <YStack
-                  key={step}
-                  width={tokens.spacing[2]}
-                  height={tokens.spacing[2]}
-                  borderRadius={tokens.radii.full}
-                  backgroundColor="$surface"
-                  opacity={index === stepIndex ? 1 : 0.35}
-                />
-              ))}
-            </XStack>
+            <StepDots steps={steps} stepIndex={stepIndex} />
             <XStack justifyContent="space-between" alignItems="center">
               <Button
                 variant="secondary"
@@ -114,9 +103,7 @@ function Demo({
   );
 }
 
-export const Default: Story = {
-  render: () => <Demo steps={STEPS} initialStep={1} frameHeight={520} />,
-};
+export const Default: Story = { render: () => <Demo steps={STEPS} initialStep={1} frameHeight={520} /> };
 
 /**
  * The tall-body case (#332): a long step body in a short frame.
@@ -127,6 +114,4 @@ export const Default: Story = {
  * (the shell manages focus: it is a modal dialog named for its
  * title), and Tab moves through the controls inside it.
  */
-export const LongBody: Story = {
-  render: () => <Demo steps={LONG_STEPS} initialStep={1} frameHeight={360} />,
-};
+export const LongBody: Story = { render: () => <Demo steps={LONG_STEPS} initialStep={1} frameHeight={360} /> };

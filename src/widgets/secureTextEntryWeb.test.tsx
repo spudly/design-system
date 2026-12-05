@@ -29,7 +29,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
+import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../test/ssrRuntime.js";
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
@@ -52,32 +52,15 @@ void test("TextField translates secureTextEntry to type=password on web only (#2
 // or broken, instead of the whole file failing at import time.
 type TextFieldProps = { label: string; secureTextEntry?: boolean; type?: string };
 
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   TextField: import("react").ComponentType<TextFieldProps>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      TextField: dist.TextField as Runtime["TextField"],
-    };
-  })();
+  runtimePromise ??= loadDistSsrRuntime((dist) => ({
+    TextField: dist.TextField as Runtime["TextField"],
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

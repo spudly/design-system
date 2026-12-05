@@ -32,7 +32,7 @@ import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { loadSsrComponentRuntime, type SsrComponentRuntime } from "../../../test/ssrRuntime.js";
 
 const cardRowSource = readRepoFile("src/widgets/layout/CardRow.tsx");
 const cardRowCode = cardRowSource
@@ -202,27 +202,14 @@ void test("CardRow's action accessible name composes the label with the row titl
 // buttonWebAria block pattern in Button.test.ts).
 const noop = () => null;
 type TestComponent = (props: Record<string, unknown>) => unknown;
-type TestRuntime = {
-  React: { createElement: unknown };
-  renderToString: (element: unknown) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
+type TestRuntime = SsrComponentRuntime<{
   CardRow: TestComponent;
-};
+}>;
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      CardRow: dist.CardRow as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    CardRow: dist.CardRow as TestComponent,
+  }));
   return runtimePromise;
 }
 void test("SSR: two CardRow Delete actions render distinct composed aria-labels (#359)", async () => {

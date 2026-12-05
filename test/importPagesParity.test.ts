@@ -50,6 +50,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "./internalDist.js";
 import { renderSsr } from "./ssrRuntime.js";
+import { findAllByType } from "./elementTree.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -80,20 +81,6 @@ function loadRuntime(): Promise<Record<string, unknown>> {
     };
   })();
   return runtimePromise;
-}
-
-function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findAllByType(child, type, out);
-    return out;
-  }
-  const element = node as TestElement;
-  if ("type" in element && "props" in element) {
-    if (element.type === type) out.push(element);
-    findAllByType(element.props.children, type, out);
-  }
-  return out;
 }
 
 function textOf(node: unknown): string {

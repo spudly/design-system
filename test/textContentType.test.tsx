@@ -31,45 +31,22 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "./internalDist.js";
+import { loadDistSsrRuntime, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 // Runtime imports are lazy (inside the SSR tests) so the tests
 // still run and report when the build output is missing or
 // broken, instead of the whole file failing at import time.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   TextField: import("react").ComponentType<Record<string, unknown>>;
   PasswordField: import("react").ComponentType<Record<string, unknown>>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const React = reactModule.default;
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: Runtime["renderToString"];
-    };
-    const tamaguiModule: Record<string, unknown> = await import("tamagui");
-    const dist: Record<string, unknown> = await loadInternalDist();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: tamaguiModule.TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      TextField: dist.TextField as Runtime["TextField"],
-      PasswordField: dist.PasswordField as Runtime["PasswordField"],
-    };
-  })();
+  runtimePromise ??= loadDistSsrRuntime((dist) => ({
+    TextField: dist.TextField as Runtime["TextField"],
+    PasswordField: dist.PasswordField as Runtime["PasswordField"],
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode) {

@@ -132,7 +132,7 @@ function CardThumbnail({ imageUrl }: { imageUrl?: string | null | undefined }) {
     <View
       width="$16"
       height="$16"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusImageSm"
       backgroundColor={tokens.colors.gray.gray2}
     />
   );
@@ -171,7 +171,7 @@ function DiscoveryCardActionRow({ action }: { action: DiscoveryCardAction }) {
       px="m"
       py="s"
       minHeight={44}
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
     >
       <Text>{action.label}</Text>
     </Row>

@@ -1,9 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { Text } from "../../widgets/data/Text.js";
-
+import { AuthFormStoryStack, useAuthFormDemo } from "./authFormStory.js";
 import { ResetPasswordForm } from "./ResetPasswordForm.js";
 
 const meta: Meta<typeof ResetPasswordForm> = {
@@ -29,33 +27,22 @@ function Controlled({
   error?: string | null;
 }) {
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(initialLoading);
-  const [submissions, setSubmissions] = useState(0);
+  const demo = useAuthFormDemo(initialLoading);
   return (
-    <YStack maxWidth={430}>
+    <AuthFormStoryStack submissions={demo.submissions}>
       <ResetPasswordForm
         password={password}
         onPasswordChange={setPassword}
-        loading={loading}
+        loading={demo.loading}
         error={error}
-        onSubmit={() => {
-          setSubmissions((count) => count + 1);
-          setLoading(true);
-        }}
+        onSubmit={demo.onSubmit}
       />
-      <Text>Submissions: {submissions}</Text>
-    </YStack>
+    </AuthFormStoryStack>
   );
 }
 
-export const Default: Story = {
-  render: () => <Controlled />,
-};
+export const Default: Story = { render: () => <Controlled /> };
 
-export const WithError: Story = {
-  render: () => <Controlled error="That reset link has expired." />,
-};
+export const WithError: Story = { render: () => <Controlled error="That reset link has expired." /> };
 
-export const Loading: Story = {
-  render: () => <Controlled loading />,
-};
+export const Loading: Story = { render: () => <Controlled loading /> };

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import {
-  eciperayFooterFixture,
   unifiedLandingGuestFixture,
   unifiedLandingSharedFixture,
   unifiedLandingSignedInFixture,
-} from "../shared/fixtures.js";
+} from "../shared/fixtures/unifiedLandingFixture.js";
 
 import { UnifiedLandingPage } from "./UnifiedLandingPage.js";
 

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one shared SSR runtime for the contract tests; splitting it across files would scatter the loader every suite imports (#902 T4) */
 /**
  * Shared SSR runtime scaffolding for the contract tests (#979).
  *
@@ -14,6 +15,8 @@
  * source-scan tests in the same file must still run and report
  * when the build output is missing or broken.
  */
+import assert from "node:assert/strict";
+
 import { createElement } from "react";
 import type { ReactNode } from "react";
 
@@ -149,10 +152,102 @@ async function loadDistModules(names: string[]): Promise<Record<string, unknown>
 }
 
 /**
+ * The element-tree page tests' `TestRuntime` core (#979 tranche
+ * 4): React with an untyped-result createElement, an
+ * unknown-element SSR renderer, the providers as `unknown`
+ * (these suites only pass them through), the voice fixture, and
+ * the config builder; files intersect it with their page picks.
+ */
+export type ElementPageRuntime<T extends Record<string, unknown>> = {
+  React: {
+    createElement: (
+      type: unknown,
+      props: Record<string, unknown> | null,
+      ...children: unknown[]
+    ) => unknown;
+  };
+  renderToString: (element: unknown) => string;
+  TamaguiProvider: unknown;
+  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
+  baseTheme: unknown;
+  VoiceProvider: unknown;
+  fixtureVoice: unknown;
+} & T;
+
+/**
+ * Load the SSR core, the voice pair, and one built page module
+ * onto an `ElementPageRuntime` (#979 tranche 4) — the loader the
+ * element-tree page tests shared verbatim. `pageModulePath` is
+ * resolved relative to this helper (test/), e.g.
+ * "../dist/pages/eciperay/HomePage.js"; `pick` maps the loaded
+ * page module (and the dist surface) onto the caller's picks and
+ * may load further dist modules itself.
+ */
+export async function loadElementPageRuntime<T extends Record<string, unknown>>(
+  pageModulePath: string,
+  pick: (ctx: { pages: Record<string, unknown>; dist: Record<string, unknown> }) => Promise<T>,
+): Promise<ElementPageRuntime<T>> {
+  const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+  const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
+  const pages = (await import(pageModulePath)) as Record<string, unknown>;
+  const extra = await pick({ pages, dist });
+  return {
+    React: React as unknown as ElementPageRuntime<T>["React"],
+    renderToString: renderToString as ElementPageRuntime<T>["renderToString"],
+    TamaguiProvider,
+    createTamaguiConfig: dist.createTamaguiConfig as ElementPageRuntime<T>["createTamaguiConfig"],
+    baseTheme: dist.baseTheme,
+    VoiceProvider,
+    fixtureVoice,
+    ...extra,
+  };
+}
+
+/**
  * The common core of the per-file `Runtime` types (#979 tranche
  * 2): every SSR contract test's runtime carries these five
  * members; files intersect it with their own component picks.
  */
+/**
+ * The typed-React core of the SSR contract tests' `Runtime`
+ * types (#979 tranche 4): React as the real module type, the
+ * SSR renderer, the Tamagui provider in its config-optional
+ * shape, the config builder, and the base theme; files
+ * intersect it with their own component picks. Sibling of
+ * `SsrRuntimeBase` (whose React is deliberately `unknown` for
+ * the element-tree suites).
+ */
+export type TypedSsrRuntime<T extends Record<string, unknown>> = {
+  React: typeof import("react");
+  renderToString: (element: ReactNode) => string;
+  TamaguiProvider: import("react").ComponentType<{
+    config?: unknown;
+    defaultTheme?: string;
+    children?: ReactNode;
+  }>;
+  createTamaguiConfig: (theme: unknown) => unknown;
+  baseTheme: unknown;
+} & T;
+
+/**
+ * Load the SSR core and pick components from the dist surface
+ * onto a `TypedSsrRuntime` (#979 tranche 4) — the loader the
+ * typed-React widget SSR tests shared verbatim.
+ */
+export async function loadDistSsrRuntime<T extends Record<string, unknown>>(
+  pick: (dist: Record<string, unknown>) => T,
+): Promise<TypedSsrRuntime<T>> {
+  const core = await loadSsrCore();
+  return {
+    React: core.React as unknown as TypedSsrRuntime<T>["React"],
+    renderToString: core.renderToString,
+    TamaguiProvider: core.TamaguiProvider as unknown as TypedSsrRuntime<T>["TamaguiProvider"],
+    createTamaguiConfig: core.createTamaguiConfig,
+    baseTheme: core.baseTheme,
+    ...pick(core.dist),
+  };
+}
+
 export type SsrRuntimeBase = {
   React: unknown;
   renderToString: (element: ReactNode) => string;
@@ -185,6 +280,28 @@ export async function loadVoiceComponentRuntime<T extends Record<string, unknown
     baseTheme: core.baseTheme,
     VoiceProvider: voice.VoiceProvider,
     fixtureVoice: voice.fixtureVoice,
+    ...pick(core.dist),
+  };
+}
+
+export type SsrComponentRuntime<T extends Record<string, unknown>> = SsrRuntimeBase & T;
+
+/**
+ * Load the SSR core and pick components from the dist surface
+ * onto an `SsrComponentRuntime` (#979 tranche 4) — the no-voice
+ * sibling of `loadVoiceComponentRuntime`, for the widget SSR
+ * tests that render without a voice provider.
+ */
+export async function loadSsrComponentRuntime<T extends Record<string, unknown>>(
+  pick: (dist: Record<string, unknown>) => T,
+): Promise<SsrComponentRuntime<T>> {
+  const core = await loadSsrCore();
+  return {
+    React: core.React,
+    renderToString: core.renderToString,
+    TamaguiProvider: core.TamaguiProvider,
+    createTamaguiConfig: core.createTamaguiConfig,
+    baseTheme: core.baseTheme,
     ...pick(core.dist),
   };
 }
@@ -234,10 +351,9 @@ export type VoicePagesRuntime<T extends Record<string, unknown>, V = FixtureVoic
  * (#979 tranche 3): core, voice pair, and the `loadDistModules`
  * fan-out, mapped onto the caller's component picks.
  */
-export async function loadVoicePagesRuntime<
-  T extends Record<string, unknown>,
-  V = FixtureVoice,
->(names: string[]): Promise<VoicePagesRuntime<T, V>> {
+export async function loadVoicePagesRuntime<T extends Record<string, unknown>, V = FixtureVoice>(
+  names: string[],
+): Promise<VoicePagesRuntime<T, V>> {
   const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
   const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
   const pages = await loadDistModules(names);
@@ -271,10 +387,9 @@ export type VoiceDistRuntime<T extends Record<string, unknown>, V = FixtureVoice
  * dist surface — the loader the voice contract tests for views
  * and widgets shared verbatim (#979 tranche 3).
  */
-export async function loadVoiceDistRuntime<
-  T extends Record<string, unknown>,
-  V = FixtureVoice,
->(names: string[]): Promise<VoiceDistRuntime<T, V>> {
+export async function loadVoiceDistRuntime<T extends Record<string, unknown>, V = FixtureVoice>(
+  names: string[],
+): Promise<VoiceDistRuntime<T, V>> {
   const core = await loadSsrCore();
   const voice = await loadVoiceRuntime();
   const picks: Record<string, unknown> = {};
@@ -299,4 +414,52 @@ export async function renderFixtureVoiceSsr(element: ReactNode, withVoice = true
   return withVoice
     ? renderSsr(element, { voice: true, unescapeApostrophes: true })
     : renderSsr(element, { unescapeApostrophes: true });
+}
+
+/**
+ * Headings in SSR HTML, in document order (#979 tranche 4):
+ * every element carrying role="heading", with its aria-level
+ * and text — the scan the landing/legal page suites shared.
+ */
+export function renderedHeadings(html: string) {
+  const headings = [];
+  const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
+  let match;
+  while ((match = pattern.exec(html)) !== null) {
+    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
+    const level = /aria-level="(\d)"/.exec(tag);
+    headings.push({
+      level: level ? Number(level[1]) : null,
+      text: match[1].trim(),
+    });
+  }
+  return headings;
+}
+
+/**
+ * Load the SSR + voice core and pick components from the dist
+ * surface AND from extra built modules the caller loads itself
+ * (#979 final tranche) — for the suites whose runtime picks span
+ * both the dist surface and page modules loaded directly.
+ */
+export async function loadExtendedVoiceRuntime<T extends Record<string, unknown>>(
+  pick: (dist: Record<string, unknown>) => Promise<T>,
+): Promise<VoiceComponentRuntime<T>> {
+  const base = await loadVoiceComponentRuntime(() => ({}));
+  const core = await loadSsrCore();
+  const extra = await pick(core.dist);
+  return { ...base, ...extra };
+}
+
+/**
+ * The opening-tag attributes of the button rendering a label
+ * in SSR HTML (#979 final tranche) — the scan the picker/image
+ * view suites each carried verbatim.
+ */
+export function buttonAttrs(html: string, label: string): string {
+  const idx = html.indexOf(label);
+  assert.ok(idx !== -1, `the "${label}" button renders`);
+  const start = html.lastIndexOf("<button", idx);
+  const end = html.indexOf(">", start);
+  return html.slice(start, end);
 }

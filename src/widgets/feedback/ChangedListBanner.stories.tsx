@@ -29,9 +29,7 @@ function BannerDemo() {
   );
 }
 
-export const Default: Story = {
-  render: () => <BannerDemo />,
-};
+export const Default: Story = { render: () => <BannerDemo /> };
 
 export const WithoutRevert: Story = {
   render: () => (

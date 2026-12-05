@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
+import { exportPickerFixture } from "../../pages/shared/fixtures/exportPickerFixture.js";
 import { StoryFrame } from "../shared/storyFrame.js";
 
 import { TransferRecipesView } from "./TransferRecipesView.js";
@@ -14,26 +15,12 @@ const meta: Meta<typeof TransferRecipesView> = {
 export default meta;
 type Story = StoryObj<typeof TransferRecipesView>;
 
-const exportPicker = {
-  search: "",
-  onSearchChange: () => { /* noop */ },
-  items: [
-    { id: "r1", label: "Skillet Chicken" },
-    { id: "r2", label: "First Soup" },
-  ],
-  selectedIds: ["r1"],
-  onToggle: () => { /* noop */ },
-  onSelectAll: () => { /* noop */ },
-  onClearSelection: () => { /* noop */ },
-  onExport: () => { /* noop */ },
-  exportLabel: "Export selected (1)",
-};
 
 export const Default: Story = {
   render: () => (
     <StoryFrame variant="panel">
       <TransferRecipesView
-        exportPicker={exportPicker}
+        exportPicker={exportPickerFixture}
         onImportPress={() => { /* noop */ }}
         importSummary="Imported 3 recipes."
       />
@@ -44,7 +31,7 @@ export const Default: Story = {
 export const Loading: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <TransferRecipesView exportPicker={exportPicker} onImportPress={() => { /* noop */ }} loading />
+      <TransferRecipesView exportPicker={exportPickerFixture} onImportPress={() => { /* noop */ }} loading />
     </StoryFrame>
   ),
 };
@@ -55,7 +42,7 @@ export const LoadingOverlay: Story = {
     <StoryFrame variant="panel">
       <YStack position="relative">
         <TransferRecipesView
-          exportPicker={exportPicker}
+          exportPicker={exportPickerFixture}
           onImportPress={() => { /* noop */ }}
           importSummary="Imported 3 recipes."
         />
@@ -69,7 +56,7 @@ export const LoadingOverlay: Story = {
           pointerEvents="none"
         >
           <TransferRecipesView
-            exportPicker={exportPicker}
+            exportPicker={exportPickerFixture}
             onImportPress={() => { /* noop */ }}
             loading
           />

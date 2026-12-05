@@ -27,6 +27,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { buttonAttrs } from "../../../test/ssrRuntime.js";
 
 type CreateElementFn = (
   type: unknown,
@@ -63,13 +64,6 @@ async function renderPicker(props: Record<string, unknown>): Promise<string> {
       h(VoiceProvider, { voice: fixtureVoice }, h(RecipeExportPickerView, props)),
     ),
   );
-}
-function buttonAttrs(html: string, label: string): string {
-  const idx = html.indexOf(label);
-  assert.ok(idx !== -1, `the "${label}" button renders`);
-  const start = html.lastIndexOf("<button", idx);
-  const end = html.indexOf(">", start);
-  return html.slice(start, end);
 }
 const baseProps = {
   search: "",

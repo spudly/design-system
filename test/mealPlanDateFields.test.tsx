@@ -41,34 +41,13 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { mealPlanFormProps } from "./mealFormFixtures.js";
+import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "./ssrRuntime.js";
+
+const noop = () => null;
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 const mealPlanFormPage = readCode("src/pages/eciperay/MealPlanFormPage.tsx");
-const noop = () => null;
-function mealPlanFormProps() {
-  return {
-    title: "Plan",
-    onTitleChange: noop,
-    notes: "",
-    onNotesChange: noop,
-    startsOn: "2026-11-02",
-    onStartsOnChange: noop,
-    endsOn: "2026-11-09",
-    onEndsOnChange: noop,
-    searchText: "",
-    onSearchTextChange: noop,
-    searchResults: [],
-    selectedEntries: [],
-    quantityByKey: {},
-    servingsByRecipeId: {},
-    onSelectEntry: noop,
-    onRemoveEntry: noop,
-    onQuantityChange: noop,
-    onRecipeServingsChange: noop,
-    onSubmit: noop,
-  };
-}
 void test("TextField destructures placeholderTextColor out of rest (eciperay#334)", () => {
   assert.match(textField, /\n {2}placeholderTextColor,/);
 });
@@ -104,39 +83,23 @@ void test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #
 // or broken, instead of the whole file failing at import time.
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
+type Runtime = VoiceComponentRuntime<{
   TextField: TestComponent;
   MealPlanFormPage: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    const { MealPlanFormPage } =
-      (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+  runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
+    const mealPlanModule = (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
-      fixtureVoice: voiceFixtures.fixtureVoice,
       TextField: dist.TextField as TestComponent,
-      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
     };
-  })();
+  });
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

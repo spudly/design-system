@@ -19,6 +19,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../test/sourceRead.js";
+import { bigFooterTestData } from "../../test/bigFooterFixtures.js";
 import { loadInternalDist } from "../../test/internalDist.js";
 import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
@@ -133,26 +134,14 @@ void test("SSR: BigFooter renders exactly the caller's links, in order", async (
   const html = await renderToHtml(
     <BigFooter
       footer={{
-        brand: {
-          label: "Eciperay",
-          href: "/",
-        },
+        ...bigFooterTestData,
         columns: [
           {
             title: "Legal",
             links: [
-              {
-                label: "Privacy Policy",
-                href: "/privacy",
-              },
-              {
-                label: "Terms of Service",
-                href: "/terms",
-              },
-              {
-                label: "Cookies",
-                href: "/cookies",
-              },
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Terms of Service", href: "/terms" },
+              { label: "Cookies", href: "/cookies" },
             ],
           },
         ],

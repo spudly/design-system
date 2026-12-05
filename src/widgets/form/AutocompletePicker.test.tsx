@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 
 import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "../../../test/ssrRuntime.js";
+import { mealFormSsrProps, mealPlanFormSsrProps } from "../../../test/mealFormFixtures.js";
 
 /**
  * The status region's own markup: from its role="status" tag
@@ -143,48 +144,31 @@ void test("stories cover the picker's captured states", () => {
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
+type TestRuntime = VoiceComponentRuntime<{
   AutocompletePicker: TestComponent;
   MealFormPage: TestComponent;
   MealPlanFormPage: TestComponent;
   SearchField: TestComponent;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  fixtureVoice: unknown;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
+  runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
+    const mealFormModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<
       string,
       unknown
     >;
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const { MealFormPage } =
-      (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
-    const { MealPlanFormPage } =
-      (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
+    const mealPlanModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
       AutocompletePicker: dist.AutocompletePicker as TestComponent,
-      MealFormPage: MealFormPage as TestComponent,
-      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      MealFormPage: mealFormModule.MealFormPage as TestComponent,
+      MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
       SearchField: dist.SearchField as TestComponent,
-      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice: voiceFixtures.fixtureVoice,
     };
-  })();
+  });
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
@@ -362,62 +346,6 @@ function mealPlanFormSsrPropsWithSearchError() {
   };
 }
 
-/** SSR props for the two page tests: one selected recipe/entry
- * and NO search results — the separation #383 requires. */
-function mealFormSsrProps() {
-  return {
-    title: "Dinner",
-    onTitleChange: noop,
-    notes: "",
-    onNotesChange: noop,
-    searchText: "",
-    onSearchTextChange: noop,
-    searchResults: [],
-    selectedRecipes: [
-      {
-        id: "solo",
-        label: "Solo Recipe",
-        servings: 4,
-      },
-    ],
-    servingsByRecipeId: {},
-    onSelectRecipe: noop,
-    onRemoveRecipe: noop,
-    onServingsChange: noop,
-    onSubmit: noop,
-  };
-}
-function mealPlanFormSsrProps() {
-  return {
-    title: "Plan",
-    onTitleChange: noop,
-    notes: "",
-    onNotesChange: noop,
-    startsOn: "2026-11-02",
-    onStartsOnChange: noop,
-    endsOn: "2026-11-09",
-    onEndsOnChange: noop,
-    searchText: "",
-    onSearchTextChange: noop,
-    searchResults: [],
-    selectedEntries: [
-      {
-        key: "recipe:solo",
-        kind: "recipe",
-        title: "Solo Recipe",
-        recipeId: "solo",
-        servings: 4,
-      },
-    ],
-    quantityByKey: {},
-    servingsByRecipeId: {},
-    onSelectEntry: noop,
-    onRemoveEntry: noop,
-    onQuantityChange: noop,
-    onRecipeServingsChange: noop,
-    onSubmit: noop,
-  };
-}
 void test("SSR: MealFormPage steppers read the selected view-models, not the results (#383)", async () => {
   const { MealFormPage } = await loadRuntime();
   const html = await renderToHtml(<MealFormPage {...mealFormSsrProps()} />);
@@ -563,42 +491,8 @@ void describe("autocompletePickerReview", () => {
     assert.match(mealPlanStory, /selectedEntries: initialSelectedEntries/);
     assert.match(mealPlanStory, /quantityByKey: initialQuantityByKey/);
   });
-  let runtimePromise: Promise<TestRuntime> | undefined;
-  function loadRuntime(): Promise<TestRuntime> {
-    runtimePromise ??= (async () => {
-      const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-      const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
-        string,
-        unknown
-      >;
-      const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-      const mealFormModule =
-        (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
-      const mealPlanModule =
-        (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
-          string,
-          unknown
-        >;
-      return {
-        React,
-        renderToString,
-        TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-        createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-        baseTheme: dist.baseTheme,
-        AutocompletePicker: dist.AutocompletePicker as TestComponent,
-        MealFormPage: mealFormModule.MealFormPage as TestComponent,
-        MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
-        SearchField: dist.SearchField as TestComponent,
-        VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
-        fixtureVoice: voiceFixtures.fixtureVoice,
-      };
-    })();
-    return runtimePromise;
-  }
-  async function renderToHtml(element: ReactNode): Promise<string> {
-    return renderSsr(element, { voice: true });
-  }
+  // The describe block's SSR tests use the module-level
+  // loadRuntime / renderToHtml above (#979 tranche 4).
 
   void test("SSR: the live region is mounted before any search, with nothing to announce", async () => {
     const { AutocompletePicker } = await loadRuntime();

@@ -216,7 +216,7 @@ export function MealPlanPickerPanel({
       backgroundColor="$surface"
       borderWidth={1}
       borderColor="$borderColor"
-      borderRadius={tokens.radii.xl}
+      borderRadius="$radiusXl"
       p="l"
       gap="m"
       shadowColor={tokens.shadows.md.shadowColor}

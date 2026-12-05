@@ -86,6 +86,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "./internalDist.js";
 import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { findAllByType } from "./elementTree.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -103,10 +104,20 @@ let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const dist: Record<string, unknown> = await loadInternalDist();
-    const fixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<
-      string,
-      Record<string, unknown>
-    >;
+    const fixtures: Record<string, Record<string, unknown>> = {};
+    for (const fixtureName of [
+      "mealFormFixture",
+      "mealPlanFormFixture",
+      "shoppingListFixture",
+      "mealCookingFixture",
+      "mealDetailFixture",
+      "mealsHubFixture",
+    ]) {
+      const fixtureModule = (await import(
+        `../dist/pages/shared/fixtures/${fixtureName}.js`
+      )) as Record<string, Record<string, unknown>>;
+      fixtures[fixtureName] = fixtureModule[fixtureName];
+    }
     const pages: Record<string, PageFn> = {};
     for (const name of [
       "MealFormPage",
@@ -127,20 +138,6 @@ function loadRuntime(): Promise<Runtime> {
     return { dist, fixtures, pages, StepNavControls: stepNav.StepNavControls as PageFn };
   })();
   return runtimePromise;
-}
-
-function findAllByType(node: unknown, type: unknown, out: TestElement[] = []): TestElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findAllByType(child, type, out);
-    return out;
-  }
-  const element = node as TestElement;
-  if ("type" in element && "props" in element) {
-    if (element.type === type) out.push(element);
-    findAllByType(element.props.children, type, out);
-  }
-  return out;
 }
 
 type ProbeRuntime = {

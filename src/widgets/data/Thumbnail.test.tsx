@@ -79,7 +79,7 @@ void test("the contract is a URL, a presentation variant, and an optional access
 });
 void test("the hero frame is aspect-preserving: the measured image ratio, clamped, with a 4:3 fallback (#721)", () => {
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray1\}/);
-  assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
+  assert.match(code, /borderRadius="\$radiusImage"/);
   assert.match(code, /overflow="hidden"/);
   assert.ok(!code.includes("height: 256,"), "the fixed 256px hero height is gone (#721)");
   assert.match(code, /const HERO_FALLBACK_ASPECT = 4 \/ 3;/);
@@ -105,12 +105,12 @@ void test("the hero frame is aspect-preserving: the measured image ratio, clampe
 });
 void test("the banner is the full-width 192px cover image with large rounded corners", () => {
   assert.match(code, /height: 192,/);
-  assert.match(code, /objectFit: "cover",\s+borderRadius: tokens\.radii\.lg,/);
+  assert.match(code, /objectFit: "cover",\s+borderRadius: "\$radiusImage",/);
 });
 void test("the row thumbnail is the 64px cover square on its gray well", () => {
   assert.match(
     code,
-    /width: "\$16",\s+height: "\$16",\s+objectFit: "cover",\s+borderRadius: tokens\.radii\.md,\s+backgroundColor: tokens\.colors\.gray\.gray1,/,
+    /width: "\$16",\s+height: "\$16",\s+objectFit: "cover",\s+borderRadius: "\$radiusImageSm",\s+backgroundColor: tokens\.colors\.gray\.gray1,/,
   );
 });
 void test("a named image is exposed through the accessibility translator (Avatar's pattern)", () => {

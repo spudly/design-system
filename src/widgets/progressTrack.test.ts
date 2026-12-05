@@ -40,6 +40,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { contrast, rgb } from "../../test/colorContrast.js";
 import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
 
 type SemanticTheme = {
@@ -62,23 +63,6 @@ type Runtime = {
 
 const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } =
   (await loadInternalDist()) as unknown as Runtime;
-
-function rgb(hex: string): number[] {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-}
-
-function luminance(hex: string): number {
-  const [r, g, b] = rgb(hex).map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
-
-function contrast(a: string, b: string): number {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}
 
 void test("Quiet Dawn light progressTrack is a light gray, and primarySubtle stays teal", () => {
   const track = memorizeTheme.semantic.progressTrack;

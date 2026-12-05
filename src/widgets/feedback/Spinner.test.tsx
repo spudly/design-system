@@ -44,7 +44,11 @@ import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
+import {
+  loadSsrComponentRuntime,
+  renderSsr,
+  type SsrRuntimeBase,
+} from "../../../test/ssrRuntime.js";
 
 const code = codeOf("src/widgets/feedback/Spinner.tsx");
 const stories = codeOf("src/widgets/feedback/Spinner.stories.tsx");
@@ -104,17 +108,9 @@ type Runtime = SsrRuntimeBase & {
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      Spinner: dist.Spinner as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    Spinner: dist.Spinner as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

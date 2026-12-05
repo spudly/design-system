@@ -1,9 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { Text } from "../../widgets/data/Text.js";
-
+import { AuthFormStoryStack, useAuthFormDemo } from "./authFormStory.js";
 import { SignUpForm } from "./SignUpForm.js";
 
 
@@ -32,10 +30,9 @@ function Controlled({
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(initialLoading);
-  const [submissions, setSubmissions] = useState(0);
+  const demo = useAuthFormDemo(initialLoading);
   return (
-    <YStack maxWidth={430}>
+    <AuthFormStoryStack submissions={demo.submissions}>
       <SignUpForm
         displayName={displayName}
         email={email}
@@ -43,12 +40,9 @@ function Controlled({
         onDisplayNameChange={setDisplayName}
         onEmailChange={setEmail}
         onPasswordChange={setPassword}
-        loading={loading}
+        loading={demo.loading}
         error={error}
-        onSubmit={() => {
-          setSubmissions((count) => count + 1);
-          setLoading(true);
-        }}
+        onSubmit={demo.onSubmit}
         signInHref="#/sign-in"
         legalNotice={[
           { type: "text", text: "By continuing you accept the " },
@@ -58,19 +52,12 @@ function Controlled({
           { type: "text", text: "." },
         ]}
       />
-      <Text>Submissions: {submissions}</Text>
-    </YStack>
+    </AuthFormStoryStack>
   );
 }
 
-export const Default: Story = {
-  render: () => <Controlled />,
-};
+export const Default: Story = { render: () => <Controlled /> };
 
-export const WithError: Story = {
-  render: () => <Controlled error="That email is already registered." />,
-};
+export const WithError: Story = { render: () => <Controlled error="That email is already registered." /> };
 
-export const Loading: Story = {
-  render: () => <Controlled loading />,
-};
+export const Loading: Story = { render: () => <Controlled loading /> };

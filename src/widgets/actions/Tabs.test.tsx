@@ -4,9 +4,17 @@ import { describe, test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { readCode as codeOf } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
-import { buttonTabsElement, linkTabsElement, overviewIngredientsButtonTabs } from "../../../test/tabsFixtures.js";
+import { readCode as codeOf, typeBlockBody as typeBlock } from "../../../test/sourceRead.js";
+import {
+  loadSsrComponentRuntime,
+  renderSsr,
+  type SsrRuntimeBase,
+} from "../../../test/ssrRuntime.js";
+import {
+  buttonTabsElement,
+  linkTabsElement,
+  overviewIngredientsButtonTabs,
+} from "../../../test/tabsFixtures.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -24,26 +32,12 @@ function assertNoDanglingAriaControls(html: string) {
   return controls;
 }
 
-function typeBlock(source: string, name: string): string {
-  const match = new RegExp(String.raw`type ${name} = \{([\s\S]*?)\n\};`).exec(source);
-  assert.ok(match, `${name} type block found`);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
-  return match[1]!;
-}
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      Tabs: dist.Tabs as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    Tabs: dist.Tabs as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
@@ -63,7 +57,11 @@ void describe("tabsAriaControls", () => {
   void test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
-      buttonTabsElement(Tabs, { tabs: overviewIngredientsButtonTabs, value: "overview", label: "Recipe sections" }),
+      buttonTabsElement(Tabs, {
+        tabs: overviewIngredientsButtonTabs,
+        value: "overview",
+        label: "Recipe sections",
+      }),
     );
     assert.match(html, /role="tablist"/);
     assert.match(html, /role="tab"/, "the triggers keep their tab semantics");
@@ -75,9 +73,7 @@ void describe("tabsAriaControls", () => {
   });
   void test("SSR: link-variant tabs emit no aria-controls either", async () => {
     const { Tabs } = await loadRuntime();
-    const html = await renderToHtml(
-      linkTabsElement(Tabs, { label: "Memorize sections" }),
-    );
+    const html = await renderToHtml(linkTabsElement(Tabs, { label: "Memorize sections" }));
     assert.equal(assertNoDanglingAriaControls(html).length, 0);
   });
 });
@@ -124,9 +120,7 @@ void describe("tabsIcon", () => {
   });
   void test("SSR: link tabs render as anchors carrying their hrefs", async () => {
     const { Tabs } = await loadRuntime();
-    const html = await renderToHtml(
-      linkTabsElement(Tabs, { label: "Memorize sections" }),
-    );
+    const html = await renderToHtml(linkTabsElement(Tabs, { label: "Memorize sections" }));
     assert.match(html, /aria-label="Memorize sections"/);
     assert.match(html, /role="navigation"/, "the link list is a navigation landmark on web");
     assert.match(html, /href="\/verses"/, "the current tab is a real link with its href");

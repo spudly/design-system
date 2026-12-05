@@ -116,9 +116,7 @@ function RecipeActionsMenu() {
   );
 }
 
-export const ActionMenu: Story = {
-  render: () => <RecipeActionsMenu />,
-};
+export const ActionMenu: Story = { render: () => <RecipeActionsMenu /> };
 
 export const IconOnlyTrigger: Story = {
   render: () => (
@@ -206,9 +204,7 @@ function ControlledMenu() {
   );
 }
 
-export const Controlled: Story = {
-  render: () => <ControlledMenu />,
-};
+export const Controlled: Story = { render: () => <ControlledMenu /> };
 
 /**
  * The unequal-width case, panel wider (#474): a short trigger over

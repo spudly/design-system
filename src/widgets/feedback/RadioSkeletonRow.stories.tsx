@@ -10,10 +10,6 @@ const meta: Meta<typeof RadioSkeletonRow> = {
 export default meta;
 type Story = StoryObj<typeof RadioSkeletonRow>;
 
-export const Default: Story = {
-  render: () => <RadioSkeletonRow />,
-};
+export const Default: Story = { render: () => <RadioSkeletonRow /> };
 
-export const WithDescription: Story = {
-  render: () => <RadioSkeletonRow description />,
-};
+export const WithDescription: Story = { render: () => <RadioSkeletonRow description /> };

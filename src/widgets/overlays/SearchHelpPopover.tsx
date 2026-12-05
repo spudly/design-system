@@ -67,7 +67,7 @@ const StyledContent = styled(Popover.Content, {
   backgroundColor: "$surface",
   borderWidth: 1,
   borderColor: "$borderColor",
-  borderRadius: tokens.radii.lg,
+  borderRadius: "$radiusLg",
   padding: tokens.spacing[4],
   maxWidth: 360,
   shadowColor: tokens.shadows.md.shadowColor,
@@ -93,8 +93,8 @@ const StyledSheetContainer = styled(Sheet.Container, {
   backgroundColor: "$surface",
   borderWidth: 1,
   borderColor: "$borderColor",
-  borderTopLeftRadius: tokens.radii.lg,
-  borderTopRightRadius: tokens.radii.lg,
+  borderTopLeftRadius: "$radiusLg",
+  borderTopRightRadius: "$radiusLg",
 });
 
 /**

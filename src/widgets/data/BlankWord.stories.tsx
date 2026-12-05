@@ -71,6 +71,4 @@ function InteractiveDrill() {
   );
 }
 
-export const Interactive: Story = {
-  render: () => <InteractiveDrill />,
-};
+export const Interactive: Story = { render: () => <InteractiveDrill /> };

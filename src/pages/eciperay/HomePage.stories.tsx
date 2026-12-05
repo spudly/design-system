@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { homeFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { homeFixture } from "../shared/fixtures/homeFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
 
 import { HomePage } from "./HomePage.js";
@@ -15,7 +16,9 @@ const meta: Meta<typeof HomePage> = {
 export default meta;
 type Story = StoryObj<typeof HomePage>;
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 /**
  * Rows are the shared recipe rows (#657): the page renders them
@@ -26,39 +29,37 @@ const noop = () => { /* noop */ };
  */
 export const WithRecipes: Story = {
   render: () => (
-    <>
-      <HomePage
-        footer={eciperayFooterFixture}
-        {...homeFixture}
-        recipes={[
-          {
-            id: "tuscan-chicken",
-            href: "/recipes/tuscan-chicken",
-            title: "Tuscan Chicken",
-            subtitle: "4 servings · 45 min",
-            rating: 4,
-          },
-          {
-            id: "fudgy-brownies",
-            href: "/recipes/fudgy-brownies",
-            title: "Fudgy Brownies",
-            subtitle: "12 servings · 35 min",
-          },
-          {
-            id: "long-title",
-            href: "/recipes/long-title",
-            title: "Slow-Braised Tuscan White Bean and Tuscan Chicken Skillet with Crispy Sage",
-            subtitle:
-              "6 servings · 1 hr 20 min · braised · weeknight favorite with a very long meta line",
-            rating: 5,
-          },
-        ]}
-        onLogCookPress={noop}
-        browseHref="/recipes"
-        addHref="/recipes/new"
-        sharedWithMeHref="/shared-with-me"
-      />
-    </>
+    <HomePage
+      footer={eciperayFooterFixture}
+      {...homeFixture}
+      recipes={[
+        {
+          id: "tuscan-chicken",
+          href: "/recipes/tuscan-chicken",
+          title: "Tuscan Chicken",
+          subtitle: "4 servings · 45 min",
+          rating: 4,
+        },
+        {
+          id: "fudgy-brownies",
+          href: "/recipes/fudgy-brownies",
+          title: "Fudgy Brownies",
+          subtitle: "12 servings · 35 min",
+        },
+        {
+          id: "long-title",
+          href: "/recipes/long-title",
+          title: "Slow-Braised Tuscan White Bean and Tuscan Chicken Skillet with Crispy Sage",
+          subtitle:
+            "6 servings · 1 hr 20 min · braised · weeknight favorite with a very long meta line",
+          rating: 5,
+        },
+      ]}
+      onLogCookPress={noop}
+      browseHref="/recipes"
+      addHref="/recipes/new"
+      sharedWithMeHref="/shared-with-me"
+    />
   ),
 };
 
@@ -95,16 +96,14 @@ export const WithLeadImage: Story = {
 
 export const Empty: Story = {
   render: () => (
-    <>
-      <HomePage
-        footer={eciperayFooterFixture}
-        {...homeFixture}
-        recipes={[]}
-        browseHref="/recipes"
-        addHref="/recipes/new"
-        sharedWithMeHref="/shared-with-me"
-      />
-    </>
+    <HomePage
+      footer={eciperayFooterFixture}
+      {...homeFixture}
+      recipes={[]}
+      browseHref="/recipes"
+      addHref="/recipes/new"
+      sharedWithMeHref="/shared-with-me"
+    />
   ),
 };
 

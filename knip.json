@@ -20,8 +20,10 @@
       "ignore": [
         ".storybook/assetsRegistryStub.ts",
         ".storybook/svgSoundModuleStub.ts",
+        "src/storyImages.native.ts",
         "src/widgets/form/nativePicker.native.ts",
         "test/stubs/reactNativePicker.ts",
+        "test/stubs/storyImage.ts",
         "test/stubs/reactNativeSvg.ts",
         "src/icons/index.ts",
         "src/views/index.ts",
@@ -40,7 +42,8 @@
         "react-native-web",
         "storybook",
         "tsx",
-        "typescript7"
+        "typescript7",
+        "sharp"
       ],
       "ignoreBinaries": [
         "changeset",

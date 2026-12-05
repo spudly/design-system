@@ -35,7 +35,11 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
+import {
+  loadSsrComponentRuntime,
+  renderSsr,
+  type SsrRuntimeBase,
+} from "../../../test/ssrRuntime.js";
 
 const snackbar = readCode("src/widgets/feedback/Snackbar.tsx");
 const stories = readCode("src/widgets/feedback/Snackbar.stories.tsx");
@@ -75,7 +79,7 @@ void test("Snackbar is a bottom-anchored panel in tokens (#969)", () => {
   assert.match(snackbar, /bottom: tokens\.spacing\[4\]/);
   assert.match(snackbar, /backgroundColor="\$surface"/);
   assert.match(snackbar, /borderColor="\$borderColor"/);
-  assert.match(snackbar, /borderRadius=\{tokens\.radii\.xl\}/);
+  assert.match(snackbar, /borderRadius="\$radiusXl"/);
 });
 
 void test("Snackbar announces politely and names its controls from host labels (#969)", () => {
@@ -101,17 +105,9 @@ type Runtime = SsrRuntimeBase & {
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      Snackbar: dist.Snackbar as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    Snackbar: dist.Snackbar as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

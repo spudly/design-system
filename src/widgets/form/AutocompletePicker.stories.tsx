@@ -82,9 +82,7 @@ function PickerDemo({
   );
 }
 
-export const WithResults: Story = {
-  render: () => <PickerDemo initialSearchText="peppers" />,
-};
+export const WithResults: Story = { render: () => <PickerDemo initialSearchText="peppers" /> };
 
 /**
  * Selected items render as removable Badge chips INSIDE the
@@ -97,17 +95,11 @@ export const WithSelection: Story = {
   ),
 };
 
-export const NoSelection: Story = {
-  render: () => <PickerDemo initialSelectedIds={[]} />,
-};
+export const NoSelection: Story = { render: () => <PickerDemo initialSelectedIds={[]} /> };
 
-export const Searching: Story = {
-  render: () => <PickerDemo initialSearchText="chicken" isSearching />,
-};
+export const Searching: Story = { render: () => <PickerDemo initialSearchText="chicken" isSearching /> };
 
-export const NoResults: Story = {
-  render: () => <PickerDemo initialSearchText="sushi" />,
-};
+export const NoResults: Story = { render: () => <PickerDemo initialSearchText="sushi" /> };
 
 /**
  * The search FAILED (#393): the picker shows the error —
@@ -125,6 +117,4 @@ export const SearchError: Story = {
 };
 
 /** Validation error (#804): the selection as a whole is invalid — rendered through the shared Alert below the picker. */
-export const WithError: Story = {
-  render: () => <PickerDemo initialSelectedIds={[]} error="Pick at least one recipe." />,
-};
+export const WithError: Story = { render: () => <PickerDemo initialSelectedIds={[]} error="Pick at least one recipe." /> };

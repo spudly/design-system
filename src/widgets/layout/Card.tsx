@@ -46,7 +46,7 @@ const variantStyles: Record<CardVariant, Partial<ColProps>> = {
   // Card, not a separate component.
   compact: {
     borderWidth: 0,
-    borderRadius: tokens.radii.md,
+    borderRadius: "$radiusMd",
     shadowColor: tokens.shadows.sm.shadowColor,
     shadowOffset: tokens.shadows.sm.shadowOffset,
     shadowOpacity: tokens.shadows.sm.shadowOpacity,
@@ -152,7 +152,7 @@ export function Card({
       backgroundColor="$surface"
       borderWidth={1}
       borderColor="$borderColor"
-      borderRadius={tokens.radii.lg}
+      borderRadius="$radiusLg"
       {...variantStyles[resolvedVariant]}
       {...(typeof gap === "string" ? { gap } : null)}
       {...(rest as ColProps)}
