@@ -29,8 +29,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { childElements, screenChildren } from "../../../test/elementTree.js";
-import type { TestComponent, TestElement, TestNode } from "../../../test/elementTree.js";
+import {
+  childElements,
+  collectTreeTypesAndLabels,
+  screenChildren,
+} from "../../../test/elementTree.js";
+import type { TestComponent, TestElement } from "../../../test/elementTree.js";
 import { loadShellPage } from "../../../test/loadShellPage.js";
 
 async function loadPage() {
@@ -202,21 +206,7 @@ void test("feedback renders as the warning alert only when present; advance labe
 void test("the rendered tree has no demo inventions, loading state, or text entry", async () => {
   const { MemorizationSessionPage } = await loadPage();
   const tree = MemorizationSessionPage(readyProps({ feedback: "retry" }));
-  const types: string[] = [];
-  const labels: string[] = [];
-  const walk = (node: TestNode): void => {
-    if (node === null || node === undefined || typeof node !== "object") {
-      if (typeof node === "string") labels.push(node);
-      return;
-    }
-    if (Array.isArray(node)) {
-      for (const child of node) walk(child);
-      return;
-    }
-    if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props.children);
-  };
-  walk(tree);
+  const { types, labels } = collectTreeTypesAndLabels(tree);
   for (const banned of ["ProgressBar", "Spinner", "TextField", "TextInput", "FlatList"]) {
     assert.ok(!types.includes(banned), `the drill must not render a ${banned}`);
   }

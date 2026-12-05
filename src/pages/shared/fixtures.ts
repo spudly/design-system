@@ -818,3 +818,41 @@ export const memorizeFooterFixture: BigFooterData = {
     { label: "Memorize on GitHub", href: "/social/github", icon: "github" },
   ],
 };
+
+/** Consent banner data (#879): the analytics-consent copy as the hosts pass it — shared by the shell/landing stories (#979 tranche 4). */
+export const shellConsentBannerFixture = {
+  messageBeforeLink: "We use cookies and analytics as described in our",
+  linkLabel: "privacy policy",
+  linkHref: "/privacy",
+  messageAfterLink: ".",
+  onAccept: () => {
+    /* noop */
+  },
+  onDecline: () => {
+    /* noop */
+  },
+};
+
+/** Install banner data (#879): Eciperay's mobile-app prompt as the host passes it (#979 tranche 4). */
+export const eciperayInstallBannerFixture = {
+  message: "Get the Eciperay app for the best cooking experience.",
+  links: [
+    { label: "Download on the App Store", href: "/get-the-app" },
+    { label: "Get it on Google Play", href: "/get-the-app" },
+  ],
+  onDismiss: () => {
+    /* noop */
+  },
+};
+
+/** Install banner data (#879): Memorize's mobile-app prompt as the host passes it (#979 tranche 4). */
+export const memorizeInstallBannerFixture = {
+  message: "Get the Memorize app for daily review reminders.",
+  links: [
+    { label: "Download on the App Store", href: "/get-the-app" },
+    { label: "Get it on Google Play", href: "/get-the-app" },
+  ],
+  onDismiss: () => {
+    /* noop */
+  },
+};

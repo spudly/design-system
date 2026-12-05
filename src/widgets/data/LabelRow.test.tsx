@@ -20,7 +20,7 @@ import { describe, test } from "node:test";
 import type { ComponentType, ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
 type LabelRowProps = {
   label: string;
@@ -30,18 +30,9 @@ type LabelRowProps = {
 };
 
 /** The built-output surface this test renders. */
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   LabelRow: ComponentType<LabelRowProps>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {

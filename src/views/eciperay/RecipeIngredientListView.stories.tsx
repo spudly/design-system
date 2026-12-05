@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { hostDragHandleProps, panelStory, useListStoryRows } from "./recipeListStory.js";
+import { hostDragHandleProps, recipeListStories, useListStoryRows } from "./recipeListStory.js";
 import {
   RecipeIngredientListView,
   type RecipeIngredientField,
@@ -43,28 +43,18 @@ function Harness({
       }}
       onRemove={onRemove}
       onAdd={onAdd((key) => ({ key, quantity: "", unit: "", name: "" }))}
-      {...(hostDragHandle
-        ? hostDragHandleProps((index) => `Reorder ingredient ${index + 1}`)
-        : {})}
+      {...(hostDragHandle ? hostDragHandleProps((index) => `Reorder ingredient ${index + 1}`) : {})}
     />
   );
 }
 
-/** The labeled list: rows with host activators wrapping
- * the DS grip (#926), the add action in the label row. */
-export const Default: Story = panelStory(<Harness initial={seedRows} />);
-
-/** No `renderDragHandle` supplied: every row renders the
- * design system's own drag-handle grip (#878) — hosts keep
- * only the drag behavior, not the handle visual. */
-export const WithDefaultDragHandle: Story = panelStory(
-  <Harness initial={seedRows} hostDragHandle={false} />,
+const listStories = recipeListStories(
+  seedRows,
+  (initial, hostDragHandle) => <Harness initial={initial} hostDragHandle={hostDragHandle} />,
+  <RecipeIngredientListView rows={seedRows} />,
 );
 
-/** No rows: the empty line renders; the add action stays. */
-export const Empty: Story = panelStory(<Harness initial={[]} />);
-
-/** No intents bound: no add or remove actions — a
- * read-only-order rendering of the same rows, with the
- * default DS grip on each row. */
-export const WithoutIntents: Story = panelStory(<RecipeIngredientListView rows={seedRows} />);
+export const Default: Story = listStories.Default;
+export const WithDefaultDragHandle: Story = listStories.WithDefaultDragHandle;
+export const Empty: Story = listStories.Empty;
+export const WithoutIntents: Story = listStories.WithoutIntents;

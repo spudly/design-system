@@ -27,6 +27,7 @@ import { test } from "node:test";
 
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import { contrast } from "../../../test/colorContrast.js";
 
 const code = readCode("src/views/shared/StatusMessage.tsx");
 const pageSource = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
@@ -50,21 +51,6 @@ const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig, tokens } =
     createTamaguiConfig: (theme: unknown) => TamaguiConfigShape;
     tokens: { colors: { gray: { gray7: string } } };
   };
-
-function luminance(hex: string) {
-  const [r, g, b] = [1, 3, 5]
-    .map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
-    .map((v) => {
-      const s = v / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string) {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}
 
 void test("StatusMessage is exported from the built internal components barrel", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();

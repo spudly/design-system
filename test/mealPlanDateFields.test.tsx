@@ -41,34 +41,13 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
+import { mealPlanFormProps } from "./mealFormFixtures.js";
 import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+
+const noop = () => null;
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 const mealPlanFormPage = readCode("src/pages/eciperay/MealPlanFormPage.tsx");
-const noop = () => null;
-function mealPlanFormProps() {
-  return {
-    title: "Plan",
-    onTitleChange: noop,
-    notes: "",
-    onNotesChange: noop,
-    startsOn: "2026-11-02",
-    onStartsOnChange: noop,
-    endsOn: "2026-11-09",
-    onEndsOnChange: noop,
-    searchText: "",
-    onSearchTextChange: noop,
-    searchResults: [],
-    selectedEntries: [],
-    quantityByKey: {},
-    servingsByRecipeId: {},
-    onSelectEntry: noop,
-    onRemoveEntry: noop,
-    onQuantityChange: noop,
-    onRecipeServingsChange: noop,
-    onSubmit: noop,
-  };
-}
 void test("TextField destructures placeholderTextColor out of rest (eciperay#334)", () => {
   assert.match(textField, /\n {2}placeholderTextColor,/);
 });

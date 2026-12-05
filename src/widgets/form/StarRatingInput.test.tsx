@@ -22,7 +22,12 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  loadSsrCore,
+  loadVoiceRuntime,
+  renderSsr,
+  type TypedSsrRuntime,
+} from "../../../test/ssrRuntime.js";
 
 const code = codeOf("src/widgets/form/StarRatingInput.tsx");
 void test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#159)", () => {
@@ -89,16 +94,7 @@ void test("enabled stars activate from the keyboard on web (#316)", () => {
 // Runtime (SSR, against the built output) pins for #316, mirroring
 // the buttonWebAria harness: the source pins above hold the shape,
 // these hold what web actually renders.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   VoiceProvider: import("react").ComponentType<{ voice?: unknown; children?: ReactNode }>;
   fixtureVoice: unknown;
   StarRatingInput: import("react").ComponentType<{
@@ -107,7 +103,7 @@ type Runtime = {
     disabled?: boolean;
     readOnly?: boolean;
   }>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {

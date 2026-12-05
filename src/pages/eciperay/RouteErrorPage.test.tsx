@@ -15,30 +15,21 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
+import {
+  loadSsrCore,
+  loadVoiceRuntime,
+  type ElementPageRuntime,
+} from "../../../test/ssrRuntime.js";
 
 type TestElement = {
   type: unknown;
   props: { children?: unknown; onPress?: () => void };
 };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
-type TestRuntime = {
-  React: {
-    createElement: (
-      type: unknown,
-      props: Record<string, unknown> | null,
-      ...children: unknown[]
-    ) => unknown;
-  };
-  renderToString: (element: unknown) => string;
-  TamaguiProvider: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: unknown;
-  fixtureVoice: unknown;
+type TestRuntime = ElementPageRuntime<{
   RouteErrorPage: TestComponent;
   distWidgets: { Button: unknown };
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {

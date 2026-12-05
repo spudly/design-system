@@ -34,7 +34,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures autoComplete out of rest (#321)", () => {
@@ -67,32 +67,15 @@ void test("auth forms keep passing the native password tokens (#321)", () => {
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   TextField: import("react").ComponentType<Record<string, unknown>>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      TextField: dist.TextField as Runtime["TextField"],
-    };
-  })();
+  runtimePromise ??= loadDistSsrRuntime((dist) => ({
+    TextField: dist.TextField as Runtime["TextField"],
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

@@ -14,61 +14,31 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { loadElementPageRuntime, type ElementPageRuntime } from "../../../test/ssrRuntime.js";
 import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
-type TestRuntime = {
-  React: {
-    createElement: (
-      type: unknown,
-      props: Record<string, unknown> | null,
-      ...children: unknown[]
-    ) => unknown;
-  };
-  renderToString: (element: unknown) => string;
-  TamaguiProvider: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: unknown;
-  fixtureVoice: unknown;
+type TestRuntime = ElementPageRuntime<{
   EditVersionPage: TestComponent;
   TextField: unknown;
-};
-
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
-      string,
-      unknown
-    >;
-    const pages = (await import("../../../dist/pages/eciperay/EditVersionPage.js")) as Record<
-      string,
-      unknown
-    >;
-    const textField = (await import("../../../dist/widgets/form/TextField.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider,
-      fixtureVoice: voiceFixtures.fixtureVoice,
-      EditVersionPage: pages.EditVersionPage as TestComponent,
-      TextField: textField.TextField,
-    };
-  })();
+  runtimePromise ??= loadElementPageRuntime(
+    "../dist/pages/eciperay/EditVersionPage.js",
+    async ({ pages }) => {
+      const textField = (await import("../../../dist/widgets/form/TextField.js")) as Record<
+        string,
+        unknown
+      >;
+      return {
+        EditVersionPage: pages.EditVersionPage as TestComponent,
+        TextField: textField.TextField,
+      };
+    },
+  );
   return runtimePromise;
 }
 

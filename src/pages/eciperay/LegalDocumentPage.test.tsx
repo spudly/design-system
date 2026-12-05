@@ -37,6 +37,7 @@ import {
   loadLegalDocumentRuntime,
   renderLegalDocumentToHtml,
 } from "../../../test/legalDocumentSsr.js";
+import { renderedHeadings } from "../../../test/ssrRuntime.js";
 
 const code = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
 // The document's prose model and renderer live in the page
@@ -184,20 +185,6 @@ const loadRuntime = loadLegalDocumentRuntime;
 const renderToHtml = renderLegalDocumentToHtml;
 
 // [{ level, text }] for every rendered heading, in document order.
-function renderedHeadings(html: string) {
-  const headings = [];
-  const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
-  let match;
-  while ((match = pattern.exec(html)) !== null) {
-    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
-    const level = /aria-level="(\d)"/.exec(tag);
-    headings.push({
-      level: level ? Number(level[1]) : null,
-      text: match[1].trim(),
-    });
-  }
-  return headings;
-}
 function anchorHrefs(html: string) {
   return [...html.matchAll(/<a[^>]*href="([^"]+)"/g)].map((match) => match[1]);
 }

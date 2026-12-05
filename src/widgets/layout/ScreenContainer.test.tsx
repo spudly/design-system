@@ -47,7 +47,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
 void test("the list variant flexes on native so it bounds its list within the shell frame (eciperay #526)", () => {
   const code = readCode("src/widgets/layout/ScreenContainer.tsx");
@@ -133,29 +133,21 @@ void test("the container resolves the caller's gap over its own 16px default (#2
 // Runtime imports are lazy (inside the SSR tests) so the source scan
 // above still runs and reports when the build output is missing or
 // broken, instead of the whole file failing at import time.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   eciperayTheme: unknown;
   applyPageBackgroundToBody: (color: string) => () => void;
   ScreenContainer: import("react").ComponentType<Record<string, unknown>>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const bodyModule = (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
-      string,
-      unknown
-    >;
+    const bodyModule =
+      (await import("../../../dist/widgets/layout/pageBodyBackground.js")) as Record<
+        string,
+        unknown
+      >;
     return {
       React,
       renderToString,
@@ -333,7 +325,11 @@ void test("the body paint sets the body element's background and restores the pr
       "the page background is applied to the body element itself (#971)",
     );
     restore();
-    assert.equal(body.style.backgroundColor, "rgb(1, 2, 3)", "unmount restores the prior body background");
+    assert.equal(
+      body.style.backgroundColor,
+      "rgb(1, 2, 3)",
+      "unmount restores the prior body background",
+    );
   } finally {
     globalRef.document = previousDocument;
   }

@@ -50,8 +50,18 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
-import { FailingContent, loadShellRuntimeBase, PendingContent } from "../../../test/shellRuntime.js";
+import { loadVoiceRuntime } from "../../../test/ssrRuntime.js";
+import {
+  FailingContent,
+  loadShellRuntimeBase,
+  makeBannerTestData,
+  PendingContent,
+  renderShellToHtml as renderToHtml,
+  shellScreenChildren as screenChildren,
+  type ShellTestComponent,
+  type ShellTestElement,
+  type ShellTestRuntime,
+} from "../../../test/shellRuntime.js";
 
 void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
@@ -109,40 +119,14 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
-
-type TestProps = {
-  children?: TestNode;
-  onPress: () => void;
-  onAccept: () => void;
-  onDecline: () => void;
-  onDismiss: () => void;
-  [key: string]: unknown;
-};
-
-type TestElement = {
-  type: unknown;
-  key: string | null;
-  props: TestProps;
-};
-
-type TestComponent = (props: Record<string, unknown>) => TestElement;
-
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  BigFooterShell: unknown;
-  ScreenContainer: unknown;
+type TestElement = ShellTestElement;
+type TestComponent = ShellTestComponent;
+type TestRuntime = ShellTestRuntime<{
   AppShellPage: TestComponent;
   TabbedShellPage: TestComponent;
-  distViews: Record<string, unknown>;
-  distWidgets: Record<string, unknown>;
   VoiceProvider: (props: Record<string, unknown>) => ReactNode;
   fixtureVoice: { consentBannerView: { acceptLabel: string; declineLabel: string } };
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
@@ -164,13 +148,6 @@ function loadRuntime(): Promise<TestRuntime> {
   return runtimePromise;
 }
 
-function screenChildren(tree: TestElement): TestElement[] {
-  const screen = tree.props.children as TestElement;
-  return screen.props.children as TestElement[];
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
 const sentinelNav = [
   {
     id: "home",
@@ -541,28 +518,7 @@ void test("banners (#879): absent by default; when present the shell renders the
   const bareChildren = screenChildren(bare);
   assert.equal(bareChildren[0], null, "no install banner data — no install banner renders");
   assert.equal(bareChildren[4], null, "no consent banner data — no consent banner renders");
-  let accepts = 0;
-  let declines = 0;
-  let dismissals = 0;
-  const consentBanner = {
-    messageBeforeLink: "We use cookies as described in our",
-    linkLabel: "privacy policy",
-    linkHref: "/privacy",
-    messageAfterLink: ".",
-    onAccept: () => {
-      accepts += 1;
-    },
-    onDecline: () => {
-      declines += 1;
-    },
-  };
-  const installBanner = {
-    message: "Get the app for the best experience.",
-    links: [{ label: "App Store", href: "https://apps.example.test/install" }],
-    onDismiss: () => {
-      dismissals += 1;
-    },
-  };
+  const { consentBanner, installBanner, counts } = makeBannerTestData();
   const withBanners = AppShellPage({
     brand: { label: "Eciperay", href: "/" },
     navItems: sentinelNav,
@@ -593,9 +549,9 @@ void test("banners (#879): absent by default; when present the shell renders the
   consentEl.props.onAccept();
   consentEl.props.onDecline();
   installEl.props.onDismiss();
-  assert.equal(accepts, 1, "the accept callback fires");
-  assert.equal(declines, 1, "the decline callback fires");
-  assert.equal(dismissals, 1, "the dismiss callback fires");
+  assert.equal(counts.accepts, 1, "the accept callback fires");
+  assert.equal(counts.declines, 1, "the decline callback fires");
+  assert.equal(counts.dismissals, 1, "the dismiss callback fires");
 });
 void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
   const {
