@@ -156,7 +156,7 @@ let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadElementPageRuntime(
     "../dist/pages/eciperay/HomePage.js",
-    async ({ pages }) => ({
+    ({ pages }) => ({
       HomePage: pages.HomePage as TestComponent,
     }),
   );

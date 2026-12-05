@@ -42,9 +42,9 @@ import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
 import { mealPlanFormProps } from "./mealFormFixtures.js";
+import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 const noop = () => null;
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 const mealPlanFormPage = readCode("src/pages/eciperay/MealPlanFormPage.tsx");

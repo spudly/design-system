@@ -41,7 +41,7 @@ import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadPageRuntime } from "../../../test/pageRuntime.js";
-import { findBehaviorElements, type BehaviorElement } from "../../../test/elementTree.js";
+import { findBehaviorElements } from "../../../test/elementTree.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
   return loadPageRuntime(async () => {

@@ -60,8 +60,6 @@ import {
   shellScreenChildren as screenChildren,
   type ShellTestComponent,
   type ShellTestElement,
-  type ShellTestNode,
-  type ShellTestProps,
   type ShellTestRuntime,
 } from "../../../test/shellRuntime.js";
 
@@ -121,8 +119,6 @@ void test("the top bar is one shared chrome: TabbedShellPage renders it too", as
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
-type TestNode = ShellTestNode;
-type TestProps = ShellTestProps;
 type TestElement = ShellTestElement;
 type TestComponent = ShellTestComponent;
 type TestRuntime = ShellTestRuntime<{
