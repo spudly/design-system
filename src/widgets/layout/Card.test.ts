@@ -27,7 +27,7 @@
  * source-level property of the page, not a runtime behavior of
  * Card; TagsPage carries its own tests).
  */
-import "../../test/registerSvgStub.js";
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,8 +36,8 @@ import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type CardComponent = (props: { variant?: string; children?: ReactNode }) => ReactNode;
 
@@ -60,7 +60,7 @@ void test("the built Card surface carries compact in the variant union", () => {
   const types = readFileSync(
     join(
       dirname(fileURLToPath(import.meta.url)),
-      "../..",
+      "../../..",
       "dist",
       "widgets",
       "layout",

@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCode as codeOf } from "../../test/sourceRead.js";
+import { readCode as codeOf } from "../../../test/sourceRead.js";
 
 const code = codeOf("src/widgets/form/NumberStepper.tsx");
 const stories = codeOf("src/widgets/form/NumberStepper.stories.tsx");

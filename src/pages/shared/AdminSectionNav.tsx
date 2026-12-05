@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/pages/shared, so the test-colocation rule's companion scan reports the aggregate page tests colocated in this directory (AuthPagesVoice, StandalonePagesVoice, UtilityPagesVoice, servingsScaleControls) against it; each is a deliberate multi-page test carrying its own reasoned disable in its header */
 import { Tabs } from "../../widgets/actions/Tabs.js";
 
 /**

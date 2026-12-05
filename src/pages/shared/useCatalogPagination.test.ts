@@ -84,7 +84,7 @@ type CatalogPagination = {
 
 type Hook = (options: PaginationOptions) => CatalogPagination;
 
-const hookModule = (await import("../../dist/pages/shared/useCatalogPagination.js")) as {
+const hookModule = (await import("../../../dist/pages/shared/useCatalogPagination.js")) as {
   useCatalogPagination: Hook;
 };
 const { useCatalogPagination } = hookModule;

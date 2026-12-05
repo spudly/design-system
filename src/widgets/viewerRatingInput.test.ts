@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- cross-page regression test: it pins the ViewerRatingInput behavior of the pages composing StarRatingInput, so no single sibling module is its subject; colocated in src/widgets with the rating input it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Regression pins for #330: the page-local ViewerRatingInput
  * copies in PublicRecipePage and RecipeDetailPage rendered

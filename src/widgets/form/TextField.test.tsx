@@ -22,14 +22,14 @@
  *    attribute in the DOM; a plain TextField does not render
  *    `type="password"`; an explicit caller `type` is preserved.
  */
-import "../../test/registerSvgStub.js";
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { readCode } from "../../test/sourceRead.js";
-import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../test/ssrRuntime.js";
+import { readCode } from "../../../test/sourceRead.js";
+import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
