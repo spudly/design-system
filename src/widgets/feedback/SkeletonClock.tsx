@@ -311,7 +311,7 @@ export function SkeletonBone({ width, height, aspectRatio, borderRadius }: Skele
   if (typeof borderRadius === "string") {
     // Theme radius values are px strings ("12px"); a numeric val
     // is accepted too, in case the registration ever changes.
-    const themeValue = theme[borderRadius.slice(1) as RadiusThemeKey]?.val;
+    const themeValue = theme[borderRadius.slice(1) as RadiusThemeKey].val;
     const parsed = typeof themeValue === "string" ? Number.parseFloat(themeValue) : themeValue;
     if (typeof parsed === "number" && !Number.isNaN(parsed)) {
       radiusValue = parsed;

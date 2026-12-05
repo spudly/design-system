@@ -46,13 +46,19 @@ type RadiiScale = { [K in keyof typeof tokens.radii]: number };
  * Tamagui components resolve `background`, `color`, `borderColor` (+ state
  * variants); the semantic aliases let app code reference brand roles.
  */
-function toTamaguiTheme(
-  semantic: SemanticColors,
-  dark: boolean,
-  tagColors: TagColorValues,
-  tagColorShades: TagColorShades = warmHarvestTagColorShades,
-  radiiScale: RadiiScale = tokens.radii,
-) {
+function toTamaguiTheme({
+  semantic,
+  dark,
+  tagColors,
+  tagColorShades = warmHarvestTagColorShades,
+  radiiScale = tokens.radii,
+}: {
+  semantic: SemanticColors;
+  dark: boolean;
+  tagColors: TagColorValues;
+  tagColorShades?: TagColorShades;
+  radiiScale?: RadiiScale;
+}) {
   return {
     background: semantic.background,
     backgroundHover: semantic.surface,
@@ -226,8 +232,20 @@ function buildTamaguiThemes(theme: {
 
   const radiiScale = theme.tokens?.radii ?? tokens.radii;
   return {
-    light: toTamaguiTheme(theme.semantic, false, tagColors, tagColorShades, radiiScale),
-    dark: toTamaguiTheme(darkSemantic, true, tagColors, tagColorShades, radiiScale),
+    light: toTamaguiTheme({
+      semantic: theme.semantic,
+      dark: false,
+      tagColors,
+      tagColorShades,
+      radiiScale,
+    }),
+    dark: toTamaguiTheme({
+      semantic: darkSemantic,
+      dark: true,
+      tagColors,
+      tagColorShades,
+      radiiScale,
+    }),
   };
 }
 
