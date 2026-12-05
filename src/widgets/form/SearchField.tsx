@@ -152,7 +152,7 @@ function GlyphBox({ children }: { children: ReactNode }) {
  */
 function SearchGlyph() {
   const theme = useTheme();
-  const variable = theme.textMuted;
+  const variable = theme.textMuted as { val?: unknown } | undefined;
   const ink = typeof variable?.val === "string" ? variable.val : tokens.colors.gray.gray10;
   return <SearchIcon size={24} color={ink} />;
 }

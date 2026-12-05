@@ -65,7 +65,7 @@ void test("mobile search collapses to an icon trigger and expands over the bar, 
   assert.match(topBar, /setSearchExpanded\(true\)/);
   assert.match(topBar, /onBlur=\{closeSearch\}/);
   assert.match(topBar, /position="absolute"/);
-  assert.match(topBar, /style=\{\{ top: 0, left: 0, bottom: 0 \}\}/);
+  assert.match(topBar, /style=\{\{\s+top: 0,\s+left: 0,\s+bottom: 0,/);
 });
 
 void test("the collapsed search trigger is right-aligned with the header actions (#1066 review round)", () => {
@@ -98,7 +98,8 @@ void test("header actions carry an icon, icon-only at compact widths (#1066 revi
   // icon alone (label as the accessible name) at compact
   // widths, so it can never overlap the nav at 745px or ~400px.
   assert.match(topBar, /icon\?: IconName;/);
-  assert.match(topBar, /action\.icon !== undefined && isCompact/);
+  assert.match(topBar, /action\.icon !== undefined && compact/);
+  assert.match(topBar, /compact=\{isCompact\}/);
   assert.match(topBar, /icon=\{action\.icon\}\s+accessibilityLabel=\{action\.label\}/);
   assert.match(topBar, /icon=\{action\.icon\} onPress=\{action\.onPress\}/);
 });

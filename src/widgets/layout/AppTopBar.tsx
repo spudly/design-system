@@ -553,6 +553,42 @@ const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
  */
 const APP_TOP_BAR_COMPACT_BREAKPOINT = 920;
 
+/**
+ * One header action in the right-hand group (#1066 review
+ * round): the link form for an href action (its content is
+ * its label text — the Button link form's rule); for a
+ * callback action, icon + label at desktop widths, icon-only
+ * at compact widths when the action carries an icon (the
+ * label stays the accessible name), and the plain labeled
+ * button when it does not.
+ */
+function HeaderAction({ action, compact }: { action: AppTopBarAction; compact: boolean }) {
+  if (action.href !== undefined) {
+    return (
+      <Button ghost href={action.href}>
+        {action.label}
+      </Button>
+    );
+  }
+  if (action.icon !== undefined && compact) {
+    return (
+      <Button ghost icon={action.icon} accessibilityLabel={action.label} onPress={action.onPress} />
+    );
+  }
+  if (action.icon !== undefined) {
+    return (
+      <Button ghost icon={action.icon} onPress={action.onPress}>
+        {action.label}
+      </Button>
+    );
+  }
+  return (
+    <Button ghost onPress={action.onPress}>
+      {action.label}
+    </Button>
+  );
+}
+
 /** The shared top bar: brand, nav links, optional header search, and header actions. */
 export function AppTopBar({
   brand,
@@ -596,7 +632,6 @@ export function AppTopBar({
       };
     }
     setSearchOverlayWidth(0);
-    return undefined;
   }, [isMobile, searchExpanded]);
 
   useEffect(
@@ -674,13 +709,13 @@ export function AppTopBar({
           // breakpoint the items render icon-only so the row
           // fits. #746 (Option B): the geometry is Row props
           // at the use site — no styled root.
-          // eslint-disable-next-line design-system/no-margin-spacing -- #1066 review round: the left margin hands the nav a share of the bar's leftover space (which otherwise sits entirely right of the nav) between the brand and the nav — distribution of space within the bar's own row, not space between sibling items.
           <Row
             shrink
             grow
             middle
             gap="xs"
             minWidth={0}
+            // eslint-disable-next-line design-system/no-margin-spacing -- #1066 review round: the left margin hands the nav a share of the bar's leftover space (which otherwise sits entirely right of the nav) between the brand and the nav — distribution of space within the bar's own row, not space between sibling items.
             marginLeft={tokens.spacing[6]}
             {...navigationRoleProps}
             {...platformAccessibilityProps({ accessibilityLabel: navLabel })}
@@ -720,29 +755,9 @@ export function AppTopBar({
                 />
               </Row>
             ) : null}
-            {actions?.map((action) =>
-              action.href !== undefined ? (
-                <Button key={action.id} ghost href={action.href}>
-                  {action.label}
-                </Button>
-              ) : action.icon !== undefined && isCompact ? (
-                <Button
-                  key={action.id}
-                  ghost
-                  icon={action.icon}
-                  accessibilityLabel={action.label}
-                  onPress={action.onPress}
-                />
-              ) : action.icon !== undefined ? (
-                <Button key={action.id} ghost icon={action.icon} onPress={action.onPress}>
-                  {action.label}
-                </Button>
-              ) : (
-                <Button key={action.id} ghost onPress={action.onPress}>
-                  {action.label}
-                </Button>
-              ),
-            )}
+            {actions?.map((action) => (
+              <HeaderAction key={action.id} action={action} compact={isCompact} />
+            ))}
           </Row>
         ) : null}
         {isMobile && searchExpanded && hasSearch ? (
