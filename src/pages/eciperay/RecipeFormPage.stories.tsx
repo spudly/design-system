@@ -9,6 +9,7 @@ import type {
   RecipeTipMoveDirection,
   RecipeTipRow,
 } from "../../views/eciperay/RecipeTipsEditorView.js";
+import { moveRow } from "../../views/eciperay/recipeListStory.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
@@ -189,19 +190,7 @@ function FormHarness({
           setTips((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
         },
         onMove: (key, direction: RecipeTipMoveDirection) => {
-          setTips((prev) => {
-            const at = prev.findIndex((r) => r.key === key);
-            const swapWith = direction === "up" ? at - 1 : at + 1;
-            if (at === -1 || swapWith < 0 || swapWith >= prev.length) {
-              return prev;
-            }
-            const next = [...prev];
-            const [moved] = next.splice(at, 1);
-            if (moved) {
-              next.splice(swapWith, 0, moved);
-            }
-            return next;
-          });
+          setTips((prev) => moveRow(prev, key, direction));
         },
         onRemove: (key) => {
           setTips((prev) => prev.filter((r) => r.key !== key));

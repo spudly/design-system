@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { StoryFrame } from "../shared/storyFrame.js";
 
+import { moveRow } from "./recipeListStory.js";
+
 import {
   RecipeTipsEditorView,
   type RecipeTipMoveDirection,
@@ -33,19 +35,7 @@ function Harness({ initial }: { initial: RecipeTipRow[] }) {
   const [rows, setRows] = useState(initial);
   const nextKey = useRef(0);
   const onMove = (key: string, direction: RecipeTipMoveDirection) => {
-    setRows((prev) => {
-      const at = prev.findIndex((r) => r.key === key);
-      const swapWith = direction === "up" ? at - 1 : at + 1;
-      if (at === -1 || swapWith < 0 || swapWith >= prev.length) {
-        return prev;
-      }
-      const next = [...prev];
-      const [moved] = next.splice(at, 1);
-      if (moved) {
-        next.splice(swapWith, 0, moved);
-      }
-      return next;
-    });
+    setRows((prev) => moveRow(prev, key, direction));
   };
   return (
     <RecipeTipsEditorView

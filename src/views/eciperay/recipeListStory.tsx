@@ -56,6 +56,29 @@ export function hostDragHandleProps(labelFor: (index: number) => string) {
   };
 }
 
+/** The host's move-intent fold for a story harness: swap the
+ * keyed row with its neighbour in the named direction, or
+ * return the rows unchanged when the move cannot happen
+ * (unknown key, or the boundary row moving outward). The
+ * recipe form stories' move intents all fold this way. */
+export function moveRow<Row extends { key: string }>(
+  rows: Row[],
+  key: string,
+  direction: "up" | "down",
+): Row[] {
+  const at = rows.findIndex((r) => r.key === key);
+  const swapWith = direction === "up" ? at - 1 : at + 1;
+  if (at === -1 || swapWith < 0 || swapWith >= rows.length) {
+    return rows;
+  }
+  const next = [...rows];
+  const [moved] = next.splice(at, 1);
+  if (moved) {
+    next.splice(swapWith, 0, moved);
+  }
+  return next;
+}
+
 /** A story rendering its content inside the panel StoryFrame. */
 function panelStory(children: ReactElement): { render: () => ReactElement } {
   return {

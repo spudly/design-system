@@ -28,6 +28,23 @@ const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
 
+/** Semantic props only: no styling-shaped prop, required or
+ * optional, may appear in a props block. */
+function assertNoStylingProps(props: string) {
+for (const stylingProp of [
+  "style",
+  "className",
+  "backgroundColor",
+  "color",
+  "fontSize",
+  "padding",
+  "margin",
+]) {
+  assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
+  assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
+}
+}
+
 void test("the editor props are rows, labels, and intents — nothing styling-shaped (#1056)", () => {
   const props = typeBlock(editor, "RecipeTipsEditorViewProps");
   assert.ok(props.includes("rows: RecipeTipRow[];"), "the tips cross as keyed row view-models");
@@ -44,18 +61,7 @@ void test("the editor props are rows, labels, and intents — nothing styling-sh
     "moves report the row key and the direction",
   );
   assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
-  for (const stylingProp of [
-    "style",
-    "className",
-    "backgroundColor",
-    "color",
-    "fontSize",
-    "padding",
-    "margin",
-  ]) {
-    assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
-    assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
-  }
+  assertNoStylingProps(props);
 });
 
 void test("the row props are the row, its position, its move boundaries, and intents (#1056)", () => {
@@ -79,18 +85,7 @@ void test("the row props are the row, its position, its move boundaries, and int
     "moves report the row key and the direction",
   );
   assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
-  for (const stylingProp of [
-    "style",
-    "className",
-    "backgroundColor",
-    "color",
-    "fontSize",
-    "padding",
-    "margin",
-  ]) {
-    assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
-    assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
-  }
+  assertNoStylingProps(props);
 });
 
 void test("the row view-model is a key plus text, and the move direction is up or down (#1056)", () => {
