@@ -242,6 +242,14 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // of its own (exercised through the SelectField stories and its
   // contract test, like FieldError).
   "nativePicker.js",
+  // nativePicker.native.ts (#1023): the native half of the same
+  // picker import seam — Metro selects it ahead of nativePicker.ts
+  // on native platforms; it re-exports the platform Picker through
+  // the bare specifier, is not a component of its own, is not
+  // exported from the components barrel, and has no story of its
+  // own (exercised through the SelectField stories, like
+  // nativePicker.ts above).
+  "nativePicker.native.js",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {

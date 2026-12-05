@@ -37,6 +37,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { jobBlock } from "./workflowYaml.js";
+
 const workflowPath = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -46,21 +48,10 @@ const workflowPath = join(
 );
 const workflow = readFileSync(workflowPath, "utf8");
 
-/** Return the YAML block for job `name` (from its two-space-indented
- * `name:` line up to the next job at the same indent, or EOF). Fails
- * loudly when absent. */
-function jobBlock(name: string) {
-  const start = workflow.indexOf(`\n  ${name}:`);
-  assert.notEqual(start, -1, `job "${name}" not found in android-storybook.yml`);
-  const rest = workflow.slice(start + name.length + 4);
-  const next = rest.search(/\n {2}[a-z][a-z-]*:/);
-  return next === -1 ? rest : rest.slice(0, next);
-}
-
 /** Return a job's `if:` condition with all whitespace collapsed, so
  * folded scalars match as one string. Fails loudly when absent. */
 function jobCondition(name: string) {
-  const block = jobBlock(name);
+  const block = jobBlock(workflow, name);
   const match = /\n {4}if:(?: >-\n((?: {6}.*\n?)+)| (.*))/.exec(block);
   assert.ok(match, `job "${name}" has no if: condition`);
   return (match[1] ?? match[2]).replaceAll(/\s+/g, " ").trim();
@@ -100,7 +91,7 @@ void test("the sanity job keeps its label-presence behavior on ordinary PR event
 });
 
 void test("phase 2: the visual-regression job is a matrix over the plan job's shards", () => {
-  const block = jobBlock("visual-regression");
+  const block = jobBlock(workflow, "visual-regression");
   assert.match(block, /needs: plan/, "visual-regression must consume the plan job");
   assert.match(
     block,
@@ -121,7 +112,7 @@ void test("phase 2: the visual-regression job is a matrix over the plan job's sh
 });
 
 void test("phase 2: merge-verify unions the shards and gates commit-pr-baselines", () => {
-  const block = jobBlock("merge-verify");
+  const block = jobBlock(workflow, "merge-verify");
   assert.match(block, /needs: \[plan, visual-regression\]/);
   assert.match(block, /mergeShards\.mjs/, "merge-verify must union the shard artifacts");
   assert.match(
@@ -149,7 +140,7 @@ void test("phase 2: merge-verify unions the shards and gates commit-pr-baselines
 });
 
 void test("phase 2: the plan job owns bot-head detection and the scope computation", () => {
-  const plan = jobBlock("plan");
+  const plan = jobBlock(workflow, "plan");
   assert.match(plan, /id: vrbot/, "bot-head detection must live in the plan job");
   assert.match(plan, /scope\.mjs/, "the capture scope must be computed once, in the plan job");
   assert.match(
