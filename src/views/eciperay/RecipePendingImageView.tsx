@@ -103,13 +103,13 @@ export function RecipePendingImageView({
       title={title}
       actions={
         <>
-          <Button variant="danger" onPress={onDiscard}>
+          <Button variant="danger" size="sm" onPress={onDiscard}>
             {discardLabel}
           </Button>
-          <Button variant="secondary" disabled={!hasSelection} onPress={onCrop}>
+          <Button variant="secondary" size="sm" disabled={!hasSelection} onPress={onCrop}>
             {cropLabel}
           </Button>
-          <Button variant="primary" disabled={!hasSelection} onPress={onUse}>
+          <Button variant="primary" size="sm" disabled={!hasSelection} onPress={onUse}>
             {useLabel}
           </Button>
         </>

@@ -95,9 +95,9 @@ void test("the surface composes the DS Dialog, Thumbnail, placeholder, and Butto
 });
 
 void test("the actions are Use primary, Crop secondary, Discard danger, each wired to its intent (#1056)", () => {
-  assert.ok(view.includes('<Button variant="primary" disabled={!hasSelection} onPress={onUse}>'), "Use is primary and needs a selection");
-  assert.ok(view.includes('<Button variant="secondary" disabled={!hasSelection} onPress={onCrop}>'), "Crop is secondary and needs a selection");
-  assert.ok(view.includes('<Button variant="danger" onPress={onDiscard}>'), "Discard is danger and always available");
+  assert.ok(view.includes('<Button variant="primary" size="sm" disabled={!hasSelection} onPress={onUse}>'), "Use is primary and needs a selection");
+  assert.ok(view.includes('<Button variant="secondary" size="sm" disabled={!hasSelection} onPress={onCrop}>'), "Crop is secondary and needs a selection");
+  assert.ok(view.includes('<Button variant="danger" size="sm" onPress={onDiscard}>'), "Discard is danger and always available");
   assert.ok(view.includes("{useLabel}"), "the use action renders its label");
   assert.ok(view.includes("{cropLabel}"), "the crop action renders its label");
   assert.ok(view.includes("{discardLabel}"), "the discard action renders its label");
