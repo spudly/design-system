@@ -36,8 +36,8 @@ type Surface = {
 
 async function load(): Promise<Surface> {
   const dist: Record<string, unknown> = await loadInternalDist();
-  const view: Record<string, unknown> = await import("../../../dist/views/shared/EmptyState.js");
-  const icons: Record<string, unknown> = await import("../../../dist/icons/iconRegistry.js");
+  const view = (await import("../../../dist/views/shared/EmptyState.js")) as Record<string, unknown>;
+  const icons = (await import("../../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   return {
     EmptyState: view.EmptyState as Surface["EmptyState"],
     Button: dist.Button,
