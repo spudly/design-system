@@ -20,6 +20,7 @@
       "ignore": [
         ".storybook/assetsRegistryStub.ts",
         ".storybook/svgSoundModuleStub.ts",
+        "src/storyImages.native.ts",
         "src/widgets/form/nativePicker.native.ts",
         "test/stubs/reactNativePicker.ts",
         "test/stubs/reactNativeSvg.ts",
