@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { Linter } from "eslint";
 import { createJiti } from "jiti";
 
-import plugin, { stackNames } from "./noDirectStacks.mjs";
+import plugin, { stackNames } from "./noDirectStacks.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const linter = new Linter();

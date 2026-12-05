@@ -48,9 +48,19 @@ import {
   isSourceTarget,
   sourceFragmentOf,
   stringFragments,
-} from "./noSourceReadsInTestsHelpers.mjs";
+  type AstNode,
+} from "./noSourceReadsInTestsHelpers.js";
 
-const enumeratorHelpers = new Set();
+// Only the report surface of ESLint's rule context is used here.
+type RuleContext = {
+  report: (descriptor: {
+    node: unknown;
+    messageId: string;
+    data?: Record<string, string>;
+  }) => void;
+};
+
+const enumeratorHelpers = new Set<string>();
 
 const noSourceReadsInTests = {
   meta: {
@@ -67,45 +77,47 @@ const noSourceReadsInTests = {
     },
     schema: [],
   },
-  create(context) {
+  create(context: RuleContext) {
     enumeratorHelpers.clear();
-    const variables = new Map();
+    const variables = new Map<string, AstNode>();
     // Local source-read helpers: a function whose body passes one of
     // its parameters into a filesystem read (e.g.
     // `const readSource = (rel) => readFileSync(join(root, rel))`).
     // Calls to such a helper with a source-path argument are flagged
     // at the call site, where the target is statically known.
-    const helpers = new Map(); // name -> parameter index
-    const functionStack = [];
-    function registerHelper(paramName) {
+    const helpers = new Map<string, number>(); // name -> parameter index
+    const functionStack: { name: string | undefined; params: string[] }[] = [];
+    function registerHelper(paramName: string) {
       const fn = functionStack.at(-1);
       if (!fn || !fn.name) return;
       const index = fn.params.indexOf(paramName);
       if (index !== -1) helpers.set(fn.name, index);
     }
-    function pushFunction(node, name) {
+    function pushFunction(node: AstNode, name?: string) {
       functionStack.push({
         name: name ?? node.id?.name,
-        params: node.params.filter((p) => p.type === "Identifier").map((p) => p.name),
+        params: (node.params ?? []).flatMap((p) =>
+          p.type === "Identifier" && p.name !== undefined ? [p.name] : [],
+        ),
       });
     }
     return {
-      FunctionDeclaration(node) {
+      FunctionDeclaration(node: AstNode) {
         pushFunction(node);
       },
       "FunctionDeclaration:exit"() {
         functionStack.pop();
       },
-      FunctionExpression(node) {
+      FunctionExpression(node: AstNode) {
         pushFunction(node);
       },
       "FunctionExpression:exit"() {
         functionStack.pop();
       },
-      ArrowFunctionExpression(node) {
+      ArrowFunctionExpression(node: AstNode) {
         const parent = node.parent;
         const name =
-          parent?.type === "VariableDeclarator" && parent.id.type === "Identifier"
+          parent?.type === "VariableDeclarator" && parent.id?.type === "Identifier"
             ? parent.id.name
             : undefined;
         pushFunction(node, name);
@@ -113,7 +125,7 @@ const noSourceReadsInTests = {
       "ArrowFunctionExpression:exit"() {
         functionStack.pop();
       },
-      VariableDeclarator(node) {
+      VariableDeclarator(node: AstNode) {
         if (node.id.type === "ArrayPattern" || node.id.type === "ObjectPattern") {
           // Destructured loop/table variables (e.g. `const [name, rel] of
           // pages`): each element name maps to the whole initializer, so
@@ -129,7 +141,9 @@ const noSourceReadsInTests = {
             for (const element of node.id.type === "ArrayPattern" ? node.id.elements : node.id.properties) {
               const target = element?.type === "RestElement" ? element.argument : element;
               const nameNode = target?.type === "Property" ? target.value : target;
-              if (nameNode?.type === "Identifier") variables.set(nameNode.name, init);
+              if (nameNode?.type === "Identifier" && nameNode.name !== undefined) {
+                variables.set(nameNode.name, init);
+              }
             }
           }
           return;
@@ -144,8 +158,8 @@ const noSourceReadsInTests = {
           variables.set(node.id.name, node.parent.parent.right);
         }
       },
-      CallExpression(node) {
-        const name = calleeName(node.callee);
+      CallExpression(node: AstNode) {
+        const name = node.callee ? calleeName(node.callee) : undefined;
         if (!name) return;
         if (!READ_FUNCTIONS.has(name)) {
           // A call to a local source-read helper with a source path.

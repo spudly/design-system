@@ -66,11 +66,29 @@
 
 export const stackNames = new Set(["XStack", "YStack"]);
 
-function jsxElementName(node) {
+// Only the report surface of ESLint's rule context is used here;
+// the nodes reported are the structural shapes below, not the
+// parser's full ESTree types.
+type RuleContext = {
+  report: (descriptor: {
+    node: unknown;
+    messageId: string;
+    data?: Record<string, string>;
+  }) => void;
+};
+
+// The name node of a JSX opening element, in the three shapes
+// espree/typescript-eslint produce for it.
+type JsxName =
+  | { type: "JSXIdentifier"; name: string }
+  | { type: "JSXMemberExpression"; property: { name: string } }
+  | { type: "JSXNamespacedName"; name: string };
+
+function jsxElementName(node: { name: JsxName }): string | undefined {
   const name = node.name;
   if (name.type === "JSXIdentifier") return name.name;
   if (name.type === "JSXMemberExpression") return name.property.name;
-  
+  return undefined;
 }
 
 const noDirectStacks = {
@@ -88,18 +106,21 @@ const noDirectStacks = {
     },
     schema: [],
   },
-  create(context) {
+  create(context: RuleContext) {
     return {
-      JSXOpeningElement(node) {
+      JSXOpeningElement(node: { name: JsxName }) {
         const name = jsxElementName(node);
         if (name !== undefined && stackNames.has(name)) {
           context.report({ node, messageId: "stackElement", data: { name } });
         }
       },
-      CallExpression(node) {
+      CallExpression(node: {
+        callee: { type: string; name?: string };
+        arguments: ({ type: string; name?: string } | undefined)[];
+      }) {
         if (node.callee.type !== "Identifier" || node.callee.name !== "styled") return;
         const base = node.arguments[0];
-        if (base?.type === "Identifier" && stackNames.has(base.name)) {
+        if (base?.type === "Identifier" && base.name !== undefined && stackNames.has(base.name)) {
           context.report({ node, messageId: "stackStyled", data: { name: base.name } });
         }
       },

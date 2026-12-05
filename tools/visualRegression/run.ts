@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Android Storybook visual-regression driver (design-system #43).
 //
 // Device mode (default): drives the DS Storybook host app on an
@@ -10,7 +10,7 @@
 // screen. This driver sends the links, waits for READY, and captures
 // each story as an app-drawn FULL-CONTENT frame (issue #137: the app
 // draws the page — below the fold included — via the dsvr-capture
-// native module; see appCapture.mjs), then pixel-compares against
+// native module; see appCapture.ts), then pixel-compares against
 // committed baselines. --no-app-capture falls back to one `screencap`
 // of the display surface (first viewport only) for debugging.
 //
@@ -27,38 +27,38 @@
 //
 // This file is the CLI surface — argument parsing, CONFIG, and the
 // capture-scope tables. The modes and helpers live in sibling
-// modules (device.mjs, deviceMode.mjs, appCapture.mjs, crop.mjs,
-// compare.mjs; the PNG codec in png.mjs/pngChunks.mjs, the
-// comparator in imageDiff.mjs) so each file stays under the
+// modules (device.ts, deviceMode.ts, appCapture.ts, crop.ts,
+// compare.ts; the PNG codec in png.ts/pngChunks.ts, the
+// comparator in imageDiff.ts) so each file stays under the
 // file-length cap.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { baselinesLayoutOf } from "./baselinesLayout.mjs";
-import { gateRatioFromArgs } from "./commitGate.mjs";
-import { fromDirMode } from "./compare.mjs";
-import { deviceMode } from "./deviceMode.mjs";
+import { baselinesLayoutOf } from "./baselinesLayout.js";
+import { gateRatioFromArgs } from "./commitGate.js";
+import { fromDirMode } from "./compare.js";
+import { deviceMode, type VrConfig } from "./deviceMode.js";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
-function argValue(name, fallback) {
+function argValue(name: string, fallback: string): string | undefined {
   const i = args.indexOf(name);
   return i === -1 ? fallback : args[i + 1];
 }
-function argFlag(name) {
+function argFlag(name: string): boolean {
   return args.includes(name);
 }
 
-const CONFIG = {
+const CONFIG: VrConfig = {
   packageName: argValue("--package", "dev.spudly.designsystem.storybook"),
   scheme: argValue("--scheme", "spudlyds"),
   themes: argValue("--themes", "light_warmHarvest,light_quietDawn").split(","),
   storyFilter: argValue("--stories", ""), // substring filter, empty = all
   // Affected-stories scoping (issue #114): a scope decision JSON
-  // written by scope.mjs (--scope-file); a "scoped" decision
+  // written by scope.ts (--scope-file); a "scoped" decision
   // restricts device mode to the listed story ids for the active
   // variant, a "full" decision leaves the capture set untouched.
   // Absent = unscoped (local runs, update mode).
@@ -79,7 +79,7 @@ const CONFIG = {
   variant: argValue("--variant", ""),
   // Baselines (issue #530): the default is the repo root — the
   // committed baselines live colocated beside their story files
-  // (src/**/__snapshots__/, resolved by baselineResolver.mjs).
+  // (src/**/__snapshots__/, resolved by baselineResolver.ts).
   // An explicit --baselines may instead name a canonical tree
   // dir (<theme>/<storyId>.png — the staged set, an artifact);
   // baselinesLayoutOf tells the two apart.
@@ -92,7 +92,7 @@ const CONFIG = {
   maxRatio: Number(argValue("--max-ratio", "0.001")),
   // Pixel-diff commit gate (issue #296): in update mode a capture
   // replaces its baseline only when its differing-pixel ratio
-  // exceeds this. Resolution (commitGate.mjs): the explicit flag
+  // exceeds this. Resolution (commitGate.ts): the explicit flag
   // wins, then DSVR_COMMIT_MAX_RATIO, then the named default; a
   // set-but-invalid value — or the flag without an operand —
   // throws instead of silently defaulting.
@@ -111,9 +111,14 @@ if (CONFIG.variant && CONFIG.variant !== "narrow") {
 }
 
 if (CONFIG.scopeFile) {
-  let scope = null;
+  let scope: {
+    mode: string;
+    standard?: string[];
+    narrow?: string[];
+    reasons?: string[];
+  } | null = null;
   try {
-    scope = JSON.parse(readFileSync(CONFIG.scopeFile, "utf8"));
+    scope = JSON.parse(readFileSync(CONFIG.scopeFile, "utf8")) as typeof scope;
   } catch (error) {
     console.error(
       `FAIL: --scope-file ${CONFIG.scopeFile} is not readable JSON (${error.message}). ` +
@@ -193,7 +198,7 @@ const CAPTURE_SCOPE = [
 // ZERO baseline movement. This variant exists so that regression
 // class produces a failing diff instead. Variant baselines are
 // the same stories' committed baselines with a "--narrow"
-// filename segment before the theme (baselineResolver.mjs), so
+// filename segment before the theme (baselineResolver.ts), so
 // the auto-commit / guard / commit-job machinery treats them as
 // ordinary baselines.
 // Current yield: 12 pages-eciperay-recipespage stories x light
@@ -208,12 +213,12 @@ const NARROW_SCOPE = [
   },
 ];
 const ACTIVE_SCOPE = CONFIG.variant === "narrow" ? NARROW_SCOPE : CAPTURE_SCOPE;
-function inActiveScope(storyId, theme) {
+function inActiveScope(storyId: string, theme: string): boolean {
   return ACTIVE_SCOPE.some(
     (rule) => storyId.startsWith(rule.storyPrefix) && rule.themes.includes(theme),
   );
 }
-function baselineFileName(storyId) {
+function baselineFileName(storyId: string): string {
   return CONFIG.variant === "narrow" ? `${storyId}-narrow.png` : `${storyId}.png`;
 }
 

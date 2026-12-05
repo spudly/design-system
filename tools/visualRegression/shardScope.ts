@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Capture sharding for the Android VR pipeline (issue #432, phase 2).
 //
 // Phase 1 scoped the pr-autocommit verification re-capture to the
@@ -6,7 +6,7 @@
 // pass itself (~9.3 min of the ~27 min capture step measured in
 // #432, on top of ~9 min of emulator boot + APK build that a serial
 // job pays once). This module splits one scope decision
-// (scope.mjs's { mode, reasons, standard, narrow }) into N disjoint
+// (scope.ts's { mode, reasons, standard, narrow }) into N disjoint
 // shard decisions so the workflow can run the compare pass on a
 // matrix of parallel emulator jobs:
 //
@@ -38,8 +38,8 @@
 // the serial write path.
 //
 // Importable (unit tests) and runnable as a CLI:
-//   node shardScope.mjs --scope <decision.json> --index <i> --count <n> --out <json>
-//   node shardScope.mjs --scope <decision.json> --plan [--force-serial]
+//   npx tsx shardScope.ts --scope <decision.json> --index <i> --count <n> --out <json>
+//   npx tsx shardScope.ts --scope <decision.json> --plan [--force-serial]
 //     -> prints {"shards":[0..n-1],"shardCount":n,"total":t} for the
 //        workflow plan job's $GITHUB_OUTPUT step.
 
@@ -63,7 +63,18 @@ export const SHARD_SERIAL_MAX_CAPTURES = 20;
 // the run to one shard regardless of size (update mode — see the
 // header comment). A zero-capture decision still gets one shard:
 // the serial job is what logs the empty scope and passes.
-export function planShardCount(decision, { forceSerial = false } = {}) {
+/** A scope decision as shardScope consumes it (scope.ts / verifyScope.ts shape). */
+export type ShardDecision = {
+  mode: string;
+  reasons?: string[];
+  standard: string[];
+  narrow: string[];
+};
+
+export function planShardCount(
+  decision: ShardDecision,
+  { forceSerial = false }: { forceSerial?: boolean } = {},
+): number {
   const total = decision.standard.length + decision.narrow.length;
   if (forceSerial || total <= SHARD_SERIAL_MAX_CAPTURES) return 1;
   return Math.min(MAX_SHARDS, total);
@@ -73,17 +84,17 @@ export function planShardCount(decision, { forceSerial = false } = {}) {
 // shards and return shard `index`'s slice. The input list is
 // copied and sorted first: callers may hand in any order, and the
 // split must depend only on the SET, never on incidental ordering.
-export function shardSlice(list, index, count) {
+export function shardSlice(list: string[], index: number, count: number): string[] {
   return [...list].sort().filter((_, i) => i % count === index);
 }
 
 // Split a scope decision into shard `index` of `count`. A one-shard
 // split returns the decision unchanged (mode included — a "full"
-// decision stays full, so run.mjs takes the untouched capture set
+// decision stays full, so run.ts takes the untouched capture set
 // exactly as a serial run would). A multi-shard split is always
-// mode "scoped": run.mjs must restrict each emulator to its slice,
+// mode "scoped": run.ts must restrict each emulator to its slice,
 // even when the parent decision was "full".
-export function splitScope(decision, index, count) {
+export function splitScope(decision: ShardDecision, index: number, count: number): ShardDecision {
   if (!Number.isInteger(count) || count < 1) {
     throw new TypeError(`shard count must be a positive integer, got ${JSON.stringify(count)}`);
   }
@@ -109,18 +120,18 @@ export function splitScope(decision, index, count) {
 
 // --- CLI ---------------------------------------------------------------
 
-function value(argv, name, fallback) {
+function value(argv: string[], name: string, fallback: string): string | undefined {
   const i = argv.indexOf(name);
   return i === -1 ? fallback : argv[i + 1];
 }
 
-function main(argv) {
+function main(argv: string[]): number {
   const scopePath = value(argv, "--scope", "");
   if (!scopePath) {
     console.error("shard-scope FAIL (issue #432): --scope <decision.json> is required.");
     return 1;
   }
-  const decision = JSON.parse(readFileSync(scopePath, "utf8"));
+  const decision = JSON.parse(readFileSync(scopePath, "utf8")) as ShardDecision;
   if (argv.includes("--plan")) {
     const shardCount = planShardCount(decision, { forceSerial: argv.includes("--force-serial") });
     const total = decision.standard.length + decision.narrow.length;

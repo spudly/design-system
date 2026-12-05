@@ -26,7 +26,7 @@
  * list guarded a case the other rules already close. Protection
  * against styling props on a DS component's designed props (the
  * old `Text color/fontSize` case) now rests on the DS component
- * contract itself, not on this rule. (styleProps.mjs remains in
+ * contract itself, not on this rule. (styleProps.ts remains in
  * the repo: the no-margin-spacing rule still derives its margin
  * set from it.)
  *
@@ -40,6 +40,31 @@
  * it is a non-event.
  */
 
+// Only the report surface of ESLint's rule context is used here;
+// the nodes passed around are the structural shapes below, not
+// the parser's full ESTree types.
+type RuleContext = {
+  report: (descriptor: {
+    node: unknown;
+    messageId: string;
+    data?: Record<string, string>;
+  }) => void;
+};
+
+type ImportSourceNode =
+  | { type: "Literal"; value: string }
+  | {
+      type: "TemplateLiteral";
+      expressions: unknown[];
+      quasis: { value: { cooked?: string | null } }[];
+    }
+  | { type: string };
+
+type JsxAttributeNode = {
+  type: string;
+  name: { name: string | { name: string } };
+};
+
 /**
  * The statically known value of a dynamic import's source, or
  * undefined when it is not static: string literals and
@@ -47,21 +72,22 @@
  * (identifiers, interpolated templates, calls) is a runtime value
  * the rule cannot classify.
  */
-function importSourceValue(source) {
+function importSourceValue(source: ImportSourceNode): string | null | undefined {
   if (source.type === "Literal") return source.value;
   if (source.type === "TemplateLiteral" && source.expressions.length === 0) {
-    return source.quasis[0].value.cooked;
+    return source.quasis[0]?.value.cooked;
   }
+  return undefined;
 }
 
-function isTamaguiSource(source) {
+function isTamaguiSource(source: string | null | undefined): source is string {
   return (
     typeof source === "string" &&
     (source === "tamagui" || source.startsWith("tamagui/") || source.startsWith("@tamagui/"))
   );
 }
 
-function checkAttribute(context, attribute) {
+function checkAttribute(context: RuleContext, attribute: JsxAttributeNode) {
   if (attribute.type !== "JSXAttribute") return;
   const { name } = attribute.name;
   if (name === "className") {
@@ -88,9 +114,9 @@ const noPageStyling = {
     },
     schema: [],
   },
-  create(context) {
+  create(context: RuleContext) {
     return {
-      ImportDeclaration(node) {
+      ImportDeclaration(node: { source: { value: string } }) {
         if (isTamaguiSource(node.source.value)) {
           context.report({
             node,
@@ -99,13 +125,13 @@ const noPageStyling = {
           });
         }
       },
-      ImportExpression(node) {
+      ImportExpression(node: { source: ImportSourceNode }) {
         const source = importSourceValue(node.source);
         if (isTamaguiSource(source)) {
           context.report({ node, messageId: "tamaguiImport", data: { source } });
         }
       },
-      JSXOpeningElement(node) {
+      JSXOpeningElement(node: { attributes: JsxAttributeNode[] }) {
         for (const attribute of node.attributes) checkAttribute(context, attribute);
       },
     };

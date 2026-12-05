@@ -3,13 +3,13 @@
 //
 //   - every CSF story file under src/, with the story ids
 //     Storybook derives from its title + export names;
-//   - the static import graph over src/, so scope.mjs can walk
+//   - the static import graph over src/, so scope.ts can walk
 //     from a changed file to the stories whose render trees
 //     include it.
 //
 // The id derivation mirrors @storybook/csf exactly for the shapes
 // this repo uses (explicit meta titles, PascalCase story exports);
-// test/visualRegressionScope.test.mjs pins the derived capture set
+// test/visualRegressionScope.test.ts pins the derived capture set
 // against the committed baselines so any drift fails loudly.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 // Storybook's sanitize(): lowercase, runs of non-alphanumerics to
 // a single dash, no leading/trailing dashes. Story ids are
 // sanitize(title) + "--" + sanitize(storyNameFromExport(export)).
-export function sanitizeStoryPart(part) {
+export function sanitizeStoryPart(part: string): string {
   return part
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
@@ -28,7 +28,7 @@ export function sanitizeStoryPart(part) {
 
 // Storybook's storyNameFromExport(): a startCase over the export
 // key ("CookLogFormOpen" -> "Cook Log Form Open").
-export function storyNameFromExport(key) {
+export function storyNameFromExport(key: string): string {
   const words = key
     .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replaceAll(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
@@ -37,7 +37,7 @@ export function storyNameFromExport(key) {
   return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 
-export function storyId(title, exportName) {
+export function storyId(title: string, exportName: string): string {
   return `${sanitizeStoryPart(title)}--${sanitizeStoryPart(storyNameFromExport(exportName))}`;
 }
 
@@ -49,7 +49,7 @@ export function storyId(title, exportName) {
 // shapes the object scan cannot follow; story titles in this repo
 // always contain a "/" ("Pages/Eciperay/...", "Widgets/..."),
 // fixture titles never do. Returns title: null when neither works.
-export function parseStoryFile(text) {
+export function parseStoryFile(text: string): { title: string | null; storyExports: string[] } {
   const storyExports = [
     ...text.matchAll(/^export\s+(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm),
   ].map((m) => m[1]);
@@ -64,7 +64,7 @@ export function parseStoryFile(text) {
   return { title, storyExports };
 }
 
-function titleFromMetaObject(text) {
+function titleFromMetaObject(text: string): string | null {
   const meta = /(?:const\s+meta\b[^=]*=|export\s+default)\s*\{/.exec(text);
   if (!meta) return null;
   const open = text.indexOf("{", meta.index);
@@ -87,7 +87,7 @@ function titleFromMetaObject(text) {
 
 const SOURCE_FILE = /\.(?:ts|tsx|js|jsx|json)$/;
 
-function walkFiles(relBase, dir, out) {
+function walkFiles(relBase: string, dir: string, out: string[]): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     const rel = `${relBase}/${entry}`;
@@ -99,14 +99,14 @@ function walkFiles(relBase, dir, out) {
 
 // All source files under <repoRoot>/src, as repo-relative posix
 // paths — the node set of the import graph.
-export function listSourceFiles(repoRoot) {
+export function listSourceFiles(repoRoot: string): string[] {
   const srcDir = join(repoRoot, "src");
   if (!existsSync(srcDir)) return [];
   return walkFiles("src", srcDir, []).sort();
 }
 
-function extractSpecifiers(text) {
-  const specs = new Set();
+function extractSpecifiers(text: string): string[] {
+  const specs = new Set<string>();
   for (const m of text.matchAll(/(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?["']([^"']+)["']/g)) {
     specs.add(m[1]);
   }
@@ -121,7 +121,7 @@ const RESOLVE_EXTS = [".ts", ".tsx", ".js", ".jsx", ".json"];
 // graph node, mirroring the bundler: strip the source extension,
 // then try file extensions and directory indexes in order. Returns
 // null for external packages and unresolvable paths.
-export function resolveSpecifier(importer, spec, fileSet) {
+export function resolveSpecifier(importer: string, spec: string, fileSet: Set<string>): string | null {
   if (!spec.startsWith(".")) return null;
   const parts = dirname(importer).split("/");
   for (const seg of spec.split("/")) {
@@ -137,13 +137,13 @@ export function resolveSpecifier(importer, spec, fileSet) {
 }
 
 // Forward edges: file -> files it imports (within src/ only).
-export function buildImportGraph(repoRoot, files) {
-  const fileSet = new Set(files);
-  const edges = new Map();
+export function buildImportGraph(repoRoot: string, files: string[]): Map<string, Set<string>> {
+  const fileSet = new Set<string>(files);
+  const edges = new Map<string, Set<string>>();
   for (const file of files) {
     if (file.endsWith(".json")) continue;
     const text = readFileSync(join(repoRoot, file), "utf8");
-    const targets = new Set();
+    const targets = new Set<string>();
     for (const spec of extractSpecifiers(text)) {
       const resolved = resolveSpecifier(file, spec, fileSet);
       if (resolved && resolved !== file) targets.add(resolved);
@@ -156,10 +156,16 @@ export function buildImportGraph(repoRoot, files) {
 // Every story file under src/ with its derived story ids. A story
 // file whose title cannot be parsed is reported in `unparseable` —
 // its ids are unknowable, so a scoped set computed alongside it
-// must not be trusted (scope.mjs falls back to the full set).
-export function collectStories(repoRoot, files) {
-  const stories = [];
-  const unparseable = [];
+// must not be trusted (scope.ts falls back to the full set).
+/** One story file with its derived story ids. */
+export type StoryEntry = { file: string; title: string; ids: string[] };
+
+export function collectStories(
+  repoRoot: string,
+  files: string[],
+): { stories: StoryEntry[]; unparseable: string[] } {
+  const stories: StoryEntry[] = [];
+  const unparseable: string[] = [];
   for (const file of files) {
     if (!/\.stories\.(?:ts|tsx|js|jsx)$/.test(file)) continue;
     const { title, storyExports } = parseStoryFile(readFileSync(join(repoRoot, file), "utf8"));

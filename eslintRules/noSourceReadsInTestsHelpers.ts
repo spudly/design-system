@@ -5,8 +5,8 @@
  * fragments name a JS/TS source file (and not the audit's LEGIT
  * class: dist output and declaration files), and whether an
  * expression derives from a `readdirSync` enumeration. Split out of
- * noSourceReadsInTests.mjs for the shared max-lines cap, the same
- * way noMarginSpacing.mjs derives its prop set from styleProps.mjs.
+ * noSourceReadsInTests.ts for the shared max-lines cap, the same
+ * way noMarginSpacing.ts derives its prop set from styleProps.ts.
  */
 
 export const READ_FUNCTIONS = new Set([
@@ -20,15 +20,44 @@ export const READ_FUNCTIONS = new Set([
 const SOURCE_EXTENSION = /\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs)$/;
 const SOURCE_TEMPLATE_TAIL = /\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs)$/;
 
-export function calleeName(callee) {
+// The structural shape of the parser nodes these helpers walk:
+// they dispatch on `type` and read only the fields below, not the
+// parser's full ESTree types.
+export type AstNode = {
+  type: string;
+  name?: string;
+  value?: string | number | boolean | null | AstNode;
+  quasis?: { value: { cooked?: string | null } }[];
+  left?: AstNode;
+  right?: AstNode;
+  object?: AstNode;
+  property?: AstNode;
+  callee?: AstNode;
+  arguments?: AstNode[];
+  elements?: (AstNode | null)[];
+  properties?: AstNode[];
+  argument?: AstNode;
+  id?: AstNode | null;
+  init?: AstNode | null;
+  parent?: AstNode;
+  params?: AstNode[];
+  [key: string]: unknown;
+};
+
+export function calleeName(callee: AstNode): string | undefined {
   if (callee.type === "Identifier") return callee.name;
-  if (callee.type === "MemberExpression" && callee.property.type === "Identifier") {
+  if (callee.type === "MemberExpression" && callee.property?.type === "Identifier") {
     return callee.property.name;
   }
+  return undefined;
 }
 
 /** All statically known string fragments inside an expression. */
-export function stringFragments(node, variables, depth = 0) {
+export function stringFragments(
+  node: AstNode | null | undefined,
+  variables: Map<string, AstNode>,
+  depth = 0,
+): string[] {
   if (!node || depth > 6) return [];
   switch (node.type) {
     case "Literal": {
@@ -57,8 +86,12 @@ export function stringFragments(node, variables, depth = 0) {
       return node.elements.flatMap((el) => stringFragments(el, variables, depth + 1));
     }
     case "ObjectExpression": {
-      return node.properties.flatMap((prop) =>
-        stringFragments(prop.type === "Property" ? prop.value : prop, variables, depth + 1),
+      return (node.properties ?? []).flatMap((prop) =>
+        stringFragments(
+          prop.type === "Property" ? (prop.value as AstNode) : prop,
+          variables,
+          depth + 1,
+        ),
       );
     }
     case "SpreadElement": {
@@ -71,12 +104,17 @@ export function stringFragments(node, variables, depth = 0) {
 }
 
 /** Whether an expression is (or is built from) a readdirSync result. */
-export function derivesFromReaddir(node, variables, enumeratorHelpers, depth = 0) {
+export function derivesFromReaddir(
+  node: AstNode | null | undefined,
+  variables: Map<string, AstNode>,
+  enumeratorHelpers: Set<string>,
+  depth = 0,
+): boolean {
   if (!node || depth > 6) return false;
   if (node.type === "CallExpression") {
-    if (calleeName(node.callee) === "readdirSync") return true;
-    if (node.callee.type === "Identifier" && enumeratorHelpers.has(node.callee.name)) return true;
-    return node.arguments.some((arg) => derivesFromReaddir(arg, variables, enumeratorHelpers, depth + 1));
+    if (node.callee && calleeName(node.callee) === "readdirSync") return true;
+    if (node.callee?.type === "Identifier" && node.callee.name !== undefined && enumeratorHelpers.has(node.callee.name)) return true;
+    return (node.arguments ?? []).some((arg) => derivesFromReaddir(arg, variables, enumeratorHelpers, depth + 1));
   }
   if (node.type === "Identifier") {
     const init = variables.get(node.name);
@@ -88,7 +126,7 @@ export function derivesFromReaddir(node, variables, enumeratorHelpers, depth = 0
   return false;
 }
 
-export function isLegitTarget(fragments) {
+export function isLegitTarget(fragments: string[]): boolean {
   return fragments.some(
     (fragment) =>
       fragment.endsWith(".d.ts") ||
@@ -98,32 +136,37 @@ export function isLegitTarget(fragments) {
   );
 }
 
-export function isSourceTarget(fragments) {
+export function isSourceTarget(fragments: string[]): boolean {
   return fragments.some(
     (fragment) => SOURCE_EXTENSION.test(fragment) || SOURCE_TEMPLATE_TAIL.test(fragment.trim()),
   );
 }
 
-export function sourceFragmentOf(fragments) {
+export function sourceFragmentOf(fragments: string[]): string | undefined {
   return fragments.find((fragment) => SOURCE_EXTENSION.test(fragment));
 }
 
-export function isSourceDirectory(fragments) {
+export function isSourceDirectory(fragments: string[]): boolean {
   return fragments.some(
     (fragment) => fragment === "src" || fragment.endsWith("/src") || fragment.startsWith("src/"),
   );
 }
 
 /** Every identifier name appearing anywhere under a node. */
-export function identifiersIn(node, out = new Set(), depth = 0) {
+export function identifiersIn(
+  node: unknown,
+  out: Set<string> = new Set(),
+  depth = 0,
+): Set<string> {
   if (!node || typeof node !== "object" || depth > 8) return out;
-  if (node.type === "Identifier") out.add(node.name);
+  const record = node as { type?: string; name?: string };
+  if (record.type === "Identifier" && typeof record.name === "string") out.add(record.name);
   for (const key of Object.keys(node)) {
     if (key === "parent") continue;
-    const value = node[key];
+    const value = (node as Record<string, unknown>)[key];
     if (Array.isArray(value)) {
       for (const child of value) identifiersIn(child, out, depth + 1);
-    } else if (value && typeof value === "object" && value.type) {
+    } else if (value && typeof value === "object" && "type" in value && value.type) {
       identifiersIn(value, out, depth + 1);
     }
   }

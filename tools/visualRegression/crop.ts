@@ -21,14 +21,14 @@
 // held no content row at all, so the story's content never made
 // it into the bitmap. Both are truncation-suspect, and the driver
 // fails the capture loudly (the drawn==measured guard in
-// appCapture.mjs is the primary completeness check; this is the
+// appCapture.ts is the primary completeness check; this is the
 // safety net behind it).
 
-import { decodePng, encodePng } from "./png.mjs";
+import { decodePng, encodePng, type DecodedPng } from "./png.js";
 
 const TOL = 2;
 
-function rowIsBlank(rgba, width, y) {
+function rowIsBlank(rgba: Buffer, width: number, y: number): boolean {
   const base = y * width * 4;
   const r = rgba[base];
   const g = rgba[base + 1];
@@ -49,13 +49,13 @@ function rowIsBlank(rgba, width, y) {
 }
 
 /** Index of the first content row from the bottom + 1 (the crop height). */
-export function blankTailCropHeight(img) {
+export function blankTailCropHeight(img: DecodedPng): number {
   let end = img.height;
   while (end > 0 && rowIsBlank(img.rgba, img.width, end - 1)) end--;
   return end;
 }
 
-export function cropBlankTailPng(buf) {
+export function cropBlankTailPng(buf: Buffer) {
   const img = decodePng(buf);
   const height = blankTailCropHeight(img);
   const removedRows = img.height - height;

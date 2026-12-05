@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Coverage-listing generation for the Android VR pipeline
 // (issue #284).
 //
@@ -12,7 +12,7 @@
 //
 // This module is the single source of that table. It derives every
 // number from the same inputs the scope test verifies — the full
-// capture set from scope.mjs and the baseline files on disk — and
+// capture set from scope.ts and the baseline files on disk — and
 // renders the markdown. The workflow's commit jobs run it after
 // syncing regenerated baselines and stage the docs file in the
 // same bot commit; the scope test imports the generator and stays
@@ -20,7 +20,7 @@
 //
 // Runnable as a CLI (updates the docs file in place, exits 0
 // whether or not it changed):
-//   node tools/visualRegression/coverageListing.mjs
+//   npx tsx tools/visualRegression/coverageListing.ts
 // Importable (unit tests):
 //   buildCoverageRows / renderCoverageTable /
 //   generateCoverageDocs / readBaselineFiles
@@ -29,8 +29,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { canonicalBaselineRel, listCommittedBaselines } from "./baselineResolver.mjs";
-import { computeScope } from "./scope.mjs";
+import { canonicalBaselineRel, listCommittedBaselines } from "./baselineResolver.js";
+import { computeScope, type ScopeDecision } from "./scope.js";
 
 export const DOCS_PATH = "docs/android-visual-regression.md";
 export const BEGIN_MARKER = "<!-- VR-COVERAGE-BEGIN -->";
@@ -39,18 +39,18 @@ export const END_MARKER = "<!-- VR-COVERAGE-END -->";
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = join(TOOL_DIR, "..", "..");
 
-export const themeOfStory = (id) =>
+export const themeOfStory = (id: string): string =>
   id.startsWith("pages-memorize") ? "light_quietDawn" : "light_warmHarvest";
-export const groupOfStory = (id) => id.split("--")[0];
+export const groupOfStory = (id: string): string => id.split("--")[0] ?? "";
 
 // The committed baselines as canonical names, grouped by theme
 // (Map theme -> Set of `<storyId>.png` / `<storyId>-narrow.png`).
 // The files themselves live colocated beside their story files
-// (issue #530); baselineResolver.mjs maps them back to the
+// (issue #530); baselineResolver.ts maps them back to the
 // canonical names the coverage rows count.
-export function readBaselineFiles(repoRoot) {
+export function readBaselineFiles(repoRoot: string): Map<string, Set<string>> {
   const { baselines } = listCommittedBaselines(repoRoot);
-  const files = new Map();
+  const files = new Map<string, Set<string>>();
   for (const b of baselines) {
     if (!files.has(b.theme)) files.set(b.theme, new Set());
     files.get(b.theme).add(canonicalBaselineRel(b).split("/")[1]);
@@ -58,8 +58,10 @@ export function readBaselineFiles(repoRoot) {
   return files;
 }
 
-function derivedGroupsOf(scope) {
-  const groups = new Map();
+type DerivedGroup = { theme: string; standard: string[]; narrow: string[] };
+
+function derivedGroupsOf(scope: ScopeDecision): Map<string, DerivedGroup> {
+  const groups = new Map<string, DerivedGroup>();
   for (const id of scope.standard) {
     const key = groupOfStory(id);
     if (!groups.has(key)) groups.set(key, { theme: themeOfStory(id), standard: [], narrow: [] });
@@ -69,13 +71,19 @@ function derivedGroupsOf(scope) {
   return groups;
 }
 
-const countBaselines = (ids, files, suffix) =>
+const countBaselines = (ids: string[], files: Set<string> | undefined, suffix: string): number =>
   ids.filter((id) => files?.has(`${id}${suffix}`)).length;
 
 // One row per derived group, with a group's narrow-variant row
 // immediately after it, then the totals the rows add up to.
-export function buildCoverageRows(scope, baselineFiles) {
-  const rows = [];
+/** One coverage-table row (a story group, or the narrow variant of one). */
+export type CoverageRow = { group: string; theme: string; stories: number; baselines: number };
+
+export function buildCoverageRows(
+  scope: ScopeDecision,
+  baselineFiles: Map<string, Set<string>>,
+): CoverageRow[] {
+  const rows: CoverageRow[] = [];
   for (const [key, group] of derivedGroupsOf(scope)) {
     rows.push({
       group: key,
@@ -102,7 +110,9 @@ export function buildCoverageRows(scope, baselineFiles) {
 // Markdown table with the docs file's established formatting:
 // columns padded to their widest cell, numeric columns
 // right-aligned, the total row bolded.
-export function renderCoverageTable(rows) {
+type TableRow = { group: string; theme: string; stories: string; baselines: string };
+
+export function renderCoverageTable(rows: CoverageRow[]): string {
   const total = {
     group: "**Total**",
     theme: "",
@@ -120,20 +130,20 @@ export function renderCoverageTable(rows) {
     ...body,
     total,
   ];
-  const width = (key) => Math.max(...all.map((r) => r[key].length));
+  const width = (key: keyof TableRow): number => Math.max(...all.map((r) => r[key].length));
   const widths = {
     group: width("group"),
     theme: width("theme"),
     stories: width("stories"),
     baselines: width("baselines"),
   };
-  const row = (r) =>
+  const row = (r: TableRow): string =>
     `| ${r.group.padEnd(widths.group)} | ${r.theme.padEnd(widths.theme)} | ${r.stories.padStart(widths.stories)} | ${r.baselines.padStart(widths.baselines)} |`;
   const separator = `| ${"-".repeat(widths.group)} | ${"-".repeat(widths.theme)} | ${"-".repeat(widths.stories - 1)}: | ${"-".repeat(widths.baselines - 1)}: |`;
   return `${[row(all[0]), separator, ...body.map(row), row(total)].join("\n")}\n`;
 }
 
-export function coverageTableForRepo(repoRoot) {
+export function coverageTableForRepo(repoRoot: string): string {
   const scope = computeScope({ repoRoot, changedFiles: [], forceFull: true });
   const baselineFiles = readBaselineFiles(repoRoot);
   return renderCoverageTable(buildCoverageRows(scope, baselineFiles));
@@ -141,7 +151,7 @@ export function coverageTableForRepo(repoRoot) {
 
 // The docs text with the marked block replaced by the generated
 // table. Pure: callers decide whether to write it back.
-export function generateCoverageDocs(repoRoot, docs) {
+export function generateCoverageDocs(repoRoot: string, docs: string): string {
   const begin = docs.indexOf(BEGIN_MARKER);
   const end = docs.indexOf(END_MARKER);
   if (begin === -1 || end <= begin) throw new Error(`coverage markers missing in ${DOCS_PATH}`);
@@ -149,7 +159,7 @@ export function generateCoverageDocs(repoRoot, docs) {
   return `${docs.slice(0, afterBegin)}\n\n${coverageTableForRepo(repoRoot)}\n${docs.slice(end)}`;
 }
 
-function main() {
+function main(): void {
   const docsPath = join(DEFAULT_ROOT, DOCS_PATH);
   const before = readFileSync(docsPath, "utf8");
   const after = generateCoverageDocs(DEFAULT_ROOT, before);

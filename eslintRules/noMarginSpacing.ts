@@ -16,7 +16,7 @@
  *   `marginHorizontal`, `marginVertical`, and the logical family
  *   (`marginStart`, `marginEnd`, `marginInline*`, `marginBlock*`).
  *   The set is the margin subset of Tamagui's style props (see
- *   styleProps.mjs). A `$`-token value (`marginTop="$4"`) is the same
+ *   styleProps.ts). A `$`-token value (`marginTop="$4"`) is the same
  *   prop and is reported the same way.
  * - Any margin key inside a style object carried by a
  *   style-bearing attribute: the `style` prop's object, a
@@ -63,13 +63,65 @@
  * (eslint-config issue #8). The #209 sweep converted the codebase
  * proactively, so activation is a non-event.
  */
-import { styleProps } from "./styleProps.mjs";
+import { styleProps } from "./styleProps.js";
 
-// styleProps.mjs is exactly this rule's ban set (the margin subset,
+// styleProps.ts is exactly this rule's ban set (the margin subset,
 // marginTrim excluded there) — no derivation remains.
 export const marginProps = new Set(styleProps);
 
-function isMarginKey(key) {
+// Only the report surface of ESLint's rule context is used here;
+// the nodes passed around are the structural shapes below, not
+// the parser's full ESTree types.
+type RuleContext = {
+  report: (descriptor: {
+    node: unknown;
+    messageId: string;
+    data?: Record<string, string>;
+  }) => void;
+};
+
+type AstExpression =
+  | {
+      type: "ObjectExpression";
+      properties: (
+        | {
+            type: "Property";
+            computed: boolean;
+            key: {
+              type: string;
+              name?: string;
+              value?: string | number | boolean | null;
+            };
+            value: AstExpression;
+          }
+        | { type: "SpreadElement"; argument: AstExpression }
+        | { type: string }
+      )[];
+    }
+  | {
+      type: "ConditionalExpression";
+      consequent: AstExpression;
+      alternate: AstExpression;
+    }
+  | {
+      type: "LogicalExpression";
+      operator: string;
+      left: AstExpression;
+      right: AstExpression;
+    }
+  | { type: "SpreadElement"; argument: AstExpression }
+  | { type: "ArrayExpression"; elements: (AstExpression | null)[] }
+  | { type: string };
+
+type JsxAttributeNode =
+  | { type: "JSXSpreadAttribute"; argument: AstExpression }
+  | {
+      type: "JSXAttribute";
+      name: { name: string | { name: string } };
+      value: { type: string; expression?: AstExpression } | null;
+    };
+
+function isMarginKey(key: string): boolean {
   return typeof key === "string" && marginProps.has(key);
 }
 
@@ -80,14 +132,20 @@ function isMarginKey(key) {
  * member expression (`[style]`, `[styles.key]`) is not — the
  * identifier's spelling is a variable name, not the key.
  */
-function staticPropertyKey(property) {
+function staticPropertyKey(
+  property: Extract<AstExpression, { type: "ObjectExpression" }>["properties"][number],
+): string | number | boolean | null | undefined {
+  if (property.type !== "Property") return undefined;
   if (property.computed) {
     return property.key.type === "Literal" ? property.key.value : undefined;
   }
   return property.key.name ?? property.key.value;
 }
 
-function checkObjectKeys(context, node) {
+function checkObjectKeys(
+  context: RuleContext,
+  node: Extract<AstExpression, { type: "ObjectExpression" }>,
+) {
   for (const property of node.properties) {
     if (property.type === "SpreadElement") {
       // A spread inside the object whose argument is visibly an
@@ -117,7 +175,10 @@ function checkObjectKeys(context, node) {
   }
 }
 
-function checkStyleArray(context, node) {
+function checkStyleArray(
+  context: RuleContext,
+  node: Extract<AstExpression, { type: "ArrayExpression" }>,
+) {
   // Style arrays (`style={[base, { marginTop: 8 }]}`) are a
   // supported React Native form — inspect each visible element
   // the same way as a standalone style object.
@@ -126,7 +187,7 @@ function checkStyleArray(context, node) {
   }
 }
 
-function checkStyleObject(context, node) {
+function checkStyleObject(context: RuleContext, node: AstExpression) {
   switch (node.type) {
     case "ObjectExpression": {
       checkObjectKeys(context, node);
@@ -167,7 +228,7 @@ function checkStyleObject(context, node) {
   }
 }
 
-function isStyleBearingAttribute(name) {
+function isStyleBearingAttribute(name: string): boolean {
   // Only style-bearing attributes can style the element: the
   // `style` prop, a `$`-prefixed media/variant object, or the
   // `*Style` family (hoverStyle, pressStyle, contentContainerStyle,
@@ -176,7 +237,7 @@ function isStyleBearingAttribute(name) {
   return name === "style" || name.startsWith("$") || name.endsWith("Style");
 }
 
-function checkAttribute(context, attribute) {
+function checkAttribute(context: RuleContext, attribute: JsxAttributeNode) {
   if (attribute.type === "JSXSpreadAttribute") {
     checkStyleObject(context, attribute.argument);
     return;
@@ -218,9 +279,9 @@ const noMarginSpacing = {
     },
     schema: [],
   },
-  create(context) {
+  create(context: RuleContext) {
     return {
-      JSXOpeningElement(node) {
+      JSXOpeningElement(node: { attributes: JsxAttributeNode[] }) {
         for (const attribute of node.attributes) checkAttribute(context, attribute);
       },
     };

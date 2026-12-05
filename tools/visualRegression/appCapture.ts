@@ -5,17 +5,17 @@
 // h=... content=... viewport=... root=... mode=... scrolls=...
 // chain=... ms=...`. This module waits for that line, enforces
 // the truncation guard, pulls the PNG over adb, and applies the
-// blank-tail crop (crop.mjs). Split out of deviceMode.mjs so each
+// blank-tail crop (crop.ts). Split out of deviceMode.ts so each
 // file stays under the file-length cap.
 
-import { cropBlankTailPng } from "./crop.mjs";
-import { adb, adbBuffer, logcatDump, sleep } from "./device.mjs";
+import { cropBlankTailPng } from "./crop.js";
+import { adb, adbBuffer, logcatDump, sleep } from "./device.js";
 
 const APPCAP_RE =
   /DSVR APPCAP (\d+) \S+ path=(\S*) ipath=(\S+) w=(\d+) h=(\d+) content=(\d+) viewport=(\d+) root=(\d+) mode=(\w+) scrolls=(\d+) chain=(\d+) ms=(\d+)/;
 const APPCAP_ERROR_RE = /DSVR APPCAP_ERROR (\d+) \S+ (.*)/;
 
-function isPng(buf) {
+function isPng(buf: Buffer | null): boolean {
   return (
     buf &&
     buf.length > 8 &&
@@ -26,7 +26,24 @@ function isPng(buf) {
   );
 }
 
-async function pullPng(metrics) {
+/** The fields parsed out of one APPCAP log line, plus derived timings. */
+export type AppCaptureMetrics = {
+  path: string | undefined;
+  internalPath: string | undefined;
+  width: number;
+  height: number;
+  contentHeight: number;
+  viewportHeight: number;
+  rootHeight: number;
+  mode: string | undefined;
+  scrollViews: number;
+  chainDepth: number;
+  appMs: number;
+  contentRegion?: number;
+  totalMs?: number;
+};
+
+async function pullPng(metrics: AppCaptureMetrics): Promise<Buffer | null> {
   let png = metrics.path
     ? await adbBuffer("exec-out", "cat", metrics.path).catch(() => null)
     : null;
@@ -41,9 +58,12 @@ async function pullPng(metrics) {
 
 // Poll logcat for THIS nonce's APPCAP / APPCAP_ERROR line (an
 // earlier story's line must not satisfy the wait).
-async function waitForAppCaptureLine(config, nonce) {
-  let m = null;
-  let errorMatch = null;
+async function waitForAppCaptureLine(
+  config: { appCaptureTimeoutMs: number },
+  nonce: number,
+): Promise<{ m: RegExpMatchArray | null; errorMatch: RegExpMatchArray | null }> {
+  let m: RegExpMatchArray | null = null;
+  let errorMatch: RegExpMatchArray | null = null;
   const deadline = Date.now() + config.appCaptureTimeoutMs;
   while (Date.now() < deadline && !m && !errorMatch) {
     const logs = await logcatDump();
@@ -68,7 +88,18 @@ async function waitForAppCaptureLine(config, nonce) {
 // exists to remove. The one designed fallback is INSIDE the
 // native module (mode="root" for no-ScrollView stories) and is
 // logged explicitly below.
-export async function pullAppCapture(config, summary, target) {
+/** The summary subset pullAppCapture records onto. */
+export type AppCaptureSummary = {
+  failed: string[];
+  appCapture?: (AppCaptureMetrics & { story: string })[];
+  crop?: { story: string; rawHeight: number; height: number; removedRows: number }[];
+};
+
+export async function pullAppCapture(
+  config: { appCaptureTimeoutMs: number },
+  summary: AppCaptureSummary,
+  target: { theme: string; story: { id: string }; nonce: number; storyStartMs: number },
+): Promise<{ png?: Buffer; error?: string }> {
   const { theme, story, nonce, storyStartMs } = target;
   const label = `${theme}/${story.id}`;
   const { m, errorMatch } = await waitForAppCaptureLine(config, nonce);
@@ -78,7 +109,7 @@ export async function pullAppCapture(config, summary, target) {
     console.error(`FAIL ${label}: ${why}`);
     return { error: why };
   }
-  const metrics = {
+  const metrics: AppCaptureMetrics = {
     path: m[2],
     internalPath: m[3],
     width: Number(m[4]),

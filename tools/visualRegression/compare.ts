@@ -1,18 +1,33 @@
-// Baseline comparison for the visual-regression driver (run.mjs):
+// Baseline comparison for the visual-regression driver (run.ts):
 // lists the committed baseline PNGs, compares one baseline/actual
 // pair, and runs the compare-only (--from-dir) mode. Split out of
-// run.mjs so the driver stays under the file-length cap; behavior
+// run.ts so the driver stays under the file-length cap; behavior
 // identical — the driver passes its CONFIG in.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { canonicalBaselineRel, listCommittedBaselines } from "./baselineResolver.mjs";
-import { diffImages } from "./imageDiff.mjs";
-import { decodePng } from "./png.mjs";
+import { canonicalBaselineRel, listCommittedBaselines } from "./baselineResolver.js";
+import { diffImages } from "./imageDiff.js";
+import { decodePng } from "./png.js";
 
-export function listPngs(dir) {
-  const out = [];
+/** The config subset comparePair reads. */
+export type CompareConfig = { threshold: number; maxRatio: number };
+
+/** One pair's comparison outcome (diffImages' result plus ok/size fields). */
+export type CompareResult = {
+  ok: boolean;
+  diffCount: number;
+  total: number;
+  ratio: number;
+  diffPng: Buffer | null;
+  sizeMismatch?: boolean;
+  baselineSize?: string;
+  actualSize?: string;
+};
+
+export function listPngs(dir: string): string[] {
+  const out: string[] = [];
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const p = join(dir, entry);
@@ -25,7 +40,12 @@ export function listPngs(dir) {
   return out.sort();
 }
 
-export function comparePair(config, baselinePath, actualPath, diffPath) {
+export function comparePair(
+  config: CompareConfig,
+  baselinePath: string,
+  actualPath: string,
+  diffPath: string,
+): CompareResult {
   const base = decodePng(readFileSync(baselinePath));
   const actual = decodePng(readFileSync(actualPath));
   if (base.width !== actual.width || base.height !== actual.height) {
@@ -58,10 +78,13 @@ export function comparePair(config, baselinePath, actualPath, diffPath) {
 
 // The committed baselines as canonical tree entries
 // ({ rel, absPath }): from the colocated layout when the
-// baselines argument is a repo root (baselineResolver.mjs), or
+// baselines argument is a repo root (baselineResolver.ts), or
 // from a canonical tree dir (an intermediate set — a staged
 // tree, a captures dir) otherwise.
-export function committedBaselineEntries(config) {
+export function committedBaselineEntries(config: {
+  baselinesLayout: string;
+  baselinesDir: string;
+}): { rel: string; absPath: string }[] {
   if (config.baselinesLayout === "repo") {
     const { baselines, orphans } = listCommittedBaselines(config.baselinesDir);
     if (orphans.length > 0) {
@@ -78,7 +101,13 @@ export function committedBaselineEntries(config) {
   }));
 }
 
-export function fromDirMode(config) {
+export function fromDirMode(config: CompareConfig & {
+  baselinesLayout: string;
+  baselinesDir: string;
+  fromDir: string;
+  variant: string;
+  outDir: string;
+}): number {
   const actualDir = config.fromDir;
   // Standard and narrow baselines share one set (the "-narrow"
   // suffix tells them apart); an offline compare covers exactly

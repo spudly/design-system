@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 /**
  * Generates `docs/manual-tests.md` — the index of the colocated manual
  * test steps (design-system #530).
@@ -23,8 +23,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 /**
  * Recursively collects every `.test.steps.md` file under `dir`.
  */
-function stepsFiles(dir) {
-  const out = [];
+function stepsFiles(dir: string): string[] {
+  const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...stepsFiles(path));
@@ -41,7 +41,7 @@ function stepsFiles(dir) {
  * `#` preceded by whitespace begins the comment; a `#` anywhere
  * else (and any quote character past the first position) is data.
  */
-function stripInlineComment(item) {
+function stripInlineComment(item: string): string {
   if (item.startsWith('"') || item.startsWith("'")) {
     const quote = item[0];
     for (let i = 1; i < item.length; i++) {
@@ -72,11 +72,11 @@ function stripInlineComment(item) {
  * quotes, or returns a plain scalar as-is. A quoted scalar that does
  * not decode is rejected (see parseFrontMatter's contract above).
  */
-function decodeScalar(item) {
+function decodeScalar(item: string): string {
   const scalar = stripInlineComment(item);
   if (scalar.startsWith('"')) {
     try {
-      return JSON.parse(scalar);
+      return JSON.parse(scalar) as string;
     } catch {
       throw new Error(`manualTestsIndex: invalid double-quoted run_when scalar: ${item}`);
     }
@@ -102,7 +102,7 @@ function decodeScalar(item) {
  * rejected: publishing the raw text would silently index a
  * different trigger than the one the steps file declares.
  */
-function parseFrontMatter(text) {
+function parseFrontMatter(text: string): { component: string | undefined; runWhen: string[] } | null {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!match) return null;
   // Line-based scan (not a block regex): only list items under the
@@ -112,9 +112,9 @@ function parseFrontMatter(text) {
   // different key is never read as triggers — and a file whose
   // run_when is absent or empty yields no triggers, so the
   // missing-trigger validation below rejects it.
-  let component;
+  let component: string | undefined;
   let inRunWhen = false;
-  const runWhen = [];
+  const runWhen: string[] = [];
   for (const line of match[1].split(/\r?\n/)) {
     if (/^\s*$/.test(line) || /^\s*#/.test(line)) continue;
     if (inRunWhen) {
@@ -133,7 +133,7 @@ function parseFrontMatter(text) {
   return { component, runWhen };
 }
 
-const rows = [];
+const rows: { component: string; path: string; runWhen: string[] }[] = [];
 for (const file of stepsFiles(join(root, "src"))) {
   const parsed = parseFrontMatter(readFileSync(file, "utf8"));
   if (!parsed?.component) {

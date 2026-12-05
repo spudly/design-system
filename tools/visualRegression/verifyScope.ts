@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Verification re-capture scoping for the PR auto-commit flow
 // (issue #432, phase 1).
 //
@@ -27,20 +27,20 @@
 //                   re-captures the caller's original scope, exactly
 //                   as it did before #432.
 //
-// The decision JSON has the scope.mjs shape ({ mode, reasons,
-// standard, narrow }) so run.mjs --scope-file consumes it unchanged,
+// The decision JSON has the scope.ts shape ({ mode, reasons,
+// standard, narrow }) so run.ts --scope-file consumes it unchanged,
 // plus the staged/total counts for the caller's logging. "full"
-// decisions are written with mode "full", which run.mjs treats as
+// decisions are written with mode "full", which run.ts treats as
 // the untouched capture set. Importable (unit tests) and runnable
 // as a CLI:
-//   node verifyScope.mjs --baselines <dir> --staged <dir> --capture-total <n> --out <json>
+//   npx tsx verifyScope.ts --baselines <dir> --staged <dir> --capture-total <n> --out <json>
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { resolveBaselinesDir } from "./baselinesLayout.mjs";
-import { NARROW_PREFIXES } from "./scope.mjs";
+import { resolveBaselinesDir } from "./baselinesLayout.js";
+import { NARROW_PREFIXES } from "./scope.js";
 
 // The named setting for the full-verification fallback (issue
 // #432's approved plan: "fall back to the full re-capture when the
@@ -51,9 +51,9 @@ export const VERIFY_SCOPE_MAX_STAGED_RATIO = 0.25;
 
 // Recursively list the PNG files under a directory as
 // slash-separated paths relative to it (the baseline-tree layout).
-function listPngs(dir, prefix = "") {
+function listPngs(dir: string, prefix = ""): string[] {
   if (!existsSync(dir)) return [];
-  const out = [];
+  const out: string[] = [];
   for (const entry of readdirSync(dir).sort()) {
     const path = join(dir, entry);
     const rel = prefix ? `${prefix}/${entry}` : entry;
@@ -66,16 +66,16 @@ function listPngs(dir, prefix = "") {
 // In the canonical tree layout this module's inputs use,
 // baselines live at <theme>/<storyId>.png, with the narrow
 // variant beside the standard one as <theme>/<storyId>-narrow.png
-// (see run.mjs baselineFileName; compare.mjs splits the two sets
+// (see run.ts baselineFileName; compare.ts splits the two sets
 // by the same suffix). A file counts as narrow only when the stripped id
-// is in the narrow capture scope (scope.mjs NARROW_PREFIXES): a
+// is in the narrow capture scope (scope.ts NARROW_PREFIXES): a
 // STANDARD story whose id merely ends in "-narrow" keeps its full
 // id. (A narrow-scope story id ending in "-narrow" would collide
 // with its own variant's filename — the driver's naming scheme
 // itself cannot tell those apart, upstream of this module.)
 // Returns { storyId, narrow } or null for a path that is not a
 // baseline PNG in that layout.
-export function parseBaselineRel(rel) {
+export function parseBaselineRel(rel: string): { storyId: string; narrow: boolean } | null {
   const file = rel.split("/").at(-1) ?? "";
   if (!file.endsWith(".png")) return null;
   const base = file.slice(0, -".png".length);
@@ -89,11 +89,11 @@ export function parseBaselineRel(rel) {
 }
 
 // The staged set is a full copy of the committed baselines with
-// gated captures overlaid (commitGate.mjs stageGatedBaselines), so
+// gated captures overlaid (commitGate.ts stageGatedBaselines), so
 // the files that will actually change are exactly those whose
 // staged bytes differ from the committed baseline, plus new
 // baselines with no committed counterpart.
-function changedFiles(baselinesDir, stagedDir, stagedFiles) {
+function changedFiles(baselinesDir: string, stagedDir: string, stagedFiles: string[]): string[] {
   return stagedFiles.filter((rel) => {
     const committed = join(baselinesDir, rel);
     if (!existsSync(committed)) return true;
@@ -105,10 +105,13 @@ function changedFiles(baselinesDir, stagedDir, stagedFiles) {
 // lists: a staged file lands in its own set, and its counterpart
 // on the other surface (when that baseline exists) joins the
 // other set — the two surfaces render the same story.
-function scopedLists(changed, stagedFiles) {
-  const standard = new Set();
-  const narrow = new Set();
-  const stagedSet = new Set(stagedFiles);
+function scopedLists(
+  changed: string[],
+  stagedFiles: string[],
+): { standard: string[]; narrow: string[] } {
+  const standard = new Set<string>();
+  const narrow = new Set<string>();
+  const stagedSet = new Set<string>(stagedFiles);
   for (const rel of changed) {
     const parsed = parseBaselineRel(rel);
     if (!parsed) continue;
@@ -127,7 +130,25 @@ function scopedLists(changed, stagedFiles) {
 // "skip" when nothing was staged, "full" when the staged share of
 // the capture scope exceeds VERIFY_SCOPE_MAX_STAGED_RATIO, and
 // "scoped" (with the two story lists) otherwise.
-export function computeVerifyScope({ baselinesDir, stagedDir, captureTotal }) {
+/** The verification decision (scope.ts's shape plus the staged/total counts). */
+export type VerifyScopeDecision = {
+  mode: "skip" | "full" | "scoped";
+  reasons: string[];
+  standard: string[];
+  narrow: string[];
+  stagedCount: number;
+  totalCount: number;
+};
+
+export function computeVerifyScope({
+  baselinesDir,
+  stagedDir,
+  captureTotal,
+}: {
+  baselinesDir: string;
+  stagedDir: string;
+  captureTotal?: number;
+}): VerifyScopeDecision {
   const stagedFiles = listPngs(stagedDir);
   const changed = changedFiles(baselinesDir, stagedDir, stagedFiles);
   // The ratio's denominator is the CAPTURE SCOPE of the run that
@@ -138,7 +159,12 @@ export function computeVerifyScope({ baselinesDir, stagedDir, captureTotal }) {
   // share of the scope that was actually captured. Absent a count,
   // fall back to the tree size (a full-scope run, where they agree).
   const total = captureTotal ?? stagedFiles.length;
-  const base = { standard: [], narrow: [], stagedCount: changed.length, totalCount: total };
+  const base: { standard: string[]; narrow: string[]; stagedCount: number; totalCount: number } = {
+    standard: [],
+    narrow: [],
+    stagedCount: changed.length,
+    totalCount: total,
+  };
   const skipReason =
     "commit gate staged 0 files — the regenerated set is byte-identical to the committed baselines, already proven by the compare pass";
   if (changed.length === 0) return { ...base, mode: "skip", reasons: [skipReason] };
@@ -162,8 +188,8 @@ export function computeVerifyScope({ baselinesDir, stagedDir, captureTotal }) {
 // CLI entry: parse --baselines/--staged/--capture-total/--out,
 // compute the decision, optionally write it as JSON, and log the
 // one-line summary the CI job shows. Returns the process exit code.
-function main(argv) {
-  const value = (name, fallback) => {
+function main(argv: string[]): number {
+  const value = (name: string, fallback: string): string | undefined => {
     const i = argv.indexOf(name);
     return i === -1 ? fallback : argv[i + 1];
   };
@@ -173,7 +199,7 @@ function main(argv) {
   // An omitted flag reads as "" and Number("") is 0, which would
   // silently pass validation and bypass the ratio check — reject
   // the empty raw value before converting (same trap
-  // parseCommitGateRatio guards against in commitGate.mjs).
+  // parseCommitGateRatio guards against in commitGate.ts).
   const captureTotalRaw = value("--capture-total", "") ?? "";
   const captureTotal = captureTotalRaw.trim() === "" ? Number.NaN : Number(captureTotalRaw);
   if (!baselinesArg || !stagedDir || !Number.isInteger(captureTotal) || captureTotal < 0) {

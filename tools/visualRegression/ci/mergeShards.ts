@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Union of the sharded Android VR capture artifacts (issue #432,
 // phase 2).
 //
@@ -28,7 +28,7 @@
 //   - a shard whose verdict is "other" (a non-pixel-diff failure)
 //     fails the merge, exactly as it stops the serial flow;
 //   - the same capture path produced by two shards fails the
-//     merge: shards are disjoint by construction (shardScope.mjs),
+//     merge: shards are disjoint by construction (shardScope.ts),
 //     so a collision means the sharding itself is broken and no
 //     staged set from it can be trusted.
 //
@@ -38,7 +38,7 @@
 // otherwise "clean".
 //
 // Importable (unit tests) and runnable as a CLI:
-//   node mergeShards.mjs --shards-dir <dir> --expected <n>
+//   npx tsx mergeShards.ts --shards-dir <dir> --expected <n>
 //     --out <dir> --out-narrow <dir> --result <json>
 
 import {
@@ -56,9 +56,9 @@ import { pathToFileURL } from "node:url";
 // Recursively list the files under a directory as slash-separated
 // paths relative to it (empty array when the directory is absent —
 // a shard that captured nothing for a set has no actual/ dir).
-export function listFiles(dir, prefix = "") {
+export function listFiles(dir: string, prefix = ""): string[] {
   if (!existsSync(dir)) return [];
-  const out = [];
+  const out: string[] = [];
   for (const entry of readdirSync(dir).sort()) {
     const path = join(dir, entry);
     const rel = prefix ? `${prefix}/${entry}` : entry;
@@ -68,24 +68,25 @@ export function listFiles(dir, prefix = "") {
   return out;
 }
 
-function readJson(path, what) {
+function readJson<T>(path: string, what: string): T {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    return JSON.parse(readFileSync(path, "utf8")) as T;
   } catch {
     throw new Error(`merge-shards: ${what} at ${path} is missing or not readable JSON`);
   }
 }
 
+
 // Copy one shard set's captures (actual/**) into the merged set,
 // refusing any path another shard already produced.
-function unionCaptures(shardDirs, setName, outDir, seen) {
+function unionCaptures(shardDirs: string[], setName: string, outDir: string, seen: Set<string>): void {
   for (const shardDir of shardDirs) {
     const actualDir = join(shardDir, setName, "actual");
     for (const rel of listFiles(actualDir)) {
       if (seen.has(rel)) {
         throw new Error(
           `merge-shards: capture ${setName}/${rel} was produced by more than one shard — ` +
-            "shards must be disjoint (shardScope.mjs); refusing to merge an untrustworthy union",
+            "shards must be disjoint (shardScope.ts); refusing to merge an untrustworthy union",
         );
       }
       seen.add(rel);
@@ -98,13 +99,25 @@ function unionCaptures(shardDirs, setName, outDir, seen) {
 
 // Merge the per-shard summary.json files of one set: counters sum,
 // failure lists concatenate. A shard that captured zero stories in
-// the set still wrote a summary (deviceMode.mjs always writes
+// the set still wrote a summary (deviceMode.ts always writes
 // one), so a missing summary is a broken artifact, not an empty
 // set — fail loudly instead of treating it as zero.
-function unionSummary(shardDirs, setName, outDir) {
-  const merged = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
+/** A per-shard summary.json's merged shape (deviceMode.ts counters). */
+export type ShardSummary = {
+  captured: number;
+  compared: number;
+  updated: number;
+  skipped: number;
+  noBaseline: number;
+  failed: string[];
+};
+
+type ShardSummaryJson = Partial<Omit<ShardSummary, "failed">> & { failed?: string[] };
+
+function unionSummary(shardDirs: string[], setName: string, outDir: string): ShardSummary {
+  const merged: ShardSummary = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
   for (const shardDir of shardDirs) {
-    const s = readJson(join(shardDir, setName, "summary.json"), `shard ${setName} summary`);
+    const s = readJson<ShardSummaryJson>(join(shardDir, setName, "summary.json"), `shard ${setName} summary`);
     for (const k of ["captured", "compared", "updated", "skipped", "noBaseline"]) {
       merged[k] += Number.isInteger(s[k]) ? s[k] : 0;
     }
@@ -119,7 +132,9 @@ function unionSummary(shardDirs, setName, outDir) {
 // compare failure) stops regeneration in the serial flow, so it
 // stops the sharded one too; anything unrecognized is a broken
 // artifact, never a pass.
-function checkShardVerdict(result, i) {
+type ShardResult = { verdict: string; missing?: number; diffs?: number };
+
+function checkShardVerdict(result: ShardResult, i: number): void {
   if (result.verdict === "other") {
     throw new Error(
       `merge-shards: shard ${i} reported a non-diff compare failure (verdict "other") — ` +
@@ -136,8 +151,11 @@ function checkShardVerdict(result, i) {
 // Validate and aggregate the per-shard result files: every
 // expected shard must be present with a clean/regen verdict.
 // Returns { verdict, missing, diffs, shardDirs }.
-function readShardResults(shardsDir, expected) {
-  const shardDirs = [];
+function readShardResults(
+  shardsDir: string,
+  expected: number,
+): { verdict: string; missing: number; diffs: number; shardDirs: string[] } {
+  const shardDirs: string[] = [];
   let verdict = "clean";
   let missing = 0;
   let diffs = 0;
@@ -149,7 +167,7 @@ function readShardResults(shardsDir, expected) {
           "the capture set is incomplete; refusing to stage baselines from it",
       );
     }
-    const result = readJson(join(shardDir, "dsvr-shard-result.json"), `shard ${i} result file`);
+    const result = readJson<ShardResult>(join(shardDir, "dsvr-shard-result.json"), `shard ${i} result file`);
     checkShardVerdict(result, i);
     if (result.verdict === "regen") verdict = "regen";
     missing += Number.isInteger(result.missing) ? result.missing : 0;
@@ -162,13 +180,26 @@ function readShardResults(shardsDir, expected) {
 // Merge the downloaded shard artifacts. Returns the merged result
 // { verdict, missing, diffs, shards }. Throws on any condition
 // that makes the union untrustworthy (see the header comment).
-export function mergeShards({ shardsDir, expected, outDir, outNarrowDir }) {
+/** The merged run result written for the workflow's verdict step. */
+export type MergedResult = { verdict: string; missing: number; diffs: number; shards: number };
+
+export function mergeShards({
+  shardsDir,
+  expected,
+  outDir,
+  outNarrowDir,
+}: {
+  shardsDir: string;
+  expected: number;
+  outDir: string;
+  outNarrowDir: string;
+}): MergedResult {
   if (!Number.isInteger(expected) || expected < 1) {
     throw new TypeError(`merge-shards: --expected must be a positive integer, got ${expected}`);
   }
   const { verdict, missing, diffs, shardDirs } = readShardResults(shardsDir, expected);
-  unionCaptures(shardDirs, "dsvr-out", outDir, new Set());
-  unionCaptures(shardDirs, "dsvr-out-narrow", outNarrowDir, new Set());
+  unionCaptures(shardDirs, "dsvr-out", outDir, new Set<string>());
+  unionCaptures(shardDirs, "dsvr-out-narrow", outNarrowDir, new Set<string>());
   unionSummary(shardDirs, "dsvr-out", outDir);
   unionSummary(shardDirs, "dsvr-out-narrow", outNarrowDir);
   return { verdict, missing, diffs, shards: expected };
@@ -176,12 +207,12 @@ export function mergeShards({ shardsDir, expected, outDir, outNarrowDir }) {
 
 // --- CLI ---------------------------------------------------------------
 
-function value(argv, name, fallback) {
+function value(argv: string[], name: string, fallback: string): string | undefined {
   const i = argv.indexOf(name);
   return i === -1 ? fallback : argv[i + 1];
 }
 
-function main(argv) {
+function main(argv: string[]): number {
   const shardsDir = value(argv, "--shards-dir", "");
   const expected = Number(value(argv, "--expected", ""));
   const outDir = value(argv, "--out", "");
@@ -193,7 +224,7 @@ function main(argv) {
     );
     return 1;
   }
-  let result;
+  let result: MergedResult;
   try {
     result = mergeShards({ shardsDir, expected, outDir, outNarrowDir });
   } catch (error) {

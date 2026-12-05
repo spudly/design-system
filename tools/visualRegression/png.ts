@@ -3,15 +3,18 @@
 // using only Node built-ins (node:zlib), so the harness runs anywhere
 // Node does with zero install. Interlaced PNGs are rejected: neither
 // screencap nor this encoder produces them. The byte-level chunk
-// primitives live in pngChunks.mjs and the pixel comparator in
-// imageDiff.mjs (split out so each file stays under the length cap).
+// primitives live in pngChunks.ts and the pixel comparator in
+// imageDiff.ts (split out so each file stays under the length cap).
 
 import zlib from "node:zlib";
 
-import { chunk, paeth, PNG_SIGNATURE } from "./pngChunks.mjs";
+import { chunk, paeth, PNG_SIGNATURE } from "./pngChunks.js";
+
+/** A decoded PNG: dimensions plus the RGBA pixel buffer. */
+export type DecodedPng = { width: number; height: number; rgba: Buffer };
 
 /** Encode an RGBA buffer (width*height*4) as a PNG. */
-export function encodePng(width, height, rgba) {
+export function encodePng(width: number, height: number, rgba: Buffer): Buffer {
   if (rgba.length !== width * height * 4) {
     throw new Error(`encodePng: expected ${width * height * 4} bytes, got ${rgba.length}`);
   }
@@ -34,13 +37,13 @@ export function encodePng(width, height, rgba) {
 }
 
 /** Decode a PNG to { width, height, rgba } (RGBA, 4 bytes/pixel). */
-export function decodePng(buf) {
+export function decodePng(buf: Buffer): DecodedPng {
   if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error("decodePng: bad signature");
   let offset = 8;
   let width = 0;
   let height = 0;
   let colorType = 0;
-  const idat = [];
+  const idat: Buffer[] = [];
   chunks: while (offset < buf.length) {
     const len = buf.readUInt32BE(offset);
     const type = buf.toString("ascii", offset + 4, offset + 8);

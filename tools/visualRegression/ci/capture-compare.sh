@@ -27,8 +27,8 @@
 # compare, so without this trigger new stories could never acquire
 # baselines through the PR flow — issue #128) — regenerate the
 # baselines from the fresh captures IN THIS JOB — gated by the
-# luminance guard (tools/visualRegression/guard.mjs, issue #101),
-# the pixel-diff commit gate (tools/visualRegression/commitGate.mjs,
+# luminance guard (tools/visualRegression/guard.ts, issue #101),
+# the pixel-diff commit gate (tools/visualRegression/commitGate.ts,
 # issue #296: a capture replaces its baseline in the staged set
 # only when its differing-pixel ratio exceeds the gate, so noise
 # never lands as baseline churn), and an in-job re-capture/re-compare
@@ -45,11 +45,11 @@
 #
 # Sharded pull_request flow (issue #432 phase 2): the workflow's
 # plan job splits the capture scope across a matrix of emulator
-# jobs (tools/visualRegression/shardScope.mjs); each matrix job
+# jobs (tools/visualRegression/shardScope.ts); each matrix job
 # runs mode pr-shard, which is ONLY the compare pass over its slice
 # plus the clean/regen/other classification — it regenerates
 # nothing. The workflow's merge-verify job then unions the shards'
-# captures (ci/mergeShards.mjs), runs mode stage-merged (the commit
+# captures (ci/mergeShards.ts), runs mode stage-merged (the commit
 # gate + luminance guard over the UNION, no emulator needed), and —
 # when the gate staged anything — mode verify-merged on one
 # emulator: the phase-1 verification re-capture, run once over the
@@ -71,7 +71,7 @@
 # Every capture mode runs TWO capture sets against the same install:
 #   1. the standard set (all in-scope page stories) at the pinned
 #      standard display (wm density 320, font_scale 1.0), and
-#   2. the narrow-viewport variant (run.mjs --variant narrow):
+#   2. the narrow-viewport variant (run.ts --variant narrow):
 #      ONLY the RecipesPage stories, with the display switched to
 #      wm size 1080x2400 + wm density 500 (345.6dp logical width)
 #      + font_scale 1.3 — the display-size override + font size on
@@ -80,7 +80,7 @@
 #      because the standard surface is 540dp wide and the row
 #      never starves there. Variant baselines are the same
 #      stories' baselines with a "--narrow" filename segment
-#      (baselineResolver.mjs), so both sets flow through the same
+#      (baselineResolver.ts), so both sets flow through the same
 #      guard / regenerate / commit machinery; the standard
 #      display is restored after the variant pass no matter how
 #      it ends.
@@ -92,13 +92,13 @@ VR_DIR="$REPO_ROOT/tools/visualRegression"
 cd "$REPO_ROOT/apps/storybook"
 
 # Affected-stories scoping (issue #114): the workflow's scope step
-# writes a decision JSON (tools/visualRegression/scope.mjs — the
+# writes a decision JSON (tools/visualRegression/scope.ts — the
 # PR's affected stories, or the full set when anything shared or
-# unmappable changed). Compare modes honor it via run.mjs
+# unmappable changed). Compare modes honor it via run.ts
 # --scope-file; update mode always captures the full set (it exists
 # to regenerate baselines) and ignores it. No file = unscoped.
 # Sharded runs (issue #432 phase 2) point DSVR_SCOPE_FILE at the
-# shard's slice of the decision (shardScope.mjs); the verify-merged
+# shard's slice of the decision (shardScope.ts); the verify-merged
 # mode points it at the ORIGINAL decision, which its full-scope
 # verification fallback needs.
 SCOPE_FILE="${DSVR_SCOPE_FILE:-/tmp/dsvr-scope.json}"
@@ -119,14 +119,14 @@ GATE_SUMMARY=/tmp/dsvr-commit-gate-summary.json
 # The committed baselines in canonical tree form
 # (<theme>/<storyId>.png), materialized from their colocated
 # committed layout (src/**/__snapshots__/, issue #530) by
-# baselinesLayout.mjs. The commit gate, the luminance guard, and
+# baselinesLayout.ts. The commit gate, the luminance guard, and
 # the verification scope all consume this tree; the update mode
 # refreshes it as the workflow artifact's source.
 BASELINES_TREE=/tmp/dsvr-baselines-tree
 
 materialize_baselines_tree() {
   rm -rf "$BASELINES_TREE"
-  node "$VR_DIR/baselinesLayout.mjs" materialize --out "$BASELINES_TREE"
+  npx tsx "$VR_DIR/baselinesLayout.ts" materialize --out "$BASELINES_TREE"
 }
 # The effective commit-gate ratio, set by read_gate_ratio (and by
 # stage_and_guard, which reads it as part of staging).
@@ -156,7 +156,7 @@ display_narrow() {
 run_narrow() {
   local rc=0
   display_narrow
-  node "$VR_DIR/run.mjs" --variant narrow "$@" || rc=$?
+  npx tsx "$VR_DIR/run.ts" --variant narrow "$@" || rc=$?
   display_standard
   return $rc
 }
@@ -218,15 +218,15 @@ classify_summaries() {
 }
 
 # Read the effective commit-gate ratio (issue #296) into GATE_RATIO:
-# the tooling's named setting via the commitGateCli.mjs CLI
+# the tooling's named setting via the commitGateCli.ts CLI
 # (--print-gate respects the DSVR_COMMIT_MAX_RATIO override). The
 # verification passes compare with this same ratio: the staged set
 # is proven when a fresh capture pass agrees with it to within the
 # gate. Returns 1 when the ratio cannot be read.
 read_gate_ratio() {
-  GATE_RATIO="$(node "$VR_DIR/commitGateCli.mjs" --print-gate)"
+  GATE_RATIO="$(npx tsx "$VR_DIR/commitGateCli.ts" --print-gate)"
   if [ -z "$GATE_RATIO" ]; then
-    echo "::error::PR auto-commit: could not read the commit-gate ratio via commitGateCli.mjs --print-gate - committing NOTHING."
+    echo "::error::PR auto-commit: could not read the commit-gate ratio via commitGateCli.ts --print-gate - committing NOTHING."
     return 1
   fi
 }
@@ -250,7 +250,7 @@ stage_and_guard() {
     return 1
   fi
   rm -rf "$STAGED_DIR"
-  if ! node "$VR_DIR/commitGateCli.mjs" \
+  if ! npx tsx "$VR_DIR/commitGateCli.ts" \
     --baselines "$BASELINES_TREE" \
     --captures "$OUT_DIR/actual,$OUT_NARROW_DIR/actual" \
     --out "$STAGED_DIR" \
@@ -273,7 +273,7 @@ stage_and_guard() {
       echo "PR auto-commit: no fresh captures for the $2 set — skipping its luminance guard."
       return 0
     fi
-    node "$VR_DIR/guard.mjs" --captures "$1" --baselines "$BASELINES_TREE"
+    npx tsx "$VR_DIR/guard.ts" --captures "$1" --baselines "$BASELINES_TREE"
   }
   if ! guard_set "$OUT_DIR/actual" "standard"; then
     echo "::error::PR auto-commit: luminance guard tripped on the standard set - committing NOTHING. If the change is intentional and the captures are genuinely correct, investigate (issue #101) and regenerate via a manual mode=update dispatch from this branch."
@@ -306,9 +306,9 @@ verify_and_publish() {
   captured_count="$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).captured)' "$GATE_SUMMARY")"
 
   # In-job verification scope (issue #432 phase 1): re-capture only
-  # what the commit gate actually staged. verifyScope.mjs compares
+  # what the commit gate actually staged. verifyScope.ts compares
   # the staged tree against the committed baselines and writes a
-  # scope decision in the scope.mjs shape. The luminance guard
+  # scope decision in the scope.ts shape. The luminance guard
   # above still runs over the FULL fresh capture sets and a trip
   # still commits nothing — scoping never bypasses it.
   local verify_scope_file=/tmp/dsvr-verify-scope.json
@@ -316,8 +316,8 @@ verify_and_publish() {
     echo "::error::PR auto-commit: could not materialize the committed baselines for the verification scope - committing NOTHING."
     return 1
   fi
-  if ! node "$VR_DIR/verifyScope.mjs" --baselines "$BASELINES_TREE" --staged "$STAGED_DIR" --capture-total "$captured_count" --out "$verify_scope_file"; then
-    echo "::error::PR auto-commit: could not compute the verification scope via verifyScope.mjs - committing NOTHING."
+  if ! npx tsx "$VR_DIR/verifyScope.ts" --baselines "$BASELINES_TREE" --staged "$STAGED_DIR" --capture-total "$captured_count" --out "$verify_scope_file"; then
+    echo "::error::PR auto-commit: could not compute the verification scope via verifyScope.ts - committing NOTHING."
     return 1
   fi
   local verify_mode verify_std_count verify_narrow_count
@@ -330,7 +330,7 @@ verify_and_publish() {
   # set — the pre-#432 proof, used when the staged set is wide and
   # as the fallback when a scoped re-compare disagrees.
   run_full_verification() {
-    if ! node "$VR_DIR/run.mjs" --baselines "$STAGED_DIR" --out "$OUT_DIR/verify" --max-ratio "$GATE_RATIO" "${SCOPE_ARGS[@]}"; then
+    if ! npx tsx "$VR_DIR/run.ts" --baselines "$STAGED_DIR" --out "$OUT_DIR/verify" --max-ratio "$GATE_RATIO" "${SCOPE_ARGS[@]}"; then
       echo "::error::PR auto-commit: in-job re-compare of the standard set against the regenerated baselines failed - committing NOTHING."
       return 1
     fi
@@ -349,7 +349,7 @@ verify_and_publish() {
     echo "PR auto-commit: re-capturing and comparing ONLY the staged baselines against the regenerated set (in-job verification, scoped by issue #432; tolerance = commit gate ${GATE_RATIO})..."
     local scoped_failed=0
     if [ "$verify_std_count" != "0" ]; then
-      if ! node "$VR_DIR/run.mjs" --baselines "$STAGED_DIR" --out "$OUT_DIR/verify" --max-ratio "$GATE_RATIO" --scope-file "$verify_scope_file"; then
+      if ! npx tsx "$VR_DIR/run.ts" --baselines "$STAGED_DIR" --out "$OUT_DIR/verify" --max-ratio "$GATE_RATIO" --scope-file "$verify_scope_file"; then
         scoped_failed=1
       fi
     else
@@ -412,7 +412,7 @@ verify_and_publish() {
 # on disk carry the detail either way.
 compare_both_sets() {
   local std_failed=0 narrow_failed=0
-  if ! node "$VR_DIR/run.mjs" --out "$OUT_DIR" "${SCOPE_ARGS[@]}"; then
+  if ! npx tsx "$VR_DIR/run.ts" --out "$OUT_DIR" "${SCOPE_ARGS[@]}"; then
     std_failed=1
   fi
   if ! run_narrow --out "$OUT_NARROW_DIR" "${SCOPE_ARGS[@]}"; then
@@ -466,7 +466,7 @@ pr_autocommit() {
 # Sharded PR flow, compare side (issue #432 phase 2): run ONLY the
 # compare pass over this shard's slice (DSVR_SCOPE_FILE points at
 # the shard scope) and record the classification in
-# /tmp/dsvr-shard-result.json, in the shape ci/mergeShards.mjs
+# /tmp/dsvr-shard-result.json, in the shape ci/mergeShards.ts
 # consumes. Pixel diffs and missing baselines are a "regen" verdict
 # and a SUCCESSFUL shard — regeneration is a global decision the
 # merge-verify job makes over the union of all shards. A non-diff
@@ -499,7 +499,7 @@ pr_shard() {
 
 # Sharded PR flow, merge side part 1 (issue #432 phase 2): the
 # captures in $OUT_DIR/$OUT_NARROW_DIR are the UNION of every
-# shard's captures (ci/mergeShards.mjs merged them, and refused an
+# shard's captures (ci/mergeShards.ts merged them, and refused an
 # incomplete or colliding union). Run the commit gate + luminance
 # guard over the union — the same stage_and_guard the serial flow
 # runs — and record the gate counts in /tmp/dsvr-stage-result.json
@@ -533,7 +533,7 @@ if [ "$MODE" != "stage-merged" ]; then
 fi
 
 if [ "$MODE" = "update" ]; then
-  node "$VR_DIR/run.mjs" --update --out /tmp/dsvr-out
+  npx tsx "$VR_DIR/run.ts" --update --out /tmp/dsvr-out
   run_narrow --update --out /tmp/dsvr-out-narrow
   # Update mode wrote the baselines in-tree at their colocated
   # paths (issue #530); materialize the canonical tree the
@@ -551,7 +551,7 @@ elif [ "$MODE" = "verify-merged" ]; then
 else
   # Compare mode: both sets; the run fails if either set fails.
   compare_rc=0
-  node "$VR_DIR/run.mjs" --out /tmp/dsvr-out "${SCOPE_ARGS[@]}" || compare_rc=1
+  npx tsx "$VR_DIR/run.ts" --out /tmp/dsvr-out "${SCOPE_ARGS[@]}" || compare_rc=1
   run_narrow --out /tmp/dsvr-out-narrow "${SCOPE_ARGS[@]}" || compare_rc=1
   if [ "$compare_rc" != 0 ]; then
     echo "::error::Compare failed for at least one capture set (see the standard and narrow-variant output above)."

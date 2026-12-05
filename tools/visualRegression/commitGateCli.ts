@@ -1,26 +1,35 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // CLI surface for the pixel-diff commit gate (issue #296); the
-// library lives in commitGate.mjs. Used by ci/capture-compare.sh
+// library lives in commitGate.ts. Used by ci/capture-compare.sh
 // to build the staged baseline set for the PR auto-commit flow:
-//   node commitGateCli.mjs --baselines <dir> --captures <dir>[,<dir>...]
+//   npx tsx commitGateCli.ts --baselines <dir> --captures <dir>[,<dir>...]
 //                          --out <stagedDir> [--summary <jsonPath>]
 //                          [--threshold 16] [--max-ratio <ratio>]
-//   node commitGateCli.mjs --print-gate   (prints the effective ratio)
+//   npx tsx commitGateCli.ts --print-gate   (prints the effective ratio)
 // Exit code: 0 = staged set built (or gate printed); 1 = bad
 // input, an invalid ratio override, or an undecodable PNG.
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { resolveBaselinesDir } from "./baselinesLayout.mjs";
-import { gateRatioFromArgs, parseCommitGateRatio, stageGatedBaselines } from "./commitGate.mjs";
+import { resolveBaselinesDir } from "./baselinesLayout.js";
+import { gateRatioFromArgs, parseCommitGateRatio, stageGatedBaselines } from "./commitGate.js";
 
-function argValue(args, name, fallback) {
+function argValue(args: string[], name: string, fallback: string): string | undefined {
   const i = args.indexOf(name);
   return i === -1 ? fallback : args[i + 1];
 }
 
-function parseStageArgs(args) {
+type StageArgs = {
+  baselinesDir: string;
+  outDir: string;
+  capturesDirs: string[];
+  colorThreshold: number;
+  strictMaxRatioRaw: string;
+  summaryPath: string;
+};
+
+function parseStageArgs(args: string[]): StageArgs | null {
   const parsed = {
     baselinesDir: argValue(args, "--baselines", ""),
     outDir: argValue(args, "--out", ""),
@@ -35,7 +44,7 @@ function parseStageArgs(args) {
   return parsed.baselinesDir && parsed.outDir && parsed.capturesDirs.length > 0 ? parsed : null;
 }
 
-function runCli() {
+function runCli(): number {
   const args = process.argv.slice(2);
   if (args.includes("--print-gate")) {
     console.log(String(gateRatioFromArgs(args, "--max-ratio")));
@@ -64,7 +73,7 @@ function runCli() {
   return 0;
 }
 
-function main() {
+function main(): number {
   try {
     return runCli();
   } catch (error) {

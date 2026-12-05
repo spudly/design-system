@@ -14,10 +14,10 @@
 // its colocated path (the committed side), and its canonical
 // tree name `<theme>/<storyId>.png` / `<theme>/<storyId>-narrow.png`
 // (the pipeline's intermediate sets — fresh captures, the commit
-// gate's staged set, artifacts; baselinesLayout.mjs converts
+// gate's staged set, artifacts; baselinesLayout.ts converts
 // between the committed layout and that tree).
 //
-// The storyId side comes from storyGraph.mjs's story index (CSF
+// The storyId side comes from storyGraph.ts's story index (CSF
 // title + export names parsed from the story files), so a rename
 // of a story file or export moves its baselines' resolved paths
 // with it — the scope test pins the committed set against the
@@ -32,12 +32,12 @@ import {
   parseStoryFile,
   sanitizeStoryPart,
   storyNameFromExport,
-} from "./storyGraph.mjs";
+} from "./storyGraph.js";
 
 // The story file's exact base name ("RecipesPage" for
 // src/pages/eciperay/RecipesPage.stories.tsx) — the prefix of every
 // baseline file that captures one of its stories.
-export function storyFileBase(file) {
+export function storyFileBase(file: string): string {
   return basename(file).replace(/\.stories\.(?:ts|tsx|js|jsx)$/, "");
 }
 
@@ -49,10 +49,28 @@ export function storyFileBase(file) {
 // colocated filename resolves in — the directory is part of the
 // key so two story files sharing a base name in different
 // directories can never collide).
-export function buildStoryIndex(repoRoot, files = listSourceFiles(repoRoot)) {
+/** One story's index entry: its id, file, file base, and export slug. */
+export type StoryIndexEntry = {
+  storyId: string;
+  file: string;
+  base: string;
+  exportSlug: string;
+};
+
+/** The story index: storyId -> entry, plus the filename -> entry map. */
+export type StoryIndex = {
+  byId: Map<string, StoryIndexEntry>;
+  byFileKey: Map<string, StoryIndexEntry>;
+  unparseable: string[];
+};
+
+export function buildStoryIndex(
+  repoRoot: string,
+  files: string[] = listSourceFiles(repoRoot),
+): StoryIndex {
   const { stories, unparseable } = collectStories(repoRoot, files);
-  const byId = new Map();
-  const byFileKey = new Map();
+  const byId = new Map<string, StoryIndexEntry>();
+  const byFileKey = new Map<string, StoryIndexEntry>();
   for (const story of stories) {
     const { storyExports } = parseStoryFile(readFileSync(join(repoRoot, story.file), "utf8"));
     const base = storyFileBase(story.file);
@@ -71,13 +89,18 @@ export function buildStoryIndex(repoRoot, files = listSourceFiles(repoRoot)) {
 }
 
 // The committed baseline's file name for one capture.
-export function baselineFileNameFor(entry, theme, narrow = false) {
+export function baselineFileNameFor(entry: StoryIndexEntry, theme: string, narrow = false): string {
   return `${entry.base}--${entry.exportSlug}${narrow ? "--narrow" : ""}--${theme}.png`;
 }
 
 // Repo-relative colocated path of a story's committed baseline,
 // or null when the storyId is not in the index.
-export function baselineRelPath(index, storyId, theme, narrow = false) {
+export function baselineRelPath(
+  index: StoryIndex,
+  storyId: string,
+  theme: string,
+  narrow = false,
+): string | null {
   const entry = index.byId.get(storyId);
   if (!entry) return null;
   return `${dirname(entry.file)}/__snapshots__/${baselineFileNameFor(entry, theme, narrow)}`;
@@ -88,7 +111,9 @@ export function baselineRelPath(index, storyId, theme, narrow = false) {
 // "--" (sanitizeStoryPart collapses runs to a single dash), so
 // the segments split cleanly: base, export slug, optional
 // "narrow", theme.
-export function parseBaselineFileName(name) {
+export function parseBaselineFileName(
+  name: string,
+): { base: string; exportSlug: string; narrow: boolean; theme: string } | null {
   if (!name.endsWith(".png")) return null;
   const parts = name.slice(0, -".png".length).split("--");
   if (parts.length < 3) return null;
@@ -102,11 +127,19 @@ export function parseBaselineFileName(name) {
 // The canonical tree name of a baseline (`<theme>/<storyId>.png`,
 // narrow: `<theme>/<storyId>-narrow.png`) — the layout the
 // capture pipeline's intermediate sets use.
-export function canonicalBaselineRel({ storyId, theme, narrow = false }) {
+export function canonicalBaselineRel({
+  storyId,
+  theme,
+  narrow = false,
+}: {
+  storyId: string;
+  theme: string;
+  narrow?: boolean;
+}): string {
   return `${theme}/${storyId}${narrow ? "-narrow" : ""}.png`;
 }
 
-function walkSnapshotDirs(dir, out) {
+function walkSnapshotDirs(dir: string, out: string[]): string[] {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
@@ -124,10 +157,22 @@ function walkSnapshotDirs(dir, out) {
 // export, or an unparseable name) lands in `orphans` — the scope
 // test fails on any orphan, so a baseline can never silently
 // detach from its story.
-export function listCommittedBaselines(repoRoot) {
+/** One committed baseline resolved through the story index. */
+export type CommittedBaseline = {
+  storyId: string;
+  theme: string;
+  narrow: boolean;
+  relPath: string;
+};
+
+export function listCommittedBaselines(repoRoot: string): {
+  index: StoryIndex;
+  baselines: CommittedBaseline[];
+  orphans: string[];
+} {
   const index = buildStoryIndex(repoRoot);
-  const baselines = [];
-  const orphans = [];
+  const baselines: CommittedBaseline[] = [];
+  const orphans: string[] = [];
   for (const dir of walkSnapshotDirs(join(repoRoot, "src"), [])) {
     // Derive both paths with path.relative (POSIX-normalized):
     // string slicing off repoRoot breaks for a relative or

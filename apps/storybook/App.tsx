@@ -66,7 +66,7 @@ rnLinking.openURL = createStoryLinkOpenURL(
 );
 
 // ---------------------------------------------------------------------------
-// Capture protocol (used by tools/visualRegression/run.mjs — see
+// Capture protocol (used by tools/visualRegression/run.ts — see
 // docs/android-visual-regression.md):
 //
 // - At boot the app logs its story index: a `DSVR INDEX_BEGIN <n>`

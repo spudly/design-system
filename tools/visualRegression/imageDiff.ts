@@ -1,8 +1,8 @@
 // Pixel comparison for the visual-regression harness. Split out of
-// png.mjs so the codec stays under the file-length cap; behavior
+// png.ts so the codec stays under the file-length cap; behavior
 // identical to the comparator the driver has always used.
 
-import { encodePng } from "./png.mjs";
+import { encodePng, type DecodedPng } from "./png.js";
 
 /**
  * Compare two decoded images. A pixel "differs" when any channel's
@@ -10,7 +10,7 @@ import { encodePng } from "./png.mjs";
  * count, the differing ratio, and a diff visualization (dimmed
  * baseline with differing pixels in red) as an encoded PNG buffer.
  */
-export function diffImages(a, b, threshold = 16) {
+export function diffImages(a: DecodedPng, b: DecodedPng, threshold = 16) {
   if (a.width !== b.width || a.height !== b.height) {
     throw new Error(`diffImages: size mismatch ${a.width}x${a.height} vs ${b.width}x${b.height}`);
   }

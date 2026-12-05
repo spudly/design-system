@@ -32,8 +32,8 @@ const staged = execFileSync("git", ["diff", "--cached", "--name-status", "-M"], 
   .filter(Boolean)
   .map((line) => line.split("\t"));
 
-const tests = new Set();
-const selectColocated = (sourceFile) => {
+const tests = new Set<string>();
+const selectColocated = (sourceFile: string) => {
   const base = sourceFile.replace(/\.tsx?$/, "");
   for (const candidate of [`${base}.test.ts`, `${base}.test.tsx`]) {
     if (existsSync(path.resolve(candidate))) tests.add(candidate);
@@ -77,7 +77,7 @@ execFileSync("npm", ["run", "build"], {
 });
 // Concurrency is capped at 2: this hook only ever runs locally, and
 // the runner's default (one worker per core) oversubscribes machines
-// with few or shared CPUs. Same cap as tools/runTests.mjs.
+// with few or shared CPUs. Same cap as tools/runTests.ts.
 execFileSync("npx", ["tsx", "--test", "--test-concurrency=2", ...testFiles], {
   stdio: "inherit",
 });

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the verification re-capture scoping of issue #432
- * phase 1 (tools/visualRegression/verifyScope.mjs): the staged set
+ * phase 1 (tools/visualRegression/verifyScope.ts): the staged set
  * is the files in the commit gate's staged tree whose bytes differ
  * from the committed baselines (plus new baselines); zero staged
  * files skips verification, a staged set over the named ratio falls
@@ -34,7 +34,7 @@ type VerifyScopeModule = {
   VERIFY_SCOPE_MAX_STAGED_RATIO: number;
 };
 const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } =
-  (await import(join(repoRoot, "tools/visualRegression/verifyScope.mjs"))) as VerifyScopeModule;
+  (await import(join(repoRoot, "tools/visualRegression/verifyScope.ts"))) as VerifyScopeModule;
 
 // A synthetic baselines/staged pair: `total` committed baselines
 // under one theme, with the staged tree a byte copy except for the
@@ -153,7 +153,7 @@ void test("the CLI rejects an omitted --capture-total instead of reading it as 0
     execFileSync(
       "node",
       [
-        join(repoRoot, "tools/visualRegression/verifyScope.mjs"),
+        join(repoRoot, "tools/visualRegression/verifyScope.ts"),
         "--baselines",
         "baselines",
         "--staged",
@@ -175,7 +175,7 @@ void test("the CLI rejects a --capture-total flag with no operand", () => {
     execFileSync(
       "node",
       [
-        join(repoRoot, "tools/visualRegression/verifyScope.mjs"),
+        join(repoRoot, "tools/visualRegression/verifyScope.ts"),
         "--baselines",
         "baselines",
         "--staged",

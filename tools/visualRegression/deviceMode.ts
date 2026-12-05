@@ -1,19 +1,19 @@
-// Device mode for the visual-regression driver (run.mjs): boots the
+// Device mode for the visual-regression driver (run.ts): boots the
 // Storybook host app on an emulator/device, walks the capture
 // scope, captures each in-scope story, and compares against
 // baselines (or writes them, in update mode). Captures are
-// app-drawn full-content frames (appCapture.mjs, issue #137)
+// app-drawn full-content frames (appCapture.ts, issue #137)
 // unless --no-app-capture selects the legacy screencap path.
-// Split out of run.mjs so the driver stays under the file-length
+// Split out of run.ts so the driver stays under the file-length
 // cap — the driver passes its CONFIG and scope helpers in.
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { pullAppCapture } from "./appCapture.mjs";
-import { resolveBaselinePath } from "./baselinesLayout.mjs";
-import { updateBaselineThroughGate } from "./commitGate.mjs";
-import { comparePair } from "./compare.mjs";
+import { pullAppCapture, type AppCaptureMetrics } from "./appCapture.js";
+import { resolveBaselinePath } from "./baselinesLayout.js";
+import { updateBaselineThroughGate } from "./commitGate.js";
+import { comparePair } from "./compare.js";
 import {
   adb,
   adbBuffer,
@@ -21,15 +21,55 @@ import {
   launchAndReadStoryIndex,
   sleep,
   waitForLog,
-} from "./device.mjs";
+} from "./device.js";
 
-export async function deviceMode(config, inActiveScope, baselineFileName) {
+/** The driver's CONFIG (built in run.ts) as the modes consume it. */
+export type VrConfig = {
+  packageName: string;
+  scheme: string;
+  themes: string[];
+  storyFilter: string;
+  scopeFile: string;
+  storyIds: Set<string> | null;
+  appCapture: boolean;
+  appCaptureTimeoutMs: number;
+  variant: string;
+  baselinesDir: string;
+  baselinesLayout: string;
+  outDir: string;
+  update: boolean;
+  fromDir: string;
+  threshold: number;
+  maxRatio: number;
+  commitMaxRatio: number;
+  readyTimeoutMs: number;
+  indexTimeoutMs: number;
+  settleMs: number;
+};
+
+/** The run summary deviceMode accumulates and writes to summary.json. */
+export type DeviceSummary = {
+  captured: number;
+  compared: number;
+  updated: number;
+  skipped: number;
+  noBaseline: number;
+  failed: string[];
+  appCapture?: (AppCaptureMetrics & { story: string })[];
+  crop?: { story: string; rawHeight: number; height: number; removedRows: number }[];
+};
+
+export async function deviceMode(
+  config: VrConfig,
+  inActiveScope: (storyId: string, theme: string) => boolean,
+  baselineFileName: (storyId: string) => string,
+): Promise<number> {
   await adb("wait-for-device");
   const pkg = config.packageName;
 
   // Fresh app start; the app writes its story index at boot. The
   // launch gets one relaunch when the index never arrives (issue
-  // #352 — see launchAndReadStoryIndex in device.mjs).
+  // #352 — see launchAndReadStoryIndex in device.ts).
   let stories = await launchAndReadStoryIndex(config);
   if (!stories) {
     console.error("FAIL: app did not report its story index (DSVR INDEX_END) in time");
@@ -61,7 +101,7 @@ export async function deviceMode(config, inActiveScope, baselineFileName) {
     }`,
   );
 
-  const summary = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
+  const summary: DeviceSummary = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
   let nonce = 0;
 
   for (const theme of config.themes) {
@@ -103,17 +143,18 @@ export async function deviceMode(config, inActiveScope, baselineFileName) {
       // The frame: app-drawn full content by default (issue #137 —
       // the app draws the story's whole page, below the fold
       // included, via the dsvr-capture native module; see
-      // appCapture.mjs). --no-app-capture keeps the legacy path:
+      // appCapture.ts). --no-app-capture keeps the legacy path:
       // one screencap of the display surface, first viewport only.
-      let png = null;
+      let png: Buffer | null = null;
       if (config.appCapture) {
         const pulled = await pullAppCapture(config, summary, { theme, story, nonce, storyStartMs });
         if (pulled.error) continue;
         png = pulled.png;
       } else {
-        png = await adbBuffer("exec-out", "screencap", "-p").catch((error) => {
-          summary.failed.push(`${theme}/${story.id}: screencap failed: ${error.message}`);
-          console.error(`FAIL ${theme}/${story.id}: screencap failed: ${error.message}`);
+        png = await adbBuffer("exec-out", "screencap", "-p").catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error);
+          summary.failed.push(`${theme}/${story.id}: screencap failed: ${message}`);
+          console.error(`FAIL ${theme}/${story.id}: screencap failed: ${message}`);
           return null;
         });
         if (!png) continue;
@@ -142,7 +183,7 @@ export async function deviceMode(config, inActiveScope, baselineFileName) {
       }
       const baselinePath = resolvedPath ?? join(config.baselinesDir, rel);
       if (config.update) {
-        // Pixel-diff commit gate (issue #296) — see commitGate.mjs:
+        // Pixel-diff commit gate (issue #296) — see commitGate.ts:
         // sub-gate captures keep their baseline; new ones write.
         updateBaselineThroughGate(baselinePath, actualPath, config, summary);
         continue;

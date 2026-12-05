@@ -1,8 +1,8 @@
 // Low-level PNG building blocks for the visual-regression codec
-// (png.mjs): the file signature, CRC-32, chunk framing, and the
+// (png.ts): the file signature, CRC-32, chunk framing, and the
 // Paeth predictor used by filter reconstruction. Split out of
-// png.mjs so the codec stays under the file-length cap; these are
-// byte-level primitives with no behavior beyond what png.mjs had.
+// png.ts so the codec stays under the file-length cap; these are
+// byte-level primitives with no behavior beyond what png.ts had.
 
 export const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -16,13 +16,13 @@ const crcTable = (() => {
   return table;
 })();
 
-function crc32(buf) {
+function crc32(buf: Buffer): number {
   let c = 0xff_ff_ff_ff;
   for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xff_ff_ff_ff) >>> 0;
 }
 
-export function chunk(type, data) {
+export function chunk(type: string, data: Buffer): Buffer {
   const len = Buffer.alloc(4);
   len.writeUInt32BE(data.length, 0);
   const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
@@ -31,7 +31,7 @@ export function chunk(type, data) {
   return Buffer.concat([len, body, crc]);
 }
 
-export function paeth(a, b, c) {
+export function paeth(a: number, b: number, c: number): number {
   const p = a + b - c;
   const pa = Math.abs(p - a);
   const pb = Math.abs(p - b);

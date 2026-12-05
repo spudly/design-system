@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S npx tsx
 // Luminance guard for React Native storybook VR captures (issue #101).
 //
 // Issue #101: the CI capture pipeline intermittently screenshots a
@@ -38,20 +38,20 @@
 // uniformity check only — there is nothing to ratio against.
 //
 // Usage:
-//   node guard.mjs --captures <dir> [--baselines <dir>]
+//   npx tsx guard.ts --captures <dir> [--baselines <dir>]
 // Exit code: 0 = guard passed, 1 = guard tripped (or bad input).
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { resolveBaselinesDir } from "./baselinesLayout.mjs";
-import { decodePng } from "./png.mjs";
+import { resolveBaselinesDir } from "./baselinesLayout.js";
+import { decodePng } from "./png.js";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
-function argValue(name, fallback) {
+function argValue(name: string, fallback: string): string | undefined {
   const i = args.indexOf(name);
   return i === -1 ? fallback : args[i + 1];
 }
@@ -72,8 +72,8 @@ const MEDIAN_MIN_RATIO = 0.8;
 const MEDIAN_MAX_RATIO = 1.25;
 const UNIFORM_STDDEV = 1; // on the 0..255 luminance scale
 
-function listPngs(dir) {
-  const out = [];
+function listPngs(dir: string): string[] {
+  const out: string[] = [];
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const p = join(dir, entry);
@@ -86,7 +86,7 @@ function listPngs(dir) {
   return out.sort();
 }
 
-function luminanceStats(rgba) {
+function luminanceStats(rgba: Buffer): { mean: number; stddev: number } {
   let sum = 0;
   let sumSq = 0;
   let n = 0;
@@ -106,7 +106,7 @@ function luminanceStats(rgba) {
   return { mean, stddev: Math.sqrt(variance) };
 }
 
-function main() {
+function main(): number {
   if (!CAPTURES_DIR) {
     console.error("LUMINANCE GUARD FAIL (issue #101): --captures <dir> is required.");
     return 1;
@@ -120,8 +120,8 @@ function main() {
     return 1;
   }
 
-  const trips = [];
-  const ratios = [];
+  const trips: string[] = [];
+  const ratios: number[] = [];
   for (const rel of captures) {
     const img = decodePng(readFileSync(join(CAPTURES_DIR, rel)));
     const stats = luminanceStats(img.rgba);

@@ -1,7 +1,7 @@
-// Device primitives for the visual-regression driver (run.mjs):
+// Device primitives for the visual-regression driver (run.ts):
 // promisified adb calls, logcat access, and the failure-evidence
 // dump left behind when the app never reports its story index.
-// Split out of run.mjs so the driver stays under the file-length
+// Split out of run.ts so the driver stays under the file-length
 // cap; behavior identical.
 
 import { execFile } from "node:child_process";
@@ -11,12 +11,12 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-export async function adb(...adbArgs) {
+export async function adb(...adbArgs: string[]): Promise<string> {
   const { stdout } = await run("adb", adbArgs, { maxBuffer: 64 * 1024 * 1024 });
   return stdout;
 }
 
-export async function adbBuffer(...adbArgs) {
+export async function adbBuffer(...adbArgs: string[]): Promise<Buffer> {
   const { stdout } = await run("adb", adbArgs, {
     maxBuffer: 256 * 1024 * 1024,
     encoding: "buffer",
@@ -24,12 +24,12 @@ export async function adbBuffer(...adbArgs) {
   return stdout;
 }
 
-export const sleep = (ms) =>
+export const sleep = (ms: number): Promise<void> =>
   new Promise((r) => {
     setTimeout(r, ms);
   });
 
-export async function logcatDump() {
+export async function logcatDump(): Promise<string> {
   // Unfiltered on purpose: which logcat tag JS console output lands
   // on varies across React Native versions/architectures (classic
   // bridge: ReactNativeJS; bridgeless builds differ). Filtering to
@@ -42,7 +42,7 @@ export async function logcatDump() {
   }
 }
 
-export async function waitForLog(needle, timeoutMs) {
+export async function waitForLog(needle: string, timeoutMs: number): Promise<boolean> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const logs = await logcatDump();
@@ -55,7 +55,7 @@ export async function waitForLog(needle, timeoutMs) {
 // Parse the story index out of a logcat dump: one
 // `DSVR INDEX_ITEM <storyId>` line per story, deduped while
 // preserving order (the boot log can repeat on relaunch).
-export function parseStoryIndex(logs) {
+export function parseStoryIndex(logs: string): { id: string }[] {
   const items = [...logs.matchAll(/DSVR INDEX_ITEM (\S+)/g)].map((m) => ({ id: m[1] }));
   return [...new Map(items.map((s) => [s.id, s])).values()];
 }
@@ -67,7 +67,10 @@ export function parseStoryIndex(logs) {
 // boot — relaunch ONCE and wait again before giving up, so a
 // single dead launch cannot fail the whole run. Returns the
 // parsed story list, or null when no attempt produced an index.
-export async function launchAndReadStoryIndex(config) {
+// The subset of the driver config the device layer reads.
+export type DeviceConfig = { packageName: string; indexTimeoutMs: number };
+
+export async function launchAndReadStoryIndex(config: DeviceConfig) {
   const pkg = config.packageName;
   for (let attempt = 1; attempt <= 2; attempt++) {
     // Fresh app start; the app writes its story index at boot.
@@ -102,7 +105,7 @@ export async function launchAndReadStoryIndex(config) {
 // Leave evidence for the next diagnosis when the app does not
 // report its story index in time: is the app process even alive,
 // what did it log last (any tag), and what is on screen?
-export async function captureFailureEvidence(pkg, outDir) {
+export async function captureFailureEvidence(pkg: string, outDir: string) {
   const pid = await adb("shell", "pidof", pkg).catch(() => "");
   console.error(`app process: ${pid.trim() ? `alive (pid ${pid.trim()})` : "NOT RUNNING"}`);
   const logs = await logcatDump();
