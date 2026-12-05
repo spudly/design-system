@@ -602,7 +602,7 @@ void test("behavior: comments render only when the recipe has them, in both form
   assert.ok(guestHtml.includes("Made this last night."), "the guest comment renders");
 });
 
-void test("behavior: the built contract carries the #1067 ratings and drops the card contract", async () => {
+void test("behavior: the built contract carries the #1067 ratings and drops the card contract", () => {
   const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
   assert.ok(types.includes("onCommunityRatingPress"), "the community press intent is in the contract");
   assert.ok(types.includes("onPersonalRatingPress"), "the personal press intent is in the contract");

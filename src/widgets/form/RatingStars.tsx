@@ -9,7 +9,11 @@ const STAR_STEPS = [1, 2, 3, 4, 5] as const;
 /** Glyph size steps: `sm` and `lg` flank the default reading
  * size so two rows set at different steps read as deliberately
  * different weights (the recipe hero's small community row over
- * its large personal row, #1067 — roughly 2× apart). */
+ * its large personal row, #1067 — roughly 2× apart).
+ *
+ * @public — part of the component's public props surface
+ * (RatingStarsProps), consumed through the pages that compose
+ * RatingStars, so knip cannot trace its consumers. */
 export type RatingStarsSize = "sm" | "md" | "lg";
 
 const STAR_FONT_SIZES: Record<RatingStarsSize, number> = {

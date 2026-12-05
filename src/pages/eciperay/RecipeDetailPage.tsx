@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- single cohesive page component (hero, ingredients, instructions, nutrition, and sharing sections driven by one recipe state); splitting it would scatter one page across files (#902 T4) */
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Sheet, View, styled } from "tamagui";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { isWeb } from "../../widgets/platform.js";
@@ -29,6 +28,7 @@ import {
   type PresetValueOption,
 } from "../../widgets/form/PresetValueSelector.js";
 import { RatingStars } from "../../widgets/form/RatingStars.js";
+import { BottomSheet } from "../../widgets/overlays/BottomSheet.js";
 import { Row } from "../../widgets/layout/Row.js";
 import { ScrollRegion } from "../../widgets/layout/ScrollRegion.js";
 import { MainLandmark } from "../../widgets/layout/MainLandmark.js";
@@ -839,7 +839,7 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
   const { communityRating, personalRating, onCommunityRatingPress, onPersonalRatingPress } =
     ratings;
   return (
-    <View position="absolute" top={tokens.spacing[3]} right={tokens.spacing[3]}>
+    <Col position="absolute" style={{ top: tokens.spacing[3], right: tokens.spacing[3] }}>
       <Col gap="xs" right>
         {communityRating !== null && communityRating !== undefined && communityRating > 0 ? (
           onCommunityRatingPress ? (
@@ -864,7 +864,7 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
           <RatingStars size="lg" rating={personalRating} />
         )}
       </Col>
-    </View>
+    </Col>
   );
 }
 
@@ -931,10 +931,10 @@ function OverviewSection({
   return (
     <Col gap="l">
       {imageUrl ? (
-        <View position="relative">
+        <Col position="relative">
           <Thumbnail variant="hero" src={imageUrl} />
           {ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}
-        </View>
+        </Col>
       ) : null}
       <MetadataBadge parts={parts} />
       <Text variant="display">{title}</Text>
@@ -1037,30 +1037,18 @@ function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProp
   );
 }
 
-const StyledServingsSheetContainer = styled(Sheet.Container, {
-  name: "RecipeServingsSheetContainer",
-
-  // The sheet's panel surface (the SearchHelpPopover sheet
-  // treatment, #995): $surface fill, a border, and the large
-  // radius on the corners that meet the screen edge.
-  backgroundColor: "$surface",
-  borderWidth: 1,
-  borderColor: "$borderColor",
-  borderTopLeftRadius: "$radiusLg",
-  borderTopRightRadius: "$radiusLg",
-});
-
 /**
  * The servings pill and its bottom sheet (#1067) — ONE
  * implementation for both forms: the page flow carries only
  * the pill ("N servings", at the right of the Ingredients
- * heading); pressing it opens the sheet holding the servings /
- * scale controls. The sheet's open state is ephemeral view
- * state held here; the servings and scale values themselves
- * stay host-owned through the ingredients props. Focus order
- * inside the sheet follows the stacked controls (stepper,
- * scale presets, Done), and Done / the overlay / a swipe down
- * all dismiss it, returning focus to the pill.
+ * heading); pressing it opens the BottomSheet holding the
+ * servings / scale controls. The sheet's open state is
+ * ephemeral view state held here; the servings and scale
+ * values themselves stay host-owned through the ingredients
+ * props. Focus order inside the sheet follows the stacked
+ * controls (stepper, scale presets, Done), and Done / the
+ * overlay / a swipe down all dismiss it, returning focus to
+ * the pill.
  */
 function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }) {
   const [open, setOpen] = useState(false);
@@ -1077,37 +1065,20 @@ function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }
       >
         {`${view.servings} servings`}
       </Button>
-      <Sheet
-        modal
-        open={open}
-        onOpenChange={setOpen}
-        snapPointsMode="fit"
-        dismissOnSnapToBottom
-        aria-label="Servings & scale"
-      >
-        <Sheet.Overlay />
-        <StyledServingsSheetContainer>
-          <Sheet.ScrollView>
-            <Col gap="l" p="l">
-              <Text variant="subheading" accessibilityRole="header" aria-level={2}>
-                Servings &amp; scale
-              </Text>
-              <ServingsScaleControls view={view} />
-              <ButtonRow>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => {
-                    setOpen(false);
-                  }}
-                >
-                  Done
-                </Button>
-              </ButtonRow>
-            </Col>
-          </Sheet.ScrollView>
-        </StyledServingsSheetContainer>
-      </Sheet>
+      <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
+        <ServingsScaleControls view={view} />
+        <ButtonRow>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => {
+              setOpen(false);
+            }}
+          >
+            Done
+          </Button>
+        </ButtonRow>
+      </BottomSheet>
     </>
   );
 }
