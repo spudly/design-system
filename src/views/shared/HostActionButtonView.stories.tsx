@@ -27,11 +27,18 @@ function ModalActionsStory() {
   return (
     <StoryFrame variant="panel">
       <Col gap="m">
-        <HostActionButtonView label="Use photo" onPress={() => setPressed("Use photo")} />
+        <HostActionButtonView
+          label="Use photo"
+          onPress={() => {
+            setPressed("Use photo");
+          }}
+        />
         <HostActionButtonView
           label="Crop photo"
           variant="secondary"
-          onPress={() => setPressed("Crop photo")}
+          onPress={() => {
+            setPressed("Crop photo");
+          }}
         />
         <Text>{`Last pressed: ${pressed}`}</Text>
       </Col>
@@ -47,7 +54,7 @@ export const Primary: Story = {
 export const Secondary: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <HostActionButtonView label="Crop photo" variant="secondary" onPress={() => undefined} />
+      <HostActionButtonView label="Crop photo" variant="secondary" />
     </StoryFrame>
   ),
 };
@@ -56,7 +63,7 @@ export const Secondary: Story = {
 export const Danger: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <HostActionButtonView label="Discard photo" variant="danger" onPress={() => undefined} />
+      <HostActionButtonView label="Discard photo" variant="danger" />
     </StoryFrame>
   ),
 };
@@ -65,7 +72,7 @@ export const Danger: Story = {
 export const Disabled: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <HostActionButtonView label="Use photo" disabled onPress={() => undefined} />
+      <HostActionButtonView label="Use photo" disabled />
     </StoryFrame>
   ),
 };
