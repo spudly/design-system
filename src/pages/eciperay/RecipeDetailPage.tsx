@@ -862,7 +862,7 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
             onPress={onPersonalRatingPress}
           />
         ) : (
-          <RatingStars size="lg" rating={personalRating} />
+          <RatingStars size="lg" rating={personalRating} collapseWhenUnrated />
         )}
     </Col>
   );

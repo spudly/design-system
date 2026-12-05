@@ -29,6 +29,10 @@ item in the pressable form renders a single gray star button.
    recipe hero's small community row over its large personal
    row, #1067); the pressable form's single unrated star takes
    the row's size too.
+5. With `collapseWhenUnrated`, the display form's unrated value
+   also renders the single gray star at the row's size (the
+   hero's personal row); without it, step 2's five gray stars
+   stand.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
 the pages that compose RatingStars (RecipesPage and HomePage through recipeRow), or a

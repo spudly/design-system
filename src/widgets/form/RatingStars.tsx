@@ -29,6 +29,13 @@ type RatingStarsBase = {
   rating?: number | null | undefined;
   /** Glyph size step; defaults to the reading size (`md`). */
   size?: RatingStarsSize | undefined;
+  /** Display form only: render an unrated value as a single
+   * gray star instead of the five-glyph row, matching the
+   * press form's unrated shape. For overlays where five empty
+   * glyphs would read as a zero rating (the recipe hero's
+   * personal row, #1067); list rows leave it off — their
+   * five-glyph row is the alignment other rows share. */
+  collapseWhenUnrated?: boolean | undefined;
 };
 
 export type RatingStarsProps =
@@ -63,7 +70,17 @@ export type RatingStarsProps =
  */
 export function RatingStars(props: RatingStarsProps) {
   if (!props.onPress) {
-    return <RatingStarRow rating={props.rating} size={props.size ?? "md"} />;
+    const size = props.size ?? "md";
+    const unrated =
+      props.rating === null || props.rating === undefined || props.rating <= 0;
+    if (props.collapseWhenUnrated && unrated) {
+      return (
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>
+          ★
+        </Text>
+      );
+    }
+    return <RatingStarRow rating={props.rating} size={size} />;
   }
   const { rating, onPress, accessibilityLabel } = props;
   const size = props.size ?? "md";
