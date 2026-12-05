@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/pages/eciperay, so the test-colocation rule's companion scan reports the EciperayPages aggregate story and its VR snapshots against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in EciperayPages.stories.tsx */
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { OptionCard } from "../../widgets/content/OptionCard.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";

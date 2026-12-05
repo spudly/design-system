@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/widgets/form, so the test-colocation rule's companion scan reports the FormComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in FormComposite.stories.tsx */
 /* eslint-disable max-lines -- single cohesive form-field component whose input, list and selection state are one unit; splitting it would fragment the field (#902 T4) */
 import { useId, useRef } from "react";
 import { XStack, isWeb, styled } from "tamagui";

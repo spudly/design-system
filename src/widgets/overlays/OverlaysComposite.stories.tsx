@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the overlay widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";

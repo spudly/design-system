@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/icons, so the test-colocation rule's companion scan reports the icons aggregate gallery story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in Icons.stories.tsx */
 import { Icon, type IconComponentProps, type IconElement } from "./Icon.js";
 
 /**

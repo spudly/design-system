@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/widgets/overlays, so the test-colocation rule's companion scan reports the OverlaysComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in OverlaysComposite.stories.tsx */
 import { useState, type ReactNode } from "react";
 
 import { Col } from "../layout/Col.js";
