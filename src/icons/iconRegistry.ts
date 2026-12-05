@@ -14,6 +14,7 @@ import { MoreIcon } from "./MoreIcon.js";
 import { PrintIcon } from "./PrintIcon.js";
 import { ProfileIcon } from "./ProfileIcon.js";
 import { RecipesIcon } from "./RecipesIcon.js";
+import { SearchIcon } from "./SearchIcon.js";
 import { ShareIcon } from "./ShareIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { SuccessIcon } from "./SuccessIcon.js";
@@ -69,6 +70,7 @@ export const iconNames = [
   "print",
   "profile",
   "recipes",
+  "search",
   "share",
   "shared",
   "success",
@@ -94,6 +96,7 @@ export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = 
   print: PrintIcon,
   profile: ProfileIcon,
   recipes: RecipesIcon,
+  search: SearchIcon,
   share: ShareIcon,
   shared: SharedIcon,
   success: SuccessIcon,

@@ -65,6 +65,7 @@ const ICONS: [string, string | null][] = [
   ["PrintIcon", "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"],
   ["ProfileIcon", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"],
   ["RecipesIcon", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"],
+  ["SearchIcon", null],
   ["ShareIcon", null],
   ["SharedIcon", "M23 21v-2a4 4 0 0 0-3-3.87"],
   ["SuccessIcon", "M22 11.08V12a10 10 0 1 1-5.93-9.14"],
