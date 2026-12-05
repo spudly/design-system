@@ -63,6 +63,13 @@
  * semantic props — are DS-owned instead of host inline
  * styles on a hand-built activator button.
  *
+ * #1056 (2026-12-05) adds the same kind of named exception:
+ * `HostActionButtonView` (plus its prop types), the
+ * host-usable action button a host's modals and form
+ * sections compose for their actions, so the button frame,
+ * variants, and disabled treatment are DS-owned instead of
+ * a host-local Tamagui pressable.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -107,3 +114,9 @@ export {
   type DragActivatorViewProps,
   type DragActivatorHostProps,
 } from "./views/eciperay/DragActivatorView.js";
+export {
+  HostActionButtonView,
+  type HostActionButtonSize,
+  type HostActionButtonVariant,
+  type HostActionButtonViewProps,
+} from "./views/shared/HostActionButtonView.js";

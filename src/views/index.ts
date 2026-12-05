@@ -50,6 +50,12 @@ export {
   type FeedbackPreferenceViewProps,
 } from "./eciperay/FeedbackPreferenceView.js";
 export { ForgotPasswordForm, type ForgotPasswordFormProps } from "./eciperay/ForgotPasswordForm.js";
+export {
+  HostActionButtonView,
+  type HostActionButtonSize,
+  type HostActionButtonVariant,
+  type HostActionButtonViewProps,
+} from "./shared/HostActionButtonView.js";
 export { InstallBannerView, type InstallBannerViewProps } from "./shared/InstallBannerView.js";
 export { LazySlot, type LazySlotProps } from "./shared/LazySlot.js";
 export { LogEntryCard, type LogEntryCardProps } from "./eciperay/LogEntryCard.js";

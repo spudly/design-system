@@ -165,6 +165,19 @@ const restoredByModule: [string, string[]][] = [
     "./views/eciperay/DragActivatorView.js",
     ["DragActivatorView", "DragActivatorViewProps", "DragActivatorHostProps"],
   ],
+  // #1056 (2026-12-05): the same kind of minimal named exception
+  // for the host action-button surface — exactly this view and
+  // its prop types, so hosts compose modal and section actions
+  // without a host-local Tamagui pressable.
+  [
+    "./views/shared/HostActionButtonView.js",
+    [
+      "HostActionButtonView",
+      "HostActionButtonViewProps",
+      "HostActionButtonVariant",
+      "HostActionButtonSize",
+    ],
+  ],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -209,8 +222,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/shared/FeedbackBubbleView.js",
         "./views/shared/SwipeShellView.js",
         "./views/eciperay/DragActivatorView.js",
+        "./views/shared/HostActionButtonView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, the #983 drag-activator module, and the #1056 host-action-button module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -233,6 +247,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "FeedbackBubbleView",
             "SwipeShellView",
             "DragActivatorView",
+            "HostActionButtonView",
           ])
         : restoredNames;
     assert.deepEqual(
