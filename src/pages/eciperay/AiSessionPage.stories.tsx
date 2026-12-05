@@ -1,11 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import {
-  aiSessionGenerateConfigFixture,
-  aiSessionPlanningFixture,
-  aiSessionPreviewFixture,
-  eciperayFooterFixture,
-} from "../shared/fixtures.js";
+import { aiSessionGenerateConfigFixture } from "../shared/fixtures/aiSessionGenerateConfigFixture.js";
+import { aiSessionPlanningFixture } from "../shared/fixtures/aiSessionPlanningFixture.js";
+import { aiSessionPreviewFixture } from "../shared/fixtures/aiSessionPreviewFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { AiSessionPage } from "./AiSessionPage.js";
 

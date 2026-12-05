@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
 
 

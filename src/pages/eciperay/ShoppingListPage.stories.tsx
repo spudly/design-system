@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { shoppingListFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { shoppingListFixture } from "../shared/fixtures/shoppingListFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { ShoppingListPage, type ShoppingListPageLine } from "./ShoppingListPage.js";
 

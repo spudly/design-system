@@ -4,7 +4,9 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
-import { tagsFixture, eciperayFooterFixture, adminTagsNavFixture } from "../shared/fixtures.js";
+import { tagsFixture } from "../shared/fixtures/tagsFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { adminTagsNavFixture } from "../shared/fixtures/adminTagsNavFixture.js";
 
 import { TagsPage, type TagsPageTag } from "./TagsPage.js";
 

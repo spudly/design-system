@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { mealPlanFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { mealPlanFormFixture } from "../shared/fixtures/mealPlanFormFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { formStoryOf, useServingsByRecipe } from "./mealFormStory.js";
 import {

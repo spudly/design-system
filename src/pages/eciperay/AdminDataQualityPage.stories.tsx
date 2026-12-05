@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { eciperayFooterFixture, adminDataQualityNavFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { adminDataQualityNavFixture } from "../shared/fixtures/adminDataQualityNavFixture.js";
 
 import {
   AdminDataQualityPage,

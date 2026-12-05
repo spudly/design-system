@@ -1,11 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import {
-  eciperayFooterFixture,
-  eciperayInstallBannerFixture,
-  landingFixture,
-  shellConsentBannerFixture,
-} from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { eciperayInstallBannerFixture } from "../shared/fixtures/eciperayInstallBannerFixture.js";
+import { landingFixture } from "../shared/fixtures/landingFixture.js";
+import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBannerFixture.js";
 
 import { LandingPage } from "./LandingPage.js";
 
