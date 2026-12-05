@@ -18,7 +18,8 @@
  *    plus "list" for SectionHeading's icon form (#721), plus
  *    "more" for DiscoveryCard's overflow-menu trigger (#791)
  *    plus "search" for AppTopBar's collapsed mobile search
- *    trigger (#1066) — no more, no fewer.
+ *    trigger (#1066), plus "signOut" for the header sign-out
+ *    action (#1066 review round) — no more, no fewer.
  * 2. Every name resolves to the per-icon component of the same
  *    semantic name (add -> AddIcon, …): resolution is identity,
  *    not a look-alike.
@@ -58,17 +59,18 @@ const NAMES: [string, string][] = [
   ["search", "SearchIcon"],
   ["share", "ShareIcon"],
   ["shared", "SharedIcon"],
+  ["signOut", "SignOutIcon"],
   ["success", "SuccessIcon"],
   ["tags", "TagsIcon"],
   ["warning", "WarningIcon"],
 ];
 
-void test("runtime: the registry's name set is exactly the dispositioned nineteen, in order", async () => {
+void test("runtime: the registry's name set is exactly the dispositioned twenty, in order", async () => {
   const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   assert.deepEqual(
     [...loaded.iconNames],
     NAMES.map(([name]) => name),
-    "the name set is exactly the dispositioned nineteen, in order",
+    "the name set is exactly the dispositioned twenty, in order",
   );
   assert.deepEqual(
     Object.keys(loaded.iconsByName).sort(),

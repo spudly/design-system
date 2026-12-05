@@ -19,6 +19,13 @@ import { Text } from "../data/Text.js";
  */
 const StyledBrandAnchor = styled(Anchor, {
   name: "BrandLinkAnchor",
+  // The brand box is 44px tall and centers its content, so the
+  // mark/wordmark shares the header row's vertical axis with the
+  // 44px nav items and icon buttons beside it (#1066 review
+  // round: the logo read as misaligned against the icons).
+  minHeight: 44,
+  display: "flex",
+  alignItems: "center",
   color: "$primary",
   fontSize: tokens.typography.fontSize.lg,
   fontWeight: tokens.typography.fontWeight.semibold,
@@ -32,6 +39,7 @@ const StyledBrandAnchor = styled(Anchor, {
  */
 const StyledMarkedBrandAnchor = styled(Anchor, {
   name: "BrandLinkMarkedAnchor",
+  minHeight: 44,
   color: "$primary",
   fontSize: tokens.typography.fontSize.lg,
   fontWeight: tokens.typography.fontWeight.semibold,
@@ -53,7 +61,7 @@ const StyledMarkedBrandAnchor = styled(Anchor, {
  * over.
  */
 function MarkedBrandFrame(props: RowProps) {
-  return <Row position="relative" middle gap="s" {...props} />;
+  return <Row position="relative" middle gap="s" minHeight={44} {...props} />;
 }
 
 export type BrandLinkProps = {

@@ -68,6 +68,7 @@ const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
   {
     id: "sign-out",
     label: "Sign out",
+    icon: "signOut" as const,
     onPress: () => {
       /* noop */
     },

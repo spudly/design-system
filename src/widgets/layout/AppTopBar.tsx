@@ -88,6 +88,24 @@ import { Col } from "./Col.js";
  * on blur it collapses back to the icon. The expansion state
  * is the bar's own; the host's search data contract is
  * unchanged. Desktop rendering is exactly as before.
+ *
+ * Review round (#1066, Stephen 2026-12-05): a second, wider
+ * COMPACT tier (at or below 920px) now sits above the mobile
+ * tier: nav items render icon-only there too (their labels
+ * never wrap mid-word at tablet widths) and header actions
+ * that carry an icon render icon-only, so a labeled action
+ * (Sign out, with its new `signOut` glyph) can never overlap
+ * the nav at 745px or ~400px. The collapsed search trigger
+ * moved into the right-hand actions group — right-aligned
+ * with the actions, in the same 44px row geometry, so its
+ * glyph shares the other icons' vertical axis — and the
+ * expanded search now ANIMATES: the overlay grows from zero
+ * width to the full bar width on the config's medium spring,
+ * and the field inside renders outline-free (the embedded
+ * form — the overlay owns the surface). The nav list also
+ * takes a share of the bar's leftover space as a left margin,
+ * so the empty space that used to sit only right of the nav
+ * is split between the brand and the nav as well.
  */
 
 type AppTopBarBrand = {
@@ -183,6 +201,18 @@ export type AppTopBarAction =
       /** The action acts in place (#248): it renders the button form. */
       onPress: () => void;
       href?: never;
+      /**
+       * The action's glyph (#1066 review round), named as data
+       * from the DS icon registry (the Button icon slot's
+       * contract): when supplied, the glyph renders left of the
+       * label at desktop widths and ALONE at compact widths
+       * (the label stays the button's accessible name), so a
+       * labeled action can never crowd or overlap the nav.
+       * Sign out is the first carrier (`icon: "signOut"`).
+       * Callback form only — a link-form action's content is
+       * its label text (the Button link form's rule).
+       */
+      icon?: IconName;
     };
 
 export type AppTopBarSearch = {
@@ -445,6 +475,11 @@ function NavItem({
                 fontWeight: active
                   ? tokens.typography.fontWeight.semibold
                   : tokens.typography.fontWeight.regular,
+                // A nav label never wraps (#1066 review round:
+                // at 869px the two-word labels wrapped mid-item
+                // and read as broken); below the compact
+                // breakpoint the item is icon-only instead.
+                whiteSpace: "nowrap",
               }}
             >
               {item.label}
@@ -504,6 +539,19 @@ function NavItem({
  */
 const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
 
+/**
+ * The bar width at or below which the COMPACT form (#1066
+ * review round) engages: nav items render icon-only and
+ * icon-carrying header actions render icon-only. At 869px the
+ * labeled nav items started wrapping and at 745px a labeled
+ * Sign out overlapped the nav — the labeled composition stops
+ * fitting well above the mobile breakpoint, so the compact
+ * tier covers tablet widths too. The mobile tier's own
+ * switches (wordmark hiding, collapsing search) still engage
+ * only at the mobile breakpoint.
+ */
+const APP_TOP_BAR_COMPACT_BREAKPOINT = 920;
+
 /** The shared top bar: brand, nav links, optional header search, and header actions. */
 export function AppTopBar({
   brand,
@@ -516,8 +564,16 @@ export function AppTopBar({
   const glyphInks = useNavGlyphInks();
   const [barWidth, setBarWidth] = useState(0);
   const [searchExpanded, setSearchExpanded] = useState(false);
+  // The expanded search's animated width (#1066 review round):
+  // 0 while closed, the full bar width once open — the overlay
+  // carries the config's medium spring animation, so flipping
+  // this value is what grows the field from zero width to full
+  // width (and, on blur, shrinks it back before unmount).
+  const [searchOverlayWidth, setSearchOverlayWidth] = useState<number | string>(0);
+  const searchCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<TamaguiElement>(null);
   const isMobile = barWidth > 0 && barWidth <= APP_TOP_BAR_MOBILE_BREAKPOINT;
+  const isCompact = barWidth > 0 && barWidth <= APP_TOP_BAR_COMPACT_BREAKPOINT;
   const hasSearch = search !== undefined && search !== null;
   const searchCollapsed = isMobile && hasSearch && !searchExpanded;
   const hideWordmark = isMobile && brand.mark !== undefined;
@@ -526,8 +582,45 @@ export function AppTopBar({
     if (isMobile && searchExpanded) {
       const input = searchInputRef.current as { focus?: () => void } | null;
       input?.focus?.();
+      // Open on the next frame at full width: the overlay
+      // mounts at zero width, so this flip is the expansion
+      // animation's start-to-end (#1066 review round).
+      const frame = setTimeout(() => {
+        setSearchOverlayWidth("100%");
+      }, 30);
+      return () => {
+        clearTimeout(frame);
+      };
     }
+    setSearchOverlayWidth(0);
+    return undefined;
   }, [isMobile, searchExpanded]);
+
+  useEffect(
+    () => () => {
+      if (searchCollapseTimer.current !== null) {
+        clearTimeout(searchCollapseTimer.current);
+      }
+    },
+    [],
+  );
+
+  const openSearch = () => {
+    if (searchCollapseTimer.current !== null) {
+      clearTimeout(searchCollapseTimer.current);
+      searchCollapseTimer.current = null;
+    }
+    setSearchExpanded(true);
+  };
+
+  const closeSearch = () => {
+    // Shrink first, unmount when the spring has settled: the
+    // collapse animates back to the icon instead of snapping.
+    setSearchOverlayWidth(0);
+    searchCollapseTimer.current = setTimeout(() => {
+      setSearchExpanded(false);
+    }, 280);
+  };
 
   const searchFieldProps = {
     grow: true,
@@ -558,7 +651,7 @@ export function AppTopBar({
         {brand.href === undefined ? brand.mark === undefined ? (
           <Text variant="heading">{brand.label}</Text>
         ) : (
-          <Row middle gap="s">
+          <Row middle gap="s" minHeight={44}>
             <BrandMark mark={brand.mark} size={28} />
             {hideWordmark ? null : <Text variant="heading">{brand.label}</Text>}
           </Row>
@@ -578,11 +671,14 @@ export function AppTopBar({
           // breakpoint the items render icon-only so the row
           // fits. #746 (Option B): the geometry is Row props
           // at the use site — no styled root.
+          // eslint-disable-next-line design-system/no-margin-spacing -- #1066 review round: the left margin hands the nav a share of the bar's leftover space (which otherwise sits entirely right of the nav) between the brand and the nav — distribution of space within the bar's own row, not space between sibling items.
           <Row
             shrink
+            grow
             middle
             gap="xs"
             minWidth={0}
+            marginLeft={tokens.spacing[6]}
             {...navigationRoleProps}
             {...platformAccessibilityProps({ accessibilityLabel: navLabel })}
           >
@@ -592,7 +688,7 @@ export function AppTopBar({
                 item={item}
                 active={item.id === activeItemId}
                 glyphInks={glyphInks}
-                iconOnly={isMobile}
+                iconOnly={isCompact}
               />
             ))}
           </Row>
@@ -602,28 +698,44 @@ export function AppTopBar({
             <SearchField {...searchFieldProps} />
           </Row>
         ) : null}
-        {searchCollapsed ? (
-          <Row {...platformAccessibilityProps({ accessibilityRole: "search" })}>
-            <Button
-              ghost
-              icon="search"
-              accessibilityLabel={search.label}
-              onPress={() => {
-                setSearchExpanded(true);
-              }}
-            />
-          </Row>
-        ) : null}
-        {actions !== undefined && actions.length > 0 ? (
-          // eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption pattern: the auto left margin pushes the actions group to the end of the top-bar row — alignment within a row, not space between items.
+        {searchCollapsed || (actions !== undefined && actions.length > 0) ? (
+          // The right-hand group (#1066 review round): the
+          // collapsed search trigger sits WITH the header
+          // actions, right-aligned at the bar's end, in the
+          // same Button geometry — so the search glyph shares
+          // the sign-out icon's vertical axis and box instead
+          // of floating on its own beside the nav.
+          // eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption pattern: the auto left margin pushes the right-hand group to the end of the top-bar row — alignment within a row, not space between items.
           <Row middle gap="s" marginLeft="auto">
-            {actions.map((action) =>
-              action.href === undefined ? (
-                <Button key={action.id} ghost onPress={action.onPress}>
+            {searchCollapsed ? (
+              <Row {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+                <Button
+                  ghost
+                  icon="search"
+                  accessibilityLabel={search.label}
+                  onPress={openSearch}
+                />
+              </Row>
+            ) : null}
+            {actions?.map((action) =>
+              action.href !== undefined ? (
+                <Button key={action.id} ghost href={action.href}>
+                  {action.label}
+                </Button>
+              ) : action.icon !== undefined && isCompact ? (
+                <Button
+                  key={action.id}
+                  ghost
+                  icon={action.icon}
+                  accessibilityLabel={action.label}
+                  onPress={action.onPress}
+                />
+              ) : action.icon !== undefined ? (
+                <Button key={action.id} ghost icon={action.icon} onPress={action.onPress}>
                   {action.label}
                 </Button>
               ) : (
-                <Button key={action.id} ghost href={action.href}>
+                <Button key={action.id} ghost onPress={action.onPress}>
                   {action.label}
                 </Button>
               ),
@@ -631,20 +743,30 @@ export function AppTopBar({
           </Row>
         ) : null}
         {isMobile && searchExpanded && hasSearch ? (
+          // The expanded search (#1066, review round): an
+          // overlay that ANIMATES from zero width to the full
+          // bar width on the medium spring (its width state
+          // flips a frame after mount, and back to zero before
+          // unmount on blur), covering the brand, nav, and
+          // actions while open. The field inside renders in its
+          // embedded form — no border, background, or focus
+          // outline of its own; the overlay owns the surface.
           <Col
             middle
             position="absolute"
             zIndex={2}
             backgroundColor="$background"
-            style={{ top: 0, left: 0, right: 0, bottom: 0 }}
+            animation="medium"
+            width={searchOverlayWidth}
+            overflow="hidden"
+            style={{ top: 0, left: 0, bottom: 0 }}
           >
-            <Row grow shrink {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+            <Row grow shrink px="s" {...platformAccessibilityProps({ accessibilityRole: "search" })}>
               <SearchField
                 ref={searchInputRef}
+                embedded
                 {...searchFieldProps}
-                onBlur={() => {
-                  setSearchExpanded(false);
-                }}
+                onBlur={closeSearch}
               />
             </Row>
           </Col>

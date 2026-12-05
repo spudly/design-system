@@ -22,8 +22,12 @@ const stories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
 
 void test("the nav list can shrink below its intrinsic width inside the bar (#564)", () => {
   // #746: Row's shrink is flexShrink in the subset's
-  // vocabulary; minWidth rides the passthrough.
-  assert.match(topBar, /<Row\s+shrink\s+middle\s+gap="xs"\s+minWidth=\{0\}/);
+  // vocabulary; minWidth rides the passthrough. The nav also
+  // grows into the bar's leftover space and takes a left
+  // margin out of it (#1066 review round: the empty space
+  // splits between the brand and the nav instead of sitting
+  // entirely right of the nav).
+  assert.match(topBar, /<Row\s+shrink\s+grow\s+middle\s+gap="xs"\s+minWidth=\{0\}\s+marginLeft=\{tokens\.spacing\[6\]\}/);
 });
 
 void test("no row in the bar wraps — the header is a single row at every width (#1066)", () => {
@@ -37,10 +41,18 @@ void test("the bar measures its own width and engages the mobile form at the bre
   assert.match(topBar, /barWidth <= APP_TOP_BAR_MOBILE_BREAKPOINT/);
 });
 
-void test("mobile nav items render icon-only while keeping their accessible names (#1066)", () => {
-  assert.match(topBar, /iconOnly=\{isMobile\}/);
+void test("compact nav items render icon-only while keeping their accessible names (#1066)", () => {
+  // Icon-only engages at the COMPACT breakpoint (920px), not
+  // just mobile: at 869px the labeled items wrapped mid-word
+  // (Stephen's review), so labels never wrap — the item goes
+  // icon-only first, and the label carries a nowrap pin for
+  // the widths above the tier.
+  assert.match(topBar, /APP_TOP_BAR_COMPACT_BREAKPOINT = 920/);
+  assert.match(topBar, /barWidth <= APP_TOP_BAR_COMPACT_BREAKPOINT/);
+  assert.match(topBar, /iconOnly=\{isCompact\}/);
   assert.match(topBar, /const showLabel = !iconOnly \|\| glyph === null;/);
   assert.match(topBar, /accessibilityLabel: item\.label/);
+  assert.match(topBar, /whiteSpace: "nowrap"/);
 });
 
 void test("mobile brand hides the wordmark only when a mark remains (#1066)", () => {
@@ -51,9 +63,40 @@ void test("mobile brand hides the wordmark only when a mark remains (#1066)", ()
 void test("mobile search collapses to an icon trigger and expands over the bar, collapsing on blur (#1066)", () => {
   assert.match(topBar, /icon="search"/);
   assert.match(topBar, /setSearchExpanded\(true\)/);
-  assert.match(topBar, /onBlur=\{\(\) => \{\s+setSearchExpanded\(false\);/);
+  assert.match(topBar, /onBlur=\{closeSearch\}/);
   assert.match(topBar, /position="absolute"/);
-  assert.match(topBar, /style=\{\{ top: 0, left: 0, right: 0, bottom: 0 \}\}/);
+  assert.match(topBar, /style=\{\{ top: 0, left: 0, bottom: 0 \}\}/);
+});
+
+void test("the collapsed search trigger is right-aligned with the header actions (#1066 review round)", () => {
+  // One right-hand group (marginLeft auto) carries both the
+  // search trigger and the actions, in the same Button
+  // geometry — the search glyph shares the actions' row and
+  // vertical axis instead of floating beside the nav.
+  assert.match(topBar, /\{searchCollapsed \|\| \(actions !== undefined && actions\.length > 0\) \? \(/);
+  assert.match(topBar, /<Row middle gap="s" marginLeft="auto">/);
+});
+
+void test("the expanded search animates from zero width to full width and renders outline-free (#1066 review round)", () => {
+  // The overlay's width state flips to 100% a frame after
+  // mount and back to 0 before unmount; the overlay carries
+  // the medium spring, so those flips are the animation.
+  assert.match(topBar, /setSearchOverlayWidth\("100%"\)/);
+  assert.match(topBar, /animation="medium"/);
+  assert.match(topBar, /width=\{searchOverlayWidth\}/);
+  // The field inside renders embedded — no border, background,
+  // or focus outline of its own.
+  assert.match(topBar, /<SearchField\s+ref=\{searchInputRef\}\s+embedded/);
+});
+
+void test("header actions carry an icon, icon-only at compact widths (#1066 review round)", () => {
+  // Sign out gains the signOut glyph: icon + label on desktop,
+  // icon alone (label as the accessible name) at compact
+  // widths, so it can never overlap the nav at 745px or ~400px.
+  assert.match(topBar, /icon\?: IconName;/);
+  assert.match(topBar, /action\.icon !== undefined && isCompact/);
+  assert.match(topBar, /icon=\{action\.icon\}\s+accessibilityLabel=\{action\.label\}/);
+  assert.match(topBar, /icon=\{action\.icon\} onPress=\{action\.onPress\}/);
 });
 
 void test("the web nav item centers its glyph over its label in a column stack (#627)", () => {
@@ -82,4 +125,15 @@ void test("the phone-width stories cover 430px too and render full-bleed (#564)"
 
 void test("a phone-width story demonstrates the collapsed search trigger (#1066)", () => {
   assert.match(stories, /export const PhoneWidthWithSearch/);
+});
+
+void test("stories demonstrate the compact widths Stephen reviewed at 869px and 745px (#1066 review round)", () => {
+  assert.match(stories, /export const TabletWidthWithSearch/);
+  assert.match(stories, /width=\{869\}/);
+  assert.match(stories, /export const NarrowWidthWithSearch/);
+  assert.match(stories, /width=\{745\}/);
+});
+
+void test("the stories' sign-out action carries the signOut icon (#1066 review round)", () => {
+  assert.match(stories, /icon: "signOut"/);
 });

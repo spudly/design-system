@@ -47,10 +47,22 @@ LinkActions, NoFooter, ChunkFailedContent;
    inactive.
 7. Collapsing search (#1066): open PhoneWidthWithSearch
    (390px frame) — the search renders as a search icon in
-   the row. Tap it: the field animates open across the whole
-   bar, covering the brand, nav, and actions, and takes
-   focus. Blur the field (tap elsewhere): it animates back
-   to the icon and the row returns.
+   the row, right-aligned with the icon-only Sign out. Tap
+   it: the field animates open from zero width across the
+   whole bar (no field outline), covering the brand, nav,
+   and actions, and takes focus; the icon inside the field
+   is the same search icon as the trigger. Blur the field
+   (tap elsewhere): it animates back to the icon and the
+   row returns.
+8. Compact widths (#1066 review round): open
+   TabletWidthWithSearch (869px frame) and
+   NarrowWidthWithSearch (745px frame) — at both widths the
+   nav is icon-only (no label wraps), Sign out is icon-only
+   and overlaps nothing, the brand mark lines up with the
+   icons on the row's vertical axis, and the empty space is
+   split between the brand and the nav instead of sitting
+   entirely right of the nav. On desktop-width stories Sign
+   out shows its log-out glyph beside its label.
 
 **Run when:** `src/pages/eciperay/AppShellPage.tsx`,
 `src/pages/memorize/TabbedShellPage.tsx`, `src/widgets/layout/AppTopBar.tsx`,

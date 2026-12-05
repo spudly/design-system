@@ -39,7 +39,7 @@ export const Default: Story = {
     navItems: eciperayNav,
     navLabel: "Eciperay sections",
     activeItemId: "recipes",
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
+    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
@@ -57,7 +57,7 @@ export const WithSearch: Story = {
       onValueChange: () => { /* noop */ },
       onSubmit: () => { /* noop */ },
     },
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
+    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
@@ -78,7 +78,7 @@ export const WithSearchHelp: Story = {
       onSubmit: () => { /* noop */ },
       searchHelp: searchHelpFixture,
     },
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
+    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
@@ -123,7 +123,7 @@ const phoneWidthArgs = {
   navItems: phoneNav,
   navLabel: "Eciperay sections",
   activeItemId: "recipes",
-  actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
+  actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
 };
 
 /**
@@ -160,6 +160,18 @@ export const PhoneWidthNav430: Story = {
   args: phoneWidthArgs,
 };
 
+/** The collapsing-search story args (#1066): the phone nav plus the header search. */
+const collapsingSearchArgs = {
+  ...phoneWidthArgs,
+  search: {
+    label: "Search recipes",
+    placeholder: "Search recipes",
+    value: "",
+    onValueChange: () => { /* noop */ },
+    onSubmit: () => { /* noop */ },
+  },
+};
+
 /**
  * Phone width with header search (#1066): the same single
  * icon-only row, with the search collapsed to its search-icon
@@ -175,14 +187,46 @@ export const PhoneWidthWithSearch: Story = {
       </View>
     ),
   ],
-  args: {
-    ...phoneWidthArgs,
-    search: {
-      label: "Search recipes",
-      placeholder: "Search recipes",
-      value: "",
-      onValueChange: () => { /* noop */ },
-      onSubmit: () => { /* noop */ },
-    },
-  },
+  args: collapsingSearchArgs,
+};
+
+/**
+ * Tablet width with header search (#1066 review round): the
+ * 869px width from Stephen's review — above the compact
+ * breakpoint the two-word nav labels wrapped mid-item; inside
+ * this 869px frame the bar is in its COMPACT form instead:
+ * icon-only nav, icon-only Sign out (its label is its
+ * accessible name), the search trigger right-aligned with
+ * Sign out, and the leftover space split between the brand
+ * and the nav.
+ */
+export const TabletWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={869}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: { ...collapsingSearchArgs, navItems: eciperayNav },
+};
+
+/**
+ * Narrow tablet width with header search (#1066 review
+ * round): the 745px width from Stephen's review, where the
+ * labeled Sign out overlapped the nav items. Same compact
+ * form as the 869px story, in a 745px frame: nothing overlaps
+ * and the row stays single.
+ */
+export const NarrowWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={745}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: { ...collapsingSearchArgs, navItems: eciperayNav },
 };
