@@ -255,15 +255,62 @@ export type AppTopBarContextualHeader = {
 };
 
 /**
- * The slim contextual bar (#974): back link + page title +
- * optional icon-only share / favorite actions, inside the same
- * 1200px content column as the standard bar. Rendered by
- * AppShellPage in place of the standard top bar when the host
- * supplies `contextualHeader` data.
+ * The width at or below which web counts as below desktop for
+ * the contextual-header switch (#1069): the DS's standard
+ * mobile/desktop dividing line — the same named 640px
+ * breakpoint as the BigFooter stack breakpoint (#410) and the
+ * AppTopBar mobile form (#1066). Above it web is desktop width;
+ * at or below it web takes the slim bar, as native always does.
  */
-export function ContextualTopBar({ header }: { header: AppTopBarContextualHeader }) {
+const CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT = 640;
+
+/**
+ * The slim contextual bar (#974), viewport-conditional since
+ * #1069: back link + page title + optional icon-only share /
+ * favorite actions, inside the same 1200px content column as
+ * the standard bar. Rendered by AppShellPage when the host
+ * supplies `contextualHeader` data.
+ *
+ * Which header renders is the DS's decision, never the host's
+ * (#1069): the host supplies the contextual header once,
+ * alongside its standard brand/nav/search/actions data (the
+ * `standard` prop — the AppTopBar props the shell forwards),
+ * and this bar renders the STANDARD header on web at desktop
+ * width and the slim bar below the desktop breakpoint and on
+ * native. The width is measured from the bar's own laid-out
+ * width through onLayout (the #1066 precedent — the DS Tamagui
+ * config defines no width breakpoints, and a widget may not
+ * read the window through react-native); an unmeasured bar
+ * (first render, SSR) takes the desktop form on web, and the
+ * first layout corrects a narrow viewport to the slim bar. A
+ * host that supplies no standard data has no standard header
+ * to show, so the slim bar renders at every width, exactly as
+ * before #1069. Pages that supply no `contextualHeader` never
+ * reach this component and are unchanged.
+ */
+export function ContextualTopBar({
+  header,
+  standard,
+}: {
+  header: AppTopBarContextualHeader;
+  standard?: AppTopBarProps | null;
+}) {
+  const [barWidth, setBarWidth] = useState(0);
   const { title, back, share, favorite } = header;
+  const showStandard =
+    isWeb &&
+    standard !== undefined &&
+    standard !== null &&
+    !(barWidth > 0 && barWidth <= CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT);
   return (
+    <Col
+      onLayout={(event) => {
+        setBarWidth(event.nativeEvent.layout.width);
+      }}
+    >
+      {showStandard && standard ? (
+        <AppTopBar {...standard} />
+      ) : (
     <PageContentColumn>
       <Row middle gap="m">
         {back.href === undefined ? (
@@ -305,6 +352,8 @@ export function ContextualTopBar({ header }: { header: AppTopBarContextualHeader
         ) : null}
       </Row>
     </PageContentColumn>
+      )}
+    </Col>
   );
 }
 

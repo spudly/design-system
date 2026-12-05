@@ -83,3 +83,23 @@ void test("the phone-width stories cover 430px too and render full-bleed (#564)"
 void test("a phone-width story demonstrates the collapsed search trigger (#1066)", () => {
   assert.match(stories, /export const PhoneWidthWithSearch/);
 });
+
+void test("the contextual bar renders the standard header on web at desktop width (#1069)", () => {
+  assert.match(topBar, /CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT = 640/);
+  assert.match(
+    topBar,
+    /const showStandard =\s+isWeb &&\s+standard !== undefined &&\s+standard !== null &&\s+!\(barWidth > 0 && barWidth <= CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT\);/,
+  );
+  assert.match(topBar, /<AppTopBar \{\.\.\.standard\} \/>/);
+});
+
+void test("the contextual bar measures its own laid-out width, so native and narrow web keep the slim bar (#1069)", () => {
+  // The switch reads the bar's own onLayout width (the #1066
+  // precedent), never the window: isWeb false (native) makes
+  // showStandard false at any width, and a measured web width
+  // at or below the breakpoint does the same.
+  assert.match(
+    topBar,
+    /<Col\s+onLayout=\{\(event\) => \{\s+setBarWidth\(event\.nativeEvent\.layout\.width\);/,
+  );
+});
