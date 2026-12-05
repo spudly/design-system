@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- single cohesive layout component (brand, search, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
 import { useEffect, useRef, useState } from "react";
-import { Anchor, View, isWeb, styled, useTheme } from "tamagui";
+import { Anchor, isWeb, styled, useTheme } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
@@ -502,7 +502,7 @@ function NavItem({
  * 640px and below the labeled desktop composition cannot fit
  * one row, so the bar switches form instead of wrapping.
  */
-export const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
+const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
 
 /** The shared top bar: brand, nav links, optional header search, and header actions. */
 export function AppTopBar({
@@ -631,17 +631,12 @@ export function AppTopBar({
           </Row>
         ) : null}
         {isMobile && searchExpanded && hasSearch ? (
-          <View
+          <Col
+            middle
             position="absolute"
-            left={0}
-            right={0}
-            top={0}
-            bottom={0}
             zIndex={2}
-            justifyContent="center"
             backgroundColor="$background"
-            animation="fast"
-            enterStyle={{ opacity: 0, x: 16 }}
+            style={{ top: 0, left: 0, right: 0, bottom: 0 }}
           >
             <Row grow shrink {...platformAccessibilityProps({ accessibilityRole: "search" })}>
               <SearchField
@@ -652,7 +647,7 @@ export function AppTopBar({
                 }}
               />
             </Row>
-          </View>
+          </Col>
         ) : null}
       </Row>
     </PageContentColumn>

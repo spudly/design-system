@@ -53,7 +53,7 @@ void test("mobile search collapses to an icon trigger and expands over the bar, 
   assert.match(topBar, /setSearchExpanded\(true\)/);
   assert.match(topBar, /onBlur=\{\(\) => \{\s+setSearchExpanded\(false\);/);
   assert.match(topBar, /position="absolute"/);
-  assert.match(topBar, /enterStyle=\{\{ opacity: 0, x: 16 \}\}/);
+  assert.match(topBar, /style=\{\{ top: 0, left: 0, right: 0, bottom: 0 \}\}/);
 });
 
 void test("the web nav item centers its glyph over its label in a column stack (#627)", () => {
