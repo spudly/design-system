@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { View } from "tamagui";
 
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
@@ -6,9 +7,9 @@ import { tokens } from "../../tokens/index.js";
 export type PositionedOverlayProps = {
   /** The surface the overlay sits on (an image, a card). */
   children: ReactNode;
-  /** The overlaid content, anchored to the surface's top-right
-   * corner at the standard inset. Omit (or pass null) to render
-   * the surface alone. */
+  /** The overlaid content, anchored INSIDE the surface's top-right
+   * corner at the standard inset, fully contained by the surface.
+   * Omit (or pass null) to render the surface alone. */
   overlay?: ReactNode;
 };
 
@@ -16,19 +17,26 @@ export type PositionedOverlayProps = {
  * A surface with content overlaid on its top-right corner
  * (#1067): the relative frame and the absolute anchor live
  * here so pages compose the pattern with data only (the
- * DiscoveryCard overlay treatment, generalized). The inset is
- * the overlay's own — spacing step 3 — and the overlay content
- * is never clipped by the surface: it renders as a sibling
- * above it, not inside it.
+ * DiscoveryCard overlay treatment, generalized). The anchor
+ * is a plain Tamagui View with `position="absolute"` and the
+ * top/right insets as direct style props — the DiscoveryCard
+ * pattern — NOT a layout Col carrying a `style` object: the
+ * Col form's inset did not hold in the rendered page (the
+ * hero star rows rendered flush to — and past — the image's
+ * right edge on PR #1071, Stephen's review 2026-12-05). The
+ * inset is spacing step 4 (16px) from both edges, so overlaid
+ * content sits fully inside the surface with clear space
+ * between it and the top/right sides. The overlay content
+ * renders as a sibling above the surface, never inside it.
  */
 export function PositionedOverlay({ children, overlay }: PositionedOverlayProps) {
   return (
     <Col position="relative">
       {children}
       {overlay ? (
-        <Col position="absolute" style={{ top: tokens.spacing[3], right: tokens.spacing[3] }}>
+        <View position="absolute" top={tokens.spacing[4]} right={tokens.spacing[4]}>
           {overlay}
-        </Col>
+        </View>
       ) : null}
     </Col>
   );

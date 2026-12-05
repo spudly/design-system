@@ -61,19 +61,23 @@ VersionsHistoryReadOnly.
    two comments (the stale one carrying its warning marker) and
    NO composer (#1067: comments render only when the recipe has
    them, and writing one happens in the host's log-a-cook flow).
-7. Ratings overlay (#1067): two bare star rows sit over the hero
-   image's top-right corner — a SMALL community row (4.6) over a
-   LARGE personal row (4 stars), no pane and no text; there is
+7. Ratings overlay (#1067): two bare star rows sit INSIDE the
+   hero image's top-right corner, fully contained with clear
+   space from the top and right edges — a LARGE personal row
+   (4 stars) on top over a SMALL community row (4.6), no pane
+   and no text; there is
    no ratings card anywhere in the scroll. Pressing the personal
    row opens the cook-log form (the story's host wiring).
-8. Servings pill + sheet (#1067): the Ingredients heading carries
-   a "4 servings" pill at its right and NO in-flow stepper or
-   scale row renders anywhere. Pressing the pill opens the
-   "Servings & scale" bottom sheet: circled outline −/+ buttons
-   around an editable servings input (type 84 and commit — the
+8. Servings badge + sheet (#1067): the Ingredients heading carries
+   a "4 servings" badge (the pressable Badge form) at its right
+   and NO in-flow stepper or
+   scale row renders anywhere. Pressing the badge opens the
+   "Servings & scale" bottom sheet: Feather circled −/+ icons
+   around an editable servings input — bold, with no background
+   or border (type 84 and commit — the
    ingredient quantities update), the ½×/1×/2×/3×/Custom scale
    row below, and a Done button that dismisses the sheet and
-   returns focus to the pill.
+   returns focus to the badge.
 
 **Run when:** `src/pages/eciperay/RecipeDetailPage.tsx`, its stories, or a
 changeset naming RecipeDetailPage.
@@ -112,9 +116,9 @@ NotFound, Unavailable.
    and the substitutions panel shows below the list. Tapping
    the row clears the missing mark (the dim and the panel
    disappear); tapping it again restores them. The servings
-   pill at the Ingredients heading opens the "Servings & scale"
-   bottom sheet (#1067): the circled outline −/+ buttons and
-   editable servings input, and the Scale preset row below —
+   badge at the Ingredients heading opens the "Servings & scale"
+   bottom sheet (#1067): the Feather circled −/+ icons and the
+   bold, backgroundless, borderless editable servings input, and the Scale preset row below —
    the selected scale is primary-filled, and the Custom button
    turns into a number input when pressed; entering a value
    does not apply it immediately — press Enter or move focus
@@ -213,8 +217,8 @@ Open in `Widgets/Form/RatingStars`: Rated, Unrated, Pressable.
 
 1. Rated shows four filled stars then one gray for the 4 rating.
    RecipeDetailPage's hero overlay (#1067) composes two rows at
-   different size steps: the small community row over the large
-   personal row, the personal row collapsing to a single large
+   different size steps: the large personal row over the small
+   community row, the personal row collapsing to a single large
    gray star when the viewer has not rated.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,

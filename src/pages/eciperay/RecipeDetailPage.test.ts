@@ -504,7 +504,7 @@ function countStars(html: string): number {
   return html.split("★").length - 1;
 }
 
-void test("behavior: the hero overlay renders the community row over the personal row, with no ratings card (#1067)", async () => {
+void test("behavior: the hero overlay renders the personal row over the community row, with no ratings card (#1067)", async () => {
   const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
@@ -528,8 +528,8 @@ void test("behavior: the hero overlay renders the community row over the persona
   assert.ok(html.includes("Community rating"), "the community row carries its accessible name");
   assert.ok(html.includes("Your rating"), "the personal row carries its accessible name");
   assert.ok(
-    html.indexOf("Community rating") < html.indexOf("Your rating"),
-    "the community row renders above the personal row",
+    html.indexOf("Your rating") < html.indexOf("Community rating"),
+    "the personal row renders above the community row",
   );
   assert.ok(!html.includes("No community ratings yet"), "no ratings-card copy renders");
   assert.ok(!html.includes("COMMUNITY RATING"), "no ratings-card heading renders");

@@ -127,7 +127,7 @@ import {
  * (#1013, Stephen's rescope 2026-12-04): the shared sections —
  * overview, ingredients, instructions — are single
  * implementations below (OverviewSection, IngredientsSection,
- * InstructionsSection, plus the shared servings pill + sheet
+ * InstructionsSection, plus the shared servings badge + sheet
  * and substitutions block), and each form is that one
  * composition driven by its props: the variant differences
  * (the meta pill's parts, the owner-only sections, the
@@ -168,7 +168,8 @@ import {
  * Ratings (#1067) are view-modeled as two numbers plus two
  * press intents: the community average and the viewer's own
  * rating render as bare star rows overlaid on the hero image
- * (small row over large row, no pane, no text — the full-width
+ * (the viewer's large row on top, the small community row
+ * below it, no pane, no text — the full-width
  * ratings card this page used to compose is gone), and each
  * row's press is a host callback — the community row asks the
  * host to show others' ratings/comments, the personal row asks
@@ -298,19 +299,20 @@ export type RecipeDetailPageLifecycle = {
 
 /**
  * The ratings view-model (#1067): the two star rows overlaid on
- * the hero image — a SMALL row for the community average over a
- * LARGE row for the viewer's own rating, bare stars with no
+ * the hero image — a LARGE row for the viewer's own rating on
+ * top over a SMALL row for the community average below it,
+ * bare stars with no
  * pane and no text. Both values are plain numbers (the host's
  * averages / star counts); the page owns the star rendering.
  * Omit the whole prop (or pass null) for no overlay.
  */
 export type RecipeDetailPageRatings = {
-  /** Community average (0–5): the small row. Absent or null
-   * hides the small row entirely. */
+  /** Community average (0–5): the small row, below the personal
+   * row. Absent or null hides the small row entirely. */
   communityRating?: number | null;
-  /** The viewer's own rating (0–5): the large row. Absent or
-   * null collapses the large row to a single large gray star —
-   * the recipe cards' unrated affordance. */
+  /** The viewer's own rating (0–5): the large row, on top.
+   * Absent or null collapses the large row to a single large
+   * gray star — the recipe cards' unrated affordance. */
   personalRating?: number | null;
   /** Community-row press: the host shows others' ratings and
    * comments. Omit for a display-only row. */
@@ -826,14 +828,16 @@ function RecipeWarningsAlert({
 
 /**
  * The hero ratings overlay (#1067): two bare star rows the
- * PositionedOverlay anchors over the hero image's top-right
- * corner — no pane, no text. The
- * SMALL row is the community average (hidden entirely when
- * there is none); the LARGE row is the viewer's own rating,
- * collapsing to a single large gray star when they have not
- * rated. Each row is one press target when the host supplies
- * its callback (community → others' ratings/comments;
- * personal → the host's log-a-cook flow), and a plain display
+ * PositionedOverlay anchors INSIDE the hero image's top-right
+ * corner, fully contained with space from the top and right
+ * edges — no pane, no text. The
+ * LARGE row is the viewer's own rating, on TOP (Stephen's
+ * PR #1071 review, 2026-12-05), collapsing to a single large
+ * gray star when they have not rated; the SMALL row below it
+ * is the community average (hidden entirely when there is
+ * none). Each row is one press target when the host supplies
+ * its callback (personal → the host's log-a-cook flow;
+ * community → others' ratings/comments), and a plain display
  * row when it does not.
  */
 function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
@@ -842,6 +846,16 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
     ratings;
   return (
     <Col gap="xs" right>
+        {onPersonalRatingPress ? (
+          <RatingStars
+            size="lg"
+            rating={personalRating}
+            accessibilityLabel={voice.ratingsCard.yourRatingLabel}
+            onPress={onPersonalRatingPress}
+          />
+        ) : (
+          <RatingStars size="lg" rating={personalRating} collapseWhenUnrated />
+        )}
         {communityRating !== null && communityRating !== undefined && communityRating > 0 ? (
           onCommunityRatingPress ? (
             <RatingStars
@@ -854,16 +868,6 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
             <RatingStars size="sm" rating={communityRating} />
           )
         ) : null}
-        {onPersonalRatingPress ? (
-          <RatingStars
-            size="lg"
-            rating={personalRating}
-            accessibilityLabel={voice.ratingsCard.yourRatingLabel}
-            onPress={onPersonalRatingPress}
-          />
-        ) : (
-          <RatingStars size="lg" rating={personalRating} collapseWhenUnrated />
-        )}
     </Col>
   );
 }
@@ -1003,8 +1007,9 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
 /**
  * The servings stepper and scale selector (#73) — the content
  * of the servings & scale bottom sheet (#1067): the controls
- * STACKED VERTICALLY, the servings row first (bare circled
- * outline −/+ buttons around the editable numeric input, so a
+ * STACKED VERTICALLY, the servings row first (Feather circled
+ * −/+ icons around the editable numeric input — bold, with no
+ * background or border in that treatment — so a
  * batch of any size is directly typeable), then the scale row
  * (PresetValueSelector: the ½×/1×/2×/3× presets plus the Custom
  * option that turns into a number input when pressed). Changes
@@ -1037,33 +1042,35 @@ function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProp
 }
 
 /**
- * The servings pill and its bottom sheet (#1067) — ONE
+ * The servings badge and its bottom sheet (#1067) — ONE
  * implementation for both forms: the page flow carries only
- * the pill ("N servings", at the right of the Ingredients
+ * the badge ("N servings", at the right of the Ingredients
  * heading); pressing it opens the BottomSheet holding the
- * servings / scale controls. The sheet's open state is
+ * servings / scale controls. The badge is the DS Badge in its
+ * pressable form (Stephen's PR #1071 review, 2026-12-05: the
+ * clickable servings control is a badge, not a Button — the
+ * DS has no separate ButtonBadge component; Badge's `onPress`
+ * form is its clickable form). The sheet's open state is
  * ephemeral view state held here; the servings and scale
  * values themselves stay host-owned through the ingredients
  * props. Focus order inside the sheet follows the stacked
  * controls (stepper, scale presets, Done), and Done / the
  * overlay / a swipe down all dismiss it, returning focus to
- * the pill.
+ * the badge.
  */
 function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        variant="primary"
-        size="sm"
-        borderRadius={tokens.radii.full}
+      <Badge
+        tone="info"
         accessibilityLabel={`Servings and scale, currently ${view.servings} servings`}
         onPress={() => {
           setOpen(true);
         }}
       >
         {`${view.servings} servings`}
-      </Button>
+      </Badge>
       <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
         <ServingsScaleControls view={view} />
         <ButtonRow>
@@ -1600,7 +1607,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     // card anywhere (Stephen removed it altogether), the tag
     // row below the instructions (owner parity), the numeral
     // instructions presentation, the ratings as a hero overlay
-    // and the servings pill at the Ingredients heading (#1067),
+    // and the servings badge at the Ingredients heading (#1067),
     // and the cooking-tip lines last — so the first screen is
     // the photo, the meta pill, the title, and the first
     // ingredients, the visual direction's composition.

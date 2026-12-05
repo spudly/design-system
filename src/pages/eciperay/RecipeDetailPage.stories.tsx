@@ -344,8 +344,8 @@ function RecipeDetailPageDemo({
             { id: "one-pan", name: "One pan", color: tagColorNameForHex("#14b8a6") },
           ]
         : [],
-      // The hero ratings overlay (#1067): the small community
-      // row (4.6 average) over the large personal row (4 stars);
+      // The hero ratings overlay (#1067): the large personal
+      // row (4 stars) over the small community row (4.6 average);
       // the personal row's press opens the story's cook-log
       // form, the host flow where the rating is entered.
       ratings: isFull
