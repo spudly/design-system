@@ -23,6 +23,7 @@
         "src/storyImages.native.ts",
         "src/widgets/form/nativePicker.native.ts",
         "test/stubs/reactNativePicker.ts",
+        "test/stubs/storyImage.ts",
         "test/stubs/reactNativeSvg.ts",
         "src/icons/index.ts",
         "src/views/index.ts",
