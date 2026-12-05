@@ -376,7 +376,7 @@ export function ContextualTopBar({
         setBarWidth(event.nativeEvent.layout.width);
       }}
     >
-      {showStandard && standard ? (
+      {showStandard ? (
         <AppTopBar {...standard} />
       ) : (
     <PageContentColumn>
