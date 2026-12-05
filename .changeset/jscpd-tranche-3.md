@@ -1,5 +1,0 @@
----
-"@spudly/ui": patch
----
-
-Test and story infrastructure only: continue the jscpd duplication burn-down (#979, tranche 3) — extract the shared recipe-list story harness (`views/eciperay/recipeListStory`) for the RecipeIngredientListView and RecipeInstructionListView stories; move the RecipeDetailPage loader and owner/guest props fixtures into `test/recipeDetailFixtures` for the servingsScaleControls, RecipeOverviewPanel, and RecipeDetailPage suites; add the voice page-module and dist-surface runtime loaders plus the fixture-voice renderer to `test/ssrRuntime` and convert the page, view, and widget voice suites to them; add the shell-page runtime base (`test/shellRuntime`) for the AppShellPage, TabbedShellPage, and LandingPage suites; share the Tabs element fixtures via `test/tabsFixtures` across Tabs and navigationLinks; and collapse pageTitleHeadings' repeated title-variant assertions into a local helper. No component or API changes; every test's assertions and every story's rendered output are unchanged. Stories/tests duplication drops from 4.26% to 3.44%, and the `jscpd:stories-tests` ratchet threshold is lowered from 4.26 to 3.45.
