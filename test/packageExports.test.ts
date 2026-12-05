@@ -21,8 +21,10 @@
  *    `RecipeInstructionRowView`, `SwipeShellView`, and
  *    `DragActivatorView` plus their prop types — after a
  *    host-usage audit found no consumers; the views are
- *    internal now. `FeedbackBubbleView` (#876) is the one
- *    remaining view exception.)
+ *    internal now. #1046's second tranche removes the last
+ *    view exception, `FeedbackBubbleView` (#876): the shell
+ *    page renders the bubble itself, so the view is internal
+ *    too and the pages-only surface has zero exceptions.)
  * 3. Nothing else is on the public surface: no other widget
  *    components, no icons, no composite (form) components, and
  *    no Storybook config factories or other
@@ -139,11 +141,6 @@ const restoredByModule: [string, string[]][] = [
     "./voice/index.js",
     ["VoiceProvider", "useVoice", "Voice", "VoiceFormatter", "VoiceProviderProps"],
   ],
-  // #876 (2026-11-26): Stephen's approved plan adds the same kind
-  // of minimal named exception for the floating feedback surface —
-  // exactly this view and its prop type, so hosts can compose the
-  // bubble + panel around their own feedback form.
-  ["./views/shared/FeedbackBubbleView.js", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -183,9 +180,8 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./themes/index.js",
         "./tamagui.config.js",
         "./voice/index.js",
-        "./views/shared/FeedbackBubbleView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, and the #876 feedback-bubble module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, and the #539 voice module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -203,7 +199,6 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "createTamaguiConfig",
             "VoiceProvider",
             "useVoice",
-            "FeedbackBubbleView",
           ])
         : restoredNames;
     assert.deepEqual(
@@ -265,6 +260,8 @@ void test("no other widget, icon, token, theme, or config name is on the public 
     "ChunkErrorBoundaryProps",
     "ChunkErrorBoundaryState",
     // #1046: the four dead view exceptions are internal now.
+    "FeedbackBubbleView",
+    "FeedbackBubbleViewProps",
     "RecipeIngredientRowView",
     "RecipeIngredientRowViewProps",
     "RecipeInstructionRowView",

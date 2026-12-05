@@ -42,10 +42,10 @@
  * exported from the package root so a native host could compose
  * sortable ingredient/instruction rows the way the web host does.
  *
- * #876 (2026-11-26, approved plan) adds one more named exception
- * of the same kind: `FeedbackBubbleView` (plus its prop type),
- * the floating feedback bubble + panel a host composes around
- * its own feedback form.
+ * #876 (2026-11-26, approved plan) added one more named
+ * exception of the same kind: `FeedbackBubbleView` (plus its
+ * prop type), the floating feedback bubble + panel a host
+ * composed around its own feedback form.
  *
  * #982 (2026-12-03) added the same kind of named exception:
  * the flex-fill swipe shell view (plus its prop type) a host
@@ -61,8 +61,18 @@
  * the drag-and-drop and sortable surfaces are composed
  * inside DS pages now. The four views stay in the repo as
  * internal building blocks (src/views/); only the published
- * surface shrinks. `FeedbackBubbleView` is the one remaining
- * view exception, until its pages-level composition lands.
+ * surface shrinks.
+ *
+ * #1046's second tranche removes the last view exception,
+ * the #876 one: AppShellPage renders FeedbackBubbleView
+ * itself from its `feedbackBubble` prop — the bubble's
+ * open state and toggle cross as data and a bare callback,
+ * and the host's feedback form crosses as the slot — the
+ * #879 pattern the shell already uses for its banners, and
+ * the #438 precedent of hosts passing components into pages
+ * instead of importing the surface. The view stays in the
+ * repo as an internal building block (src/views/). The
+ * #298 pages-only rule now holds with zero view exceptions.
  *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
@@ -87,7 +97,3 @@ export {
 export type { Theme, SemanticColors, EciperayTheme, MemorizeTheme } from "./themes/index.js";
 export { createTamaguiConfig } from "./tamagui.config.js";
 export { VoiceProvider, useVoice, type Voice, type VoiceFormatter, type VoiceProviderProps } from "./voice/index.js";
-export {
-  FeedbackBubbleView,
-  type FeedbackBubbleViewProps,
-} from "./views/shared/FeedbackBubbleView.js";
