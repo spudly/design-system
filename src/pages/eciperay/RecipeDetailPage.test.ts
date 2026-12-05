@@ -35,7 +35,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadRecipeDetailPageRuntime as loadBehaviorRuntime, recipeDetailOwnerProps as behaviorOwnerProps } from "../../../test/recipeDetailFixtures.js";
+import {
+  loadRecipeDetailPageRuntime as loadBehaviorRuntime,
+  recipeDetailOwnerProps as behaviorOwnerProps,
+} from "../../../test/recipeDetailFixtures.js";
+import { findBehaviorElements, type BehaviorElement } from "../../../test/elementTree.js";
 
 // ---------------------------------------------------------------------------
 // Versions-history behavior tests (#936): rendered-output and
@@ -45,22 +49,6 @@ import { loadRecipeDetailPageRuntime as loadBehaviorRuntime, recipeDetailOwnerPr
 // hook-free history panel, and presses the Restore buttons it
 // finds there.
 // ---------------------------------------------------------------------------
-
-type BehaviorElement = { type: unknown; props: Record<string, unknown> };
-
-function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): BehaviorElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findBehaviorElements(child, out);
-    return out;
-  }
-  const element = node as BehaviorElement;
-  if ("type" in element && "props" in element) {
-    out.push(element);
-    findBehaviorElements(element.props.children, out);
-  }
-  return out;
-}
 
 const behaviorVersions = [
   {

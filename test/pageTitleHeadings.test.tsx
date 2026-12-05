@@ -65,7 +65,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
@@ -176,19 +176,10 @@ void test("the MealsHub composition demotes the nested MealPlansPage title (#263
 // Runtime imports are lazy (inside the SSR tests) so the source-scan
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config?: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   MealPlansPage: import("react").ComponentType<Record<string, unknown>>;
   MealsHubPage: import("react").ComponentType<Record<string, unknown>>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {

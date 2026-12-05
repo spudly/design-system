@@ -30,6 +30,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../test/internalDist.js";
+import { contrast } from "../../test/colorContrast.js";
 
 type BrandTheme = { semantic: { accent: string; background: string } };
 type TamaguiConfigShape = { themes: { light: { accent: { val: string } } } };
@@ -40,23 +41,6 @@ const { eciperayTheme, memorizeTheme, createTamaguiConfig } =
     memorizeTheme: BrandTheme;
     createTamaguiConfig: (theme: BrandTheme) => TamaguiConfigShape;
   };
-
-function rgb(hex: string) {
-  return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-}
-
-function luminance(hex: string) {
-  const [r, g, b] = rgb(hex).map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string) {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}
 
 void test("each brand theme's semantic accent is its brief value", () => {
   assert.equal(

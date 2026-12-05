@@ -22,7 +22,7 @@ import { describe, test } from "node:test";
 import type { ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
 type DiscoveryCardAction = { id: string; label: string; onSelect: () => void };
 
@@ -33,32 +33,15 @@ type DiscoveryCardProps = {
   actions?: DiscoveryCardAction[];
 };
 
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   DiscoveryCard: import("react").ComponentType<DiscoveryCardProps>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      DiscoveryCard: dist.DiscoveryCard as Runtime["DiscoveryCard"],
-    };
-  })();
+  runtimePromise ??= loadDistSsrRuntime((dist) => ({
+    DiscoveryCard: dist.DiscoveryCard as Runtime["DiscoveryCard"],
+  }));
   return runtimePromise;
 }
 

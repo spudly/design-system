@@ -51,22 +51,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
-
-type BehaviorElement = { type: unknown; props: Record<string, unknown> };
-
-function findBehaviorElements(node: unknown, out: BehaviorElement[] = []): BehaviorElement[] {
-  if (node === null || typeof node !== "object") return out;
-  if (Array.isArray(node)) {
-    for (const child of node) findBehaviorElements(child, out);
-    return out;
-  }
-  const element = node as BehaviorElement;
-  if ("type" in element && "props" in element) {
-    out.push(element);
-    findBehaviorElements(element.props.children, out);
-  }
-  return out;
-}
+import { findBehaviorElements, type BehaviorElement } from "../../../test/elementTree.js";
 
 const noop = () => {
   /* noop */

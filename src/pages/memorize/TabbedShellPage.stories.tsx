@@ -7,6 +7,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage.js";
+import { memorizeInstallBannerFixture, shellConsentBannerFixture } from "../shared/fixtures.js";
 
 /**
  * Stories for TabbedShellPage (#438 Part 5) — the tabbed app
@@ -132,7 +133,9 @@ export const IconTabs: Story = {
 /** A child that suspends the way a pending lazy chunk does. */
 function PendingContent(): never {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-  throw new Promise(() => { /* noop */ });
+  throw new Promise(() => {
+    /* noop */
+  });
 }
 
 /** The active tab's chunk is still loading: the slot shows the DS loading state. */
@@ -149,7 +152,9 @@ export const LoadingTabContent: Story = {
           { id: "settings", label: "Settings", content: <SettingsContent /> },
         ]}
         activeTabId="search"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -178,10 +183,14 @@ export const ChunkFailedTabContent: Story = {
           { id: "settings", label: "Settings", content: <SettingsContent /> },
         ]}
         activeTabId="search"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         // A no-op reload in Storybook so the fallback stays on
         // screen for inspection instead of reloading the page.
-        onReload={() => { /* noop */ }}
+        onReload={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -199,7 +208,9 @@ export const DrillOpen: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId={null}
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
       >
         <SectionCard title="Drill — Alma 37:37">
           <Text variant="verse">
@@ -220,7 +231,9 @@ export const WithNotice: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         notice={{ message: "Your verses could not be refreshed." }}
       />
     </>
@@ -236,34 +249,21 @@ export const WithNoticeAction: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
+        onTabSelect={() => {
+          /* noop */
+        }}
         notice={{
           message: "Your verses could not be refreshed.",
-          action: { label: "Try again", onPress: () => { /* noop */ } },
+          action: {
+            label: "Try again",
+            onPress: () => {
+              /* noop */
+            },
+          },
         }}
       />
     </>
   ),
-};
-
-/** Consent banner data (#879): the analytics-consent copy as the host passes it. */
-const consentBannerFixture = {
-  messageBeforeLink: "We use cookies and analytics as described in our",
-  linkLabel: "privacy policy",
-  linkHref: "/privacy",
-  messageAfterLink: ".",
-  onAccept: () => { /* noop */ },
-  onDecline: () => { /* noop */ },
-};
-
-/** Install banner data (#879): the mobile-app prompt as the host passes it. */
-const installBannerFixture = {
-  message: "Get the Memorize app for daily review reminders.",
-  links: [
-    { label: "Download on the App Store", href: "/get-the-app" },
-    { label: "Get it on Google Play", href: "/get-the-app" },
-  ],
-  onDismiss: () => { /* noop */ },
 };
 
 /** Consent outstanding (#879): the shell renders the bottom-pinned consent banner itself. */
@@ -275,8 +275,10 @@ export const WithConsentBanner: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
-        consentBanner={consentBannerFixture}
+        onTabSelect={() => {
+          /* noop */
+        }}
+        consentBanner={shellConsentBannerFixture}
       />
     </>
   ),
@@ -291,8 +293,10 @@ export const WithInstallBanner: Story = {
         tabsLabel="Memorize sections"
         tabs={memorizeTabs}
         activeTabId="verses"
-        onTabSelect={() => { /* noop */ }}
-        installBanner={installBannerFixture}
+        onTabSelect={() => {
+          /* noop */
+        }}
+        installBanner={memorizeInstallBannerFixture}
       />
     </>
   ),

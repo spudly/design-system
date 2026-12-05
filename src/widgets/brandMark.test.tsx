@@ -29,7 +29,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode as codeOf, readRepoFile } from "../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
+import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../test/ssrRuntime.js";
 
 const brandMark = codeOf("src/icons/BrandMark.tsx");
 const brandLink = codeOf("src/widgets/actions/BrandLink.tsx");
@@ -148,32 +148,15 @@ void test("stories pin the marked Eciperay brand and the wordmark-only Memorize 
 
 type BrandLinkProps = { label: string; href: string; mark?: "eciperay" | "memorize" };
 
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: import("react").ComponentType<{
-    config: unknown;
-    defaultTheme?: string;
-    children?: ReactNode;
-  }>;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = TypedSsrRuntime<{
   BrandLink: import("react").ComponentType<BrandLinkProps>;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      BrandLink: dist.BrandLink as Runtime["BrandLink"],
-    };
-  })();
+  runtimePromise ??= loadDistSsrRuntime((dist) => ({
+    BrandLink: dist.BrandLink as Runtime["BrandLink"],
+  }));
   return runtimePromise;
 }
 

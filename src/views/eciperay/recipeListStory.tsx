@@ -62,3 +62,25 @@ export function panelStory(children: ReactElement): { render: () => ReactElement
     render: () => <StoryFrame variant="panel">{children}</StoryFrame>,
   };
 }
+
+/**
+ * The four stories both recipe list views share (#979 tranche
+ * 4): the labeled list with host activators wrapping the DS
+ * grip (#926), the same rows with the bare DS grip when no
+ * `renderDragHandle` is supplied (#878), the empty list, and
+ * the read-only rendering with no intents bound. `harness`
+ * builds the controlled-rows harness element for a row set;
+ * `readOnly` is the view rendered with no intents.
+ */
+export function recipeListStories<Row>(
+  seedRows: Row[],
+  harness: (initial: Row[], hostDragHandle?: boolean) => ReactElement,
+  readOnly: ReactElement,
+) {
+  return {
+    Default: panelStory(harness(seedRows)),
+    WithDefaultDragHandle: panelStory(harness(seedRows, false)),
+    Empty: panelStory(harness([])),
+    WithoutIntents: panelStory(readOnly),
+  };
+}

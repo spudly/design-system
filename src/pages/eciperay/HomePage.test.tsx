@@ -25,7 +25,7 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadSsrCore } from "../../../test/ssrRuntime.js";
+import { loadElementPageRuntime, type ElementPageRuntime } from "../../../test/ssrRuntime.js";
 import { findAllByType } from "../../../test/elementTree.js";
 
 const onLogCookPress = () => {
@@ -34,22 +34,9 @@ const onLogCookPress = () => {
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
 type TestComponent = (props: Record<string, unknown>) => TestElement;
-type TestRuntime = {
-  React: {
-    createElement: (
-      type: unknown,
-      props: Record<string, unknown> | null,
-      ...children: unknown[]
-    ) => unknown;
-  };
-  renderToString: (element: unknown) => string;
-  TamaguiProvider: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: unknown;
-  fixtureVoice: unknown;
+type TestRuntime = ElementPageRuntime<{
   HomePage: TestComponent;
-};
+}>;
 type RowRuntime = TestRuntime & {
   RecipeRow: TestComponent;
   MediaRow: unknown;
@@ -167,30 +154,12 @@ void test("the shared row renders no log-cook control when the host omits the ca
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
-      string,
-      unknown
-    >;
-    const pages = (await import("../../../dist/pages/eciperay/HomePage.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider,
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider,
-      fixtureVoice: voiceFixtures.fixtureVoice,
+  runtimePromise ??= loadElementPageRuntime(
+    "../dist/pages/eciperay/HomePage.js",
+    async ({ pages }) => ({
       HomePage: pages.HomePage as TestComponent,
-    };
-  })();
+    }),
+  );
   return runtimePromise;
 }
 

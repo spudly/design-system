@@ -32,6 +32,7 @@ import { describe, test } from "node:test";
 import type { ComponentType, ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { bigFooterTestData as footerData } from "../../../test/bigFooterFixtures.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
 
@@ -111,45 +112,6 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-const footerData = {
-  brand: {
-    label: "Eciperay",
-    href: "/",
-  },
-  columns: [
-    {
-      title: "Legal",
-      links: [
-        {
-          label: "Privacy Policy",
-          href: "/privacy",
-        },
-        {
-          label: "Terms of Service",
-          href: "/terms",
-        },
-        {
-          label: "Do Not Sell or Share My Personal Information",
-          href: "/do-not-sell-or-share",
-        },
-      ],
-    },
-  ],
-  storeLinks: [
-    {
-      label: "Download on the App Store",
-      href: "/app-store",
-      store: "app-store",
-    },
-  ],
-  socialLinks: [
-    {
-      label: "Eciperay on Facebook",
-      href: "/social/facebook",
-      icon: "facebook",
-    },
-  ],
-};
 void test("SSR: BigFooter renders brand, columns, store and social links as anchors", async () => {
   const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
     await loadRuntime();

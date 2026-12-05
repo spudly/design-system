@@ -25,8 +25,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { childElements, screenChildren } from "../../../test/elementTree.js";
-import type { TestComponent, TestElement, TestNode } from "../../../test/elementTree.js";
+import {
+  childElements,
+  collectTreeTypesAndLabels,
+  screenChildren,
+} from "../../../test/elementTree.js";
+import type { TestComponent, TestElement } from "../../../test/elementTree.js";
 import { loadShellPage } from "../../../test/loadShellPage.js";
 
 // BoundedList imports react-native, whose Flow-typed source
@@ -162,22 +166,7 @@ void test("the rendered tree has no invented dashboard, extra actions, badge, or
   const tree = MemorizeReviewPage(baseProps());
   const list = screenChildren(tree)[1];
   const rowElement = list.props.renderItem({ item: VERSES[0] });
-  const types: string[] = [];
-  const labels: string[] = [];
-  const walk = (node: TestNode): void => {
-    if (node === null || node === undefined || typeof node !== "object") {
-      if (typeof node === "string") labels.push(node);
-      return;
-    }
-    if (Array.isArray(node)) {
-      for (const child of node) walk(child);
-      return;
-    }
-    if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props.children);
-  };
-  walk(tree);
-  walk(rowElement.type(rowElement.props));
+  const { types, labels } = collectTreeTypesAndLabels([tree, rowElement.type(rowElement.props)]);
   for (const banned of ["StatCard", "ProgressBar", "Badge", "Spinner", "FlatList"]) {
     assert.ok(!types.includes(banned), `the review page must not render a ${banned}`);
   }

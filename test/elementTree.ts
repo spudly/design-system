@@ -56,7 +56,54 @@ export function findAllByType(
     return out;
   }
   const element = node as TypedTestElement;
-  if (element.type === type) out.push(element);
-  findAllByType(element.props.children, type, out);
+  if ("type" in element && "props" in element) {
+    if (element.type === type) out.push(element);
+    findAllByType(element.props.children, type, out);
+  }
   return out;
+}
+
+/** Element shape for the behavior suites that walk every element in a tree, whatever its type (#979 tranche 4). */
+export type BehaviorElement = { type: unknown; props: Record<string, unknown> };
+
+/** Collect every element in a tree, in document order (#979 tranche 4). */
+export function findBehaviorElements(
+  node: unknown,
+  out: BehaviorElement[] = [],
+): BehaviorElement[] {
+  if (node === null || typeof node !== "object") return out;
+  if (Array.isArray(node)) {
+    for (const child of node) findBehaviorElements(child, out);
+    return out;
+  }
+  const element = node as BehaviorElement;
+  if ("type" in element && "props" in element) {
+    out.push(element);
+    findBehaviorElements(element.props.children, out);
+  }
+  return out;
+}
+
+/**
+ * Collect component type names and string labels in a tree
+ * (#979 tranche 4): the walk the memorize page suites used to
+ * pin what a page must NOT render (banned components / labels).
+ */
+export function collectTreeTypesAndLabels(root: TestNode): { types: string[]; labels: string[] } {
+  const types: string[] = [];
+  const labels: string[] = [];
+  const walk = (node: TestNode): void => {
+    if (node === null || node === undefined || typeof node !== "object") {
+      if (typeof node === "string") labels.push(node);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child);
+      return;
+    }
+    if (typeof node.type === "function") types.push(node.type.name);
+    walk(node.props.children);
+  };
+  walk(root);
+  return { types, labels };
 }

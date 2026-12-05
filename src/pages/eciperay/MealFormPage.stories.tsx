@@ -137,7 +137,11 @@ function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps
           },
         }
       : {}),
-    onSubmit: restOverrides.onSubmit ?? (() => { /* noop */ }),
+    onSubmit:
+      restOverrides.onSubmit ??
+      (() => {
+        /* noop */
+      }),
   };
 }
 
@@ -146,53 +150,40 @@ function Form(props: Partial<MealFormPageProps>) {
   return <MealFormPage footer={eciperayFooterFixture} {...formProps} />;
 }
 
-export const Default: Story = {
-  render: () => (
-    <>
-      <Form />
-    </>
-  ),
-};
+/** One story from form props (#979 tranche 4): every story below is the same Form render with different props. */
+function formStory(props: Partial<MealFormPageProps> = {}): Story {
+  return {
+    render: () => (
+      <>
+        <Form {...props} />
+      </>
+    ),
+  };
+}
 
-export const NoSelection: Story = {
-  render: () => (
-    <>
-      <Form selectedRecipes={[]} servingsByRecipeId={{}} servingsToEatByRecipeId={{}} searchText="" searchResults={[]} />
-    </>
-  ),
-};
+export const Default: Story = formStory();
+
+export const NoSelection: Story = formStory({
+  selectedRecipes: [],
+  servingsByRecipeId: {},
+  servingsToEatByRecipeId: {},
+  searchText: "",
+  searchResults: [],
+});
 
 /** The loading state (#874): the form's at-rest shape as
  * bones — heading, the title field's stack, the notes box,
  * the recipe picker's box, and the submit button's box —
  * while the meal the form edits is still resolving. */
-export const Loading: Story = {
-  render: () => (
-    <>
-      <Form loading />
-    </>
-  ),
-};
+export const Loading: Story = formStory({ loading: true });
 
-export const WithDirectIngredients: Story = {
-  render: () => (
-    <>
-      <Form
-        selectedRecipes={[]}
-        servingsByRecipeId={{}}
-        servingsToEatByRecipeId={{}}
-        searchText=""
-        searchResults={[]}
-        ingredients={mealFormFixture.ingredients}
-      />
-    </>
-  ),
-};
+export const WithDirectIngredients: Story = formStory({
+  selectedRecipes: [],
+  servingsByRecipeId: {},
+  servingsToEatByRecipeId: {},
+  searchText: "",
+  searchResults: [],
+  ingredients: mealFormFixture.ingredients,
+});
 
-export const SaveError: Story = {
-  render: () => (
-    <>
-      <Form error="Could not save the meal. Try again." />
-    </>
-  ),
-};
+export const SaveError: Story = formStory({ error: "Could not save the meal. Try again." });
