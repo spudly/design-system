@@ -1,7 +1,7 @@
 import {
   storyImageLandingRailChicken,
   storyImageLandingRailPizza,
-} from "../../../storyFixtures.js";
+} from "../../storyFixtures.js";
 
 /**
  * Unified landing fixture (#1002): the shared public

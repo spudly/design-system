@@ -5,7 +5,7 @@ import {
   unifiedLandingGuestFixture,
   unifiedLandingSharedFixture,
   unifiedLandingSignedInFixture,
-} from "../shared/fixtures/unifiedLandingFixture.js";
+} from "../shared/unifiedLandingFixture.js";
 
 import { UnifiedLandingPage } from "./UnifiedLandingPage.js";
 

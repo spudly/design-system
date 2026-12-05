@@ -2,7 +2,7 @@ import {
   storyImageLandingImport,
   storyImageLandingMealPlanning,
   storyImageLandingTweak,
-} from "../../../storyFixtures.js";
+} from "../../storyFixtures.js";
 
 /** Unified landing fixture (#1002): feature showcases, part 1. */
 export const unifiedLandingFeaturesA = [

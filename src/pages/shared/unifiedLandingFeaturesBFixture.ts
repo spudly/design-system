@@ -1,7 +1,7 @@
 import {
   storyImageLandingCookMode,
   storyImageLandingMcp,
-} from "../../../storyFixtures.js";
+} from "../../storyFixtures.js";
 
 /** Unified landing fixture (#1002): feature showcases, part 2. */
 export const unifiedLandingFeaturesB = [
