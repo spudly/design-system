@@ -60,11 +60,11 @@ export function loadShellRuntimeBase(): Promise<ShellRuntimeBase> {
 }
 
 /** Node shape for the shell element trees (#979 tranche 4). */
-export type ShellTestNode =
+type ShellTestNode =
   ShellTestElement | string | number | boolean | null | undefined | ShellTestNode[];
 
 /** Props shape for the shell element trees (#979 tranche 4): the banner handlers both shells' banners carry. */
-export type ShellTestProps = {
+type ShellTestProps = {
   children?: ShellTestNode;
   onPress: () => void;
   onAccept: () => void;
