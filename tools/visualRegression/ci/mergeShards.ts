@@ -45,9 +45,6 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -56,26 +53,9 @@ import { pathToFileURL } from "node:url";
 // Recursively list the files under a directory as slash-separated
 // paths relative to it (empty array when the directory is absent —
 // a shard that captured nothing for a set has no actual/ dir).
-export function listFiles(dir: string, prefix = ""): string[] {
-  if (!existsSync(dir)) return [];
-  const out: string[] = [];
-  for (const entry of readdirSync(dir).sort()) {
-    const path = join(dir, entry);
-    const rel = prefix ? `${prefix}/${entry}` : entry;
-    if (statSync(path).isDirectory()) out.push(...listFiles(path, rel));
-    else out.push(rel);
-  }
-  return out;
-}
+import { listFiles, readJson } from "./mergeShardsFiles.js";
 
-function readJson<T>(path: string, what: string): T {
-  try {
-    return JSON.parse(readFileSync(path, "utf8")) as T;
-  } catch {
-    throw new Error(`merge-shards: ${what} at ${path} is missing or not readable JSON`);
-  }
-}
-
+export { listFiles, readJson } from "./mergeShardsFiles.js";
 
 // Copy one shard set's captures (actual/**) into the merged set,
 // refusing any path another shard already produced.
@@ -117,7 +97,7 @@ type ShardSummaryJson = Partial<Omit<ShardSummary, "failed">> & { failed?: strin
 function unionSummary(shardDirs: string[], setName: string, outDir: string): ShardSummary {
   const merged: ShardSummary = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
   for (const shardDir of shardDirs) {
-    const s = readJson<ShardSummaryJson>(join(shardDir, setName, "summary.json"), `shard ${setName} summary`);
+    const s = readJson(join(shardDir, setName, "summary.json"), `shard ${setName} summary`) as ShardSummaryJson;
     for (const k of ["captured", "compared", "updated", "skipped", "noBaseline"]) {
       merged[k] += Number.isInteger(s[k]) ? s[k] : 0;
     }
@@ -167,7 +147,7 @@ function readShardResults(
           "the capture set is incomplete; refusing to stage baselines from it",
       );
     }
-    const result = readJson<ShardResult>(join(shardDir, "dsvr-shard-result.json"), `shard ${i} result file`);
+    const result = readJson(join(shardDir, "dsvr-shard-result.json"), `shard ${i} result file`) as ShardResult;
     checkShardVerdict(result, i);
     if (result.verdict === "regen") verdict = "regen";
     missing += Number.isInteger(result.missing) ? result.missing : 0;

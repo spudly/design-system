@@ -38,6 +38,7 @@ import {
   listSourceFiles,
   type StoryEntry,
 } from "./storyGraph.js";
+import { isFallbackPath } from "./scopeFallback.js";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = join(TOOL_DIR, "..", "..");
@@ -48,37 +49,7 @@ const DEFAULT_ROOT = join(TOOL_DIR, "..", "..");
 export const STANDARD_PREFIXES = ["pages-eciperay", "pages-memorize"];
 export const NARROW_PREFIXES = ["pages-eciperay-recipespage"];
 
-// Changed paths that feed every render or the harness itself: any
-// one of them forces the full capture set (issue #114's fallback
-// list — never silently reduce coverage).
-const FALLBACK_PREFIXES = [
-  "src/tokens/",
-  "src/themes/",
-  "tools/visualRegression/",
-  "apps/storybook/",
-  ".github/workflows/",
-  ".storybook/",
-];
-const FALLBACK_EXACT = new Set([
-  "package.json",
-  "package-lock.json",
-  "tsconfig.json",
-  "src/tamagui.config.ts",
-]);
-const FALLBACK_PATTERNS = [
-  /^babel\.config\.[jt]s$/,
-  /^metro\.config\.[jt]s$/,
-  /^tsconfig\..+\.json$/,
-  /^vite\.config\.[jt]s$/,
-];
-
-export function isFallbackPath(file: string): boolean {
-  return (
-    FALLBACK_EXACT.has(file) ||
-    FALLBACK_PREFIXES.some((p) => file.startsWith(p)) ||
-    FALLBACK_PATTERNS.some((re) => re.test(file))
-  );
-}
+export { isFallbackPath } from "./scopeFallback.js";
 
 function inSet(ids: string[], prefixes: string[]): string[] {
   return ids.filter((id) => prefixes.some((p) => id.startsWith(p))).sort();

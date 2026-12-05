@@ -67,7 +67,9 @@ function runCli(): number {
     baselinesDir: resolveBaselinesDir(parsed.baselinesDir),
     gateRatio,
     strictMaxRatio,
-    log: (line) => console.log(line),
+    log: (line) => {
+      console.log(line);
+    },
   });
   if (parsed.summaryPath) writeFileSync(parsed.summaryPath, JSON.stringify(summary, null, 2));
   return 0;

@@ -50,6 +50,7 @@ import {
   stringFragments,
   type AstNode,
 } from "./noSourceReadsInTestsHelpers.js";
+import { registerDestructuredVariables } from "./noSourceReadsInTestsVariables.js";
 
 // Only the report surface of ESLint's rule context is used here.
 type RuleContext = {
@@ -130,22 +131,7 @@ const noSourceReadsInTests = {
           // Destructured loop/table variables (e.g. `const [name, rel] of
           // pages`): each element name maps to the whole initializer, so
           // its string fragments stay reachable.
-          const init =
-            node.init ??
-            (node.parent?.parent &&
-            (node.parent.parent.type === "ForOfStatement" ||
-              node.parent.parent.type === "ForInStatement")
-              ? node.parent.parent.right
-              : undefined);
-          if (init) {
-            for (const element of node.id.type === "ArrayPattern" ? node.id.elements : node.id.properties) {
-              const target = element?.type === "RestElement" ? element.argument : element;
-              const nameNode = target?.type === "Property" ? target.value : target;
-              if (nameNode?.type === "Identifier" && nameNode.name !== undefined) {
-                variables.set(nameNode.name, init);
-              }
-            }
-          }
+          registerDestructuredVariables(node, variables);
           return;
         }
         if (node.id.type !== "Identifier") return;

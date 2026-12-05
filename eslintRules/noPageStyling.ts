@@ -58,7 +58,10 @@ type ImportSourceNode =
       expressions: unknown[];
       quasis: { value: { cooked?: string | null } }[];
     }
-  | { type: string };
+  // Every other source kind (identifiers, calls, ...): a runtime
+  // value the rule cannot classify, so importSourceValue returns
+  // undefined for it.
+  | { type: "OtherSource" };
 
 type JsxAttributeNode = {
   type: string;

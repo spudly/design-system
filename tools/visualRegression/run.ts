@@ -32,7 +32,6 @@
 // comparator in imageDiff.ts) so each file stays under the
 // file-length cap.
 
-import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +39,7 @@ import { baselinesLayoutOf } from "./baselinesLayout.js";
 import { gateRatioFromArgs } from "./commitGate.js";
 import { fromDirMode } from "./compare.js";
 import { deviceMode, type VrConfig } from "./deviceMode.js";
+import { applyScopeFile } from "./scopeFile.js";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -110,44 +110,7 @@ if (CONFIG.variant && CONFIG.variant !== "narrow") {
   process.exit(1);
 }
 
-if (CONFIG.scopeFile) {
-  let scope: {
-    mode: string;
-    standard?: string[];
-    narrow?: string[];
-    reasons?: string[];
-  } | null = null;
-  try {
-    scope = JSON.parse(readFileSync(CONFIG.scopeFile, "utf8")) as typeof scope;
-  } catch (error) {
-    console.error(
-      `FAIL: --scope-file ${CONFIG.scopeFile} is not readable JSON (${error.message}). ` +
-        "Refusing to guess a capture set.",
-    );
-    process.exit(1);
-  }
-  if (scope.mode !== "full" && scope.mode !== "scoped") {
-    console.error(
-      `FAIL: scope file has unknown mode "${scope.mode}". Refusing to guess a capture set.`,
-    );
-    process.exit(1);
-  }
-  if (scope.mode === "scoped") {
-    const list = CONFIG.variant === "narrow" ? scope.narrow : scope.standard;
-    if (!Array.isArray(list)) {
-      console.error(
-        "FAIL: scoped decision is missing its story list. Refusing to guess a capture set.",
-      );
-      process.exit(1);
-    }
-    CONFIG.storyIds = new Set(list);
-  }
-  console.log(
-    `VR scope (#114): ${scope.mode}` +
-      `${CONFIG.storyIds ? ` — ${CONFIG.storyIds.size} stories for the ${CONFIG.variant === "narrow" ? "narrow" : "standard"} set` : " — full capture set"}. ` +
-      `${(scope.reasons ?? []).join("; ")}`,
-  );
-}
+applyScopeFile(CONFIG);
 
 // Capture scope — Stephen's decision, 2026-10-23: the committed
 // baseline set is PAGE stories only, each captured under its own
@@ -223,6 +186,6 @@ function baselineFileName(storyId: string): string {
 }
 
 const exitCode = CONFIG.fromDir
-  ? await fromDirMode(CONFIG)
+  ? fromDirMode(CONFIG)
   : await deviceMode(CONFIG, inActiveScope, baselineFileName);
 process.exit(exitCode);

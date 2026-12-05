@@ -10,13 +10,15 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { pullAppCapture, type AppCaptureMetrics } from "./appCapture.js";
+import type { AppCaptureMetrics } from "./appCapture.js";
+import { captureStoryFrame } from "./deviceFrame.js";
+import { finishDeviceRun } from "./deviceFinish.js";
+import { prepareCaptureSet } from "./devicePrepare.js";
 import { resolveBaselinePath } from "./baselinesLayout.js";
 import { updateBaselineThroughGate } from "./commitGate.js";
 import { comparePair } from "./compare.js";
 import {
   adb,
-  adbBuffer,
   captureFailureEvidence,
   launchAndReadStoryIndex,
   sleep,
@@ -80,27 +82,7 @@ export async function deviceMode(
     console.error("FAIL: story index was empty");
     return 1;
   }
-  if (config.storyFilter) stories = stories.filter((s) => s.id.includes(config.storyFilter));
-  if (config.storyIds) {
-    // Scoped run (issue #114): capture only the affected stories.
-    // A scoped id missing from the app index means the mapping and
-    // the app disagree — warn loudly rather than silently skip it.
-    const missing = [...config.storyIds].filter((id) => !stories.some((s) => s.id === id));
-    if (missing.length > 0) console.warn("WARN: scoped ids not in app index:", missing.join(", "));
-    stories = stories.filter((s) => config.storyIds.has(s.id));
-  }
-  const inScopeCount = config.themes.reduce(
-    (n, theme) => n + stories.filter((s) => inActiveScope(s.id, theme)).length,
-    0,
-  );
-  console.log(
-    `capturing ${inScopeCount} (story x theme) pairs in capture scope ${
-      config.variant === "narrow"
-        ? `(narrow-viewport variant: RecipesPage stories only, own brand; index holds ${stories.length} stories x ${config.themes.length} themes)`
-        : `(page stories only, own brand; index holds ${stories.length} stories x ${config.themes.length} themes)`
-    }`,
-  );
-
+  stories = prepareCaptureSet(config, stories, inActiveScope);
   const summary: DeviceSummary = { captured: 0, compared: 0, updated: 0, skipped: 0, noBaseline: 0, failed: [] };
   let nonce = 0;
 
@@ -140,25 +122,8 @@ export async function deviceMode(
         continue;
       }
       await sleep(config.settleMs);
-      // The frame: app-drawn full content by default (issue #137 —
-      // the app draws the story's whole page, below the fold
-      // included, via the dsvr-capture native module; see
-      // appCapture.ts). --no-app-capture keeps the legacy path:
-      // one screencap of the display surface, first viewport only.
-      let png: Buffer | null = null;
-      if (config.appCapture) {
-        const pulled = await pullAppCapture(config, summary, { theme, story, nonce, storyStartMs });
-        if (pulled.error) continue;
-        png = pulled.png;
-      } else {
-        png = await adbBuffer("exec-out", "screencap", "-p").catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : String(error);
-          summary.failed.push(`${theme}/${story.id}: screencap failed: ${message}`);
-          console.error(`FAIL ${theme}/${story.id}: screencap failed: ${message}`);
-          return null;
-        });
-        if (!png) continue;
-      }
+      const png = await captureStoryFrame(config, summary, { theme, story, nonce, storyStartMs });
+      if (!png) continue;
       const rel = join(theme, baselineFileName(story.id));
       const actualPath = join(config.outDir, "actual", rel);
       mkdirSync(dirname(actualPath), { recursive: true });
@@ -209,19 +174,5 @@ export async function deviceMode(
     }
   }
 
-  console.log(JSON.stringify(summary, null, 2));
-  // A session with zero captures (a set scoped to no stories,
-  // issue #114) never creates outDir through the capture paths —
-  // ensure it exists before writing the summary into it.
-  mkdirSync(config.outDir, { recursive: true });
-  writeFileSync(join(config.outDir, "summary.json"), JSON.stringify(summary, null, 2));
-
-  if (summary.failed.length > 0) return 1;
-  if (!config.update && summary.compared === 0 && summary.captured > 0) {
-    console.warn(
-      "BOOTSTRAP: no baselines existed, so nothing was compared. " +
-        "Run with --update (or the workflow's update mode) and commit the baselines.",
-    );
-  }
-  return 0;
+  return finishDeviceRun(config, summary);
 }

@@ -8,53 +8,15 @@
 // blank-tail crop (crop.ts). Split out of deviceMode.ts so each
 // file stays under the file-length cap.
 
+import { pullPng, type AppCaptureMetrics } from "./appCapturePng.js";
 import { cropBlankTailPng } from "./crop.js";
-import { adb, adbBuffer, logcatDump, sleep } from "./device.js";
+import { logcatDump, sleep } from "./device.js";
+
+export type { AppCaptureMetrics } from "./appCapturePng.js";
 
 const APPCAP_RE =
   /DSVR APPCAP (\d+) \S+ path=(\S*) ipath=(\S+) w=(\d+) h=(\d+) content=(\d+) viewport=(\d+) root=(\d+) mode=(\w+) scrolls=(\d+) chain=(\d+) ms=(\d+)/;
 const APPCAP_ERROR_RE = /DSVR APPCAP_ERROR (\d+) \S+ (.*)/;
-
-function isPng(buf: Buffer | null): boolean {
-  return (
-    buf &&
-    buf.length > 8 &&
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47
-  );
-}
-
-/** The fields parsed out of one APPCAP log line, plus derived timings. */
-export type AppCaptureMetrics = {
-  path: string | undefined;
-  internalPath: string | undefined;
-  width: number;
-  height: number;
-  contentHeight: number;
-  viewportHeight: number;
-  rootHeight: number;
-  mode: string | undefined;
-  scrollViews: number;
-  chainDepth: number;
-  appMs: number;
-  contentRegion?: number;
-  totalMs?: number;
-};
-
-async function pullPng(metrics: AppCaptureMetrics): Promise<Buffer | null> {
-  let png = metrics.path
-    ? await adbBuffer("exec-out", "cat", metrics.path).catch(() => null)
-    : null;
-  if (isPng(png)) return png;
-  // The external path was unreadable (scoped-storage shells):
-  // root the emulator shell and read the internal copy instead.
-  await adb("root").catch(() => null);
-  await adb("wait-for-device").catch(() => null);
-  png = await adbBuffer("exec-out", "cat", metrics.internalPath).catch(() => null);
-  return isPng(png) ? png : null;
-}
 
 // Poll logcat for THIS nonce's APPCAP / APPCAP_ERROR line (an
 // earlier story's line must not satisfy the wait).
@@ -62,22 +24,23 @@ async function waitForAppCaptureLine(
   config: { appCaptureTimeoutMs: number },
   nonce: number,
 ): Promise<{ m: RegExpMatchArray | null; errorMatch: RegExpMatchArray | null }> {
-  let m: RegExpMatchArray | null = null;
-  let errorMatch: RegExpMatchArray | null = null;
   const deadline = Date.now() + config.appCaptureTimeoutMs;
-  while (Date.now() < deadline && !m && !errorMatch) {
+  while (Date.now() < deadline) {
     const logs = await logcatDump();
-    for (const match of logs.matchAll(new RegExp(APPCAP_RE, "g"))) {
-      if (Number(match[1]) === nonce) m = match;
-    }
-    if (!m) {
-      for (const match of logs.matchAll(new RegExp(APPCAP_ERROR_RE, "g"))) {
-        if (Number(match[1]) === nonce) errorMatch = match;
-      }
-    }
-    if (!m && !errorMatch) await sleep(700);
+    const m = findNonceMatch(logs, APPCAP_RE, nonce);
+    if (m) return { m, errorMatch: null };
+    const errorMatch = findNonceMatch(logs, APPCAP_ERROR_RE, nonce);
+    if (errorMatch) return { m: null, errorMatch };
+    await sleep(700);
   }
-  return { m, errorMatch };
+  return { m: null, errorMatch: null };
+}
+
+function findNonceMatch(logs: string, re: RegExp, nonce: number): RegExpMatchArray | null {
+  for (const match of logs.matchAll(new RegExp(re, "g"))) {
+    if (Number(match[1]) === nonce) return match;
+  }
+  return null;
 }
 
 // Returns { png } with the frame ready to write, or { error }

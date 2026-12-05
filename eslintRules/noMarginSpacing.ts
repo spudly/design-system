@@ -63,89 +63,24 @@
  * (eslint-config issue #8). The #209 sweep converted the codebase
  * proactively, so activation is a non-event.
  */
+import {
+  staticPropertyKey,
+  type AstExpression,
+  type AstObject,
+  type JsxAttributeNode,
+  type RuleContext,
+} from "./noMarginSpacingHelpers.js";
 import { styleProps } from "./styleProps.js";
 
 // styleProps.ts is exactly this rule's ban set (the margin subset,
 // marginTrim excluded there) — no derivation remains.
 export const marginProps = new Set(styleProps);
 
-// Only the report surface of ESLint's rule context is used here;
-// the nodes passed around are the structural shapes below, not
-// the parser's full ESTree types.
-type RuleContext = {
-  report: (descriptor: {
-    node: unknown;
-    messageId: string;
-    data?: Record<string, string>;
-  }) => void;
-};
-
-type AstExpression =
-  | {
-      type: "ObjectExpression";
-      properties: (
-        | {
-            type: "Property";
-            computed: boolean;
-            key: {
-              type: string;
-              name?: string;
-              value?: string | number | boolean | null;
-            };
-            value: AstExpression;
-          }
-        | { type: "SpreadElement"; argument: AstExpression }
-        | { type: string }
-      )[];
-    }
-  | {
-      type: "ConditionalExpression";
-      consequent: AstExpression;
-      alternate: AstExpression;
-    }
-  | {
-      type: "LogicalExpression";
-      operator: string;
-      left: AstExpression;
-      right: AstExpression;
-    }
-  | { type: "SpreadElement"; argument: AstExpression }
-  | { type: "ArrayExpression"; elements: (AstExpression | null)[] }
-  | { type: string };
-
-type JsxAttributeNode =
-  | { type: "JSXSpreadAttribute"; argument: AstExpression }
-  | {
-      type: "JSXAttribute";
-      name: { name: string | { name: string } };
-      value: { type: string; expression?: AstExpression } | null;
-    };
-
 function isMarginKey(key: string): boolean {
   return typeof key === "string" && marginProps.has(key);
 }
 
-/**
- * The statically known name of an object property, or undefined
- * when the name is computed from a runtime value. A computed
- * Literal (`["marginTop"]`) is known; a computed identifier or
- * member expression (`[style]`, `[styles.key]`) is not — the
- * identifier's spelling is a variable name, not the key.
- */
-function staticPropertyKey(
-  property: Extract<AstExpression, { type: "ObjectExpression" }>["properties"][number],
-): string | number | boolean | null | undefined {
-  if (property.type !== "Property") return undefined;
-  if (property.computed) {
-    return property.key.type === "Literal" ? property.key.value : undefined;
-  }
-  return property.key.name ?? property.key.value;
-}
-
-function checkObjectKeys(
-  context: RuleContext,
-  node: Extract<AstExpression, { type: "ObjectExpression" }>,
-) {
+function checkObjectKeys(context: RuleContext, node: AstObject) {
   for (const property of node.properties) {
     if (property.type === "SpreadElement") {
       // A spread inside the object whose argument is visibly an
@@ -155,7 +90,6 @@ function checkObjectKeys(
       checkStyleObject(context, property.argument);
       continue;
     }
-    if (property.type !== "Property") continue;
     const key = staticPropertyKey(property);
     if (typeof key !== "string") {
       // Computed keys (`[styles.key]`, `[someVar]`) have no
@@ -259,7 +193,7 @@ function checkAttribute(context: RuleContext, attribute: JsxAttributeNode) {
   // the `style` prop, a `$`-media/variant object, a pseudo-style
   // object — can carry margin keys; check the keys it visibly holds.
   const value = attribute.value;
-  if (isStyleBearingAttribute(name) && value?.type === "JSXExpressionContainer") {
+  if (isStyleBearingAttribute(name) && value?.type === "JSXExpressionContainer" && value.expression) {
     checkStyleObject(context, value.expression);
   }
 }

@@ -58,10 +58,14 @@ import { listPngs } from "./compare.js";
 import { diffImages } from "./imageDiff.js";
 import { decodePng } from "./png.js";
 
-// The named setting (issue #296 acceptance: a named, documented
-// setting in the VR tooling, not a magic number in the workflow).
-// See the header comment for the measured justification.
-export const COMMIT_GATE_MAX_RATIO = 0.01;
+// The gate ratio and its resolution live in commitGateRatio.ts
+// (split for the max-lines cap) and are re-exported here.
+export {
+  COMMIT_GATE_MAX_RATIO,
+  commitGateRatio,
+  gateRatioFromArgs,
+  parseCommitGateRatio,
+} from "./commitGateRatio.js";
 
 // Classify one capture against its baseline. Returns
 // { action, ratio, diffCount, total } where action is:
@@ -232,47 +236,3 @@ export function stageGatedBaselines(opts: {
 // silently coercing it (NaN comparisons are always false) would
 // make the gate skip every change, and a ratio over 1 is
 // meaningless for a differing-pixel fraction.
-export function parseCommitGateRatio(raw: unknown, source: string): number {
-  // Number(" ") is 0, so a whitespace-only value would silently
-  // zero the gate; reject empty-after-trim strings up front.
-  if (typeof raw === "string" && raw.trim() === "") {
-    throw new Error(
-      `invalid commit-gate ratio from ${source}: ${JSON.stringify(raw)} (expected a finite number in [0, 1])`,
-    );
-  }
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0 || n > 1) {
-    throw new Error(
-      `invalid commit-gate ratio from ${source}: ${JSON.stringify(raw)} (expected a finite number in [0, 1])`,
-    );
-  }
-  return n;
-}
-
-// Resolve the effective gate when the caller has an optional CLI
-// value: the explicit value wins, then the DSVR_COMMIT_MAX_RATIO
-// env override, then the named default. Set-but-invalid values
-// throw (see parseCommitGateRatio) rather than silently falling
-// back — a typo'd override must never change behavior unnoticed.
-export function commitGateRatio(rawCli: string | undefined, source = "--commit-max-ratio"): number {
-  if (rawCli) return parseCommitGateRatio(rawCli, source);
-  const env = process.env.DSVR_COMMIT_MAX_RATIO;
-  return env ? parseCommitGateRatio(env, "DSVR_COMMIT_MAX_RATIO") : COMMIT_GATE_MAX_RATIO;
-}
-
-// Resolve the gate from an argv-style list for a flag that takes
-// the ratio as its operand (--max-ratio on the CLI,
-// --commit-max-ratio on run.ts). An ABSENT flag falls through to
-// the env/default resolution; a flag present WITHOUT an operand
-// is a malformed command and throws — silently falling back would
-// let a typo'd invocation skip changes it meant to stage.
-export function gateRatioFromArgs(args: string[], flag: string): number {
-  const i = args.indexOf(flag);
-  if (i === -1) return commitGateRatio("");
-  const raw = args[i + 1];
-  if (!raw)
-    throw new Error(
-      `invalid commit-gate ratio from ${flag}: missing operand (expected a finite number in [0, 1])`,
-    );
-  return parseCommitGateRatio(raw, flag);
-}
