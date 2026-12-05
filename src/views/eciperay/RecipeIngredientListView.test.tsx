@@ -14,9 +14,9 @@
  * host's activator — it no longer supplies its own visual.
  *
  * The contracts pinned here:
- * 1. The views are exported from the views barrel (the list
- *    view stays internal; the row view is also exported from
- *    the package root under the #671 exception); RecipeFormPage renders the list from the
+ * 1. The views are exported from the views barrel (both stay
+ *    internal; the row view's #671 package-root exception was
+ *    removed in #1046); RecipeFormPage renders the list from the
  *    `ingredients` data prop — its former render slot was
  *    removed in #683, so the data prop is the only path.
  * 2. The views are controlled and drag-free: no state of their
@@ -30,9 +30,8 @@
  *
  * Converted in #733 tranche 5: the barrel / root / page-
  * composition source scan was replaced by runtime checks on
- * the built modules (both views ship in the built surface;
- * the list view stays off the built package root while the
- * row view is on it under the #671 exception; page
+ * the built modules (both views ship in the built surface
+ * and both stay off the built package root; page
  * composition is pinned by RecipeFormPage's own tests), and
  * the controlled / drag-free source scan was deleted — state
  * ownership and library imports are not observable from the
