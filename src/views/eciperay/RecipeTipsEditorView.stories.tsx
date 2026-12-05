@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { StoryFrame } from "../shared/storyFrame.js";
 
 import { moveRow } from "./recipeListStory.js";
-
 import {
   RecipeTipsEditorView,
   type RecipeTipMoveDirection,
