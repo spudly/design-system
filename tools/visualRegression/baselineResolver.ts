@@ -165,6 +165,36 @@ export type CommittedBaseline = {
   relPath: string;
 };
 
+function collectBaselinesFromDir(dir: string, acc: {
+  repoRoot: string;
+  index: StoryIndex;
+  baselines: CommittedBaseline[];
+  orphans: string[];
+}): void {
+  const { repoRoot, index, baselines, orphans } = acc;
+  // Derive both paths with path.relative (POSIX-normalized):
+  // string slicing off repoRoot breaks for a relative or
+  // unnormalized root ("." would slice "src/pages" to "c/pages").
+  const storyDir = relative(repoRoot, dirname(dir)).split(sep).join("/");
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".png")) continue;
+    const relPath = relative(repoRoot, join(dir, name)).split(sep).join("/");
+    const parsed = parseBaselineFileName(name);
+    const entry = parsed
+      ? index.byFileKey.get(`${storyDir}|${parsed.base}|${parsed.exportSlug}`)
+      : null;
+    if (!parsed || !entry) orphans.push(relPath);
+    else {
+      baselines.push({
+        storyId: entry.storyId,
+        theme: parsed.theme,
+        narrow: parsed.narrow,
+        relPath,
+      });
+    }
+  }
+}
+
 export function listCommittedBaselines(repoRoot: string): {
   index: StoryIndex;
   baselines: CommittedBaseline[];
@@ -174,27 +204,7 @@ export function listCommittedBaselines(repoRoot: string): {
   const baselines: CommittedBaseline[] = [];
   const orphans: string[] = [];
   for (const dir of walkSnapshotDirs(join(repoRoot, "src"), [])) {
-    // Derive both paths with path.relative (POSIX-normalized):
-    // string slicing off repoRoot breaks for a relative or
-    // unnormalized root ("." would slice "src/pages" to "c/pages").
-    const storyDir = relative(repoRoot, dirname(dir)).split(sep).join("/");
-    for (const name of readdirSync(dir)) {
-      if (!name.endsWith(".png")) continue;
-      const relPath = relative(repoRoot, join(dir, name)).split(sep).join("/");
-      const parsed = parseBaselineFileName(name);
-      const entry = parsed
-        ? index.byFileKey.get(`${storyDir}|${parsed.base}|${parsed.exportSlug}`)
-        : null;
-      if (!parsed || !entry) orphans.push(relPath);
-      else {
-        baselines.push({
-          storyId: entry.storyId,
-          theme: parsed.theme,
-          narrow: parsed.narrow,
-          relPath,
-        });
-      }
-    }
+    collectBaselinesFromDir(dir, { repoRoot, index, baselines, orphans });
   }
   baselines.sort((a, b) => a.relPath.localeCompare(b.relPath));
   orphans.sort();

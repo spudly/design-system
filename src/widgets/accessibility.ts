@@ -185,6 +185,72 @@ const webRoleByNativeRole: Record<string, Role> = {
  * did before this helper existed (Tamagui's native renderer
  * translates the ones it knows).
  */
+function setTranslated<K extends keyof PlatformAccessibilityProps>(
+  translated: PlatformAccessibilityProps,
+  key: K,
+  value: PlatformAccessibilityProps[K] | undefined,
+): void {
+  if (value !== undefined) {
+    translated[key] = value;
+  }
+}
+
+function webLabelProps(input: TranslatableAccessibilityProps): PlatformAccessibilityProps {
+  const translated: PlatformAccessibilityProps = {};
+  const labelledBy = Array.isArray(input.accessibilityLabelledBy)
+    ? input.accessibilityLabelledBy.join(" ")
+    : input.accessibilityLabelledBy;
+  setTranslated(translated, "aria-label", input["aria-label"] ?? input.accessibilityLabel);
+  setTranslated(translated, "aria-labelledby", input["aria-labelledby"] ?? labelledBy);
+  return translated;
+}
+
+function webRoleProps(input: TranslatableAccessibilityProps): PlatformAccessibilityProps {
+  const translated: PlatformAccessibilityProps = {};
+  // RN roles with no entry above are spelled the same in ARIA; the
+  // cast covers the handful of platform-only RN roles (e.g.
+  // "viewgroup"), which pass through as a best effort.
+  const resolvedRole =
+    input.role ??
+    (input.accessibilityRole
+      ? (webRoleByNativeRole[input.accessibilityRole] ?? (input.accessibilityRole as Role))
+      : undefined);
+  setTranslated(translated, "role", resolvedRole);
+  return translated;
+}
+
+function webStateProps(input: TranslatableAccessibilityProps): PlatformAccessibilityProps {
+  const translated: PlatformAccessibilityProps = {};
+  const state = input.accessibilityState;
+  setTranslated(translated, "aria-disabled", input["aria-disabled"] ?? state?.disabled);
+  setTranslated(translated, "aria-selected", input["aria-selected"] ?? state?.selected);
+  setTranslated(translated, "aria-checked", input["aria-checked"] ?? state?.checked);
+  setTranslated(translated, "aria-busy", input["aria-busy"] ?? state?.busy);
+  setTranslated(translated, "aria-expanded", input["aria-expanded"] ?? state?.expanded);
+  return translated;
+}
+
+function webMiscProps(input: TranslatableAccessibilityProps): PlatformAccessibilityProps {
+  const translated: PlatformAccessibilityProps = {};
+  setTranslated(translated, "aria-level", input["aria-level"]);
+  const live =
+    input["aria-live"] ??
+    (input.accessibilityLiveRegion === "none" ? "off" : input.accessibilityLiveRegion);
+  setTranslated(translated, "aria-live", live);
+  setTranslated(translated, "aria-hidden", input["aria-hidden"] ?? input.accessibilityElementsHidden);
+  return translated;
+}
+
+function webValueProps(input: TranslatableAccessibilityProps): PlatformAccessibilityProps {
+  const translated: PlatformAccessibilityProps = {};
+  const value = input.accessibilityValue;
+  setTranslated(translated, "aria-valuemin", input["aria-valuemin"] ?? value?.min);
+  setTranslated(translated, "aria-valuemax", input["aria-valuemax"] ?? value?.max);
+  setTranslated(translated, "aria-valuenow", input["aria-valuenow"] ?? value?.now);
+  setTranslated(translated, "aria-valuetext", input["aria-valuetext"] ?? value?.text);
+  return translated;
+}
+
 export function platformAccessibilityProps(
   input: TranslatableAccessibilityProps,
 ): PlatformAccessibilityProps {
@@ -199,106 +265,11 @@ export function platformAccessibilityProps(
       Object.entries(input).filter(([key, value]) => value !== undefined && key !== "aria-level"),
     );
   }
-
-  const {
-    accessible: _accessible,
-    accessibilityElementsHidden,
-    accessibilityHint: _accessibilityHint,
-    accessibilityLabel,
-    accessibilityLabelledBy,
-    accessibilityLiveRegion,
-    accessibilityRole,
-    accessibilityState,
-    accessibilityValue,
-    role,
-    "aria-busy": ariaBusy,
-    "aria-checked": ariaChecked,
-    "aria-disabled": ariaDisabled,
-    "aria-expanded": ariaExpanded,
-    "aria-hidden": ariaHidden,
-    "aria-label": ariaLabel,
-    "aria-labelledby": ariaLabelledBy,
-    "aria-level": ariaLevel,
-    "aria-live": ariaLive,
-    "aria-selected": ariaSelected,
-    "aria-valuemax": ariaValueMax,
-    "aria-valuemin": ariaValueMin,
-    "aria-valuenow": ariaValueNow,
-    "aria-valuetext": ariaValueText,
-  } = input;
-
-  const labelledBy = Array.isArray(accessibilityLabelledBy)
-    ? accessibilityLabelledBy.join(" ")
-    : accessibilityLabelledBy;
-
-  const translated: PlatformAccessibilityProps = {};
-
-  const label = ariaLabel ?? accessibilityLabel;
-  if (label !== undefined) {
-    translated["aria-label"] = label;
-  }
-  const labelledByResolved = ariaLabelledBy ?? labelledBy;
-  if (labelledByResolved !== undefined) {
-    translated["aria-labelledby"] = labelledByResolved;
-  }
-  // RN roles with no entry above are spelled the same in ARIA; the
-  // cast covers the handful of platform-only RN roles (e.g.
-  // "viewgroup"), which pass through as a best effort.
-  const resolvedRole =
-    role ??
-    (accessibilityRole
-      ? (webRoleByNativeRole[accessibilityRole] ?? (accessibilityRole as Role))
-      : undefined);
-  if (resolvedRole !== undefined) {
-    translated.role = resolvedRole;
-  }
-  const disabled = ariaDisabled ?? accessibilityState?.disabled;
-  if (disabled !== undefined) {
-    translated["aria-disabled"] = disabled;
-  }
-  const selected = ariaSelected ?? accessibilityState?.selected;
-  if (selected !== undefined) {
-    translated["aria-selected"] = selected;
-  }
-  const checked = ariaChecked ?? accessibilityState?.checked;
-  if (checked !== undefined) {
-    translated["aria-checked"] = checked;
-  }
-  const busy = ariaBusy ?? accessibilityState?.busy;
-  if (busy !== undefined) {
-    translated["aria-busy"] = busy;
-  }
-  const expanded = ariaExpanded ?? accessibilityState?.expanded;
-  if (expanded !== undefined) {
-    translated["aria-expanded"] = expanded;
-  }
-  if (ariaLevel !== undefined) {
-    translated["aria-level"] = ariaLevel;
-  }
-  const live = ariaLive ?? (accessibilityLiveRegion === "none" ? "off" : accessibilityLiveRegion);
-  if (live !== undefined) {
-    translated["aria-live"] = live;
-  }
-  const hidden = ariaHidden ?? accessibilityElementsHidden;
-  if (hidden !== undefined) {
-    translated["aria-hidden"] = hidden;
-  }
-  const valueMin = ariaValueMin ?? accessibilityValue?.min;
-  if (valueMin !== undefined) {
-    translated["aria-valuemin"] = valueMin;
-  }
-  const valueMax = ariaValueMax ?? accessibilityValue?.max;
-  if (valueMax !== undefined) {
-    translated["aria-valuemax"] = valueMax;
-  }
-  const valueNow = ariaValueNow ?? accessibilityValue?.now;
-  if (valueNow !== undefined) {
-    translated["aria-valuenow"] = valueNow;
-  }
-  const valueText = ariaValueText ?? accessibilityValue?.text;
-  if (valueText !== undefined) {
-    translated["aria-valuetext"] = valueText;
-  }
-
-  return translated;
+  return {
+    ...webLabelProps(input),
+    ...webRoleProps(input),
+    ...webStateProps(input),
+    ...webMiscProps(input),
+    ...webValueProps(input),
+  };
 }

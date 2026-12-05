@@ -216,6 +216,85 @@ function FieldSkeleton() {
   );
 }
 
+type SelectedEntryControlsProps = {
+  option: MealPlanFormPageEntryOption;
+  quantityByKey: Record<string, number>;
+  servingsByRecipeId: Record<string, number>;
+  servingsToEatByRecipeId?: Record<string, number> | undefined;
+  dayByKey?: Record<string, string> | undefined;
+  onQuantityChange?: ((key: string, quantity: number) => void) | undefined;
+  onRecipeServingsChange?: ((recipeId: string, servings: number) => void) | undefined;
+  onRecipeServingsToEatChange?: ((recipeId: string, servings: number) => void) | undefined;
+  onDayChange?: ((key: string, day: string) => void) | undefined;
+};
+
+function SelectedEntryControls({
+  option,
+  quantityByKey,
+  servingsByRecipeId,
+  servingsToEatByRecipeId,
+  dayByKey,
+  onQuantityChange,
+  onRecipeServingsChange,
+  onRecipeServingsToEatChange,
+  onDayChange,
+}: SelectedEntryControlsProps) {
+  const key = option.key;
+  const quantityStepper = (
+    <NumberStepper
+      label={`Quantity · ${option.title}`}
+      value={quantityByKey[key] ?? 1}
+      min={1}
+      onChange={(value) => {
+        onQuantityChange?.(key, value);
+      }}
+    />
+  );
+  const dayField = onDayChange ? (
+    <TextField
+      label={`Day · ${option.title}`}
+      type="date"
+      keyboardType="numbers-and-punctuation"
+      value={dayByKey?.[key] ?? ""}
+      onChangeText={(value) => {
+        onDayChange(key, value);
+      }}
+      placeholder="YYYY-MM-DD"
+    />
+  ) : null;
+  if (option.kind === "meal" || !option.recipeId) {
+    return (
+      <Col gap="m">
+        {quantityStepper}
+        {dayField}
+      </Col>
+    );
+  }
+  const recipeId = option.recipeId;
+  return (
+    <Col gap="m">
+      {quantityStepper}
+      <NumberStepper
+        label={`Servings to cook · ${option.title}`}
+        value={servingsByRecipeId[recipeId] ?? option.servings ?? 1}
+        min={1}
+        onChange={(value) => {
+          onRecipeServingsChange?.(recipeId, value);
+        }}
+      />
+      <NumberStepper
+        label={`Servings to eat · ${option.title}`}
+        value={servingsToEatByRecipeId?.[recipeId] ?? option.servings ?? 1}
+        min={1}
+        onChange={(value) => {
+          onRecipeServingsToEatChange?.(recipeId, value);
+        }}
+      />
+      {dayField}
+    </Col>
+  );
+}
+
 export function MealPlanFormPage({
   title,
   onTitleChange,
@@ -335,62 +414,20 @@ export function MealPlanFormPage({
             noResultsMessage="No meals or recipes found."
           />
         </LabeledGroup>
-        {selectedEntries.map((option) => {
-          const key = option.key;
-          const quantityStepper = (
-            <NumberStepper
-              label={`Quantity · ${option.title}`}
-              value={quantityByKey[key] ?? 1}
-              min={1}
-              onChange={(value) => {
-                onQuantityChange?.(key, value);
-              }}
-            />
-          );
-          const dayField = onDayChange ? (
-            <TextField
-              label={`Day · ${option.title}`}
-              type="date"
-              keyboardType="numbers-and-punctuation"
-              value={dayByKey?.[key] ?? ""}
-              onChangeText={(value) => {
-                onDayChange(key, value);
-              }}
-              placeholder="YYYY-MM-DD"
-            />
-          ) : null;
-          if (option.kind === "meal" || !option.recipeId) {
-            return (
-              <Col gap="m" key={key}>
-                {quantityStepper}
-                {dayField}
-              </Col>
-            );
-          }
-          const recipeId = option.recipeId;
-          return (
-            <Col gap="m" key={key}>
-              {quantityStepper}
-              <NumberStepper
-                label={`Servings to cook · ${option.title}`}
-                value={servingsByRecipeId[recipeId] ?? option.servings ?? 1}
-                min={1}
-                onChange={(value) => {
-                  onRecipeServingsChange?.(recipeId, value);
-                }}
-              />
-              <NumberStepper
-                label={`Servings to eat · ${option.title}`}
-                value={servingsToEatByRecipeId?.[recipeId] ?? option.servings ?? 1}
-                min={1}
-                onChange={(value) => {
-                  onRecipeServingsToEatChange?.(recipeId, value);
-                }}
-              />
-              {dayField}
-            </Col>
-          );
-        })}
+        {selectedEntries.map((option) => (
+          <SelectedEntryControls
+            key={option.key}
+            option={option}
+            quantityByKey={quantityByKey}
+            servingsByRecipeId={servingsByRecipeId}
+            servingsToEatByRecipeId={servingsToEatByRecipeId}
+            dayByKey={dayByKey}
+            onQuantityChange={onQuantityChange}
+            onRecipeServingsChange={onRecipeServingsChange}
+            onRecipeServingsToEatChange={onRecipeServingsToEatChange}
+            onDayChange={onDayChange}
+          />
+        ))}
           </>
         ) : null}
         {error ? <Alert severity="error" message={error} /> : null}

@@ -82,37 +82,43 @@ export function loadVoiceRuntime(): Promise<VoiceRuntime> {
  * the Tamagui CSS block (assertions about element attributes, not
  * stylesheet text).
  */
-export async function renderSsr(
-  element: ReactNode,
-  options?: {
-    voice?: boolean;
-    voiceValue?: unknown;
-    stripStyle?: boolean;
-    unescapeApostrophes?: boolean;
-  },
-): Promise<string> {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadSsrCore();
-  const config = createTamaguiConfig(baseTheme);
-  let content: ReactNode = element;
-  if (options?.voice || options?.voiceValue !== undefined) {
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    content = createElement(
-      VoiceProvider,
-      { voice: options.voiceValue === undefined ? fixtureVoice : options.voiceValue },
-      element,
-    );
-  }
-  let html = renderToString(
-    createElement(TamaguiProvider, { config, defaultTheme: "light" }, content),
+type RenderSsrOptions = {
+  voice?: boolean;
+  voiceValue?: unknown;
+  stripStyle?: boolean;
+  unescapeApostrophes?: boolean;
+};
+
+async function wrapWithVoice(element: ReactNode, options?: RenderSsrOptions): Promise<ReactNode> {
+  if (!options?.voice && options?.voiceValue === undefined) return element;
+  const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
+  return createElement(
+    VoiceProvider,
+    { voice: options.voiceValue === undefined ? fixtureVoice : options.voiceValue },
+    element,
   );
+}
+
+function postProcessSsrHtml(html: string, options?: RenderSsrOptions): string {
+  let out = html;
   if (options?.stripStyle) {
-    const styleEnd = html.lastIndexOf("</style>");
-    html = styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+    const styleEnd = out.lastIndexOf("</style>");
+    out = styleEnd === -1 ? out : out.slice(styleEnd + "</style>".length);
   }
   if (options?.unescapeApostrophes) {
-    html = html.replaceAll("&#x27;", "'");
+    out = out.replaceAll("&#x27;", "'");
   }
-  return html;
+  return out;
+}
+
+export async function renderSsr(element: ReactNode, options?: RenderSsrOptions): Promise<string> {
+  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadSsrCore();
+  const config = createTamaguiConfig(baseTheme);
+  const content = await wrapWithVoice(element, options);
+  const html = renderToString(
+    createElement(TamaguiProvider, { config, defaultTheme: "light" }, content),
+  );
+  return postProcessSsrHtml(html, options);
 }
 
 /** Fixture-voice shape the voice contract tests use (#979 tranche 2). */

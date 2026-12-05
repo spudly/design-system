@@ -36,109 +36,170 @@ const meta: Meta<typeof MealFormPage> = {
 export default meta;
 type Story = StoryObj<typeof MealFormPage>;
 
-function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps {
-  const fixture = mealFormFixture;
-  // A story's props are the form's INITIAL state, not a fixed
-  // overlay: the stateful values (title, notes, search,
-  // selection, servings) seed the hook's state, and the
-  // returned props are driven by that state plus the derived
-  // search — so a story that starts with no selection can
-  // still accept a search and add its first recipe. Only the
-  // stateless props (error, isSearching, isSaving, a caller's
-  // onSubmit) ride in `restOverrides`, spread first so the
-  // state-driven fields below always win.
+// A story's props are the form's INITIAL state, not a fixed
+// overlay: the stateful values (title, notes, search,
+// selection, servings) seed the hook's state, and the
+// returned props are driven by that state plus the derived
+// search — so a story that starts with no selection can
+// still accept a search and add its first recipe. Only the
+// stateless props (error, isSearching, isSaving, a caller's
+// onSubmit) ride in `restOverrides`, spread first so the
+// state-driven fields below always win.
+function splitFormOverrides(overrides?: Partial<MealFormPageProps>) {
   const {
-    title: initialTitle,
-    notes: initialNotes,
-    searchText: initialSearchText,
-    selectedRecipes: initialSelectedRecipes,
-    servingsByRecipeId: initialServingsByRecipeId,
-    servingsToEatByRecipeId: initialServingsToEatByRecipeId,
-    ingredients: initialIngredients,
+    title,
+    notes,
+    searchText,
+    selectedRecipes,
+    servingsByRecipeId,
+    servingsToEatByRecipeId,
+    ingredients,
     ...restOverrides
   } = overrides ?? {};
-  const [title, setTitle] = useState(initialTitle ?? fixture.title);
-  const [notes, setNotes] = useState(initialNotes ?? fixture.notes);
-  const [searchText, setSearchText] = useState(initialSearchText ?? fixture.searchText);
+  const initial = {
+    title,
+    notes,
+    searchText,
+    selectedRecipes,
+    servingsByRecipeId,
+    servingsToEatByRecipeId,
+    ingredients,
+  };
+  return { initial, restOverrides };
+}
+
+type FormInitial = ReturnType<typeof splitFormOverrides>["initial"];
+
+function useFormState(initial: FormInitial) {
+  const fixture = mealFormFixture;
+  const [title, setTitle] = useState(initial.title ?? fixture.title);
+  const [notes, setNotes] = useState(initial.notes ?? fixture.notes);
+  const [searchText, setSearchText] = useState(initial.searchText ?? fixture.searchText);
   const [selectedRecipes, setSelectedRecipes] = useState<MealFormPageRecipeOption[]>(
-    initialSelectedRecipes ?? fixture.selectedRecipes,
+    initial.selectedRecipes ?? fixture.selectedRecipes,
   );
   const servings = useServingsByRecipe(
-    initialServingsByRecipeId ?? fixture.servingsByRecipeId,
-    initialServingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
+    initial.servingsByRecipeId ?? fixture.servingsByRecipeId,
+    initial.servingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
   );
-  const [ingredients, setIngredients] = useState<MealFormPageIngredient[]>(
-    initialIngredients ?? [],
-  );
+  const [ingredients, setIngredients] = useState<MealFormPageIngredient[]>(initial.ingredients ?? []);
   // Added-entry ids come from a monotonic counter, never from
   // the list length: a length-derived id is reused after a
   // removal, and two entries would share a key and an id.
-  const nextIngredientId = useRef((initialIngredients ?? []).length + 1);
+  const nextIngredientId = useRef((initial.ingredients ?? []).length + 1);
+  return {
+    title, setTitle, notes, setNotes, searchText, setSearchText,
+    selectedRecipes, setSelectedRecipes, servings, ingredients, setIngredients, nextIngredientId,
+  };
+}
+
+type FormState = ReturnType<typeof useFormState>;
+
+function buildSearchResults(searchText: string) {
   const query = searchText.trim().toLowerCase();
-  const searchResults = query
-    ? fixture.recipeOptions.filter((recipe) => recipe.label.toLowerCase().includes(query))
+  return query
+    ? mealFormFixture.recipeOptions.filter((recipe) => recipe.label.toLowerCase().includes(query))
     : [];
+}
+
+function makeSelectRecipeHandler(state: FormState) {
+  return (recipeId: string) => {
+    const recipe = mealFormFixture.recipeOptions.find((option) => option.id === recipeId);
+    if (recipe) {
+      state.setSelectedRecipes((current) =>
+        current.some((option) => option.id === recipeId) ? current : [...current, recipe],
+      );
+    }
+  };
+}
+
+function makeRemoveRecipeHandler(state: FormState) {
+  return (recipeId: string) => {
+    state.setSelectedRecipes((current) => current.filter((option) => option.id !== recipeId));
+  };
+}
+
+function makeAddIngredientHandler(state: FormState) {
+  return () => {
+    state.setIngredients((current) => [
+      ...current,
+      {
+        id: `ing-new-${state.nextIngredientId.current++}`,
+        name: "",
+        quantity: "",
+        unit: "",
+        servings: "",
+        servingsToEat: "",
+      },
+    ]);
+  };
+}
+
+function makeRemoveIngredientHandler(state: FormState) {
+  return (ingredientId: string) => {
+    state.setIngredients((current) => current.filter((entry) => entry.id !== ingredientId));
+  };
+}
+
+function makeIngredientChangeHandler(state: FormState) {
+  return (ingredientId: string, patch: Partial<MealFormPageIngredient>) => {
+    state.setIngredients((current) =>
+      current.map((entry) => (entry.id === ingredientId ? { ...entry, ...patch } : entry)),
+    );
+  };
+}
+
+// Direct ingredients (#440): the section renders only for
+// stories that opt in by passing initial ingredients — the
+// harness wires the callbacks only then, mirroring a host
+// that has adopted the section.
+function buildIngredientProps(state: FormState): Partial<MealFormPageProps> {
+  return {
+    ingredients: state.ingredients,
+    onAddIngredient: makeAddIngredientHandler(state),
+    onRemoveIngredient: makeRemoveIngredientHandler(state),
+    onIngredientChange: makeIngredientChangeHandler(state),
+  };
+}
+
+function assembleFormProps(args: {
+  restOverrides: Partial<MealFormPageProps>;
+  state: FormState;
+  searchResults: MealFormPageProps["searchResults"];
+  ingredientProps: Partial<MealFormPageProps>;
+}): MealFormPageProps {
+  const { restOverrides, state, searchResults, ingredientProps } = args;
   return {
     ...restOverrides,
-    title,
-    onTitleChange: setTitle,
-    notes,
-    onNotesChange: setNotes,
-    searchText,
-    onSearchTextChange: setSearchText,
+    title: state.title,
+    onTitleChange: state.setTitle,
+    notes: state.notes,
+    onNotesChange: state.setNotes,
+    searchText: state.searchText,
+    onSearchTextChange: state.setSearchText,
     searchResults,
-    selectedRecipes,
-    servingsByRecipeId: servings.servingsByRecipeId,
-    servingsToEatByRecipeId: servings.servingsToEatByRecipeId,
-    onSelectRecipe: (recipeId) => {
-      const recipe = fixture.recipeOptions.find((option) => option.id === recipeId);
-      if (recipe) {
-        setSelectedRecipes((current) =>
-          current.some((option) => option.id === recipeId) ? current : [...current, recipe],
-        );
-      }
-    },
-    onRemoveRecipe: (recipeId) => {
-      setSelectedRecipes((current) => current.filter((option) => option.id !== recipeId));
-    },
-    onServingsChange: servings.onServingsChange,
-    onServingsToEatChange: servings.onServingsToEatChange,
-    // Direct ingredients (#440): the section renders only for
-    // stories that opt in by passing initial ingredients — the
-    // harness wires the callbacks only then, mirroring a host
-    // that has adopted the section.
-    ...(initialIngredients
-      ? {
-          ingredients,
-          onAddIngredient: () => {
-            setIngredients((current) => [
-              ...current,
-              {
-                id: `ing-new-${nextIngredientId.current++}`,
-                name: "",
-                quantity: "",
-                unit: "",
-                servings: "",
-                servingsToEat: "",
-              },
-            ]);
-          },
-          onRemoveIngredient: (ingredientId: string) => {
-            setIngredients((current) => current.filter((entry) => entry.id !== ingredientId));
-          },
-          onIngredientChange: (ingredientId: string, patch: Partial<MealFormPageIngredient>) => {
-            setIngredients((current) =>
-              current.map((entry) => (entry.id === ingredientId ? { ...entry, ...patch } : entry)),
-            );
-          },
-        }
-      : {}),
-    onSubmit:
-      restOverrides.onSubmit ??
-      (() => {
-        /* noop */
-      }),
+    selectedRecipes: state.selectedRecipes,
+    servingsByRecipeId: state.servings.servingsByRecipeId,
+    servingsToEatByRecipeId: state.servings.servingsToEatByRecipeId,
+    onSelectRecipe: makeSelectRecipeHandler(state),
+    onRemoveRecipe: makeRemoveRecipeHandler(state),
+    onServingsChange: state.servings.onServingsChange,
+    onServingsToEatChange: state.servings.onServingsToEatChange,
+    ...ingredientProps,
+    onSubmit: restOverrides.onSubmit ?? (() => { /* noop */ }),
   };
+}
+
+function useFormProps(overrides?: Partial<MealFormPageProps>): MealFormPageProps {
+  const { initial, restOverrides } = splitFormOverrides(overrides);
+  const state = useFormState(initial);
+  const ingredientProps = initial.ingredients ? buildIngredientProps(state) : {};
+  return assembleFormProps({
+    restOverrides,
+    state,
+    searchResults: buildSearchResults(state.searchText),
+    ingredientProps,
+  });
 }
 
 function Form(props: Partial<MealFormPageProps>) {

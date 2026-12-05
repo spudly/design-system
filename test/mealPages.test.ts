@@ -196,7 +196,31 @@ async function capturePageTree(page: PageFn, props: Record<string, unknown>): Pr
   if (captured === undefined) {
     throw new Error("the probe render did not capture a tree from the page");
   }
-  return captured;
+  return expandLocalComponents(captured) as TestElement;
+}
+
+// The #1035 lint burn-down extracted two hook-free local
+// components out of the form pages (MealFormPage's
+// MealIngredientEntry, MealPlanFormPage's
+// SelectedEntryControls) to satisfy max-lines-per-function.
+// The captured tree holds those components unrendered, so
+// expand them in place before walking: the subtrees they
+// return carry the same controls and props the inline JSX
+// did, which is what the assertions below inspect.
+const EXPANDABLE_LOCAL_COMPONENTS = new Set(["MealIngredientEntry", "SelectedEntryControls"]);
+function expandLocalComponents(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(expandLocalComponents);
+  if (node === null || typeof node !== "object") return node;
+  const element = node as TestElement;
+  if (!("type" in element) || !("props" in element)) return node;
+  const { type } = element;
+  if (typeof type === "function" && EXPANDABLE_LOCAL_COMPONENTS.has(type.name)) {
+    return expandLocalComponents((type as PageFn)(element.props));
+  }
+  return {
+    ...element,
+    props: { ...element.props, children: expandLocalComponents(element.props.children) },
+  };
 }
 
 const noop = () => {

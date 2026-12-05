@@ -36,32 +36,33 @@ export function encodePng(width: number, height: number, rgba: Buffer): Buffer {
   ]);
 }
 
-/** Decode a PNG to { width, height, rgba } (RGBA, 4 bytes/pixel). */
-export function decodePng(buf: Buffer): DecodedPng {
-  if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error("decodePng: bad signature");
+type PngChunks = { width: number; height: number; colorType: number; idat: Buffer[] };
+
+function parseIhdr(data: Buffer, out: PngChunks): void {
+  out.width = data.readUInt32BE(0);
+  out.height = data.readUInt32BE(4);
+  if (data[8] !== 8) throw new Error(`decodePng: unsupported bit depth ${data[8]}`);
+  out.colorType = data[9];
+  if (out.colorType !== 2 && out.colorType !== 6) {
+    throw new Error(`decodePng: unsupported color type ${out.colorType}`);
+  }
+  if (data[12] !== 0) throw new Error("decodePng: interlaced PNGs unsupported");
+}
+
+function parsePngChunks(buf: Buffer): PngChunks {
+  const parsed: PngChunks = { width: 0, height: 0, colorType: 0, idat: [] };
   let offset = 8;
-  let width = 0;
-  let height = 0;
-  let colorType = 0;
-  const idat: Buffer[] = [];
   chunks: while (offset < buf.length) {
     const len = buf.readUInt32BE(offset);
     const type = buf.toString("ascii", offset + 4, offset + 8);
     const data = buf.subarray(offset + 8, offset + 8 + len);
     switch (type) {
       case "IHDR": {
-        width = data.readUInt32BE(0);
-        height = data.readUInt32BE(4);
-        if (data[8] !== 8) throw new Error(`decodePng: unsupported bit depth ${data[8]}`);
-        colorType = data[9];
-        if (colorType !== 2 && colorType !== 6) {
-          throw new Error(`decodePng: unsupported color type ${colorType}`);
-        }
-        if (data[12] !== 0) throw new Error("decodePng: interlaced PNGs unsupported");
+        parseIhdr(data, parsed);
         break;
       }
       case "IDAT": {
-        idat.push(data);
+        parsed.idat.push(data);
         break;
       }
       case "IEND": {
@@ -73,6 +74,52 @@ export function decodePng(buf: Buffer): DecodedPng {
     }
     offset += 12 + len;
   }
+  return parsed;
+}
+
+function unfilterRow(row: Buffer, prevRow: Buffer, bpp: number, filter: number): void {
+  for (let x = 0; x < row.length; x++) {
+    const left = x >= bpp ? row[x - bpp] : 0;
+    const up = prevRow[x];
+    const upLeft = x >= bpp ? prevRow[x - bpp] : 0;
+    switch (filter) {
+      case 1: {
+        row[x] = (row[x] + left) & 0xff;
+        break;
+      }
+      case 2: {
+        row[x] = (row[x] + up) & 0xff;
+        break;
+      }
+      case 3: {
+        row[x] = (row[x] + ((left + up) >> 1)) & 0xff;
+        break;
+      }
+      case 4: {
+        row[x] = (row[x] + paeth(left, up, upLeft)) & 0xff;
+        break;
+      }
+      default: {
+        if (filter !== 0) throw new Error(`decodePng: unknown filter ${filter}`);
+      }
+    }
+  }
+}
+
+function copyRowToRgba(args: { row: Buffer; out: Buffer; y: number; width: number; bpp: number }): void {
+  const { row, out, y, width, bpp } = args;
+  for (let x = 0; x < width; x++) {
+    const src = x * bpp;
+    const dst = (y * width + x) * 4;
+    out[dst] = row[src];
+    out[dst + 1] = row[src + 1];
+    out[dst + 2] = row[src + 2];
+    out[dst + 3] = bpp === 4 ? row[src + 3] : 0xff;
+  }
+}
+
+function inflateToRgba(parsed: PngChunks): Buffer {
+  const { width, height, colorType, idat } = parsed;
   const bpp = colorType === 6 ? 4 : 3;
   const stride = width * bpp;
   const raw = zlib.inflateSync(Buffer.concat(idat));
@@ -81,43 +128,17 @@ export function decodePng(buf: Buffer): DecodedPng {
   let prevRow = Buffer.alloc(stride);
   for (let y = 0; y < height; y++) {
     const rowStart = y * (stride + 1);
-    const filter = raw[rowStart];
     const row = Buffer.from(raw.subarray(rowStart + 1, rowStart + 1 + stride));
-    for (let x = 0; x < stride; x++) {
-      const left = x >= bpp ? row[x - bpp] : 0;
-      const up = prevRow[x];
-      const upLeft = x >= bpp ? prevRow[x - bpp] : 0;
-      switch (filter) {
-        case 1: {
-          row[x] = (row[x] + left) & 0xff;
-          break;
-        }
-        case 2: {
-          row[x] = (row[x] + up) & 0xff;
-          break;
-        }
-        case 3: {
-          row[x] = (row[x] + ((left + up) >> 1)) & 0xff;
-          break;
-        }
-        case 4: {
-          row[x] = (row[x] + paeth(left, up, upLeft)) & 0xff;
-          break;
-        }
-        default: {
-          if (filter !== 0) throw new Error(`decodePng: unknown filter ${filter}`);
-        }
-      }
-    }
-    for (let x = 0; x < width; x++) {
-      const src = x * bpp;
-      const dst = (y * width + x) * 4;
-      out[dst] = row[src];
-      out[dst + 1] = row[src + 1];
-      out[dst + 2] = row[src + 2];
-      out[dst + 3] = bpp === 4 ? row[src + 3] : 0xff;
-    }
+    unfilterRow(row, prevRow, bpp, raw[rowStart]);
+    copyRowToRgba({ row, out, y, width, bpp });
     prevRow = row;
   }
-  return { width, height, rgba: out };
+  return out;
+}
+
+/** Decode a PNG to { width, height, rgba } (RGBA, 4 bytes/pixel). */
+export function decodePng(buf: Buffer): DecodedPng {
+  if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error("decodePng: bad signature");
+  const parsed = parsePngChunks(buf);
+  return { width: parsed.width, height: parsed.height, rgba: inflateToRgba(parsed) };
 }

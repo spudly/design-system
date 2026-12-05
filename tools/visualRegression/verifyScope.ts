@@ -140,6 +140,32 @@ export type VerifyScopeDecision = {
   totalCount: number;
 };
 
+type VerifyBase = { standard: string[]; narrow: string[]; stagedCount: number; totalCount: number };
+
+function decideVerifyScope(
+  base: VerifyBase,
+  changed: string[],
+  stagedFiles: string[],
+  total: number,
+): VerifyScopeDecision {
+  const skipReason =
+    "commit gate staged 0 files — the regenerated set is byte-identical to the committed baselines, already proven by the compare pass";
+  if (changed.length === 0) return { ...base, mode: "skip", reasons: [skipReason] };
+  if (total > 0 && changed.length / total > VERIFY_SCOPE_MAX_STAGED_RATIO) {
+    const pct = (VERIFY_SCOPE_MAX_STAGED_RATIO * 100).toFixed(0);
+    const reason = `commit gate staged ${changed.length} of ${total} captures in scope (> ${pct}% of the capture scope) — full verification re-capture`;
+    return { ...base, mode: "full", reasons: [reason] };
+  }
+  return {
+    ...base,
+    ...scopedLists(changed, stagedFiles),
+    mode: "scoped",
+    reasons: [
+      `commit gate staged ${changed.length} of ${total} captures in scope — verification re-captures only the staged baselines and their counterparts (issue #432)`,
+    ],
+  };
+}
+
 export function computeVerifyScope({
   baselinesDir,
   stagedDir,
@@ -159,28 +185,13 @@ export function computeVerifyScope({
   // share of the scope that was actually captured. Absent a count,
   // fall back to the tree size (a full-scope run, where they agree).
   const total = captureTotal ?? stagedFiles.length;
-  const base: { standard: string[]; narrow: string[]; stagedCount: number; totalCount: number } = {
+  const base: VerifyBase = {
     standard: [],
     narrow: [],
     stagedCount: changed.length,
     totalCount: total,
   };
-  const skipReason =
-    "commit gate staged 0 files — the regenerated set is byte-identical to the committed baselines, already proven by the compare pass";
-  if (changed.length === 0) return { ...base, mode: "skip", reasons: [skipReason] };
-  if (total > 0 && changed.length / total > VERIFY_SCOPE_MAX_STAGED_RATIO) {
-    const pct = (VERIFY_SCOPE_MAX_STAGED_RATIO * 100).toFixed(0);
-    const reason = `commit gate staged ${changed.length} of ${total} captures in scope (> ${pct}% of the capture scope) — full verification re-capture`;
-    return { ...base, mode: "full", reasons: [reason] };
-  }
-  return {
-    ...base,
-    ...scopedLists(changed, stagedFiles),
-    mode: "scoped",
-    reasons: [
-      `commit gate staged ${changed.length} of ${total} captures in scope — verification re-captures only the staged baselines and their counterparts (issue #432)`,
-    ],
-  };
+  return decideVerifyScope(base, changed, stagedFiles, total);
 }
 
 // --- CLI ---------------------------------------------------------------

@@ -106,6 +106,73 @@ function luminanceStats(rgba: Buffer): { mean: number; stddev: number } {
   return { mean, stddev: Math.sqrt(variance) };
 }
 
+function checkCaptureAgainstBaseline(
+  rel: string,
+  img: ReturnType<typeof decodePng>,
+  stats: { mean: number; stddev: number },
+  acc: { trips: string[]; ratios: number[] },
+): string {
+  const { trips, ratios } = acc;
+  let note = "";
+  const baselinePath = join(BASELINES_DIR, rel);
+  if (!existsSync(baselinePath)) return note;
+  const base = decodePng(readFileSync(baselinePath));
+  if (base.width !== img.width || base.height !== img.height) return note;
+  const baseStats = luminanceStats(base.rgba);
+  if (baseStats.mean < 1) return note;
+  const ratio = stats.mean / baseStats.mean;
+  ratios.push(ratio);
+  note += ` baselineMean=${baseStats.mean.toFixed(1)} ratio=${ratio.toFixed(3)}`;
+  if (ratio < SINGLE_MIN_RATIO || ratio > SINGLE_MAX_RATIO) {
+    trips.push(
+      `${rel}: luminance ratio ${ratio.toFixed(3)} vs its previous baseline is ` +
+        `outside [${SINGLE_MIN_RATIO}, ${SINGLE_MAX_RATIO}] — the uniform-dimming ` +
+        "signature of issue #101 (or a scrim brightening a dark page)",
+    );
+  }
+  return note;
+}
+
+function checkCapture(rel: string, trips: string[], ratios: number[]): void {
+  const img = decodePng(readFileSync(join(CAPTURES_DIR, rel)));
+  const stats = luminanceStats(img.rgba);
+  let note = `mean=${stats.mean.toFixed(1)} stddev=${stats.stddev.toFixed(1)}`;
+  if (stats.stddev < UNIFORM_STDDEV) {
+    trips.push(
+      `${rel}: near-uniform frame (luminance stddev ${stats.stddev.toFixed(2)} < ` +
+        `${UNIFORM_STDDEV}) — blank surface or system scrim over the app`,
+    );
+  }
+  note += checkCaptureAgainstBaseline(rel, img, stats, { trips, ratios });
+  console.log(`guard: ${rel} ${note}`);
+}
+
+function checkSessionMedian(ratios: number[], trips: string[]): void {
+  if (ratios.length === 0) return;
+  const sorted = [...ratios].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  console.log(
+    `guard: session median luminance ratio ${median.toFixed(3)} over ${ratios.length} capture(s) with baselines`,
+  );
+  if (median < MEDIAN_MIN_RATIO || median > MEDIAN_MAX_RATIO) {
+    trips.push(
+      `session median luminance ratio ${median.toFixed(3)} is outside ` +
+        `[${MEDIAN_MIN_RATIO}, ${MEDIAN_MAX_RATIO}] — the whole capture session looks ` +
+        "uniformly dimmed/brightened (issue #101)",
+    );
+  }
+}
+
+function reportGuardResult(captures: string[], trips: string[]): number {
+  if (trips.length > 0) {
+    for (const t of trips) console.error(`LUMINANCE GUARD FAIL (issue #101): ${t}`);
+    console.error("LUMINANCE GUARD: refusing this capture set — nothing may be committed from it.");
+    return 1;
+  }
+  console.log(`guard: PASS — ${captures.length} capture(s) show no dimming/scrim signature.`);
+  return 0;
+}
+
 function main(): number {
   if (!CAPTURES_DIR) {
     console.error("LUMINANCE GUARD FAIL (issue #101): --captures <dir> is required.");
@@ -119,63 +186,11 @@ function main(): number {
     );
     return 1;
   }
-
   const trips: string[] = [];
   const ratios: number[] = [];
-  for (const rel of captures) {
-    const img = decodePng(readFileSync(join(CAPTURES_DIR, rel)));
-    const stats = luminanceStats(img.rgba);
-    let note = `mean=${stats.mean.toFixed(1)} stddev=${stats.stddev.toFixed(1)}`;
-    if (stats.stddev < UNIFORM_STDDEV) {
-      trips.push(
-        `${rel}: near-uniform frame (luminance stddev ${stats.stddev.toFixed(2)} < ` +
-          `${UNIFORM_STDDEV}) — blank surface or system scrim over the app`,
-      );
-    }
-    const baselinePath = join(BASELINES_DIR, rel);
-    if (existsSync(baselinePath)) {
-      const base = decodePng(readFileSync(baselinePath));
-      if (base.width === img.width && base.height === img.height) {
-        const baseStats = luminanceStats(base.rgba);
-        if (baseStats.mean >= 1) {
-          const ratio = stats.mean / baseStats.mean;
-          ratios.push(ratio);
-          note += ` baselineMean=${baseStats.mean.toFixed(1)} ratio=${ratio.toFixed(3)}`;
-          if (ratio < SINGLE_MIN_RATIO || ratio > SINGLE_MAX_RATIO) {
-            trips.push(
-              `${rel}: luminance ratio ${ratio.toFixed(3)} vs its previous baseline is ` +
-                `outside [${SINGLE_MIN_RATIO}, ${SINGLE_MAX_RATIO}] — the uniform-dimming ` +
-                "signature of issue #101 (or a scrim brightening a dark page)",
-            );
-          }
-        }
-      }
-    }
-    console.log(`guard: ${rel} ${note}`);
-  }
-
-  if (ratios.length > 0) {
-    const sorted = [...ratios].sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    console.log(
-      `guard: session median luminance ratio ${median.toFixed(3)} over ${ratios.length} capture(s) with baselines`,
-    );
-    if (median < MEDIAN_MIN_RATIO || median > MEDIAN_MAX_RATIO) {
-      trips.push(
-        `session median luminance ratio ${median.toFixed(3)} is outside ` +
-          `[${MEDIAN_MIN_RATIO}, ${MEDIAN_MAX_RATIO}] — the whole capture session looks ` +
-          "uniformly dimmed/brightened (issue #101)",
-      );
-    }
-  }
-
-  if (trips.length > 0) {
-    for (const t of trips) console.error(`LUMINANCE GUARD FAIL (issue #101): ${t}`);
-    console.error("LUMINANCE GUARD: refusing this capture set — nothing may be committed from it.");
-    return 1;
-  }
-  console.log(`guard: PASS — ${captures.length} capture(s) show no dimming/scrim signature.`);
-  return 0;
+  for (const rel of captures) checkCapture(rel, trips, ratios);
+  checkSessionMedian(ratios, trips);
+  return reportGuardResult(captures, trips);
 }
 
 process.exit(main());

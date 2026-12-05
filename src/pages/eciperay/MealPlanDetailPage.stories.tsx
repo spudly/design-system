@@ -202,11 +202,8 @@ export const WeekView: Story = {
   ),
 };
 
-export const WeekViewTruncated: Story = {
-  // Tranche 2 (#941): Monday carries six entries — the grid
-  // column shows the DS-fixed limit and a "+2 more" line — and
-  // Wednesday is the active drop target.
-  render: () => (
+function WeekViewTruncatedStory() {
+  return (
     <>
       <MealPlanDetailPage
         state="ready"
@@ -234,7 +231,14 @@ export const WeekViewTruncated: Story = {
         }}
       />
     </>
-  ),
+  );
+}
+
+export const WeekViewTruncated: Story = {
+  // Tranche 2 (#941): Monday carries six entries — the grid
+  // column shows the DS-fixed limit and a "+2 more" line — and
+  // Wednesday is the active drop target.
+  render: () => <WeekViewTruncatedStory />,
 };
 
 export const NonSevenDay: Story = {
@@ -255,10 +259,8 @@ export const NonSevenDay: Story = {
   ),
 };
 
-export const EmptyDay: Story = {
-  // A supplied day with no entries still gets its column, with
-  // its empty-state line and the totals rows the host passed.
-  render: () => (
+function EmptyDayStory() {
+  return (
     <>
       <MealPlanDetailPage
         state="ready"
@@ -293,7 +295,13 @@ export const EmptyDay: Story = {
         }}
       />
     </>
-  ),
+  );
+}
+
+export const EmptyDay: Story = {
+  // A supplied day with no entries still gets its column, with
+  // its empty-state line and the totals rows the host passed.
+  render: () => <EmptyDayStory />,
 };
 
 export const Empty: Story = {
@@ -762,17 +770,8 @@ export const MonthViewOverflow: Story = {
   ),
 };
 
-export const DragAndDrop: Story = {
-  // Tranche 4 of eciperay #646 (DS #965): the drag-and-drop
-  // render props. Every entry and meal member renders its
-  // drag handle through the host wrappers below (inert View
-  // wrappers around the DS grip — the host's real activators
-  // carry its drag behavior), every day column and entry is
-  // wrapped in the host's droppable wrapper, Monday is the
-  // active day drop target, and the first entry is the active
-  // entry drop target. The wrappers here are inert: no drag
-  // library enters the DS.
-  render: () => (
+function DragAndDropStory() {
+  return (
     <>
       <MealPlanDetailPage
         {...weekShellProps}
@@ -807,7 +806,20 @@ export const DragAndDrop: Story = {
         renderEntryDropTarget={(_entry, children) => <View>{children}</View>}
       />
     </>
-  ),
+  );
+}
+
+export const DragAndDrop: Story = {
+  // Tranche 4 of eciperay #646 (DS #965): the drag-and-drop
+  // render props. Every entry and meal member renders its
+  // drag handle through the host wrappers below (inert View
+  // wrappers around the DS grip — the host's real activators
+  // carry its drag behavior), every day column and entry is
+  // wrapped in the host's droppable wrapper, Monday is the
+  // active day drop target, and the first entry is the active
+  // entry drop target. The wrappers here are inert: no drag
+  // library enters the DS.
+  render: () => <DragAndDropStory />,
 };
 
 export const MonthViewDropTarget: Story = {

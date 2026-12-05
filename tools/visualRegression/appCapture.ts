@@ -58,21 +58,19 @@ export type AppCaptureSummary = {
   crop?: { story: string; rawHeight: number; height: number; removedRows: number }[];
 };
 
-export async function pullAppCapture(
-  config: { appCaptureTimeoutMs: number },
+function failCapture(
   summary: AppCaptureSummary,
-  target: { theme: string; story: { id: string }; nonce: number; storyStartMs: number },
-): Promise<{ png?: Buffer; error?: string }> {
-  const { theme, story, nonce, storyStartMs } = target;
-  const label = `${theme}/${story.id}`;
-  const { m, errorMatch } = await waitForAppCaptureLine(config, nonce);
-  if (!m) {
-    const why = errorMatch ? `app capture error: ${errorMatch[2].trim()}` : "APPCAP timeout";
-    summary.failed.push(`${label}: ${why}`);
-    console.error(`FAIL ${label}: ${why}`);
-    return { error: why };
-  }
-  const metrics: AppCaptureMetrics = {
+  label: string,
+  why: string,
+  logPrefix = "FAIL",
+): { error: string } {
+  summary.failed.push(`${label}: ${why}`);
+  console.error(`${logPrefix} ${label}: ${why}`);
+  return { error: why };
+}
+
+function parseAppCaptureMetrics(m: RegExpMatchArray): AppCaptureMetrics {
+  return {
     path: m[2],
     internalPath: m[3],
     width: Number(m[4]),
@@ -85,14 +83,14 @@ export async function pullAppCapture(
     chainDepth: Number(m[11]),
     appMs: Number(m[12]),
   };
-  // Truncation guard, two cases. Content TALLER than the
-  // viewport: the frame's content region (drawn height minus the
-  // on-screen chrome, root minus viewport) must equal the
-  // measured content height exactly — nothing clipped, nothing
-  // invented. Content that FITS the viewport (and root mode,
-  // where the two are equal by construction): the frame must be
-  // the root's full natural height — a shorter bitmap clips the
-  // root's lower rows and whatever page content sits in them.
+}
+
+function recordAppCaptureMetrics(
+  summary: AppCaptureSummary,
+  label: string,
+  metrics: AppCaptureMetrics,
+  storyStartMs: number,
+): void {
   const contentRegion = metrics.height - (metrics.rootHeight - metrics.viewportHeight);
   metrics.contentRegion = contentRegion;
   metrics.totalMs = Date.now() - storyStartMs;
@@ -103,66 +101,100 @@ export async function pullAppCapture(
       `viewport=${metrics.viewportHeight} root=${metrics.rootHeight} mode=${metrics.mode} ` +
       `app=${metrics.appMs}ms total=${metrics.totalMs}ms`,
   );
+}
+
+function truncationGuardError(metrics: AppCaptureMetrics): string | null {
+  // Truncation guard, two cases. Content TALLER than the
+  // viewport: the frame's content region (drawn height minus the
+  // on-screen chrome, root minus viewport) must equal the
+  // measured content height exactly — nothing clipped, nothing
+  // invented. Content that FITS the viewport (and root mode,
+  // where the two are equal by construction): the frame must be
+  // the root's full natural height — a shorter bitmap clips the
+  // root's lower rows and whatever page content sits in them.
+  const contentRegion = metrics.height - (metrics.rootHeight - metrics.viewportHeight);
   const fitsViewport = metrics.contentHeight <= metrics.viewportHeight;
   const guardOk = fitsViewport
     ? metrics.height === metrics.rootHeight
     : contentRegion === metrics.contentHeight;
-  if (!guardOk) {
-    const why = fitsViewport
-      ? `APPCAP GUARD: content fits the viewport (${metrics.contentHeight}px <= ` +
+  if (guardOk) return null;
+  return fitsViewport
+    ? `APPCAP GUARD: content fits the viewport (${metrics.contentHeight}px <= ` +
         `${metrics.viewportHeight}px) but the frame is ${metrics.height}px tall, not the root's ` +
         `${metrics.rootHeight}px — frame rejected (issue #137 truncation guard)`
-      : `APPCAP GUARD: drawn content region ${contentRegion}px != measured content ` +
+    : `APPCAP GUARD: drawn content region ${contentRegion}px != measured content ` +
         `${metrics.contentHeight}px — frame rejected (issue #137 truncation guard)`;
-    summary.failed.push(`${label}: ${why}`);
-    console.error(`DSVR APPCAP GUARD FAIL ${label}: ${why}`);
-    return { error: why };
+}
+
+function logRootFallback(label: string, metrics: AppCaptureMetrics): void {
+  if (metrics.mode !== "root") return;
+  // Explicit fallback, never silent: the story has no
+  // ScrollView worth unrolling (single-viewport by construction
+  // — a loading spinner, an error state, an empty virtualized
+  // list in a fixed shell), so the module drew the root
+  // hierarchy at its natural height instead of unrolling a
+  // scroller. The frame is complete; it is also not cropped —
+  // there is no below-viewport tail to trim.
+  console.log(
+    `DSVR APPCAP FALLBACK ${label}: no unrollable ScrollView in this story — root-draw frame ` +
+      `(${metrics.width}x${metrics.height}); single-viewport story, frame is complete by construction`,
+  );
+}
+
+function applyScrollCrop(
+  summary: AppCaptureSummary,
+  label: string,
+  png: Buffer,
+): { png?: Buffer; error?: string } {
+  // Blank-tail crop (safety net): trims the frame's uniform
+  // below-viewport tail so the baseline ends at the page's real
+  // last row. A scroll frame that trims NOTHING while ending on
+  // a non-uniform row is truncation-suspect — fail loudly.
+  const crop = cropBlankTailPng(png);
+  summary.crop = summary.crop || [];
+  summary.crop.push({
+    story: label,
+    rawHeight: crop.rawHeight,
+    height: crop.height,
+    removedRows: crop.removedRows,
+  });
+  console.log(
+    `DSVR CROP ${label}: ${crop.rawHeight} -> ${crop.height} rows (${crop.removedRows} blank tail rows trimmed)`,
+  );
+  if (crop.truncationSuspect) {
+    const why =
+      "APPCAP CROP GUARD: scroll-mode frame trimmed 0 blank tail rows and its bottom " +
+      "row is not uniform — content may run past the drawn frame (issue #137)";
+    return failCapture(summary, label, why, "DSVR APPCAP CROP GUARD FAIL");
   }
-  if (metrics.mode === "root") {
-    // Explicit fallback, never silent: the story has no
-    // ScrollView worth unrolling (single-viewport by construction
-    // — a loading spinner, an error state, an empty virtualized
-    // list in a fixed shell), so the module drew the root
-    // hierarchy at its natural height instead of unrolling a
-    // scroller. The frame is complete; it is also not cropped —
-    // there is no below-viewport tail to trim.
-    console.log(
-      `DSVR APPCAP FALLBACK ${label}: no unrollable ScrollView in this story — root-draw frame ` +
-        `(${metrics.width}x${metrics.height}); single-viewport story, frame is complete by construction`,
-    );
+  return { png: crop.png };
+}
+
+export async function pullAppCapture(
+  config: { appCaptureTimeoutMs: number },
+  summary: AppCaptureSummary,
+  target: { theme: string; story: { id: string }; nonce: number; storyStartMs: number },
+): Promise<{ png?: Buffer; error?: string }> {
+  const { theme, story, nonce, storyStartMs } = target;
+  const label = `${theme}/${story.id}`;
+  const { m, errorMatch } = await waitForAppCaptureLine(config, nonce);
+  if (!m) {
+    const why = errorMatch ? `app capture error: ${errorMatch[2].trim()}` : "APPCAP timeout";
+    return failCapture(summary, label, why);
   }
-  let png = await pullPng(metrics);
+  const metrics = parseAppCaptureMetrics(m);
+  recordAppCaptureMetrics(summary, label, metrics, storyStartMs);
+  const guardWhy = truncationGuardError(metrics);
+  if (guardWhy) return failCapture(summary, label, guardWhy, "DSVR APPCAP GUARD FAIL");
+  logRootFallback(label, metrics);
+  const png = await pullPng(metrics);
   if (!png) {
-    const why = "APPCAP pull failed: no readable PNG at the external or internal path";
-    summary.failed.push(`${label}: ${why}`);
-    console.error(`FAIL ${label}: ${why}`);
-    return { error: why };
-  }
-  if (metrics.mode === "scroll") {
-    // Blank-tail crop (safety net): trims the frame's uniform
-    // below-viewport tail so the baseline ends at the page's real
-    // last row. A scroll frame that trims NOTHING while ending on
-    // a non-uniform row is truncation-suspect — fail loudly.
-    const crop = cropBlankTailPng(png);
-    summary.crop = summary.crop || [];
-    summary.crop.push({
-      story: label,
-      rawHeight: crop.rawHeight,
-      height: crop.height,
-      removedRows: crop.removedRows,
-    });
-    console.log(
-      `DSVR CROP ${label}: ${crop.rawHeight} -> ${crop.height} rows (${crop.removedRows} blank tail rows trimmed)`,
+    return failCapture(
+      summary,
+      label,
+      "APPCAP pull failed: no readable PNG at the external or internal path",
     );
-    if (crop.truncationSuspect) {
-      const why =
-        "APPCAP CROP GUARD: scroll-mode frame trimmed 0 blank tail rows and its bottom " +
-        "row is not uniform — content may run past the drawn frame (issue #137)";
-      summary.failed.push(`${label}: ${why}`);
-      console.error(`DSVR APPCAP CROP GUARD FAIL ${label}: ${why}`);
-      return { error: why };
-    }
-    png = crop.png;
   }
+  if (metrics.mode === "scroll") return applyScrollCrop(summary, label, png);
   return { png };
 }

@@ -56,81 +56,83 @@ const LINK_TABS = [
 /** A recipe screen's full chrome: brand header, back link, tabs,
  * content card with its action rows, step navigation, and the
  * pinned bottom action bar — every actions widget in situ. */
+function ScreenChromeStory() {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
+  const [tab, setTab] = useState("overview");
+  return (
+    <View
+      position="relative"
+      height={560}
+      maxWidth={480}
+      borderWidth={1}
+      borderColor="#ccc"
+      borderStyle="dashed"
+      overflow="hidden"
+    >
+      <YStack padding={16} gap={16}>
+        <XStack justifyContent="space-between" alignItems="center">
+          <BrandLink label="Eciperay" href="/" mark="eciperay" />
+          <Button ghost size="sm" onPress={noop}>
+            Sign out
+          </Button>
+        </XStack>
+        <BackLink label="Back to recipes" href="/recipes" />
+        <Tabs tabs={RECIPE_TABS} value={tab} onValueChange={setTab} />
+        <Card>
+          <YStack gap={12}>
+            <Text variant="body">
+              Tender chicken, garlic cream sauce with spinach and sun-dried tomatoes.
+            </Text>
+            <TrailingActionsRow leading={<Badge color="green">Weeknight</Badge>}>
+              <Button ghost size="sm" onPress={noop}>
+                Edit
+              </Button>
+              <Button ghost size="sm" variant="danger" onPress={noop}>
+                Delete
+              </Button>
+            </TrailingActionsRow>
+            <ButtonRow>
+              <Button onPress={noop}>Shopping list</Button>
+              <Button variant="secondary" onPress={noop}>
+                Cook now
+              </Button>
+            </ButtonRow>
+          </YStack>
+        </Card>
+        <Text variant="body">
+          Adapted from <TextLink href="https://example.com/source">the original recipe</TextLink>{" "}
+          — <TextLink onPress={noop}>report an issue</TextLink> if a step looks off.
+        </Text>
+        <PrevNextNav
+          onBack={noop}
+          onNext={noop}
+          backLabel="Previous step"
+          nextLabel="Start cooking"
+        />
+      </YStack>
+      <ActionBar placement="bottom">
+        <XStack gap={12} justifyContent="flex-end">
+          <Button variant="secondary" onPress={noop}>
+            Cancel
+          </Button>
+          <Button variant="primary" onPress={noop}>
+            Save changes
+          </Button>
+        </XStack>
+      </ActionBar>
+    </View>
+  );
+}
+
 export const ScreenChrome: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [tab, setTab] = useState("overview");
-    return (
-      <View
-        position="relative"
-        height={560}
-        maxWidth={480}
-        borderWidth={1}
-        borderColor="#ccc"
-        borderStyle="dashed"
-        overflow="hidden"
-      >
-        <YStack padding={16} gap={16}>
-          <XStack justifyContent="space-between" alignItems="center">
-            <BrandLink label="Eciperay" href="/" mark="eciperay" />
-            <Button ghost size="sm" onPress={noop}>
-              Sign out
-            </Button>
-          </XStack>
-          <BackLink label="Back to recipes" href="/recipes" />
-          <Tabs tabs={RECIPE_TABS} value={tab} onValueChange={setTab} />
-          <Card>
-            <YStack gap={12}>
-              <Text variant="body">
-                Tender chicken, garlic cream sauce with spinach and sun-dried tomatoes.
-              </Text>
-              <TrailingActionsRow leading={<Badge color="green">Weeknight</Badge>}>
-                <Button ghost size="sm" onPress={noop}>
-                  Edit
-                </Button>
-                <Button ghost size="sm" variant="danger" onPress={noop}>
-                  Delete
-                </Button>
-              </TrailingActionsRow>
-              <ButtonRow>
-                <Button onPress={noop}>Shopping list</Button>
-                <Button variant="secondary" onPress={noop}>
-                  Cook now
-                </Button>
-              </ButtonRow>
-            </YStack>
-          </Card>
-          <Text variant="body">
-            Adapted from <TextLink href="https://example.com/source">the original recipe</TextLink>{" "}
-            — <TextLink onPress={noop}>report an issue</TextLink> if a step looks off.
-          </Text>
-          <PrevNextNav
-            onBack={noop}
-            onNext={noop}
-            backLabel="Previous step"
-            nextLabel="Start cooking"
-          />
-        </YStack>
-        <ActionBar placement="bottom">
-          <XStack gap={12} justifyContent="flex-end">
-            <Button variant="secondary" onPress={noop}>
-              Cancel
-            </Button>
-            <Button variant="primary" onPress={noop}>
-              Save changes
-            </Button>
-          </XStack>
-        </ActionBar>
-      </View>
-    );
-  },
+  render: () => <ScreenChromeStory />,
 };
 
 /** Every button form on one canvas: variants, ghost forms, sizes,
  * the stacked and equal-row arrangements, and a toolbar — the
  * surface where height or padding drift between forms shows. */
-export const AllButtons: Story = {
-  render: () => (
+function AllButtonsStory() {
+  return (
     <YStack maxWidth={430} gap={20}>
       <XStack gap={12} alignItems="center" flexWrap="wrap">
         <Button variant="primary" onPress={noop}>
@@ -194,7 +196,11 @@ export const AllButtons: Story = {
       </StackedButtonRow>
       <VersionToolbar />
     </YStack>
-  ),
+  );
+}
+
+export const AllButtons: Story = {
+  render: () => <AllButtonsStory />,
 };
 
 /** The navigation forms together: link tabs, a link stack, and

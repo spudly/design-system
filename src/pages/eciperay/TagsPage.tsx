@@ -283,6 +283,131 @@ export function TagsPage({
     void runOperation("delete", () => onDelete(id));
   };
 
+  const renderLoadingTagRows = () => (
+    <LoadingScope active>
+      <Col gap="s">
+        {LOADING_TAG_KEYS.map((key) => (
+          <Card key={key} variant="compact">
+            <TrailingActionsRow leading={<BoxSkeleton width={96} height={24} />}>
+              {onStartEdit ? (
+                <Button ghost size="sm" accessibilityLabel="Edit tag" onPress={() => { /* noop */ }}>
+                  Edit
+                </Button>
+              ) : null}
+              <Button
+                ghost
+                size="sm"
+                variant="danger"
+                accessibilityLabel="Delete tag"
+                onPress={() => { /* noop */ }}
+              >
+                Delete
+              </Button>
+            </TrailingActionsRow>
+          </Card>
+        ))}
+      </Col>
+    </LoadingScope>
+  );
+
+  const renderEditTagButtons = () => (
+    <>
+      <Button
+        variant="secondary"
+        disabled={isUpdating}
+        onPress={() => {
+          onCancelEdit?.();
+        }}
+        accessibilityLabel="Cancel"
+      >
+        Cancel
+      </Button>
+      <Button
+        variant="primary"
+        disabled={!editName.trim() || isUpdating}
+        onPress={handleSaveEdit}
+        accessibilityLabel="Save"
+      >
+        Save
+      </Button>
+    </>
+  );
+
+  const renderEditTagActions = (tag: TagsPageTag) => (
+    <TrailingActionsRow
+      leading={
+        <ColorPickerField
+          colors={colorOptions}
+          value={editColor ?? tag.color}
+          onChange={(value) => {
+            onEditColorChange?.(value);
+          }}
+        />
+      }
+    >
+      {renderEditTagButtons()}
+    </TrailingActionsRow>
+  );
+
+  const renderEditTagRow = (tag: TagsPageTag) => (
+    <Card key={tag.id} variant="compact">
+      <Col gap="m">
+        <TextField
+          placeholder="Tag name"
+          value={editName}
+          onChangeText={(value) => {
+            onEditNameChange?.(value);
+          }}
+          accessibilityLabel={`Rename tag ${tag.name}`}
+        />
+        {renderEditTagActions(tag)}
+      </Col>
+    </Card>
+  );
+
+  const renderDisplayTagActions = (tag: TagsPageTag) => (
+    <>
+      {onStartEdit && tag.canEdit !== false ? (
+        <Button
+          ghost
+          size="sm"
+          accessibilityLabel={`Edit tag ${tag.name}`}
+          onPress={() => {
+            onStartEdit(tag);
+          }}
+        >
+          Edit
+        </Button>
+      ) : null}
+      {tag.canDelete === false ? null : (
+        <Button
+          ghost
+          size="sm"
+          variant="danger"
+          accessibilityLabel={`Delete tag ${tag.name}`}
+          onPress={() => {
+            handleDelete(tag.id);
+          }}
+        >
+          Delete
+        </Button>
+      )}
+    </>
+  );
+
+  const renderDisplayTagRow = (tag: TagsPageTag) => (
+    <Card key={tag.id} variant="compact">
+      <TrailingActionsRow leading={<Badge color={tag.color}>{tag.name}</Badge>}>
+        {renderDisplayTagActions(tag)}
+      </TrailingActionsRow>
+    </Card>
+  );
+
+  const renderTagRow = (tag: TagsPageTag) =>
+    editingTagId === tag.id && tag.canEdit !== false
+      ? renderEditTagRow(tag)
+      : renderDisplayTagRow(tag);
+
   return (
     <BigFooterShell footer={footer}>
       <ScreenContainer>
@@ -318,109 +443,9 @@ export function TagsPage({
             </TrailingActionsRow>
           </Col>
           {loading ? (
-            <LoadingScope active>
-              <Col gap="s">
-                {LOADING_TAG_KEYS.map((key) => (
-                  <Card key={key} variant="compact">
-                    <TrailingActionsRow leading={<BoxSkeleton width={96} height={24} />}>
-                      {onStartEdit ? (
-                        <Button ghost size="sm" accessibilityLabel="Edit tag" onPress={() => { /* noop */ }}>
-                          Edit
-                        </Button>
-                      ) : null}
-                      <Button
-                        ghost
-                        size="sm"
-                        variant="danger"
-                        accessibilityLabel="Delete tag"
-                        onPress={() => { /* noop */ }}
-                      >
-                        Delete
-                      </Button>
-                    </TrailingActionsRow>
-                  </Card>
-                ))}
-              </Col>
-            </LoadingScope>
+            renderLoadingTagRows()
           ) : (
-            <Col gap="s">
-              {tags.map((tag) =>
-                editingTagId === tag.id && tag.canEdit !== false ? (
-                  <Card key={tag.id} variant="compact">
-                    <Col gap="m">
-                      <TextField
-                        placeholder="Tag name"
-                        value={editName}
-                        onChangeText={(value) => {
-                          onEditNameChange?.(value);
-                        }}
-                        accessibilityLabel={`Rename tag ${tag.name}`}
-                      />
-                      <TrailingActionsRow
-                        leading={
-                          <ColorPickerField
-                            colors={colorOptions}
-                            value={editColor ?? tag.color}
-                            onChange={(value) => {
-                              onEditColorChange?.(value);
-                            }}
-                          />
-                        }
-                      >
-                        <Button
-                          variant="secondary"
-                          disabled={isUpdating}
-                          onPress={() => {
-                            onCancelEdit?.();
-                          }}
-                          accessibilityLabel="Cancel"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          variant="primary"
-                          disabled={!editName.trim() || isUpdating}
-                          onPress={handleSaveEdit}
-                          accessibilityLabel="Save"
-                        >
-                          Save
-                        </Button>
-                      </TrailingActionsRow>
-                    </Col>
-                  </Card>
-                ) : (
-                  <Card key={tag.id} variant="compact">
-                    <TrailingActionsRow leading={<Badge color={tag.color}>{tag.name}</Badge>}>
-                      {onStartEdit && tag.canEdit !== false ? (
-                        <Button
-                          ghost
-                          size="sm"
-                          accessibilityLabel={`Edit tag ${tag.name}`}
-                          onPress={() => {
-                            onStartEdit(tag);
-                          }}
-                        >
-                          Edit
-                        </Button>
-                      ) : null}
-                      {tag.canDelete === false ? null : (
-                        <Button
-                          ghost
-                          size="sm"
-                          variant="danger"
-                          accessibilityLabel={`Delete tag ${tag.name}`}
-                          onPress={() => {
-                            handleDelete(tag.id);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      )}
-                    </TrailingActionsRow>
-                  </Card>
-                ),
-              )}
-            </Col>
+            <Col gap="s">{tags.map(renderTagRow)}</Col>
           )}
         </Col>
       </ScreenContainer>

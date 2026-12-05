@@ -78,37 +78,36 @@ export function farCornerTouches(ownWidth: number | null, otherWidth: number | n
  * the panel's top edge when it opens below the trigger, its bottom
  * edge when it opens above; the trigger's edges mirror that.
  */
+function squareCorner(
+  radii: TouchingCornerRadii,
+  touchingEdge: "top" | "bottom",
+  corner: "start" | "end",
+): void {
+  const zero = tokens.radii.zero;
+  if (touchingEdge === "top") {
+    if (corner === "start") {
+      radii.borderTopLeftRadius = zero;
+    } else {
+      radii.borderTopRightRadius = zero;
+    }
+  } else if (corner === "start") {
+    radii.borderBottomLeftRadius = zero;
+  } else {
+    radii.borderBottomRightRadius = zero;
+  }
+}
+
 export function touchingCornerRadii(
   touchingEdge: "top" | "bottom",
   align: DropdownAlign,
   farTouches: boolean,
 ): TouchingCornerRadii {
-  const zero = tokens.radii.zero;
   const radii: TouchingCornerRadii = {};
-  const squareStart = () => {
-    if (touchingEdge === "top") {
-      radii.borderTopLeftRadius = zero;
-    } else {
-      radii.borderBottomLeftRadius = zero;
-    }
-  };
-  const squareEnd = () => {
-    if (touchingEdge === "top") {
-      radii.borderTopRightRadius = zero;
-    } else {
-      radii.borderBottomRightRadius = zero;
-    }
-  };
-  if (align === "start") {
-    squareStart();
-    if (farTouches) {
-      squareEnd();
-    }
-  } else {
-    squareEnd();
-    if (farTouches) {
-      squareStart();
-    }
+  const alignedCorner = align === "start" ? "start" : "end";
+  const farCorner = align === "start" ? "end" : "start";
+  squareCorner(radii, touchingEdge, alignedCorner);
+  if (farTouches) {
+    squareCorner(radii, touchingEdge, farCorner);
   }
   return radii;
 }

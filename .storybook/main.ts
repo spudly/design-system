@@ -67,6 +67,108 @@ const tamaguiEnvVars = [
   "TEST_NATIVE_PLATFORM",
 ];
 
+type ViteFinalConfig = Parameters<NonNullable<StorybookConfig["viteFinal"]>>[0];
+
+function buildTamaguiDefine(): Record<string, string> {
+  return Object.fromEntries(
+    tamaguiEnvVars.map((name) => [`process.env.${name}`, JSON.stringify("")]),
+  );
+}
+
+function buildOptimizeDepsInclude(config: ViteFinalConfig): string[] {
+  // Force Vite to pre-bundle Storybook's own React runtime chunks.
+  // Without this, Vite dev serves @storybook/react's prebuilt chunks with
+  // bare "react" imports rewritten to the raw CJS /node_modules/react/index.js,
+  // which has no ESM default export (React 19) -> blank Storybook with
+  // "does not provide an export named 'default'".
+  return [
+    ...new Set([
+      ...(config.optimizeDeps?.include ?? []),
+      "@storybook/react",
+      "@storybook/react/preview",
+      "@storybook/react-dom-shim",
+      "react",
+      "react-dom",
+    ]),
+  ];
+}
+
+function buildResolve(config: ViteFinalConfig) {
+  return {
+    ...config.resolve,
+    // Platform extensions, web first: react-native-svg (the icons
+    // module, the internal icons module) ships parallel .web.js builds of
+    // its entry and element files; without this, Vite resolves the
+    // native entry, whose fabric components import
+    // codegenNativeComponent from "react-native" — which the
+    // react-native-web alias below cannot provide, and the
+    // Storybook build fails with MISSING_EXPORT errors.
+    extensions: [
+      ".web.tsx",
+      ".web.ts",
+      ".web.jsx",
+      ".web.js",
+      ".mjs",
+      ".mts",
+      ".tsx",
+      ".ts",
+      ".jsx",
+      ".js",
+      ".json",
+    ],
+    alias: [
+      // react-native-svg's sound module is native-only and breaks
+      // the web build (TurboModuleRegistry is not exported by
+      // react-native-web) — see svgSoundModuleStub.ts. This entry
+      // must precede the react-native alias below.
+      { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
+      // react-native-svg's web build imports
+      // @react-native/assets-registry/registry, which is not in
+      // this repo's dependency tree — see assetsRegistryStub.ts.
+      { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
+      // Page components (#49) render React Native's FlatList;
+      // the web Storybook resolves it to react-native-web, the
+      // same substitution the apps' web builds make. Exact-name
+      // alias only: subpath imports (react-native/...) are not
+      // used in src and must not be rewritten.
+      { find: /^react-native$/, replacement: "react-native-web" },
+    ],
+  };
+}
+
+function buildOptimizeDeps(
+  config: ViteFinalConfig,
+  include: string[],
+  tamaguiDefine: Record<string, string>,
+) {
+  return {
+    ...config.optimizeDeps,
+    include,
+    // react-native-svg must NOT be pre-bundled by the dev
+    // optimizer: pre-bundling resolves its native entry, whose
+    // fabric components import codegenNativeComponent from
+    // "react-native" — which the react-native-web alias cannot
+    // provide, and Storybook dev fails with MISSING_EXPORT
+    // errors. Excluded, Vite serves it through the normal
+    // pipeline, where the web-first extensions and aliases above
+    // (the ones the production build uses) apply.
+    exclude: [...(config.optimizeDeps?.exclude ?? []), "react-native-svg"],
+    // Vite 8's dep optimizer runs on Rolldown: the deprecated
+    // esbuildOptions.define maps to rolldownOptions.transform.define
+    // (per the Vite 8 migration guide's automatic conversion table).
+    rolldownOptions: {
+      ...config.optimizeDeps?.rolldownOptions,
+      transform: {
+        ...config.optimizeDeps?.rolldownOptions?.transform,
+        define: {
+          ...config.optimizeDeps?.rolldownOptions?.transform?.define,
+          ...tamaguiDefine,
+        },
+      },
+    },
+  };
+}
+
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
   framework: {
@@ -75,95 +177,16 @@ const config: StorybookConfig = {
   },
   // eslint-disable-next-line @typescript-eslint/require-await -- viteFinal is async-shaped for Storybook's config type; the body is synchronous.
   viteFinal: async (config) => {
-    const tamaguiDefine = Object.fromEntries(
-      tamaguiEnvVars.map((name) => [`process.env.${name}`, JSON.stringify("")]),
-    );
-    // Force Vite to pre-bundle Storybook's own React runtime chunks.
-    // Without this, Vite dev serves @storybook/react's prebuilt chunks with
-    // bare "react" imports rewritten to the raw CJS /node_modules/react/index.js,
-    // which has no ESM default export (React 19) -> blank Storybook with
-    // "does not provide an export named 'default'".
-    const include = new Set([
-      ...(config.optimizeDeps?.include ?? []),
-      "@storybook/react",
-      "@storybook/react/preview",
-      "@storybook/react-dom-shim",
-      "react",
-      "react-dom",
-    ]);
+    const tamaguiDefine = buildTamaguiDefine();
     return {
       ...config,
       plugins: [...(config.plugins ?? []), rnsvgPegCjsPlugin],
-      resolve: {
-        ...config.resolve,
-        // Platform extensions, web first: react-native-svg (the icons
-        // module, the internal icons module) ships parallel .web.js builds of
-        // its entry and element files; without this, Vite resolves the
-        // native entry, whose fabric components import
-        // codegenNativeComponent from "react-native" — which the
-        // react-native-web alias below cannot provide, and the
-        // Storybook build fails with MISSING_EXPORT errors.
-        extensions: [
-          ".web.tsx",
-          ".web.ts",
-          ".web.jsx",
-          ".web.js",
-          ".mjs",
-          ".mts",
-          ".tsx",
-          ".ts",
-          ".jsx",
-          ".js",
-          ".json",
-        ],
-        alias: [
-          // react-native-svg's sound module is native-only and breaks
-          // the web build (TurboModuleRegistry is not exported by
-          // react-native-web) — see svgSoundModuleStub.ts. This entry
-          // must precede the react-native alias below.
-          { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
-          // react-native-svg's web build imports
-          // @react-native/assets-registry/registry, which is not in
-          // this repo's dependency tree — see assetsRegistryStub.ts.
-          { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
-          // Page components (#49) render React Native's FlatList;
-          // the web Storybook resolves it to react-native-web, the
-          // same substitution the apps' web builds make. Exact-name
-          // alias only: subpath imports (react-native/...) are not
-          // used in src and must not be rewritten.
-          { find: /^react-native$/, replacement: "react-native-web" },
-        ],
-      },
+      resolve: buildResolve(config),
       define: {
         ...config.define,
         ...tamaguiDefine,
       },
-      optimizeDeps: {
-        ...config.optimizeDeps,
-        include: [...include],
-        // react-native-svg must NOT be pre-bundled by the dev
-        // optimizer: pre-bundling resolves its native entry, whose
-        // fabric components import codegenNativeComponent from
-        // "react-native" — which the react-native-web alias cannot
-        // provide, and Storybook dev fails with MISSING_EXPORT
-        // errors. Excluded, Vite serves it through the normal
-        // pipeline, where the web-first extensions and aliases above
-        // (the ones the production build uses) apply.
-        exclude: [...(config.optimizeDeps?.exclude ?? []), "react-native-svg"],
-        // Vite 8's dep optimizer runs on Rolldown: the deprecated
-        // esbuildOptions.define maps to rolldownOptions.transform.define
-        // (per the Vite 8 migration guide's automatic conversion table).
-        rolldownOptions: {
-          ...config.optimizeDeps?.rolldownOptions,
-          transform: {
-            ...config.optimizeDeps?.rolldownOptions?.transform,
-            define: {
-              ...config.optimizeDeps?.rolldownOptions?.transform?.define,
-              ...tamaguiDefine,
-            },
-          },
-        },
-      },
+      optimizeDeps: buildOptimizeDeps(config, buildOptimizeDepsInclude(config), tamaguiDefine),
     };
   },
 };

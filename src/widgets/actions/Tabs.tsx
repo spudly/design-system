@@ -216,6 +216,56 @@ function useTabGlyphInks(): { active: string; inactive: string } {
  * button list exposes it through its tablist role; the link list
  * through the web navigation landmark (navigationRoleProps).
  */
+function ButtonTab({
+  tab,
+  active,
+  glyphInks,
+}: {
+  tab: TabItem;
+  active: boolean;
+  glyphInks: { active: string; inactive: string };
+}) {
+  const Glyph = tab.icon === undefined ? undefined : iconsByName[tab.icon];
+  return (
+    <StyledTab
+      value={tab.value}
+      active={active}
+      // #454: Tamagui's headless useTab puts a generated
+      // panel id in every tab's aria-controls, but this
+      // widget renders triggers only — no tabpanel ever
+      // exists for a consumer to pair with (the id is a
+      // per-instance useId value, so a host cannot render
+      // a matching panel either). Suppress the dangling
+      // reference at the widget level; caller props spread
+      // after the primitive's a11y props in Tamagui's Tab,
+      // so an explicit undefined wins. Consumers render
+      // their panels conditionally on `value` (see the
+      // Tabs doc comment) without a controls pairing.
+      {...{ "aria-controls": undefined }}
+      {...platformAccessibilityProps({
+        accessibilityLabel: tab.accessibilityLabel,
+      })}
+    >
+      {Glyph ? <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} /> : null}
+      {/* Selected label uses $link, not $primaryEmphasis:
+        $primaryEmphasis has no dark variant and drops to
+        ~2.3:1 on dark backgrounds, while the dark-aware $link
+        holds ≥5:1 in every brand and mode. */}
+      <Text
+        variant="body"
+        style={{
+          fontWeight: active
+            ? tokens.typography.fontWeight.semibold
+            : tokens.typography.fontWeight.regular,
+          color: active ? "$link" : "$textMuted",
+        }}
+      >
+        {tab.label}
+      </Text>
+    </StyledTab>
+  );
+}
+
 export function Tabs(props: TabsProps) {
   const glyphInks = useTabGlyphInks();
   if (props.variant === "link") {
@@ -247,51 +297,9 @@ export function Tabs(props: TabsProps) {
   return (
     <TamaguiTabs value={value} onValueChange={onValueChange} orientation="horizontal">
       <StyledList {...platformAccessibilityProps({ accessibilityLabel: label })}>
-        {tabs.map((tab) => {
-          const active = tab.value === value;
-          const Glyph = tab.icon === undefined ? undefined : iconsByName[tab.icon];
-          return (
-            <StyledTab
-              key={tab.value}
-              value={tab.value}
-              active={active}
-              // #454: Tamagui's headless useTab puts a generated
-              // panel id in every tab's aria-controls, but this
-              // widget renders triggers only — no tabpanel ever
-              // exists for a consumer to pair with (the id is a
-              // per-instance useId value, so a host cannot render
-              // a matching panel either). Suppress the dangling
-              // reference at the widget level; caller props spread
-              // after the primitive's a11y props in Tamagui's Tab,
-              // so an explicit undefined wins. Consumers render
-              // their panels conditionally on `value` (see the
-              // Tabs doc comment) without a controls pairing.
-              {...{ "aria-controls": undefined }}
-              {...platformAccessibilityProps({
-                accessibilityLabel: tab.accessibilityLabel,
-              })}
-            >
-              {Glyph ? (
-                <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />
-              ) : null}
-              {/* Selected label uses $link, not $primaryEmphasis:
-                $primaryEmphasis has no dark variant and drops to
-                ~2.3:1 on dark backgrounds, while the dark-aware $link
-                holds ≥5:1 in every brand and mode. */}
-              <Text
-                variant="body"
-                style={{
-                  fontWeight: active
-                    ? tokens.typography.fontWeight.semibold
-                    : tokens.typography.fontWeight.regular,
-                  color: active ? "$link" : "$textMuted",
-                }}
-              >
-                {tab.label}
-              </Text>
-            </StyledTab>
-          );
-        })}
+        {tabs.map((tab) => (
+          <ButtonTab key={tab.value} tab={tab} active={tab.value === value} glyphInks={glyphInks} />
+        ))}
       </StyledList>
     </TamaguiTabs>
   );
