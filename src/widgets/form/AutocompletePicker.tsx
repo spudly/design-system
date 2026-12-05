@@ -31,7 +31,7 @@ const StyledFieldFrame = styled(XStack, {
   backgroundColor: "$fieldBackground",
   borderWidth: 1,
   borderColor: "$textMuted",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
   paddingHorizontal: tokens.spacing[2],
   paddingVertical: tokens.spacing[1],
   alignItems: "center",

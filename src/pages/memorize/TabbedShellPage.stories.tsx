@@ -5,7 +5,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Card } from "../../widgets/layout/Card.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
-import { memorizeInstallBannerFixture, shellConsentBannerFixture } from "../shared/fixtures.js";
+import { memorizeInstallBannerFixture } from "../shared/fixtures/memorizeInstallBannerFixture.js";
+import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBannerFixture.js";
 
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage.js";
 

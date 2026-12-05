@@ -5,9 +5,9 @@
   <circle cx="128.1" cy="114.8" r="50.6" fill="#c2410c"/>
   <rect x="40.1" y="110.2" width="175.9" height="109.8" rx="11.2" fill="#5f6f52"/>
   <circle cx="55.6" cy="127.1" r="5.4" fill="#faf6f0"/>
-  <circle cx="55.6" cy="146.0" r="5.4" fill="#faf6f0"/>
-  <circle cx="55.6" cy="165.0" r="5.4" fill="#faf6f0"/>
-  <circle cx="55.6" cy="184.0" r="5.4" fill="#faf6f0"/>
+  <circle cx="55.6" cy="146" r="5.4" fill="#faf6f0"/>
+  <circle cx="55.6" cy="165" r="5.4" fill="#faf6f0"/>
+  <circle cx="55.6" cy="184" r="5.4" fill="#faf6f0"/>
   <circle cx="55.6" cy="202.9" r="5.4" fill="#faf6f0"/>
   <path d="M110.1 131.6 L160.4 131.6 L160.4 144.6 L124.9 144.6 L124.9 158.2 L154.7 158.2 L154.7 171.1 L124.9 171.1 L124.9 185.1 L160.4 185.1 L160.4 198.1 L110.1 198.1 Z" fill="#faf6f0"/>
 </g>

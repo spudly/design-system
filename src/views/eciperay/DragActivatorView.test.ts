@@ -5,11 +5,14 @@
  * host with inline styles (transform / transition /
  * opacity from the drag state, grab cursor, touch-action)
  * kept alive by per-file no-page-styling overrides. The DS
- * surface is a named exception to the pages-only rule (the
- * #671 / #876 / #982 form): the view and its prop types are
- * exported from the package root so the hosts mount the
- * activator from @spudly/ui and delete the inline styles
- * and their overrides. Hosts keep drag behavior: the drag
+ * surface was a named exception to the pages-only rule (the
+ * #671 / #876 / #982 form): the view and its prop types were
+ * exported from the package root so the hosts could mount
+ * the activator from @spudly/ui. #1046 removed that root
+ * export after a host-usage audit found no consumers — the
+ * drag surfaces are composed inside DS pages now, so the
+ * view is an internal building block reached through the
+ * views barrel only. Hosts keep drag behavior: the drag
  * library's activator wiring forwards through
  * `activatorProps`, and no drag library enters the DS.
  *
@@ -65,13 +68,13 @@ void test("the drag-state props are applied inside the DS, and the host wiring f
   assert.ok(!view.includes("useSortable"), "no drag-library hook enters the DS");
 });
 
-void test("the view is exported from the views barrel and the package root (#983)", () => {
+void test("the view is exported from the views barrel only — the #983 root exception is removed (#1046)", () => {
   assert.match(viewsBarrel, /DragActivatorView/, "the views barrel exports the activator");
   assert.match(viewsBarrel, /type DragActivatorViewProps/, "the views barrel exports its prop type");
-  assert.match(
+  assert.doesNotMatch(
     root,
-    /DragActivatorView,\s+type DragActivatorViewProps,\s+type DragActivatorHostProps,\s+\} from "\.\/views\/eciperay\/DragActivatorView\.js";/,
-    "the package root re-exports the activator and its prop types as the #983 named exception",
+    /DragActivatorView/,
+    "the package root no longer exports the activator or its prop types",
   );
 });
 

@@ -12,11 +12,12 @@ import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { tokens } from "../../tokens/index.js";
 import { PageFrame } from "../../widgets/layout/PageFrame.js";
-import { mealPlanFixture, recipeDetailFixture } from "../shared/fixtures.js";
+import { mealPlanFixture } from "../shared/fixtures/mealPlanFixture.js";
+import { recipeDetailFixture } from "../shared/fixtures/recipeDetailFixture.js";
 
 /**
  * Full-page demo stories for Eciperay's core screens (#44), composed
- * from @spudly/ui components with the static fixtures in ./fixtures.ts.
+ * from @spudly/ui components with the static fixtures in ../shared/fixtures/.
  * These are the visual spec for whole pages on web: they guard how the
  * pieces compose on a real screen, which component stories alone do
  * not show. Native-only rendering defects — spudly/eciperay#162's root

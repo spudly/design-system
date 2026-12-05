@@ -64,6 +64,7 @@ export default [
       "eslintRules/*.test.ts",
       "eslintRules/*.d.mts",
       "eslint.config.ts",
+      "tools/**/*.ts",
     ],
     languageOptions: {
       parserOptions: {
@@ -90,6 +91,15 @@ export default [
     rules: {
       "no-console": "off",
     },
+  },
+  {
+    // TypeScript Node tooling (brand-asset generators): same Node stance
+    // as the .mjs tooling above; the kebab-case directory is their path.
+    files: ["tools/**/*.ts"],
+    languageOptions: {
+      globals: { Buffer: "readonly", console: "readonly", process: "readonly" },
+    },
+    rules: { "no-console": "off", "unicorn/filename-case": "off" },
   },
   {
     // Test files only (Stephen's decision, 2026-10-24): the file-length

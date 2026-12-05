@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
-import { eciperayFooterFixture, memorizeFooterFixture } from "../../pages/shared/fixtures.js";
+import { eciperayFooterFixture } from "../../pages/shared/fixtures/eciperayFooterFixture.js";
+import { memorizeFooterFixture } from "../../pages/shared/fixtures/memorizeFooterFixture.js";
 import { Text } from "../data/Text.js";
 
 import { BigFooter, BigFooterShell } from "./BigFooter.js";

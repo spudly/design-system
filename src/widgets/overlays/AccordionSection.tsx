@@ -85,7 +85,7 @@ export function AccordionSection({
   // Connected stack (#456): radius lives only on the stack's outer
   // corners, and sections after the first drop their top border so
   // exactly one border divides neighbouring sections.
-  const outerRadius = tokens.radii.lg;
+  const outerRadius = "$radiusLg";
   const topRadius = stackPosition === "first" || stackPosition === "only" ? outerRadius : 0;
   const bottomRadius = stackPosition === "last" || stackPosition === "only" ? outerRadius : 0;
 

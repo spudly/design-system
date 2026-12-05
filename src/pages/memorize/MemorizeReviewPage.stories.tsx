@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { memorizeFooterFixture } from "../shared/fixtures.js";
+import { memorizeFooterFixture } from "../shared/fixtures/memorizeFooterFixture.js";
 
 import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "./MemorizeReviewPage.js";
 

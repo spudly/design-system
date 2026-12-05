@@ -169,7 +169,7 @@ export function Alert({
   return (
     <Col
       borderWidth={1}
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       p="m"
       gap="s"
       backgroundColor={styles.background}

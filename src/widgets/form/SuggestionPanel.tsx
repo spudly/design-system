@@ -31,7 +31,7 @@ export type SuggestionPanelProps = {
  */
 export function SuggestionPanel({ title, entries }: SuggestionPanelProps) {
   return (
-    <Col borderRadius={tokens.radii.lg} backgroundColor="$primarySubtle" p="l">
+    <Col borderRadius="$radiusLg" backgroundColor="$primarySubtle" p="l">
       {/* Each block carries its own 8px bottom inset — including
         the last entry's trailing inset inside the panel's
         padding — so the separation is composed per block with a

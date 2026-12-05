@@ -62,14 +62,13 @@ function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const { renderToString, TamaguiProvider, dist } = await loadSsrCore();
 
-    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
-    const pagesFixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<
-      string,
-      unknown
-    >;
+    const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
+    const legalPrivacyModule = (await import(
+      "../../dist/pages/shared/fixtures/legalPrivacyFixture.js"
+    )) as Record<string, unknown>;
     const legalPageModule =
-      (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
+      (await import("../../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     return {
       renderToString,
       TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
@@ -80,7 +79,7 @@ function loadRuntime(): Promise<TestRuntime> {
       fixtureVoicePseudoLocale: voiceFixtures.fixtureVoicePseudoLocale as TestVoice,
       RatingsCard: dist.RatingsCard as TestRuntime["RatingsCard"],
       LegalDocumentPage: legalPageModule.LegalDocumentPage as TestRuntime["LegalDocumentPage"],
-      legalPrivacyFixture: pagesFixtures.legalPrivacyFixture as TestRuntime["legalPrivacyFixture"],
+      legalPrivacyFixture: legalPrivacyModule.legalPrivacyFixture as TestRuntime["legalPrivacyFixture"],
     };
   })();
   return runtimePromise;

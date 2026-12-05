@@ -21,7 +21,7 @@ const StyledNativeFrame = styled(View, {
   backgroundColor: "$fieldBackground",
   borderWidth: 1,
   borderColor: "$textMuted",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
   minHeight: 44,
   justifyContent: "center",
 
@@ -120,7 +120,7 @@ export function SelectField({
       borderColor: error
         ? themeColor(theme.danger, "#b00020")
         : themeColor(theme.textMuted, "#6b7280"),
-      borderRadius: tokens.radii.md,
+      borderRadius: "$radiusMd",
       paddingInline: tokens.spacing[3],
       minHeight: 44,
       height: grow ? "100%" : undefined,

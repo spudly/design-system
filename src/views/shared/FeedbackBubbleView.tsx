@@ -66,7 +66,7 @@ export function FeedbackBubbleView({
           backgroundColor="$surface"
           borderWidth={1}
           borderColor="$borderColor"
-          borderRadius={tokens.radii.xl}
+          borderRadius="$radiusXl"
           p="m"
           width={{ web: "min(100vw - 2rem, 24rem)" }}
           maxWidth={384}

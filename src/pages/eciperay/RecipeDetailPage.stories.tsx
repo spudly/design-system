@@ -4,7 +4,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
 import { tagColorNameForHex } from "../../themes/tagColors.js";
-import { recipeDetailFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { recipeDetailFixture } from "../shared/fixtures/recipeDetailFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import {
   storyImagePanorama,
   storyImagePortrait,

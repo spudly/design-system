@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { mealDetailFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { mealDetailFixture } from "../shared/fixtures/mealDetailFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { MealDetailPage } from "./MealDetailPage.js";
 

@@ -9,7 +9,7 @@ import { useState } from "react";
 
 import type { RecipeFormPageProps } from "../eciperay/RecipeFormPage.js";
 
-import { recipeFormFixture } from "./fixtures.js";
+import { recipeFormFixture } from "./fixtures/recipeFormFixture.js";
 
 /** The controlled fixture field state both edit shells share. */
 export function useRecipeFormStoryProps(): RecipeFormPageProps {

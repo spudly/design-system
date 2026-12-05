@@ -26,9 +26,9 @@
  * the module object, and each named export is a story — so the set,
  * the titles, the themes, and the retirement are all checked on
  * the exact modules Storybook loads. The fixture rule is checked
- * on the built fixtures module's VALUES: no exported datum may
+ * on the built fixtures modules' VALUES: no exported datum may
  * carry a network URL or a Date instance. (The former source-text
- * ban on `fetch(` / `Date.now` call sites in fixtures.ts is not
+ * ban on `fetch(` / `Date.now` call sites in the fixtures is not
  * runtime-observable from the module's values and is deleted;
  * a fixture that fetched or clock-read at module scope would
  * still surface here as a load failure or a non-static value.)
@@ -36,6 +36,7 @@
 import "./registerSvgStub.js";
 import "./registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -98,11 +99,19 @@ void test("the retired RecipesBrowse and SharedWithMe demos stay retired (#185)"
 });
 
 void test("page fixtures are static data: no network URLs, no Date values", async () => {
-  const fixtures = (await import(
-    pathToFileURL(join(pagesDist, "shared", "fixtures.js")).href
-  )) as Record<string, unknown>;
+  const fixtures: Record<string, unknown> = {};
+  for (const file of readdirSync(join(pagesDist, "shared", "fixtures"))) {
+    if (!file.endsWith(".js")) continue;
+    Object.assign(
+      fixtures,
+      (await import(pathToFileURL(join(pagesDist, "shared", "fixtures", file)).href)) as Record<
+        string,
+        unknown
+      >,
+    );
+  }
   const exportNames = Object.keys(fixtures);
-  assert.ok(exportNames.length > 0, "the built fixtures module exports data");
+  assert.ok(exportNames.length > 0, "the built fixtures modules export data");
   const seen = new Set<unknown>();
   const visit = (value: unknown, path: string): void => {
     if (typeof value === "string") {

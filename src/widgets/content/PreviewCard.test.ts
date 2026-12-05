@@ -38,7 +38,7 @@ void test("PreviewCardProps is a type-only export from the built components barr
 void test("the frame is the fixed gray3 border on the surface fill, not Card's theme border", () => {
   assert.match(code, /borderColor=\{tokens\.colors\.gray\.gray3\}/);
   assert.match(code, /backgroundColor="\$surface"/);
-  assert.match(code, /borderRadius=\{tokens\.radii\.lg\}/);
+  assert.match(code, /borderRadius="\$radiusLg"/);
   assert.ok(!/interface\s/.test(code), "type aliases only");
 });
 

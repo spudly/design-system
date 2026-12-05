@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { SubmissionsReadout, useAuthFormDemo } from "../../views/eciperay/authFormStory.js";
-import { eciperayFooterFixture } from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { SignInPage } from "./SignInPage.js";
 

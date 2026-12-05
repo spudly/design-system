@@ -140,7 +140,7 @@ export function MediaRow({
     <View
       width="$16"
       height="$16"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusImageSm"
       backgroundColor={tokens.colors.gray.gray2}
     />
   );
