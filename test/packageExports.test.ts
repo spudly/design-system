@@ -16,9 +16,13 @@
  *    `createTamaguiConfig` from the Tamagui config module.
  *    (#438's final major removed the former `ChunkErrorBoundary`
  *    root export; the boundary is an internal view now.)
- *    (#671, 2026-11-16, adds Stephen's minimal named exception:
- *    `RecipeIngredientRowView` and `RecipeInstructionRowView`
- *    plus their prop types, for native sortable lists.)
+ *    (#1046, 2026-12-05, removes the #671/#982/#983 view
+ *    exceptions — `RecipeIngredientRowView`,
+ *    `RecipeInstructionRowView`, `SwipeShellView`, and
+ *    `DragActivatorView` plus their prop types — after a
+ *    host-usage audit found no consumers; the views are
+ *    internal now. `FeedbackBubbleView` (#876) is the one
+ *    remaining view exception.)
  * 3. Nothing else is on the public surface: no other widget
  *    components, no icons, no composite (form) components, and
  *    no Storybook config factories or other
@@ -135,36 +139,11 @@ const restoredByModule: [string, string[]][] = [
     "./voice/index.js",
     ["VoiceProvider", "useVoice", "Voice", "VoiceFormatter", "VoiceProviderProps"],
   ],
-  // #671 (2026-11-16): Stephen's minimal named exception to the
-  // #298 pages-only rule — exactly these two sortable row views
-  // and their prop types, so native hosts can compose them.
-  [
-    "./views/eciperay/RecipeIngredientRowView.js",
-    ["RecipeIngredientRowView", "RecipeIngredientRowViewProps"],
-  ],
-  [
-    "./views/eciperay/RecipeInstructionRowView.js",
-    ["RecipeInstructionRowView", "RecipeInstructionRowViewProps"],
-  ],
   // #876 (2026-11-26): Stephen's approved plan adds the same kind
   // of minimal named exception for the floating feedback surface —
   // exactly this view and its prop type, so hosts can compose the
   // bubble + panel around their own feedback form.
   ["./views/shared/FeedbackBubbleView.js", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
-  // #982 (2026-12-03): the same kind of minimal named exception
-  // for the flex-fill swipe shell — exactly this view and its
-  // prop type, so hosts compose full-screen swipe surfaces
-  // without a host View carrying an inline flex style.
-  ["./views/shared/SwipeShellView.js", ["SwipeShellView", "SwipeShellViewProps"]],
-  // #983 (2026-12-04): the same kind of minimal named exception
-  // for the drag-activator surface — exactly this view and its
-  // prop types, so hosts compose the activator button their
-  // drag container activates without a hand-built host button
-  // carrying inline drag-state styles.
-  [
-    "./views/eciperay/DragActivatorView.js",
-    ["DragActivatorView", "DragActivatorViewProps", "DragActivatorHostProps"],
-  ],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -204,13 +183,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./themes/index.js",
         "./tamagui.config.js",
         "./voice/index.js",
-        "./views/eciperay/RecipeIngredientRowView.js",
-        "./views/eciperay/RecipeInstructionRowView.js",
         "./views/shared/FeedbackBubbleView.js",
-        "./views/shared/SwipeShellView.js",
-        "./views/eciperay/DragActivatorView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, and the #876 feedback-bubble module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -228,11 +203,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "createTamaguiConfig",
             "VoiceProvider",
             "useVoice",
-            "RecipeIngredientRowView",
-            "RecipeInstructionRowView",
             "FeedbackBubbleView",
-            "SwipeShellView",
-            "DragActivatorView",
           ])
         : restoredNames;
     assert.deepEqual(
@@ -293,6 +264,16 @@ void test("no other widget, icon, token, theme, or config name is on the public 
     "ChunkErrorBoundary",
     "ChunkErrorBoundaryProps",
     "ChunkErrorBoundaryState",
+    // #1046: the four dead view exceptions are internal now.
+    "RecipeIngredientRowView",
+    "RecipeIngredientRowViewProps",
+    "RecipeInstructionRowView",
+    "RecipeInstructionRowViewProps",
+    "SwipeShellView",
+    "SwipeShellViewProps",
+    "DragActivatorView",
+    "DragActivatorViewProps",
+    "DragActivatorHostProps",
     "Button",
     "Alert",
     "Dialog",

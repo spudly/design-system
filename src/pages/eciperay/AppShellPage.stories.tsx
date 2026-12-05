@@ -5,11 +5,9 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Card } from "../../widgets/layout/Card.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
-import {
-  eciperayFooterFixture,
-  eciperayInstallBannerFixture,
-  shellConsentBannerFixture,
-} from "../shared/fixtures.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { eciperayInstallBannerFixture } from "../shared/fixtures/eciperayInstallBannerFixture.js";
+import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBannerFixture.js";
 
 import { AppShellPage, type AppShellPageNavItem, type AppShellPageProps } from "./AppShellPage.js";
 

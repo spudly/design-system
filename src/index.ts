@@ -37,31 +37,32 @@
  * so the provider and slot types are part of the published surface.
  *
  * #671 (2026-11-16, Stephen's Option A decision on eciperay #555)
- * adds a minimal, named exception to the #298 pages-only rule:
- * `RecipeIngredientRowView` and `RecipeInstructionRowView` (plus
- * their prop types) are exported from the package root so a native
- * host can compose sortable ingredient/instruction rows the way
- * the web host does. No other view or widget is exported.
+ * added a minimal, named exception to the #298 pages-only rule:
+ * the two sortable row views (plus their prop types) were
+ * exported from the package root so a native host could compose
+ * sortable ingredient/instruction rows the way the web host does.
  *
  * #876 (2026-11-26, approved plan) adds one more named exception
  * of the same kind: `FeedbackBubbleView` (plus its prop type),
  * the floating feedback bubble + panel a host composes around
  * its own feedback form.
  *
- * #982 (2026-12-03) adds the same kind of named exception:
- * `SwipeShellView` (plus its prop type), the flex-fill swipe
- * shell a host composes around a full-screen page so the
- * page's responder/swipe handlers ride a DS-owned frame
- * instead of a host View with an inline flex style.
+ * #982 (2026-12-03) added the same kind of named exception:
+ * the flex-fill swipe shell view (plus its prop type) a host
+ * composed around a full-screen page.
  *
- * #983 (2026-12-04) adds the same kind of named exception:
- * `DragActivatorView` (plus its prop types), the drag-
- * activator button a host's drag container activates, so
- * the activator's button reset, grab cursor, grip
- * centering, and touch-action — and the drag state's
- * transform / transition / opacity, which cross as
- * semantic props — are DS-owned instead of host inline
- * styles on a hand-built activator button.
+ * #983 (2026-12-04) added the same kind of named exception:
+ * the drag-activator view (plus its prop types), the drag-
+ * activator button a host's drag container activated.
+ *
+ * #1046 (2026-12-05) removes the #671, #982, and #983
+ * exceptions: a host-usage audit found no consumer of any of
+ * the four views those issues exported in either host —
+ * the drag-and-drop and sortable surfaces are composed
+ * inside DS pages now. The four views stay in the repo as
+ * internal building blocks (src/views/); only the published
+ * surface shrinks. `FeedbackBubbleView` is the one remaining
+ * view exception, until its pages-level composition lands.
  *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
@@ -87,23 +88,6 @@ export type { Theme, SemanticColors, EciperayTheme, MemorizeTheme } from "./them
 export { createTamaguiConfig } from "./tamagui.config.js";
 export { VoiceProvider, useVoice, type Voice, type VoiceFormatter, type VoiceProviderProps } from "./voice/index.js";
 export {
-  RecipeIngredientRowView,
-  type RecipeIngredientRowViewProps,
-} from "./views/eciperay/RecipeIngredientRowView.js";
-export {
-  RecipeInstructionRowView,
-  type RecipeInstructionRowViewProps,
-} from "./views/eciperay/RecipeInstructionRowView.js";
-export {
   FeedbackBubbleView,
   type FeedbackBubbleViewProps,
 } from "./views/shared/FeedbackBubbleView.js";
-export {
-  SwipeShellView,
-  type SwipeShellViewProps,
-} from "./views/shared/SwipeShellView.js";
-export {
-  DragActivatorView,
-  type DragActivatorViewProps,
-  type DragActivatorHostProps,
-} from "./views/eciperay/DragActivatorView.js";

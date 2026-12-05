@@ -1,6 +1,5 @@
 import { View } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 
 import { SkeletonBone } from "./SkeletonClock.js";
 
@@ -88,7 +87,7 @@ export function TextSkeleton({ lines = 1, size = "md" }: TextSkeletonProps) {
                 : (LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "100%")
             }
             height={bone}
-            borderRadius={tokens.radii.md}
+            borderRadius="$radiusMd"
           />
         </View>
       ))}

@@ -147,7 +147,7 @@ function loadRuntime(): Promise<Runtime> {
       (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     const { RecipeDetailPage } =
       (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
-    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures.js")) as Record<
+    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<
       string,
       unknown
     >;

@@ -42,7 +42,8 @@
         "react-native-web",
         "storybook",
         "tsx",
-        "typescript7"
+        "typescript7",
+        "sharp"
       ],
       "ignoreBinaries": [
         "changeset",

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
-import { nutritionGoalsFixture } from "../../pages/shared/fixtures.js";
+import { nutritionGoalsFixture } from "../../pages/shared/fixtures/nutritionGoalsFixture.js";
 import { StoryFrame } from "../shared/storyFrame.js";
 
 import { NutritionGoalsForm } from "./NutritionGoalsForm.js";

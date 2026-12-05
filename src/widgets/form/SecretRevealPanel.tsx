@@ -21,7 +21,7 @@ function SecretBox({ children }: { children: ReactNode }) {
       backgroundColor="$surface"
       borderWidth={1}
       borderColor="$borderColor"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       p="m"
     >
       {children}

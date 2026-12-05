@@ -38,7 +38,7 @@
  * pin: a storyLinks.ts that imported react-native could not
  * load here), and the premise — fixtures still pass
  * root-relative hrefs — is asserted on the built fixtures
- * module's data.
+ * modules' data.
  *
  * Deleted in the conversion (not runtime-observable):
  * - The storyLinks.ts source pins (export shapes, the
@@ -60,6 +60,7 @@
  *   is pinned below against the built fixtures.
  */
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -85,7 +86,14 @@ function loadStoryLinks(): Promise<StoryLinksModule> {
 }
 
 void test("premise: the built fixtures still pass root-relative hrefs (#300)", async () => {
-  const fixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+  const fixtures: Record<string, unknown> = {};
+  for (const file of readdirSync(join(root, "dist", "pages", "shared", "fixtures"))) {
+    if (!file.endsWith(".js")) continue;
+    Object.assign(
+      fixtures,
+      (await import(`../dist/pages/shared/fixtures/${file}`)) as Record<string, unknown>,
+    );
+  }
   const hrefs: string[] = [];
   const walk = (node: unknown): void => {
     if (node === null || typeof node !== "object") return;

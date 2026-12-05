@@ -77,8 +77,8 @@ void test("the touch sheet wraps its contents in a Sheet.Container panel (#995)"
 void test("the sheet container carries the DS surface treatment (#995)", () => {
   assert.match(widget, /backgroundColor: "\$surface"/);
   assert.match(widget, /borderColor: "\$borderColor"/);
-  assert.match(widget, /borderTopLeftRadius: tokens\.radii\.lg/);
-  assert.match(widget, /borderTopRightRadius: tokens\.radii\.lg/);
+  assert.match(widget, /borderTopLeftRadius: "\$radiusLg"/);
+  assert.match(widget, /borderTopRightRadius: "\$radiusLg"/);
 });
 void test("the sheet fits its content instead of snapping to a fixed height (#995)", () => {
   assert.match(widget, /snapPointsMode="fit"/);

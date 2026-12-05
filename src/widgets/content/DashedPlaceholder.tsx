@@ -20,7 +20,7 @@ export function DashedPlaceholder({ children }: DashedPlaceholderProps) {
     <Col
       center
       overflow="hidden"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       borderWidth={2}
       borderStyle="dashed"
       borderColor={tokens.colors.gray.gray4}

@@ -1,4 +1,3 @@
-import { tokens } from "../../tokens/index.js";
 
 import { SkeletonBone } from "./SkeletonClock.js";
 
@@ -27,7 +26,7 @@ export function BoxSkeleton({ width = "100%", height = 120, aspectRatio }: BoxSk
     <SkeletonBone
       width={width}
       {...(aspectRatio === undefined ? { height } : { aspectRatio })}
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
     />
   );
 }

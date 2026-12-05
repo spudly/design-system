@@ -3,11 +3,15 @@
  * swipe shell for full-screen pages — the surface eciperay's
  * cooking mode hand-built as a host View with an inline
  * flex: 1 style forwarding responder handlers, kept alive by
- * a per-file no-page-styling override. The DS surface is a
- * named exception to the pages-only rule (the #671 / #876
- * form): the view and its prop type are exported from the
- * package root so the host mounts the shell from @spudly/ui
- * and deletes the inline style and its override.
+ * a per-file no-page-styling override. The DS surface was
+ * a named exception to the pages-only rule (the #671 / #876
+ * form): the view and its prop type were exported from the
+ * package root so the host could mount the shell from
+ * @spudly/ui. #1046 removed that root export after a
+ * host-usage audit found no consumers — the swipe surfaces
+ * are composed inside DS pages now, so the view is an
+ * internal building block reached through the views barrel
+ * only.
  *
  * Source scans, like the other view contract tests: the
  * invariant is a per-file property of the source, and the
@@ -77,13 +81,13 @@ void test("the shell claims the responder only while a handler is supplied, and 
   );
 });
 
-void test("the view is exported from the views barrel and the package root (#982)", () => {
+void test("the view is exported from the views barrel only — the #982 root exception is removed (#1046)", () => {
   assert.match(viewsBarrel, /SwipeShellView/, "the views barrel exports the shell");
   assert.match(viewsBarrel, /type SwipeShellViewProps/, "the views barrel exports its prop type");
-  assert.match(
+  assert.doesNotMatch(
     root,
-    /SwipeShellView,\s+type SwipeShellViewProps,\s+\} from "\.\/views\/shared\/SwipeShellView\.js";/,
-    "the package root re-exports the shell and its prop type as the #982 named exception",
+    /SwipeShellView/,
+    "the package root no longer exports the shell or its prop type",
   );
 });
 

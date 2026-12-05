@@ -95,7 +95,7 @@ export function Snackbar({
       backgroundColor="$surface"
       borderWidth={1}
       borderColor="$borderColor"
-      borderRadius={tokens.radii.xl}
+      borderRadius="$radiusXl"
       p="l"
       shadowColor={tokens.shadows.md.shadowColor}
       shadowOffset={tokens.shadows.md.shadowOffset}

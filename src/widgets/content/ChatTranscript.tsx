@@ -42,7 +42,7 @@ export function ChatTranscript({ messages }: ChatTranscriptProps) {
           }
         >
           <Col
-            borderRadius={tokens.radii.md}
+            borderRadius="$radiusMd"
             backgroundColor={message.own ? tokens.colors.gray.gray2 : "$primarySubtle"}
             p="m"
           >

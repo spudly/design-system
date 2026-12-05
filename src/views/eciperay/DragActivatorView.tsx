@@ -15,6 +15,7 @@ import { Center } from "../../widgets/layout/Center.js";
  * host spreads what its library gives it and this view
  * forwards it untouched. Behavior stays host-side; only
  * the surface is the DS's.
+ * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export type DragActivatorHostProps = Record<string, unknown>;
 

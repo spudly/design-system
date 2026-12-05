@@ -24,7 +24,7 @@ function ToastCard(props: ColProps) {
       backgroundColor="$surface"
       borderWidth={1}
       borderColor="$borderColor"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       p="m"
       gap="xs"
       minWidth={200}

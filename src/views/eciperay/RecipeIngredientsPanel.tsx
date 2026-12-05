@@ -135,7 +135,7 @@ const LOADING_INGREDIENTS: RecipeIngredientsPanelIngredient[] = [
 function SubstitutionsSkeleton({ entries }: { entries: number }) {
   const count = Math.max(1, entries);
   return (
-    <Col borderRadius={tokens.radii.lg} backgroundColor="$primarySubtle" p="l">
+    <Col borderRadius="$radiusLg" backgroundColor="$primarySubtle" p="l">
       <View width={110}>
         <TextSkeleton size="sm" lines={1} />
       </View>

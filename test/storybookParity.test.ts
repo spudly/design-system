@@ -95,7 +95,7 @@
  *   `adminNav` prop), exercised through both admin pages' stories.
  *   Same rule as BoundedList: export of the component means a story
  *   decision is required.
- * - src/pages/shared/fixtures.ts — static story fixtures, not a component.
+ * - src/pages/shared/fixtures/ — static story fixtures, not components.
  */
 import "./registerSvgStub.js";
 import "./registerReactNativeWideStub.js";
@@ -434,7 +434,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   const index = readBuilt("dist/pages/index.d.ts");
   // Internal files with no story of their own (see header):
   // BoundedList is scaffolding exercised through the page stories;
-  // fixtures.ts is data; useCatalogPagination.ts is the shared hook
+  // the fixtures/ directory is data; useCatalogPagination.ts is the shared hook
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
   // recipeFormStory.ts is the shared recipe-form story hook
   // (#979 tranche 2) exercised through the EditRecipePage and
@@ -453,7 +453,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "recipeFormStory.js",
     "mealFormStory.js",
     "AdminSectionNav.js",
-    "fixtures.js",
     "useCatalogPagination.js",
     "index.js",
   ]);
@@ -475,6 +474,9 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
       // The colocated Android VR baselines (#530), pinned by
       // test/visualRegressionScope.test.ts.
       if (entry.name === "__snapshots__") continue;
+      // The fixtures directory (#1045) holds the per-fixture data
+      // modules — data, not page components with stories.
+      if (host === "shared" && entry.name === "fixtures") continue;
       assert.ok(entry.isFile(), `dist/pages/${host}/${entry.name}: unexpected directory`);
       if (isParitySkippable(entry.name, exceptions)) continue;
       assert.ok(
