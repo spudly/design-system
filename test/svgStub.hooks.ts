@@ -5,6 +5,9 @@
  * (SelectField's native branch imports it via
  * src/widgets/form/nativePicker.ts, #991/#1014 — the package's
  * other entries reach the same unparseable react-native chain).
+ * Any `.jpg` specifier redirects to the story-image stub: built
+ * story modules import the committed story images (#1047), which
+ * Node can neither resolve from dist nor parse as a module.
  * Registered by
  * ./registerSvgStub.ts; see that file for why this exists (#250).
  */
@@ -17,6 +20,10 @@ const stubUrl = pathToFileURL(
 
 const pickerStubUrl = pathToFileURL(
   join(dirname(fileURLToPath(import.meta.url)), "stubs", "reactNativePicker.ts"),
+).href;
+
+const storyImageStubUrl = pathToFileURL(
+  join(dirname(fileURLToPath(import.meta.url)), "stubs", "storyImage.ts"),
 ).href;
 
 type NextResolve = (
@@ -37,6 +44,9 @@ export function resolve(
     specifier === "@react-native-picker/picker/dist/module/index.js"
   ) {
     return Promise.resolve({ shortCircuit: true, url: pickerStubUrl });
+  }
+  if (specifier.endsWith(".jpg")) {
+    return Promise.resolve({ shortCircuit: true, url: storyImageStubUrl });
   }
   return nextResolve(specifier, context);
 }
