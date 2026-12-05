@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
-import { exportPickerFixture } from "../../pages/shared/fixtures.js";
+import { exportPickerFixture } from "../../pages/shared/fixtures/exportPickerFixture.js";
 import { StoryFrame } from "../shared/storyFrame.js";
 
 import { TransferRecipesView } from "./TransferRecipesView.js";

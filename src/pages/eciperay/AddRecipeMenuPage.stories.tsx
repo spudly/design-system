@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { addRecipeMenuFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { addRecipeMenuFixture } from "../shared/fixtures/addRecipeMenuFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { AddRecipeMenuPage } from "./AddRecipeMenuPage.js";
 

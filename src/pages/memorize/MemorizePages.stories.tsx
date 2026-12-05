@@ -15,11 +15,13 @@ import { Text } from "../../widgets/data/Text.js";
 import { VerseText } from "../../widgets/data/VerseText.js";
 import { tokens } from "../../tokens/index.js";
 import { PageFrame } from "../../widgets/layout/PageFrame.js";
-import { passageFixture, progressFixtures, verseListFixtures } from "../shared/fixtures.js";
+import { passageFixture } from "../shared/fixtures/passageFixture.js";
+import { progressFixtures } from "../shared/fixtures/progressFixtures.js";
+import { verseListFixtures } from "../shared/fixtures/verseListFixtures.js";
 
 /**
  * Full-page demo stories for Memorize's core screens (#44), composed
- * from @spudly/ui components with the static fixtures in ./fixtures.ts.
+ * from @spudly/ui components with the static fixtures in ../shared/fixtures/.
  * Every story pins the Quiet Dawn theme, Memorize's brand, via its
  * Storybook global.
  */

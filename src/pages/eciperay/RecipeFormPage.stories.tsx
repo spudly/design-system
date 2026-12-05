@@ -7,7 +7,8 @@ import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientL
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
-import { recipeFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
 

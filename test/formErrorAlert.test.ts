@@ -177,7 +177,16 @@ for (const { name, props } of PAGE_CASES) {
 }
 
 void test("AiSessionPage renders its error through Alert in both branches", async () => {
-  const fixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+  const fixtures = {
+    ...((await import("../dist/pages/shared/fixtures/aiSessionGenerateConfigFixture.js")) as Record<
+      string,
+      unknown
+    >),
+    ...((await import("../dist/pages/shared/fixtures/aiSessionPlanningFixture.js")) as Record<
+      string,
+      unknown
+    >),
+  };
   const base: Record<string, unknown> = {
     config: fixtures.aiSessionGenerateConfigFixture,
     ...ERR_P,

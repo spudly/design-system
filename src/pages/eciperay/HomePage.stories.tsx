@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { homeFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { homeFixture } from "../shared/fixtures/homeFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
 
 import { HomePage } from "./HomePage.js";
