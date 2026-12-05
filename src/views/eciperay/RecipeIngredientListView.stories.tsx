@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { hostDragHandleProps, panelStory, useListStoryRows } from "./recipeListStory.js";
-import { RecipeIngredientListView, type RecipeIngredientRow } from "./RecipeIngredientListView.js";
+import {
+  RecipeIngredientListView,
+  type RecipeIngredientField,
+  type RecipeIngredientRow,
+} from "./RecipeIngredientListView.js";
 
 const meta: Meta<typeof RecipeIngredientListView> = {
   title: "Views/Eciperay/RecipeIngredientListView",
@@ -34,7 +38,7 @@ function Harness({
   return (
     <RecipeIngredientListView
       rows={rows}
-      onFieldChange={(key, field, value) => {
+      onFieldChange={(key: string, field: RecipeIngredientField, value: string) => {
         patchRow(key, { [field]: value });
       }}
       onRemove={onRemove}
