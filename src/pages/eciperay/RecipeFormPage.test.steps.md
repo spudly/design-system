@@ -23,14 +23,23 @@ Default, NoSelection, SaveError. Open in
    Description with its "Generate" action, the Servings
    / Prep / Cook fields in one equal-width EqualColumns row,
    image, Source URL, the selectable Tag badges, the
-   Ingredients and Instructions slots, and the
+   Ingredients and Instructions slots, the Tips editor
+   section (three tips, each with its field and Move up /
+   Move down / Remove actions, the first tip's Move up and
+   the last tip's Move down disabled, and the + Add action
+   in the section's label row), and the
    full-width Create Recipe button, evenly spaced in one
    scrolling form. On web, clicking a field label (Title,
    Description, Servings, Prep, Cook, Source URL) focuses its
    input.
 2. ContentLocked: the lock notice renders in place of the
    Ingredients and Instructions slots — the slots disappear —
-   while the scalar fields and tags remain editable.
+   and the Tips editor disappears with them, while the scalar
+   fields and tags remain editable. In Default, typing in a
+   tip field updates only that tip, Move up / Move down swap
+   it with its neighbor, Remove drops it, and + Add appends
+   an empty tip; in Empty, the Tips section shows "No tips
+   yet" with its + Add action staying.
 3. VersionDiff: the ingredients and instructions changed-list
    banners render above their slots with Revert actions, and
    changed fields carry their revert actions beside the labels.

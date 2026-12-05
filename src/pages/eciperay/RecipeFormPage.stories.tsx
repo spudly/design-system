@@ -5,6 +5,10 @@ import { View } from "tamagui";
 
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
+import type {
+  RecipeTipMoveDirection,
+  RecipeTipRow,
+} from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
@@ -45,6 +49,12 @@ const ingredientRows: RecipeIngredientRow[] = [
   { key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" },
   { key: "garlic", quantity: "4", unit: "", name: "Garlic cloves" },
   { key: "cream", quantity: "1", unit: "cup", name: "Heavy cream" },
+];
+
+const tipRows: RecipeTipRow[] = [
+  { key: "rest", text: "Let the chicken rest 5 minutes before slicing." },
+  { key: "cream", text: "Warm the cream before adding it so the sauce stays silky." },
+  { key: "plates", text: "Warm the plates before serving." },
 ];
 
 const instructionRows: RecipeInstructionRow[] = [
@@ -98,6 +108,8 @@ function FormHarness({
   // current row count would reuse a removed row's key on a later add.
   const addedIngredientCount = useRef(0);
   const addedInstructionCount = useRef(0);
+  const addedTipCount = useRef(0);
+  const [tips, setTips] = useState<RecipeTipRow[]>(empty ? [] : tipRows);
   const [instructions, setInstructions] = useState<RecipeInstructionRow[]>(
     empty ? [] : instructionRows,
   );
@@ -169,6 +181,36 @@ function FormHarness({
           ]);
         },
         renderDragHandle: (_row, index, grip) => dragHandle(`Reorder step ${index + 1}`, grip),
+      }}
+      tips={{
+        rows: tips,
+        onTextChange: (key, value) => {
+          setTips((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
+        },
+        onMove: (key, direction: RecipeTipMoveDirection) => {
+          setTips((prev) => {
+            const at = prev.findIndex((r) => r.key === key);
+            const swapWith = direction === "up" ? at - 1 : at + 1;
+            if (at === -1 || swapWith < 0 || swapWith >= prev.length) {
+              return prev;
+            }
+            const next = [...prev];
+            const [moved] = next.splice(at, 1);
+            if (moved) {
+              next.splice(swapWith, 0, moved);
+            }
+            return next;
+          });
+        },
+        onRemove: (key) => {
+          setTips((prev) => prev.filter((r) => r.key !== key));
+        },
+        onAdd: () => {
+          setTips((prev) => [
+            ...prev,
+            { key: `added-tip-${(addedTipCount.current += 1)}`, text: "" },
+          ]);
+        },
       }}
       submitLabel={submitLabel}
       onSubmit={noop}
