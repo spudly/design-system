@@ -203,7 +203,7 @@ export function HomePage({
             <Col>
               {recipes.map((recipe) => {
                 const accessory =
-                  cookLogForm && cookLogForm.recipeId === recipe.id ? (
+                  cookLogForm?.recipeId === recipe.id ? (
                     <RatingForm
                       variant="light"
                       onSubmit={cookLogForm.onSubmit}
