@@ -13,7 +13,7 @@ export type RuleContext = {
   }) => void;
 };
 
-export type AstKey = {
+type AstKey = {
   type: string;
   name?: string;
   value?: string | number | boolean | null;
@@ -26,7 +26,7 @@ export type AstProperty = {
   value: AstExpression;
 };
 
-export type AstSpread = { type: "SpreadElement"; argument: AstExpression };
+type AstSpread = { type: "SpreadElement"; argument: AstExpression };
 
 export type AstObject = {
   type: "ObjectExpression";

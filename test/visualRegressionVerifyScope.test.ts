@@ -153,6 +153,8 @@ void test("the CLI rejects an omitted --capture-total instead of reading it as 0
     execFileSync(
       "node",
       [
+        "--import",
+        "tsx",
         join(repoRoot, "tools/visualRegression/verifyScope.ts"),
         "--baselines",
         "baselines",
@@ -175,6 +177,8 @@ void test("the CLI rejects a --capture-total flag with no operand", () => {
     execFileSync(
       "node",
       [
+        "--import",
+        "tsx",
         join(repoRoot, "tools/visualRegression/verifyScope.ts"),
         "--baselines",
         "baselines",
