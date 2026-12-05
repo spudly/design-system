@@ -127,12 +127,13 @@ const phoneWidthArgs = {
 };
 
 /**
- * Phone width (#564): the 6-item signed-in nav inside a 390px
- * frame — the nav list shrinks and wraps within the bar, so
- * every link (Profile included) stays fully visible and the
- * page gains no horizontal scroll. The story renders
- * full-bleed (phoneWidthFrame) so the preview's own padding
- * cannot push the fixed frame past the viewport.
+ * Phone width (#564, #1066): the 6-item signed-in nav inside a
+ * 390px frame — the bar stays on ONE row: the brand drops its
+ * wordmark (mark only) and the nav renders icon-only, so every
+ * link (Profile included) stays fully visible and the page
+ * gains no horizontal scroll. The story renders full-bleed
+ * (phoneWidthFrame) so the preview's own padding cannot push
+ * the fixed frame past the viewport.
  */
 export const PhoneWidthNav: Story = {
   parameters: { layout: "fullscreen", phoneWidthFrame: true },
@@ -157,4 +158,31 @@ export const PhoneWidthNav430: Story = {
     ),
   ],
   args: phoneWidthArgs,
+};
+
+/**
+ * Phone width with header search (#1066): the same single
+ * icon-only row, with the search collapsed to its search-icon
+ * trigger beside the nav. Tapping the trigger expands the
+ * field across the whole bar; blurring it collapses it back.
+ */
+export const PhoneWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={390}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: {
+    ...phoneWidthArgs,
+    search: {
+      label: "Search recipes",
+      placeholder: "Search recipes",
+      value: "",
+      onValueChange: () => { /* noop */ },
+      onSubmit: () => { /* noop */ },
+    },
+  },
 };

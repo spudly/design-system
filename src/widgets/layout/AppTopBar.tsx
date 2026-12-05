@@ -1,5 +1,7 @@
 /* eslint-disable max-lines -- single cohesive layout component (brand, search, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
+import { useEffect, useRef, useState } from "react";
 import { Anchor, isWeb, styled, useTheme } from "tamagui";
+import type { TamaguiElement } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
@@ -70,6 +72,22 @@ import { Col } from "./Col.js";
  * actions inside a search landmark (web `role="search"`).
  * Submit is a callback under #248's dynamic-destination
  * exemption — the destination is built from the typed term.
+ *
+ * Mobile layout (#1066): the bar measures its own laid-out
+ * width (the Dropdown onLayout precedent — the DS Tamagui
+ * config defines no width breakpoints, and a widget may not
+ * read the window through react-native) and below
+ * APP_TOP_BAR_MOBILE_BREAKPOINT switches to its mobile form:
+ * the whole bar is ONE row that never wraps, the brand drops
+ * its wordmark (the graphic mark stays; a brand with no mark
+ * keeps its wordmark), nav items render icon-only (their
+ * labels stay their accessible names), and the search
+ * collapses to a search-icon trigger. Tapping the trigger
+ * expands the field as an overlay across the full bar —
+ * covering the brand, nav, and actions — focused on open;
+ * on blur it collapses back to the icon. The expansion state
+ * is the bar's own; the host's search data contract is
+ * unchanged. Desktop rendering is exactly as before.
  */
 
 type AppTopBarBrand = {
@@ -341,6 +359,15 @@ const StyledNavLink = styled(Anchor, {
         fontWeight: tokens.typography.fontWeight.regular,
       },
     },
+    // Icon-only (#1066): the mobile item keeps its 44px touch
+    // height but narrows its horizontal padding, so the whole
+    // icon row fits a phone-width bar without overflowing into
+    // the search trigger and actions beside it.
+    iconOnly: {
+      true: {
+        paddingHorizontal: tokens.spacing[1],
+      },
+    },
   } as const,
 });
 
@@ -380,20 +407,28 @@ function NavItem({
   item,
   active,
   glyphInks,
+  iconOnly,
 }: {
   item: AppTopBarNavItem;
   active: boolean;
   glyphInks: { active: string; inactive: string };
+  iconOnly: boolean;
 }) {
   const Glyph = item.kind === undefined ? undefined : iconsByName[navItemIconsByKind[item.kind]];
   const glyph = Glyph ? (
     <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />
   ) : null;
+  // Icon-only (#1066) hides the visible label; the label stays
+  // the item's accessible name on both platforms. An item with
+  // no glyph keeps its label — icon-only must never leave a
+  // link with nothing visible.
+  const showLabel = !iconOnly || glyph === null;
   if (isWeb) {
     return (
       <StyledNavLink
         href={item.href}
         active={active}
+        iconOnly={iconOnly}
         cursor="web:pointer"
         {...platformAccessibilityProps({
           accessibilityRole: "link",
@@ -403,16 +438,18 @@ function NavItem({
       >
         <Col center middle gap="xs">
           {glyph}
-          <Text
-            style={{
-              color: active ? "$onPrimary" : "$textMuted",
-              fontWeight: active
-                ? tokens.typography.fontWeight.semibold
-                : tokens.typography.fontWeight.regular,
-            }}
-          >
-            {item.label}
-          </Text>
+          {showLabel ? (
+            <Text
+              style={{
+                color: active ? "$onPrimary" : "$textMuted",
+                fontWeight: active
+                  ? tokens.typography.fontWeight.semibold
+                  : tokens.typography.fontWeight.regular,
+              }}
+            >
+              {item.label}
+            </Text>
+          ) : null}
         </Col>
       </StyledNavLink>
     );
@@ -427,7 +464,7 @@ function NavItem({
       middle
       center
       gap="s"
-      px="m"
+      px={iconOnly ? "xs" : "m"}
       py="s"
       minHeight={44}
       borderRadius="$radiusMd"
@@ -435,18 +472,20 @@ function NavItem({
       {...(active ? { backgroundColor: "$primary" } : null)}
     >
       {glyph}
-      <Text
-        accessible={false}
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          color: active ? "$onPrimary" : "$textMuted",
-          fontWeight: active
-            ? tokens.typography.fontWeight.semibold
-            : tokens.typography.fontWeight.regular,
-        }}
-      >
-        {item.label}
-      </Text>
+      {showLabel ? (
+        <Text
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            color: active ? "$onPrimary" : "$textMuted",
+            fontWeight: active
+              ? tokens.typography.fontWeight.semibold
+              : tokens.typography.fontWeight.regular,
+          }}
+        >
+          {item.label}
+        </Text>
+      ) : null}
       <LinkOverlay
         href={item.href}
         accessibilityRole="link"
@@ -456,6 +495,14 @@ function NavItem({
     </Row>
   );
 }
+
+/**
+ * The bar width at or below which the mobile layout (#1066)
+ * engages — the BigFooter named mobile breakpoint (#410): at
+ * 640px and below the labeled desktop composition cannot fit
+ * one row, so the bar switches form instead of wrapping.
+ */
+const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
 
 /** The shared top bar: brand, nav links, optional header search, and header actions. */
 export function AppTopBar({
@@ -467,6 +514,31 @@ export function AppTopBar({
   actions,
 }: AppTopBarProps) {
   const glyphInks = useNavGlyphInks();
+  const [barWidth, setBarWidth] = useState(0);
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const searchInputRef = useRef<TamaguiElement>(null);
+  const isMobile = barWidth > 0 && barWidth <= APP_TOP_BAR_MOBILE_BREAKPOINT;
+  const hasSearch = search !== undefined && search !== null;
+  const searchCollapsed = isMobile && hasSearch && !searchExpanded;
+  const hideWordmark = isMobile && brand.mark !== undefined;
+
+  useEffect(() => {
+    if (isMobile && searchExpanded) {
+      const input = searchInputRef.current as { focus?: () => void } | null;
+      input?.focus?.();
+    }
+  }, [isMobile, searchExpanded]);
+
+  const searchFieldProps = {
+    grow: true,
+    value: search?.value ?? "",
+    onChangeText: search?.onValueChange ?? (() => { /* no search supplied */ }),
+    onSubmitEditing: search?.onSubmit ?? (() => { /* no search supplied */ }),
+    ...(search?.searchHelp === undefined ? null : { searchHelp: search.searchHelp }),
+    ...(search?.placeholder === undefined ? null : { placeholder: search.placeholder }),
+    ...platformAccessibilityProps({ accessibilityLabel: search?.label ?? "" }),
+  } as const;
+
   // Desktop content column (#628): the bar's content — brand,
   // nav, search, actions — constrains to the same centered
   // 1200px column as the page body (PageContentColumn), so the
@@ -475,31 +547,38 @@ export function AppTopBar({
   // whole constraint; on native the column is a pass-through.
   return (
     <PageContentColumn>
-      <Row wrap middle gap="m">
+      <Row
+        middle
+        gap={isMobile ? "s" : "m"}
+        position="relative"
+        onLayout={(event) => {
+          setBarWidth(event.nativeEvent.layout.width);
+        }}
+      >
         {brand.href === undefined ? brand.mark === undefined ? (
           <Text variant="heading">{brand.label}</Text>
         ) : (
           <Row middle gap="s">
             <BrandMark mark={brand.mark} size={28} />
-            <Text variant="heading">{brand.label}</Text>
+            {hideWordmark ? null : <Text variant="heading">{brand.label}</Text>}
           </Row>
         ) : (
           <BrandLink
             label={brand.label}
             href={brand.href}
+            hideLabel={hideWordmark}
             {...(brand.mark === undefined ? null : { mark: brand.mark })}
           />
         )}
         {navItems !== undefined && navItems.length > 0 ? (
-          // The nav list (#564): items wrap onto multiple lines
-          // when the bar is narrow instead of overflowing, and
-          // the list shrinks (flexShrink + minWidth 0) so long
-          // labels ellipsize inside their items rather than
-          // pushing the actions off the bar. #746 (Option B):
-          // the geometry is Row props at the use site — no
-          // styled root.
+          // The nav list (#564, #1066): ONE row that never
+          // wraps — the list shrinks (flexShrink + minWidth 0)
+          // so its items stay inside the bar instead of
+          // pushing the actions off it, and below the mobile
+          // breakpoint the items render icon-only so the row
+          // fits. #746 (Option B): the geometry is Row props
+          // at the use site — no styled root.
           <Row
-            wrap
             shrink
             middle
             gap="xs"
@@ -513,26 +592,31 @@ export function AppTopBar({
                 item={item}
                 active={item.id === activeItemId}
                 glyphInks={glyphInks}
+                iconOnly={isMobile}
               />
             ))}
           </Row>
         ) : null}
-        {search !== undefined && search !== null ? (
+        {hasSearch && !isMobile ? (
           <Row grow shrink {...platformAccessibilityProps({ accessibilityRole: "search" })}>
-            <SearchField
-              grow
-              value={search.value}
-              onChangeText={search.onValueChange}
-              onSubmitEditing={search.onSubmit}
-              {...(search.searchHelp === undefined ? null : { searchHelp: search.searchHelp })}
-              {...(search.placeholder === undefined ? null : { placeholder: search.placeholder })}
-              {...platformAccessibilityProps({ accessibilityLabel: search.label })}
+            <SearchField {...searchFieldProps} />
+          </Row>
+        ) : null}
+        {searchCollapsed ? (
+          <Row {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+            <Button
+              ghost
+              icon="search"
+              accessibilityLabel={search.label}
+              onPress={() => {
+                setSearchExpanded(true);
+              }}
             />
           </Row>
         ) : null}
         {actions !== undefined && actions.length > 0 ? (
           // eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption pattern: the auto left margin pushes the actions group to the end of the top-bar row — alignment within a row, not space between items.
-          <Row wrap middle gap="s" marginLeft="auto">
+          <Row middle gap="s" marginLeft="auto">
             {actions.map((action) =>
               action.href === undefined ? (
                 <Button key={action.id} ghost onPress={action.onPress}>
@@ -545,6 +629,25 @@ export function AppTopBar({
               ),
             )}
           </Row>
+        ) : null}
+        {isMobile && searchExpanded && hasSearch ? (
+          <Col
+            middle
+            position="absolute"
+            zIndex={2}
+            backgroundColor="$background"
+            style={{ top: 0, left: 0, right: 0, bottom: 0 }}
+          >
+            <Row grow shrink {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+              <SearchField
+                ref={searchInputRef}
+                {...searchFieldProps}
+                onBlur={() => {
+                  setSearchExpanded(false);
+                }}
+              />
+            </Row>
+          </Col>
         ) : null}
       </Row>
     </PageContentColumn>

@@ -1,17 +1,16 @@
 /**
- * Contract tests for AppTopBar (#564): the nav list must be
- * shrinkable within the bar. The nav list Row declares wrap,
- * but as a flex child of the bar's outer wrapping stack it
- * kept its full intrinsic width without shrink/minWidth,
- * so its own wrap never engaged — at 390px/430px viewports the
- * 6-item nav stayed on one line, the last item (Profile)
- * clipped off-viewport, and the page scrolled sideways.
+ * Contract tests for AppTopBar (#564, #1066): the bar must
+ * fit one row at phone widths. #564's wrap-based fix kept the
+ * nav shrinkable within the bar; #1066 supersedes the wrap:
+ * the bar never wraps, and below its mobile breakpoint it
+ * switches form — icon-only nav, mark-only brand, and a
+ * collapsing search — measured from the bar's own laid-out
+ * width (the Dropdown onLayout precedent), because the DS
+ * Tamagui config defines no width breakpoints.
  *
- * The pin: the nav list Row carries shrink and minWidth 0
- * alongside wrap, and a story renders the 6-item nav inside a
- * 390px frame showing the wrap. #746 (Option B): the nav list
- * and the web item's inner stack are Row/Col rendered at their
- * use sites — no styled roots — so the pins read the use sites.
+ * The pins read the use sites: #746 (Option B) renders the
+ * nav list and the web item's inner stack as Row/Col at their
+ * use sites — no styled roots.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -21,10 +20,40 @@ import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
 const stories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
 
-void test("the nav list can shrink below its intrinsic width so its wrap engages (#564)", () => {
-  // #746: Row's wrap/shrink are flexWrap/flexShrink in the
-  // subset's vocabulary; minWidth rides the passthrough.
-  assert.match(topBar, /<Row\s+wrap\s+shrink\s+middle\s+gap="xs"\s+minWidth=\{0\}/);
+void test("the nav list can shrink below its intrinsic width inside the bar (#564)", () => {
+  // #746: Row's shrink is flexShrink in the subset's
+  // vocabulary; minWidth rides the passthrough.
+  assert.match(topBar, /<Row\s+shrink\s+middle\s+gap="xs"\s+minWidth=\{0\}/);
+});
+
+void test("no row in the bar wraps — the header is a single row at every width (#1066)", () => {
+  assert.doesNotMatch(topBar, /<Row wrap/);
+  assert.doesNotMatch(topBar, /<Row\s+wrap/);
+});
+
+void test("the bar measures its own width and engages the mobile form at the breakpoint (#1066)", () => {
+  assert.match(topBar, /APP_TOP_BAR_MOBILE_BREAKPOINT = 640/);
+  assert.match(topBar, /onLayout=\{\(event\) => \{\s+setBarWidth\(event\.nativeEvent\.layout\.width\);/);
+  assert.match(topBar, /barWidth <= APP_TOP_BAR_MOBILE_BREAKPOINT/);
+});
+
+void test("mobile nav items render icon-only while keeping their accessible names (#1066)", () => {
+  assert.match(topBar, /iconOnly=\{isMobile\}/);
+  assert.match(topBar, /const showLabel = !iconOnly \|\| glyph === null;/);
+  assert.match(topBar, /accessibilityLabel: item\.label/);
+});
+
+void test("mobile brand hides the wordmark only when a mark remains (#1066)", () => {
+  assert.match(topBar, /const hideWordmark = isMobile && brand\.mark !== undefined;/);
+  assert.match(topBar, /hideLabel=\{hideWordmark\}/);
+});
+
+void test("mobile search collapses to an icon trigger and expands over the bar, collapsing on blur (#1066)", () => {
+  assert.match(topBar, /icon="search"/);
+  assert.match(topBar, /setSearchExpanded\(true\)/);
+  assert.match(topBar, /onBlur=\{\(\) => \{\s+setSearchExpanded\(false\);/);
+  assert.match(topBar, /position="absolute"/);
+  assert.match(topBar, /style=\{\{ top: 0, left: 0, right: 0, bottom: 0 \}\}/);
 });
 
 void test("the web nav item centers its glyph over its label in a column stack (#627)", () => {
@@ -36,7 +65,7 @@ void test("the web nav item centers its glyph over its label in a column stack (
   // the glyph lands left of the label's center).
   assert.match(
     topBar,
-    /<Col center middle gap="xs">\s*\{glyph\}\s*<Text[\s\S]*?\{item\.label\}[\s\S]*?<\/Col>/,
+    /<Col center middle gap="xs">\s*\{glyph\}\s*\{showLabel \? \(\s*<Text[\s\S]*?\{item\.label\}[\s\S]*?<\/Col>/,
   );
 });
 
@@ -49,4 +78,8 @@ void test("the phone-width stories cover 430px too and render full-bleed (#564)"
   assert.match(stories, /export const PhoneWidthNav430/);
   assert.match(stories, /width=\{430\}/);
   assert.match(stories, /phoneWidthFrame: true/);
+});
+
+void test("a phone-width story demonstrates the collapsed search trigger (#1066)", () => {
+  assert.match(stories, /export const PhoneWidthWithSearch/);
 });
