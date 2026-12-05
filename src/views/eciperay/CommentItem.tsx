@@ -146,7 +146,7 @@ export function CommentItem({
       <Col>
         <LoadingScope active>
           <Col
-            borderRadius={tokens.radii.md}
+            borderRadius="$radiusMd"
             backgroundColor={tokens.colors.gray.gray1}
             p="m"
             {...platformAccessibilityProps({ accessibilityState: { busy: true } })}
@@ -172,7 +172,7 @@ export function CommentItem({
 
   return (
     <Col>
-      <Col borderRadius={tokens.radii.md} backgroundColor={tokens.colors.gray.gray1} p="m">
+      <Col borderRadius="$radiusMd" backgroundColor={tokens.colors.gray.gray1} p="m">
         <Row middle gap="s">
           <Text
             fontSize={tokens.typography.fontSize.sm}

@@ -45,7 +45,7 @@ export function ChangedListBanner({ label, onRevert, loading = false }: ChangedL
       middle
       between
       gap="s"
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       backgroundColor={tokens.colors.warning.warning1}
       px="m"
       py="s"

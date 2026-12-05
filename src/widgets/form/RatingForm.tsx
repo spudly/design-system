@@ -14,7 +14,7 @@ import { StarRatingInput } from "./StarRatingInput.js";
 const NotesArea = styled(TamaguiTextArea, {
   name: "RatingFormNotesArea",
 
-  borderRadius: tokens.radii.xl,
+  borderRadius: "$radiusXl",
   paddingHorizontal: tokens.spacing[4],
   paddingVertical: tokens.spacing[3],
   fontSize: tokens.typography.fontSize.md,
@@ -51,7 +51,7 @@ function DarkTintOverlay() {
       // The edge insets ride the style channel: Col's subset
       // omits the position-inset props.
       style={{ top: 0, left: 0, right: 0, bottom: 0 }}
-      borderRadius={tokens.radii.xl}
+      borderRadius="$radiusXl"
       backgroundColor="$surface"
       opacity={0.1}
     />
@@ -123,7 +123,7 @@ export function RatingForm({
 
   return (
     <Col
-      borderRadius={tokens.radii.xl}
+      borderRadius="$radiusXl"
       width="100%"
       backgroundColor={isLight ? tokens.colors.gray.gray1 : undefined}
       borderWidth={isLight ? 1 : undefined}
@@ -160,7 +160,7 @@ export function RatingForm({
             grow
             shrink
             center
-            borderRadius={tokens.radii.xl}
+            borderRadius="$radiusXl"
             py="m"
             backgroundColor={isLight ? "$surface" : undefined}
             borderWidth={isLight ? 1 : undefined}
@@ -184,7 +184,7 @@ export function RatingForm({
             grow
             shrink
             center
-            borderRadius={tokens.radii.xl}
+            borderRadius="$radiusXl"
             py="m"
             backgroundColor="$primary"
             opacity={isPending ? 0.5 : 1}
