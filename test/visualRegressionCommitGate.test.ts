@@ -1,5 +1,5 @@
 // Tests for the pixel-diff commit gate of issue #296
-// (tools/visualRegression/commitGate.mjs): the verdict for a single
+// (tools/visualRegression/commitGate.ts): the verdict for a single
 // capture/baseline pair and the staged-set builder the PR
 // auto-commit flow uses. The pipeline's failure mode before the
 // gate: the bot commit on PR #295 rewrote 50 baselines — replayed
@@ -66,9 +66,9 @@ const {
   parseCommitGateRatio,
   stageGatedBaselines,
   updateBaselineThroughGate,
-} = (await import(join(repoRoot, "tools/visualRegression/commitGate.mjs"))) as CommitGateModule;
+} = (await import(join(repoRoot, "tools/visualRegression/commitGate.ts"))) as CommitGateModule;
 const { encodePng } = (await import(
-  join(repoRoot, "tools/visualRegression/png.mjs")
+  join(repoRoot, "tools/visualRegression/png.ts")
 )) as PngModule;
 
 const W = 100;

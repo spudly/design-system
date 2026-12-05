@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 // Tests for the affected-stories scoping of issue #114
-// (tools/visualRegression/scope.mjs + storyGraph.mjs): story-id
+// (tools/visualRegression/scope.ts + storyGraph.ts): story-id
 // derivation, CSF story-file parsing, the changed-file -> story-set
 // mapper over a synthetic import graph, the full-run fallback
 // triggers, and a real-repo invariant pinning the derived capture
@@ -19,8 +19,8 @@ import { readRepoFile } from "./sourceRead.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// The tools/visualRegression modules are plain .mjs with no type
-// declarations, so the dynamic imports are typed here from the
+// The tools/visualRegression modules are loaded by path at
+// runtime, so the dynamic imports are typed here from the
 // modules' actual exports (signatures verified against the sources).
 type ParsedStoryFile = { title: string | null; storyExports: string[] };
 type StoryGraphModule = {
@@ -70,10 +70,10 @@ type BaselineResolverModule = {
 };
 
 const { sanitizeStoryPart, storyId, storyNameFromExport, parseStoryFile } = (await import(
-  join(repoRoot, "tools/visualRegression/storyGraph.mjs")
+  join(repoRoot, "tools/visualRegression/storyGraph.ts")
 )) as unknown as StoryGraphModule;
 const { computeScope, isFallbackPath } = (await import(
-  join(repoRoot, "tools/visualRegression/scope.mjs")
+  join(repoRoot, "tools/visualRegression/scope.ts")
 )) as unknown as ScopeModule;
 const {
   buildCoverageRows,
@@ -82,10 +82,10 @@ const {
   renderCoverageTable,
   themeOfStory,
 } = (await import(
-  join(repoRoot, "tools/visualRegression/coverageListing.mjs")
+  join(repoRoot, "tools/visualRegression/coverageListing.ts")
 )) as unknown as CoverageListingModule;
 const { baselineRelPath, listCommittedBaselines, parseBaselineFileName } = (await import(
-  join(repoRoot, "tools/visualRegression/baselineResolver.mjs")
+  join(repoRoot, "tools/visualRegression/baselineResolver.ts")
 )) as unknown as BaselineResolverModule;
 
 void test("story id derivation mirrors Storybook's sanitize + startCase", () => {
@@ -200,7 +200,7 @@ void test("fallback: shared/harness paths force the full set", () => {
     "src/tokens/spacing.ts",
     "src/themes/eciperay.ts",
     "src/tamagui.config.ts",
-    "tools/visualRegression/run.mjs",
+    "tools/visualRegression/run.ts",
     "apps/storybook/App.tsx",
     ".github/workflows/ci.yml",
     "package.json",
@@ -291,7 +291,7 @@ void test("colocated baselines resolve through the story index (#530)", () => {
 });
 
 void test("isFallbackPath classifies the guardrail list", () => {
-  assert.equal(isFallbackPath("tools/visualRegression/scope.mjs"), true);
+  assert.equal(isFallbackPath("tools/visualRegression/scope.ts"), true);
   assert.equal(isFallbackPath("src/widgets/actions/Button.tsx"), false);
   assert.equal(isFallbackPath("metro.config.js"), true);
   assert.equal(isFallbackPath("README.md"), false);
@@ -299,7 +299,7 @@ void test("isFallbackPath classifies the guardrail list", () => {
 
 // Helpers for the real-repo completeness gate below (issue #128),
 // at module scope per the repo lint rules. The coverage-listing
-// derivation itself lives in tools/visualRegression/coverageListing.mjs
+// derivation itself lives in tools/visualRegression/coverageListing.ts
 // (issue #284) — the listing assertion below is a pure verification
 // that the committed table matches what the generator derives from
 // the capture set and the baseline files on disk.
@@ -559,6 +559,6 @@ void test("real repo: derived capture set matches the committed baselines", () =
   assert.equal(
     docs,
     generateCoverageDocs(repoRoot, docs),
-    "docs coverage listing matches the generated table (run tools/visualRegression/coverageListing.mjs)",
+    "docs coverage listing matches the generated table (run tools/visualRegression/coverageListing.ts)",
   );
 });
