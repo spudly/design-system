@@ -98,7 +98,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
     activeItemId: extra.activeItemId ?? "recipes",
     children: children ?? <RecipesContent />,
   };
-  const { actions, footer, search, notice, consentBanner, installBanner, tabBar, onReload } = extra;
+  const { actions, footer, search, notice, consentBanner, installBanner, tabBar, feedbackBubble, onReload } = extra;
   if (actions !== undefined) props.actions = actions;
   else if (!has("actions")) props.actions = signOutActions;
   if (footer !== undefined) props.footer = footer;
@@ -108,6 +108,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   if (consentBanner !== undefined) props.consentBanner = consentBanner;
   if (installBanner !== undefined) props.installBanner = installBanner;
   if (tabBar !== undefined) props.tabBar = tabBar;
+  if (feedbackBubble !== undefined) props.feedbackBubble = feedbackBubble;
   if (onReload !== undefined) props.onReload = onReload;
   return (
     <>
@@ -313,4 +314,28 @@ export const ContextualHeaderFavorited: Story = {
       </AppShellPage>
     </>
   ),
+};
+
+/** Stateful shell carrying the feedback bubble (#1046): the open state lives here the way it lives host-side in the app. */
+function ShellWithFeedbackBubble({ initiallyOpen }: { initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  return renderShell({
+    feedbackBubble: {
+      open,
+      onToggle: () => {
+        setOpen((current) => !current);
+      },
+      children: <Text>The host&apos;s feedback form renders here.</Text>,
+    },
+  });
+}
+
+/** Feedback bubble closed (#1046): the shell renders the floating bubble itself; the host supplies only the form slot and open state. */
+export const WithFeedbackBubble: Story = {
+  render: () => <ShellWithFeedbackBubble initiallyOpen={false} />,
+};
+
+/** Feedback bubble open (#1046): the panel renders the host's form inside the shell-owned chrome. */
+export const WithFeedbackBubbleOpen: Story = {
+  render: () => <ShellWithFeedbackBubble initiallyOpen={true} />,
 };
