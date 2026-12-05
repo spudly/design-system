@@ -163,9 +163,7 @@ export const FailingSaves: Story = {
   ),
 };
 
-export const Loading: Story = {
-  render: () => <TagsPage {...staticTagsProps} tags={[]} loading name="" color={tagsFixture.colorOptions[0] ?? "indigo"} />,
-};
+export const Loading: Story = { render: () => <TagsPage {...staticTagsProps} tags={[]} loading name="" color={tagsFixture.colorOptions[0] ?? "indigo"} /> };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {

@@ -275,9 +275,7 @@ export const WithLeadImage: Story = {
   render: () => <RecipesPageDemo withLeadImage />,
 };
 
-export const Filtered: Story = {
-  render: () => <RecipesPageDemo initialSearch="chicken" />,
-};
+export const Filtered: Story = { render: () => <RecipesPageDemo initialSearch="chicken" /> };
 
 export const Empty: Story = {
   // Both sections empty: each collapses to its own empty state

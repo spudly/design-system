@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 // eslint-disable-next-line design-system/no-page-styling -- story-only frame harness, not a shipped page; sizes story canvases with tamagui View directly
-import { View } from "tamagui";
+import { View, YStack } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
 
@@ -50,5 +50,37 @@ export function StoryFrame({ children, variant }: StoryFrameProps) {
     >
       {children}
     </View>
+  );
+}
+
+/**
+ * The loading-overlay composition for view stories (#278,
+ * shared #979 final tranche): the skeleton variant of a view
+ * rendered over the loaded view at reduced opacity, so the
+ * story verifies the skeleton reproduces the original's
+ * shape and size.
+ */
+export function StoryLoadingOverlay({
+  children,
+  overlay,
+}: {
+  children: ReactNode;
+  overlay: ReactNode;
+}) {
+  return (
+    <YStack position="relative">
+      {children}
+      <YStack
+        position="absolute"
+        top={0}
+        left={0}
+        right={0}
+        bottom={0}
+        opacity={0.45}
+        pointerEvents="none"
+      >
+        {overlay}
+      </YStack>
+    </YStack>
   );
 }

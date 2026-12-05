@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { mealPlanFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
 
+import { formStoryOf, useServingsByRecipe } from "./mealFormStory.js";
+
 import {
   MealPlanFormPage,
   type MealPlanFormPageEntryOption,
@@ -67,10 +69,8 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
   const [quantityByKey, setQuantityByKey] = useState<Record<string, number>>(
     initialQuantityByKey ?? fixture.quantityByKey,
   );
-  const [servingsByRecipeId, setServingsByRecipeId] = useState<Record<string, number>>(
+  const servings = useServingsByRecipe(
     initialServingsByRecipeId ?? fixture.servingsByRecipeId,
-  );
-  const [servingsToEatByRecipeId, setServingsToEatByRecipeId] = useState<Record<string, number>>(
     initialServingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
   );
   const [dayByKey, setDayByKey] = useState<Record<string, string>>(
@@ -95,8 +95,8 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
     searchResults,
     selectedEntries,
     quantityByKey,
-    servingsByRecipeId,
-    servingsToEatByRecipeId,
+    servingsByRecipeId: servings.servingsByRecipeId,
+    servingsToEatByRecipeId: servings.servingsToEatByRecipeId,
     dayByKey,
     onSelectEntry: (key) => {
       const entry = fixture.entryOptions.find((option) => option.key === key);
@@ -112,12 +112,8 @@ function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormP
     onQuantityChange: (key, quantity) => {
       setQuantityByKey((current) => ({ ...current, [key]: quantity }));
     },
-    onRecipeServingsChange: (recipeId, servings) => {
-      setServingsByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
-    onRecipeServingsToEatChange: (recipeId, servings) => {
-      setServingsToEatByRecipeId((current) => ({ ...current, [recipeId]: servings }));
-    },
+    onRecipeServingsChange: servings.onServingsChange,
+    onRecipeServingsToEatChange: servings.onServingsToEatChange,
     onDayChange: (key, day) => {
       setDayByKey((current) => ({ ...current, [key]: day }));
     },
@@ -136,13 +132,7 @@ function Form(props: Partial<MealPlanFormPageProps>) {
 
 /** One story from form props (#979 tranche 4): every story below is the same Form render with different props. */
 function formStory(props: Partial<MealPlanFormPageProps> = {}): Story {
-  return {
-    render: () => (
-      <>
-        <Form {...props} />
-      </>
-    ),
-  };
+  return formStoryOf(Form, props) as Story;
 }
 
 export const Default: Story = formStory();

@@ -63,9 +63,7 @@ function HomeVerseSearchDemo() {
   );
 }
 
-export const HomeVerseSearch: Story = {
-  render: () => <HomeVerseSearchDemo />,
-};
+export const HomeVerseSearch: Story = { render: () => <HomeVerseSearchDemo /> };
 
 export const PassageView: Story = {
   render: () => (
@@ -138,9 +136,7 @@ function MemorizationSessionDemo() {
   );
 }
 
-export const MemorizationSession: Story = {
-  render: () => <MemorizationSessionDemo />,
-};
+export const MemorizationSession: Story = { render: () => <MemorizationSessionDemo /> };
 
 export const Progress: Story = {
   render: () => (

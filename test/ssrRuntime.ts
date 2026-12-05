@@ -14,6 +14,7 @@
  * source-scan tests in the same file must still run and report
  * when the build output is missing or broken.
  */
+import assert from "node:assert/strict";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 
@@ -431,4 +432,31 @@ export function renderedHeadings(html: string) {
     });
   }
   return headings;
+}
+
+/**
+ * Load the SSR + voice core and pick components from the dist
+ * surface AND from extra built modules the caller loads itself
+ * (#979 final tranche) — for the suites whose runtime picks span
+ * both the dist surface and page modules loaded directly.
+ */
+export async function loadExtendedVoiceRuntime<T extends Record<string, unknown>>(
+  pick: (dist: Record<string, unknown>) => Promise<T>,
+): Promise<VoiceComponentRuntime<T>> {
+  const base = await loadVoiceComponentRuntime(() => ({}) as Record<string, unknown>);
+  const extra = await pick((await loadSsrCore()).dist);
+  return { ...base, ...extra } as VoiceComponentRuntime<T>;
+}
+
+/**
+ * The opening-tag attributes of the button rendering a label
+ * in SSR HTML (#979 final tranche) — the scan the picker/image
+ * view suites each carried verbatim.
+ */
+export function buttonAttrs(html: string, label: string): string {
+  const idx = html.indexOf(label);
+  assert.ok(idx !== -1, `the "${label}" button renders`);
+  const start = html.lastIndexOf("<button", idx);
+  const end = html.indexOf(">", start);
+  return html.slice(start, end);
 }

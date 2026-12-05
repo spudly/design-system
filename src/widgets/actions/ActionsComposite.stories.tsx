@@ -5,7 +5,6 @@ import { View, XStack, YStack } from "tamagui";
 
 import { Badge } from "../data/Badge.js";
 import { Text } from "../data/Text.js";
-import { SelectField } from "../form/SelectField.js";
 import { Card } from "../layout/Card.js";
 import { Col } from "../layout/Col.js";
 
@@ -18,7 +17,7 @@ import { PrevNextNav } from "./PrevNextNav.js";
 import { StackedButtonRow } from "./StackedButtonRow.js";
 import { Tabs } from "./Tabs.js";
 import { TextLink } from "./TextLink.js";
-import { Toolbar } from "./Toolbar.js";
+import { VersionToolbar } from "./versionToolbar.js";
 import { TrailingActionsRow } from "./TrailingActionsRow.js";
 
 /**
@@ -192,20 +191,7 @@ export const AllButtons: Story = {
           Sign up
         </Button>
       </StackedButtonRow>
-      <Toolbar>
-        <Badge tone="info">Evolving</Badge>
-        <SelectField
-          label="Version"
-          value="v3"
-          options={[
-            { value: "v3", label: "v3 — Active" },
-            { value: "v2", label: "v2" },
-            { value: "v1", label: "v1" },
-          ]}
-          onValueChange={() => { /* noop */ }}
-          grow
-        />
-      </Toolbar>
+      <VersionToolbar />
     </YStack>
   ),
 };

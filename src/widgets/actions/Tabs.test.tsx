@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { readCode as codeOf } from "../../../test/sourceRead.js";
+import { readCode as codeOf, typeBlockBody as typeBlock } from "../../../test/sourceRead.js";
 import {
   loadSsrComponentRuntime,
   renderSsr,
@@ -32,12 +32,6 @@ function assertNoDanglingAriaControls(html: string) {
   return controls;
 }
 
-function typeBlock(source: string, name: string): string {
-  const match = new RegExp(String.raw`type ${name} = \{([\s\S]*?)\n\};`).exec(source);
-  assert.ok(match, `${name} type block found`);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the regex
-  return match[1]!;
-}
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {

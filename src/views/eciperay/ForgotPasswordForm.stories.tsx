@@ -1,9 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { Text } from "../../widgets/data/Text.js";
-
+import { AuthFormStoryStack, useAuthFormDemo } from "./authFormStory.js";
 import { ForgotPasswordForm } from "./ForgotPasswordForm.js";
 
 const meta: Meta<typeof ForgotPasswordForm> = {
@@ -29,34 +27,23 @@ function Controlled({
   error?: string | null;
 }) {
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(initialLoading);
-  const [submissions, setSubmissions] = useState(0);
+  const demo = useAuthFormDemo(initialLoading);
   return (
-    <YStack maxWidth={430}>
+    <AuthFormStoryStack submissions={demo.submissions}>
       <ForgotPasswordForm
         email={email}
         onEmailChange={setEmail}
-        loading={loading}
+        loading={demo.loading}
         error={error}
-        onSubmit={() => {
-          setSubmissions((count) => count + 1);
-          setLoading(true);
-        }}
+        onSubmit={demo.onSubmit}
         signInHref="#/sign-in"
       />
-      <Text>Submissions: {submissions}</Text>
-    </YStack>
+    </AuthFormStoryStack>
   );
 }
 
-export const Default: Story = {
-  render: () => <Controlled />,
-};
+export const Default: Story = { render: () => <Controlled /> };
 
-export const WithError: Story = {
-  render: () => <Controlled error="No account uses that email." />,
-};
+export const WithError: Story = { render: () => <Controlled error="No account uses that email." /> };
 
-export const Loading: Story = {
-  render: () => <Controlled loading />,
-};
+export const Loading: Story = { render: () => <Controlled loading /> };

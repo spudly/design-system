@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
+import { SubmissionsReadout, useAuthFormDemo } from "../../views/eciperay/authFormStory.js";
 import { eciperayFooterFixture } from "../shared/fixtures.js";
-import { Text } from "../../widgets/data/Text.js";
 
 import { SignUpPage } from "./SignUpPage.js";
 
@@ -53,8 +53,7 @@ function Interactive({
   const [displayName, setDisplayName] = useState("Sam Cook");
   const [email, setEmail] = useState("cook@example.com");
   const [password, setPassword] = useState(initialPassword);
-  const [loading, setLoading] = useState(initialLoading);
-  const [submissions, setSubmissions] = useState(0);
+  const demo = useAuthFormDemo(initialLoading);
   return (
     <>
       <>
@@ -66,25 +65,20 @@ function Interactive({
           onDisplayNameChange={setDisplayName}
           onEmailChange={setEmail}
           onPasswordChange={setPassword}
-          loading={loading}
+          loading={demo.loading}
           error={error ?? null}
           emailError={emailError ?? null}
-          onSubmit={() => {
-            setSubmissions((count) => count + 1);
-            setLoading(true);
-          }}
+          onSubmit={demo.onSubmit}
           signInHref="/signin"
           legalNotice={[...legalNoticeFixture]}
         />
       </>
-      <Text>Submissions: {submissions}</Text>
+      <SubmissionsReadout submissions={demo.submissions} />
     </>
   );
 }
 
-export const Filled: Story = {
-  render: () => <Interactive />,
-};
+export const Filled: Story = { render: () => <Interactive /> };
 
 export const WithError: Story = {
   // The error is a password-length error, so the story's
@@ -94,10 +88,6 @@ export const WithError: Story = {
   ),
 };
 
-export const WithEmailError: Story = {
-  render: () => <Interactive emailError="Enter a valid email address." />,
-};
+export const WithEmailError: Story = { render: () => <Interactive emailError="Enter a valid email address." /> };
 
-export const Loading: Story = {
-  render: () => <Interactive initialLoading />,
-};
+export const Loading: Story = { render: () => <Interactive initialLoading /> };

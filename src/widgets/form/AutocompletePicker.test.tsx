@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "../../../test/ssrRuntime.js";
 import { mealFormSsrProps, mealPlanFormSsrProps } from "../../../test/mealFormFixtures.js";
 
 /**
@@ -144,48 +144,31 @@ void test("stories cover the picker's captured states", () => {
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
+type TestRuntime = VoiceComponentRuntime<{
   AutocompletePicker: TestComponent;
   MealFormPage: TestComponent;
   MealPlanFormPage: TestComponent;
   SearchField: TestComponent;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  fixtureVoice: unknown;
-};
+}>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
+  runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
+    const mealFormModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<
       string,
       unknown
     >;
-    const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
-    const { MealFormPage } =
-      (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<string, unknown>;
-    const { MealPlanFormPage } =
-      (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
+    const mealPlanModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
       AutocompletePicker: dist.AutocompletePicker as TestComponent,
-      MealFormPage: MealFormPage as TestComponent,
-      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      MealFormPage: mealFormModule.MealFormPage as TestComponent,
+      MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
       SearchField: dist.SearchField as TestComponent,
-      VoiceProvider: voiceModule.VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice: voiceFixtures.fixtureVoice,
     };
-  })();
+  });
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

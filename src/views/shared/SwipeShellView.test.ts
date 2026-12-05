@@ -18,20 +18,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCode } from "../../../test/sourceRead.js";
+import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/shared/SwipeShellView.tsx");
 const stories = readCode("src/views/shared/SwipeShellView.stories.tsx");
 const root = readCode("src/index.ts");
 const viewsBarrel = readCode("src/views/index.ts");
 
-function typeBlock(source: string, name: string) {
-  const start = source.indexOf(`export type ${name} = {`);
-  assert.ok(start !== -1, `${name} must be an exported object type`);
-  const end = source.indexOf("};", start);
-  assert.ok(end > start, `${name} must close`);
-  return source.slice(start, end);
-}
 
 void test("the props are the two responder handlers plus children, and nothing styling-shaped (#982)", () => {
   const props = typeBlock(view, "SwipeShellViewProps");

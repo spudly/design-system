@@ -11,6 +11,7 @@ import { Collapsible } from "./Collapsible.js";
 import { Dialog } from "./Dialog.js";
 import { SearchHelpPopover, type SearchHelpEntry } from "./SearchHelpPopover.js";
 import { StepOverlay } from "./StepOverlay.js";
+import { StepDots } from "./stepDots.js";
 
 /**
  * Composite story (#711): every overlays & disclosure widget
@@ -139,18 +140,7 @@ export const StepOverlayOpen: Story = {
             body={STEPS[stepIndex] ?? ""}
             onDone={() => { /* noop */ }}
           >
-            <XStack gap={tokens.spacing[2]} justifyContent="center" paddingBlockEnd="$6">
-              {STEPS.map((step, index) => (
-                <YStack
-                  key={step}
-                  width={tokens.spacing[2]}
-                  height={tokens.spacing[2]}
-                  borderRadius={tokens.radii.full}
-                  backgroundColor="$surface"
-                  opacity={index === stepIndex ? 1 : 0.35}
-                />
-              ))}
-            </XStack>
+            <StepDots steps={STEPS} stepIndex={stepIndex} />
             <XStack justifyContent="space-between" alignItems="center">
               <Button
                 variant="secondary"

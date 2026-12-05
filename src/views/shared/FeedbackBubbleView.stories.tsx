@@ -31,10 +31,6 @@ function BubbleStory({ initiallyOpen }: { initiallyOpen: boolean }) {
   );
 }
 
-export const Closed: Story = {
-  render: () => <BubbleStory initiallyOpen={false} />,
-};
+export const Closed: Story = { render: () => <BubbleStory initiallyOpen={false} /> };
 
-export const Open: Story = {
-  render: () => <BubbleStory initiallyOpen={true} />,
-};
+export const Open: Story = { render: () => <BubbleStory initiallyOpen={true} /> };

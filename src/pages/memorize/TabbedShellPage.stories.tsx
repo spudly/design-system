@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { Card } from "../../widgets/layout/Card.js";
@@ -139,18 +139,22 @@ function PendingContent(): never {
 }
 
 /** The active tab's chunk is still loading: the slot shows the DS loading state. */
+function shellTabs(searchContent: ReactNode) {
+  return [
+    { id: "verses", label: "My verses", content: <VersesContent /> },
+    { id: "search", label: "Search", content: searchContent },
+    { id: "review", label: "Review", content: <ReviewContent /> },
+    { id: "settings", label: "Settings", content: <SettingsContent /> },
+  ];
+}
+
 export const LoadingTabContent: Story = {
   render: () => (
     <>
       <TabbedShellPage
         title="Memorize"
         tabsLabel="Memorize sections"
-        tabs={[
-          { id: "verses", label: "My verses", content: <VersesContent /> },
-          { id: "search", label: "Search", content: <PendingContent /> },
-          { id: "review", label: "Review", content: <ReviewContent /> },
-          { id: "settings", label: "Settings", content: <SettingsContent /> },
-        ]}
+        tabs={shellTabs(<PendingContent />)}
         activeTabId="search"
         onTabSelect={() => {
           /* noop */
@@ -176,12 +180,7 @@ export const ChunkFailedTabContent: Story = {
       <TabbedShellPage
         title="Memorize"
         tabsLabel="Memorize sections"
-        tabs={[
-          { id: "verses", label: "My verses", content: <VersesContent /> },
-          { id: "search", label: "Search", content: <FailingContent /> },
-          { id: "review", label: "Review", content: <ReviewContent /> },
-          { id: "settings", label: "Settings", content: <SettingsContent /> },
-        ]}
+        tabs={shellTabs(<FailingContent />)}
         activeTabId="search"
         onTabSelect={() => {
           /* noop */

@@ -58,9 +58,7 @@ function DefaultDemo() {
   );
 }
 
-export const Default: Story = {
-  render: () => <DefaultDemo />,
-};
+export const Default: Story = { render: () => <DefaultDemo /> };
 
 /**
  * Separate readouts for the row press and the Delete action,
@@ -86,9 +84,7 @@ function WithActionDemo() {
   );
 }
 
-export const WithAction: Story = {
-  render: () => <WithActionDemo />,
-};
+export const WithAction: Story = { render: () => <WithActionDemo /> };
 
 export const TitleOnly: Story = {
   render: (args) => (

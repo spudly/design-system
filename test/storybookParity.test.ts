@@ -107,6 +107,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createJiti } from "jiti";
 
+import { isParitySkippable } from "./sourceRead.js";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 
@@ -203,6 +205,18 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // flag for pages' web/native layout choice. Not a component.
   "platform.js",
   "accessibility.js",
+  // searchHelpFixture.ts (#979 final tranche): the shared
+  // search-syntax help content the SearchField/AppTopBar
+  // stories demo — data, not a component.
+  "searchHelpFixture.js",
+  // versionToolbar.tsx (#979 final tranche): the shared
+  // version-picker toolbar the Toolbar/ActionsComposite
+  // stories render — a story helper, not a component.
+  "versionToolbar.js",
+  // stepDots.tsx (#979 final tranche): the shared step-dot
+  // row the StepOverlay stories render — a story helper,
+  // not a component.
+  "stepDots.js",
   // layout.ts (#746): the shared Row/Col/Spacer style resolver —
   // not a component; exercised through the Row/Col/Spacer stories.
   "layout.js",
@@ -212,6 +226,10 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   "tagColors.js",
   "linkOverlay.js",
   "LabelRow.js",
+  // skeletonOverlay.tsx (#979 final tranche): the shared
+  // loading-overlay story frame the data stories compose —
+  // not a component; exercised through those stories.
+  "skeletonOverlay.js",
   "RowTextContent.js",
   "useVariantGlyphInk.js",
   // MediaRow / RatingStars (#119 tranche 4): internal widgets
@@ -297,14 +315,7 @@ void test("every widget component has a story file titled Widgets/<Name>", async
           sub.isFile(),
           `dist/widgets/${entry.name}/${sub.name}: unexpected directory — category scans are one level deep`,
         );
-        if (
-          exceptions.has(sub.name) ||
-          sub.name.endsWith(".stories.js") ||
-          sub.name.endsWith(".d.ts") ||
-          sub.name.endsWith(".js.map") ||
-          sub.name.endsWith(".d.ts.map")
-        )
-          continue;
+        if (isParitySkippable(sub.name, exceptions)) continue;
         assert.ok(
           sub.name.endsWith(".js"),
           `dist/widgets/${entry.name}/${sub.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
@@ -321,14 +332,7 @@ void test("every widget component has a story file titled Widgets/<Name>", async
       }
       continue;
     }
-    if (
-      exceptions.has(entry.name) ||
-      entry.name.endsWith(".stories.js") ||
-      entry.name.endsWith(".d.ts") ||
-      entry.name.endsWith(".js.map") ||
-      entry.name.endsWith(".d.ts.map")
-    )
-      continue;
+    if (isParitySkippable(entry.name, exceptions)) continue;
     assert.ok(
       entry.name.endsWith(".js"),
       `dist/widgets/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
@@ -371,6 +375,10 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // shared story harness the two recipe list views' stories
   // compose, #979 tranche 3), not a view component — no story
   // of its own.
+  // authFormStory.tsx is likewise an internal helper (the
+  // shared story harness the auth form/page stories compose,
+  // #979 final tranche), not a view component — no story
+  // of its own.
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "index.js",
@@ -382,6 +390,7 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
     "AuthFormSubmit.js",
     "SectionMutedText.js",
     "recipeListStory.js",
+    "authFormStory.js",
   ]);
   // #710: views live in per-host-app subdirectories
   // (dist/views/<eciperay|memorize|shared>/, built from
@@ -402,14 +411,7 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
     const hostTitle = host.charAt(0).toUpperCase() + host.slice(1);
     for (const entry of readdirSync(hostDir, { withFileTypes: true })) {
       assert.ok(entry.isFile(), `dist/views/${host}/${entry.name}: unexpected directory`);
-      if (
-        exceptions.has(entry.name) ||
-        entry.name.endsWith(".stories.js") ||
-        entry.name.endsWith(".d.ts") ||
-        entry.name.endsWith(".js.map") ||
-        entry.name.endsWith(".d.ts.map")
-      )
-        continue;
+      if (isParitySkippable(entry.name, exceptions)) continue;
       assert.ok(
         entry.name.endsWith(".js"),
         `dist/views/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,
@@ -449,6 +451,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "StepNavControls.js",
     "recipeRow.js",
     "recipeFormStory.js",
+    "mealFormStory.js",
     "AdminSectionNav.js",
     "fixtures.js",
     "useCatalogPagination.js",
@@ -473,14 +476,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
       // test/visualRegressionScope.test.ts.
       if (entry.name === "__snapshots__") continue;
       assert.ok(entry.isFile(), `dist/pages/${host}/${entry.name}: unexpected directory`);
-      if (
-        exceptions.has(entry.name) ||
-        entry.name.endsWith(".stories.js") ||
-        entry.name.endsWith(".d.ts") ||
-        entry.name.endsWith(".js.map") ||
-        entry.name.endsWith(".d.ts.map")
-      )
-        continue;
+      if (isParitySkippable(entry.name, exceptions)) continue;
       assert.ok(
         entry.name.endsWith(".js"),
         `dist/pages/${host}/${entry.name}: unaccounted file — add it to the parity exceptions with a reason, or give it stories`,

@@ -283,9 +283,7 @@ function ContextualHeaderDemo() {
   );
 }
 
-export const ContextualHeader: Story = {
-  render: () => <ContextualHeaderDemo />,
-};
+export const ContextualHeader: Story = { render: () => <ContextualHeaderDemo /> };
 
 /** The contextual header with the favorite already on (host state in). */
 export const ContextualHeaderFavorited: Story = {

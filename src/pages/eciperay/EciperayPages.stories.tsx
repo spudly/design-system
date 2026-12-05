@@ -82,9 +82,7 @@ function RecipeDetailDemo() {
   );
 }
 
-export const RecipeDetail: Story = {
-  render: () => <RecipeDetailDemo />,
-};
+export const RecipeDetail: Story = { render: () => <RecipeDetailDemo /> };
 
 export const MealPlans: Story = {
   render: () => (

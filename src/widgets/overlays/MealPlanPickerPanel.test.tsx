@@ -45,7 +45,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrComponentRuntime, renderSsr, type SsrComponentRuntime } from "../../../test/ssrRuntime.js";
 
 const panel = readCode("src/widgets/overlays/MealPlanPickerPanel.tsx");
 const stories = readCode("src/widgets/overlays/MealPlanPickerPanel.stories.tsx");
@@ -133,30 +133,17 @@ void test("stories cover the entry, move, empty, searching, closed, and trigger 
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
+type Runtime = SsrComponentRuntime<{
   MealPlanPickerPanel: TestComponent;
   MealPlanMoveTrigger: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      MealPlanPickerPanel: dist.MealPlanPickerPanel as TestComponent,
-      MealPlanMoveTrigger: dist.MealPlanMoveTrigger as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
+    MealPlanPickerPanel: dist.MealPlanPickerPanel as TestComponent,
+    MealPlanMoveTrigger: dist.MealPlanMoveTrigger as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

@@ -200,9 +200,7 @@ function IconPressCounterDemo() {
   );
 }
 
-export const IconPressCounter: Story = {
-  render: () => <IconPressCounterDemo />,
-};
+export const IconPressCounter: Story = { render: () => <IconPressCounterDemo /> };
 
 export const Link: Story = {
   args: { variant: "primary", size: "md", href: "/recipes", children: "Browse recipes" },
@@ -279,9 +277,7 @@ function ToggleDemo() {
   );
 }
 
-export const Toggle: Story = {
-  render: () => <ToggleDemo />,
-};
+export const Toggle: Story = { render: () => <ToggleDemo /> };
 
 export const ToggleStates: Story = {
   render: () => (

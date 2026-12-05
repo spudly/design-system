@@ -53,6 +53,4 @@ export const CustomSelected: Story = { render: () => <ScaleStory initialValue="2
 
 export const Disabled: Story = { render: () => <ScaleStory initialValue="1" disabled /> };
 
-export const WithError: Story = {
-  render: () => <ScaleStory initialValue="1" error="Choose a scale." />,
-};
+export const WithError: Story = { render: () => <ScaleStory initialValue="1" error="Choose a scale." /> };

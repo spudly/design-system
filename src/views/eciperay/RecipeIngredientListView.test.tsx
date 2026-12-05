@@ -46,6 +46,7 @@ import { test } from "node:test";
 import {
   makeRenderList,
   registerDragHandleTests,
+  registerEmptyAndIntentsTests,
   testListViewsShipInBuiltSurface,
 } from "../../../test/listViewTests.js";
 
@@ -95,20 +96,8 @@ void test("populated list: label, add action, row values, handles, and remove ac
   assert.ok(html.includes("Ingredient 2 quantity"), "the row fields are named by position");
 });
 registerDragHandleTests(renderList, baseProps, rows.length);
-void test("empty list: the empty line renders and the add action stays", async () => {
-  const html = await renderList({
-    ...baseProps,
-    rows: [],
-  });
-  assert.ok(html.includes("No ingredients yet"), "the empty line renders");
-  assert.ok(html.includes("+ Add"), "the add action renders");
-  assert.ok(!html.includes("Remove ingredient"), "no rows render");
-});
-void test("no intents: no add or remove actions render", async () => {
-  const html = await renderList({
-    rows,
-  });
-  assert.ok(!html.includes("+ Add"), "no add action without its intent");
-  assert.ok(!html.includes("Remove ingredient"), "no remove actions without their intent");
-  assert.ok(html.includes("Chicken breasts"), "the rows still render");
+registerEmptyAndIntentsTests(renderList, baseProps, rows, {
+  emptyLine: "No ingredients yet",
+  removeLabel: "Remove ingredient",
+  firstRowText: "Chicken breasts",
 });

@@ -48,6 +48,4 @@ export const TermsOfService: Story = {
   ),
 };
 
-export const Wide: Story = {
-  render: () => <LegalDocumentPage {...legalPrivacyFixture} footer={eciperayFooterFixture} />,
-};
+export const Wide: Story = { render: () => <LegalDocumentPage {...legalPrivacyFixture} footer={eciperayFooterFixture} /> };

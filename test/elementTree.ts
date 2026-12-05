@@ -10,6 +10,8 @@
  * some keep only string children, some normalize whitespace.)
  */
 
+import assert from "node:assert/strict";
+
 export type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
 
 type TestProps = {
@@ -29,6 +31,25 @@ export type TestElement = {
 };
 
 export type TestComponent = (props: Record<string, unknown>) => TestElement;
+
+/**
+ * Assert a memorize page tree is the BigFooterShell in content
+ * scroll mode around the plain ScreenContainer (#979 final
+ * tranche) — the shell pin the memorize page suites share.
+ */
+export function assertPlainShell(
+  tree: TestElement,
+  bigFooterShell: unknown,
+  screenContainer: unknown,
+): void {
+  assert.equal(tree.type, bigFooterShell);
+  assert.equal(tree.props.scrollMode, "content");
+  assert.equal(
+    (tree.props.children as TestElement).type,
+    screenContainer,
+    "the shell is the plain ScreenContainer (#547)",
+  );
+}
 
 export function childElements(element: TestElement): TestElement[] {
   const children = element.props.children;

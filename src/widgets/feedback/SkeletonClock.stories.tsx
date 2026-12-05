@@ -52,6 +52,4 @@ export const Frozen: Story = {
 };
 
 /** Without a provider the bones share the default clock and stay in phase. */
-export const NoProvider: Story = {
-  render: () => <CardSkeleton />,
-};
+export const NoProvider: Story = { render: () => <CardSkeleton /> };

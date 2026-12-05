@@ -52,9 +52,7 @@ function PublicWithConsentDemo() {
   );
 }
 
-export const PublicWithConsent: Story = {
-  render: () => <PublicWithConsentDemo />,
-};
+export const PublicWithConsent: Story = { render: () => <PublicWithConsentDemo /> };
 
 export const Private: Story = {
   render: () => (

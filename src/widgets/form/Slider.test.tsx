@@ -72,7 +72,7 @@ import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadVoiceComponentRuntime, renderSsr, type VoiceComponentRuntime } from "../../../test/ssrRuntime.js";
 
 const dist: Record<string, unknown> = await loadInternalDist();
 
@@ -225,33 +225,13 @@ void test("Slider follows the DS hard rules: aliases only, no margins, no direct
 // or broken, instead of the whole file failing at import time.
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-type TestRuntime = {
-  React: Record<string, unknown>;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  Slider: TestComponent;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  fixtureVoice: unknown;
-};
+type TestRuntime = VoiceComponentRuntime<{ Slider: TestComponent }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist: distModule } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      createTamaguiConfig: distModule.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: distModule.baseTheme,
-      Slider: distModule.Slider as TestComponent,
-      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
-      fixtureVoice,
-    };
-  })();
+  runtimePromise ??= loadVoiceComponentRuntime((dist) => ({
+    Slider: dist.Slider as TestComponent,
+  }));
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

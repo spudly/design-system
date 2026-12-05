@@ -38,6 +38,7 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "./internalDist.js";
 import { renderSsr } from "./ssrRuntime.js";
+import { mkFormProps } from "./formProps.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -53,15 +54,6 @@ function noops(props: Record<string, unknown>, names: string[]) {
   return props;
 }
 
-/** Controlled-field props: each value plus its `on<Field>Change` noop, and a bare `onSubmit`. */
-function mkProps(values: Record<string, string>, extra: Record<string, unknown> = {}) {
-  const props: Record<string, unknown> = { onSubmit: noop, ...extra };
-  for (const [field, value] of Object.entries(values)) {
-    props[field] = value;
-    props[`on${field.charAt(0).toUpperCase()}${field.slice(1)}Change`] = noop;
-  }
-  return props;
-}
 
 let distPromise: Promise<Record<string, unknown>> | undefined;
 function loadDist(): Promise<Record<string, unknown>> {
@@ -113,13 +105,13 @@ noops(panelProps, ["onTokenNameChange", "onCreate", "onDismissSecret", "onRevoke
 
 const FORM_CASES: { name: string; props: Record<string, unknown> }[] = [
   { name: "NutritionGoalsForm", props: { goals, onChange: noop, onSave: noop, ...ERR_F } },
-  { name: "SignInForm", props: { ...mkProps({ email: "", password: "" }), ...ERR_F } },
+  { name: "SignInForm", props: { ...mkFormProps({ email: "", password: "" }), ...ERR_F } },
   {
     name: "SignUpForm",
-    props: { ...mkProps({ displayName: "", email: "", password: "" }), ...ERR_F },
+    props: { ...mkFormProps({ displayName: "", email: "", password: "" }), ...ERR_F },
   },
-  { name: "ForgotPasswordForm", props: { ...mkProps({ email: "" }), ...ERR_F } },
-  { name: "ResetPasswordForm", props: { ...mkProps({ password: "" }), ...ERR_F } },
+  { name: "ForgotPasswordForm", props: { ...mkFormProps({ email: "" }), ...ERR_F } },
+  { name: "ResetPasswordForm", props: { ...mkFormProps({ password: "" }), ...ERR_F } },
   { name: "AccessTokensPanel", props: panelProps },
 ];
 
@@ -203,8 +195,8 @@ void test("AiSessionPage renders its error through Alert in both branches", asyn
 });
 
 void test("RecipeFormPage renders its submitError through Alert", async () => {
-  const recipeProps = mkProps({ title: "Soup", description: "", servings: "4", prepTimeMin: "" });
-  Object.assign(recipeProps, mkProps({ cookTimeMin: "", sourceUrl: "" }));
+  const recipeProps = mkFormProps({ title: "Soup", description: "", servings: "4", prepTimeMin: "" });
+  Object.assign(recipeProps, mkFormProps({ cookTimeMin: "", sourceUrl: "" }));
   Object.assign(recipeProps, { tagOptions: [], tagIds: [], onTagIdsChange: noop });
   Object.assign(recipeProps, { submitLabel: "Save recipe", submitError: "SENT submit error" });
   const html = await renderPage("RecipeFormPage", recipeProps);

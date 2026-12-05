@@ -46,9 +46,7 @@ export const Open: Story = {
   ),
 };
 
-export const NoIntro: Story = {
-  render: () => <SearchHelpPopover label="Search syntax" title="Search syntax" entries={ENTRIES} defaultOpen />,
-};
+export const NoIntro: Story = { render: () => <SearchHelpPopover label="Search syntax" title="Search syntax" entries={ENTRIES} defaultOpen /> };
 
 /** The in-field icon trigger (#973): the form SearchField
  * renders inside the field's trailing slot. */

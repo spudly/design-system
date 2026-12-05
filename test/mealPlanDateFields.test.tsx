@@ -42,7 +42,7 @@ import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
 import { mealPlanFormProps } from "./mealFormFixtures.js";
-import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "./ssrRuntime.js";
 
 const noop = () => null;
 
@@ -83,39 +83,23 @@ void test("MealPlanFormPage passes type=date to its date fields (eciperay#334, #
 // or broken, instead of the whole file failing at import time.
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = {
-  React: unknown;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  VoiceProvider: TestComponent;
-  fixtureVoice: unknown;
+type Runtime = VoiceComponentRuntime<{
   TextField: TestComponent;
   MealPlanFormPage: TestComponent;
-};
+}>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-
-    const { MealPlanFormPage } =
-      (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<string, unknown>;
-    const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+  runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
+    const mealPlanModule = (await import("../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
+      string,
+      unknown
+    >;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      VoiceProvider: voiceModule.VoiceProvider as TestComponent,
-      fixtureVoice: voiceFixtures.fixtureVoice,
       TextField: dist.TextField as TestComponent,
-      MealPlanFormPage: MealPlanFormPage as TestComponent,
+      MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
     };
-  })();
+  });
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {

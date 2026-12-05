@@ -93,85 +93,33 @@ export const Narrow: Story = {
   ),
 };
 
-export const TwoColumns: Story = {
-  render: (args) => (
-    <View width={360}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={VARIED}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-      />
-    </View>
-  ),
-};
+function gridStory(width: number, extra?: Partial<MasonryGridProps<DemoItem>>): Story {
+  return {
+    render: (args: MasonryColumnCountOptions) => (
+      <View width={width}>
+        <MasonryGrid
+          {...layoutArgs(args)}
+          items={VARIED}
+          renderItem={renderDemoItem}
+          keyExtractor={(item: DemoItem) => item.id}
+          {...extra}
+        />
+      </View>
+    ),
+  };
+}
 
-export const Wide: Story = {
-  render: (args) => (
-    <View width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={VARIED}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-      />
-    </View>
-  ),
-};
+export const TwoColumns: Story = gridStory(360);
 
-export const CappedColumns: Story = {
-  render: (args) => (
-    <View width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={VARIED}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-        maxColumns={2}
-      />
-    </View>
-  ),
-};
+export const Wide: Story = gridStory(760);
 
-export const FewItems: Story = {
-  render: (args) => (
-    <View width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={makeItems([2, 4, 1])}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-      />
-    </View>
-  ),
-};
+export const CappedColumns: Story = gridStory(760, { maxColumns: 2 });
 
-export const Empty: Story = {
-  render: (args) => (
-    <View width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={[]}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-      />
-    </View>
-  ),
-};
+export const FewItems: Story = gridStory(760, { items: makeItems([2, 4, 1]) });
 
-export const Loading: Story = {
-  render: (args) => (
-    <View width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={VARIED}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-        loading
-      />
-    </View>
-  ),
-};
+export const Empty: Story = gridStory(760, { items: [] });
+
+export const Loading: Story = gridStory(760, { loading: true });
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
