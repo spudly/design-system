@@ -467,6 +467,17 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "UnifiedLandingPageShowcase.js",
     "UnifiedLandingPageShowcaseExamples.js",
     "UnifiedLandingPageShowcaseComparison.js",
+    // The unified landing fixtures (#1002) live at the shared
+    // level, not in fixtures/, because they import the story
+    // images — the nativeStoryLinks premise test imports every
+    // dist/pages/shared/fixtures/*.js module, and an image import
+    // chain cannot resolve in the built tree. Data only, exercised
+    // through the UnifiedLandingPage stories.
+    "unifiedLandingFixture.js",
+    "unifiedLandingRailFixture.js",
+    "unifiedLandingFeaturesFixture.js",
+    "unifiedLandingFeaturesAFixture.js",
+    "unifiedLandingFeaturesBFixture.js",
     "index.js",
   ]);
   assert.ok(
