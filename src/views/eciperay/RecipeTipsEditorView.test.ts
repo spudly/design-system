@@ -210,6 +210,24 @@ void test("the editor is internal: views barrel and page only, never the package
   assert.ok(page.includes("tips?:"), "the editor crosses as the page's tips data prop");
 });
 
+void test("tips reorder by drag, the ingredient/instruction pattern (#1056, Stephen 2026-12-05)", () => {
+  const editorProps = typeBlock(editor, "RecipeTipsEditorViewProps");
+  assert.ok(
+    editorProps.includes(
+      "renderDragHandle?: (row: RecipeTipRow, index: number, grip: ReactNode) => ReactNode;",
+    ),
+    "the editor binds the host's drag activator around the DS grip",
+  );
+  const rowProps = typeBlock(rowView, "RecipeTipRowViewProps");
+  assert.ok(rowProps.includes("dragHandle?: ReactNode;"), "the row receives its drag handle as a node");
+  assert.ok(editor.includes("<DragHandleView />"), "the editor renders the DS grip by default");
+  assert.ok(
+    editor.includes("renderDragHandle(row, index, <DragHandleView />)"),
+    "the host's activator wraps the DS-rendered grip, never its own visual",
+  );
+  assert.ok(rowView.includes("{dragHandle ?? null}"), "the row renders the handle it is given");
+});
+
 void test("the stories pin the populated, empty, single-tip, read-only, and boundary states (#1056)", () => {
   assert.match(editorStories, /export const Default/);
   assert.match(editorStories, /export const Empty/);

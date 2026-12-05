@@ -184,6 +184,7 @@ function FormHarness({
       }}
       tips={{
         rows: tips,
+        renderDragHandle: (_row, index, grip) => dragHandle(`Reorder tip ${index + 1}`, grip),
         onTextChange: (key, value) => {
           setTips((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
         },

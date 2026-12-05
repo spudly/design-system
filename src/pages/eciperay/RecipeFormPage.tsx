@@ -215,8 +215,10 @@ export type RecipeFormPageProps = {
    * RecipeInstructionListView from it. */
   instructions?: RecipeFormPageInstructions | null;
   /** The tips editor's data (#1056): the page renders
-   * RecipeTipsEditorView from it. Like the lists, the editor
-   * does not render while `contentLocked` is set. */
+   * RecipeTipsEditorView from it. The host's drag handle
+   * binds through the editor's `renderDragHandle`, the
+   * lists' pattern. Like the lists, the editor does not
+   * render while `contentLocked` is set. */
   tips?: RecipeFormPageTips | null;
 
   /** Submit row: a bare intent out; the label is the host's

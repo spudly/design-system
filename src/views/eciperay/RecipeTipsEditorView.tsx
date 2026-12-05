@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
+
 import { useVoice } from "../../voice/index.js";
 
+import { DragHandleView } from "./DragHandleView.js";
 import { LabeledListSection } from "./LabeledListSection.js";
 import {
   RecipeTipRowView,
@@ -28,6 +31,26 @@ export type RecipeTipsEditorViewProps = {
   onMove?: (rowKey: string, direction: RecipeTipMoveDirection) => void;
   /** Remove intent from a row: its key. */
   onRemove?: (rowKey: string) => void;
+  /**
+   * Wraps the DS-rendered drag grip for a row in the host's
+   * drag activator — the ingredient/instruction lists'
+   * contract (#926; Stephen's 2026-11-26 boundary on #878,
+   * decided 2026-11-30: the DS owns the handle visual — the
+   * DragHandleView grip — and hosts keep drag behavior
+   * only; no drag library enters the DS, and the grip is
+   * never exported for hosts to render themselves). The
+   * callback receives the DS-rendered grip element for the
+   * row as its third argument and returns it wrapped in the
+   * host's activator (web: its sortable activator element;
+   * app: a long-press touchable). This is a wrap-only
+   * contract — the host does not supply its own handle
+   * visual. When omitted, each row renders the bare DS grip
+   * exactly as the lists do. A native host whose container
+   * IS the list (DraggableFlatList) renders the row view
+   * from its own renderItem instead and passes the handle
+   * to the row directly.
+   */
+  renderDragHandle?: (row: RecipeTipRow, index: number, grip: ReactNode) => ReactNode;
 };
 
 /**
@@ -44,10 +67,13 @@ export type RecipeTipsEditorViewProps = {
  * removals report the row's key, an add is a bare intent (the
  * host mints the new row's key), and a move is an intent with
  * a direction — the host reorders its own list and feeds the
- * new order back in as a new `rows` array. Reordering is by
- * move actions, not drag, so no drag handle or drag library
- * enters this view; the first row's move-up action and the
- * last row's move-down action render disabled.
+ * new order back in as a new `rows` array. Tips also reorder
+ * by drag (Stephen, 2026-12-05), under the lists' drag
+ * boundary: the editor renders the DragHandleView grip by
+ * default, or the host's activator-wrapped grip through
+ * `renderDragHandle` — no drag library enters this view; the
+ * first row's move-up action and the last row's move-down
+ * action render disabled.
  */
 export function RecipeTipsEditorView({
   label: labelProp,
@@ -58,6 +84,7 @@ export function RecipeTipsEditorView({
   onTextChange,
   onMove,
   onRemove,
+  renderDragHandle,
 }: RecipeTipsEditorViewProps) {
   const voice = useVoice();
   const label = labelProp ?? voice.recipeTipsEditorView.label;
@@ -79,6 +106,7 @@ export function RecipeTipsEditorView({
           index={index}
           canMoveUp={index > 0}
           canMoveDown={index < rows.length - 1}
+          dragHandle={renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />}
           {...(onTextChange ? { onTextChange } : {})}
           {...(onMove ? { onMove } : {})}
           {...(onRemove ? { onRemove } : {})}
