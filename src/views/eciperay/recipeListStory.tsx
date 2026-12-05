@@ -57,7 +57,7 @@ export function hostDragHandleProps(labelFor: (index: number) => string) {
 }
 
 /** A story rendering its content inside the panel StoryFrame. */
-export function panelStory(children: ReactElement): { render: () => ReactElement } {
+function panelStory(children: ReactElement): { render: () => ReactElement } {
   return {
     render: () => <StoryFrame variant="panel">{children}</StoryFrame>,
   };
@@ -74,13 +74,13 @@ export function panelStory(children: ReactElement): { render: () => ReactElement
  */
 export function recipeListStories<Row>(
   seedRows: Row[],
-  harness: (initial: Row[], hostDragHandle?: boolean) => ReactElement,
+  harness: (initial: Row[], hostDragHandle: boolean) => ReactElement,
   readOnly: ReactElement,
 ) {
   return {
-    Default: panelStory(harness(seedRows)),
+    Default: panelStory(harness(seedRows, true)),
     WithDefaultDragHandle: panelStory(harness(seedRows, false)),
-    Empty: panelStory(harness([])),
+    Empty: panelStory(harness([], true)),
     WithoutIntents: panelStory(readOnly),
   };
 }
