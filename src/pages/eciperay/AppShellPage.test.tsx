@@ -241,7 +241,76 @@ void test("SSR: brand and nav render as real links; exactly the active item is c
   assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
   assert.doesNotMatch(html, /contentinfo/, "no footer data — no footer band");
 });
-void test("SSR: the contextual header renders the slim bar and no standard chrome (#974)", async () => {
+void test("the page forwards the standard header data alongside the contextual header (#1069)", async () => {
+  const { AppShellPage } = await loadRuntime();
+  const contextualHeader = {
+    title: "Recipe",
+    back: { href: "/recipes" },
+  };
+  const tree = AppShellPage({
+    brand: { label: "Eciperay", href: "/" },
+    navItems: sentinelNav,
+    navLabel: "Eciperay sections",
+    activeItemId: "recipes",
+    contextualHeader,
+    children: <span>PAGE SURFACE</span>,
+  });
+  const [, headerEl] = screenChildren(tree);
+  assert.deepEqual(headerEl.props.header, contextualHeader, "the contextual data crosses as-is");
+  assert.deepEqual(
+    (headerEl.props.standard as Record<string, unknown>).brand,
+    { label: "Eciperay", href: "/" },
+    "the brand crosses as the standard header's data",
+  );
+  assert.deepEqual(
+    (headerEl.props.standard as Record<string, unknown>).navItems,
+    sentinelNav,
+    "the nav crosses as the standard header's data",
+  );
+  const bare = AppShellPage({
+    contextualHeader,
+    children: <span>PAGE SURFACE</span>,
+  });
+  assert.equal(
+    screenChildren(bare)[1].props.standard,
+    null,
+    "no brand supplied — no standard header data, so the slim bar renders at every width",
+  );
+});
+void test("SSR: web at desktop width renders the standard header when a contextual header is supplied (#1069)", async () => {
+  const { AppShellPage, VoiceProvider, fixtureVoice } = await loadRuntime();
+  const html = await renderToHtml(
+    <VoiceProvider voice={fixtureVoice}>
+      <AppShellPage
+        brand={{ label: "Eciperay", href: "/" }}
+        navItems={sentinelNav}
+        navLabel="Eciperay sections"
+        activeItemId="recipes"
+        contextualHeader={{
+          title: "Recipe",
+          back: { href: "/recipes" },
+          favorite: {
+            isFavorite: false,
+            onPress: () => {
+              /* noop */
+            },
+          },
+        }}
+      >
+        <span>PAGE SURFACE</span>
+      </AppShellPage>
+    </VoiceProvider>,
+  );
+  assert.match(html, /aria-label="Eciperay sections"/, "the standard nav renders at desktop width");
+  assert.match(html, /href="\/profile"/, "the standard nav items render at desktop width");
+  assert.doesNotMatch(
+    html,
+    /aria-label="Add to favorites"/,
+    "the slim bar's favorite action does not render at desktop width",
+  );
+  assert.match(html, /PAGE SURFACE/, "the page content renders through the slot");
+});
+void test("SSR: the contextual header renders the slim bar and no standard chrome when no standard header data is supplied (#974, #1069)", async () => {
   const { AppShellPage, VoiceProvider, fixtureVoice } = await loadRuntime();
   const html = await renderToHtml(
     <VoiceProvider voice={fixtureVoice}>
