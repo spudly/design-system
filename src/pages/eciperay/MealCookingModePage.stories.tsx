@@ -1,9 +1,9 @@
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { mealCookingFixture } from "../shared/fixtures.js";
 
 import { MealCookingModePage } from "./MealCookingModePage.js";
+import { useStepNavigation } from "./mealFormStory.js";
 
 /**
  * Stories for the real MealCookingModePage (#125): the step
@@ -24,19 +24,15 @@ export default meta;
 type Story = StoryObj<typeof MealCookingModePage>;
 
 function Cooking({ initialStep }: { initialStep: number }) {
-  const [stepIndex, setStepIndex] = useState(initialStep);
   const steps = mealCookingFixture.steps;
+  const { stepIndex, onPrev, onNext } = useStepNavigation(steps.length, initialStep);
   return (
     <MealCookingModePage
       mealTitle={mealCookingFixture.mealTitle}
       steps={steps}
       stepIndex={stepIndex}
-      onPrev={() => {
-        setStepIndex((current) => Math.max(0, current - 1));
-      }}
-      onNext={() => {
-        setStepIndex((current) => Math.min(steps.length - 1, current + 1));
-      }}
+      onPrev={onPrev}
+      onNext={onNext}
       onDone={() => { /* noop */ }}
     />
   );

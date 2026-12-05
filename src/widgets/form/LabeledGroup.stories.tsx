@@ -59,10 +59,6 @@ function TagsDemo({ withAction = false }: { withAction?: boolean }) {
   );
 }
 
-export const Default: Story = {
-  render: () => <TagsDemo />,
-};
+export const Default: Story = { render: () => <TagsDemo /> };
 
-export const WithAction: Story = {
-  render: () => <TagsDemo withAction />,
-};
+export const WithAction: Story = { render: () => <TagsDemo withAction /> };

@@ -164,18 +164,20 @@ function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
   return behaviorRuntimePromise;
 }
 
-void test("behavior: a row with warningLabel announces it in the text link's accessible name (#948)", async () => {
+async function renderMediaRow(props: Record<string, unknown>): Promise<string> {
   const runtime = await loadBehaviorRuntime();
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
-  const html = await renderToHtml(
-    React.createElement(runtime.MediaRow, {
-      href: "/recipes/1",
-      title: "Warning Stew",
-      subtitle: "4 servings · 40 min",
-      warningLabel: "Has recipe warnings",
-    }),
-  );
+  return renderToHtml(React.createElement(runtime.MediaRow, props));
+}
+
+void test("behavior: a row with warningLabel announces it in the text link's accessible name (#948)", async () => {
+  const html = await renderMediaRow({
+    href: "/recipes/1",
+    title: "Warning Stew",
+    subtitle: "4 servings · 40 min",
+    warningLabel: "Has recipe warnings",
+  });
   assert.ok(
     html.includes('aria-label="Warning Stew, 4 servings · 40 min, Has recipe warnings"'),
     "the text link's accessible name carries the warning label after the subtitle",
@@ -183,16 +185,11 @@ void test("behavior: a row with warningLabel announces it in the text link's acc
 });
 
 void test("behavior: a row without warningLabel keeps its accessible name unchanged (#948)", async () => {
-  const runtime = await loadBehaviorRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
-  const html = await renderToHtml(
-    React.createElement(runtime.MediaRow, {
-      href: "/recipes/1",
-      title: "Warning Stew",
-      subtitle: "4 servings · 40 min",
-    }),
-  );
+  const html = await renderMediaRow({
+    href: "/recipes/1",
+    title: "Warning Stew",
+    subtitle: "4 servings · 40 min",
+  });
   assert.ok(
     html.includes('aria-label="Warning Stew, 4 servings · 40 min"'),
     "the text link's accessible name is the title and subtitle only",

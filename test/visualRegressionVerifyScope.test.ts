@@ -40,7 +40,7 @@ const { computeVerifyScope, parseBaselineRel, VERIFY_SCOPE_MAX_STAGED_RATIO } =
 // under one theme, with the staged tree a byte copy except for the
 // named `changed` files (different bytes) and `added` files (no
 // committed counterpart).
-function syntheticTrees({ total = 8, changed = [] as string[], added = [] as string[] }) {
+function makeTrees() {
   const root = mkdtempSync(join(tmpdir(), "dsvr-verify-scope-"));
   const baselines = join(root, "baselines");
   const staged = join(root, "staged");
@@ -48,6 +48,11 @@ function syntheticTrees({ total = 8, changed = [] as string[], added = [] as str
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     writeFileSync(join(dir, rel), bytes);
   };
+  return { baselines, staged, put };
+}
+
+function syntheticTrees({ total = 8, changed = [] as string[], added = [] as string[] }) {
+  const { baselines, staged, put } = makeTrees();
   for (let i = 0; i < total; i++) {
     const rel = `light_warmHarvest/pages-eciperay-page${i}--default.png`;
     put(baselines, rel, `committed-${i}`);
@@ -97,13 +102,7 @@ void test("a scoped decision lists only the staged stories", () => {
 });
 
 void test("a staged standard baseline pulls in its narrow counterpart", () => {
-  const root = mkdtempSync(join(tmpdir(), "dsvr-verify-scope-"));
-  const baselines = join(root, "baselines");
-  const staged = join(root, "staged");
-  const put = (dir: string, rel: string, bytes: string) => {
-    mkdirSync(dirname(join(dir, rel)), { recursive: true });
-    writeFileSync(join(dir, rel), bytes);
-  };
+  const { baselines, staged, put } = makeTrees();
   // 8 baselines: one RecipesPage story in both surfaces, 6 others.
   const std = "light_warmHarvest/pages-eciperay-recipespage--default.png";
   const narrowRel = "light_warmHarvest/pages-eciperay-recipespage--default-narrow.png";

@@ -25,7 +25,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { childElements, screenChildren } from "../../../test/elementTree.js";
+import { assertPlainShell, childElements, screenChildren } from "../../../test/elementTree.js";
 import type { TestComponent, TestElement, TestNode } from "../../../test/elementTree.js";
 import { loadShellPage } from "../../../test/loadShellPage.js";
 
@@ -87,13 +87,7 @@ void test("MyVersesPage is exported from the built pages barrel", async () => {
 void test("the heading is the app screen's own; the shell is the plain ScreenContainer", async () => {
   const { MyVersesPage, BigFooterShell, ScreenContainer, Text } = await loadPage();
   const tree = MyVersesPage(baseProps());
-  assert.equal(tree.type, BigFooterShell);
-  assert.equal(tree.props.scrollMode, "content");
-  assert.equal(
-    (tree.props.children as TestElement).type,
-    ScreenContainer,
-    "the shell is the plain ScreenContainer (#547)",
-  );
+  assertPlainShell(tree, BigFooterShell, ScreenContainer);
   const heading = screenChildren(tree)[0];
   assert.equal(heading.type, Text);
   assert.equal(heading.props.variant, "heading");

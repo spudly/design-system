@@ -52,6 +52,8 @@ import type { ReactNode } from "react";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadVoiceRuntime } from "../../../test/ssrRuntime.js";
 import {
+  assertBannerNotice,
+  assertContentShellTree,
   FailingContent,
   loadShellRuntimeBase,
   makeBannerTestData,
@@ -87,14 +89,7 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
     footer,
     children: <span>PAGE SURFACE</span>,
   });
-  assert.equal(tree.type, BigFooterShell, "the page renders through the footer shell (#410)");
-  assert.equal(tree.props.scrollMode, "content");
-  assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
-  assert.equal(
-    (tree.props.children as TestElement).type,
-    ScreenContainer,
-    "the content renders inside the plain ScreenContainer (#547)",
-  );
+  assertContentShellTree(tree, { BigFooterShell, ScreenContainer }, footer);
 });
 
 void test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
@@ -456,17 +451,13 @@ void test("notice (#765): absent by default; when present it forwards message + 
     children: <span>PAGE SURFACE</span>,
   });
   const noticeEl = screenChildren(withNotice)[2];
-  assert.equal(noticeEl.type, distWidgets.Row, "the notice renders through the banner Row (#746)");
-  const [messageEl, actionEl] = noticeEl.props.children as TestElement[];
-  assert.equal(
-    messageEl.type,
-    distViews.StatusMessage,
-    "the message renders through StatusMessage",
-  );
-  assert.equal(messageEl.props.message, "Your profile could not be loaded.");
-  assert.equal(actionEl.type, distWidgets.Button, "the notice action renders as a DS Button");
-  assert.equal(actionEl.props.children, "Try again");
-  assert.equal(actionEl.props.onPress, onPress, "the host callback is forwarded to the Button");
+  const actionEl = assertBannerNotice({
+    noticeEl,
+    widgets: distWidgets,
+    views: distViews,
+    message: "Your profile could not be loaded.",
+    onPress,
+  });
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
   const messageOnly = AppShellPage({

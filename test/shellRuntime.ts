@@ -10,6 +10,8 @@
  * fixtures live here once; each test file loads only its own
  * page module(s) on top.
  */
+import assert from "node:assert/strict";
+
 import type { ReactNode } from "react";
 
 import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
@@ -139,4 +141,54 @@ export function makeBannerTestData() {
     },
   };
   return { consentBanner, installBanner, counts };
+}
+
+/**
+ * Assert a shell page tree is the BigFooterShell in content
+ * scroll mode around the plain ScreenContainer, with the host
+ * footer data crossing unchanged (#979 final tranche) — the
+ * shell composition both shell suites open with.
+ */
+export function assertContentShellTree(
+  tree: ShellTestElement,
+  shell: { BigFooterShell: unknown; ScreenContainer: unknown },
+  footer: unknown,
+): void {
+  assert.equal(tree.type, shell.BigFooterShell, "the page renders through the footer shell (#410)");
+  assert.equal(tree.props.scrollMode, "content");
+  assert.equal(tree.props.footer, footer, "the host footer data crosses unchanged");
+  assert.equal(
+    (tree.props.children as ShellTestElement).type,
+    shell.ScreenContainer,
+    "the content renders inside the plain ScreenContainer (#547)",
+  );
+}
+
+/**
+ * Assert a shell notice element renders through the banner
+ * Row + StatusMessage with a DS Button action forwarding the
+ * host callback (#979 final tranche); returns the action
+ * element so the caller can fire it.
+ */
+export function assertBannerNotice({
+  noticeEl,
+  widgets,
+  views,
+  message,
+  onPress,
+}: {
+  noticeEl: ShellTestElement;
+  widgets: Record<string, unknown>;
+  views: Record<string, unknown>;
+  message: string;
+  onPress: () => void;
+}): ShellTestElement {
+  assert.equal(noticeEl.type, widgets.Row, "the notice renders through the banner Row (#746)");
+  const [messageEl, actionEl] = noticeEl.props.children as ShellTestElement[];
+  assert.equal(messageEl.type, views.StatusMessage, "the message renders through StatusMessage");
+  assert.equal(messageEl.props.message, message);
+  assert.equal(actionEl.type, widgets.Button, "the notice action renders as a DS Button");
+  assert.equal(actionEl.props.children, "Try again");
+  assert.equal(actionEl.props.onPress, onPress, "the host callback is forwarded to the Button");
+  return actionEl;
 }

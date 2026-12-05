@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { accessTokensFixture, nutritionGoalsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { accessTokensFixture, exportPickerFixture, nutritionGoalsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
 
 import { ProfilePage } from "./ProfilePage.js";
 
@@ -171,20 +171,7 @@ export const WithCoverageSections: Story = {
         familySharing={familySharingSection}
         feedbackPreferenceSection={feedbackPreferenceSectionFixture}
         transfer={{
-          exportPicker: {
-            search: "",
-            onSearchChange: () => { /* noop */ },
-            items: [
-              { id: "r1", label: "Skillet Chicken" },
-              { id: "r2", label: "First Soup" },
-            ],
-            selectedIds: ["r1"],
-            onToggle: () => { /* noop */ },
-            onSelectAll: () => { /* noop */ },
-            onClearSelection: () => { /* noop */ },
-            onExport: () => { /* noop */ },
-            exportLabel: "Export selected (1)",
-          },
+          exportPicker: exportPickerFixture,
           onImportPress: () => { /* noop */ },
         }}
         accountData={accountDataSection}

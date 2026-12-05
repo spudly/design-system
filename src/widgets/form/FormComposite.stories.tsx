@@ -264,21 +264,13 @@ function FullForm({ mode }: { mode: CompositeMode }) {
 }
 
 /** Every form control in its default, empty state. */
-export const Empty: Story = {
-  render: () => <FullForm mode="empty" />,
-};
+export const Empty: Story = { render: () => <FullForm mode="empty" /> };
 
 /** The same form fully populated, as a returning user would see it. */
-export const Filled: Story = {
-  render: () => <FullForm mode="filled" />,
-};
+export const Filled: Story = { render: () => <FullForm mode="filled" /> };
 
 /** Every control in its error form (#804): each renders its error through the shared Alert treatment. */
-export const WithErrors: Story = {
-  render: () => <FullForm mode="errors" />,
-};
+export const WithErrors: Story = { render: () => <FullForm mode="errors" /> };
 
 /** Disabled treatment across every control in the form (#801). */
-export const Disabled: Story = {
-  render: () => <FullForm mode="disabled" />,
-};
+export const Disabled: Story = { render: () => <FullForm mode="disabled" /> };

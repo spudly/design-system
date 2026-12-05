@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
+import { searchHelpFixture } from "../searchHelpFixture.js";
+
 import { AppTopBar } from "./AppTopBar.js";
 
 /**
@@ -74,21 +76,7 @@ export const WithSearchHelp: Story = {
       value: "",
       onValueChange: () => { /* noop */ },
       onSubmit: () => { /* noop */ },
-      searchHelp: {
-        label: "Search syntax",
-        title: "Search syntax",
-        intro: "Combine these in the search field to narrow results.",
-        entries: [
-          { syntax: "title:", description: "Match words in the title, e.g. title:soup." },
-          { syntax: "ingredient:", description: "Match recipes using an ingredient." },
-          { syntax: "tag:", description: "Match a tag." },
-          { syntax: '"quoted phrase"', description: "Match the exact phrase." },
-          { syntax: "-ingredient:", description: "Exclude recipes using an ingredient." },
-          { syntax: "calories:<600", description: "Match under a calorie limit." },
-          { syntax: "satiety:>4", description: "Match above a satiety score." },
-          { syntax: "sort:rating", description: "Sort the results, e.g. sort:rating or sort:newest." },
-        ],
-      },
+      searchHelp: searchHelpFixture,
     },
     actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
   },
@@ -127,14 +115,8 @@ export const LabelOnlyNav: Story = {
   },
 };
 
-const phoneNav = [
-  { id: "home", label: "Home", href: "/", kind: "home" as const },
-  { id: "recipes", label: "Recipes", href: "/recipes", kind: "recipes" as const },
-  { id: "meals", label: "Meals", href: "/meals", kind: "meals" as const },
-  { id: "add", label: "Add", href: "/add", kind: "add" as const },
-  { id: "tags", label: "Tags", href: "/tags", kind: "tags" as const },
-  { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const },
-];
+// The phone nav is the full nav without the Shared item.
+const phoneNav = eciperayNav.filter((item) => item.id !== "shared");
 
 const phoneWidthArgs = {
   brand: { label: "Eciperay", href: "/", mark: "eciperay" as const },

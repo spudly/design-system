@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { CookingModePage } from "./CookingModePage.js";
+import { useStepNavigation } from "./mealFormStory.js";
 
 const meta: Meta<typeof CookingModePage> = {
   title: "Pages/Eciperay/CookingModePage",
@@ -193,7 +194,7 @@ export const StepPanelHidden: Story = {
  * same index the buttons move.
  */
 function SwipeCooking() {
-  const [stepIndex, setStepIndex] = useState(0);
+  const { stepIndex, setStepIndex, onPrev, onNext } = useStepNavigation(steps.length);
   const [startX, setStartX] = useState(0);
   return (
     <CookingModePage
@@ -212,12 +213,8 @@ function SwipeCooking() {
           setStepIndex((current) => Math.max(0, current - 1));
         }
       }}
-      onPrev={() => {
-        setStepIndex((current) => Math.max(0, current - 1));
-      }}
-      onNext={() => {
-        setStepIndex((current) => Math.min(steps.length - 1, current + 1));
-      }}
+      onPrev={onPrev}
+      onNext={onNext}
       onDone={() => { /* noop */ }}
     />
   );

@@ -58,9 +58,7 @@ function SwipeStory() {
   );
 }
 
-export const SwipePanels: Story = {
-  render: () => <SwipeStory />,
-};
+export const SwipePanels: Story = { render: () => <SwipeStory /> };
 
 /**
  * No handlers: the shell is a plain flex-fill frame — the

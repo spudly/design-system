@@ -49,7 +49,7 @@ import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
 import { buttonTabsElement, linkTabsElement, overviewIngredientsButtonTabs } from "./tabsFixtures.js";
-import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime } from "./ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime , renderSsr } from "./ssrRuntime.js";
 
 const button = readCode("src/widgets/actions/Button.tsx");
 const textLink = readCode("src/widgets/actions/TextLink.tsx");
@@ -197,17 +197,8 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  // #539: BackLink reads its default label from the voice object; supply the fixture voice the same way Storybook does.
-  const { React, VoiceProvider, fixtureVoice } = await loadRuntime();
-  const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
-  return renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {inner}
-    </TamaguiProvider>,
-  );
+async function renderToHtml(element: ReactNode): Promise<string> {
+  return renderSsr(element, { voice: true });
 }
 const noop = () => null;
 

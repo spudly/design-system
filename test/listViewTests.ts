@@ -80,3 +80,29 @@ export function registerDragHandleTests(
   });
 }
 
+
+/** The empty-list and no-intents tests both list views share verbatim (#979 final tranche). */
+export function registerEmptyAndIntentsTests(
+  renderList: (props: Record<string, unknown>) => Promise<string>,
+  baseProps: Record<string, unknown>,
+  rows: unknown,
+  labels: { emptyLine: string; removeLabel: string; firstRowText: string },
+): void {
+  void test("empty list: the empty line renders and the add action stays", async () => {
+    const html = await renderList({
+      ...baseProps,
+      rows: [],
+    });
+    assert.ok(html.includes(labels.emptyLine), "the empty line renders");
+    assert.ok(html.includes("+ Add"), "the add action renders");
+    assert.ok(!html.includes(labels.removeLabel), "no rows render");
+  });
+  void test("no intents: no add or remove actions render", async () => {
+    const html = await renderList({
+      rows,
+    });
+    assert.ok(!html.includes("+ Add"), "no add action without its intent");
+    assert.ok(!html.includes(labels.removeLabel), "no remove actions without their intent");
+    assert.ok(html.includes(labels.firstRowText), "the rows still render");
+  });
+}

@@ -112,15 +112,25 @@ function loadRuntime(): Promise<TestRuntime> {
   })();
   return runtimePromise;
 }
-void test("SSR: BigFooter renders brand, columns, store and social links as anchors", async () => {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-    await loadRuntime();
+
+/** SSR-render an element under the Tamagui provider — the wrapper every test below shared. */
+async function ssr(element: ReactNode): Promise<string> {
+  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
   const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
+  return renderToString(
     <TamaguiProvider config={config} defaultTheme="light">
-      <BigFooter footer={footerData} />
+      {element}
     </TamaguiProvider>,
   );
+}
+
+/** SSR-render the footer itself for a data payload. */
+async function ssrFooter(footer: unknown): Promise<string> {
+  const { BigFooter } = await loadRuntime();
+  return ssr(<BigFooter footer={footer} />);
+}
+void test("SSR: BigFooter renders brand, columns, store and social links as anchors", async () => {
+  const html = await ssrFooter(footerData);
   for (const [label, href] of [
     ["Privacy Policy", "/privacy"],
     ["Terms of Service", "/terms"],
@@ -140,14 +150,7 @@ void test("SSR: BigFooter renders brand, columns, store and social links as anch
   assert.ok(!html.includes("<button"), "footer navigation is links, never buttons (#466)");
 });
 void test("SSR: the side column renders after the link columns, store links above socials (#467)", async () => {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <BigFooter footer={footerData} />
-    </TamaguiProvider>,
-  );
+  const html = await ssrFooter(footerData);
   const columnAt = html.indexOf('href="/privacy"');
   const storeAt = html.indexOf('href="/app-store"');
   const socialAt = html.indexOf('href="/social/facebook"');
@@ -155,26 +158,17 @@ void test("SSR: the side column renders after the link columns, store links abov
   assert.ok(socialAt > storeAt, "social links render below the store links in the side column");
 });
 void test("SSR: nothing app-specific is hardcoded — the footer renders caller data only (#320)", async () => {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <BigFooter
-        footer={{
-          brand: { label: "Memorize", href: "/home" },
-          columns: [
-            {
-              title: "About",
-              links: [{ label: "Our story", href: "/story" }],
-            },
-          ],
-          storeLinks: [],
-          socialLinks: [],
-        }}
-      />
-    </TamaguiProvider>,
-  );
+  const html = await ssrFooter({
+    brand: { label: "Memorize", href: "/home" },
+    columns: [
+      {
+        title: "About",
+        links: [{ label: "Our story", href: "/story" }],
+      },
+    ],
+    storeLinks: [],
+    socialLinks: [],
+  });
   assert.ok(html.includes("Memorize"), "the caller-supplied brand renders");
   assert.ok(html.includes("Our story"), "the caller-supplied column renders");
   assert.ok(!html.includes("Eciperay"), "no app name is baked in");
@@ -182,27 +176,21 @@ void test("SSR: nothing app-specific is hardcoded — the footer renders caller 
   assert.ok(!html.includes("/privacy"), "no routes are baked in");
 });
 void test("SSR: the shell renders the footer only when footer data is supplied", async () => {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooterShell } =
-    await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const withFooter = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <BigFooterShell footer={footerData}>
-        <span>Page body</span>
-      </BigFooterShell>
-    </TamaguiProvider>,
+  const { BigFooterShell } = await loadRuntime();
+  const withFooter = await ssr(
+    <BigFooterShell footer={footerData}>
+      <span>Page body</span>
+    </BigFooterShell>,
   );
   assert.ok(withFooter.includes("Page body"), "the shell renders its children");
   assert.ok(
     withFooter.includes("Do Not Sell or Share My Personal Information"),
     "the shell renders the footer from the footer data",
   );
-  const withoutFooter = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <BigFooterShell>
-        <span>Page body</span>
-      </BigFooterShell>
-    </TamaguiProvider>,
+  const withoutFooter = await ssr(
+    <BigFooterShell>
+      <span>Page body</span>
+    </BigFooterShell>,
   );
   assert.ok(withoutFooter.includes("Page body"), "the shell still renders its children");
   assert.ok(
@@ -211,23 +199,14 @@ void test("SSR: the shell renders the footer only when footer data is supplied",
   );
 });
 void test("SSR: an exported page renders its footer from the footer prop", async () => {
-  const {
-    renderToString,
-    TamaguiProvider,
-    createTamaguiConfig,
-    baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-  } = await loadRuntime();
+  const { VoiceProvider, fixtureVoice } = await loadRuntime();
   const signInModule = (await import("../../../dist/pages/eciperay/SignInPage.js")) as Record<
     string,
     unknown
   >;
   const SignInPage = signInModule.SignInPage as TestComponent;
-  const config = createTamaguiConfig(baseTheme);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      <VoiceProvider voice={fixtureVoice}>
+  const html = await ssr(
+    <VoiceProvider voice={fixtureVoice}>
         <SignInPage
           email=""
           password=""
@@ -244,8 +223,7 @@ void test("SSR: an exported page renders its footer from the footer prop", async
           forgotPasswordHref="/forgot-password"
           footer={footerData}
         />
-      </VoiceProvider>
-    </TamaguiProvider>,
+    </VoiceProvider>,
   );
   assert.ok(
     html.includes("Do Not Sell or Share My Personal Information"),
@@ -267,14 +245,7 @@ void describe("bigFooterBrandWordmark", () => {
     socialLinks: [],
   };
   void test("SSR: the text wordmark renders inside the brand link, named by the brand label (#688)", async () => {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-      await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        <BigFooter footer={baseFooter} />
-      </TamaguiProvider>,
-    );
+    const html = await ssrFooter(baseFooter);
     const anchor = /<a [^>]*href="\/"[^>]*>/.exec(html)?.[0];
     assert.ok(anchor, "the brand renders as an anchor to the brand href");
     assert.ok(
@@ -294,30 +265,21 @@ void describe("bigFooterStoreBadges", () => {
     socialLinks: [],
   };
   void test("SSR: each store link renders as an anchor with its href and accessible name (#466)", async () => {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-      await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        <BigFooter
-          footer={{
-            ...baseFooter,
-            storeLinks: [
-              {
-                label: "Download on the App Store",
-                href: "/app-store",
-                store: "app-store",
-              },
-              {
-                label: "Get it on Google Play",
-                href: "/google-play",
-                store: "google-play",
-              },
-            ],
-          }}
-        />
-      </TamaguiProvider>,
-    );
+    const html = await ssrFooter({
+      ...baseFooter,
+      storeLinks: [
+        {
+          label: "Download on the App Store",
+          href: "/app-store",
+          store: "app-store",
+        },
+        {
+          label: "Get it on Google Play",
+          href: "/google-play",
+          store: "google-play",
+        },
+      ],
+    });
     for (const [label, href] of [
       ["Download on the App Store", "/app-store"],
       ["Get it on Google Play", "/google-play"],
@@ -331,19 +293,10 @@ void describe("bigFooterStoreBadges", () => {
     }
   });
   void test("SSR: an empty storeLinks array renders no store section (#466)", async () => {
-    const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme, BigFooter } =
-      await loadRuntime();
-    const config = createTamaguiConfig(baseTheme);
-    const html = renderToString(
-      <TamaguiProvider config={config} defaultTheme="light">
-        <BigFooter
-          footer={{
-            ...baseFooter,
-            storeLinks: [],
-          }}
-        />
-      </TamaguiProvider>,
-    );
+    const html = await ssrFooter({
+      ...baseFooter,
+      storeLinks: [],
+    });
     assert.ok(!html.includes("/app-store"), "no App Store link renders");
     assert.ok(!html.includes("/google-play"), "no Google Play link renders");
     assert.ok(!html.includes("Download on the App Store"), "no App Store badge renders");

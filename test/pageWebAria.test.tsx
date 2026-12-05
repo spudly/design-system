@@ -76,27 +76,19 @@
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { readCode } from "./sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime } from "./ssrRuntime.js";
+import { collectFiles, readCode } from "./sourceRead.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr, type SsrPageRuntime } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, {
-    withFileTypes: true,
-  }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx") ? [path] : [];
-  });
-}
+const sourceFiles = (dir: string): string[] =>
+  collectFiles(dir, (name) => name.endsWith(".tsx") && !name.endsWith(".test.tsx"));
 
 /** DS primitives that translate caller RN props themselves (#235/#237),
  * plus RN elements react-native-web translates on web. */
@@ -352,22 +344,11 @@ function loadRuntime(): Promise<TestRuntime> {
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode) {
-  const { renderToString, TamaguiProvider, createTamaguiConfig, baseTheme } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
   // #539: pages/widgets under test can contain voice-reading widgets
   // (BackLink, StepOverlay); supply the fixture voice the same way
-  // Storybook does.
-  const { React, VoiceProvider, fixtureVoice } = await loadRuntime();
-  const inner = React.createElement(VoiceProvider, { voice: fixtureVoice }, element);
-  const html = renderToString(
-    <TamaguiProvider config={config} defaultTheme="light">
-      {inner}
-    </TamaguiProvider>,
-  );
-  // Strip the Tamagui CSS block: the leak assertions are about the
-  // rendered elements' attributes, not stylesheet text.
-  const styleEnd = html.lastIndexOf("</style>");
-  return styleEnd === -1 ? html : html.slice(styleEnd + "</style>".length);
+  // Storybook does. The CSS block is stripped: the leak assertions
+  // are about the rendered elements' attributes, not stylesheet text.
+  return renderSsr(element, { voice: true, stripStyle: true });
 }
 function assertNoLeak(html: string) {
   assert.ok(!/accessibilitylabel/i.test(html), "accessibilitylabel must not leak to the DOM");

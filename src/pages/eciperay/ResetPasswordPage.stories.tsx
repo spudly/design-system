@@ -48,10 +48,6 @@ function Interactive({ initialLoading = false }: { initialLoading?: boolean }) {
   );
 }
 
-export const Filled: Story = {
-  render: () => <Interactive />,
-};
+export const Filled: Story = { render: () => <Interactive /> };
 
-export const Loading: Story = {
-  render: () => <Interactive initialLoading />,
-};
+export const Loading: Story = { render: () => <Interactive initialLoading /> };

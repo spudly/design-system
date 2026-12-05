@@ -479,13 +479,9 @@ function RecipeDetailPageDemo({
   );
 }
 
-export const Default: Story = {
-  render: () => <RecipeDetailPageDemo withCoverageSections />,
-};
+export const Default: Story = { render: () => <RecipeDetailPageDemo withCoverageSections /> };
 
-export const Minimal: Story = {
-  render: () => <RecipeDetailPageDemo variant="minimal" />,
-};
+export const Minimal: Story = { render: () => <RecipeDetailPageDemo variant="minimal" /> };
 
 export const PortraitHero: Story = {
   // #721: a portrait image (0.5 natural ratio) — the hero frame
@@ -524,17 +520,11 @@ export const Loading: Story = {
 // with that section's state exercised (missing ingredient +
 // substitutions, cook logs, ready nutrition). The screenshots pin
 // the page as composed; the contract test pins the section order.
-export const Ingredients: Story = {
-  render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} />,
-};
+export const Ingredients: Story = { render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} /> };
 
-export const Instructions: Story = {
-  render: () => <RecipeDetailPageDemo />,
-};
+export const Instructions: Story = { render: () => <RecipeDetailPageDemo /> };
 
-export const CookHistory: Story = {
-  render: () => <RecipeDetailPageDemo />,
-};
+export const CookHistory: Story = { render: () => <RecipeDetailPageDemo /> };
 
 export const CookLogFormOpen: Story = {
   // The form slot replaces the "Log a cook" button when it renders
@@ -542,9 +532,7 @@ export const CookLogFormOpen: Story = {
   render: () => <RecipeDetailPageDemo cookLogFormOpen />,
 };
 
-export const Nutrition: Story = {
-  render: () => <RecipeDetailPageDemo />,
-};
+export const Nutrition: Story = { render: () => <RecipeDetailPageDemo /> };
 
 export const VersionsHistory: Story = {
   // #936: the history section's version rows — multiple

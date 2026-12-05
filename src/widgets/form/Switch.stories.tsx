@@ -29,17 +29,11 @@ function SwitchDemo(props: Partial<SwitchProps>) {
   );
 }
 
-export const Off: Story = {
-  render: () => <SwitchDemo checked={false} description="Get a reminder when verses are due." />,
-};
+export const Off: Story = { render: () => <SwitchDemo checked={false} description="Get a reminder when verses are due." /> };
 
-export const On: Story = {
-  render: () => <SwitchDemo checked={true} description="Get a reminder when verses are due." />,
-};
+export const On: Story = { render: () => <SwitchDemo checked={true} description="Get a reminder when verses are due." /> };
 
-export const WithoutDescription: Story = {
-  render: () => <SwitchDemo checked={false} label="Dark mode" />,
-};
+export const WithoutDescription: Story = { render: () => <SwitchDemo checked={false} label="Dark mode" /> };
 
 export const Disabled: Story = {
   render: () => (

@@ -57,6 +57,7 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
+import { mkFormProps } from "./formProps.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readDist = (rel: string) => readFileSync(join(root, "dist", rel), "utf8");
@@ -98,24 +99,11 @@ function loadRuntime(): Promise<Runtime> {
 const renderWithVoice = (element: ReactNode) =>
   renderSsr(element, { voice: true, stripStyle: true });
 const renderFull = (element: ReactNode) => renderSsr(element, { voice: true });
-const noop = () => {
-  /* noop */
-};
 
-/** Controlled-field props: each value plus its `on<Field>Change` noop, and a bare `onSubmit`. */
-function mkProps(values: Record<string, string>, extra: Record<string, unknown> = {}) {
-  const props: Record<string, unknown> = { onSubmit: noop, ...extra };
-  for (const [field, value] of Object.entries(values)) {
-    props[field] = value;
-    props[`on${field.charAt(0).toUpperCase()}${field.slice(1)}Change`] = noop;
-  }
-  return props;
-}
-
-const signInProps = mkProps({ email: "", password: "" });
-const signUpProps = mkProps({ displayName: "", email: "", password: "" });
-const forgotProps = mkProps({ email: "" });
-const resetProps = mkProps({ password: "" });
+const signInProps = mkFormProps({ email: "", password: "" });
+const signUpProps = mkFormProps({ displayName: "", email: "", password: "" });
+const forgotProps = mkFormProps({ email: "" });
+const resetProps = mkFormProps({ password: "" });
 const FORMS = ["SignInForm", "SignUpForm", "ForgotPasswordForm", "ResetPasswordForm"];
 
 void test("the built dist exports the auth forms and LegalSection", async () => {
@@ -151,16 +139,16 @@ void test("the built type surface declares each form's bare submit intent", () =
   );
 });
 
-const signInPageProps = mkProps(
+const signInPageProps = mkFormProps(
   { email: "cook@example.com", password: "hunter2" },
   { signUpHref: "/sign-up", forgotPasswordHref: "/forgot-password" },
 );
-const signUpPageProps = mkProps(
+const signUpPageProps = mkFormProps(
   { displayName: "Sam Cook", email: "cook@example.com", password: "hunter2" },
   { signInHref: "/sign-in" },
 );
-const forgotPageProps = mkProps({ email: "cook@example.com" }, { signInHref: "/sign-in" });
-const resetPageProps = mkProps({ password: "hunter2" });
+const forgotPageProps = mkFormProps({ email: "cook@example.com" }, { signInHref: "/sign-in" });
+const resetPageProps = mkFormProps({ password: "hunter2" });
 const PAGE_CASES = [
   {
     page: "SignInPage",
@@ -283,7 +271,7 @@ void test("SignUpForm keeps the legal notice between submit and the sign-in link
   const { h, dist, fixtureVoice } = await loadRuntime();
   const SignUpForm = dist.SignUpForm as TestComponent;
   const legalNotice = [{ type: "text", text: "By creating an account you agree to the terms." }];
-  const props = mkProps(
+  const props = mkFormProps(
     { displayName: "", email: "", password: "" },
     { signInHref: "/sign-in", legalNotice },
   );

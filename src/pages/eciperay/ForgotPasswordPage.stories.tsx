@@ -54,14 +54,8 @@ function Interactive({
   );
 }
 
-export const Filled: Story = {
-  render: () => <Interactive />,
-};
+export const Filled: Story = { render: () => <Interactive /> };
 
-export const WithEmailError: Story = {
-  render: () => <Interactive emailError="Enter a valid email address." />,
-};
+export const WithEmailError: Story = { render: () => <Interactive emailError="Enter a valid email address." /> };
 
-export const Loading: Story = {
-  render: () => <Interactive initialLoading />,
-};
+export const Loading: Story = { render: () => <Interactive initialLoading /> };
