@@ -15,9 +15,8 @@
  *   `marginTop`, `marginBottom`, `marginLeft`, `marginRight`,
  *   `marginHorizontal`, `marginVertical`, and the logical family
  *   (`marginStart`, `marginEnd`, `marginInline*`, `marginBlock*`).
- *   The set is derived from the Tamagui style-prop table (see
- *   styleProps.mjs), so it tracks Tamagui rather than being
- *   hand-curated. A `$`-token value (`marginTop="$4"`) is the same
+ *   The set is the margin subset of Tamagui's style props (see
+ *   styleProps.mjs). A `$`-token value (`marginTop="$4"`) is the same
  *   prop and is reported the same way.
  * - Any margin key inside a style object carried by a
  *   style-bearing attribute: the `style` prop's object, a
@@ -66,13 +65,9 @@
  */
 import { styleProps } from "./styleProps.mjs";
 
-export const marginProps = new Set(
-  // marginTrim is excluded deliberately: it adds no margin to the
-  // element — it controls how a container trims its CHILDREN's
-  // margins, which is parent-owned spacing behavior, not a
-  // margin of the element's own.
-  [...styleProps].filter((name) => name.startsWith("margin") && name !== "marginTrim"),
-);
+// styleProps.mjs is exactly this rule's ban set (the margin subset,
+// marginTrim excluded there) — no derivation remains.
+export const marginProps = new Set(styleProps);
 
 function isMarginKey(key) {
   return typeof key === "string" && marginProps.has(key);
