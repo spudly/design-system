@@ -1,5 +1,0 @@
----
-"@spudly/ui": patch
----
-
-Fix the React Native bundle broken by #1015 (#1023): SelectField's picker access is now platform-split. Metro/native resolves the new `nativePicker.native` module, which re-exports the picker through the bare `@react-native-picker/picker` specifier so React Native codegen can find the `AndroidDropdownPickerNativeComponent` config through the package's own entry; Node/web keep resolving the compiled ESM entry (`@react-native-picker/picker/dist/module/index.js`) exactly as #1015 routed them, so the Flow-entry parse failure #1014/#1015 fixed cannot return. The RN Storybook Metro resolver now prefers platform-variant sources (`.native.ts` ahead of `.ts`) for relative `.js` requests, mirroring the platform-extension resolution Metro applies to the compiled output. A new `bundle-check` job in the Android Storybook workflow builds the RN JS bundle with `expo export:embed` on ordinary PRs that touch the picker/native-access surface or the dependency manifests, so a picker change can no longer merge green without the bundle being built somewhere before the release PR.
