@@ -6,7 +6,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Spinner } from "../../widgets/feedback/Spinner.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice, type Voice } from "../../voice/index.js";
 
 /**
  * PayPage (#438 Part 3): the checkout-completion page — the
@@ -43,6 +43,24 @@ export type PayPageProps = {
   homeLabel?: string;
 };
 
+type PayPageCopy = { title: string; body: string | undefined };
+
+function payPageCopy(status: PayPageStatus, payPage: Voice["payPage"]): PayPageCopy {
+  if (status === "needs-transaction") {
+    return { title: payPage.needsTransactionTitle, body: payPage.needsTransactionBody };
+  }
+  if (status === "unconfigured") {
+    return { title: payPage.title, body: payPage.unconfiguredBody };
+  }
+  if (status === "closed") {
+    return { title: payPage.title, body: payPage.closedBody };
+  }
+  if (status === "error") {
+    return { title: payPage.title, body: payPage.errorBody };
+  }
+  return { title: payPage.title, body: undefined };
+}
+
 export function PayPage({
   status,
   onRetryPress,
@@ -52,16 +70,7 @@ export function PayPage({
   header,
 }: PayPageProps) {
   const voice = useVoice();
-  const copy =
-    status === "needs-transaction"
-      ? { title: voice.payPage.needsTransactionTitle, body: voice.payPage.needsTransactionBody }
-      : status === "unconfigured"
-        ? { title: voice.payPage.title, body: voice.payPage.unconfiguredBody }
-        : status === "closed"
-          ? { title: voice.payPage.title, body: voice.payPage.closedBody }
-          : status === "error"
-            ? { title: voice.payPage.title, body: voice.payPage.errorBody }
-            : { title: voice.payPage.title, body: undefined };
+  const copy = payPageCopy(status, voice.payPage);
   const homeLabel = homeLabelProp ?? voice.payPage.homeLabel;
   return (
     <BigFooterShell footer={footer} header={header}>

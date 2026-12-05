@@ -29,7 +29,7 @@ export function FramedScrollRegion({ loading = false, children }: FramedScrollRe
     <Col
       borderWidth={1}
       borderColor={loading ? "transparent" : tokens.colors.gray.gray3}
-      borderRadius={tokens.radii.xl}
+      borderRadius="$radiusXl"
       maxHeight={256}
       overflow="hidden"
     >

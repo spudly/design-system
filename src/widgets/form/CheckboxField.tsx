@@ -49,7 +49,7 @@ function CheckboxBox({ children }: { children: ReactNode }) {
       height={24}
       overflow="hidden"
       borderWidth={2}
-      borderRadius={tokens.radii.sm}
+      borderRadius="$radiusSm"
       borderColor="$primary"
       backgroundColor="$surface"
     >

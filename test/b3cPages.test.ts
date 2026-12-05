@@ -187,7 +187,7 @@ void test("SignUpForm's sign-in footer link renders as a centered anchor (eciper
   const html = await renderSsr(h(SignUpForm, noops(props, handlers)), { voice: true });
   const anchor = /<a[^>]*href="\/sign-in"[^>]*>/.exec(html);
   assert.ok(anchor, "the sign-in footer renders as a link with its href (#248)");
-  const centered = html.includes("text-align:center") || /textAlign/.test(anchor[0]);
+  const centered = html.includes("text-align:center") || anchor[0].includes("textAlign");
   assert.ok(centered, "the footer block's alignment is centered like the legal notice above it");
 });
 

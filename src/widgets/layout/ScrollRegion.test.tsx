@@ -96,7 +96,7 @@ function loadRuntime() {
     const { RecipeDetailPage } =
       (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
     const { eciperayFooterFixture } =
-      (await import("../../../dist/pages/shared/fixtures.js")) as Record<string, unknown>;
+      (await import("../../../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

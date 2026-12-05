@@ -77,6 +77,7 @@ void test("AppShellPage is exported from the built pages barrel", async () => {
   assert.match(types, /type AppShellPageConsentBanner/);
   assert.match(types, /type AppShellPageInstallBanner/);
   assert.match(types, /type AppShellPageTabBar/);
+  assert.match(types, /type AppShellPageFeedbackBubble/);
 });
 
 void test("the shell is BigFooterShell in content scroll mode around the plain ScreenContainer", async () => {
@@ -543,6 +544,49 @@ void test("banners (#879): absent by default; when present the shell renders the
   assert.equal(counts.accepts, 1, "the accept callback fires");
   assert.equal(counts.declines, 1, "the decline callback fires");
   assert.equal(counts.dismissals, 1, "the dismiss callback fires");
+});
+void test("feedback bubble (#1046): absent by default; when present the shell renders FeedbackBubbleView with the host data and form slot forwarded", async () => {
+  const { AppShellPage, distViews } = await loadRuntime();
+  const bare = AppShellPage({
+    brand: { label: "Eciperay", href: "/" },
+    navItems: sentinelNav,
+    activeItemId: "recipes",
+    children: <span>PAGE SURFACE</span>,
+  });
+  assert.equal(
+    screenChildren(bare)[6],
+    null,
+    "no feedback bubble data — no bubble renders",
+  );
+  let toggles = 0;
+  const form = <span>FEEDBACK FORM</span>;
+  const feedbackBubble = {
+    open: true,
+    onToggle: () => {
+      toggles += 1;
+    },
+    children: form,
+  };
+  const withBubble = AppShellPage({
+    brand: { label: "Eciperay", href: "/" },
+    navItems: sentinelNav,
+    activeItemId: "recipes",
+    feedbackBubble,
+    children: <span>PAGE SURFACE</span>,
+  });
+  const bubbleEl = screenChildren(withBubble)[6] as unknown as TestElement;
+  assert.equal(
+    bubbleEl.type,
+    distViews.FeedbackBubbleView,
+    "the feedback bubble renders through FeedbackBubbleView",
+  );
+  assert.deepEqual(
+    bubbleEl.props,
+    feedbackBubble,
+    "the bubble data, toggle, and form slot cross unchanged",
+  );
+  (bubbleEl.props as { onToggle: () => void }).onToggle();
+  assert.equal(toggles, 1, "the toggle callback fires");
 });
 void test("SSR: banners render their copy, the policy link, and the voice-default action labels", async () => {
   const {

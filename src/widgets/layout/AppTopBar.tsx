@@ -318,7 +318,7 @@ const navItemFrameStyles = {
   paddingVertical: tokens.spacing[2],
   minHeight: 44,
   justifyContent: "center",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
 } as const;
 
 const StyledNavLink = styled(Anchor, {
@@ -430,7 +430,7 @@ function NavItem({
       px="m"
       py="s"
       minHeight={44}
-      borderRadius={tokens.radii.md}
+      borderRadius="$radiusMd"
       position="relative"
       {...(active ? { backgroundColor: "$primary" } : null)}
     >

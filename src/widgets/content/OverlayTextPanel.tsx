@@ -42,7 +42,7 @@ const LOADING_LINE_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
  */
 export function OverlayTextPanel({ heading, lines, loading = false }: OverlayTextPanelProps) {
   return (
-    <Col borderRadius={tokens.radii.xl} overflow="hidden">
+    <Col borderRadius="$radiusXl" overflow="hidden">
       <Col
         position="absolute"
         style={{ top: 0, left: 0, right: 0, bottom: 0 }}

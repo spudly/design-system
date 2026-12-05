@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { accessTokensFixture } from "../../pages/shared/fixtures.js";
+import { accessTokensFixture } from "../../pages/shared/fixtures/accessTokensFixture.js";
 import { StoryFrame, StoryLoadingOverlay } from "../shared/storyFrame.js";
 
 import { AccessTokensPanel } from "./AccessTokensPanel.js";

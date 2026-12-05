@@ -29,7 +29,7 @@ const StyledContent = styled(TamaguiDialog.Content, {
   name: "DialogContent",
 
   backgroundColor: "$surface",
-  borderRadius: tokens.radii.lg,
+  borderRadius: "$radiusLg",
   padding: tokens.spacing[5],
   width: "90%",
   maxWidth: 400,

@@ -1,7 +1,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { accessTokensFixture, exportPickerFixture, nutritionGoalsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { accessTokensFixture } from "../shared/fixtures/accessTokensFixture.js";
+import { exportPickerFixture } from "../shared/fixtures/exportPickerFixture.js";
+import { nutritionGoalsFixture } from "../shared/fixtures/nutritionGoalsFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { ProfilePage } from "./ProfilePage.js";
 

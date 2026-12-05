@@ -19,7 +19,7 @@ const StyledValueInput = styled(TamaguiInput, {
   // Input boundaries need ≥3:1 against adjacent colors (WCAG 1.4.11) —
   // $textMuted, as in TextField.
   borderColor: "$textMuted",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
   minHeight: 44,
   paddingHorizontal: tokens.spacing[2],
   fontSize: tokens.typography.fontSize.md,

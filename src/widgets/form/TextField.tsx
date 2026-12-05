@@ -19,7 +19,7 @@ const StyledInput = styled(TamaguiInput, {
   // holds ≥4.5:1 against both the page background and the $fieldBackground fill
   // in every brand and mode.
   borderColor: "$textMuted",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusMd",
   paddingHorizontal: tokens.spacing[3],
   minHeight: 44,
   fontSize: tokens.typography.fontSize.md,

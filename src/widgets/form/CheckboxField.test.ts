@@ -35,7 +35,7 @@ void test("the box is unfilled in both states with a $primary outline and a $pri
   // unfilled/$primary treatment is pinned on its props.
   assert.match(
     code,
-    /<Row\s+middle\s+center\s+width=\{24\}\s+height=\{24\}\s+overflow="hidden"\s+borderWidth=\{2\}\s+borderRadius=\{tokens\.radii\.sm\}\s+borderColor="\$primary"\s+backgroundColor="\$surface"\s*>/,
+    /<Row\s+middle\s+center\s+width=\{24\}\s+height=\{24\}\s+overflow="hidden"\s+borderWidth=\{2\}\s+borderRadius="\$radiusSm"\s+borderColor="\$primary"\s+backgroundColor="\$surface"\s*>/,
   );
   assert.match(code, /color: "\$primary",\s+fontSize: tokens\.typography\.fontSize\.sm,/);
   assert.ok(!code.includes("$onPrimary"), "the glyph is no longer white on a filled box");

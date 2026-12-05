@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { legalPrivacyFixture, legalTermsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { legalPrivacyFixture } from "../shared/fixtures/legalPrivacyFixture.js";
+import { legalTermsFixture } from "../shared/fixtures/legalTermsFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { LegalDocumentPage } from "./LegalDocumentPage.js";
 

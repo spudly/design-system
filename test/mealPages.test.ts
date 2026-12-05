@@ -104,10 +104,20 @@ let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const dist: Record<string, unknown> = await loadInternalDist();
-    const fixtures = (await import("../dist/pages/shared/fixtures.js")) as Record<
-      string,
-      Record<string, unknown>
-    >;
+    const fixtures: Record<string, Record<string, unknown>> = {};
+    for (const fixtureName of [
+      "mealFormFixture",
+      "mealPlanFormFixture",
+      "shoppingListFixture",
+      "mealCookingFixture",
+      "mealDetailFixture",
+      "mealsHubFixture",
+    ]) {
+      const fixtureModule = (await import(
+        `../dist/pages/shared/fixtures/${fixtureName}.js`
+      )) as Record<string, Record<string, unknown>>;
+      fixtures[fixtureName] = fixtureModule[fixtureName];
+    }
     const pages: Record<string, PageFn> = {};
     for (const name of [
       "MealFormPage",

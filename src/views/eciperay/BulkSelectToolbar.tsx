@@ -123,7 +123,7 @@ export function BulkSelectToolbar({
                 Math.round(selectedText.length * tokens.typography.fontSize.sm * 0.52),
               )}
               height={LINE_BOXES.sm.bone}
-              borderRadius={tokens.radii.md}
+              borderRadius="$radiusMd"
             />
           ) : (
             <Text variant="hint">{selectedText}</Text>

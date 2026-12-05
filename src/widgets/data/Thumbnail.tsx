@@ -38,7 +38,7 @@ function HeroFrame(props: ColProps) {
   return (
     <Col
       backgroundColor={tokens.colors.gray.gray1}
-      borderRadius={tokens.radii.lg}
+      borderRadius="$radiusImage"
       overflow="hidden"
       width="100%"
       {...props}
@@ -52,7 +52,7 @@ const StyledBannerImage = styled(Image, {
   width: "100%",
   height: 192,
   objectFit: "cover",
-  borderRadius: tokens.radii.lg,
+  borderRadius: "$radiusImage",
 });
 
 const StyledRowImage = styled(Image, {
@@ -61,7 +61,7 @@ const StyledRowImage = styled(Image, {
   width: "$16",
   height: "$16",
   objectFit: "cover",
-  borderRadius: tokens.radii.md,
+  borderRadius: "$radiusImageSm",
   backgroundColor: tokens.colors.gray.gray1,
 });
 

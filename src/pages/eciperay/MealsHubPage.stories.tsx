@@ -3,7 +3,8 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
-import { mealsHubFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { mealsHubFixture } from "../shared/fixtures/mealsHubFixture.js";
+import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 
 import { MealsHubPage, type MealsHubPageTab } from "./MealsHubPage.js";
 

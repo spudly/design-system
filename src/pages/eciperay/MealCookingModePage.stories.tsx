@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { mealCookingFixture } from "../shared/fixtures.js";
+import { mealCookingFixture } from "../shared/fixtures/mealCookingFixture.js";
 
 import { MealCookingModePage } from "./MealCookingModePage.js";
 import { useStepNavigation } from "./mealFormStory.js";

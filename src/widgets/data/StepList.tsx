@@ -96,7 +96,7 @@ export function StepList({ steps, presentation = "eyebrow", loading = false }: S
         {keys.map((key) => (
           <Col key={key}>
             <Col
-              borderRadius={tokens.radii.lg}
+              borderRadius="$radiusLg"
               borderWidth={1}
               p="l"
               borderColor="transparent"
@@ -173,7 +173,7 @@ export function StepList({ steps, presentation = "eyebrow", loading = false }: S
           >
             <Col>
               <Col
-                borderRadius={tokens.radii.lg}
+                borderRadius="$radiusLg"
                 borderWidth={1}
                 p="l"
                 borderColor={isActive ? "$primary" : tokens.colors.gray.gray2}
