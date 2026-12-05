@@ -24,9 +24,9 @@ function listStory(extra?: { isActivationPending?: boolean; loading?: boolean; r
         <CandidateList
           title="Ready to activate"
           candidates={extra?.readOnly || extra?.isActivationPending ? CANDIDATES.slice(0, 1) : CANDIDATES}
-          isActivationPending={extra?.isActivationPending}
-          loading={extra?.loading}
-          onActivatePress={extra?.readOnly ? undefined : () => { /* noop */ }}
+          {...(extra?.isActivationPending ? { isActivationPending: true } : {})}
+          {...(extra?.loading ? { loading: true } : {})}
+          {...(extra?.readOnly ? {} : { onActivatePress: () => { /* noop */ } })}
         />
       </YStack>
     ),

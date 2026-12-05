@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType } from "react";
 import type { StoryObj } from "@storybook/react";
 
 /**
@@ -39,7 +39,7 @@ export function formStoryOf<P extends Record<string, unknown>>(
   props: Partial<P> = {},
 ): StoryObj<ComponentType<P>> {
   return {
-    render: (): ReactNode => (
+    render: () => (
       <>
         <Form {...(props as P)} />
       </>

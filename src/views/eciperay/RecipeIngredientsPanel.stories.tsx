@@ -57,7 +57,10 @@ function IngredientsDemo({
   );
 }
 
-const PANEL_VIEW: RecipeIngredientsPanelView = {
+const PANEL_VIEW: Omit<
+  RecipeIngredientsPanelView,
+  "servings" | "onServingsChange" | "scaleValue" | "onScaleChange"
+> = {
   ingredients: [
     { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
     { id: "garlic", label: "4 garlic cloves, minced" },
