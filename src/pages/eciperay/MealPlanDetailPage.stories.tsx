@@ -10,6 +10,7 @@ import {
   type MealPlanDetailPageEntry,
   type MealPlanDetailPageMonthView,
   type MealPlanDetailPageNutritionGoals,
+  type MealPlanDetailPagePickerOption,
   type MealPlanDetailPageWeeklyTotals,
 } from "./MealPlanDetailPage.js";
 
@@ -346,6 +347,110 @@ export const UndoNotice: Story = {
         onDismiss={() => {
           /* noop */
         }}
+      />
+    </>
+  ),
+};
+
+const pickerNoop = () => {
+  /* noop */
+};
+
+// The entry picker's search results for "chicken", as the
+// host's search would hand them to the page.
+const entryPickerOptions: MealPlanDetailPagePickerOption[] = [
+  ["recipe:grilled-chicken", "Grilled chicken with roasted vegetables"],
+  ["recipe:tikka-masala", "Chicken tikka masala"],
+].map(([id, label]) => ({
+  id: id ?? "",
+  prefix: "Recipe · ",
+  label: label ?? "",
+  accessibilityLabel: `Add ${label ?? ""}`,
+}));
+
+// The move picker's day step for "Grilled chicken": Tuesday
+// is its current day (disabled, suffixed), Friday the host's
+// tracked selection.
+const movePickerOptions: MealPlanDetailPagePickerOption[] = ["Monday", "Tuesday", "Friday"].map(
+  (day) => ({
+    id: `day:${day}`,
+    label: day,
+    accessibilityLabel: `Move Grilled chicken to ${day}`,
+    ...(day === "Tuesday" ? { suffix: " (current day)", disabled: true } : {}),
+  }),
+);
+
+export const EntryPicker: Story = {
+  // The #1062 entry picker: the host supplies the picker
+  // view-model (here in answer to an "Add recipe" action on
+  // Friday) and the page renders its internal picker panel —
+  // search field over the option rows — at the bottom of the
+  // page. Handlers are no-ops here; the host runs the search
+  // and performs the add.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        weekView={{ days: weekDays }}
+        entryPicker={{
+          title: "Add a recipe to Friday",
+          searchText: "chicken",
+          onSearchChange: pickerNoop,
+          searchPlaceholder: "Search recipes…",
+          searchAccessibilityLabel: "Search recipes to add",
+          options: entryPickerOptions,
+          onSelect: pickerNoop,
+          onClose: pickerNoop,
+          closeAccessibilityLabel: "Cancel adding",
+        }}
+      />
+    </>
+  ),
+};
+
+export const MovePicker: Story = {
+  // The #1062 move picker, second step: the trigger below
+  // opened the picker, the host picked "Grilled chicken" in
+  // the first step, and the panel now lists the plan's days —
+  // the entry's current day disabled, Friday selected. The
+  // two-step state is the host's; the page only renders the
+  // step it is given.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        weekView={{ days: weekDays }}
+        moveTrigger={{ onPress: pickerNoop }}
+        movePicker={{
+          title: "Move “Grilled chicken” to…",
+          options: movePickerOptions,
+          selectedValue: "day:Friday",
+          onSelect: pickerNoop,
+          onClose: pickerNoop,
+          closeAccessibilityLabel: "Cancel moving",
+        }}
+      />
+    </>
+  ),
+};
+
+export const MoveTrigger: Story = {
+  // The #1062 move trigger alone: supplying `moveTrigger`
+  // renders the "Move to day…" trigger at the top of the
+  // Entries section; its press is the host's cue to supply
+  // `movePicker` (the MovePicker story). Every other story
+  // omits it — no trigger renders.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        moveTrigger={{ onPress: pickerNoop }}
       />
     </>
   ),

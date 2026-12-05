@@ -28,7 +28,7 @@ type DeviceModule = {
     indexTimeoutMs: number;
   }) => Promise<StoryIndexEntry[] | null>;
 };
-const deviceModule = (await import(join(toolsDir, "device.mjs"))) as DeviceModule;
+const deviceModule = (await import(join(toolsDir, "device.ts"))) as DeviceModule;
 const { parseStoryIndex, launchAndReadStoryIndex } = deviceModule;
 
 void test("parseStoryIndex extracts story ids in order", () => {

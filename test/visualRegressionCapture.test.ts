@@ -1,7 +1,7 @@
 /**
  * Unit tests for the #137 app-drawn capture helpers in
- * tools/visualRegression: the blank-tail crop (crop.mjs) and the
- * size-mismatch handling in comparePair (compare.mjs).
+ * tools/visualRegression: the blank-tail crop (crop.ts) and the
+ * size-mismatch handling in comparePair (compare.ts).
  *
  * The crop contract (proven on real frames by the #137 spikes):
  * trailing internally-uniform rows trim to the content end; a
@@ -55,9 +55,9 @@ type PngModule = {
   decodePng: (buf: Buffer) => { width: number; height: number; rgba: Buffer };
 };
 
-const { cropBlankTailPng } = (await import(join(toolsDir, "crop.mjs"))) as CropModule;
-const { comparePair } = (await import(join(toolsDir, "compare.mjs"))) as CompareModule;
-const { encodePng, decodePng } = (await import(join(toolsDir, "png.mjs"))) as PngModule;
+const { cropBlankTailPng } = (await import(join(toolsDir, "crop.ts"))) as CropModule;
+const { comparePair } = (await import(join(toolsDir, "compare.ts"))) as CompareModule;
+const { encodePng, decodePng } = (await import(join(toolsDir, "png.ts"))) as PngModule;
 
 // A synthetic frame: textured "content" rows up to contentEnd,
 // then uniform page background, then a 20px uniform system strip

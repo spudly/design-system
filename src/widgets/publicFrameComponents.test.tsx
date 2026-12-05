@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-module contract test: it pins the surviving public chrome components (BrandLink and BigFooter) in this directory together, so no single sibling module is its subject; colocated in src/widgets with the components it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the surviving public chrome components
  * (spudly/design-system#119, trimmed by #473): BrandLink and

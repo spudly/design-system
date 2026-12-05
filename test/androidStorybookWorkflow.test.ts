@@ -107,14 +107,14 @@ void test("phase 2: the visual-regression job is a matrix over the plan job's sh
   assert.match(
     block,
     /name: dsvr-shard-\$\{\{ matrix\.shard \}\}/,
-    "each shard must upload its captures under the dsvr-shard-<index> artifact name mergeShards.mjs reads",
+    "each shard must upload its captures under the dsvr-shard-<index> artifact name mergeShards.ts reads",
   );
 });
 
 void test("phase 2: merge-verify unions the shards and gates commit-pr-baselines", () => {
   const block = jobBlock(workflow, "merge-verify");
   assert.match(block, /needs: \[plan, visual-regression\]/);
-  assert.match(block, /mergeShards\.mjs/, "merge-verify must union the shard artifacts");
+  assert.match(block, /mergeShards\.ts/, "merge-verify must union the shard artifacts");
   assert.match(
     block,
     /capture-compare\.sh stage-merged/,
@@ -142,11 +142,11 @@ void test("phase 2: merge-verify unions the shards and gates commit-pr-baselines
 void test("phase 2: the plan job owns bot-head detection and the scope computation", () => {
   const plan = jobBlock(workflow, "plan");
   assert.match(plan, /id: vrbot/, "bot-head detection must live in the plan job");
-  assert.match(plan, /scope\.mjs/, "the capture scope must be computed once, in the plan job");
+  assert.match(plan, /scope\.ts/, "the capture scope must be computed once, in the plan job");
   assert.match(
     plan,
-    /shardScope\.mjs --scope .* --plan/,
-    "the plan job must ask shardScope.mjs for the shard plan",
+    /shardScope\.ts --scope .* --plan/,
+    "the plan job must ask shardScope.ts for the shard plan",
   );
   assert.match(
     jobCondition("visual-regression"),

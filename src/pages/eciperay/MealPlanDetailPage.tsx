@@ -23,6 +23,12 @@ import { Alert } from "../../widgets/feedback/Alert.js";
 import { Snackbar } from "../../widgets/feedback/Snackbar.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";
 import { DragHandleView } from "../../views/eciperay/DragHandleView.js";
+import {
+  MealPlanMoveTrigger,
+  MealPlanPickerPanel,
+  type MealPlanPickerOption,
+  type MealPlanPickerPanelProps,
+} from "../../widgets/overlays/MealPlanPickerPanel.js";
 
 /**
  * MealPlanDetailPage (#49): Eciperay's meal plan detail screen as
@@ -203,6 +209,26 @@ import { DragHandleView } from "../../views/eciperay/DragHandleView.js";
  * exported from the package root and the host never composes
  * it. Omit the notice (or pass null) and the page renders
  * exactly as before.
+ *
+ * Entry / move picker panels (eciperay #811 — DS #1062): the
+ * page gains OPTIONAL `entryPicker` and `movePicker` props.
+ * When the host supplies one, the page renders the DS's
+ * internal MealPlanPickerPanel widget itself at the bottom of
+ * the page, driven by the picker view-model's title, options,
+ * selection, search state, and copy, and the picker's
+ * `onSelect` / `onClose` callbacks. The host keeps the picker
+ * state and logic — it opens a picker by supplying the prop
+ * (typically from the existing add-entry callbacks or the
+ * move trigger below), runs its own search and feeds results
+ * back through `options`, performs the add / move in
+ * `onSelect`, and clears the prop on select or close. The
+ * page also renders the "Move to day…" trigger itself when
+ * the host supplies `moveTrigger`: the internal
+ * MealPlanMoveTrigger in the Entries section, whose press the
+ * host answers by supplying `movePicker`. The panel and the
+ * trigger stay internal widgets: they are NOT exported from
+ * the package root and the host never composes them. Omit the
+ * props (or pass null) and the page renders exactly as before.
  *
  * Drag-and-drop render props (eciperay #646, tranche 4 — DS
  * #965): the page gains four OPTIONAL render props mirroring
@@ -437,6 +463,37 @@ export type MealPlanDetailPageUndoNotice = {
   dismissAccessibilityLabel?: string;
 };
 
+/** One option row in a picker panel (#1062): the panel
+ * widget's option view-model under the page's name, so hosts
+ * compose picker options against the page contract alone. */
+export type MealPlanDetailPagePickerOption = MealPlanPickerOption;
+
+/** One picker panel's view-model (#1062): the entry picker
+ * and the move picker share the panel, so they share this
+ * shape — the entry picker supplies the search fields, the
+ * move picker omits them. It is the panel widget's own props
+ * minus `open`: presence of the prop IS the open state, so
+ * the host owns the lifecycle by supplying this prop only
+ * while the picker is open, performing the add / move in
+ * `onSelect`, and clearing the prop on select or close. All
+ * copy is host-composed, as with the rest of the page. */
+export type MealPlanDetailPagePicker = Omit<MealPlanPickerPanelProps, "open">;
+
+/** The "Move to day…" trigger's view-model (#1062): supplying
+ * it renders the trigger in the Entries section; its press
+ * is the host's cue to supply `movePicker`. */
+export type MealPlanDetailPageMoveTrigger = {
+  /** Fires when the trigger is pressed. */
+  onPress: () => void;
+  /** Visible label of the trigger; defaults to "Move to
+   * day…". */
+  label?: string;
+  /** Accessible name of the trigger; defaults to the
+   * trigger's existing accessible name, "Move an entry to
+   * another day". */
+  accessibilityLabel?: string;
+};
+
 type MealPlanDetailPageReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
@@ -457,6 +514,26 @@ type MealPlanDetailPageReadyProps = {
    * when the snackbar's dismiss control is pressed. The host
    * clears `undoNotice`. */
   onDismiss?: () => void;
+  /** Optional entry picker (#1062): when present, the page
+   * renders its internal picker panel with the view-model's
+   * search field over its option rows. Omit or pass null to
+   * render no entry picker — the page then renders exactly as
+   * before. The host supplies it in answer to the add-entry
+   * callbacks and clears it on select or close. */
+  entryPicker?: MealPlanDetailPagePicker | null;
+  /** Optional move picker (#1062): when present, the page
+   * renders its internal picker panel with the view-model's
+   * options (the plan's entries, then its days for the chosen
+   * entry — the two-step state stays host-owned). Omit or
+   * pass null to render no move picker. The host supplies it
+   * in answer to `moveTrigger`'s press and clears it on
+   * select or close. */
+  movePicker?: MealPlanDetailPagePicker | null;
+  /** Optional "Move to day…" trigger (#1062): when present,
+   * the page renders the trigger itself at the top of the
+   * Entries section. Omit or pass null to render no trigger
+   * — the page then renders exactly as before. */
+  moveTrigger?: MealPlanDetailPageMoveTrigger | null;
   /** The plan's title. */
   title: string;
   /** The plan's notes; omit or pass null to hide the line. */
@@ -692,6 +769,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     undoNotice,
     onUndo,
     onDismiss,
+    entryPicker,
+    movePicker,
+    moveTrigger,
     title,
     notes,
     dateRangeLabel,
@@ -1196,6 +1276,15 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
           </ButtonRow>
           {editingError ? <Alert severity="error" message={editingError} /> : null}
           <SectionCard title="Entries">
+            {moveTrigger ? (
+              <MealPlanMoveTrigger
+                onPress={moveTrigger.onPress}
+                {...(moveTrigger.label ? { label: moveTrigger.label } : {})}
+                {...(moveTrigger.accessibilityLabel
+                  ? { accessibilityLabel: moveTrigger.accessibilityLabel }
+                  : {})}
+              />
+            ) : null}
             {focusedDay && focusDays ? (
               <>
                 <ButtonRow>
@@ -1298,6 +1387,8 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
               : {})}
           />
         ) : null}
+        {entryPicker ? <MealPlanPickerPanel {...entryPicker} /> : null}
+        {movePicker ? <MealPlanPickerPanel {...movePicker} /> : null}
       </ScreenContainer>
     </BigFooterShell>
   );
