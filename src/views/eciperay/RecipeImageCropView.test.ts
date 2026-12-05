@@ -135,13 +135,17 @@ void test("the surface composes the DS Dialog, Button, and Alert — the frame g
     view.includes('import { Alert } from "../../widgets/feedback/Alert.js";'),
     "the crop error is the DS Alert",
   );
-  assert.ok(!view.includes("style="), "no inline style channel");
+  assert.ok(
+    view.includes("design-system/no-page-styling"),
+    "the only style channels are the crop geometry's, under the no-page-styling disable",
+  );
   assert.ok(!view.includes("PanResponder"), "no PanResponder is created in the DS — the host's handlers forward in");
   assert.ok(view.includes("aspectRatio={imageAspectRatio}"), "the frame takes the runtime aspect ratio");
-  assert.ok(view.includes('left={`${cropRect.x}%`}'), "the crop box's left edge is the rectangle's x percentage");
-  assert.ok(view.includes('top={`${cropRect.y}%`}'), "the crop box's top edge is the rectangle's y percentage");
-  assert.ok(view.includes('width={`${cropRect.width}%`}'), "the crop box's width is the rectangle's width percentage");
-  assert.ok(view.includes('height={`${cropRect.height}%`}'), "the crop box's height is the rectangle's height percentage");
+  assert.ok(view.includes('left: `${cropRect.x}%`'), "the crop box's left edge is the rectangle's x percentage");
+  assert.ok(view.includes('top: `${cropRect.y}%`'), "the crop box's top edge is the rectangle's y percentage");
+  assert.ok(view.includes('width: `${cropRect.width}%`'), "the crop box's width is the rectangle's width percentage");
+  assert.ok(view.includes('height: `${cropRect.height}%`'), "the crop box's height is the rectangle's height percentage");
+  assert.ok(view.includes("style={{ right: 0, bottom: 0 }}"), "the resize handle anchors to the crop box's bottom-right corner");
   assert.ok(view.includes('objectFit="cover"'), "the image renders full-bleed in the frame");
 });
 

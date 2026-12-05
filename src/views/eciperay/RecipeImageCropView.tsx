@@ -240,12 +240,15 @@ export function RecipeImageCropView({
           />
           <Col
             position="absolute"
-            left={`${cropRect.x}%`}
-            top={`${cropRect.y}%`}
-            width={`${cropRect.width}%`}
-            height={`${cropRect.height}%`}
             borderWidth={2}
             borderColor={tokens.colors.gray.gray1}
+            // eslint-disable-next-line design-system/no-page-styling -- the crop rectangle's own percentages: crop-state values the host supplies as semantic props, applied inside the DS surface that owns them; the layout primitives' left / top props are alignment props, not offsets, and no layout-widget prop expresses a percentage offset (the FeedbackBubbleView anchor-offset precedent)
+            style={{
+              left: `${cropRect.x}%`,
+              top: `${cropRect.y}%`,
+              width: `${cropRect.width}%`,
+              height: `${cropRect.height}%`,
+            }}
             {...platformAccessibilityProps({
               accessible: true,
               accessibilityLabel: cropBoxLabel,
@@ -254,12 +257,12 @@ export function RecipeImageCropView({
           >
             <Col
               position="absolute"
-              right={0}
-              bottom={0}
               width={24}
               height={24}
               borderTopLeftRadius={tokens.radii.sm}
               backgroundColor={tokens.colors.gray.gray1}
+              // eslint-disable-next-line design-system/no-page-styling -- the handle's corner anchor inside the crop box; the layout primitives' right / bottom props are alignment props, not offsets (the FeedbackBubbleView anchor-offset precedent)
+              style={{ right: 0, bottom: 0 }}
               {...platformAccessibilityProps({
                 accessible: true,
                 accessibilityLabel: resizeHandleLabel,
