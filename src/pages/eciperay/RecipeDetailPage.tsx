@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single cohesive page component (hero, ingredients, instructions, nutrition, and sharing sections driven by one recipe state); splitting it would scatter one page across files (#902 T4) */
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { isWeb } from "../../widgets/platform.js";
@@ -56,9 +56,8 @@ import {
   RecipeCommentsView,
   type RecipeCommentsViewProps,
 } from "../../views/eciperay/RecipeCommentsView.js";
-import { RecipeIngredientsPanel } from "../../views/eciperay/RecipeIngredientsPanel.js";
-import { RecipeOverviewPanel } from "../../views/eciperay/RecipeOverviewPanel.js";
 import { RatingForm } from "../../widgets/form/RatingForm.js";
+import { useVoice } from "../../voice/index.js";
 import {
   RecipeSharingView,
   type RecipeSharingConsentSpan,
@@ -123,10 +122,24 @@ import {
  * The host picks the form
  * from its auth state: the owner viewing their recipe gets the
  * owner form; a signed-in non-owner or a signed-out visitor
- * gets the guest form. The guest form's sections are the shared
- * library panels (RecipeOverviewPanel, RecipeIngredientsPanel,
- * StepList), as on the retired public page, so the two forms
- * render one interaction model where they overlap.
+ * gets the guest form. One component renders both forms
+ * (#1013, Stephen's rescope 2026-12-04): the shared sections —
+ * overview, ingredients, instructions — are single
+ * implementations below (OverviewSection, IngredientsSection,
+ * InstructionsSection, plus the shared servings/scale controls
+ * and substitutions block), and each form is that one
+ * composition driven by its props: the variant differences
+ * (the meta pill's parts, where the servings/scale controls
+ * sit, the owner-only sections, the guest's tip lines last)
+ * arrive as data and placement, never as a second copy of a
+ * section. Parity between the forms is therefore structural —
+ * a single implementation cannot drift against itself — which
+ * is why the page-variant parity tests this page briefly
+ * carried are deleted: there is nothing left for them to
+ * police. (The shared library panels the guest form used to
+ * compose, RecipeOverviewPanel / RecipeIngredientsPanel, stay
+ * exported views for their other consumers; this page no
+ * longer composes them.)
  *
  * The cook-log form (#687): the history section's form is
  * rendered by the page itself — the DS RatingForm (the
@@ -588,7 +601,7 @@ export type RecipeDetailPageGuestOverviewProps = {
   title: string;
   description?: string | null;
   /** Provenance attribution (#945): passed through to the
-   * shared overview panel; absent/null renders nothing. */
+   * shared overview section; absent/null renders nothing. */
   attribution?: RecipeDetailPageAttribution | null;
   /** Overview stat band values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
@@ -768,20 +781,68 @@ function RecipeWarningsAlert({
   );
 }
 
-function OverviewPanel({ overview }: { overview: RecipeDetailPageOverviewProps }) {
-  const { imageUrl, title, description, attribution, servingsLabel, categoryLabel, totalTimeLabel } =
-    overview;
+/**
+ * The overview header block — ONE implementation for both
+ * forms (#1013): hero image, the metadata pill, the serif
+ * display title, the description, and the attribution line
+ * (#945: a TextLink when the source carries an href, plain
+ * muted text otherwise). The forms differ only in the pill's
+ * parts, which arrive as the `meta` prop: the owner form
+ * composes category + total time + "Serves N" from its
+ * overview view-model, the guest form composes the voice
+ * object's servings / prep / cook labels with its values
+ * (the retired RecipeOverviewPanel's composition). The
+ * section carries no padding — each form's shell insets it
+ * (the owner panels' own `l` inset; the guest ScrollShell's
+ * inset column).
+ */
+function OverviewSection({
+  imageUrl,
+  title,
+  description,
+  attribution,
+  meta,
+}: {
+  imageUrl: string | null | undefined;
+  title: string;
+  description: string | null | undefined;
+  attribution: RecipeDetailPageAttribution | null | undefined;
+  meta:
+    | {
+        kind: "owner";
+        servingsLabel: string;
+        categoryLabel: string | undefined;
+        totalTimeLabel: string | undefined;
+      }
+    | {
+        kind: "guest";
+        servingsLabel: string;
+        prepTimeLabel: string | undefined;
+        cookTimeLabel: string | undefined;
+      };
+}) {
+  const voice = useVoice();
+  const parts =
+    meta.kind === "owner"
+      ? [
+          meta.categoryLabel,
+          meta.totalTimeLabel,
+          meta.servingsLabel ? `Serves ${meta.servingsLabel}` : undefined,
+        ]
+      : [
+          `${voice.recipeOverviewPanel.servingsLabel} ${meta.servingsLabel}`,
+          meta.prepTimeLabel
+            ? `${voice.recipeOverviewPanel.prepLabel} ${meta.prepTimeLabel}`
+            : undefined,
+          meta.cookTimeLabel
+            ? `${voice.recipeOverviewPanel.cookLabel} ${meta.cookTimeLabel}`
+            : undefined,
+        ];
 
   return (
-    <Col gap="l" p="l">
+    <Col gap="l">
       {imageUrl ? <Thumbnail variant="hero" src={imageUrl} /> : null}
-      <MetadataBadge
-        parts={[
-          categoryLabel,
-          totalTimeLabel,
-          servingsLabel ? `Serves ${servingsLabel}` : undefined,
-        ]}
-      />
+      <MetadataBadge parts={parts} />
       <Text variant="display">{title}</Text>
       {description ? <Text variant="body">{description}</Text> : null}
       {attribution ? (
@@ -804,6 +865,26 @@ function OverviewPanel({ overview }: { overview: RecipeDetailPageOverviewProps }
 }
 
 /**
+ * The cooking-tip lines (#721 / #918 / #939): each tip as its
+ * own centered italic line in the muted-green accent ink. One
+ * implementation for both forms (#1013) — the forms differ
+ * only in placement, which the compositions own: the owner
+ * form renders them under Start Cooking (StartCookingPanel),
+ * the guest form renders them last (#974).
+ */
+function CookingTipLines({ labels }: { labels: string[] | undefined }) {
+  return (
+    <>
+      {(labels ?? []).map((tip, index) => (
+        <CenteredText key={`${tip}-${index}`} variant="hint" fontStyle="italic" color="$accent">
+          {tip}
+        </CenteredText>
+      ))}
+    </>
+  );
+}
+
+/**
  * The Start Cooking block (#721 fidelity round, Stephen's
  * ruling): the in-image flow ends with the Start Cooking pill —
  * fully rounded, burnt orange (the theme primary sampled at
@@ -821,17 +902,75 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
           Start Cooking
         </Button>
       </ButtonRow>
-      {(cookingTipLabels ?? []).map((tip, index) => (
-        <CenteredText
-          key={`${tip}-${index}`}
-          variant="hint"
-          fontStyle="italic"
-          color="$accent"
-        >
-          {tip}
-        </CenteredText>
-      ))}
+      <CookingTipLines labels={cookingTipLabels} />
     </Col>
+  );
+}
+
+/**
+ * The servings stepper and scale selector (#73) — ONE
+ * implementation for both forms (#1013): one compact block, two
+ * fixed rows, and every value directly enterable — stepping is
+ * no longer the only way to reach a large batch. Servings is an
+ * inline editable stepper (label beside the stepper, the value
+ * a number input in a fixed-width box); Scale is the
+ * PresetValueSelector — a single non-wrapping row of
+ * equal-width preset buttons plus a Custom option that turns
+ * into a number input when pressed and afterwards shows the
+ * applied custom value selected (the selector owns that editing
+ * state). Same props contract as before — the app wiring is
+ * untouched. The forms differ only in placement, which the
+ * compositions own: the owner form renders the controls in its
+ * details panel below Start Cooking (#721); the guest form
+ * renders them inside its ingredients section below the
+ * ingredient rows (#974).
+ */
+function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProps }) {
+  return (
+    <>
+      <NumberStepper
+        label="Servings"
+        layout="inline"
+        value={view.servings}
+        min={1}
+        onChange={view.onServingsChange}
+        editable
+      />
+      <PresetValueSelector
+        label="Scale"
+        options={SCALE_OPTIONS}
+        value={view.scaleValue}
+        onChange={view.onScaleChange}
+        customLabel={CUSTOM_SCALE_LABEL}
+        customAccessibilityLabel="Custom scale"
+        formatCustomValue={(custom) => `${formatScaleValue(custom)}×`}
+      />
+    </>
+  );
+}
+
+/**
+ * The substitutions block — ONE implementation for both forms
+ * (#1013): the in-flight line while the lookup runs, then the
+ * SuggestionPanel of per-ingredient suggestions. Placement is
+ * the compositions' (owner: details panel; guest: inside the
+ * ingredients section, after the controls).
+ */
+function SubstitutionsBlock({ view }: { view: RecipeDetailPageIngredientsProps }) {
+  return (
+    <>
+      {view.loadingSubstitutions ? <Text variant="hint">Finding substitutions…</Text> : null}
+      {view.substitutions && view.substitutions.length > 0 ? (
+        <SuggestionPanel
+          title="Substitutions"
+          entries={view.substitutions.map((sub) => ({
+            id: sub.ingredient,
+            label: sub.ingredient,
+            detail: sub.suggestions,
+          }))}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -892,34 +1031,10 @@ function DetailsPanel({
 
   return (
     <Col gap="l" p="l">
-      {/* Servings + scale controls (#73): one compact block, two
-          fixed rows, and every value directly enterable — stepping
-          is no longer the only way to reach a large batch. Servings
-          is an inline editable stepper (label beside the stepper,
-          the value a number input in a fixed-width box); Scale is
-          the PresetValueSelector — a single non-wrapping row of
-          equal-width preset buttons plus a Custom option that
-          turns into a number input when pressed and afterwards
-          shows the applied custom value selected (the selector
-          owns that editing state). Same props contract as before —
-          the app wiring is untouched. */}
-      <NumberStepper
-        label="Servings"
-        layout="inline"
-        value={view.servings}
-        min={1}
-        onChange={view.onServingsChange}
-        editable
-      />
-      <PresetValueSelector
-        label="Scale"
-        options={SCALE_OPTIONS}
-        value={view.scaleValue}
-        onChange={view.onScaleChange}
-        customLabel={CUSTOM_SCALE_LABEL}
-        customAccessibilityLabel="Custom scale"
-        formatCustomValue={(custom) => `${formatScaleValue(custom)}×`}
-      />
+      {/* The servings/scale controls (#73) render here for the
+          owner form — below Start Cooking, per #721 — through
+          the shared ServingsScaleControls (#1013). */}
+      <ServingsScaleControls view={view} />
       {hasSecondaryActions ? (
         <ButtonRow>
           {onPrintPress ? (
@@ -974,17 +1089,7 @@ function DetailsPanel({
           tweakAiHref={overview.tweakAiHref}
         />
       ) : null}
-      {view.loadingSubstitutions ? <Text variant="hint">Finding substitutions…</Text> : null}
-      {view.substitutions && view.substitutions.length > 0 ? (
-        <SuggestionPanel
-          title="Substitutions"
-          entries={view.substitutions.map((sub) => ({
-            id: sub.ingredient,
-            label: sub.ingredient,
-            detail: sub.suggestions,
-          }))}
-        />
-      ) : null}
+      <SubstitutionsBlock view={view} />
       {sharingControls}
       {tags.length > 0 ? <TagList tags={tags} /> : null}
       {ratings ? (
@@ -999,15 +1104,27 @@ function DetailsPanel({
 // Ingredients section.
 // ---------------------------------------------------------------------------
 
-function IngredientsPanel({
+/**
+ * The ingredients section — ONE implementation for both forms
+ * (#1013): the pressable MarkableRow rows (missing marking,
+ * optional note) and the missing-ingredients hint. The guest
+ * form additionally renders the shared servings/scale controls
+ * and substitutions block inside the section, below the rows
+ * (#974 — `withControls`); the owner form renders those same
+ * components in its details panel below Start Cooking (#721),
+ * so the section takes no heading or padding — each form's
+ * composition supplies them.
+ */
+function IngredientsSection({
   ingredients: view,
+  withControls = false,
 }: {
   ingredients: RecipeDetailPageIngredientsProps;
+  withControls?: boolean;
 }) {
   const hasMissing = view.ingredients.some((ingredient) => ingredient.isMissing);
   return (
-    <Col gap="l" p="l">
-      <SectionHeading icon="list">Ingredients</SectionHeading>
+    <Col gap="l">
       <Col>
         {view.ingredients.map((ingredient) => (
           <MarkableRow
@@ -1025,7 +1142,9 @@ function IngredientsPanel({
           />
         ))}
       </Col>
+      {withControls ? <ServingsScaleControls view={view} /> : null}
       {hasMissing ? <Text variant="hint">{MISSING_INGREDIENTS_HINT}</Text> : null}
+      {withControls ? <SubstitutionsBlock view={view} /> : null}
     </Col>
   );
 }
@@ -1036,24 +1155,29 @@ function IngredientsPanel({
 // first step active by default).
 // ---------------------------------------------------------------------------
 
-function InstructionsPanel({ instructions }: { instructions: RecipeDetailPageInstruction[] }) {
-  const sorted = useMemo(
-    () => [...instructions].sort((a, b) => a.stepNumber - b.stepNumber),
-    [instructions],
-  );
+/**
+ * The instructions section — ONE implementation for both forms
+ * (#1013): the shared StepList in the numeral presentation
+ * (#721 / #974 — the flat numeral rows; this single wiring is
+ * what makes the #974 guest-steps gap impossible: there is no
+ * second section left to forget the presentation on), fed the
+ * instruction list sorted by step number with each step's
+ * "Step N" label composed here — labels are caller-voiced copy
+ * (#747). The section takes no heading or padding — each
+ * form's composition supplies them.
+ */
+function InstructionsSection({ instructions }: { instructions: RecipeDetailPageInstruction[] }) {
+  const sorted = [...instructions].sort((a, b) => a.stepNumber - b.stepNumber);
   return (
-    <Col gap="l" p="l">
-      <SectionHeading>Instructions</SectionHeading>
-      <StepList
-        presentation="numeral"
-        steps={sorted.map((step) => ({
-          id: step.id,
-          label: `Step ${step.stepNumber}`,
-          body: step.body,
-          number: step.stepNumber,
-        }))}
-      />
-    </Col>
+    <StepList
+      presentation="numeral"
+      steps={sorted.map((step) => ({
+        id: step.id,
+        label: `Step ${step.stepNumber}`,
+        body: step.body,
+        number: step.stepNumber,
+      }))}
+    />
   );
 }
 
@@ -1210,84 +1334,8 @@ function HistoryPanel({
 }
 
 // ---------------------------------------------------------------------------
-// Guest-mode sections (#757): the retired public page's sections,
-// absorbed as file-local components of the guest branch.
+// Form discrimination (#757).
 // ---------------------------------------------------------------------------
-
-// The three guest recipe sections are the shared library panels
-// (RecipeOverviewPanel, RecipeIngredientsPanel and StepList
-// carry the sections' rendering); these wrappers only wire the
-// guest view-models into them.
-
-/** The guest overview header block: the shared
- * RecipeOverviewPanel, fed the guest overview view-model. The
- * guest form renders no status badge (#735: recipe status is
- * removed entirely) and no tag row (#974 — the page renders
- * the tags below the instructions, owner parity). */
-function OverviewSection({ overview }: { overview: RecipeDetailPageGuestOverviewProps }) {
-  return (
-    <RecipeOverviewPanel
-      {...(overview.imageUrl === undefined ? {} : { imageUrl: overview.imageUrl })}
-      title={overview.title}
-      {...(overview.description === undefined ? {} : { description: overview.description })}
-      {...(overview.attribution === undefined ? {} : { attribution: overview.attribution })}
-      servingsLabel={overview.servingsLabel}
-      {...(overview.prepTimeLabel === undefined ? {} : { prepTimeLabel: overview.prepTimeLabel })}
-      {...(overview.cookTimeLabel === undefined ? {} : { cookTimeLabel: overview.cookTimeLabel })}
-    />
-  );
-}
-
-/** The guest cooking-tip lines (#974): the direction puts the
- * tip line at the very end of the composition, so the guest
- * branch renders them last — after ratings and comments —
- * instead of floating them under the overview. */
-function GuestTipLines({ overview }: { overview: RecipeDetailPageGuestOverviewProps }) {
-  const { cookingTipLabels } = overview;
-  return (
-    <>
-      {(cookingTipLabels ?? []).map((tip, index) => (
-        <CenteredText key={`${tip}-${index}`} variant="hint" fontStyle="italic" color="$accent">
-          {tip}
-        </CenteredText>
-      ))}
-    </>
-  );
-}
-
-/** The guest ingredients section: the shared
- * RecipeIngredientsPanel (the servings stepper and scale
- * selector, the pressable ingredient rows, and the substitutions
- * block), fed the page's ingredients view-model — one shape
- * shared by both forms. */
-function IngredientsSection({ ingredients }: { ingredients: RecipeDetailPageIngredientsProps }) {
-  return <RecipeIngredientsPanel ingredients={ingredients} />;
-}
-
-/** The guest instructions section: the shared StepList in
- * the numeral presentation (#974 — the same #721 flat numeral
- * rows the owner form's InstructionsPanel renders, so both
- * forms share one instructions model; the guest form previously
- * took StepList's default eyebrow card presentation), fed the
- * page's instruction list sorted
- * by step number with each step's "Step N" eyebrow label
- * composed here — labels are caller-voiced copy (#747: the
- * panel that used to do this wiring was removed, its loading
- * skeleton moved into StepList). */
-function InstructionsSection({ instructions }: { instructions: RecipeDetailPageInstruction[] }) {
-  const sorted = [...instructions].sort((a, b) => a.stepNumber - b.stepNumber);
-  return (
-    <StepList
-      presentation="numeral"
-      steps={sorted.map((step) => ({
-        id: step.id,
-        label: `Step ${step.stepNumber}`,
-        body: step.body,
-        number: step.stepNumber,
-      }))}
-    />
-  );
-}
 
 /** The guest-form discriminant: the ready union's guest member
  * is the one whose viewer is a signed-in or signed-out guest
@@ -1423,7 +1471,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     // card anywhere (Stephen removed it altogether), the tag
     // row below the instructions (owner parity), the servings /
     // scale controls below the ingredient rows (inside the
-    // shared panel), the numeral instructions presentation,
+    // shared ingredients section), the numeral instructions presentation,
     // and the cooking-tip lines last — so the first screen is
     // the photo, the meta pill, the title, and the first
     // ingredients, the visual direction's composition.
@@ -1434,9 +1482,20 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
       <BigFooterShell footer={props.footer} scrollMode="content">
         <MainLandmark>
           <ScrollShell measure="page">
-            <OverviewSection overview={props.overview} />
+            <OverviewSection
+              imageUrl={props.overview.imageUrl}
+              title={props.overview.title}
+              description={props.overview.description}
+              attribution={props.overview.attribution}
+              meta={{
+                kind: "guest",
+                servingsLabel: props.overview.servingsLabel,
+                prepTimeLabel: props.overview.prepTimeLabel,
+                cookTimeLabel: props.overview.cookTimeLabel,
+              }}
+            />
             <SectionHeading>Ingredients</SectionHeading>
-            <IngredientsSection ingredients={props.ingredients} />
+            <IngredientsSection ingredients={props.ingredients} withControls />
             <SectionHeading>Instructions</SectionHeading>
             <InstructionsSection instructions={props.instructions.instructions} />
             {props.overview.tags.length > 0 ? <TagList tags={props.overview.tags} /> : null}
@@ -1444,7 +1503,9 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
               <RatingsCard ratings={ratings} onViewerRatingChange={onViewerRatingChange} />
             ) : null}
             {comments}
-            <GuestTipLines overview={props.overview} />
+            {/* The guest form's tip lines render last (#974),
+                through the shared CookingTipLines (#1013). */}
+            <CookingTipLines labels={props.overview.cookingTipLabels} />
           </ScrollShell>
         </MainLandmark>
       </BigFooterShell>
@@ -1456,9 +1517,28 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
       <RecipeDetailFrame>
         <ScrollRegion>
           <RecipeWarningsAlert warnings={props.warnings} />
-          <OverviewPanel overview={props.overview} />
-          <IngredientsPanel ingredients={props.ingredients} />
-          <InstructionsPanel instructions={props.instructions.instructions} />
+          <Col gap="l" p="l">
+            <OverviewSection
+              imageUrl={props.overview.imageUrl}
+              title={props.overview.title}
+              description={props.overview.description}
+              attribution={props.overview.attribution}
+              meta={{
+                kind: "owner",
+                servingsLabel: props.overview.servingsLabel,
+                categoryLabel: props.overview.categoryLabel,
+                totalTimeLabel: props.overview.totalTimeLabel,
+              }}
+            />
+          </Col>
+          <Col gap="l" p="l">
+            <SectionHeading icon="list">Ingredients</SectionHeading>
+            <IngredientsSection ingredients={props.ingredients} />
+          </Col>
+          <Col gap="l" p="l">
+            <SectionHeading>Instructions</SectionHeading>
+            <InstructionsSection instructions={props.instructions.instructions} />
+          </Col>
           <StartCookingPanel overview={props.overview} />
           <DetailsPanel overview={props.overview} ingredients={props.ingredients} />
           <HistoryPanel history={props.history} versionHistory={props.versionHistory} />
