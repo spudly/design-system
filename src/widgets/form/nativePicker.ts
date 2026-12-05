@@ -30,6 +30,19 @@
  * package's own type, so call sites keep the declared prop types
  * and the emitted declaration for this module names only the bare
  * specifier.
+ *
+ * Platform split (#1023): this module is the Node/web/default half
+ * only. Loading the compiled entry under Metro broke the React
+ * Native bundle — the native component spec
+ * (`AndroidDropdownPickerNativeComponent.js`) reached through
+ * `dist/module` bypasses the package's React Native codegen
+ * integration, so codegen could not find the component config.
+ * Metro therefore never resolves this file on native platforms:
+ * ./nativePicker.native.ts, which re-exports the picker through
+ * the bare specifier, is selected ahead of it (see that module and
+ * apps/storybook/metro.config.js). Node and web resolvers never
+ * select `.native` files, so the compiled-entry routing above is
+ * unchanged exactly where #1014/#1015 needed it.
  */
 import { Picker as CompiledPicker } from "@react-native-picker/picker/dist/module/index.js";
 import type { Picker as PickerType } from "@react-native-picker/picker";

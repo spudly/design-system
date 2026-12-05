@@ -52,7 +52,8 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import { renderSsr } from "../../../test/ssrRuntime.js";
+import { loadShellRuntimeBase } from "../../../test/shellRuntime.js";
 import { findAllByType } from "../../../test/elementTree.js";
 
 type TestElement = { type: unknown; props: Record<string, unknown> };
@@ -143,12 +144,7 @@ void test("SSR: no app copy is baked in — only the props' copy renders", async
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
-      string,
-      unknown
-    >;
+    const base = await loadShellRuntimeBase();
     // The pages barrel is not Node-importable (some pages import
     // react-native), so the page under test is loaded from its
     // own module — it is a plain component composition.
@@ -157,16 +153,11 @@ function loadRuntime(): Promise<TestRuntime> {
       unknown
     >;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      ScreenContainer: dist.ScreenContainer as TestComponent,
-      Button: dist.Button as TestComponent,
-      BigFooterShell: shellModule.BigFooterShell as TestComponent,
+      ...base,
+      Button: base.dist.Button as TestComponent,
+      BigFooterShell: base.BigFooterShell as TestComponent,
       LandingPage: pageModule.LandingPage as TestComponent,
-    };
+    } as TestRuntime;
   })();
   return runtimePromise;
 }

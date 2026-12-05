@@ -28,9 +28,7 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime } from "../../test/ssrRuntime.js";
+import { loadVoiceDistRuntime, type VoiceDistRuntime, renderFixtureVoiceSsr } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -45,65 +43,15 @@ type FixtureVoice = {
   };
 };
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  ChangedListBanner: TestComponent;
-  ConsentBannerView: TestComponent;
-  InstallBannerView: TestComponent;
-  RecipeExportPickerView: TestComponent;
-  ConfirmActionView: TestComponent;
-  LegalSection: TestComponent;
-  CatalogHeader: TestComponent;
-  AppTopBar: TestComponent;
-};
+type Runtime = VoiceDistRuntime<{ ChangedListBanner: TestComponent; ConsentBannerView: TestComponent; InstallBannerView: TestComponent; RecipeExportPickerView: TestComponent; ConfirmActionView: TestComponent; LegalSection: TestComponent; CatalogHeader: TestComponent; AppTopBar: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      ChangedListBanner: dist.ChangedListBanner as TestComponent,
-      ConsentBannerView: dist.ConsentBannerView as TestComponent,
-      InstallBannerView: dist.InstallBannerView as TestComponent,
-      RecipeExportPickerView: dist.RecipeExportPickerView as TestComponent,
-      ConfirmActionView: dist.ConfirmActionView as TestComponent,
-      LegalSection: dist.LegalSection as TestComponent,
-      CatalogHeader: dist.CatalogHeader as TestComponent,
-      AppTopBar: dist.AppTopBar as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["ChangedListBanner", "ConsentBannerView", "InstallBannerView", "RecipeExportPickerView", "ConfirmActionView", "LegalSection", "CatalogHeader", "AppTopBar"]);
   return runtimePromise;
 }
 
-async function render(element: ReactNode, withVoice = true): Promise<string> {
-  const {
-    h,
-    renderToString,
-    TamaguiProvider,
-    VoiceProvider,
-    fixtureVoice,
-    createTamaguiConfig,
-    baseTheme,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const tree = withVoice ? h(VoiceProvider, { voice: fixtureVoice }, element) : element;
-  const html = renderToString(h(TamaguiProvider, { config, defaultTheme: "light" }, tree));
-  return html.replaceAll("&#x27;", "'");
-}
+const render = renderFixtureVoiceSsr;
 
 const noop = () => {
   /* noop */

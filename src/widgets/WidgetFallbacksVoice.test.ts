@@ -32,55 +32,17 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime, sentinelVoice, renderWithVoice } from "../../test/ssrRuntime.js";
+import { sentinelVoice, renderWithVoice, loadVoiceDistRuntime, type VoiceDistRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  AutocompletePicker: TestComponent;
-  Alert: TestComponent;
-  FixedActionBanner: TestComponent;
-  BulkSelectToolbar: TestComponent;
-  CheckboxSelectList: TestComponent;
-  SelectField: TestComponent;
-  ColorPickerField: TestComponent;
-  StarRatingInput: TestComponent;
-};
+type Runtime = VoiceDistRuntime<{ AutocompletePicker: TestComponent; Alert: TestComponent; FixedActionBanner: TestComponent; BulkSelectToolbar: TestComponent; CheckboxSelectList: TestComponent; SelectField: TestComponent; ColorPickerField: TestComponent; StarRatingInput: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      AutocompletePicker: dist.AutocompletePicker as TestComponent,
-      Alert: dist.Alert as TestComponent,
-      FixedActionBanner: dist.FixedActionBanner as TestComponent,
-      BulkSelectToolbar: dist.BulkSelectToolbar as TestComponent,
-      CheckboxSelectList: dist.CheckboxSelectList as TestComponent,
-      SelectField: dist.SelectField as TestComponent,
-      ColorPickerField: dist.ColorPickerField as TestComponent,
-      StarRatingInput: dist.StarRatingInput as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["AutocompletePicker", "Alert", "FixedActionBanner", "BulkSelectToolbar", "CheckboxSelectList", "SelectField", "ColorPickerField", "StarRatingInput"]);
   return runtimePromise;
 }
 

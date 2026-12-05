@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
-import { tagsFixture, eciperayFooterFixture } from "../shared/fixtures.js";
+import { tagsFixture, eciperayFooterFixture, adminTagsNavFixture } from "../shared/fixtures.js";
 
 import { TagsPage, type TagsPageTag } from "./TagsPage.js";
 
@@ -23,6 +23,7 @@ const noop = () => { /* noop */ };
 /** Static (non-editing) TagsPage props shared by the loading stories (#979 tranche 2). */
 const staticTagsProps = {
   footer: eciperayFooterFixture,
+  adminNav: adminTagsNavFixture,
   colorOptions: tagsFixture.colorOptions,
   onNameChange: noop,
   onColorChange: noop,
@@ -58,6 +59,7 @@ function EditableTagsStory({
   return (
     <TagsPage
       footer={eciperayFooterFixture}
+      adminNav={adminTagsNavFixture}
       tags={failing ? initialTags : tags}
       name={name}
       color={color}

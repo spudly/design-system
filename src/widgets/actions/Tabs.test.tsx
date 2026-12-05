@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadSsrCore, renderSsr, type SsrRuntimeBase } from "../../../test/ssrRuntime.js";
+import { buttonTabsElement, linkTabsElement, overviewIngredientsButtonTabs } from "../../../test/tabsFixtures.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
@@ -62,23 +63,7 @@ void describe("tabsAriaControls", () => {
   void test("SSR: button-variant tabs emit no dangling aria-controls", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
-      <Tabs
-        tabs={[
-          {
-            value: "overview",
-            label: "Overview",
-          },
-          {
-            value: "ingredients",
-            label: "Ingredients",
-          },
-        ]}
-        value="overview"
-        onValueChange={() => {
-          /* noop */
-        }}
-        label="Recipe sections"
-      />,
+      buttonTabsElement(Tabs, { tabs: overviewIngredientsButtonTabs, value: "overview", label: "Recipe sections" }),
     );
     assert.match(html, /role="tablist"/);
     assert.match(html, /role="tab"/, "the triggers keep their tab semantics");
@@ -91,23 +76,7 @@ void describe("tabsAriaControls", () => {
   void test("SSR: link-variant tabs emit no aria-controls either", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
-      <Tabs
-        variant="link"
-        tabs={[
-          {
-            value: "verses",
-            label: "My verses",
-            href: "/verses",
-          },
-          {
-            value: "search",
-            label: "Search",
-            href: "/search",
-          },
-        ]}
-        value="verses"
-        label="Memorize sections"
-      />,
+      linkTabsElement(Tabs, { label: "Memorize sections" }),
     );
     assert.equal(assertNoDanglingAriaControls(html).length, 0);
   });
@@ -139,24 +108,14 @@ void describe("tabsIcon", () => {
   void test("SSR: the button variant names its tab list and marks the active tab selected", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
-      <Tabs
-        tabs={[
-          {
-            value: "home",
-            label: "Home",
-            icon: "home",
-          },
-          {
-            value: "search",
-            label: "Search",
-          },
-        ]}
-        value="home"
-        onValueChange={() => {
-          /* noop */
-        }}
-        label="App sections"
-      />,
+      buttonTabsElement(Tabs, {
+        tabs: [
+          { value: "home", label: "Home", icon: "home" },
+          { value: "search", label: "Search" },
+        ],
+        value: "home",
+        label: "App sections",
+      }),
     );
     assert.match(html, /aria-label="App sections"/, "the tab list carries its accessible name");
     assert.match(html, /role="tablist"/);
@@ -166,23 +125,7 @@ void describe("tabsIcon", () => {
   void test("SSR: link tabs render as anchors carrying their hrefs", async () => {
     const { Tabs } = await loadRuntime();
     const html = await renderToHtml(
-      <Tabs
-        variant="link"
-        tabs={[
-          {
-            value: "verses",
-            label: "My verses",
-            href: "/verses",
-          },
-          {
-            value: "search",
-            label: "Search",
-            href: "/search",
-          },
-        ]}
-        value="verses"
-        label="Memorize sections"
-      />,
+      linkTabsElement(Tabs, { label: "Memorize sections" }),
     );
     assert.match(html, /aria-label="Memorize sections"/);
     assert.match(html, /role="navigation"/, "the link list is a navigation landmark on web");

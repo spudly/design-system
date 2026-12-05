@@ -53,14 +53,14 @@ export const fixtureVoice: Voice = {
   },
   recipeImageView: {
     label: "Recipe image",
-    emptyMessage: "Choose an image from your library or generate one with AI",
+    emptyMessage: "Choose an image from your library or generate one",
     previewLabel: "Recipe preview",
     browseLabel: "Browse images",
     uploadingLabel: "Uploading\u2026",
     takePhotoLabel: "Take photo",
-    generateLabel: "Generate with AI",
+    generateLabel: "Generate",
     generatingLabel: "Generating\u2026",
-    generateAccessibilityLabel: "Generate image with AI",
+    generateAccessibilityLabel: "Generate image",
     removeLabel: "Remove image",
   },
   recipeIngredientListView: {

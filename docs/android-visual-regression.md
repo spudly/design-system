@@ -320,7 +320,7 @@ refreshes itself when baselines land (issue #284).
 | ------------------------------------------- | ----------------- | ------: | --------: |
 | pages-eciperay                              | light_warmHarvest |       2 |         2 |
 | pages-eciperay-addrecipemenupage            | light_warmHarvest |       1 |         1 |
-| pages-eciperay-admindataqualitypage         | light_warmHarvest |       5 |         0 |
+| pages-eciperay-admindataqualitypage         | light_warmHarvest |       5 |         5 |
 | pages-eciperay-aisessionpage                | light_warmHarvest |       4 |         4 |
 | pages-eciperay-appshellpage                 | light_warmHarvest |      14 |        14 |
 | pages-eciperay-authconfirmationpage         | light_warmHarvest |       2 |         2 |
@@ -331,7 +331,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-feedbackpage                 | light_warmHarvest |       3 |         3 |
 | pages-eciperay-forgotpasswordpage           | light_warmHarvest |       3 |         3 |
 | pages-eciperay-homepage                     | light_warmHarvest |       6 |         6 |
-| pages-eciperay-importimagepage              | light_warmHarvest |       2 |         1 |
+| pages-eciperay-importimagepage              | light_warmHarvest |       2 |         2 |
 | pages-eciperay-importreviewpage             | light_warmHarvest |       5 |         5 |
 | pages-eciperay-importtextpage               | light_warmHarvest |       3 |         3 |
 | pages-eciperay-importurlpage                | light_warmHarvest |       2 |         2 |
@@ -341,7 +341,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-mealcookingmodepage          | light_warmHarvest |       7 |         7 |
 | pages-eciperay-mealdetailpage               | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealformpage                 | light_warmHarvest |       5 |         5 |
-| pages-eciperay-mealplandetailpage           | light_warmHarvest |      20 |        19 |
+| pages-eciperay-mealplandetailpage           | light_warmHarvest |      20 |        20 |
 | pages-eciperay-mealplanformpage             | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealplanspage                | light_warmHarvest |       6 |         6 |
 | pages-eciperay-mealshubpage                 | light_warmHarvest |       7 |         7 |
@@ -349,8 +349,8 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-profilepage                  | light_warmHarvest |       4 |         4 |
 | pages-eciperay-recipedetailpage             | light_warmHarvest |      28 |        28 |
 | pages-eciperay-recipeformpage               | light_warmHarvest |       6 |         6 |
-| pages-eciperay-recipespage                  | light_warmHarvest |      15 |        14 |
-| pages-eciperay-recipespage — narrow variant | light_warmHarvest |      15 |        14 |
+| pages-eciperay-recipespage                  | light_warmHarvest |      15 |        15 |
+| pages-eciperay-recipespage — narrow variant | light_warmHarvest |      15 |        15 |
 | pages-eciperay-resetpasswordpage            | light_warmHarvest |       2 |         2 |
 | pages-eciperay-routeerrorpage               | light_warmHarvest |       3 |         3 |
 | pages-eciperay-shoppinglistpage             | light_warmHarvest |       4 |         4 |
@@ -365,7 +365,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **261** |   **246** |
+| **Total**                                   |                   | **261** |   **255** |
 
 <!-- VR-COVERAGE-END -->
 

@@ -24,7 +24,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderWithVoice } from "../../test/ssrRuntime.js";
+import { renderWithVoice, loadVoiceDistRuntime, type VoiceDistRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -50,47 +50,11 @@ type FixtureVoice = {
   transferRecipesView: StringVoiceSection;
 };
 
-type TestRuntime = {
-  h: (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  AccessTokensPanel: TestComponent;
-  AccountDataView: TestComponent;
-  FeedbackPreferenceView: TestComponent;
-  AuthorDisplayView: TestComponent;
-  FamilySharingView: TestComponent;
-  ShowLessView: TestComponent;
-  SubscriptionView: TestComponent;
-  TransferRecipesView: TestComponent;
-};
+type TestRuntime = VoiceDistRuntime<{ AccessTokensPanel: TestComponent; AccountDataView: TestComponent; FeedbackPreferenceView: TestComponent; AuthorDisplayView: TestComponent; FamilySharingView: TestComponent; ShowLessView: TestComponent; SubscriptionView: TestComponent; TransferRecipesView: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
-      createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: distRuntime.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      AccessTokensPanel: distRuntime.AccessTokensPanel as TestComponent,
-      AccountDataView: distRuntime.AccountDataView as TestComponent,
-      FeedbackPreferenceView: distRuntime.FeedbackPreferenceView as TestComponent,
-      AuthorDisplayView: distRuntime.AuthorDisplayView as TestComponent,
-      FamilySharingView: distRuntime.FamilySharingView as TestComponent,
-      ShowLessView: distRuntime.ShowLessView as TestComponent,
-      SubscriptionView: distRuntime.SubscriptionView as TestComponent,
-      TransferRecipesView: distRuntime.TransferRecipesView as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["AccessTokensPanel", "AccountDataView", "FeedbackPreferenceView", "AuthorDisplayView", "FamilySharingView", "ShowLessView", "SubscriptionView", "TransferRecipesView"]);
   return runtimePromise;
 }
 

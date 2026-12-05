@@ -87,6 +87,14 @@
  *   (#657) RecipesPage and HomePage render; page-local scaffolding,
  *   NOT exported from src/pages/index.ts, exercised through both
  *   pages' stories. Same rule as BoundedList.
+ * - src/pages/shared/AdminSectionNav.tsx — internal page scaffolding
+ *   (#1018): the shared admin section navigation TagsPage and
+ *   AdminDataQualityPage render; the component itself is NOT exported
+ *   from src/pages/index.ts (only its AdminSectionNavData /
+ *   AdminSectionNavItem data types are, so hosts can type the pages'
+ *   `adminNav` prop), exercised through both admin pages' stories.
+ *   Same rule as BoundedList: export of the component means a story
+ *   decision is required.
  * - src/pages/shared/fixtures.ts — static story fixtures, not a component.
  */
 import "./registerSvgStub.js";
@@ -242,6 +250,14 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // of its own (exercised through the SelectField stories and its
   // contract test, like FieldError).
   "nativePicker.js",
+  // nativePicker.native.ts (#1023): the native half of the same
+  // picker import seam — Metro selects it ahead of nativePicker.ts
+  // on native platforms; it re-exports the platform Picker through
+  // the bare specifier, is not a component of its own, is not
+  // exported from the components barrel, and has no story of its
+  // own (exercised through the SelectField stories, like
+  // nativePicker.ts above).
+  "nativePicker.native.js",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {
@@ -351,6 +367,10 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // tabIconsById.ts is likewise a data module (the shared #880
   // tab-identity → glyph map TabBarView and TabbedShellPage
   // compose, #933), not a view component — no story of its own.
+  // recipeListStory.tsx is likewise an internal helper (the
+  // shared story harness the two recipe list views' stories
+  // compose, #979 tranche 3), not a view component — no story
+  // of its own.
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "index.js",
@@ -361,6 +381,7 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
     "LabeledListSection.js",
     "AuthFormSubmit.js",
     "SectionMutedText.js",
+    "recipeListStory.js",
   ]);
   // #710: views live in per-host-app subdirectories
   // (dist/views/<eciperay|memorize|shared>/, built from
@@ -415,15 +436,20 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
   // recipeFormStory.ts is the shared recipe-form story hook
   // (#979 tranche 2) exercised through the EditRecipePage and
-  // EditVersionPage stories. None is exported from the pages barrel. (PageFrame, the other
-  // scaffolding file, moved to src/widgets for #119 — see the
-  // components scan's exceptions.)
+  // EditVersionPage stories.
+  // AdminSectionNav.js (#1018) is likewise internal scaffolding —
+  // only its data types are exported from the pages barrel, and it
+  // is exercised through the TagsPage/AdminDataQualityPage stories.
+  // None of the components/hooks is exported from the pages barrel.
+  // (PageFrame, the other scaffolding file, moved to src/widgets
+  // for #119 — see the components scan's exceptions.)
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "BoundedList.js",
     "StepNavControls.js",
     "recipeRow.js",
     "recipeFormStory.js",
+    "AdminSectionNav.js",
     "fixtures.js",
     "useCatalogPagination.js",
     // UnifiedLandingPage's page-local modules (#1002): its type

@@ -46,17 +46,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps, recipeDetailOwnerProps as ownerProps } from "../../../test/recipeDetailFixtures.js";
 
-function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const page = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { RecipeDetailPage: page.RecipeDetailPage };
-  });
-}
 
 async function renderElement(component: unknown, props: Record<string, unknown>): Promise<string> {
   const runtime = await loadRuntime();
@@ -166,37 +157,6 @@ void test("a non-preset scale renders the Custom slot showing the formatted appl
   assert.ok(html.includes("4×"), "the selected custom button shows the applied value (e.g. 4×)");
 });
 
-function ownerProps(): Record<string, unknown> {
-  return {
-    state: "ready",
-    overview: {
-      title: "Tuscan Chicken",
-      servingsLabel: "4",
-      cookingHref: "/recipes/1/cook",
-      tags: [],
-    },
-    ingredients: {
-      servings: 4,
-      onServingsChange: () => {
-        /* noop */
-      },
-      scaleValue: "1",
-      onScaleChange: () => {
-        /* noop */
-      },
-      ingredients: [],
-    },
-    instructions: { instructions: [] },
-    history: { cookLogs: [] },
-    nutrition: {
-      state: "unavailable",
-      onEstimatePress: () => {
-        /* noop */
-      },
-    },
-  };
-}
-
 void test("the owner form renders the inline editable Servings stepper and the Scale selector", async () => {
   const runtime = await loadRuntime();
   const html = await renderElement(runtime.RecipeDetailPage, ownerProps());
@@ -211,37 +171,7 @@ void test("the owner form renders the inline editable Servings stepper and the S
 
 void test("the guest form renders the same controls through the shared ingredients panel", async () => {
   const runtime = await loadRuntime();
-  const html = await renderElement(runtime.RecipeDetailPage, {
-    state: "ready",
-    viewer: "signedOut",
-    overview: {
-      title: "Tuscan Chicken",
-      servingsLabel: "4",
-      tags: [],
-    },
-    ctas: { variant: "signedOut" },
-    onSignUpPress: () => {
-      /* noop */
-    },
-    onClonePress: () => {
-      /* noop */
-    },
-    onGetAppPress: () => {
-      /* noop */
-    },
-    ingredients: {
-      servings: 4,
-      onServingsChange: () => {
-        /* noop */
-      },
-      scaleValue: "1",
-      onScaleChange: () => {
-        /* noop */
-      },
-      ingredients: [],
-    },
-    instructions: { instructions: [] },
-  });
+  const html = await renderElement(runtime.RecipeDetailPage, recipeDetailGuestProps());
   assert.ok(html.includes("Servings"), "the guest servings stepper renders");
   assert.ok(html.includes("Scale"), "the guest scale selector renders");
   for (const label of ["½×", "1×", "2×", "3×", "Custom"]) {

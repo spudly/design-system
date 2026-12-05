@@ -23,47 +23,17 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime, renderWithVoice } from "../../test/ssrRuntime.js";
+import { renderWithVoice, loadVoiceDistRuntime, type VoiceDistRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, string>>;
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  RecipeCommentsView: TestComponent;
-  RecipeSharingView: TestComponent;
-  NutritionGoalsForm: TestComponent;
-  RatingForm: TestComponent;
-};
+type Runtime = VoiceDistRuntime<{ RecipeCommentsView: TestComponent; RecipeSharingView: TestComponent; NutritionGoalsForm: TestComponent; RatingForm: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      RecipeCommentsView: dist.RecipeCommentsView as TestComponent,
-      RecipeSharingView: dist.RecipeSharingView as TestComponent,
-      NutritionGoalsForm: dist.NutritionGoalsForm as TestComponent,
-      RatingForm: dist.RatingForm as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["RecipeCommentsView", "RecipeSharingView", "NutritionGoalsForm", "RatingForm"]);
   return runtimePromise;
 }
 

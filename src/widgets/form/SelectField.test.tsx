@@ -31,6 +31,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 const code = codeOf("src/widgets/form/SelectField.tsx");
 const nativePickerCode = codeOf("src/widgets/form/nativePicker.ts");
+const nativePickerNativeCode = codeOf("src/widgets/form/nativePicker.native.ts");
 const stories = codeOf("src/widgets/form/SelectField.stories.tsx");
 void test("SelectField declares disabled defaulting false (#801)", () => {
   assert.match(code, /disabled\?: boolean/);
@@ -99,10 +100,31 @@ void test("the picker is imported through its compiled ESM entry, never the bare
   assert.match(nativePickerCode, /from "@react-native-picker\/picker\/dist\/module\/index\.js";/);
   // Value imports of the bare specifier are the trap; a type-only
   // import is erased at build time and never reaches a host's
-  // module graph, so it is not matched here.
+  // module graph, so it is not matched here. The one deliberate
+  // exception is nativePicker.native.ts (#1023, pinned by the next
+  // test): Metro alone selects `.native` files, and Metro is
+  // exactly the resolver that must see the bare specifier.
   const bareValueImport = /import\s+(?!type\b)[^;]*?from\s+"@react-native-picker\/picker";/;
   assert.doesNotMatch(code, bareValueImport);
   assert.doesNotMatch(nativePickerCode, bareValueImport);
+});
+
+void test("the native half of the split imports the picker through the bare specifier (#1023)", () => {
+  // #1015's compiled-entry routing broke the React Native bundle:
+  // the native component spec loaded through dist/module bypasses
+  // the picker's React Native codegen integration, so codegen
+  // could not find the AndroidDropdownPickerNativeComponent config
+  // and Metro bundling failed — only on the release PR, the one
+  // place the RN bundle built. The `.native` variant is how Metro
+  // is told to take the bare specifier instead (platform-extension
+  // resolution, in src via apps/storybook/metro.config.js and in
+  // dist via the emitted nativePicker.native.js); Node/web never
+  // select it, so the #1014 guard above keeps its meaning there.
+  assert.match(
+    nativePickerNativeCode,
+    /export\s*\{\s*Picker\s*\}\s*from\s+"@react-native-picker\/picker";/,
+  );
+  assert.doesNotMatch(nativePickerNativeCode, /dist\/module\/index\.js/);
 });
 
 void test("the built nativePicker module resolves a Picker with an Item (#1014)", async () => {

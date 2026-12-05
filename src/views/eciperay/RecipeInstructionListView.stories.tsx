@@ -1,9 +1,6 @@
-import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { Button } from "../../widgets/actions/Button.js";
-import { StoryFrame } from "../shared/storyFrame.js";
-
+import { hostDragHandleProps, panelStory, useListStoryRows } from "./recipeListStory.js";
 import {
   RecipeInstructionListView,
   type RecipeInstructionRow,
@@ -35,35 +32,17 @@ function Harness({
   initial: RecipeInstructionRow[];
   hostDragHandle?: boolean;
 }) {
-  const [rows, setRows] = useState(initial);
-  const nextKey = useRef(0);
+  const { rows, onRemove, onAdd, patchRow } = useListStoryRows(initial);
   return (
     <RecipeInstructionListView
       rows={rows}
       onBodyChange={(key, value) => {
-        setRows((prev) => prev.map((r) => (r.key === key ? { ...r, body: value } : r)));
+        patchRow(key, { body: value });
       }}
-      onRemove={(key) => {
-        setRows((prev) => prev.filter((r) => r.key !== key));
-      }}
-      onAdd={() => {
-        nextKey.current += 1;
-        const key = `added-${nextKey.current}`;
-        setRows((prev) => [...prev, { key, body: "" }]);
-      }}
+      onRemove={onRemove}
+      onAdd={onAdd((key) => ({ key, body: "" }))}
       {...(hostDragHandle
-        ? {
-            renderDragHandle: (_row: RecipeInstructionRow, index: number, grip) => (
-              <Button
-                variant="secondary"
-                size="sm"
-                accessibilityLabel={`Reorder step ${index + 1}`}
-                onPress={() => { /* noop */ }}
-              >
-                {grip}
-              </Button>
-            ),
-          }
+        ? hostDragHandleProps((index) => `Reorder step ${index + 1}`)
         : {})}
     />
   );
@@ -71,41 +50,19 @@ function Harness({
 
 /** The labeled list: numbered steps with host activators
  * wrapping the DS grip (#926), the add action in the label row. */
-export const Default: Story = {
-  render: () => (
-    <StoryFrame variant="panel">
-      <Harness initial={seedRows} />
-    </StoryFrame>
-  ),
-};
+export const Default: Story = panelStory(<Harness initial={seedRows} />);
 
 /** No `renderDragHandle` supplied: every row renders the
  * design system's own drag-handle grip (#878) — hosts keep
  * only the drag behavior, not the handle visual. */
-export const WithDefaultDragHandle: Story = {
-  render: () => (
-    <StoryFrame variant="panel">
-      <Harness initial={seedRows} hostDragHandle={false} />
-    </StoryFrame>
-  ),
-};
+export const WithDefaultDragHandle: Story = panelStory(
+  <Harness initial={seedRows} hostDragHandle={false} />,
+);
 
 /** No rows: the empty line renders; the add action stays. */
-export const Empty: Story = {
-  render: () => (
-    <StoryFrame variant="panel">
-      <Harness initial={[]} />
-    </StoryFrame>
-  ),
-};
+export const Empty: Story = panelStory(<Harness initial={[]} />);
 
 /** No intents bound: no add or remove actions — a
  * read-only-order rendering of the same steps, with the
  * default DS grip on each row. */
-export const WithoutIntents: Story = {
-  render: () => (
-    <StoryFrame variant="panel">
-      <RecipeInstructionListView rows={seedRows} />
-    </StoryFrame>
-  ),
-};
+export const WithoutIntents: Story = panelStory(<RecipeInstructionListView rows={seedRows} />);

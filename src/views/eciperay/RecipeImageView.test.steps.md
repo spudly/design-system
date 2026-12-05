@@ -19,7 +19,7 @@ Default and VersionDiff.
 
 1. Empty: the "Recipe image" label, the dashed empty frame with
    its choose-an-image line, and the Browse images / Take photo
-   / Generate with AI actions render; no Remove image action.
+   / Generate actions render; no Remove image action.
 2. WithImage: the preview fills the hero frame and the Remove
    image action joins the row.
 3. Uploading: the pick action reads "Uploading…" and every

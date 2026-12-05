@@ -13,6 +13,8 @@ import type { BigFooterData } from "../../widgets/content/BigFooter.js";
 import type { LegalDocumentPageProps } from "../eciperay/LegalDocumentPage.js";
 import type { TagsPageTag } from "../eciperay/TagsPage.js";
 
+import type { AdminSectionNavData } from "./AdminSectionNav.js";
+
 /**
  * Static fixture data for the full-page demo stories (design-system#44).
  *
@@ -454,13 +456,13 @@ export const homeFixture = {
 export const landingFixture = {
   heroTitle: "Your recipes, organized and ready to cook",
   heroSubtitle:
-    "Save recipes from anywhere, tweak them with AI, and share what you love with friends or the community.",
+    "Save recipes from anywhere, tweak them, and share what you love with friends or the community.",
   discoverCta: { label: "Discover public recipes", href: "/discover" },
   signUpCta: { label: "Sign up free", href: "/signup" },
   getAppCta: { label: "Get the mobile app", href: "/get-the-app" },
   featureOne: {
     title: "Import from anywhere",
-    description: "Paste a URL, photo, or notes and let AI turn it into a structured recipe.",
+    description: "Paste a URL, photo, or notes and I'll turn it into a structured recipe.",
   },
   featureTwo: {
     title: "Cook with confidence",
@@ -706,8 +708,8 @@ export const addRecipeMenuFixture = {
       href: "/recipes/new/manual",
     },
     {
-      label: "Generate with AI",
-      description: "Describe what you want and let AI draft it.",
+      label: "Generate",
+      description: "Describe what you want and I'll draft it.",
       href: "/recipes/new/ai",
     },
     {
@@ -734,7 +736,7 @@ export const addRecipeMenuFixture = {
  * host resolves the phase label and the stage booleans.
  */
 export const aiSessionGenerateConfigFixture = {
-  title: "Generate with AI",
+  title: "Generate",
   intro:
     "Tell me what you'd like to cook. I'll sketch a plan first — you approve it before I write the full recipe.",
   promptPlaceholder: "e.g. A cozy vegetarian dinner for four…",
@@ -942,6 +944,28 @@ export const legalTermsFixture: LegalDocumentPageProps = {
  * until they have socials. Hrefs are root-relative story
  * destinations (the fixtures ban external URLs outright).
  */
+/**
+ * Admin section nav fixtures (#1018): the nav data objects the
+ * admin page stories pass through each page's `adminNav` prop,
+ * in the shape a real app host supplies — the two admin
+ * sections as root-relative story destinations, with each
+ * page's own section as `current`.
+ */
+const adminSectionNavItems = [
+  { value: "tags", label: "Tags", href: "/admin/tags" },
+  { value: "data-quality", label: "Data Quality", href: "/admin/data-quality" },
+] as const;
+
+export const adminTagsNavFixture: AdminSectionNavData = {
+  items: [...adminSectionNavItems],
+  current: "tags",
+};
+
+export const adminDataQualityNavFixture: AdminSectionNavData = {
+  items: [...adminSectionNavItems],
+  current: "data-quality",
+};
+
 export const eciperayFooterFixture: BigFooterData = {
   brand: { label: "Eciperay", href: "/", mark: "eciperay" },
   columns: [

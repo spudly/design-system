@@ -50,18 +50,8 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
-
-function PendingContent(): never {
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- throwing a promise is the React Suspense protocol this fixture simulates
-  throw new Promise(() => {
-    /* noop */
-  });
-}
-
-function FailingContent(): never {
-  throw new Error("Failed to fetch dynamically imported module");
-}
+import { loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { FailingContent, loadShellRuntimeBase, PendingContent } from "../../../test/shellRuntime.js";
 
 void test("AppShellPage is exported from the built pages barrel", async () => {
   const { AppShellPage } = await loadRuntime();
@@ -157,34 +147,19 @@ type TestRuntime = {
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
+    const base = await loadShellRuntimeBase();
     const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    // eslint-disable-next-line design-system/no-page-styling -- test harness imports TamaguiProvider directly to render the page under test; tests ship no page code
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
-      string,
-      unknown
-    >;
     const { AppShellPage } =
       (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
     const { TabbedShellPage } =
       (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
-    const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
-    const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
     return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      BigFooterShell: shellModule.BigFooterShell,
-      ScreenContainer: dist.ScreenContainer,
+      ...base,
       AppShellPage: AppShellPage as TestComponent,
       TabbedShellPage: TabbedShellPage as TestComponent,
-      distViews,
-      distWidgets,
       VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
       fixtureVoice: fixtureVoice as TestRuntime["fixtureVoice"],
-    };
+    } as TestRuntime;
   })();
   return runtimePromise;
 }
