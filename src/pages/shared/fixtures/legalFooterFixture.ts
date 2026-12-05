@@ -1,4 +1,4 @@
-import type { LegalDocumentPageProps } from "../../eciperay/LegalDocumentPage.js";
+import type { BigFooterData } from "../../../widgets/content/BigFooter.js";
 
 /**
  * Legal document fixtures for LegalDocumentPage (#170): two short
@@ -11,7 +11,7 @@ import type { LegalDocumentPageProps } from "../../eciperay/LegalDocumentPage.js
  * mailto link span mid-sentence in the contact section. Dates are
  * fixed literals per the fixture rules above.
  */
-export const legalFooterFixture: LegalDocumentPageProps["footer"] = {
+export const legalFooterFixture: BigFooterData = {
   brand: { label: "Eciperay", href: "/", mark: "eciperay" },
   columns: [
     {
