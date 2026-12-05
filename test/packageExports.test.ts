@@ -165,6 +165,20 @@ const restoredByModule: [string, string[]][] = [
     "./views/eciperay/DragActivatorView.js",
     ["DragActivatorView", "DragActivatorViewProps", "DragActivatorHostProps"],
   ],
+  // #1054: the same kind of minimal named exception for the
+  // meal-plan entry/move picker — exactly this panel, its
+  // trigger, and their prop/option types, so hosts compose the
+  // picker without rebuilding the panel from raw primitives.
+  [
+    "./widgets/overlays/MealPlanPickerPanel.js",
+    [
+      "MealPlanPickerPanel",
+      "MealPlanMoveTrigger",
+      "MealPlanPickerPanelProps",
+      "MealPlanPickerOption",
+      "MealPlanMoveTriggerProps",
+    ],
+  ],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -209,8 +223,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/shared/FeedbackBubbleView.js",
         "./views/shared/SwipeShellView.js",
         "./views/eciperay/DragActivatorView.js",
+        "./widgets/overlays/MealPlanPickerPanel.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, the #983 drag-activator module, and the #1054 meal-plan-picker module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -233,6 +248,8 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "FeedbackBubbleView",
             "SwipeShellView",
             "DragActivatorView",
+            "MealPlanPickerPanel",
+            "MealPlanMoveTrigger",
           ])
         : restoredNames;
     assert.deepEqual(

@@ -63,7 +63,15 @@
  * semantic props — are DS-owned instead of host inline
  * styles on a hand-built activator button.
  *
- * Widgets, icons, and the Storybook factories remain in the repo
+ * #1054 adds the same kind of named exception:
+ * `MealPlanPickerPanel` and `MealPlanMoveTrigger` (plus
+ * their prop types and the `MealPlanPickerOption` type),
+ * the meal-plan entry/move picker a host composes on its
+ * meal-plan detail surface, so the picker's panel
+ * treatment and trigger are DS-owned instead of host
+ * panels built from raw primitives.
+ *
+ * Other widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
  * this repo's own Storybook apps and tests reach by relative path;
@@ -107,3 +115,10 @@ export {
   type DragActivatorViewProps,
   type DragActivatorHostProps,
 } from "./views/eciperay/DragActivatorView.js";
+export {
+  MealPlanPickerPanel,
+  MealPlanMoveTrigger,
+  type MealPlanPickerPanelProps,
+  type MealPlanPickerOption,
+  type MealPlanMoveTriggerProps,
+} from "./widgets/overlays/MealPlanPickerPanel.js";
