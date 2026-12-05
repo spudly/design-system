@@ -35,50 +35,17 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { loadSsrCore, loadVoiceRuntime, sentinelVoice, renderWithVoice, loadDistModules } from "../../../test/ssrRuntime.js";
+import { sentinelVoice, renderWithVoice, loadVoicePagesRuntime, type VoicePagesRuntime } from "../../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  FeedbackPage: TestComponent;
-  ConsentPreferencesPage: TestComponent;
-  RouteErrorPage: TestComponent;
-  AuthConfirmationPage: TestComponent;
-};
+type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; ConsentPreferencesPage: TestComponent; RouteErrorPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    const pages = await loadDistModules([
-      "eciperay/FeedbackPage", "eciperay/ConsentPreferencesPage", "eciperay/RouteErrorPage", "eciperay/AuthConfirmationPage"
-    ].map((name) => `pages/${name}`));
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      FeedbackPage: pages.FeedbackPage as TestComponent,
-      ConsentPreferencesPage: pages.ConsentPreferencesPage as TestComponent,
-      RouteErrorPage: pages.RouteErrorPage as TestComponent,
-      AuthConfirmationPage: pages.AuthConfirmationPage as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/FeedbackPage", "eciperay/ConsentPreferencesPage", "eciperay/RouteErrorPage", "eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
 

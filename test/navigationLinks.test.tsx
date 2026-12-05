@@ -48,6 +48,7 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode } from "./sourceRead.js";
+import { buttonTabsElement, linkTabsElement, overviewIngredientsButtonTabs } from "./tabsFixtures.js";
 import { loadSsrCore, loadVoiceRuntime, type SsrPageRuntime } from "./ssrRuntime.js";
 
 const button = readCode("src/widgets/actions/Button.tsx");
@@ -230,22 +231,7 @@ void test("SSR: href anchors render text-decoration-line:none; TextLink keeps it
   const backHtml = await renderToHtml(<BackLink href="/recipes" />);
   assert.equal(anchorDecoration(backHtml), "none", "BackLink anchor");
   const tabsHtml = await renderToHtml(
-    <Tabs
-      variant="link"
-      value="search"
-      tabs={[
-        {
-          value: "verses",
-          label: "My verses",
-          href: "/verses",
-        },
-        {
-          value: "search",
-          label: "Search",
-          href: "/search",
-        },
-      ]}
-    />,
+    linkTabsElement(Tabs, { value: "search" }),
   );
   assert.equal(anchorDecoration(tabsHtml), "none", "Tabs link anchor");
   const textLinkHtml = await renderToHtml(<TextLink href="/terms">Terms of Service</TextLink>);
@@ -343,42 +329,14 @@ void test("SSR: BackLink's href form is an anchor carrying the label; its callba
 void test("SSR: Tabs' link variant renders anchors and marks the current tab; the button variant keeps tab semantics (#248)", async () => {
   const { Tabs } = await loadRuntime();
   const linked = await renderToHtml(
-    <Tabs
-      variant="link"
-      value="search"
-      tabs={[
-        {
-          value: "verses",
-          label: "My verses",
-          href: "/verses",
-        },
-        {
-          value: "search",
-          label: "Search",
-          href: "/search",
-        },
-      ]}
-    />,
+    linkTabsElement(Tabs, { value: "search" }),
   );
   assert.match(linked, /<a[^>]*href="\/verses"/);
   assert.match(linked, /<a[^>]*href="\/search"/);
   assert.ok(linked.includes('aria-current="page"'), "the current tab is marked");
   assert.ok(!linked.includes('role="tab"'), "navigating tabs are links, not tab-role elements");
   const buttoned = await renderToHtml(
-    <Tabs
-      value="overview"
-      onValueChange={noop}
-      tabs={[
-        {
-          value: "overview",
-          label: "Overview",
-        },
-        {
-          value: "ingredients",
-          label: "Ingredients",
-        },
-      ]}
-    />,
+    buttonTabsElement(Tabs, { tabs: overviewIngredientsButtonTabs, value: "overview" }),
   );
   assert.ok(buttoned.includes('role="tab"'), "the button variant keeps tab semantics");
   assert.ok(!/<a[^>]*href=/.test(buttoned), "the button variant renders no anchors");

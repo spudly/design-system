@@ -73,43 +73,33 @@ const TITLE_VARIANT_PAGES = ["MealDetailPage", "MealsHubPage", "ShoppingListPage
 function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
 }
-void test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
-  const code = readCode("src/pages/eciperay/AddRecipeMenuPage.tsx");
+function assertTitleVariant(page: string, code: string) {
   assert.equal(
     countOccurrences(code, 'variant="title"'),
     1,
-    "AddRecipeMenuPage must render exactly one title-variant Text (its title)",
+    `${page} must render exactly one title-variant Text (its title)`,
   );
   assert.equal(
     countOccurrences(code, 'variant="heading"'),
     0,
-    "AddRecipeMenuPage's title must not use the heading variant (its 3xl default is not the app's title size)",
+    `${page}'s title must not use the heading variant (its 3xl default is not the app's title size)`,
   );
   assert.equal(
     countOccurrences(code, 'variant="subheading"'),
     0,
-    "AddRecipeMenuPage must not keep a subheading usage",
+    `${page} must not keep a subheading usage`,
   );
+}
+function assertTitleVariantForPages(pages: string[]) {
+  for (const page of pages) {
+    assertTitleVariant(page, readCode(`src/pages/eciperay/${page}.tsx`));
+  }
+}
+void test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+  assertTitleVariant("AddRecipeMenuPage", readCode("src/pages/eciperay/AddRecipeMenuPage.tsx"));
 });
 void test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
-  for (const page of TITLE_VARIANT_PAGES) {
-    const code = readCode(`src/pages/eciperay/${page}.tsx`);
-    assert.equal(
-      countOccurrences(code, 'variant="title"'),
-      1,
-      `${page} must render exactly one title-variant Text (its title)`,
-    );
-    assert.equal(
-      countOccurrences(code, 'variant="heading"'),
-      0,
-      `${page}'s title must not use the heading variant (its 3xl default is not the app's title size)`,
-    );
-    assert.equal(
-      countOccurrences(code, 'variant="subheading"'),
-      0,
-      `${page} must not keep a subheading usage`,
-    );
-  }
+  assertTitleVariantForPages(TITLE_VARIANT_PAGES);
 });
 void test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   const code = readCode("src/pages/eciperay/MealPlanDetailPage.tsx");
@@ -136,24 +126,7 @@ void test("MealPlanDetailPage's title takes the title variant — xl bold at lev
   );
 });
 void test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
-  for (const page of ["FeedbackPage", "ProfilePage"]) {
-    const code = readCode(`src/pages/eciperay/${page}.tsx`);
-    assert.equal(
-      countOccurrences(code, 'variant="title"'),
-      1,
-      `${page} must render exactly one title-variant Text (its title)`,
-    );
-    assert.equal(
-      countOccurrences(code, 'variant="heading"'),
-      0,
-      `${page}'s title must not use the heading variant (its 3xl default is not the app's title size)`,
-    );
-    assert.equal(
-      countOccurrences(code, 'variant="subheading"'),
-      0,
-      `${page} must not keep a subheading usage`,
-    );
-  }
+  assertTitleVariantForPages(["FeedbackPage", "ProfilePage"]);
 });
 void test("SectionHeading is a level-2 heading under the page title (#317)", () => {
   const code = readCode("src/widgets/content/SectionHeading.tsx");

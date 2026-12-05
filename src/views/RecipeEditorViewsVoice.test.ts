@@ -29,7 +29,7 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime } from "../../test/ssrRuntime.js";
+import { loadVoiceDistRuntime, type VoiceDistRuntime, renderFixtureVoiceSsr } from "../../test/ssrRuntime.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -60,59 +60,15 @@ type FixtureVoice = {
   recipeInstructionRowView: InstructionRowVoice;
 };
 
-type TestRuntime = {
-  h: (type: unknown, props: Record<string, unknown> | null, ...children: ReactNode[]) => ReactNode;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: (props: Record<string, unknown>) => ReactNode;
-  VoiceProvider: (props: Record<string, unknown>) => ReactNode;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  fixtureVoicePseudoLocale: FixtureVoice;
-  RecipeImageView: TestComponent;
-  RecipeIngredientListView: TestComponent;
-  RecipeInstructionListView: TestComponent;
-  ScaledIngredientsView: TestComponent;
-};
+type TestRuntime = VoiceDistRuntime<{ RecipeImageView: TestComponent; RecipeIngredientListView: TestComponent; RecipeInstructionListView: TestComponent; ScaledIngredientsView: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice, fixtureVoicePseudoLocale } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
-      VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
-      createTamaguiConfig: distRuntime.createTamaguiConfig as TestRuntime["createTamaguiConfig"],
-      baseTheme: distRuntime.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      fixtureVoicePseudoLocale: fixtureVoicePseudoLocale as FixtureVoice,
-      RecipeImageView: distRuntime.RecipeImageView as TestComponent,
-      RecipeIngredientListView: distRuntime.RecipeIngredientListView as TestComponent,
-      RecipeInstructionListView: distRuntime.RecipeInstructionListView as TestComponent,
-      ScaledIngredientsView: distRuntime.ScaledIngredientsView as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["RecipeImageView", "RecipeIngredientListView", "RecipeInstructionListView", "ScaledIngredientsView"]);
   return runtimePromise;
 }
 
-async function render(element: ReactNode, withVoice = true): Promise<string> {
-  const {
-    h,
-    renderToString,
-    TamaguiProvider,
-    VoiceProvider,
-    fixtureVoice,
-    createTamaguiConfig,
-    baseTheme,
-  } = await loadRuntime();
-  const config = createTamaguiConfig(baseTheme);
-  const tree = withVoice ? h(VoiceProvider, { voice: fixtureVoice }, element) : element;
-  const html = renderToString(h(TamaguiProvider, { config, defaultTheme: "light" }, tree));
-  return html.replaceAll("&#x27;", "'");
-}
+const render = renderFixtureVoiceSsr;
 
 const noop = () => {
   /* noop */

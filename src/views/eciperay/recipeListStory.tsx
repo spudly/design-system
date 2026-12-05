@@ -1,0 +1,64 @@
+/**
+ * Shared story scaffolding for the sortable recipe list views
+ * (#979 tranche 3): RecipeIngredientListView's and
+ * RecipeInstructionListView's stories each carried a copy of
+ * the controlled-rows harness — the host's form state, row
+ * keys, add/remove wiring, and the host activator wrapping the
+ * DS-rendered grip (#926) — plus the StoryFrame panel wrapper
+ * around every story. The shared pieces live here once; each
+ * story file keeps only its view, its seed rows, and the
+ * row-shape-specific wiring (field change / body change, the
+ * empty row, the reorder label).
+ */
+import { useRef, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
+
+import { Button } from "../../widgets/actions/Button.js";
+import { StoryFrame } from "../shared/storyFrame.js";
+
+/** Controlled-rows state for a list story harness: the current
+ * rows, the add/remove wiring, and a patch-one-row updater. */
+export function useListStoryRows<Row extends { key: string }>(initial: Row[]) {
+  const [rows, setRows] = useState(initial);
+  const nextKey = useRef(0);
+  return {
+    rows,
+    onRemove: (key: string) => {
+      setRows((prev) => prev.filter((r) => r.key !== key));
+    },
+    onAdd: (makeRow: (key: string) => Row) => () => {
+      nextKey.current += 1;
+      const key = `added-${nextKey.current}`;
+      setRows((prev) => [...prev, makeRow(key)]);
+    },
+    patchRow: (key: string, patch: Partial<Row>) => {
+      setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+    },
+  };
+}
+
+/** The host activator wrapping the DS grip (#926): a Button
+ * named for the row it reorders, carrying the grip as its child. */
+export function hostDragHandleProps(labelFor: (index: number) => string) {
+  return {
+    renderDragHandle: (_row: unknown, index: number, grip: ReactNode) => (
+      <Button
+        variant="secondary"
+        size="sm"
+        accessibilityLabel={labelFor(index)}
+        onPress={() => {
+          /* noop */
+        }}
+      >
+        {grip}
+      </Button>
+    ),
+  };
+}
+
+/** A story rendering its content inside the panel StoryFrame. */
+export function panelStory(children: ReactElement): { render: () => ReactElement } {
+  return {
+    render: () => <StoryFrame variant="panel">{children}</StoryFrame>,
+  };
+}

@@ -35,7 +35,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadRecipeDetailPageRuntime as loadBehaviorRuntime, recipeDetailOwnerProps as behaviorOwnerProps } from "../../../test/recipeDetailFixtures.js";
 
 // ---------------------------------------------------------------------------
 // Versions-history behavior tests (#936): rendered-output and
@@ -73,48 +73,6 @@ const behaviorVersions = [
   { id: "version-2", versionNumber: 2, changeSummary: "Initial import", dateLabel: "Sep 28, 2026" },
   { id: "version-1", versionNumber: 1, dateLabel: "Sep 20, 2026" },
 ];
-
-function behaviorOwnerProps(extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
-    state: "ready",
-    overview: {
-      title: "Tuscan Chicken",
-      servingsLabel: "4",
-      cookingHref: "/recipes/1/cook",
-      tags: [],
-    },
-    ingredients: {
-      servings: 4,
-      onServingsChange: () => {
-        /* noop */
-      },
-      scaleValue: "1",
-      onScaleChange: () => {
-        /* noop */
-      },
-      ingredients: [],
-    },
-    instructions: { instructions: [] },
-    history: { cookLogs: [] },
-    nutrition: {
-      state: "unavailable",
-      onEstimatePress: () => {
-        /* noop */
-      },
-    },
-    ...extra,
-  };
-}
-
-function loadBehaviorRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pages = (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { RecipeDetailPage: pages.RecipeDetailPage };
-  });
-}
 
 type BehaviorKit = {
   runtime: Record<string, unknown>;

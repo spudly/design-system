@@ -24,45 +24,17 @@ import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr, renderWithVoice } from "../../test/ssrRuntime.js";
+import { renderSsr, renderWithVoice, loadVoiceDistRuntime, type VoiceDistRuntime } from "../../test/ssrRuntime.js";
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, string>>;
 
-type Runtime = {
-  h: typeof import("react").createElement;
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  VoiceProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  fixtureVoice: FixtureVoice;
-  SignInForm: TestComponent;
-  SignUpForm: TestComponent;
-  ForgotPasswordForm: TestComponent;
-  ResetPasswordForm: TestComponent;
-};
+type Runtime = VoiceDistRuntime<{ SignInForm: TestComponent; SignUpForm: TestComponent; ForgotPasswordForm: TestComponent; ResetPasswordForm: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { h, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-    return {
-      h,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      VoiceProvider: VoiceProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      fixtureVoice: fixtureVoice as FixtureVoice,
-      SignInForm: dist.SignInForm as TestComponent,
-      SignUpForm: dist.SignUpForm as TestComponent,
-      ForgotPasswordForm: dist.ForgotPasswordForm as TestComponent,
-      ResetPasswordForm: dist.ResetPasswordForm as TestComponent,
-    };
-  })();
+  runtimePromise ??= loadVoiceDistRuntime(["SignInForm", "SignUpForm", "ForgotPasswordForm", "ResetPasswordForm"]);
   return runtimePromise;
 }
 
