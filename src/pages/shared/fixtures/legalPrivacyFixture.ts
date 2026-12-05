@@ -1,4 +1,5 @@
 import type { LegalDocumentPageProps } from "../../eciperay/LegalDocumentPage.js";
+
 import { legalFooterFixture } from "./legalFooterFixture.js";
 
 export const legalPrivacyFixture: LegalDocumentPageProps = {
