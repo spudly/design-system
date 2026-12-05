@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
+// eslint-disable-next-line design-system/no-page-styling -- story-only scaffolding, not a shipped view; sizes the story canvas with tamagui directly
 import { YStack } from "tamagui";
 
 import { Text } from "../../widgets/data/Text.js";
@@ -44,6 +45,7 @@ export function AuthFormStoryStack({
   children: ReactNode;
 }): ReactNode {
   return (
+    // eslint-disable-next-line design-system/no-direct-stacks -- story-only canvas column; no layout stack is needed for a single max-width story frame
     <YStack maxWidth={430}>
       {children}
       <SubmissionsReadout submissions={submissions} />

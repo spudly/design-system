@@ -99,10 +99,6 @@ function loadRuntime(): Promise<Runtime> {
 const renderWithVoice = (element: ReactNode) =>
   renderSsr(element, { voice: true, stripStyle: true });
 const renderFull = (element: ReactNode) => renderSsr(element, { voice: true });
-const noop = () => {
-  /* noop */
-};
-
 
 const signInProps = mkFormProps({ email: "", password: "" });
 const signUpProps = mkFormProps({ displayName: "", email: "", password: "" });

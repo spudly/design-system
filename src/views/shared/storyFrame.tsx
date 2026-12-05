@@ -68,8 +68,10 @@ export function StoryLoadingOverlay({
   overlay: ReactNode;
 }) {
   return (
+    // eslint-disable-next-line design-system/no-direct-stacks -- story-only overlay frame; positions the skeleton layer absolutely over the loaded view, which Row/Col cannot express
     <YStack position="relative">
       {children}
+      {/* eslint-disable-next-line design-system/no-direct-stacks -- story-only overlay layer; absolute positioning over the loaded view, not a layout stack */}
       <YStack
         position="absolute"
         top={0}

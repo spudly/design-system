@@ -326,13 +326,13 @@ void test("notice (#765): absent by default; when present it forwards message + 
     },
   });
   const noticeEl = screenChildren(withNotice)[3];
-  const actionEl = assertBannerNotice(
+  const actionEl = assertBannerNotice({
     noticeEl,
-    distWidgets,
-    distViews,
-    "Your verses could not be refreshed.",
+    widgets: distWidgets,
+    views: distViews,
+    message: "Your verses could not be refreshed.",
     onPress,
-  );
+  });
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
 });

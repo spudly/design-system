@@ -17,8 +17,10 @@ export function StepDots({
   stepIndex: number;
 }): ReactNode {
   return (
+    // eslint-disable-next-line design-system/no-direct-stacks -- story-only progress dots; a centered row of fixed-size dots, not a shipped layout composition
     <XStack gap={tokens.spacing[2]} justifyContent="center" paddingBlockEnd="$6">
       {steps.map((step, index) => (
+        // eslint-disable-next-line design-system/no-direct-stacks -- story-only dot; a fixed-size circle, not a layout stack
         <YStack
           key={step}
           width={tokens.spacing[2]}

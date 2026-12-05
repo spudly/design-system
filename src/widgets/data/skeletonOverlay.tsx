@@ -16,8 +16,10 @@ export function SkeletonOverlayFrame({
   overlay: ReactNode;
 }): ReactNode {
   return (
+    // eslint-disable-next-line design-system/no-direct-stacks -- story-only overlay frame; positions the skeleton layer absolutely over the loaded surface, which Row/Col cannot express
     <YStack position="relative" maxWidth={430} padding="$4">
       {children}
+      {/* eslint-disable-next-line design-system/no-direct-stacks -- story-only overlay layer; absolute positioning over the loaded surface, not a layout stack */}
       <YStack
         position="absolute"
         top={0}

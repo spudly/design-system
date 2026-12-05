@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { mealPlanFormFixture, eciperayFooterFixture } from "../shared/fixtures.js";
 
 import { formStoryOf, useServingsByRecipe } from "./mealFormStory.js";
-
 import {
   MealPlanFormPage,
   type MealPlanFormPageEntryOption,
@@ -132,6 +131,7 @@ function Form(props: Partial<MealPlanFormPageProps>) {
 
 /** One story from form props (#979 tranche 4): every story below is the same Form render with different props. */
 function formStory(props: Partial<MealPlanFormPageProps> = {}): Story {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- formStoryOf is generic over the form's props, not the page's Story type; the assertion bridges the two StoryObj instantiations
   return formStoryOf(Form, props) as Story;
 }
 

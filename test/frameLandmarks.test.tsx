@@ -60,6 +60,12 @@ import { loadSsrCore , renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+const sourceFiles = (dir: string): string[] =>
+  collectFiles(
+    dir,
+    (name) => /\.tsx?$/.test(name) && !name.endsWith(".test.ts") && !name.endsWith(".test.tsx"),
+  );
+
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
 const legalPage = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
@@ -105,12 +111,7 @@ void test("no other source file adds a landmark role — no duplicates inside th
     // recipe surface now the frame page is retired.
     join(srcDir, "widgets", "layout", "MainLandmark.tsx"),
   ]);
-  const files = (dir: string): string[] =>
-    collectFiles(
-      dir,
-      (name) => /\.tsx?$/.test(name) && !name.endsWith(".test.ts") && !name.endsWith(".test.tsx"),
-    );
-  for (const file of files(srcDir)) {
+  for (const file of sourceFiles(srcDir)) {
     if (owners.has(file)) continue;
     const code = readCode(file.slice(root.length + 1));
     assert.ok(

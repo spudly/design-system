@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one shared SSR runtime for the contract tests; splitting it across files would scatter the loader every suite imports (#902 T4) */
 /**
  * Shared SSR runtime scaffolding for the contract tests (#979).
  *
@@ -15,6 +16,7 @@
  * when the build output is missing or broken.
  */
 import assert from "node:assert/strict";
+
 import { createElement } from "react";
 import type { ReactNode } from "react";
 
@@ -443,9 +445,10 @@ export function renderedHeadings(html: string) {
 export async function loadExtendedVoiceRuntime<T extends Record<string, unknown>>(
   pick: (dist: Record<string, unknown>) => Promise<T>,
 ): Promise<VoiceComponentRuntime<T>> {
-  const base = await loadVoiceComponentRuntime(() => ({}) as Record<string, unknown>);
-  const extra = await pick((await loadSsrCore()).dist);
-  return { ...base, ...extra } as VoiceComponentRuntime<T>;
+  const base = await loadVoiceComponentRuntime(() => ({}));
+  const core = await loadSsrCore();
+  const extra = await pick(core.dist);
+  return { ...base, ...extra };
 }
 
 /**

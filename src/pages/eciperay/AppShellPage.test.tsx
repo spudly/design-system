@@ -451,13 +451,13 @@ void test("notice (#765): absent by default; when present it forwards message + 
     children: <span>PAGE SURFACE</span>,
   });
   const noticeEl = screenChildren(withNotice)[2];
-  const actionEl = assertBannerNotice(
+  const actionEl = assertBannerNotice({
     noticeEl,
-    distWidgets,
-    distViews,
-    "Your profile could not be loaded.",
+    widgets: distWidgets,
+    views: distViews,
+    message: "Your profile could not be loaded.",
     onPress,
-  );
+  });
   actionEl.props.onPress();
   assert.equal(presses, 1, "the notice action callback fires");
   const messageOnly = AppShellPage({
