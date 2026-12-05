@@ -165,6 +165,15 @@ const restoredByModule: [string, string[]][] = [
     "./views/eciperay/DragActivatorView.js",
     ["DragActivatorView", "DragActivatorViewProps", "DragActivatorHostProps"],
   ],
+  // #1056 (2026-12-05): the same kind of minimal named
+  // exception for the pending-image selection surface —
+  // exactly this view and its prop type, so hosts mount the
+  // pending-selection modal from @spudly/ui instead of a
+  // host modal carrying its own preview styles.
+  [
+    "./views/eciperay/RecipePendingImageView.js",
+    ["RecipePendingImageView", "RecipePendingImageViewProps"],
+  ],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -209,8 +218,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./views/shared/FeedbackBubbleView.js",
         "./views/shared/SwipeShellView.js",
         "./views/eciperay/DragActivatorView.js",
+        "./views/eciperay/RecipePendingImageView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, and the #983 drag-activator module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, the #671 row-view modules, the #876 feedback-bubble module, the #982 swipe-shell module, the #983 drag-activator module, and the #1056 pending-image module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -233,6 +243,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "FeedbackBubbleView",
             "SwipeShellView",
             "DragActivatorView",
+            "RecipePendingImageView",
           ])
         : restoredNames;
     assert.deepEqual(

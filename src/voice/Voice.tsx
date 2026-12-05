@@ -119,6 +119,15 @@ export type Voice = {
     generateAccessibilityLabel: string;
     removeLabel: string;
   };
+  /** RecipePendingImageView (#1056): defaults when the title / label props are not passed, plus the view's own chrome. */
+  recipePendingImageView: {
+    title: string;
+    previewLabel: string;
+    emptyMessage: string;
+    useLabel: string;
+    cropLabel: string;
+    discardLabel: string;
+  };
   /** RecipeIngredientListView (tranche 2a): defaults when label / emptyMessage / addLabel props are not passed, plus the add action's name. */
   recipeIngredientListView: {
     label: string;

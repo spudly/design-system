@@ -63,6 +63,14 @@ export const fixtureVoice: Voice = {
     generateAccessibilityLabel: "Generate image",
     removeLabel: "Remove image",
   },
+  recipePendingImageView: {
+    title: "Use this photo?",
+    previewLabel: "Selected photo preview",
+    emptyMessage: "No photo selected",
+    useLabel: "Use photo",
+    cropLabel: "Crop photo",
+    discardLabel: "Discard photo",
+  },
   recipeIngredientListView: {
     label: "Ingredients",
     emptyMessage: "No ingredients yet",

@@ -63,6 +63,13 @@
  * semantic props — are DS-owned instead of host inline
  * styles on a hand-built activator button.
  *
+ * #1056 (2026-12-05) adds the same kind of named exception:
+ * `RecipePendingImageView` (plus its prop type), the
+ * pending-image selection modal a host's picker flow shows
+ * for a not-yet-applied photo selection, so the preview
+ * frame and the Use / Crop / Discard actions are DS-owned
+ * instead of a host modal carrying its own preview styles.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -107,3 +114,7 @@ export {
   type DragActivatorViewProps,
   type DragActivatorHostProps,
 } from "./views/eciperay/DragActivatorView.js";
+export {
+  RecipePendingImageView,
+  type RecipePendingImageViewProps,
+} from "./views/eciperay/RecipePendingImageView.js";
