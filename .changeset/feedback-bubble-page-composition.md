@@ -1,0 +1,5 @@
+---
+"@spudly/ui": major
+---
+
+Remove the `FeedbackBubbleView` root export (#1046): `AppShellPage` now renders the floating feedback bubble and its panel itself from a new `feedbackBubble` prop — the bubble's open state and toggle callback cross as data, and the host's feedback form crosses as the prop's `children` slot, following the shell's banner pattern. The view itself stays in the repo as an internal building block, so the pages-only surface now holds with zero view exceptions. Test that `AppShellPage` with a `feedbackBubble` prop renders the bubble (and, when open, the panel containing the supplied form), and that omitting the prop renders no bubble. Migration: a host importing `FeedbackBubbleView` (or `FeedbackBubbleViewProps`) from `@spudly/ui` must stop — pass the bubble's state and its feedback form to `AppShellPage`'s `feedbackBubble` prop instead (the new `AppShellPageFeedbackBubble` page-prop type carries the same shape); gating that decides whether the bubble exists stays in the host, which omits the prop while the bubble is gated off.

@@ -87,6 +87,7 @@ export {
   AppShellPage,
   type AppShellPageAction,
   type AppShellPageConsentBanner,
+  type AppShellPageFeedbackBubble,
   type AppShellPageContextualHeader,
   type AppShellPageInstallBanner,
   type AppShellPageNavItem,
