@@ -23,6 +23,7 @@ export { Center, type CenterProps } from "./layout/Center.js";
 export { ColorPickerField, type ColorPickerFieldProps } from "./form/ColorPickerField.js";
 export { Dialog, type DialogProps } from "./overlays/Dialog.js";
 export { BottomSheet, type BottomSheetProps } from "./overlays/BottomSheet.js";
+export { PositionedOverlay, type PositionedOverlayProps } from "./overlays/PositionedOverlay.js";
 export {
   DiscoveryCard,
   type DiscoveryCardAction,

@@ -29,6 +29,7 @@ import {
 } from "../../widgets/form/PresetValueSelector.js";
 import { RatingStars } from "../../widgets/form/RatingStars.js";
 import { BottomSheet } from "../../widgets/overlays/BottomSheet.js";
+import { PositionedOverlay } from "../../widgets/overlays/PositionedOverlay.js";
 import { Row } from "../../widgets/layout/Row.js";
 import { ScrollRegion } from "../../widgets/layout/ScrollRegion.js";
 import { MainLandmark } from "../../widgets/layout/MainLandmark.js";
@@ -824,8 +825,9 @@ function RecipeWarningsAlert({
 }
 
 /**
- * The hero ratings overlay (#1067): two bare star rows over
- * the hero image's top-right corner — no pane, no text. The
+ * The hero ratings overlay (#1067): two bare star rows the
+ * PositionedOverlay anchors over the hero image's top-right
+ * corner — no pane, no text. The
  * SMALL row is the community average (hidden entirely when
  * there is none); the LARGE row is the viewer's own rating,
  * collapsing to a single large gray star when they have not
@@ -839,8 +841,7 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
   const { communityRating, personalRating, onCommunityRatingPress, onPersonalRatingPress } =
     ratings;
   return (
-    <Col position="absolute" style={{ top: tokens.spacing[3], right: tokens.spacing[3] }}>
-      <Col gap="xs" right>
+    <Col gap="xs" right>
         {communityRating !== null && communityRating !== undefined && communityRating > 0 ? (
           onCommunityRatingPress ? (
             <RatingStars
@@ -863,7 +864,6 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
         ) : (
           <RatingStars size="lg" rating={personalRating} />
         )}
-      </Col>
     </Col>
   );
 }
@@ -931,10 +931,9 @@ function OverviewSection({
   return (
     <Col gap="l">
       {imageUrl ? (
-        <Col position="relative">
+        <PositionedOverlay overlay={ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}>
           <Thumbnail variant="hero" src={imageUrl} />
-          {ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}
-        </Col>
+        </PositionedOverlay>
       ) : null}
       <MetadataBadge parts={parts} />
       <Text variant="display">{title}</Text>
