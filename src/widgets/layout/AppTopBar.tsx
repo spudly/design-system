@@ -100,7 +100,8 @@ import { Col } from "./Col.js";
  * with the actions, in the same 44px row geometry, so its
  * glyph shares the other icons' vertical axis — and the
  * expanded search now ANIMATES: the overlay grows from zero
- * width to the full bar width on the config's medium spring,
+ * width to the full bar width on a slight-overshoot (bounce)
+ * CSS width transition,
  * and the field inside renders outline-free (the embedded
  * form — the overlay owns the surface). The nav list also
  * takes a share of the bar's leftover space as a left margin,
@@ -565,10 +566,12 @@ export function AppTopBar({
   const [barWidth, setBarWidth] = useState(0);
   const [searchExpanded, setSearchExpanded] = useState(false);
   // The expanded search's animated width (#1066 review round):
-  // 0 while closed, the full bar width once open — the overlay
-  // carries the config's medium spring animation, so flipping
-  // this value is what grows the field from zero width to full
-  // width (and, on blur, shrinks it back before unmount).
+  // 0 while closed, "100%" once open — the overlay's CSS width
+  // transition animates between the two, growing the field
+  // from zero width to full width (and, on blur, shrinking it
+  // back before unmount). The field row inside keeps the bar's
+  // measured pixel width, so the transition reveals the field
+  // instead of reflowing it.
   const [searchOverlayWidth, setSearchOverlayWidth] = useState<number | string>(0);
   const searchCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<TamaguiElement>(null);
@@ -619,7 +622,7 @@ export function AppTopBar({
     setSearchOverlayWidth(0);
     searchCollapseTimer.current = setTimeout(() => {
       setSearchExpanded(false);
-    }, 280);
+    }, 340);
   };
 
   const searchFieldProps = {
@@ -756,12 +759,33 @@ export function AppTopBar({
             position="absolute"
             zIndex={2}
             backgroundColor="$background"
-            animation="medium"
-            width={searchOverlayWidth}
             overflow="hidden"
-            style={{ top: 0, left: 0, bottom: 0 }}
+            style={{
+              top: 0,
+              left: 0,
+              bottom: 0,
+              width: searchOverlayWidth,
+              // The expansion animation (#1066 review round):
+              // the width state flips 0 -> 100% a frame after
+              // mount (and back before unmount), and this
+              // transition — a slight-overshoot ease, the
+              // bounce Stephen asked for — is what animates
+              // between them on web. (Col forwards no width
+              // prop of its own — #746's subset has none — so
+              // the animated width rides the style channel,
+              // like this overlay's position offsets already
+              // did.) On native the width flips without the
+              // transition; the overlay still covers the bar.
+              transition: "width 320ms cubic-bezier(0.34, 1.3, 0.64, 1)",
+            }}
           >
-            <Row grow shrink px="s" {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+            <Row
+              grow
+              shrink
+              px="s"
+              style={{ width: barWidth }}
+              {...platformAccessibilityProps({ accessibilityRole: "search" })}
+            >
               <SearchField
                 ref={searchInputRef}
                 embedded

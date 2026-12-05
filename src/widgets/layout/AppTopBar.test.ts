@@ -79,11 +79,15 @@ void test("the collapsed search trigger is right-aligned with the header actions
 
 void test("the expanded search animates from zero width to full width and renders outline-free (#1066 review round)", () => {
   // The overlay's width state flips to 100% a frame after
-  // mount and back to 0 before unmount; the overlay carries
-  // the medium spring, so those flips are the animation.
+  // mount and back to 0 before unmount; the overlay's style
+  // carries the width on a bounce-eased CSS transition, so
+  // those flips are the animation. The field row inside
+  // keeps the bar's measured width while the overlay clips
+  // it, so the transition reveals rather than reflows.
   assert.match(topBar, /setSearchOverlayWidth\("100%"\)/);
-  assert.match(topBar, /animation="medium"/);
-  assert.match(topBar, /width=\{searchOverlayWidth\}/);
+  assert.match(topBar, /width: searchOverlayWidth/);
+  assert.match(topBar, /transition: "width 320ms cubic-bezier\(0\.34, 1\.3, 0\.64, 1\)"/);
+  assert.match(topBar, /style=\{\{ width: barWidth \}\}/);
   // The field inside renders embedded — no border, background,
   // or focus outline of its own.
   assert.match(topBar, /<SearchField\s+ref=\{searchInputRef\}\s+embedded/);
