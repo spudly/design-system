@@ -63,6 +63,15 @@
  * semantic props — are DS-owned instead of host inline
  * styles on a hand-built activator button.
  *
+ * #1056 (2026-12-05) adds the same kind of named exception:
+ * `RecipeImageCropView` (plus its prop and geometry types),
+ * the image-crop overlay a host's picker flow shows over a
+ * selected photo, so the crop frame, box, and resize
+ * handle — and the crop rectangle's percentages and the
+ * PanResponder handler bags, which cross as semantic
+ * props — are DS-owned instead of a host modal carrying
+ * its own inline styles.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -107,3 +116,11 @@ export {
   type DragActivatorViewProps,
   type DragActivatorHostProps,
 } from "./views/eciperay/DragActivatorView.js";
+export {
+  RecipeImageCropView,
+  type RecipeImageCropViewProps,
+  type RecipeImageCropRect,
+  type RecipeImageCropMoveDirection,
+  type RecipeImageCropResizeDirection,
+  type RecipeImageCropPanHandlers,
+} from "./views/eciperay/RecipeImageCropView.js";
