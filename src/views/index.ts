@@ -95,6 +95,16 @@ export {
   type RecipeSharingViewProps,
   type RecipeSharingConsentSpan,
 } from "./eciperay/RecipeSharingView.js";
+export {
+  RecipeTipRowView,
+  type RecipeTipRowViewProps,
+} from "./eciperay/RecipeTipRowView.js";
+export {
+  RecipeTipsEditorView,
+  type RecipeTipMoveDirection,
+  type RecipeTipRow,
+  type RecipeTipsEditorViewProps,
+} from "./eciperay/RecipeTipsEditorView.js";
 export { ResetPasswordForm, type ResetPasswordFormProps } from "./eciperay/ResetPasswordForm.js";
 export { RevertAction, type RevertActionProps } from "./eciperay/RevertAction.js";
 export { ScaledIngredientsView, type ScaledIngredientsViewProps } from "./eciperay/ScaledIngredientsView.js";

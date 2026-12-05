@@ -63,6 +63,12 @@
  * semantic props — are DS-owned instead of host inline
  * styles on a hand-built activator button.
  *
+ * #1056 (2026-12-05) adds the same kind of named exception:
+ * `RecipeTipsEditorView` (plus its prop types), the recipe
+ * form's tips-editor surface, so the tips section's
+ * headings, per-tip inputs, and move / remove row actions
+ * are DS-owned instead of a host-side Tamagui section.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -107,3 +113,9 @@ export {
   type DragActivatorViewProps,
   type DragActivatorHostProps,
 } from "./views/eciperay/DragActivatorView.js";
+export {
+  RecipeTipsEditorView,
+  type RecipeTipMoveDirection,
+  type RecipeTipRow,
+  type RecipeTipsEditorViewProps,
+} from "./views/eciperay/RecipeTipsEditorView.js";
