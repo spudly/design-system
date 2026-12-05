@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- single cohesive overlay component (frame, crop box, handle, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
+// eslint-disable-next-line design-system/no-page-styling -- the view imports tamagui's Image only for the full-bleed photo inside its own frame, alongside the DS widgets it composes; no semantic page styling (the RecipeIngredientsPanel precedent)
 import { Image } from "tamagui";
 
 import { Button } from "../../widgets/actions/Button.js";
