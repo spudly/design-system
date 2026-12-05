@@ -1,10 +1,11 @@
 /* eslint-disable max-lines -- single cohesive form-field component (props, styles, render in one definition); splitting it would scatter one component across files (#902 T4) */
 import { forwardRef, useId } from "react";
 import type { ReactNode } from "react";
-import { Input as TamaguiInput, View, XStack, isWeb, styled } from "tamagui";
+import { Input as TamaguiInput, XStack, isWeb, styled, useTheme } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
 import { CloseIcon } from "../../icons/CloseIcon.js";
+import { SearchIcon } from "../../icons/SearchIcon.js";
 import { Row } from "../layout/Row.js";
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
@@ -43,8 +44,8 @@ import { FieldError } from "./FieldError.js";
  * character's ink is not centered inside its own em box at any size,
  * and Android's fallback font for the codepoint shifts it further —
  * no font size centers asymmetric ink. The search icon is therefore
- * no longer a text glyph at all: SearchGlyph below draws it from two
- * fixed-dimension shapes (a bordered circle + a rotated bar) inside a
+ * no longer a text glyph at all: SearchGlyph below renders the
+ * registry's Feather SearchIcon (drawn SVG geometry) inside the
  * 24px box, so the flex centering of GlyphBox centers the icon
  * by construction, identically on web and native. Do not reintroduce
  * a text glyph for this icon, and do not "fix" centering with an
@@ -136,39 +137,24 @@ function GlyphBox({ children }: { children: ReactNode }) {
 }
 
 /**
- * The search icon, drawn from fixed-dimension shapes rather than the
- * "⌕" text glyph — see the note at the top of this file (#45). The
- * lens is a bordered circle; the handle is a rounded bar rotated 45°,
- * overlapping the lens edge on its lower-right diagonal. Both are
- * absolutely positioned inside a fixed 24px box, so the icon's own
- * geometry — not a font's metrics — decides where the ink sits, and
- * GlyphBox's flex centering centers the icon itself.
+ * The search icon (#1066 review round): the field renders the
+ * SAME glyph as the AppTopBar's collapsed search trigger — the
+ * registry's Feather SearchIcon — so the icon that opens the
+ * search and the icon inside the field are one icon, not two
+ * look-alikes. It replaces the hand-drawn shapes glyph this
+ * file used before (#45): the Feather icon is likewise drawn
+ * geometry (SVG, not a text glyph), so the #45 centering
+ * property holds — GlyphBox's flex centering centers the icon
+ * itself, identically on web and native. The stroke ink is the
+ * muted role resolved through the active theme (SVG strokes do
+ * not resolve theme token strings), with the same gray
+ * fallback AppTopBar's nav glyphs use.
  */
 function SearchGlyph() {
-  return (
-    <View aria-hidden position="relative" width={24} height={24} flexShrink={0}>
-      <View
-        position="absolute"
-        left={3}
-        top={3}
-        width={13}
-        height={13}
-        borderRadius={7}
-        borderWidth={2}
-        borderColor="$textMuted"
-      />
-      <View
-        position="absolute"
-        left={13.5}
-        top={15.5}
-        width={7.5}
-        height={2.6}
-        borderRadius={1.3}
-        backgroundColor="$textMuted"
-        rotate="45deg"
-      />
-    </View>
-  );
+  const theme = useTheme();
+  const variable = theme.textMuted as { val?: unknown } | undefined;
+  const ink = typeof variable?.val === "string" ? variable.val : tokens.colors.gray.gray10;
+  return <SearchIcon size={24} color={ink} />;
 }
 
 const StyledInput = styled(TamaguiInput, {
@@ -216,8 +202,11 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
    * frame, #805): the container drops its own border, background,
    * horizontal padding, and focus ring — the caller's frame owns
    * all four — and the field flexes to share the frame's row with
-   * whatever else the frame holds. Used only by the picker; every
-   * other consumer renders the standalone bordered field. */
+   * whatever else the frame holds. Used by the picker and by
+   * AppTopBar's expanded mobile search (whose overlay owns the
+   * surface, so the field renders outline-free there, #1066
+   * review round); every other consumer renders the standalone
+   * bordered field. */
   embedded?: boolean;
   /**
    * Validation error (#804): rendered below the field through
@@ -242,7 +231,8 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
 };
 
 /**
- * Search input with a leading search icon (drawn shapes, not a text
+ * Search input with a leading search icon (the registry's Feather
+ * SearchIcon — drawn SVG geometry, not a text
  * glyph — see the note at the top of this file) and a clear button —
  * its icon is likewise a drawn shapes/SVG glyph (the Feather x,
  * CloseIcon at 20px, matched to the help trigger's HelpIcon beside
