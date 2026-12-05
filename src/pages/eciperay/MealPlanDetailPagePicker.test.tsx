@@ -27,12 +27,14 @@ import "../../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  loadMealPlanDetailPageRuntime as loadRuntime,
+import * as pageRuntime from "../../../test/mealPlanDetailPageRuntime.js";
+
+const {
+  loadMealPlanDetailPageRuntime: loadRuntime,
   mealPlanDetailBaseProps,
   mealPlanRecipeEntry,
-  renderMealPlanDetailPageToHtml as renderToHtml,
-} from "../../../test/mealPlanDetailPageRuntime.js";
+  renderMealPlanDetailPageToHtml: renderToHtml,
+} = pageRuntime;
 
 const baseProps = { ...mealPlanDetailBaseProps, entries: [mealPlanRecipeEntry] };
 

@@ -596,7 +596,7 @@ void test("the picker panels and move trigger are optional props rendered throug
     "type MealPlanDetailPagePickerOption,",
     "type MealPlanDetailPageMoveTrigger,",
   ]) {
-    assert.match(index, new RegExp(name.replaceAll("/", "\\/")), `${name} must be exported from the pages barrel`);
+    assert.match(index, new RegExp(name.replaceAll("/", String.raw`\/`)), `${name} must be exported from the pages barrel`);
   }
   // The page renders the internal widgets itself and forwards
   // the host's view-models to them — the host never composes
@@ -615,7 +615,7 @@ void test("the picker panels and move trigger are optional props rendered throug
   assert.match(stories, /export const MoveTrigger/);
   assert.match(stories, /entryPicker=\{\{/);
   assert.match(stories, /movePicker=\{\{/);
-  assert.match(stories, /moveTrigger=\{\{ onPress: noop \}\}/);
+  assert.match(stories, /moveTrigger=\{\{ onPress: pickerNoop \}\}/);
 });
 
 void test("the picker widgets stay internal — no package-root export (#1062)", () => {

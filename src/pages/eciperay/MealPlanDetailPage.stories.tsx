@@ -10,6 +10,7 @@ import {
   type MealPlanDetailPageEntry,
   type MealPlanDetailPageMonthView,
   type MealPlanDetailPageNutritionGoals,
+  type MealPlanDetailPagePickerOption,
   type MealPlanDetailPageWeeklyTotals,
 } from "./MealPlanDetailPage.js";
 
@@ -355,6 +356,30 @@ const pickerNoop = () => {
   /* noop */
 };
 
+// The entry picker's search results for "chicken", as the
+// host's search would hand them to the page.
+const entryPickerOptions: MealPlanDetailPagePickerOption[] = [
+  ["recipe:grilled-chicken", "Grilled chicken with roasted vegetables"],
+  ["recipe:tikka-masala", "Chicken tikka masala"],
+].map(([id, label]) => ({
+  id: id ?? "",
+  prefix: "Recipe · ",
+  label: label ?? "",
+  accessibilityLabel: `Add ${label ?? ""}`,
+}));
+
+// The move picker's day step for "Grilled chicken": Tuesday
+// is its current day (disabled, suffixed), Friday the host's
+// tracked selection.
+const movePickerOptions: MealPlanDetailPagePickerOption[] = ["Monday", "Tuesday", "Friday"].map(
+  (day) => ({
+    id: `day:${day}`,
+    label: day,
+    accessibilityLabel: `Move Grilled chicken to ${day}`,
+    ...(day === "Tuesday" ? { suffix: " (current day)", disabled: true } : {}),
+  }),
+);
+
 export const EntryPicker: Story = {
   // The #1062 entry picker: the host supplies the picker
   // view-model (here in answer to an "Add recipe" action on
@@ -375,20 +400,7 @@ export const EntryPicker: Story = {
           onSearchChange: pickerNoop,
           searchPlaceholder: "Search recipes…",
           searchAccessibilityLabel: "Search recipes to add",
-          options: [
-            {
-              id: "recipe:1",
-              prefix: "Recipe · ",
-              label: "Grilled chicken with roasted vegetables",
-              accessibilityLabel: "Add Grilled chicken with roasted vegetables",
-            },
-            {
-              id: "recipe:2",
-              prefix: "Recipe · ",
-              label: "Chicken tikka masala",
-              accessibilityLabel: "Add Chicken tikka masala",
-            },
-          ],
+          options: entryPickerOptions,
           onSelect: pickerNoop,
           onClose: pickerNoop,
           closeAccessibilityLabel: "Cancel adding",
@@ -415,25 +427,7 @@ export const MovePicker: Story = {
         moveTrigger={{ onPress: pickerNoop }}
         movePicker={{
           title: "Move “Grilled chicken” to…",
-          options: [
-            {
-              id: "day:Monday",
-              label: "Monday",
-              accessibilityLabel: "Move Grilled chicken to Monday",
-            },
-            {
-              id: "day:Tuesday",
-              label: "Tuesday",
-              suffix: " (current day)",
-              disabled: true,
-              accessibilityLabel: "Move Grilled chicken to Tuesday",
-            },
-            {
-              id: "day:Friday",
-              label: "Friday",
-              accessibilityLabel: "Move Grilled chicken to Friday",
-            },
-          ],
+          options: movePickerOptions,
           selectedValue: "day:Friday",
           onSelect: pickerNoop,
           onClose: pickerNoop,
