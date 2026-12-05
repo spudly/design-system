@@ -156,6 +156,28 @@ export type Voice = {
     /** Formatter: builds the remove action's accessible name from the row's position. */
     removeStepLabel: VoiceFormatter<[position: number]>;
   };
+  /** RecipeTipsEditorView (#1056): defaults when label / emptyMessage / addLabel props are not passed, plus the add action's name. */
+  recipeTipsEditorView: {
+    label: string;
+    emptyMessage: string;
+    addLabel: string;
+    addTipLabel: string;
+  };
+  /** RecipeTipRowView (#1056): the tip field's placeholder and accessible name and the move / remove actions, built from the row's position. */
+  recipeTipRowView: {
+    placeholder: string;
+    /** Formatter: builds the tip field's accessible name from the row's position. */
+    tipLabel: VoiceFormatter<[position: number]>;
+    moveUpLabel: string;
+    moveDownLabel: string;
+    removeLabel: string;
+    /** Formatter: builds the move-up action's accessible name from the row's position. */
+    moveTipUpLabel: VoiceFormatter<[position: number]>;
+    /** Formatter: builds the move-down action's accessible name from the row's position. */
+    moveTipDownLabel: VoiceFormatter<[position: number]>;
+    /** Formatter: builds the remove action's accessible name from the row's position. */
+    removeTipLabel: VoiceFormatter<[position: number]>;
+  };
   /** AccessTokensPanel view (tranche 2b): the section's own chrome — title, intro, created-secret panel, create form, and empty state. */
   accessTokensPanel: {
     title: string;

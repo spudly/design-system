@@ -89,6 +89,16 @@ export {
   RecipeInstructionRowView,
   type RecipeInstructionRowViewProps,
 } from "./eciperay/RecipeInstructionRowView.js";
+export {
+  RecipeTipsEditorView,
+  type RecipeTipsEditorViewProps,
+  type RecipeTipMoveDirection,
+  type RecipeTipRow,
+} from "./eciperay/RecipeTipsEditorView.js";
+export {
+  RecipeTipRowView,
+  type RecipeTipRowViewProps,
+} from "./eciperay/RecipeTipRowView.js";
 export { RecipePreviewView, type RecipePreviewViewProps } from "./eciperay/RecipePreviewView.js";
 export {
   RecipeSharingView,
