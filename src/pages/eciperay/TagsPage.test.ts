@@ -1,13 +1,9 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
-import process from "node:process";
 
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { runTagsPageTscCompatCase } from "../../../test/tagsPageTscCompat.js";
 
 void describe("tagsPageCreateForm", () => {
   const tagsPage = readRepoFile("src/pages/eciperay/TagsPage.tsx");
@@ -53,8 +49,6 @@ void describe("tagsPageCreateForm", () => {
 });
 
 void describe("tagsPageErrorSurface", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
   const pagesBarrel = readCode("src/pages/index.ts");
@@ -179,52 +173,16 @@ void describe("tagsPageErrorSurface", () => {
     "",
   ].join("\n");
 
-  const handlerCompatTscArgs = [
-    // Files are named on the command line, so the repo tsconfig
-    // must not interfere (TS5112 without --ignoreConfig).
-    "--ignoreConfig",
-    "--noEmit",
-    "--strict",
-    "--exactOptionalPropertyTypes",
-    "--jsx",
-    "react-jsx",
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--lib",
-    "es2022,dom",
-    "--skipLibCheck",
-  ];
-
   void test(
     "handlers returning arbitrary values stay assignable to the handler props (#374, PR #377)",
     { timeout: 180_000 },
     () => {
-      const tmp = mkdtempSync(join(root, "test/.tmp-tags-compat-"));
-      try {
-        writeFileSync(join(tmp, "case.ts"), handlerCompatSnippet);
-        execFileSync(
-          process.execPath,
-          [
-            join(root, "node_modules/typescript/bin/tsc6"),
-            ...handlerCompatTscArgs,
-            join(tmp, "case.ts"),
-          ],
-          { cwd: tmp, stdio: "pipe" },
-        );
-      } finally {
-        rmSync(tmp, { recursive: true, force: true });
-      }
+      runTagsPageTscCompatCase("test/.tmp-tags-compat-", handlerCompatSnippet);
     },
   );
 });
 
 void describe("tagsPageRowEligibility", () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
   const page = readCode("src/pages/eciperay/TagsPage.tsx");
   const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
 
@@ -308,45 +266,49 @@ void describe("tagsPageRowEligibility", () => {
     "",
   ].join("\n");
 
-  const eligibilityTscArgs = [
-    // Files are named on the command line, so the repo tsconfig
-    // must not interfere (TS5112 without --ignoreConfig).
-    "--ignoreConfig",
-    "--noEmit",
-    "--strict",
-    "--exactOptionalPropertyTypes",
-    "--jsx",
-    "react-jsx",
-    "--module",
-    "esnext",
-    "--moduleResolution",
-    "bundler",
-    "--target",
-    "es2022",
-    "--lib",
-    "es2022,dom",
-    "--skipLibCheck",
-  ];
-
   void test(
     "tags with and without eligibility flags stay assignable to TagsPageTag (#375)",
     { timeout: 180_000 },
     () => {
-      const tmp = mkdtempSync(join(root, "test/.tmp-tags-eligibility-"));
-      try {
-        writeFileSync(join(tmp, "case.ts"), eligibilitySnippet);
-        execFileSync(
-          process.execPath,
-          [
-            join(root, "node_modules/typescript/bin/tsc6"),
-            ...eligibilityTscArgs,
-            join(tmp, "case.ts"),
-          ],
-          { cwd: tmp, stdio: "pipe" },
-        );
-      } finally {
-        rmSync(tmp, { recursive: true, force: true });
-      }
+      runTagsPageTscCompatCase("test/.tmp-tags-eligibility-", eligibilitySnippet);
     },
   );
+});
+
+void describe("tagsPageAdminNav", () => {
+  const page = readCode("src/pages/eciperay/TagsPage.tsx");
+  const nav = readCode("src/pages/shared/AdminSectionNav.tsx");
+  const stories = readCode("src/pages/eciperay/TagsPage.stories.tsx");
+  const pagesBarrel = readCode("src/pages/index.ts");
+
+  void test("the host supplies the admin nav as one data object (#1018)", () => {
+    assert.match(page, /adminNav\?: AdminSectionNavData;/);
+    assert.match(
+      pagesBarrel,
+      /type AdminSectionNavData/,
+      "the nav data type is exported from the pages barrel for hosts",
+    );
+    assert.match(nav, /export type AdminSectionNavItem = \{/);
+    assert.match(nav, /href: string;/, "each nav item carries a real href, never a callback");
+    assert.match(nav, /current: string;/, "the data names the current section");
+  });
+
+  void test("the shared nav renders link tabs with the current section marked (#1018)", () => {
+    assert.match(nav, /<Tabs variant="link" tabs=\{nav\.items\} value=\{nav\.current\}/);
+    assert.match(nav, /label="Admin sections"/, "the nav list carries an accessible name");
+    assert.match(
+      page,
+      /\{adminNav \? <AdminSectionNav nav=\{adminNav\} \/> : null\}/,
+      "the page renders the shared nav only when the host supplies it",
+    );
+    // The nav sits under the title, ahead of the page's content.
+    const titleAt = page.indexOf('<Text variant="title">Tags</Text>');
+    const navAt = page.indexOf("<AdminSectionNav");
+    const formAt = page.indexOf('placeholder="Tag name"');
+    assert.ok(titleAt !== -1 && navAt > titleAt && navAt < formAt, "the nav follows the title");
+  });
+
+  void test("the stories pass the admin nav fixture (#1018)", () => {
+    assert.match(stories, /adminNav=\{adminTagsNavFixture\}/);
+  });
 });

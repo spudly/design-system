@@ -75,3 +75,28 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(stories, /initialFailedOperation="generateImage"/);
   });
 });
+
+void describe("adminDataQualityPageAdminNav", () => {
+  const page = readCode("src/pages/eciperay/AdminDataQualityPage.tsx");
+  const stories = readCode("src/pages/eciperay/AdminDataQualityPage.stories.tsx");
+
+  void test("the host supplies the admin nav as one data object (#1018)", () => {
+    assert.match(page, /adminNav\?: AdminSectionNavData;/);
+    assert.match(
+      page,
+      /\{adminNav \? <AdminSectionNav nav=\{adminNav\} \/> : null\}/,
+      "the page renders the shared nav only when the host supplies it",
+    );
+    const titleAt = page.indexOf('<Text variant="title">Data quality</Text>');
+    const navAt = page.indexOf("<AdminSectionNav");
+    const filterAt = page.indexOf('label="Filter by issue"');
+    assert.ok(
+      titleAt !== -1 && navAt > titleAt && navAt < filterAt,
+      "the nav follows the title, ahead of the filter",
+    );
+  });
+
+  void test("the stories pass the admin nav fixture (#1018)", () => {
+    assert.match(stories, /adminNav=\{adminDataQualityNavFixture\}/);
+  });
+});
