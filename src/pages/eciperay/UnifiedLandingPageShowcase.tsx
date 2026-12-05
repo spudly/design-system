@@ -1,0 +1,100 @@
+import type { FC } from "react";
+
+import { Button } from "../../widgets/actions/Button.js";
+import { Text } from "../../widgets/data/Text.js";
+import { Thumbnail } from "../../widgets/data/Thumbnail.js";
+import { Card } from "../../widgets/layout/Card.js";
+import { Col } from "../../widgets/layout/Col.js";
+import { Row } from "../../widgets/layout/Row.js";
+
+import { UnifiedLandingPageShowcaseComparison } from "./UnifiedLandingPageShowcaseComparison.js";
+import { UnifiedLandingPageShowcaseExamples } from "./UnifiedLandingPageShowcaseExamples.js";
+import type {
+  UnifiedLandingPageFeature,
+  UnifiedLandingPageFeatureImageSide,
+} from "./UnifiedLandingPageTypes.js";
+
+export type UnifiedLandingPageShowcaseProps = {
+  feature: UnifiedLandingPageFeature;
+  /** The side the section assigned this showcase's image
+   * (alternating down the page); the feature's own
+   * `imageSide` wins when it sets one. */
+  imageSide?: UnifiedLandingPageFeatureImageSide;
+};
+
+/**
+ * One feature showcase of UnifiedLandingPage (#1002 rework,
+ * Stephen 2026-12-04): the landing page is a marketing page,
+ * not a feature index — each feature renders as a
+ * photo-forward section with a full pitch (the description
+ * plus the optional longer `detail`), concrete usage
+ * examples, and its real entry point. This module exports
+ * exactly one React component, named after the module
+ * (Stephen's 2026-12-04 review of #1006); the examples and
+ * comparison blocks live in their own modules.
+ *
+ * Layout (Stephen's 2026-12-04 review): the feature's photo
+ * renders to the SIDE of the copy, never on top. The side
+ * comes from the feature's `imageSide` prop when set, else
+ * the side the features section assigns (showcases
+ * alternate sides down the page). The CTA is a primary
+ * button — these are the actions the page wants clicked.
+ * The interactive material (examples, comparison) renders
+ * below the row at the card's full width: in the side
+ * column its Tabs row overflowed the card at narrow widths
+ * (found in this PR's own screenshot pass, 2026-12-04).
+ * Internal composition only — never exported from the
+ * package.
+ */
+export const UnifiedLandingPageShowcase: FC<UnifiedLandingPageShowcaseProps> = ({
+  feature,
+  imageSide,
+}) => {
+  const side = feature.imageSide ?? imageSide ?? "left";
+  const image = feature.imageUrl ? (
+    <Col grow shrink>
+      <Thumbnail
+        src={feature.imageUrl}
+        variant="hero"
+        {...(feature.imageAlt ? { accessibilityLabel: feature.imageAlt } : {})}
+      />
+    </Col>
+  ) : null;
+  const copy = (
+    <Col gap="m" grow shrink>
+      <Text variant="subheading">{feature.title}</Text>
+      <Text color="$textMuted">{feature.description}</Text>
+      {feature.detail ? <Text color="$textMuted">{feature.detail}</Text> : null}
+      <Button href={feature.href} variant="primary">
+        {feature.ctaLabel}
+      </Button>
+    </Col>
+  );
+  return (
+    <Card>
+      <Row gap="l" top>
+        {side === "left" ? (
+          <>
+            {image}
+            {copy}
+          </>
+        ) : (
+          <>
+            {copy}
+            {image}
+          </>
+        )}
+      </Row>
+      {feature.examples && feature.examples.length > 0 ? (
+        <UnifiedLandingPageShowcaseExamples
+          {...(feature.examplesTitle ? { title: feature.examplesTitle } : {})}
+          featureTitle={feature.title}
+          examples={feature.examples}
+        />
+      ) : null}
+      {feature.comparison ? (
+        <UnifiedLandingPageShowcaseComparison comparison={feature.comparison} />
+      ) : null}
+    </Card>
+  );
+};
