@@ -34,95 +34,127 @@ const meta: Meta<typeof MealPlanFormPage> = {
 export default meta;
 type Story = StoryObj<typeof MealPlanFormPage>;
 
-function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormPageProps {
-  const fixture = mealPlanFormFixture;
-  // A story's props are the form's INITIAL state, not a fixed
-  // overlay: the stateful values (title, notes, dates, search,
-  // selection, quantities, servings) seed the hook's state, and
-  // the returned props are driven by that state plus the
-  // derived search — so a story that starts with no selection
-  // can still accept a search and add its first entry. Only
-  // the stateless props (error, isSearching, isSaving, a
-  // caller's onSubmit) ride in `restOverrides`, spread first
-  // so the state-driven fields below always win.
+// A story's props are the form's INITIAL state, not a fixed
+// overlay: the stateful values (title, notes, dates, search,
+// selection, quantities, servings) seed the hook's state, and
+// the returned props are driven by that state plus the
+// derived search — so a story that starts with no selection
+// can still accept a search and add its first entry. Only
+// the stateless props (error, isSearching, isSaving, a
+// caller's onSubmit) ride in `restOverrides`, spread first
+// so the state-driven fields below always win.
+function splitFormOverrides(overrides?: Partial<MealPlanFormPageProps>) {
   const {
-    title: initialTitle,
-    notes: initialNotes,
-    startsOn: initialStartsOn,
-    endsOn: initialEndsOn,
-    searchText: initialSearchText,
-    selectedEntries: initialSelectedEntries,
-    quantityByKey: initialQuantityByKey,
-    servingsByRecipeId: initialServingsByRecipeId,
-    servingsToEatByRecipeId: initialServingsToEatByRecipeId,
-    dayByKey: initialDayByKey,
-    ...restOverrides
-  } = overrides ?? {};
-  const [title, setTitle] = useState(initialTitle ?? fixture.title);
-  const [notes, setNotes] = useState(initialNotes ?? fixture.notes);
-  const [startsOn, setStartsOn] = useState(initialStartsOn ?? fixture.startsOn);
-  const [endsOn, setEndsOn] = useState(initialEndsOn ?? fixture.endsOn);
-  const [searchText, setSearchText] = useState(initialSearchText ?? fixture.searchText);
-  const [selectedEntries, setSelectedEntries] = useState<MealPlanFormPageEntryOption[]>(
-    initialSelectedEntries ?? fixture.selectedEntries,
-  );
-  const [quantityByKey, setQuantityByKey] = useState<Record<string, number>>(
-    initialQuantityByKey ?? fixture.quantityByKey,
-  );
-  const servings = useServingsByRecipe(
-    initialServingsByRecipeId ?? fixture.servingsByRecipeId,
-    initialServingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId,
-  );
-  const [dayByKey, setDayByKey] = useState<Record<string, string>>(
-    initialDayByKey ?? fixture.dayByKey,
-  );
-  const query = searchText.trim().toLowerCase();
-  const searchResults = query
-    ? fixture.entryOptions.filter((entry) => entry.title.toLowerCase().includes(query))
-    : [];
-  return {
-    ...restOverrides,
     title,
-    onTitleChange: setTitle,
     notes,
-    onNotesChange: setNotes,
     startsOn,
-    onStartsOnChange: setStartsOn,
     endsOn,
-    onEndsOnChange: setEndsOn,
     searchText,
-    onSearchTextChange: setSearchText,
-    searchResults,
     selectedEntries,
     quantityByKey,
-    servingsByRecipeId: servings.servingsByRecipeId,
-    servingsToEatByRecipeId: servings.servingsToEatByRecipeId,
+    servingsByRecipeId,
+    servingsToEatByRecipeId,
     dayByKey,
-    onSelectEntry: (key) => {
-      const entry = fixture.entryOptions.find((option) => option.key === key);
-      if (entry) {
-        setSelectedEntries((current) =>
-          current.some((option) => option.key === key) ? current : [...current, entry],
-        );
-      }
-    },
-    onRemoveEntry: (key) => {
-      setSelectedEntries((current) => current.filter((option) => option.key !== key));
-    },
-    onQuantityChange: (key, quantity) => {
-      setQuantityByKey((current) => ({ ...current, [key]: quantity }));
-    },
-    onRecipeServingsChange: servings.onServingsChange,
-    onRecipeServingsToEatChange: servings.onServingsToEatChange,
-    onDayChange: (key, day) => {
-      setDayByKey((current) => ({ ...current, [key]: day }));
-    },
-    onSubmit:
-      restOverrides.onSubmit ??
-      (() => {
-        /* noop */
-      }),
+    ...restOverrides
+  } = overrides ?? {};
+  const initial = {
+    title, notes, startsOn, endsOn, searchText, selectedEntries,
+    quantityByKey, servingsByRecipeId, servingsToEatByRecipeId, dayByKey,
   };
+  return { initial, restOverrides };
+}
+
+type FormInitial = ReturnType<typeof splitFormOverrides>["initial"];
+
+function useFormState(initial: FormInitial) {
+  const fixture = mealPlanFormFixture;
+  const [title, setTitle] = useState(initial.title ?? fixture.title);
+  const [notes, setNotes] = useState(initial.notes ?? fixture.notes);
+  const [startsOn, setStartsOn] = useState(initial.startsOn ?? fixture.startsOn);
+  const [endsOn, setEndsOn] = useState(initial.endsOn ?? fixture.endsOn);
+  const [searchText, setSearchText] = useState(initial.searchText ?? fixture.searchText);
+  const [selectedEntries, setSelectedEntries] = useState<MealPlanFormPageEntryOption[]>(initial.selectedEntries ?? fixture.selectedEntries);
+  const [quantityByKey, setQuantityByKey] = useState<Record<string, number>>(initial.quantityByKey ?? fixture.quantityByKey);
+  const servings = useServingsByRecipe(initial.servingsByRecipeId ?? fixture.servingsByRecipeId, initial.servingsToEatByRecipeId ?? fixture.servingsToEatByRecipeId);
+  const [dayByKey, setDayByKey] = useState<Record<string, string>>(initial.dayByKey ?? fixture.dayByKey);
+  return {
+    title, setTitle, notes, setNotes, startsOn, setStartsOn, endsOn, setEndsOn,
+    searchText, setSearchText, selectedEntries, setSelectedEntries,
+    quantityByKey, setQuantityByKey, servings, dayByKey, setDayByKey,
+  };
+}
+
+type FormState = ReturnType<typeof useFormState>;
+
+function buildSearchResults(searchText: string) {
+  const query = searchText.trim().toLowerCase();
+  return query
+    ? mealPlanFormFixture.entryOptions.filter((entry) => entry.title.toLowerCase().includes(query))
+    : [];
+}
+
+function makeSelectEntryHandler(state: FormState) {
+  return (key: string) => {
+    const entry = mealPlanFormFixture.entryOptions.find((option) => option.key === key);
+    if (entry) {
+      state.setSelectedEntries((current) =>
+        current.some((option) => option.key === key) ? current : [...current, entry],
+      );
+    }
+  };
+}
+
+function makeRemoveEntryHandler(state: FormState) {
+  return (key: string) => {
+    state.setSelectedEntries((current) => current.filter((option) => option.key !== key));
+  };
+}
+
+function makeQuantityChangeHandler(state: FormState) {
+  return (key: string, quantity: number) => {
+    state.setQuantityByKey((current) => ({ ...current, [key]: quantity }));
+  };
+}
+
+function makeDayChangeHandler(state: FormState) {
+  return (key: string, day: string) => {
+    state.setDayByKey((current) => ({ ...current, [key]: day }));
+  };
+}
+
+function assembleFormProps(args: {
+  restOverrides: Partial<MealPlanFormPageProps>;
+  state: FormState;
+  searchResults: MealPlanFormPageEntryOption[];
+}): MealPlanFormPageProps {
+  const { restOverrides, state } = args;
+  return {
+    ...restOverrides,
+    title: state.title, onTitleChange: state.setTitle,
+    notes: state.notes, onNotesChange: state.setNotes,
+    startsOn: state.startsOn, onStartsOnChange: state.setStartsOn,
+    endsOn: state.endsOn, onEndsOnChange: state.setEndsOn,
+    searchText: state.searchText, onSearchTextChange: state.setSearchText,
+    searchResults: args.searchResults,
+    selectedEntries: state.selectedEntries, quantityByKey: state.quantityByKey,
+    servingsByRecipeId: state.servings.servingsByRecipeId, servingsToEatByRecipeId: state.servings.servingsToEatByRecipeId,
+    dayByKey: state.dayByKey,
+    onSelectEntry: makeSelectEntryHandler(state), onRemoveEntry: makeRemoveEntryHandler(state),
+    onQuantityChange: makeQuantityChangeHandler(state), onDayChange: makeDayChangeHandler(state),
+    onRecipeServingsChange: state.servings.onServingsChange,
+    onRecipeServingsToEatChange: state.servings.onServingsToEatChange,
+    onSubmit: restOverrides.onSubmit ?? (() => { /* noop */ }),
+  };
+}
+
+function useFormProps(overrides?: Partial<MealPlanFormPageProps>): MealPlanFormPageProps {
+  const { initial, restOverrides } = splitFormOverrides(overrides);
+  const state = useFormState(initial);
+  return assembleFormProps({
+    restOverrides,
+    state,
+    searchResults: buildSearchResults(state.searchText),
+  });
 }
 
 function Form(props: Partial<MealPlanFormPageProps>) {
@@ -139,13 +171,8 @@ function formStory(props: Partial<MealPlanFormPageProps> = {}): Story {
 export const Default: Story = formStory();
 
 export const NoSelection: Story = formStory({
-  selectedEntries: [],
-  quantityByKey: {},
-  servingsByRecipeId: {},
-  servingsToEatByRecipeId: {},
-  dayByKey: {},
-  searchText: "",
-  searchResults: [],
+  selectedEntries: [], quantityByKey: {}, servingsByRecipeId: {}, servingsToEatByRecipeId: {},
+  dayByKey: {}, searchText: "", searchResults: [],
 });
 
 /** The loading state (#874): the form's at-rest shape as
@@ -164,24 +191,14 @@ export const DetailsOnly: Story = {
     <MealPlanFormPage
       footer={eciperayFooterFixture}
       title="New plan"
-      onTitleChange={() => {
-        /* noop */
-      }}
+      onTitleChange={() => { /* noop */ }}
       notes=""
-      onNotesChange={() => {
-        /* noop */
-      }}
+      onNotesChange={() => { /* noop */ }}
       startsOn="2026-10-19"
-      onStartsOnChange={() => {
-        /* noop */
-      }}
+      onStartsOnChange={() => { /* noop */ }}
       endsOn="2026-10-25"
-      onEndsOnChange={() => {
-        /* noop */
-      }}
-      onSubmit={() => {
-        /* noop */
-      }}
+      onEndsOnChange={() => { /* noop */ }}
+      onSubmit={() => { /* noop */ }}
     />
   ),
 };

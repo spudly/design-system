@@ -63,19 +63,7 @@ function radiusThemeValue(key: string, value: number): Variable<string> {
  * Tamagui components resolve `background`, `color`, `borderColor` (+ state
  * variants); the semantic aliases let app code reference brand roles.
  */
-function toTamaguiTheme({
-  semantic,
-  dark,
-  tagColors,
-  tagColorShades = warmHarvestTagColorShades,
-  radiiScale = tokens.radii,
-}: {
-  semantic: SemanticColors;
-  dark: boolean;
-  tagColors: TagColorValues;
-  tagColorShades?: TagColorShades;
-  radiiScale?: RadiiScale;
-}) {
+function baseThemeValues(semantic: SemanticColors, dark: boolean) {
   return {
     background: semantic.background,
     backgroundHover: semantic.surface,
@@ -91,6 +79,11 @@ function toTamaguiTheme({
     borderColorFocus: semantic.primary,
     shadowColor: dark ? "#000000" : semantic.border,
     placeholderColor: semantic.textMuted,
+  };
+}
+
+function semanticAliasValues(semantic: SemanticColors) {
+  return {
     // Semantic aliases (brand roles).
     primary: semantic.primary,
     footerBackground: semantic.footerBackground,
@@ -109,6 +102,11 @@ function toTamaguiTheme({
     success: semantic.success,
     warning: semantic.warning,
     danger: semantic.danger,
+  };
+}
+
+function radiusThemeValues(radiiScale: RadiiScale) {
+  return {
     // Per-theme radii (#1044): components reference these as
     // `$radius*` style values, so the active brand theme's scale —
     // not the package-global tokens — decides their corners
@@ -130,6 +128,11 @@ function toTamaguiTheme({
     radiusXl: radiusThemeValue("radiusXl", radiiScale.xl),
     radiusImage: radiusThemeValue("radiusImage", radiiScale.image),
     radiusImageSm: radiusThemeValue("radiusImageSm", radiiScale.imageSm),
+  };
+}
+
+function tagThemeValues(tagColors: TagColorValues, tagColorShades: TagColorShades) {
+  return {
     // Named tag colors (#207), registered under tagColorThemeKey(name)
     // so components resolve the active theme's shade for a tag color
     // name. The same values serve light and dark: tag colors were
@@ -155,6 +158,27 @@ function toTamaguiTheme({
         [tagColorShadeThemeKey(name, "light"), tagColorShades[name].light],
       ]),
     ),
+  };
+}
+
+function toTamaguiTheme({
+  semantic,
+  dark,
+  tagColors,
+  tagColorShades = warmHarvestTagColorShades,
+  radiiScale = tokens.radii,
+}: {
+  semantic: SemanticColors;
+  dark: boolean;
+  tagColors: TagColorValues;
+  tagColorShades?: TagColorShades;
+  radiiScale?: RadiiScale;
+}) {
+  return {
+    ...baseThemeValues(semantic, dark),
+    ...semanticAliasValues(semantic),
+    ...radiusThemeValues(radiiScale),
+    ...tagThemeValues(tagColors, tagColorShades),
   };
 }
 
@@ -205,18 +229,9 @@ function buildTamaguiTokens(radiiScale: RadiiScale) {
 
 const tamaguiTokens = buildTamaguiTokens(tokens.radii);
 
-/** Build the light/dark Tamagui theme pair for one brand theme. */
-function buildTamaguiThemes(theme: {
-  semantic: SemanticColors;
-  tagColors?: TagColorValues;
-  tagColorShades?: TagColorShades;
-  tokens?: { radii?: RadiiScale };
-}) {
-  // A semantic-only caller (the factory's original input shape) gets
-  // the canonical palette — the Warm Harvest tag values.
-  const tagColors = theme.tagColors ?? warmHarvestTagColors;
-  const tagColorShades = theme.tagColorShades ?? warmHarvestTagColorShades;
-  const darkSemantic: SemanticColors = {
+/** The dark-mode semantic colors derived from one brand theme. */
+function buildDarkSemantic(theme: { semantic: SemanticColors }): SemanticColors {
+  return {
     background: tokens.colors.gray.gray10,
     surface: tokens.colors.gray.gray9,
     text: tokens.colors.gray.gray1,
@@ -248,6 +263,20 @@ function buildTamaguiThemes(theme: {
     warning: theme.semantic.warning,
     danger: theme.semantic.danger,
   };
+}
+
+/** Build the light/dark Tamagui theme pair for one brand theme. */
+function buildTamaguiThemes(theme: {
+  semantic: SemanticColors;
+  tagColors?: TagColorValues;
+  tagColorShades?: TagColorShades;
+  tokens?: { radii?: RadiiScale };
+}) {
+  // A semantic-only caller (the factory's original input shape) gets
+  // the canonical palette — the Warm Harvest tag values.
+  const tagColors = theme.tagColors ?? warmHarvestTagColors;
+  const tagColorShades = theme.tagColorShades ?? warmHarvestTagColorShades;
+  const darkSemantic = buildDarkSemantic(theme);
 
   const radiiScale = theme.tokens?.radii ?? tokens.radii;
   return {
@@ -330,9 +359,7 @@ function toFaces(
   faces: Record<string, string> | undefined,
 ): Record<string, { normal: string }> | undefined {
   return faces
-    ? Object.fromEntries(
-        Object.entries(faces).map(([weight, name]) => [weight, { normal: name }]),
-      )
+    ? Object.fromEntries(Object.entries(faces).map(([weight, name]) => [weight, { normal: name }]))
     : undefined;
 }
 
@@ -359,7 +386,7 @@ function toFaces(
  * declares no native names gets the generic "sans-serif" on either
  * native platform. Pure and platform-parameterized so the choice is
  * testable without a native runtime.
-  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
+ * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export function resolveFontFamily(
   fontFamily: BrandFontFamily,
@@ -393,11 +420,11 @@ export function resolveFontFamily(
  * size/lineHeight mirror the DS type scale (lineHeight = size × 1.5, the
  * `normal` multiplier).
  */
-function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandDisplayFontWeight) {
+function fontScale() {
   // One scale for every registered font: size/lineHeight/weight mirror
   // the DS type scale (lineHeight = size × 1.5, the `normal`
   // multiplier), whatever family the font carries.
-  const scale = {
+  return {
     size: {
       1: tokens.typography.fontSize.xs,
       2: tokens.typography.fontSize.sm,
@@ -425,12 +452,11 @@ function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandD
       4: String(tokens.typography.fontWeight.bold),
     },
   } as const;
-  const { family, face } = resolveFontFamily(fontFamily, fontPlatform);
-  const font = createFont({
-    family,
-    ...(face ? { face } : {}),
-    ...scale,
-  });
+}
+
+type FontScale = ReturnType<typeof fontScale>;
+
+function buildVerseFont(fontFamily: BrandFontFamily, scale: FontScale) {
   // The verse font (#66): same registration mechanism, resolved from
   // the theme's `verse` role — the base serif stack when a theme
   // declares none, Alegreya under Quiet Dawn. VerseText and the Text
@@ -444,11 +470,18 @@ function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandD
     },
     fontPlatform,
   );
-  const verse = createFont({
+  return createFont({
     family: verseResolved.family,
     ...(verseResolved.face ? { face: verseResolved.face } : {}),
     ...scale,
   });
+}
+
+function buildDisplayFont(
+  fontFamily: BrandFontFamily,
+  displayFontWeight: BrandDisplayFontWeight | undefined,
+  scale: FontScale,
+) {
   // The display font (#851): same registration mechanism, resolved
   // from the theme's `display` role — the base role mirrors the
   // `sans` stack, and Warm Harvest overrides it to the serif stack,
@@ -467,7 +500,7 @@ function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandD
     },
     fontPlatform,
   );
-  const display = createFont({
+  return createFont({
     family: displayResolved.family,
     ...(displayResolved.face ? { face: displayResolved.face } : {}),
     ...scale,
@@ -487,10 +520,22 @@ function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandD
       4: String(displayFontWeight?.bold ?? tokens.typography.displayFontWeight.bold),
     },
   });
+}
+
+function buildBrandFonts(fontFamily: BrandFontFamily, displayFontWeight?: BrandDisplayFontWeight) {
+  const scale = fontScale();
+  const { family, face } = resolveFontFamily(fontFamily, fontPlatform);
+  const font = createFont({
+    family,
+    ...(face ? { face } : {}),
+    ...scale,
+  });
+  const verse = buildVerseFont(fontFamily, scale);
+  const display = buildDisplayFont(fontFamily, displayFontWeight, scale);
   return { body: font, heading: display, verse, display };
 }
 
-export function createTamaguiConfig(theme: {
+type TamaguiConfigTheme = {
   semantic: SemanticColors;
   tagColors?: TagColorValues;
   tagColorShades?: TagColorShades;
@@ -498,7 +543,28 @@ export function createTamaguiConfig(theme: {
     typography: { fontFamily: BrandFontFamily; displayFontWeight?: BrandDisplayFontWeight };
     radii?: RadiiScale;
   };
-}) {
+};
+
+function brandFontFamilyFrom(theme: TamaguiConfigTheme): BrandFontFamily {
+  const fontFamily = theme.tokens?.typography.fontFamily;
+  return {
+    sans: fontFamily?.sans ?? baseTheme.tokens.typography.fontFamily.sans,
+    sansNative: fontFamily?.sansNative,
+    sansNativeFaces: fontFamily?.sansNativeFaces,
+    sansNativeAndroid: fontFamily?.sansNativeAndroid,
+    sansNativeAndroidFaces: fontFamily?.sansNativeAndroidFaces,
+    verse: fontFamily?.verse,
+    verseNative: fontFamily?.verseNative,
+    verseNativeAndroid: fontFamily?.verseNativeAndroid,
+    display: fontFamily?.display,
+    displayNative: fontFamily?.displayNative,
+    displayNativeFaces: fontFamily?.displayNativeFaces,
+    displayNativeAndroid: fontFamily?.displayNativeAndroid,
+    displayNativeAndroidFaces: fontFamily?.displayNativeAndroidFaces,
+  };
+}
+
+export function createTamaguiConfig(theme: TamaguiConfigTheme) {
   return createTamagui({
     animations,
     // The font override is optional: callers that pass a semantic-only
@@ -506,22 +572,7 @@ export function createTamaguiConfig(theme: {
     // instead of a dereference error. The native fields fall back the
     // same way (resolveFontFamily's generic when a theme declares none).
     fonts: buildBrandFonts(
-      {
-        sans:
-          theme.tokens?.typography.fontFamily.sans ?? baseTheme.tokens.typography.fontFamily.sans,
-        sansNative: theme.tokens?.typography.fontFamily.sansNative,
-        sansNativeFaces: theme.tokens?.typography.fontFamily.sansNativeFaces,
-        sansNativeAndroid: theme.tokens?.typography.fontFamily.sansNativeAndroid,
-        sansNativeAndroidFaces: theme.tokens?.typography.fontFamily.sansNativeAndroidFaces,
-        verse: theme.tokens?.typography.fontFamily.verse,
-        verseNative: theme.tokens?.typography.fontFamily.verseNative,
-        verseNativeAndroid: theme.tokens?.typography.fontFamily.verseNativeAndroid,
-        display: theme.tokens?.typography.fontFamily.display,
-        displayNative: theme.tokens?.typography.fontFamily.displayNative,
-        displayNativeFaces: theme.tokens?.typography.fontFamily.displayNativeFaces,
-        displayNativeAndroid: theme.tokens?.typography.fontFamily.displayNativeAndroid,
-        displayNativeAndroidFaces: theme.tokens?.typography.fontFamily.displayNativeAndroidFaces,
-      },
+      brandFontFamilyFrom(theme),
       // The brand's display title weight steps (#851): the theme's
       // displayFontWeight tokens, forwarded so the registered
       // display font's weight scale carries them.
@@ -588,26 +639,29 @@ export function createStorybookTamaguiConfig() {
     // configs used by the apps register the literal stack (native has
     // no CSS vars); the fallback here is the base stack for renders
     // outside the preview.
-    fonts: buildBrandFonts({
-      sans: `var(--dsFontStack, ${baseTheme.tokens.typography.fontFamily.sans})`,
-      // Same CSS-var mechanism for the verse font (#66): the preview
-      // sets `--dsVerseFontStack` from the selected brand (Alegreya
-      // under Quiet Dawn, the base serif stack otherwise).
-      verse: `var(--dsVerseFontStack, ${baseTheme.tokens.typography.fontFamily.verse})`,
-      // Same CSS-var mechanism for the display font (#851): the
-      // preview sets `--dsDisplayFontStack` from the selected brand
-      // (the serif stack under Warm Harvest, the sans stack
-      // otherwise).
-      display: `var(--dsDisplayFontStack, ${baseTheme.tokens.typography.fontFamily.display})`,
-    }, {
-      // Same CSS-var mechanism for the display font's title weight
-      // steps (#851): the preview sets `--dsDisplayWeightSemibold` /
-      // `--dsDisplayWeightBold` from the selected brand's
-      // displayFontWeight tokens (the lighter steps under Warm
-      // Harvest, the standard steps otherwise).
-      semibold: `var(--dsDisplayWeightSemibold, ${tokens.typography.displayFontWeight.semibold})`,
-      bold: `var(--dsDisplayWeightBold, ${tokens.typography.displayFontWeight.bold})`,
-    }),
+    fonts: buildBrandFonts(
+      {
+        sans: `var(--dsFontStack, ${baseTheme.tokens.typography.fontFamily.sans})`,
+        // Same CSS-var mechanism for the verse font (#66): the preview
+        // sets `--dsVerseFontStack` from the selected brand (Alegreya
+        // under Quiet Dawn, the base serif stack otherwise).
+        verse: `var(--dsVerseFontStack, ${baseTheme.tokens.typography.fontFamily.verse})`,
+        // Same CSS-var mechanism for the display font (#851): the
+        // preview sets `--dsDisplayFontStack` from the selected brand
+        // (the serif stack under Warm Harvest, the sans stack
+        // otherwise).
+        display: `var(--dsDisplayFontStack, ${baseTheme.tokens.typography.fontFamily.display})`,
+      },
+      {
+        // Same CSS-var mechanism for the display font's title weight
+        // steps (#851): the preview sets `--dsDisplayWeightSemibold` /
+        // `--dsDisplayWeightBold` from the selected brand's
+        // displayFontWeight tokens (the lighter steps under Warm
+        // Harvest, the standard steps otherwise).
+        semibold: `var(--dsDisplayWeightSemibold, ${tokens.typography.displayFontWeight.semibold})`,
+        bold: `var(--dsDisplayWeightBold, ${tokens.typography.displayFontWeight.bold})`,
+      },
+    ),
     tokens: tamaguiTokens,
     themes: {
       ...baseThemes,
@@ -646,6 +700,34 @@ export function createStorybookTamaguiConfig() {
  * text today, and layout (the native-only defect class #43 exists to
  * catch) is unaffected beyond the verse passages themselves.
  */
+function onDeviceFontFamily(): BrandFontFamily {
+  const baseFamily = baseTheme.tokens.typography.fontFamily;
+  const verseFamily = memorizeTheme.tokens.typography.fontFamily;
+  return {
+    sans: baseFamily.sans,
+    sansNative: baseFamily.sansNative,
+    sansNativeFaces: baseFamily.sansNativeFaces,
+    sansNativeAndroid: baseFamily.sansNativeAndroid,
+    sansNativeAndroidFaces: baseFamily.sansNativeAndroidFaces,
+    verse: verseFamily.verse,
+    verseNative: verseFamily.verseNative,
+    verseNativeAndroid: verseFamily.verseNativeAndroid,
+    // Display: fonts are config-global, so the on-device config
+    // registers the BASE display role (the UI sans, with its
+    // static faces and its base title weight steps) for every
+    // brand — the same documented deviation class as verse
+    // below, in the safe direction:
+    // Warm Harvest titles render sans on device Storybook where
+    // the Eciperay app config resolves them serif (#851), and no
+    // brand's titles take another brand's serif.
+    display: baseFamily.display,
+    displayNative: baseFamily.displayNative,
+    displayNativeFaces: baseFamily.displayNativeFaces,
+    displayNativeAndroid: baseFamily.displayNativeAndroid,
+    displayNativeAndroidFaces: baseFamily.displayNativeAndroidFaces,
+  };
+}
+
 export function createOnDeviceStorybookTamaguiConfig() {
   const baseThemes = buildTamaguiThemes(baseTheme);
   const warmHarvestThemes = buildTamaguiThemes(eciperayTheme);
@@ -653,29 +735,7 @@ export function createOnDeviceStorybookTamaguiConfig() {
 
   return createTamagui({
     animations,
-    fonts: buildBrandFonts({
-      sans: baseTheme.tokens.typography.fontFamily.sans,
-      sansNative: baseTheme.tokens.typography.fontFamily.sansNative,
-      sansNativeFaces: baseTheme.tokens.typography.fontFamily.sansNativeFaces,
-      sansNativeAndroid: baseTheme.tokens.typography.fontFamily.sansNativeAndroid,
-      sansNativeAndroidFaces: baseTheme.tokens.typography.fontFamily.sansNativeAndroidFaces,
-      verse: memorizeTheme.tokens.typography.fontFamily.verse,
-      verseNative: memorizeTheme.tokens.typography.fontFamily.verseNative,
-      verseNativeAndroid: memorizeTheme.tokens.typography.fontFamily.verseNativeAndroid,
-      // Display: fonts are config-global, so the on-device config
-      // registers the BASE display role (the UI sans, with its
-      // static faces and its base title weight steps) for every
-      // brand — the same documented deviation class as verse
-      // below, in the safe direction:
-      // Warm Harvest titles render sans on device Storybook where
-      // the Eciperay app config resolves them serif (#851), and no
-      // brand's titles take another brand's serif.
-      display: baseTheme.tokens.typography.fontFamily.display,
-      displayNative: baseTheme.tokens.typography.fontFamily.displayNative,
-      displayNativeFaces: baseTheme.tokens.typography.fontFamily.displayNativeFaces,
-      displayNativeAndroid: baseTheme.tokens.typography.fontFamily.displayNativeAndroid,
-      displayNativeAndroidFaces: baseTheme.tokens.typography.fontFamily.displayNativeAndroidFaces,
-    }),
+    fonts: buildBrandFonts(onDeviceFontFamily()),
     tokens: tamaguiTokens,
     themes: {
       ...baseThemes,

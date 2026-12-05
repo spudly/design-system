@@ -161,7 +161,7 @@ void test("registered Tamagui themes expose the active brand's tag hexes", () =>
 });
 
 void test("the shared tag-color resolver hook ships in the built widgets module", async () => {
-  const hookModule: Record<string, unknown> = await import("../../dist/widgets/tagColors.js") as Record<string, unknown>;
+  const hookModule: Record<string, unknown> = await import("../../dist/widgets/tagColors.js");
   assert.equal(typeof hookModule.useTagColorResolver, "function");
 });
 

@@ -32,49 +32,29 @@ export type ImeCompositionGuard = {
 // TextField for #562, then mirrored in SearchField) — the
 // two copies were the largest shipped-source clone in the
 // jscpd baseline for #587 phase 2.
-export function useImeCompositionGuard({
-  onCompositionStart,
-  onCompositionEnd,
-  onSubmitEditing,
-}: ImeCompositionGuard) {
-  const composingRef = useRef(false);
-  // Monotonic clock (performance.now): a wall-clock step must
-  // not stretch or shrink the grace window. -Infinity means
-  // "no composition has ended yet" (performance.now() starts
-  // near 0, so 0 would falsely hold submits in the first
-  // 100 ms after mount).
-  const compositionEndedAtRef = useRef(Number.NEGATIVE_INFINITY);
-  const handleCompositionStart: typeof onCompositionStart = (event) => {
-    composingRef.current = true;
-    onCompositionStart?.(event);
-  };
-  const handleCompositionEnd: typeof onCompositionEnd = (event) => {
-    composingRef.current = false;
-    compositionEndedAtRef.current = performance.now();
-    onCompositionEnd?.(event);
-  };
-  const handleSubmitEditing: typeof onSubmitEditing = (event) => {
-    if (
-      isWeb &&
-      (composingRef.current || performance.now() - compositionEndedAtRef.current < 100)
-    ) {
-      return;
-    }
-    onSubmitEditing?.(event);
-  };
-  // The prop spreads every guarded field applies to its inner
-  // input (#587 phase 2): the guarded submit wrapper replaces a
-  // caller-supplied submit handler, and the composition handlers
-  // are the tracking wrappers on web — on native, where
-  // composition events do not exist, the caller's own handlers
-  // forward unchanged. SearchField and TextField each carried
-  // this exact spread pair inline before it moved here.
+type GuardHandlers = {
+  handleCompositionStart: NonNullable<ImeCompositionGuard["onCompositionStart"]>;
+  handleCompositionEnd: NonNullable<ImeCompositionGuard["onCompositionEnd"]>;
+  handleSubmitEditing: NonNullable<ImeCompositionGuard["onSubmitEditing"]>;
+};
+
+function buildSubmitEditingProps(
+  onSubmitEditing: ImeCompositionGuard["onSubmitEditing"],
+  handleSubmitEditing: GuardHandlers["handleSubmitEditing"],
+) {
   // (The prop types strip `undefined` via NonNullable:
   // exactOptionalPropertyTypes rejects a spread whose handler
   // may be undefined into the Tamagui input's props.)
   const submitEditingProps:
     | { onSubmitEditing: NonNullable<ImeCompositionGuard["onSubmitEditing"]> }
     | Record<string, never> = onSubmitEditing ? { onSubmitEditing: handleSubmitEditing } : {};
+  return submitEditingProps;
+}
+
+function buildCompositionProps(
+  guard: ImeCompositionGuard,
+  handlers: GuardHandlers,
+) {
   const compositionProps:
     | {
         onCompositionStart: NonNullable<ImeCompositionGuard["onCompositionStart"]>;
@@ -85,18 +65,61 @@ export function useImeCompositionGuard({
         onCompositionEnd?: NonNullable<ImeCompositionGuard["onCompositionEnd"]>;
       } = isWeb
     ? {
-        onCompositionStart: handleCompositionStart,
-        onCompositionEnd: handleCompositionEnd,
+        onCompositionStart: handlers.handleCompositionStart,
+        onCompositionEnd: handlers.handleCompositionEnd,
       }
     : {
-        ...(onCompositionStart ? { onCompositionStart } : {}),
-        ...(onCompositionEnd ? { onCompositionEnd } : {}),
+        ...(guard.onCompositionStart ? { onCompositionStart: guard.onCompositionStart } : {}),
+        ...(guard.onCompositionEnd ? { onCompositionEnd: guard.onCompositionEnd } : {}),
       };
+  return compositionProps;
+}
+
+function createCompositionHandlers(
+  guard: ImeCompositionGuard,
+  composingRef: { current: boolean },
+  compositionEndedAtRef: { current: number },
+): GuardHandlers {
+  const handleCompositionStart: GuardHandlers["handleCompositionStart"] = (event) => {
+    composingRef.current = true;
+    guard.onCompositionStart?.(event);
+  };
+  const handleCompositionEnd: GuardHandlers["handleCompositionEnd"] = (event) => {
+    composingRef.current = false;
+    compositionEndedAtRef.current = performance.now();
+    guard.onCompositionEnd?.(event);
+  };
+  const handleSubmitEditing: GuardHandlers["handleSubmitEditing"] = (event) => {
+    if (
+      isWeb &&
+      (composingRef.current || performance.now() - compositionEndedAtRef.current < 100)
+    ) {
+      return;
+    }
+    guard.onSubmitEditing?.(event);
+  };
+  return { handleCompositionStart, handleCompositionEnd, handleSubmitEditing };
+}
+
+export function useImeCompositionGuard(guard: ImeCompositionGuard) {
+  const composingRef = useRef(false);
+  // Monotonic clock (performance.now): a wall-clock step must
+  // not stretch or shrink the grace window. -Infinity means
+  // "no composition has ended yet" (performance.now() starts
+  // near 0, so 0 would falsely hold submits in the first
+  // 100 ms after mount).
+  const compositionEndedAtRef = useRef(Number.NEGATIVE_INFINITY);
+  const handlers = createCompositionHandlers(guard, composingRef, compositionEndedAtRef);
+  // The prop spreads every guarded field applies to its inner
+  // input (#587 phase 2): the guarded submit wrapper replaces a
+  // caller-supplied submit handler, and the composition handlers
+  // are the tracking wrappers on web — on native, where
+  // composition events do not exist, the caller's own handlers
+  // forward unchanged. SearchField and TextField each carried
+  // this exact spread pair inline before it moved here.
   return {
-    handleCompositionStart,
-    handleCompositionEnd,
-    handleSubmitEditing,
-    submitEditingProps,
-    compositionProps,
+    ...handlers,
+    submitEditingProps: buildSubmitEditingProps(guard.onSubmitEditing, handlers.handleSubmitEditing),
+    compositionProps: buildCompositionProps(guard, handlers),
   };
 }

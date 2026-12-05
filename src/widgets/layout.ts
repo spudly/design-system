@@ -97,12 +97,9 @@ export type ResolvedLayoutStyle = {
  * `left` / `top`; on the cross axis, `stretch` / `baseline` sit
  * above the position props.
  */
-export function resolveLayoutStyle(
-  axis: LayoutAxis,
-  props: { [K in keyof LayoutAlignProps]?: LayoutAlignProps[K] | undefined },
-): ResolvedLayoutStyle {
-  const resolved: ResolvedLayoutStyle = {};
+type LayoutPropsInput = { [K in keyof LayoutAlignProps]?: LayoutAlignProps[K] | undefined };
 
+function resolveFlexAndPadding(resolved: ResolvedLayoutStyle, props: LayoutPropsInput): void {
   if (props.grow !== undefined) {
     resolved.flexGrow = props.grow === true ? 1 : props.grow === false ? 0 : props.grow;
   }
@@ -127,7 +124,13 @@ export function resolveLayoutStyle(
   if (props.py !== undefined) {
     resolved.paddingVertical = layoutSizeValues[props.py];
   }
+}
 
+function resolveMainAxis(
+  resolved: ResolvedLayoutStyle,
+  axis: LayoutAxis,
+  props: LayoutPropsInput,
+): void {
   // Main axis: justify-content. The position prop names differ by
   // axis (Row reads left/center/right; Col reads top/middle/bottom);
   // the distribution props read the same on both.
@@ -150,7 +153,13 @@ export function resolveLayoutStyle(
   } else if (mainStart) {
     resolved.justifyContent = "flex-start";
   }
+}
 
+function resolveCrossAxis(
+  resolved: ResolvedLayoutStyle,
+  axis: LayoutAxis,
+  props: LayoutPropsInput,
+): void {
   // Cross axis: align-items. Row reads top/middle/bottom; Col reads
   // left/center/right. stretch/baseline outrank the position props,
   // and stretch also sets align-content (Stephen's table) unless a
@@ -170,6 +179,15 @@ export function resolveLayoutStyle(
   } else if (crossStart) {
     resolved.alignItems = "flex-start";
   }
+}
 
+export function resolveLayoutStyle(
+  axis: LayoutAxis,
+  props: LayoutPropsInput,
+): ResolvedLayoutStyle {
+  const resolved: ResolvedLayoutStyle = {};
+  resolveFlexAndPadding(resolved, props);
+  resolveMainAxis(resolved, axis, props);
+  resolveCrossAxis(resolved, axis, props);
   return resolved;
 }

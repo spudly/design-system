@@ -81,6 +81,86 @@ export type StarRatingInputProps = {
  * a disabled star can never render with a contradictory
  * `aria-disabled="false"` (#316).
  */
+function InteractiveStar({
+  star,
+  selected,
+  style,
+  disabled,
+  allowClear,
+  value,
+  onChange,
+  rateLabel,
+}: {
+  star: number;
+  selected: boolean;
+  style: { color: string; opacity: number };
+  disabled: boolean;
+  allowClear: boolean;
+  value: number;
+  onChange: (value: number) => void;
+  rateLabel: string;
+}) {
+  // Web keyboard activation for an enabled star (the
+  // CardRow pattern): a view carrying a role is made
+  // focusable by its tabIndex, and the button keys —
+  // Enter and Space — invoke the same change as a press.
+  // A held key's repeats are ignored, matching a native
+  // button. Disabled stars never activate.
+  const handleKeyDown = (event: {
+    key: string;
+    repeat?: boolean;
+    preventDefault: () => void;
+  }) => {
+    if (!disabled && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      if (!event.repeat) {
+        onChange(allowClear && star === value ? 0 : star);
+      }
+    }
+  };
+  return (
+    <StarButton
+      {...platformAccessibilityProps({
+        accessibilityRole: "radio",
+        accessibilityState: { disabled },
+        accessibilityLabel: rateLabel,
+      })}
+      aria-checked={selected}
+      disabled={disabled}
+      {...(disabled && !isWeb
+        ? // Native focus removal (#316): React Native's
+          // `focusable={false}` takes a disabled star out of
+          // the keyboard / switch-access focus order. The
+          // prop is an RN View prop Tamagui's stack types do
+          // not declare, so it rides a native-only spread
+          // (the Slider nativeAdjustProps pattern); Tamagui
+          // forwards it to the RN View at runtime. Web gets
+          // `tabIndex={-1}` below instead.
+          ({ focusable: false } as Record<string, unknown>)
+        : null)}
+      tabIndex={disabled ? -1 : 0}
+      {...(isWeb ? { "aria-disabled": disabled } : null)}
+      onPress={() => {
+        if (disabled) {
+          return;
+        }
+        onChange(allowClear && star === value ? 0 : star);
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      <Text
+        style={{
+          fontSize: tokens.typography.fontSize["3xl"],
+          color: style.color,
+          opacity: style.opacity,
+        }}
+      >
+        ★
+      </Text>
+    </StarButton>
+  );
+}
+
 export function StarRatingInput({
   value,
   onChange,
@@ -153,70 +233,19 @@ export function StarRatingInput({
           aria-describedby={error ? errorId : undefined}
           opacity={disabled ? 0.5 : 1}
         >
-          {stars.map((star) => {
-            const selected = star <= value;
-            const style = starStyle(star);
-            // Web keyboard activation for an enabled star (the
-            // CardRow pattern): a view carrying a role is made
-            // focusable by its tabIndex, and the button keys —
-            // Enter and Space — invoke the same change as a press.
-            // A held key's repeats are ignored, matching a native
-            // button. Disabled stars never activate.
-            const handleKeyDown = (event: {
-              key: string;
-              repeat?: boolean;
-              preventDefault: () => void;
-            }) => {
-              if (!disabled && (event.key === "Enter" || event.key === " ")) {
-                event.preventDefault();
-                if (!event.repeat) {
-                  onChange(allowClear && star === value ? 0 : star);
-                }
-              }
-            };
-            return (
-              <StarButton
-                key={star}
-                {...platformAccessibilityProps({
-                  accessibilityRole: "radio",
-                  accessibilityState: { disabled },
-                  accessibilityLabel: voice.starRatingInput.rateLabel(star),
-                })}
-                aria-checked={selected}
-                disabled={disabled}
-                {...(disabled && !isWeb
-                  ? // Native focus removal (#316): React Native's
-                    // `focusable={false}` takes a disabled star out of
-                    // the keyboard / switch-access focus order. The
-                    // prop is an RN View prop Tamagui's stack types do
-                    // not declare, so it rides a native-only spread
-                    // (the Slider nativeAdjustProps pattern); Tamagui
-                    // forwards it to the RN View at runtime. Web gets
-                    // `tabIndex={-1}` below instead.
-                    ({ focusable: false } as Record<string, unknown>)
-                  : null)}
-                tabIndex={disabled ? -1 : 0}
-                {...(isWeb ? { "aria-disabled": disabled } : null)}
-                onPress={() => {
-                  if (disabled) {
-                    return;
-                  }
-                  onChange(allowClear && star === value ? 0 : star);
-                }}
-                onKeyDown={handleKeyDown}
-              >
-                <Text
-                  style={{
-                    fontSize: tokens.typography.fontSize["3xl"],
-                    color: style.color,
-                    opacity: style.opacity,
-                  }}
-                >
-                  ★
-                </Text>
-              </StarButton>
-            );
-          })}
+          {stars.map((star) => (
+            <InteractiveStar
+              key={star}
+              star={star}
+              selected={star <= value}
+              style={starStyle(star)}
+              disabled={disabled}
+              allowClear={allowClear}
+              value={value}
+              onChange={onChange}
+              rateLabel={voice.starRatingInput.rateLabel(star)}
+            />
+          ))}
         </Row>
       )}
       {error ? <FieldError error={error} id={errorId} /> : null}

@@ -63,31 +63,11 @@ export type ScopeDecision = {
   narrow: string[];
 };
 
-export function computeScope({
-  repoRoot,
-  changedFiles,
-  forceFull = false,
-}: {
-  repoRoot: string;
-  changedFiles: string[];
-  forceFull?: boolean;
-}): ScopeDecision {
-  const files = listSourceFiles(repoRoot);
-  const { stories, unparseable } = collectStories(repoRoot, files);
-  const allIds = stories.flatMap((s) => s.ids);
-  const full: ScopeDecision = {
-    mode: "full",
-    reasons: [],
-    standard: inSet(allIds, STANDARD_PREFIXES),
-    narrow: inSet(allIds, NARROW_PREFIXES),
-  };
-  const asFull = (reason: string): ScopeDecision => ({ ...full, reasons: [reason] });
+function fullScopeDecision(allIds: string[]): ScopeDecision {
+  return { mode: "full", reasons: [], standard: inSet(allIds, STANDARD_PREFIXES), narrow: inSet(allIds, NARROW_PREFIXES) };
+}
 
-  if (forceFull) return asFull("full run forced by override (label or dispatch input)");
-  if (unparseable.length > 0) {
-    return asFull(`story file(s) with no parseable CSF title: ${unparseable.join(", ")}`);
-  }
-
+function classifyChangedFiles(repoRoot: string, changedFiles: string[]): { fallbackFiles: string[]; srcChanged: string[] } {
   const fallbackFiles: string[] = [];
   const srcChanged: string[] = [];
   for (const raw of new Set(changedFiles)) {
@@ -101,17 +81,30 @@ export function computeScope({
     // Anything else (docs, tests, changesets, ...) cannot reach a
     // story render and is confidently non-affecting.
   }
-  if (fallbackFiles.length > 0) {
-    return asFull(`shared/harness input changed: ${fallbackFiles.join(", ")}`);
-  }
+  return { fallbackFiles, srcChanged };
+}
 
+export function computeScope({
+  repoRoot,
+  changedFiles,
+  forceFull = false,
+}: {
+  repoRoot: string;
+  changedFiles: string[];
+  forceFull?: boolean;
+}): ScopeDecision {
+  const files = listSourceFiles(repoRoot);
+  const { stories, unparseable } = collectStories(repoRoot, files);
+  const full = fullScopeDecision(stories.flatMap((s) => s.ids));
+  const asFull = (reason: string): ScopeDecision => ({ ...full, reasons: [reason] });
+  if (forceFull) return asFull("full run forced by override (label or dispatch input)");
+  if (unparseable.length > 0) return asFull(`story file(s) with no parseable CSF title: ${unparseable.join(", ")}`);
+  const { fallbackFiles, srcChanged } = classifyChangedFiles(repoRoot, changedFiles);
+  if (fallbackFiles.length > 0) return asFull(`shared/harness input changed: ${fallbackFiles.join(", ")}`);
   const affectedIds = affectedStoryIds(repoRoot, files, stories, srcChanged);
   return {
     mode: "scoped",
-    reasons: [
-      `${srcChanged.length} changed src file(s) mapped through the import graph; ` +
-        `${affectedIds.size} affected stor(ies) before capture-scope filtering`,
-    ],
+    reasons: [`${srcChanged.length} changed src file(s) mapped through the import graph; ${affectedIds.size} affected stor(ies) before capture-scope filtering`],
     standard: inSet([...affectedIds], STANDARD_PREFIXES),
     narrow: inSet([...affectedIds], NARROW_PREFIXES),
   };
@@ -121,12 +114,7 @@ export function computeScope({
 // file, every story file that (transitively) imports it is
 // affected, and a changed story file affects itself (it is its
 // own BFS start node).
-function affectedStoryIds(
-  repoRoot: string,
-  files: string[],
-  stories: StoryEntry[],
-  srcChanged: string[],
-): Set<string> {
+function buildImporters(repoRoot: string, files: string[]): Map<string, Set<string>> {
   const edges = buildImportGraph(repoRoot, files);
   const importers = new Map<string, Set<string>>();
   for (const [from, targets] of edges) {
@@ -135,21 +123,40 @@ function affectedStoryIds(
       importers.get(target).add(from);
     }
   }
+  return importers;
+}
+
+function collectAffectedFromFile(
+  changed: string,
+  importers: Map<string, Set<string>>,
+  idsByFile: Map<string, string[]>,
+  affectedIds: Set<string>,
+): void {
+  const seen = new Set([changed]);
+  const queue = [changed];
+  while (queue.length > 0) {
+    const current = queue.pop();
+    for (const id of idsByFile.get(current) ?? []) affectedIds.add(id);
+    for (const importer of importers.get(current) ?? []) {
+      if (!seen.has(importer)) {
+        seen.add(importer);
+        queue.push(importer);
+      }
+    }
+  }
+}
+
+function affectedStoryIds(
+  repoRoot: string,
+  files: string[],
+  stories: StoryEntry[],
+  srcChanged: string[],
+): Set<string> {
+  const importers = buildImporters(repoRoot, files);
   const idsByFile = new Map(stories.map((s) => [s.file, s.ids]));
   const affectedIds = new Set<string>();
   for (const changed of srcChanged) {
-    const seen = new Set([changed]);
-    const queue = [changed];
-    while (queue.length > 0) {
-      const current = queue.pop();
-      for (const id of idsByFile.get(current) ?? []) affectedIds.add(id);
-      for (const importer of importers.get(current) ?? []) {
-        if (!seen.has(importer)) {
-          seen.add(importer);
-          queue.push(importer);
-        }
-      }
-    }
+    collectAffectedFromFile(changed, importers, idsByFile, affectedIds);
   }
   return affectedIds;
 }

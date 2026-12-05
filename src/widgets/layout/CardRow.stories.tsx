@@ -113,8 +113,8 @@ export const Loading: Story = {
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
-export const LoadingOverlay: Story = {
-  render: () => (
+function LoadingOverlayStory() {
+  return (
     <YStack position="relative" maxWidth={960}>
       <XStack gap="$3">
         {rows.map((row) => (
@@ -154,5 +154,9 @@ export const LoadingOverlay: Story = {
         </XStack>
       </YStack>
     </YStack>
-  ),
+  );
+}
+
+export const LoadingOverlay: Story = {
+  render: () => <LoadingOverlayStory />,
 };

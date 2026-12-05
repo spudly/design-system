@@ -27,31 +27,18 @@ const noop = () => {
  * long title + long meta line (the cramped-layout regression
  * case from the old app-side card).
  */
-export const WithRecipes: Story = {
-  render: () => (
+function WithRecipesStory() {
+  return (
     <HomePage
       footer={eciperayFooterFixture}
       {...homeFixture}
       recipes={[
+        { id: "tuscan-chicken", href: "/recipes/tuscan-chicken", title: "Tuscan Chicken", subtitle: "4 servings · 45 min", rating: 4 },
+        { id: "fudgy-brownies", href: "/recipes/fudgy-brownies", title: "Fudgy Brownies", subtitle: "12 servings · 35 min" },
         {
-          id: "tuscan-chicken",
-          href: "/recipes/tuscan-chicken",
-          title: "Tuscan Chicken",
-          subtitle: "4 servings · 45 min",
-          rating: 4,
-        },
-        {
-          id: "fudgy-brownies",
-          href: "/recipes/fudgy-brownies",
-          title: "Fudgy Brownies",
-          subtitle: "12 servings · 35 min",
-        },
-        {
-          id: "long-title",
-          href: "/recipes/long-title",
+          id: "long-title", href: "/recipes/long-title",
           title: "Slow-Braised Tuscan White Bean and Tuscan Chicken Skillet with Crispy Sage",
-          subtitle:
-            "6 servings · 1 hr 20 min · braised · weeknight favorite with a very long meta line",
+          subtitle: "6 servings · 1 hr 20 min · braised · weeknight favorite with a very long meta line",
           rating: 5,
         },
       ]}
@@ -60,7 +47,11 @@ export const WithRecipes: Story = {
       addHref="/recipes/new"
       sharedWithMeHref="/shared-with-me"
     />
-  ),
+  );
+}
+
+export const WithRecipes: Story = {
+  render: () => <WithRecipesStory />,
 };
 
 export const WithLeadImage: Story = {
@@ -123,9 +114,8 @@ export const Loading: Story = {
   ),
 };
 
-// The overlay verifies the skeleton reproduces the original's shape/size (#278).
-export const LoadingOverlay: Story = {
-  render: () => (
+function LoadingOverlayStory() {
+  return (
     <View width="100%" height="100%" position="relative">
       <HomePage
         footer={eciperayFooterFixture}
@@ -155,7 +145,12 @@ export const LoadingOverlay: Story = {
         />
       </View>
     </View>
-  ),
+  );
+}
+
+// The overlay verifies the skeleton reproduces the original's shape/size (#278).
+export const LoadingOverlay: Story = {
+  render: () => <LoadingOverlayStory />,
 };
 
 /**
