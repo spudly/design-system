@@ -64,6 +64,17 @@ const eciperayNav: AppShellPageNavItem[] = [
 
 const labelOnlyNav: AppShellPageNavItem[] = eciperayNav.map(({ kind: _kind, ...item }) => item);
 
+const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
+  {
+    id: "sign-out",
+    label: "Sign out",
+    icon: "signOut" as const,
+    onPress: () => {
+      /* noop */
+    },
+  },
+];
+
 /**
  * Shared shell rendering for the stories (#979 tranche 2):
  * every story renders the same brand/nav/footer chrome; only
