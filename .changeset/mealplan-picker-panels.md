@@ -1,0 +1,5 @@
+---
+"@spudly/ui": minor
+---
+
+MealPlanDetailPage now renders the meal-plan entry and move picker panels and the "Move to day…" trigger itself (#1062): pass an `entryPicker` or `movePicker` view-model (title, options, selected value, search text + `onSearchChange`, empty / searching copy, `onSelect`, `onClose`) and the page renders its internal picker panel at the bottom of the page; pass `moveTrigger` (`onPress`, optional label / accessible name) and the page renders the trigger at the top of the Entries section. The new page-level types are `MealPlanDetailPagePicker`, `MealPlanDetailPagePickerOption`, and `MealPlanDetailPageMoveTrigger`, exported with the page. The picker panel and move trigger widgets stay internal — no new package-root exports — so hosts keep picker state, search, and the add / move logic and supply data and callbacks only, with no styling props. Omit the props (or pass null) and the page renders exactly as before. This is the surface that lets Eciperay's meal-plan detail hosts delete their Tamagui-composed picker panels and trigger (eciperay #811).

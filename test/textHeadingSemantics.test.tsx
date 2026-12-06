@@ -62,7 +62,11 @@ void test("Text defaults heading variants to the header role with a level (#256)
 });
 void test("the translator passes aria-level on web and drops it on native (#256)", () => {
   const source = readCode("src/widgets/accessibility.ts");
-  assert.match(source, /"aria-level": ariaLevel/, "web path must forward aria-level");
+  assert.match(
+    source,
+    /setTranslated\(translated, "aria-level", input\["aria-level"\]\)/,
+    "web path must forward aria-level",
+  );
   assert.match(
     source,
     /key !== "aria-level"/,

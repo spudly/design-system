@@ -149,13 +149,19 @@ export type CatalogPagination = {
   onScrollSignal: () => void;
 };
 
-export function useCatalogPagination({
-  onLoadMore,
-  isFetchingNextPage = false,
-  itemCount,
-  canPaginate = true,
-  endReachedThreshold = 0.4,
-}: CatalogPaginationOptions): CatalogPagination {
+type BooleanRef = { current: boolean };
+type NumberRef = { current: number };
+type CountRef = { current: number | null };
+type LoadMoreRef = { current: (() => void) | undefined };
+
+type PaginationRefs = {
+  endReachedRef: BooleanRef; wasFetchingRef: BooleanRef; countAtFetchStartRef: CountRef;
+  completionClaimedRef: BooleanRef; paginationArmedRef: BooleanRef;
+  visibleLengthRef: NumberRef; contentLengthRef: NumberRef;
+  suppressedEndRef: BooleanRef; onLoadMoreRef: LoadMoreRef;
+};
+
+function usePaginationRefs(onLoadMore: CatalogPaginationOptions["onLoadMore"]): PaginationRefs {
   // Whether the viewport is currently at the list's end:
   // latched by the end-reached handler, kept current by the
   // scroll handler, cleared when a fetch completes having
@@ -187,136 +193,166 @@ export function useCatalogPagination({
   // the list's sentinel may not fire again for the content
   // length it already reported.
   const suppressedEndRef = useRef(false);
-  // The armed end-reached fire, shared by the live handler and
-  // the layout-arming re-evaluation of a suppressed signal:
-  // latch the end, claim an unprocessed completion (the web
-  // sentinel's recheck), and request the continuation only
-  // when no fetch is in flight.
-  const fireEndReached = () => {
-    endReachedRef.current = true;
-    if (wasFetchingRef.current && !isFetchingNextPage) {
-      completionClaimedRef.current = true;
-    }
-    if (!isFetchingNextPage) {
-      onLoadMore?.();
-    }
-  };
-  const armIfContentExceedsVisible = () => {
-    if (visibleLengthRef.current <= 0 || contentLengthRef.current <= visibleLengthRef.current) {
-      return;
-    }
-    paginationArmedRef.current = true;
-    if (
-      suppressedEndRef.current &&
-      canPaginate &&
-      onLoadMore &&
-      contentLengthRef.current - visibleLengthRef.current <=
-        endReachedThreshold * visibleLengthRef.current
-    ) {
-      suppressedEndRef.current = false;
-      fireEndReached();
-    }
-  };
   // The latest host callback, read by the re-arm effect so the
   // effect itself never has to subscribe to callback identity.
   // Written inside the effect, never during render: a discarded
   // render must not leak its callback into a committed effect.
   const onLoadMoreRef = useRef(onLoadMore);
+  return {
+    endReachedRef, wasFetchingRef, countAtFetchStartRef, completionClaimedRef,
+    paginationArmedRef, visibleLengthRef, contentLengthRef, suppressedEndRef, onLoadMoreRef,
+  };
+}
 
-  // Fetch-completion re-arm (pattern part 3). Runs after every
-  // render; the refs make it act only on the true-to-false edge
-  // of isFetchingNextPage, exactly once per completed fetch.
-  useEffect(() => {
-    onLoadMoreRef.current = onLoadMore;
-    if (isFetchingNextPage) {
-      if (!wasFetchingRef.current) {
-        countAtFetchStartRef.current = itemCount;
-      }
-    } else if (wasFetchingRef.current) {
-      const countAtFetchStart = countAtFetchStartRef.current;
-      countAtFetchStartRef.current = null;
-      const completionClaimed = completionClaimedRef.current;
-      completionClaimedRef.current = false;
-      if (countAtFetchStart !== null && itemCount !== countAtFetchStart) {
-        // The page added (or removed) rows: the list's content
-        // length changed, its end-reached signal re-arms on its
-        // own, and the latch's work is done.
-        endReachedRef.current = false;
-      } else if (
-        !completionClaimed &&
-        canPaginate &&
-        endReachedRef.current &&
-        countAtFetchStart !== null
-      ) {
-        // The page added no new visible rows and the viewport
-        // is still at the end: re-evaluate the continuation
-        // instead of waiting for a scroll-away that the list's
-        // sentinel would need to fire again.
-        onLoadMoreRef.current?.();
-      }
+type FireArgs = { refs: PaginationRefs; isFetchingNextPage: boolean; onLoadMore: CatalogPaginationOptions["onLoadMore"] };
+
+// The armed end-reached fire, shared by the live handler and
+// the layout-arming re-evaluation of a suppressed signal:
+// latch the end, claim an unprocessed completion (the web
+// sentinel's recheck), and request the continuation only
+// when no fetch is in flight.
+function fireEndReached({ refs, isFetchingNextPage, onLoadMore }: FireArgs) {
+  refs.endReachedRef.current = true;
+  if (refs.wasFetchingRef.current && !isFetchingNextPage) { refs.completionClaimedRef.current = true; }
+  if (!isFetchingNextPage) { onLoadMore?.(); }
+}
+
+type ArmArgs = FireArgs & { canPaginate: boolean; endReachedThreshold: number };
+
+function armIfContentExceedsVisible(args: ArmArgs) {
+  const { refs, canPaginate, onLoadMore, endReachedThreshold } = args;
+  if (refs.visibleLengthRef.current <= 0 || refs.contentLengthRef.current <= refs.visibleLengthRef.current) { return; }
+  refs.paginationArmedRef.current = true;
+  if (
+    refs.suppressedEndRef.current &&
+    canPaginate &&
+    onLoadMore &&
+    refs.contentLengthRef.current - refs.visibleLengthRef.current <=
+      endReachedThreshold * refs.visibleLengthRef.current
+  ) {
+    refs.suppressedEndRef.current = false;
+    fireEndReached(args);
+  }
+}
+
+type CompletionArgs = {
+  refs: PaginationRefs; onLoadMore: CatalogPaginationOptions["onLoadMore"];
+  isFetchingNextPage: boolean; itemCount: number; canPaginate: boolean;
+};
+
+function processFetchCompletion(args: CompletionArgs) {
+  const { refs, isFetchingNextPage, itemCount, canPaginate } = args;
+  refs.onLoadMoreRef.current = args.onLoadMore;
+  if (isFetchingNextPage) {
+    if (!refs.wasFetchingRef.current) { refs.countAtFetchStartRef.current = itemCount; }
+  } else if (refs.wasFetchingRef.current) {
+    const countAtFetchStart = refs.countAtFetchStartRef.current;
+    refs.countAtFetchStartRef.current = null;
+    const completionClaimed = refs.completionClaimedRef.current;
+    refs.completionClaimedRef.current = false;
+    if (countAtFetchStart !== null && itemCount !== countAtFetchStart) {
+      // The page added (or removed) rows: the list's content
+      // length changed, its end-reached signal re-arms on its
+      // own, and the latch's work is done.
+      refs.endReachedRef.current = false;
+    } else if (!completionClaimed && canPaginate && refs.endReachedRef.current && countAtFetchStart !== null) {
+      // The page added no new visible rows and the viewport
+      // is still at the end: re-evaluate the continuation
+      // instead of waiting for a scroll-away that the list's
+      // sentinel would need to fire again.
+      refs.onLoadMoreRef.current?.();
     }
-    wasFetchingRef.current = isFetchingNextPage;
-  });
+  }
+  refs.wasFetchingRef.current = isFetchingNextPage;
+}
 
-  const handleEndReached = () => {
-    if (!paginationArmedRef.current) {
+// Fetch-completion re-arm (pattern part 3). Runs after every
+// render; the refs make it act only on the true-to-false edge
+// of isFetchingNextPage, exactly once per completed fetch.
+function useFetchCompletionRearm(args: CompletionArgs) {
+  useEffect(() => {
+    processFetchCompletion(args);
+  });
+}
+
+function makeEndReachedHandler(args: FireArgs) {
+  const { refs } = args;
+  return () => {
+    if (!refs.paginationArmedRef.current) {
       // Swallowed by the initial-fire guard (#570) — but
       // remembered: if a later layout signal arms pagination,
       // armIfContentExceedsVisible re-evaluates this signal,
       // because the list's sentinel may not fire again for
       // the content length it already reported.
-      suppressedEndRef.current = true;
+      refs.suppressedEndRef.current = true;
       return;
     }
-    suppressedEndRef.current = false;
+    refs.suppressedEndRef.current = false;
     // A fetch completed on this commit and the re-arm effect
     // above has not processed the completion yet (the web
     // sentinel's recheck runs first, as a child effect): this
     // fire IS the post-completion recheck, so the shared fire
     // claims the completion — the re-arm stands down and the
     // continuation is requested exactly once.
-    fireEndReached();
+    fireEndReached(args);
   };
+}
 
-  // The live at-end latch: recomputed from the scroll metrics
-  // on every scroll event, with the same distance test the
-  // list's own end-reached signal applies (distance from the
-  // end within the threshold fraction of the visible length).
-  // A ref write only — scrolling never re-renders the page.
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+// The live at-end latch: recomputed from the scroll metrics
+// on every scroll event, with the same distance test the
+// list's own end-reached signal applies (distance from the
+// end within the threshold fraction of the visible length).
+// A ref write only — scrolling never re-renders the page.
+function makeScrollHandler(refs: PaginationRefs, endReachedThreshold: number) {
+  return (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     if (contentOffset.y > 0 || contentSize.height > layoutMeasurement.height) {
-      paginationArmedRef.current = true;
+      refs.paginationArmedRef.current = true;
     }
     const distanceFromEnd = contentSize.height - contentOffset.y - layoutMeasurement.height;
-    endReachedRef.current = distanceFromEnd <= endReachedThreshold * layoutMeasurement.height;
+    refs.endReachedRef.current = distanceFromEnd <= endReachedThreshold * layoutMeasurement.height;
   };
+}
 
-  // Layout signals for the initial-fire guard (#570): the
-  // list's visible length and content length, each arming
-  // pagination once laid-out content exceeds the viewport.
-  const handleLayout = (event: LayoutChangeEvent) => {
-    visibleLengthRef.current = event.nativeEvent.layout.height;
-    armIfContentExceedsVisible();
+// Layout signals for the initial-fire guard (#570): the
+// list's visible length and content length, each arming
+// pagination once laid-out content exceeds the viewport.
+function makeLayoutHandler(args: ArmArgs) {
+  return (event: LayoutChangeEvent) => {
+    args.refs.visibleLengthRef.current = event.nativeEvent.layout.height;
+    armIfContentExceedsVisible(args);
   };
+}
 
-  const handleContentSizeChange = (_width: number, height: number) => {
-    contentLengthRef.current = height;
-    armIfContentExceedsVisible();
+function makeContentSizeChangeHandler(args: ArmArgs) {
+  return (_width: number, height: number) => {
+    args.refs.contentLengthRef.current = height;
+    armIfContentExceedsVisible(args);
   };
+}
 
-  // A real scroll reported without native metrics (the web
-  // sentinel's window scroll) arms pagination (#570).
-  const handleScrollSignal = () => {
-    paginationArmedRef.current = true;
-  };
+// A real scroll reported without native metrics (the web
+// sentinel's window scroll) arms pagination (#570).
+function makeScrollSignalHandler(refs: PaginationRefs) {
+  return () => { refs.paginationArmedRef.current = true; };
+}
 
+export function useCatalogPagination({
+  onLoadMore,
+  isFetchingNextPage = false,
+  itemCount,
+  canPaginate = true,
+  endReachedThreshold = 0.4,
+}: CatalogPaginationOptions): CatalogPagination {
+  const refs = usePaginationRefs(onLoadMore);
+  useFetchCompletionRearm({ refs, onLoadMore, isFetchingNextPage, itemCount, canPaginate });
+  const armArgs: ArmArgs = { refs, isFetchingNextPage, onLoadMore, canPaginate, endReachedThreshold };
   return {
-    onEndReached: canPaginate && onLoadMore ? handleEndReached : undefined,
-    onScroll: handleScroll,
+    onEndReached: canPaginate && onLoadMore ? makeEndReachedHandler(armArgs) : undefined,
+    onScroll: makeScrollHandler(refs, endReachedThreshold),
     onEndReachedThreshold: endReachedThreshold,
-    onLayout: handleLayout,
-    onContentSizeChange: handleContentSizeChange,
-    onScrollSignal: handleScrollSignal,
+    onLayout: makeLayoutHandler(armArgs),
+    onContentSizeChange: makeContentSizeChangeHandler(armArgs),
+    onScrollSignal: makeScrollSignalHandler(refs),
   };
 }

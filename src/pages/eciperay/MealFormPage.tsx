@@ -201,6 +201,76 @@ function FieldSkeleton() {
   );
 }
 
+function MealIngredientEntry({
+  ingredient,
+  index,
+  onIngredientChange,
+  onRemoveIngredient,
+}: {
+  ingredient: MealFormPageIngredient;
+  index: number;
+  onIngredientChange: (ingredientId: string, patch: MealFormPageIngredientPatch) => void;
+  onRemoveIngredient?: ((ingredientId: string) => void) | undefined;
+}) {
+  const entryLabel = ingredient.name.trim() || `Ingredient ${index + 1}`;
+  return (
+    <Col gap="m">
+      <Text variant="subheading">{entryLabel}</Text>
+      <TextField
+        label={`${entryLabel} — Name`}
+        value={ingredient.name}
+        onChangeText={(value) => {
+          onIngredientChange(ingredient.id, { name: value });
+        }}
+        placeholder="Ingredient name"
+      />
+      <TextField
+        label={`${entryLabel} — Quantity`}
+        value={ingredient.quantity}
+        onChangeText={(value) => {
+          onIngredientChange(ingredient.id, { quantity: value });
+        }}
+        placeholder="Quantity"
+      />
+      <TextField
+        label={`${entryLabel} — Unit`}
+        value={ingredient.unit}
+        onChangeText={(value) => {
+          onIngredientChange(ingredient.id, { unit: value });
+        }}
+        placeholder="Unit (e.g. cups)"
+      />
+      <TextField
+        label={`${entryLabel} — Servings`}
+        value={ingredient.servings}
+        onChangeText={(value) => {
+          onIngredientChange(ingredient.id, { servings: value });
+        }}
+        placeholder="Servings this entry covers"
+      />
+      <TextField
+        label={`${entryLabel} — Servings to eat`}
+        value={ingredient.servingsToEat}
+        onChangeText={(value) => {
+          onIngredientChange(ingredient.id, { servingsToEat: value });
+        }}
+        placeholder="Servings to eat this entry covers"
+      />
+      {onRemoveIngredient ? (
+        <Button
+          variant="secondary"
+          accessibilityLabel={`Remove ${entryLabel}`}
+          onPress={() => {
+            onRemoveIngredient(ingredient.id);
+          }}
+        >
+          Remove ingredient
+        </Button>
+      ) : null}
+    </Col>
+  );
+}
+
 export function MealFormPage({
   title,
   onTitleChange,
@@ -308,65 +378,15 @@ export function MealFormPage({
         {onAddIngredient && onIngredientChange ? (
           <LabeledGroup label="Ingredients">
             <Col gap="m">
-              {ingredients.map((ingredient, index) => {
-                const entryLabel = ingredient.name.trim() || `Ingredient ${index + 1}`;
-                return (
-                  <Col gap="m" key={ingredient.id}>
-                    <Text variant="subheading">{entryLabel}</Text>
-                    <TextField
-                      label={`${entryLabel} — Name`}
-                      value={ingredient.name}
-                      onChangeText={(value) => {
-                        onIngredientChange(ingredient.id, { name: value });
-                      }}
-                      placeholder="Ingredient name"
-                    />
-                    <TextField
-                      label={`${entryLabel} — Quantity`}
-                      value={ingredient.quantity}
-                      onChangeText={(value) => {
-                        onIngredientChange(ingredient.id, { quantity: value });
-                      }}
-                      placeholder="Quantity"
-                    />
-                    <TextField
-                      label={`${entryLabel} — Unit`}
-                      value={ingredient.unit}
-                      onChangeText={(value) => {
-                        onIngredientChange(ingredient.id, { unit: value });
-                      }}
-                      placeholder="Unit (e.g. cups)"
-                    />
-                    <TextField
-                      label={`${entryLabel} — Servings`}
-                      value={ingredient.servings}
-                      onChangeText={(value) => {
-                        onIngredientChange(ingredient.id, { servings: value });
-                      }}
-                      placeholder="Servings this entry covers"
-                    />
-                    <TextField
-                      label={`${entryLabel} — Servings to eat`}
-                      value={ingredient.servingsToEat}
-                      onChangeText={(value) => {
-                        onIngredientChange(ingredient.id, { servingsToEat: value });
-                      }}
-                      placeholder="Servings to eat this entry covers"
-                    />
-                    {onRemoveIngredient ? (
-                      <Button
-                        variant="secondary"
-                        accessibilityLabel={`Remove ${entryLabel}`}
-                        onPress={() => {
-                          onRemoveIngredient(ingredient.id);
-                        }}
-                      >
-                        Remove ingredient
-                      </Button>
-                    ) : null}
-                  </Col>
-                );
-              })}
+              {ingredients.map((ingredient, index) => (
+                <MealIngredientEntry
+                  key={ingredient.id}
+                  ingredient={ingredient}
+                  index={index}
+                  onIngredientChange={onIngredientChange}
+                  onRemoveIngredient={onRemoveIngredient}
+                />
+              ))}
               <Button
                 variant="secondary"
                 accessibilityLabel="Add ingredient"

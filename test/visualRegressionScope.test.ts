@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 // Tests for the affected-stories scoping of issue #114
-// (tools/visualRegression/scope.mjs + storyGraph.mjs): story-id
+// (tools/visualRegression/scope.ts + storyGraph.ts): story-id
 // derivation, CSF story-file parsing, the changed-file -> story-set
 // mapper over a synthetic import graph, the full-run fallback
 // triggers, and a real-repo invariant pinning the derived capture
@@ -19,8 +19,8 @@ import { readRepoFile } from "./sourceRead.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// The tools/visualRegression modules are plain .mjs with no type
-// declarations, so the dynamic imports are typed here from the
+// The tools/visualRegression modules are loaded by path at
+// runtime, so the dynamic imports are typed here from the
 // modules' actual exports (signatures verified against the sources).
 type ParsedStoryFile = { title: string | null; storyExports: string[] };
 type StoryGraphModule = {
@@ -70,10 +70,10 @@ type BaselineResolverModule = {
 };
 
 const { sanitizeStoryPart, storyId, storyNameFromExport, parseStoryFile } = (await import(
-  join(repoRoot, "tools/visualRegression/storyGraph.mjs")
+  join(repoRoot, "tools/visualRegression/storyGraph.ts")
 )) as unknown as StoryGraphModule;
 const { computeScope, isFallbackPath } = (await import(
-  join(repoRoot, "tools/visualRegression/scope.mjs")
+  join(repoRoot, "tools/visualRegression/scope.ts")
 )) as unknown as ScopeModule;
 const {
   buildCoverageRows,
@@ -82,10 +82,10 @@ const {
   renderCoverageTable,
   themeOfStory,
 } = (await import(
-  join(repoRoot, "tools/visualRegression/coverageListing.mjs")
+  join(repoRoot, "tools/visualRegression/coverageListing.ts")
 )) as unknown as CoverageListingModule;
 const { baselineRelPath, listCommittedBaselines, parseBaselineFileName } = (await import(
-  join(repoRoot, "tools/visualRegression/baselineResolver.mjs")
+  join(repoRoot, "tools/visualRegression/baselineResolver.ts")
 )) as unknown as BaselineResolverModule;
 
 void test("story id derivation mirrors Storybook's sanitize + startCase", () => {
@@ -200,7 +200,7 @@ void test("fallback: shared/harness paths force the full set", () => {
     "src/tokens/spacing.ts",
     "src/themes/eciperay.ts",
     "src/tamagui.config.ts",
-    "tools/visualRegression/run.mjs",
+    "tools/visualRegression/run.ts",
     "apps/storybook/App.tsx",
     ".github/workflows/ci.yml",
     "package.json",
@@ -291,7 +291,7 @@ void test("colocated baselines resolve through the story index (#530)", () => {
 });
 
 void test("isFallbackPath classifies the guardrail list", () => {
-  assert.equal(isFallbackPath("tools/visualRegression/scope.mjs"), true);
+  assert.equal(isFallbackPath("tools/visualRegression/scope.ts"), true);
   assert.equal(isFallbackPath("src/widgets/actions/Button.tsx"), false);
   assert.equal(isFallbackPath("metro.config.js"), true);
   assert.equal(isFallbackPath("README.md"), false);
@@ -299,7 +299,7 @@ void test("isFallbackPath classifies the guardrail list", () => {
 
 // Helpers for the real-repo completeness gate below (issue #128),
 // at module scope per the repo lint rules. The coverage-listing
-// derivation itself lives in tools/visualRegression/coverageListing.mjs
+// derivation itself lives in tools/visualRegression/coverageListing.ts
 // (issue #284) — the listing assertion below is a pure verification
 // that the committed table matches what the generator derives from
 // the capture set and the baseline files on disk.
@@ -384,7 +384,7 @@ void test("real repo: derived capture set matches the committed baselines", () =
   // LandingPage story (+1 standard)). (Component stories are not
   // in the capture set — STANDARD_PREFIXES covers Pages only; the
   // #119 tranches' component stories are Chromatic-covered.)
-  const EXPECTED_LIGHT_STORY_COUNT = 245; // +3: #1068 added the RecipeDetailPage PendingImageWide / PendingImageSquare / PendingImageArrived stories, on top of 242 // +2: #1046 added the AppShellPage WithFeedbackBubble / WithFeedbackBubbleOpen stories, on top of 240 // +1: #1016 added the MealPlanDetailPage UndoNotice story, on top of 239 // +5: #1001 added the five AdminDataQualityPage stories (WithRows / EditingProvenance / FailingActions / Loading / Empty), on top of 234 // +1: #984 added the RecipesPage WithPageTitle story (+1 narrow too — every RecipesPage story carries the narrow variant), on top of 233 // +1: #996 added the ImportImagePage Loading story, on top of 232 // +2 net: #974 added the AppShellPage ContextualHeader / ContextualHeaderFavorited and RecipeDetailPage GuestInSlimBarShell stories (+3) and removed the RecipeDetailPage SignedInClonePending story (-1, its committed baseline deleted with it), on top of 230 // +1: #982 added the CookingModePage SwipeNavigation story, on top of 229 // +1: #987 added the ProfilePage LoadError story, on top of 228 // −2: the #973 rework removed the RecipesPage FilterChooserOpen / WithFiltersAdded stories with the CatalogFiltersBar (their committed baselines are deleted with them), on top of 230 // +1: #964 added the EditVersionPage WithEditName story and +1: #965 added the MealPlanDetailPage DragAndDrop story, on top of 228 (+1: #956 added the ImportTextPage Preloaded story, on top of 227 (+4: #954 added the MealPlanDetailPage MonthView / MonthViewSparse / MonthViewOverflow / MonthViewDropTarget stories and +3: #957 added the ImportReviewPage WithProvenance / WithProvenanceTypeNoValue / WithProvenanceCookbookValue stories, on top of 220 (+1: #948 added the RecipeDetailPage WithWarnings story, on top of 219 (+3: #945 added the RecipeDetailPage AttributionWithLink / AttributionTextOnly / SignedOutAttribution stories, on top of 216 (+1: #941 added the MealPlanDetailPage WeekViewTruncated story, on top of 215 (+2 net: #936 removed the RecipeDetailPage ActivationConfirmationOpen story (-1) and added VersionsHistory / RestoreConfirmationOpen / VersionsHistoryReadOnly (+3), on top of 213 (+1: the #933 AppShellPage WithTabBar story, on top of 212 (+1: the #930 HomePage WithCookLogForm story, on top of 211 (+3: the #919 per-step ingredients stories (CookingModePage PerStepIngredients + StepPanelHidden, MealCookingModePage WithStepIngredients) on top of 208 (+1: the AiSessionPage Loading story, #874 tranche 6, and +1: the MealFormPage Loading story, #874 tranche 7; 206: +1 MealPlanFormPage Loading story, #874 tranche 5; 205: +1 ProfilePage Loading story, #874 tranche 2)
+  const EXPECTED_LIGHT_STORY_COUNT = 248; // +3: #1068 added the RecipeDetailPage PendingImageWide / PendingImageSquare / PendingImageArrived stories, on top of 245 // +3: #1062 added the MealPlanDetailPage EntryPicker / MovePicker / MoveTrigger stories, on top of 242 // +2: #1046 added the AppShellPage WithFeedbackBubble / WithFeedbackBubbleOpen stories, on top of 240 // +1: #1016 added the MealPlanDetailPage UndoNotice story, on top of 239 // +5: #1001 added the five AdminDataQualityPage stories (WithRows / EditingProvenance / FailingActions / Loading / Empty), on top of 234 // +1: #984 added the RecipesPage WithPageTitle story (+1 narrow too — every RecipesPage story carries the narrow variant), on top of 233 // +1: #996 added the ImportImagePage Loading story, on top of 232 // +2 net: #974 added the AppShellPage ContextualHeader / ContextualHeaderFavorited and RecipeDetailPage GuestInSlimBarShell stories (+3) and removed the RecipeDetailPage SignedInClonePending story (-1, its committed baseline deleted with it), on top of 230 // +1: #982 added the CookingModePage SwipeNavigation story, on top of 229 // +1: #987 added the ProfilePage LoadError story, on top of 228 // −2: the #973 rework removed the RecipesPage FilterChooserOpen / WithFiltersAdded stories with the CatalogFiltersBar (their committed baselines are deleted with them), on top of 230 // +1: #964 added the EditVersionPage WithEditName story and +1: #965 added the MealPlanDetailPage DragAndDrop story, on top of 228 (+1: #956 added the ImportTextPage Preloaded story, on top of 227 (+4: #954 added the MealPlanDetailPage MonthView / MonthViewSparse / MonthViewOverflow / MonthViewDropTarget stories and +3: #957 added the ImportReviewPage WithProvenance / WithProvenanceTypeNoValue / WithProvenanceCookbookValue stories, on top of 220 (+1: #948 added the RecipeDetailPage WithWarnings story, on top of 219 (+3: #945 added the RecipeDetailPage AttributionWithLink / AttributionTextOnly / SignedOutAttribution stories, on top of 216 (+1: #941 added the MealPlanDetailPage WeekViewTruncated story, on top of 215 (+2 net: #936 removed the RecipeDetailPage ActivationConfirmationOpen story (-1) and added VersionsHistory / RestoreConfirmationOpen / VersionsHistoryReadOnly (+3), on top of 213 (+1: the #933 AppShellPage WithTabBar story, on top of 212 (+1: the #930 HomePage WithCookLogForm story, on top of 211 (+3: the #919 per-step ingredients stories (CookingModePage PerStepIngredients + StepPanelHidden, MealCookingModePage WithStepIngredients) on top of 208 (+1: the AiSessionPage Loading story, #874 tranche 6, and +1: the MealFormPage Loading story, #874 tranche 7; 206: +1 MealPlanFormPage Loading story, #874 tranche 5; 205: +1 ProfilePage Loading story, #874 tranche 2)
 
   // the standard set grew by the eight B3a recipe-form stories,
   // #124, the sixteen B3b meals/shopping stories, #125, the
@@ -559,6 +559,6 @@ void test("real repo: derived capture set matches the committed baselines", () =
   assert.equal(
     docs,
     generateCoverageDocs(repoRoot, docs),
-    "docs coverage listing matches the generated table (run tools/visualRegression/coverageListing.mjs)",
+    "docs coverage listing matches the generated table (run tools/visualRegression/coverageListing.ts)",
   );
 });

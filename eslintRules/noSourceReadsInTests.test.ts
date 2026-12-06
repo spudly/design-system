@@ -14,7 +14,7 @@ import { test } from "node:test";
 
 import { Linter } from "eslint";
 
-import plugin from "./noSourceReadsInTests.mjs";
+import plugin from "./noSourceReadsInTests.js";
 
 const linter = new Linter();
 

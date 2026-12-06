@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the content widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
@@ -45,8 +46,8 @@ const noop = () => { /* noop */ };
 /** A browse page: section headings over discovery cards and
  * action rows — the catalog surface where the card family's
  * padding, radii, and subtitle rhythm compare directly. */
-export const BrowsePage: Story = {
-  render: () => (
+function BrowsePageStory() {
+  return (
     <YStack maxWidth={430} gap={16}>
       <SectionHeading icon="list">Fresh this week</SectionHeading>
       <DiscoveryCard
@@ -79,14 +80,18 @@ export const BrowsePage: Story = {
         onActionPress={noop}
       />
     </YStack>
-  ),
+  );
+}
+
+export const BrowsePage: Story = {
+  render: () => <BrowsePageStory />,
 };
 
 /** The card and panel family side by side: option cards, a preview
  * card, section cards in their variants, a message card, a chat
  * transcript, a created-secret panel, and an overlay text panel. */
-export const CardsAndPanels: Story = {
-  render: () => (
+function CardsAndPanelsStory() {
+  return (
     <YStack maxWidth={480} gap={16}>
       <OptionCard
         title="Manual entry"
@@ -137,7 +142,11 @@ export const CardsAndPanels: Story = {
         <OverlayTextPanel heading="Panel heading" lines={["First line", "Second line"]} />
       </YStack>
     </YStack>
-  ),
+  );
+}
+
+export const CardsAndPanels: Story = {
+  render: () => <CardsAndPanelsStory />,
 };
 
 /** Empty-state and closing content: centered text over a dashed

@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { Linter } from "eslint";
 import { createJiti } from "jiti";
 
-import plugin from "./noPageStyling.mjs";
+import plugin from "./noPageStyling.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const linter = new Linter();

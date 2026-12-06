@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/pages/memorize, so the test-colocation rule's companion scan reports the MemorizePages aggregate story and its VR snapshots against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in MemorizePages.stories.tsx */
 import { BigFooterShell, type BigFooterData, type BigFooterShellHeader } from "../../widgets/content/BigFooter.js";
 import { BackLink } from "../../widgets/actions/BackLink.js";
 import { BlankWord } from "../../widgets/data/BlankWord.js";

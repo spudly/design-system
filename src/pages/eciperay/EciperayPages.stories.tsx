@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- aggregate page-collection story (#44, docs/storybooks.md): composed overview demos spanning every Eciperay page, so no single sibling page module is its subject; each page additionally has its own colocated stories, and this file's VR snapshots are named from it */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";

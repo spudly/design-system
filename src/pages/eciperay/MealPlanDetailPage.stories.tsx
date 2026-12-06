@@ -10,6 +10,7 @@ import {
   type MealPlanDetailPageEntry,
   type MealPlanDetailPageMonthView,
   type MealPlanDetailPageNutritionGoals,
+  type MealPlanDetailPagePickerOption,
   type MealPlanDetailPageWeeklyTotals,
 } from "./MealPlanDetailPage.js";
 
@@ -201,11 +202,8 @@ export const WeekView: Story = {
   ),
 };
 
-export const WeekViewTruncated: Story = {
-  // Tranche 2 (#941): Monday carries six entries — the grid
-  // column shows the DS-fixed limit and a "+2 more" line — and
-  // Wednesday is the active drop target.
-  render: () => (
+function WeekViewTruncatedStory() {
+  return (
     <>
       <MealPlanDetailPage
         state="ready"
@@ -233,7 +231,14 @@ export const WeekViewTruncated: Story = {
         }}
       />
     </>
-  ),
+  );
+}
+
+export const WeekViewTruncated: Story = {
+  // Tranche 2 (#941): Monday carries six entries — the grid
+  // column shows the DS-fixed limit and a "+2 more" line — and
+  // Wednesday is the active drop target.
+  render: () => <WeekViewTruncatedStory />,
 };
 
 export const NonSevenDay: Story = {
@@ -254,10 +259,8 @@ export const NonSevenDay: Story = {
   ),
 };
 
-export const EmptyDay: Story = {
-  // A supplied day with no entries still gets its column, with
-  // its empty-state line and the totals rows the host passed.
-  render: () => (
+function EmptyDayStory() {
+  return (
     <>
       <MealPlanDetailPage
         state="ready"
@@ -292,7 +295,13 @@ export const EmptyDay: Story = {
         }}
       />
     </>
-  ),
+  );
+}
+
+export const EmptyDay: Story = {
+  // A supplied day with no entries still gets its column, with
+  // its empty-state line and the totals rows the host passed.
+  render: () => <EmptyDayStory />,
 };
 
 export const Empty: Story = {
@@ -346,6 +355,110 @@ export const UndoNotice: Story = {
         onDismiss={() => {
           /* noop */
         }}
+      />
+    </>
+  ),
+};
+
+const pickerNoop = () => {
+  /* noop */
+};
+
+// The entry picker's search results for "chicken", as the
+// host's search would hand them to the page.
+const entryPickerOptions: MealPlanDetailPagePickerOption[] = [
+  ["recipe:grilled-chicken", "Grilled chicken with roasted vegetables"],
+  ["recipe:tikka-masala", "Chicken tikka masala"],
+].map(([id, label]) => ({
+  id: id ?? "",
+  prefix: "Recipe · ",
+  label: label ?? "",
+  accessibilityLabel: `Add ${label ?? ""}`,
+}));
+
+// The move picker's day step for "Grilled chicken": Tuesday
+// is its current day (disabled, suffixed), Friday the host's
+// tracked selection.
+const movePickerOptions: MealPlanDetailPagePickerOption[] = ["Monday", "Tuesday", "Friday"].map(
+  (day) => ({
+    id: `day:${day}`,
+    label: day,
+    accessibilityLabel: `Move Grilled chicken to ${day}`,
+    ...(day === "Tuesday" ? { suffix: " (current day)", disabled: true } : {}),
+  }),
+);
+
+export const EntryPicker: Story = {
+  // The #1062 entry picker: the host supplies the picker
+  // view-model (here in answer to an "Add recipe" action on
+  // Friday) and the page renders its internal picker panel —
+  // search field over the option rows — at the bottom of the
+  // page. Handlers are no-ops here; the host runs the search
+  // and performs the add.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        weekView={{ days: weekDays }}
+        entryPicker={{
+          title: "Add a recipe to Friday",
+          searchText: "chicken",
+          onSearchChange: pickerNoop,
+          searchPlaceholder: "Search recipes…",
+          searchAccessibilityLabel: "Search recipes to add",
+          options: entryPickerOptions,
+          onSelect: pickerNoop,
+          onClose: pickerNoop,
+          closeAccessibilityLabel: "Cancel adding",
+        }}
+      />
+    </>
+  ),
+};
+
+export const MovePicker: Story = {
+  // The #1062 move picker, second step: the trigger below
+  // opened the picker, the host picked "Grilled chicken" in
+  // the first step, and the panel now lists the plan's days —
+  // the entry's current day disabled, Friday selected. The
+  // two-step state is the host's; the page only renders the
+  // step it is given.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        weekView={{ days: weekDays }}
+        moveTrigger={{ onPress: pickerNoop }}
+        movePicker={{
+          title: "Move “Grilled chicken” to…",
+          options: movePickerOptions,
+          selectedValue: "day:Friday",
+          onSelect: pickerNoop,
+          onClose: pickerNoop,
+          closeAccessibilityLabel: "Cancel moving",
+        }}
+      />
+    </>
+  ),
+};
+
+export const MoveTrigger: Story = {
+  // The #1062 move trigger alone: supplying `moveTrigger`
+  // renders the "Move to day…" trigger at the top of the
+  // Entries section; its press is the host's cue to supply
+  // `movePicker` (the MovePicker story). Every other story
+  // omits it — no trigger renders.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        footer={eciperayFooterFixture}
+        {...weekPlanProps}
+        entries={detailEntries}
+        moveTrigger={{ onPress: pickerNoop }}
       />
     </>
   ),
@@ -657,17 +770,8 @@ export const MonthViewOverflow: Story = {
   ),
 };
 
-export const DragAndDrop: Story = {
-  // Tranche 4 of eciperay #646 (DS #965): the drag-and-drop
-  // render props. Every entry and meal member renders its
-  // drag handle through the host wrappers below (inert View
-  // wrappers around the DS grip — the host's real activators
-  // carry its drag behavior), every day column and entry is
-  // wrapped in the host's droppable wrapper, Monday is the
-  // active day drop target, and the first entry is the active
-  // entry drop target. The wrappers here are inert: no drag
-  // library enters the DS.
-  render: () => (
+function DragAndDropStory() {
+  return (
     <>
       <MealPlanDetailPage
         {...weekShellProps}
@@ -702,7 +806,20 @@ export const DragAndDrop: Story = {
         renderEntryDropTarget={(_entry, children) => <View>{children}</View>}
       />
     </>
-  ),
+  );
+}
+
+export const DragAndDrop: Story = {
+  // Tranche 4 of eciperay #646 (DS #965): the drag-and-drop
+  // render props. Every entry and meal member renders its
+  // drag handle through the host wrappers below (inert View
+  // wrappers around the DS grip — the host's real activators
+  // carry its drag behavior), every day column and entry is
+  // wrapped in the host's droppable wrapper, Monday is the
+  // active day drop target, and the first entry is the active
+  // entry drop target. The wrappers here are inert: no drag
+  // library enters the DS.
+  render: () => <DragAndDropStory />,
 };
 
 export const MonthViewDropTarget: Story = {

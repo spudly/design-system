@@ -82,6 +82,90 @@ const LOADING_STEP_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
  * unchanged; the active state carries no filled treatment in
  * this presentation.
  */
+type StepItemProps = {
+  step: StepListStep;
+  index: number;
+  isActive: boolean;
+  onActivate: (index: number) => void;
+};
+
+function stepPressableProps({ index, isActive, onActivate }: StepItemProps) {
+  const handleKeyDown = (event: { key: string; preventDefault: () => void }) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onActivate(index);
+    }
+  };
+  return {
+    ...platformAccessibilityProps({
+      accessibilityRole: "button" as const,
+      accessibilityState: { selected: isActive },
+    }),
+    onPress: () => {
+      onActivate(index);
+    },
+    tabIndex: 0,
+    onKeyDown: handleKeyDown,
+    cursor: "web:pointer" as const,
+  };
+}
+
+function NumeralStep(props: StepItemProps) {
+  const { step, index } = props;
+  return (
+    <Col {...stepPressableProps(props)}>
+      <Row gap="m" top>
+        <Text
+          fontSize={tokens.typography.fontSize["2xl"]}
+          fontWeight={tokens.typography.fontWeight.bold}
+          color="$primary"
+        >
+          {step.number ?? index + 1}.
+        </Text>
+        <Text flex={1} fontSize={tokens.typography.fontSize.md}>
+          {step.body}
+        </Text>
+      </Row>
+      <Spacer y="m" />
+    </Col>
+  );
+}
+
+function EyebrowStep(props: StepItemProps) {
+  const { step, isActive } = props;
+  return (
+    <Col {...stepPressableProps(props)}>
+      <Col>
+        <Col
+          borderRadius="$radiusLg"
+          borderWidth={1}
+          p="l"
+          borderColor={isActive ? "$primary" : tokens.colors.gray.gray2}
+          backgroundColor={isActive ? "$primarySubtle" : "$surface"}
+        >
+          <Col>
+            <Text
+              fontSize={tokens.typography.fontSize.xs}
+              fontWeight={tokens.typography.fontWeight.semibold}
+              color={isActive ? "$primary" : "$textMuted"}
+            >
+              {step.label}
+            </Text>
+            <Spacer y="xs" />
+          </Col>
+          <Text
+            fontSize={tokens.typography.fontSize.md}
+            {...(isActive ? { color: "$primaryEmphasis" as const } : {})}
+          >
+            {step.body}
+          </Text>
+        </Col>
+        <Spacer y="m" />
+      </Col>
+    </Col>
+  );
+}
+
 export function StepList({ steps, presentation = "eyebrow", loading = false }: StepListProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const showSkeleton = useLoadingScope(loading);
@@ -119,90 +203,11 @@ export function StepList({ steps, presentation = "eyebrow", loading = false }: S
   return (
     <>
       {steps.map((step, i) => {
-        const isActive = i === activeIndex;
-        const handleKeyDown = (event: { key: string; preventDefault: () => void }) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setActiveIndex(i);
-          }
-        };
-        if (presentation === "numeral") {
-          return (
-            <Col
-              key={step.id}
-              {...platformAccessibilityProps({
-                accessibilityRole: "button",
-                accessibilityState: { selected: isActive },
-              })}
-              onPress={() => {
-                setActiveIndex(i);
-              }}
-              tabIndex={0}
-              onKeyDown={handleKeyDown}
-              cursor="web:pointer"
-            >
-              <Row gap="m" top>
-                <Text
-                  fontSize={tokens.typography.fontSize["2xl"]}
-                  fontWeight={tokens.typography.fontWeight.bold}
-                  color="$primary"
-                >
-                  {step.number ?? i + 1}.
-                </Text>
-                <Text flex={1} fontSize={tokens.typography.fontSize.md}>
-                  {step.body}
-                </Text>
-              </Row>
-              <Spacer y="m" />
-            </Col>
-          );
-        }
-        return (
-          <Col
-            key={step.id}
-            {...platformAccessibilityProps({
-              accessibilityRole: "button",
-              accessibilityState: { selected: isActive },
-            })}
-            onPress={() => {
-              setActiveIndex(i);
-            }}
-            tabIndex={0}
-            onKeyDown={handleKeyDown}
-            cursor="web:pointer"
-          >
-            <Col>
-              <Col
-                borderRadius="$radiusLg"
-                borderWidth={1}
-                p="l"
-                borderColor={isActive ? "$primary" : tokens.colors.gray.gray2}
-                backgroundColor={isActive ? "$primarySubtle" : "$surface"}
-              >
-                {
-                  <>
-                    <Col>
-                      <Text
-                        fontSize={tokens.typography.fontSize.xs}
-                        fontWeight={tokens.typography.fontWeight.semibold}
-                        color={isActive ? "$primary" : "$textMuted"}
-                      >
-                        {step.label}
-                      </Text>
-                      <Spacer y="xs" />
-                    </Col>
-                    <Text
-                      fontSize={tokens.typography.fontSize.md}
-                      {...(isActive ? { color: "$primaryEmphasis" as const } : {})}
-                    >
-                      {step.body}
-                    </Text>
-                  </>
-                }
-              </Col>
-              <Spacer y="m" />
-            </Col>
-          </Col>
+        const itemProps = { step, index: i, isActive: i === activeIndex, onActivate: setActiveIndex };
+        return presentation === "numeral" ? (
+          <NumeralStep key={step.id} {...itemProps} />
+        ) : (
+          <EyebrowStep key={step.id} {...itemProps} />
         );
       })}
     </>

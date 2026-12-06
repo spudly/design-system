@@ -34,20 +34,8 @@ export function mealFormSsrProps() {
   };
 }
 
-/** MealPlanFormPage SSR props: one selected entry, no results. */
-export function mealPlanFormSsrProps() {
+function mealPlanSelectionProps() {
   return {
-    title: "Plan",
-    onTitleChange: noop,
-    notes: "",
-    onNotesChange: noop,
-    startsOn: "2026-11-02",
-    onStartsOnChange: noop,
-    endsOn: "2026-11-09",
-    onEndsOnChange: noop,
-    searchText: "",
-    onSearchTextChange: noop,
-    searchResults: [],
     selectedEntries: [
       {
         key: "recipe:solo",
@@ -64,6 +52,24 @@ export function mealPlanFormSsrProps() {
     onQuantityChange: noop,
     onRecipeServingsChange: noop,
     onSubmit: noop,
+  };
+}
+
+/** MealPlanFormPage SSR props: one selected entry, no results. */
+export function mealPlanFormSsrProps() {
+  return {
+    title: "Plan",
+    onTitleChange: noop,
+    notes: "",
+    onNotesChange: noop,
+    startsOn: "2026-11-02",
+    onStartsOnChange: noop,
+    endsOn: "2026-11-09",
+    onEndsOnChange: noop,
+    searchText: "",
+    onSearchTextChange: noop,
+    searchResults: [],
+    ...mealPlanSelectionProps(),
   };
 }
 

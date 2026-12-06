@@ -384,7 +384,7 @@ void describe("autocompletePickerReview", () => {
     assert.match(searchField, /disabled=\{disabled\}/, "the input still receives disabled");
     assert.match(
       searchField,
-      /onPress=\{disabled \? undefined : \(\) => \{ onChangeText\(""\); \}\}/,
+      /onPress=\{\s*disabled\s*\?\s*undefined\s*:\s*\(\) => \{\s*onChangeText\(""\);\s*\}\s*\}/,
       "a disabled field's clear button carries no press handler, so the clear callback cannot fire",
     );
     assert.match(
@@ -395,7 +395,12 @@ void describe("autocompletePickerReview", () => {
   });
   void test("SearchField forwards a ref to its input, and the picker focuses it on selection", () => {
     assert.match(searchField, /forwardRef<TamaguiElement, SearchFieldProps>/);
-    assert.match(searchField, /ref=\{ref\}/, "the forwarded ref lands on the inner input");
+    assert.match(searchField, /ref=\{inputRef\}/, "the forwarded ref lands on the inner input");
+    assert.match(
+      searchField,
+      /inputRef=\{ref\}/,
+      "the impl passes its forwarded ref into the body",
+    );
     assert.match(picker, /useRef<TamaguiElement>\(null\)/);
     assert.match(picker, /ref=\{searchFieldRef\}/, "the picker holds the search field's ref");
     assert.match(picker, /onSelectResult\(id\)/);
@@ -471,25 +476,29 @@ void describe("autocompletePickerReview", () => {
         !story.includes("...overrides"),
         `${rel} must not spread fixed overrides over state`,
       );
-      assert.match(story, /searchText: initialSearchText/, `${rel} reads the initial search text`);
       assert.match(
         story,
-        /useState\(initialSearchText \?\? fixture\.searchText\)/,
+        /const initial = \{[\s\S]*?searchText/,
+        `${rel} reads the initial search text`,
+      );
+      assert.match(
+        story,
+        /useState\(initial\.searchText \?\? fixture\.searchText\)/,
         `${rel} seeds the search state from the story's initial value`,
       );
       assert.match(
         story,
-        /\.\.\.restOverrides,\s*title,/,
+        /\.\.\.restOverrides,\s*title: state\.title,/,
         `${rel} spreads only the stateless overrides, before the state-driven fields`,
       );
       assert.match(story, /searchResults,/, `${rel} returns the derived results, not an override`);
     }
     const mealFormStory = codeOf("src/pages/eciperay/MealFormPage.stories.tsx");
-    assert.match(mealFormStory, /selectedRecipes: initialSelectedRecipes/);
-    assert.match(mealFormStory, /servingsByRecipeId: initialServingsByRecipeId/);
+    assert.match(mealFormStory, /selectedRecipes: state\.selectedRecipes/);
+    assert.match(mealFormStory, /servingsByRecipeId: state\.servings\.servingsByRecipeId/);
     const mealPlanStory = codeOf("src/pages/eciperay/MealPlanFormPage.stories.tsx");
-    assert.match(mealPlanStory, /selectedEntries: initialSelectedEntries/);
-    assert.match(mealPlanStory, /quantityByKey: initialQuantityByKey/);
+    assert.match(mealPlanStory, /selectedEntries: state\.selectedEntries/);
+    assert.match(mealPlanStory, /quantityByKey: state\.quantityByKey/);
   });
   // The describe block's SSR tests use the module-level
   // loadRuntime / renderToHtml above (#979 tranche 4).

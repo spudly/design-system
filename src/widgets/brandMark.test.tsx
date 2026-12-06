@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-module contract test: it pins the brand mark as rendered through the BrandLink, AppTopBar and BigFooter compositions, so no single sibling module is its subject; colocated in src/widgets with the widgets it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract tests for the graphic brand mark (#726): the DS-owned
  * mark the header brand path (BrandLink, as composed by AppTopBar

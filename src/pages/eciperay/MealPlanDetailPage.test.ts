@@ -579,6 +579,58 @@ void test("Snackbar stays an internal widget — no package-root export (#1016)"
   assert.doesNotMatch(index, /Snackbar/, "the pages barrel must not re-export Snackbar either");
 });
 
+void test("the picker panels and move trigger are optional props rendered through the internal widgets (#1062)", () => {
+  assert.match(code, /entryPicker\?: MealPlanDetailPagePicker \| null;/);
+  assert.match(code, /movePicker\?: MealPlanDetailPagePicker \| null;/);
+  assert.match(code, /moveTrigger\?: MealPlanDetailPageMoveTrigger \| null;/);
+  assert.match(
+    code,
+    /export type MealPlanDetailPagePicker = Omit<MealPlanPickerPanelProps, "open">;/,
+    "the picker view-model is the panel's props minus open — presence of the prop is the open state",
+  );
+  assert.match(code, /export type MealPlanDetailPagePickerOption = MealPlanPickerOption;/);
+  assert.match(code, /export type MealPlanDetailPageMoveTrigger = \{/);
+  assert.match(code, /onPress: \(\) => void;/);
+  for (const name of [
+    "type MealPlanDetailPagePicker,",
+    "type MealPlanDetailPagePickerOption,",
+    "type MealPlanDetailPageMoveTrigger,",
+  ]) {
+    assert.match(index, new RegExp(name.replaceAll("/", String.raw`\/`)), `${name} must be exported from the pages barrel`);
+  }
+  // The page renders the internal widgets itself and forwards
+  // the host's view-models to them — the host never composes
+  // either widget.
+  assert.match(
+    code,
+    /MealPlanPickerPanel,\s*type MealPlanPickerOption,\s*type MealPlanPickerPanelProps,\s*\} from "\.\.\/\.\.\/widgets\/overlays\/MealPlanPickerPanel\.js";/,
+  );
+  assert.match(code, /\{entryPicker \? <MealPlanPickerPanel \{\.\.\.entryPicker\} \/> : null\}/);
+  assert.match(code, /\{movePicker \? <MealPlanPickerPanel \{\.\.\.movePicker\} \/> : null\}/);
+  assert.match(code, /\{moveTrigger \? \(/);
+  assert.match(code, /<MealPlanMoveTrigger/);
+  assert.match(code, /onPress=\{moveTrigger\.onPress\}/);
+  assert.match(stories, /export const EntryPicker/);
+  assert.match(stories, /export const MovePicker/);
+  assert.match(stories, /export const MoveTrigger/);
+  assert.match(stories, /entryPicker=\{\{/);
+  assert.match(stories, /movePicker=\{\{/);
+  assert.match(stories, /moveTrigger=\{\{ onPress: pickerNoop \}\}/);
+});
+
+void test("the picker widgets stay internal — no package-root export (#1062)", () => {
+  assert.doesNotMatch(
+    rootIndex,
+    /MealPlanPickerPanel|MealPlanMoveTrigger/,
+    "the package root must not export the picker widgets — pages are the package's exports (#298)",
+  );
+  assert.doesNotMatch(
+    index,
+    /MealPlanPickerPanel|MealPlanMoveTrigger/,
+    "the pages barrel must not re-export the picker widgets either",
+  );
+});
+
 void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
   assert.match(
     stories,
