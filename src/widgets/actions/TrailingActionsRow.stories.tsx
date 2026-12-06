@@ -7,6 +7,13 @@ import { Text } from "../data/Text.js";
 import { Button } from "./Button.js";
 import { TrailingActionsRow } from "./TrailingActionsRow.js";
 
+const colorCopy = "Color";
+const addCopy = "Add";
+const weeknightCopy = "Weeknight";
+const editCopy = "Edit";
+const deleteCopy = "Delete";
+const longLeadingLabelCopy = "A long leading label that cannot share the row";
+
 const meta: Meta<typeof TrailingActionsRow> = {
   title: "Widgets/Actions & Navigation/TrailingActionsRow",
   component: TrailingActionsRow,
@@ -20,8 +27,8 @@ const noop = () => { /* noop */ };
 export const FieldAndAction: Story = {
   render: () => (
     <YStack maxWidth={430}>
-      <TrailingActionsRow leading={<Text variant="label">Color</Text>}>
-        <Button onPress={noop}>Add</Button>
+      <TrailingActionsRow leading={<Text variant="label">{colorCopy}</Text>}>
+        <Button onPress={noop}>{addCopy}</Button>
       </TrailingActionsRow>
     </YStack>
   ),
@@ -30,12 +37,12 @@ export const FieldAndAction: Story = {
 export const ContentAndGhostButtons: Story = {
   render: () => (
     <YStack maxWidth={430}>
-      <TrailingActionsRow leading={<Badge color="green">Weeknight</Badge>}>
+      <TrailingActionsRow leading={<Badge color="green">{weeknightCopy}</Badge>}>
         <Button ghost size="sm" onPress={noop}>
-          Edit
+          {editCopy}
         </Button>
         <Button ghost size="sm" variant="danger" onPress={noop}>
-          Delete
+          {deleteCopy}
         </Button>
       </TrailingActionsRow>
     </YStack>
@@ -48,11 +55,11 @@ export const Narrow: Story = {
       <TrailingActionsRow
         leading={
           <Text variant="label" flexShrink={1}>
-            A long leading label that cannot share the row
+            {longLeadingLabelCopy}
           </Text>
         }
       >
-        <Button onPress={noop}>Add</Button>
+        <Button onPress={noop}>{addCopy}</Button>
       </TrailingActionsRow>
     </YStack>
   ),

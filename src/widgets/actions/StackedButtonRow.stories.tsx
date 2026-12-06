@@ -4,6 +4,10 @@ import { YStack } from "tamagui";
 import { Button } from "./Button.js";
 import { StackedButtonRow } from "./StackedButtonRow.js";
 
+const discoverRecipesCopy = "Discover recipes";
+const signUpCopy = "Sign up";
+const getAppCopy = "Get the app";
+
 const meta: Meta<typeof StackedButtonRow> = {
   title: "Widgets/Actions & Navigation/StackedButtonRow",
   component: StackedButtonRow,
@@ -17,13 +21,13 @@ export const Default: Story = {
     <YStack maxWidth={640}>
       <StackedButtonRow>
         <Button href="/discover" variant="primary">
-          Discover recipes
+          {discoverRecipesCopy}
         </Button>
         <Button href="/sign-up" variant="secondary">
-          Sign up
+          {signUpCopy}
         </Button>
         <Button href="/get-app" variant="secondary">
-          Get the app
+          {getAppCopy}
         </Button>
       </StackedButtonRow>
     </YStack>
