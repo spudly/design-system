@@ -66,6 +66,7 @@ const toneStyles = {
 type Tone = keyof typeof toneStyles;
 
 export type BadgeProps = Omit<RowProps, "onPress"> & {
+  /** The badge's color treatment: each named tone pairs a theme background with a contrast-checked label and border ink for a distinct role (status, mastery, accent, and the like). */
   tone?: Tone;
   /**
    * The selectable form's press handler: a bare intent with no

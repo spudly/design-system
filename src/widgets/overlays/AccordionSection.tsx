@@ -29,6 +29,7 @@ export type AccordionSectionProps = {
    * Standalone sections omit it and keep the full frame ("only").
    */
   stackPosition?: "only" | "first" | "middle" | "last";
+  /** The section's content, revealed while the section is open. */
   children?: ReactNode;
 };
 

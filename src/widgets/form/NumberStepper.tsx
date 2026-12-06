@@ -94,11 +94,17 @@ export function CircledStepButton({
 }
 
 export type NumberStepperProps = {
+  /** The current value. Controlled — the host owns it and updates it from `onChange`. */
   value: number;
+  /** Called with the next value when the −/+ buttons step or an edited entry commits (snapped to `step`, clamped to `min`/`max`). */
   onChange: (value: number) => void;
+  /** Lowest value the stepper allows; stepping or typing below it clamps to it. */
   min?: number;
+  /** Highest value the stepper allows; stepping or typing above it clamps to it. */
   max?: number;
+  /** Amount each −/+ press moves the value, and the granularity typed entries snap to. Defaults to 1. */
   step?: number;
+  /** Label rendered above the stepper; it also generates the −/+ buttons' accessible names unless those are overridden. */
   label?: string;
   /**
    * "stacked" (default): the label sits on its own line above the
@@ -133,6 +139,7 @@ export type NumberStepperProps = {
    * generated pattern; unset keeps the generated names.
    */
   decreaseAccessibilityLabel?: string;
+  /** Accessible name for the + button, overriding the name generated from `label` (`Increase ${label}`) — the mirror of `decreaseAccessibilityLabel`. */
   increaseAccessibilityLabel?: string;
   /**
    * The −/+ buttons render as the Feather circled −/+ ICONS
@@ -154,6 +161,7 @@ export type NumberStepperProps = {
    * `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the stepper's controls group; its error wiring derives from it. */
   id?: string;
 };
 

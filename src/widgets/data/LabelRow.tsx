@@ -20,7 +20,9 @@ export function LabelRow({
   separation,
   htmlFor,
 }: {
+  /** The field's label text, rendered on the left of the row. */
   label: string;
+  /** Optional trailing control cluster rendered right-aligned beside the label (e.g. a hint or a small action). */
   action?: ReactNode;
   /** The space below the row, as a spacing-scale step. */
   separation: 1 | 2;

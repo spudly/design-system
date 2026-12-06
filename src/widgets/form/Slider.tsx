@@ -83,6 +83,7 @@ type SliderTick = {
 export type SliderProps = {
   /** Current value. Controlled — the host owns it, as on every DS field. */
   value: number;
+  /** Called with the new value as the thumb moves and when a move commits. */
   onValueChange: (value: number) => void;
   /**
    * Range bounds and step granularity; the Tamagui defaults.
@@ -92,7 +93,9 @@ export type SliderProps = {
    * the step when positioning and adjusting the thumb.
    */
   min?: number;
+  /** Top of the slider's range; the thumb's travel and the tick positions scale to it. */
   max?: number;
+  /** Granularity the value snaps to as the thumb moves. */
   step?: number;
   /**
    * Field label, rendered above the slider. It is also the slider's
@@ -117,6 +120,7 @@ export type SliderProps = {
    * ends. Omit for a bare slider.
    */
   ticks?: SliderTick[];
+  /** Element id for the slider; its error wiring derives from it. */
   id?: string;
 };
 

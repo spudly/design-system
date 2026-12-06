@@ -49,8 +49,11 @@ const StyledInput = styled(TamaguiInput, {
 type StyledInputProps = GetProps<typeof StyledInput>;
 
 export type TextFieldProps = StyledInputProps & {
+  /** Label rendered above the input. */
   label?: string;
+  /** Validation error for the field, rendered below it through the shared FieldError. */
   error?: string;
+  /** Element id for the input; its label and error wiring derive from it. */
   id?: string;
   /**
    * When true, the field takes the flex row's remaining width

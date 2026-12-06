@@ -9,7 +9,9 @@ import { LinkOverlay } from "../linkOverlay.js";
 import { Text } from "../data/Text.js";
 
 export type OptionCardProps = Omit<CardProps, "onPress"> & {
+  /** The option's headline text, rendered as the card's title line. */
   title: string;
+  /** Supporting text under the title that explains what choosing this option does. */
   description?: string;
 } & (
     | {

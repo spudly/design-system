@@ -174,6 +174,7 @@ export type BigFooterData = {
 };
 
 export type BigFooterProps = {
+  /** All of the page's footer content as one data object — brand, link columns, store links, and social links — supplied by the app host; an empty section array renders no section. */
   footer: BigFooterData;
 };
 
@@ -425,6 +426,7 @@ export type BigFooterShellProps = {
   header?: BigFooterShellHeader | undefined;
   /** Who owns native scrolling; see BigFooterShellScrollMode. */
   scrollMode?: BigFooterShellScrollMode;
+  /** The page content the shell frames between its header and footer. */
   children: ReactNode;
 };
 

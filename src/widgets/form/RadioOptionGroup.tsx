@@ -33,13 +33,19 @@ export type RadioOptionGroupProps = Omit<
   RadioGroupProps,
   "value" | "onValueChange" | "children"
 > & {
+  /** Label rendered above the option group. */
   label?: string;
+  /** The choices to render, each a value plus its label and optional description. */
   options: RadioOption[];
+  /** The currently selected option's value. Controlled — update it from `onValueChange`. */
   value: string;
+  /** Called with the newly selected option's value when an option is pressed. */
   onValueChange: (value: string) => void;
+  /** Validation error for the group, rendered below it through the shared FieldError. */
   error?: string;
   /** When true, the whole group is inert and dimmed; no option can be selected. */
   disabled?: boolean;
+  /** Element id for the radio group; its label and error wiring derive from it. */
   id?: string;
 };
 
