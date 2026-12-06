@@ -316,16 +316,18 @@ function RecipeDetailPageDemo({
       ...(heroImageAspectRatio !== undefined
         ? { imageAspectRatio: heroImageAspectRatio }
         : {}),
-      ...(isFull
+      ...(isFull && pendingImageAspectRatio === undefined
         ? {
             imageUrl:
-              pendingImageAspectRatio !== undefined
-                ? undefined
-                : heroImage === "portrait"
-                  ? storyImagePortrait
-                  : heroImage === "panorama"
-                    ? storyImagePanorama
-                    : storyImageRecipeHero,
+              heroImage === "portrait"
+                ? storyImagePortrait
+                : heroImage === "panorama"
+                  ? storyImagePanorama
+                  : storyImageRecipeHero,
+          }
+        : {}),
+      ...(isFull
+        ? {
             description:
               "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
             prepTimeLabel: "15m",

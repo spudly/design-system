@@ -987,7 +987,11 @@ function OverviewSection({
     <Col gap="l">
       {imageUrl ? (
         <PositionedOverlay overlay={ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}>
-          <Thumbnail variant="hero" src={imageUrl} aspectRatio={hostAspect} />
+          <Thumbnail
+            variant="hero"
+            src={imageUrl}
+            {...(hostAspect !== undefined ? { aspectRatio: hostAspect } : {})}
+          />
         </PositionedOverlay>
       ) : isImagePending ? (
         // Pending hero (#1068): the skeleton bone occupies the
