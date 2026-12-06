@@ -310,12 +310,12 @@ function RecipeDetailPageDemo({
       : {}),
     overview: {
       title: isFull ? recipeDetailFixture.title : "Weeknight Tomato Pasta",
-      ...(pendingImageAspectRatio !== undefined
-        ? { isImagePending: true, imageAspectRatio: pendingImageAspectRatio }
-        : {}),
-      ...(heroImageAspectRatio !== undefined
-        ? { imageAspectRatio: heroImageAspectRatio }
-        : {}),
+      ...(pendingImageAspectRatio === undefined
+        ? {}
+        : { isImagePending: true, imageAspectRatio: pendingImageAspectRatio }),
+      ...(heroImageAspectRatio === undefined
+        ? {}
+        : { imageAspectRatio: heroImageAspectRatio }),
       ...(isFull && pendingImageAspectRatio === undefined
         ? {
             imageUrl:

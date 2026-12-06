@@ -990,7 +990,7 @@ function OverviewSection({
           <Thumbnail
             variant="hero"
             src={imageUrl}
-            {...(hostAspect !== undefined ? { aspectRatio: hostAspect } : {})}
+            {...(hostAspect === undefined ? {} : { aspectRatio: hostAspect })}
           />
         </PositionedOverlay>
       ) : isImagePending ? (
