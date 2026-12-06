@@ -99,11 +99,7 @@ export const fixtureVoice: Voice = {
   recipeTipRowView: {
     placeholder: "Tip",
     tipLabel: (position: number) => `Tip ${position}`,
-    moveUpLabel: "Move up",
-    moveDownLabel: "Move down",
     removeLabel: "Remove",
-    moveTipUpLabel: (position: number) => `Move tip ${position} up`,
-    moveTipDownLabel: (position: number) => `Move tip ${position} down`,
     removeTipLabel: (position: number) => `Remove tip ${position}`,
   },
   accessTokensPanel: {

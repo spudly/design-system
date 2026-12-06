@@ -2,7 +2,7 @@
  * Contract tests for #1056: RecipeTipsEditorView, the recipe
  * form's tips editor — the section eciperay's RecipeForm
  * renders host-side with Tamagui (headings, one input per
- * tip, move/remove rows) because the form page had no tips
+ * tip, remove rows) because the form page had no tips
  * slot. The re-scoped fix follows the pages-only rule: the
  * editor is an internal view that RecipeFormPage renders
  * itself through its `tips` data prop, so hosts keep only
@@ -56,46 +56,33 @@ void test("the editor props are rows, labels, and intents — nothing styling-sh
     props.includes("onTextChange?: (rowKey: string, value: string) => void;"),
     "text changes report the row key and the new text",
   );
-  assert.ok(
-    props.includes("onMove?: (rowKey: string, direction: RecipeTipMoveDirection) => void;"),
-    "moves report the row key and the direction",
-  );
+  assert.ok(!props.includes("onMove"), "no move intent — reordering is by drag only");
   assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
   assertNoStylingProps(props);
 });
 
-void test("the row props are the row, its position, its move boundaries, and intents (#1056)", () => {
+void test("the row props are the row, its position, its drag handle, and intents (#1056)", () => {
   const props = typeBlock(rowView, "RecipeTipRowViewProps");
   assert.ok(props.includes("row: RecipeTipRow;"), "the row crosses as its view-model");
   assert.ok(props.includes("index: number;"), "the position names the row's field and actions");
-  assert.ok(
-    props.includes("canMoveUp?: boolean | undefined;"),
-    "the move-up boundary crosses as a prop",
-  );
-  assert.ok(
-    props.includes("canMoveDown?: boolean | undefined;"),
-    "the move-down boundary crosses as a prop",
-  );
+  assert.ok(props.includes("dragHandle?: ReactNode;"), "the drag handle crosses as a node");
+  assert.ok(!props.includes("canMoveUp"), "no move-up boundary — there are no move buttons");
+  assert.ok(!props.includes("canMoveDown"), "no move-down boundary — there are no move buttons");
   assert.ok(
     props.includes("onTextChange?: (rowKey: string, value: string) => void;"),
     "text changes report the row key and the new text",
   );
-  assert.ok(
-    props.includes("onMove?: (rowKey: string, direction: RecipeTipMoveDirection) => void;"),
-    "moves report the row key and the direction",
-  );
+  assert.ok(!props.includes("onMove"), "no move intent — reordering is by drag only");
   assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
   assertNoStylingProps(props);
 });
 
-void test("the row view-model is a key plus text, and the move direction is up or down (#1056)", () => {
+void test("the row view-model is a key plus text, with no move-direction vocabulary (#1056)", () => {
   const row = typeBlock(rowView, "RecipeTipRow");
   assert.ok(row.includes("key: string;"), "the row carries the host's stable key");
   assert.ok(row.includes("text: string;"), "the row carries the tip's text");
-  assert.ok(
-    rowView.includes('export type RecipeTipMoveDirection = "up" | "down";'),
-    "the move direction vocabulary is up | down",
-  );
+  assert.ok(!rowView.includes("RecipeTipMoveDirection"), "no move-direction type remains");
+  assert.ok(!editor.includes("RecipeTipMoveDirection"), "the editor re-exports no move type");
 });
 
 void test("the editor composes the shared list-section chrome and the row view (#1056)", () => {
@@ -161,22 +148,13 @@ void test("labels and accessible names come from the voice object, with prop ove
   );
 });
 
-void test("moves report direction, boundary rows disable the impossible move, and actions render only with their intents (#1056)", () => {
-  assert.ok(editor.includes("canMoveUp={index > 0}"), "the first row cannot move up");
-  assert.ok(
-    editor.includes("canMoveDown={index < rows.length - 1}"),
-    "the last row cannot move down",
-  );
-  assert.ok(rowView.includes('onMove(row.key, "up")'), "move up reports the row key and direction");
-  assert.ok(
-    rowView.includes('onMove(row.key, "down")'),
-    "move down reports the row key and direction",
-  );
-  assert.ok(rowView.includes("disabled={!canMoveUp}"), "the impossible move-up renders disabled");
-  assert.ok(
-    rowView.includes("disabled={!canMoveDown}"),
-    "the impossible move-down renders disabled",
-  );
+void test("there are no move up / move down buttons: reordering is drag-only, and actions render only with their intents (#1056, Stephen 2026-12-06)", () => {
+  assert.ok(!rowView.includes("onMove"), "the row carries no move intent");
+  assert.ok(!editor.includes("onMove"), "the editor carries no move intent");
+  assert.ok(!rowView.includes("moveUpLabel"), "no move-up label renders");
+  assert.ok(!rowView.includes("moveDownLabel"), "no move-down label renders");
+  assert.ok(!editor.includes("canMoveUp"), "the editor passes no move-up boundary");
+  assert.ok(!editor.includes("canMoveDown"), "the editor passes no move-down boundary");
   assert.ok(
     rowView.includes("readOnly={onTextChange === undefined}"),
     "no change intent, no editable field",
@@ -223,16 +201,15 @@ void test("tips reorder by drag, the ingredient/instruction pattern (#1056, Step
   assert.ok(rowView.includes("{dragHandle ?? null}"), "the row renders the handle it is given");
 });
 
-void test("the stories pin the populated, empty, single-tip, read-only, and boundary states (#1056)", () => {
+void test("the stories pin the populated, empty, single-tip, read-only, and drag-handle states (#1056)", () => {
   assert.match(editorStories, /export const Default/);
   assert.match(editorStories, /export const Empty/);
   assert.match(editorStories, /export const SingleTip/);
   assert.match(editorStories, /export const WithoutIntents/);
   assert.match(rowStories, /export const Default/);
-  assert.match(rowStories, /export const FirstRow/);
-  assert.match(rowStories, /export const LastRow/);
-  const first = rowStories.slice(rowStories.indexOf("export const FirstRow"));
-  assert.ok(first.includes("canMoveUp={false}"), "the first-row story disables move up");
-  const last = rowStories.slice(rowStories.indexOf("export const LastRow"));
-  assert.ok(last.includes("canMoveDown={false}"), "the last-row story disables move down");
+  assert.match(rowStories, /export const WithoutDragHandle/);
+  assert.match(rowStories, /export const Empty/);
+  assert.ok(!editorStories.includes("onMove"), "the editor stories bind no move intent");
+  assert.ok(!rowStories.includes("onMove"), "the row stories bind no move intent");
+  assert.ok(!rowStories.includes("canMove"), "the row stories carry no move boundaries");
 });

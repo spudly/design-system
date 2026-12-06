@@ -92,7 +92,6 @@ export {
 export {
   RecipeTipsEditorView,
   type RecipeTipsEditorViewProps,
-  type RecipeTipMoveDirection,
   type RecipeTipRow,
 } from "./eciperay/RecipeTipsEditorView.js";
 export {

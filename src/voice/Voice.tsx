@@ -163,18 +163,12 @@ export type Voice = {
     addLabel: string;
     addTipLabel: string;
   };
-  /** RecipeTipRowView (#1056): the tip field's placeholder and accessible name and the move / remove actions, built from the row's position. */
+  /** RecipeTipRowView (#1056): the tip field's placeholder and accessible name and the remove action, built from the row's position. */
   recipeTipRowView: {
     placeholder: string;
     /** Formatter: builds the tip field's accessible name from the row's position. */
     tipLabel: VoiceFormatter<[position: number]>;
-    moveUpLabel: string;
-    moveDownLabel: string;
     removeLabel: string;
-    /** Formatter: builds the move-up action's accessible name from the row's position. */
-    moveTipUpLabel: VoiceFormatter<[position: number]>;
-    /** Formatter: builds the move-down action's accessible name from the row's position. */
-    moveTipDownLabel: VoiceFormatter<[position: number]>;
     /** Formatter: builds the remove action's accessible name from the row's position. */
     removeTipLabel: VoiceFormatter<[position: number]>;
   };

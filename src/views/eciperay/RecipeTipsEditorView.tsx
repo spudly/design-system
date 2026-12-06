@@ -4,11 +4,7 @@ import { useVoice } from "../../voice/index.js";
 
 import { DragHandleView } from "./DragHandleView.js";
 import { LabeledListSection } from "./LabeledListSection.js";
-import {
-  RecipeTipRowView,
-  type RecipeTipMoveDirection,
-  type RecipeTipRow,
-} from "./RecipeTipRowView.js";
+import { RecipeTipRowView, type RecipeTipRow } from "./RecipeTipRowView.js";
 
 export type RecipeTipsEditorViewProps = {
   /** Section label. Defaults to the voice object's recipeTipsEditorView label (#539). */
@@ -25,10 +21,6 @@ export type RecipeTipsEditorViewProps = {
   onAdd?: () => void;
   /** Text-change intent from a row: its key and the new text. */
   onTextChange?: (rowKey: string, value: string) => void;
-  /** Move intent from a row: its key and the direction. The
-   * host reorders its own list; the new order crosses back
-   * as a new `rows` array. */
-  onMove?: (rowKey: string, direction: RecipeTipMoveDirection) => void;
   /** Remove intent from a row: its key. */
   onRemove?: (rowKey: string) => void;
   /**
@@ -64,16 +56,16 @@ export type RecipeTipsEditorViewProps = {
  *
  * The editor is controlled and owns no state, on the recipe
  * form lists' contract: rows cross as view-models, edits and
- * removals report the row's key, an add is a bare intent (the
- * host mints the new row's key), and a move is an intent with
- * a direction — the host reorders its own list and feeds the
- * new order back in as a new `rows` array. Tips also reorder
- * by drag (Stephen, 2026-12-05), under the lists' drag
- * boundary: the editor renders the DragHandleView grip by
- * default, or the host's activator-wrapped grip through
- * `renderDragHandle` — no drag library enters this view; the
- * first row's move-up action and the last row's move-down
- * action render disabled.
+ * removals report the row's key, and an add is a bare intent
+ * (the host mints the new row's key). Tips reorder by drag
+ * only (Stephen, 2026-12-05; the move up / move down buttons
+ * were removed 2026-12-06 because drag makes them
+ * redundant), under the lists' drag boundary: the editor
+ * renders the DragHandleView grip by default, or the host's
+ * activator-wrapped grip through `renderDragHandle` — no
+ * drag library enters this view, and a reorder performed in
+ * the host's drag container crosses back as a new `rows`
+ * array, exactly as on the ingredient/instruction lists.
  */
 export function RecipeTipsEditorView({
   label: labelProp,
@@ -82,7 +74,6 @@ export function RecipeTipsEditorView({
   addLabel: addLabelProp,
   onAdd,
   onTextChange,
-  onMove,
   onRemove,
   renderDragHandle,
 }: RecipeTipsEditorViewProps) {
@@ -104,11 +95,8 @@ export function RecipeTipsEditorView({
           key={row.key}
           row={row}
           index={index}
-          canMoveUp={index > 0}
-          canMoveDown={index < rows.length - 1}
           dragHandle={renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />}
           {...(onTextChange ? { onTextChange } : {})}
-          {...(onMove ? { onMove } : {})}
           {...(onRemove ? { onRemove } : {})}
         />
       ))}
@@ -116,4 +104,4 @@ export function RecipeTipsEditorView({
   );
 }
 
-export { type RecipeTipMoveDirection, type RecipeTipRow } from "./RecipeTipRowView.js";
+export { type RecipeTipRow } from "./RecipeTipRowView.js";

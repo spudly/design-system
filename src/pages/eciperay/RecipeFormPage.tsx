@@ -77,11 +77,13 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   only path.)
  * - The tips editor renders from props the same way (#1056):
  *   the `tips` data prop carries the editor view's contract
- *   (keyed tip rows plus text-change / move / remove / add
+ *   (keyed tip rows plus text-change / remove / add
  *   intents), and the page renders RecipeTipsEditorView from
  *   it. The host keeps the tip rows and folds the intents into
  *   its own state; the page renders the section's headings,
- *   fields, and move/remove/add actions itself.
+ *   fields, and remove/add actions itself. Tips reorder by
+ *   drag through the editor's `renderDragHandle`, the lists'
+ *   pattern — there are no move buttons.
  * - The sortable lists render from props the same way: the
  *   `ingredients` / `instructions` data props carry the list
  *   views' contracts (the settled #124 row view-models plus

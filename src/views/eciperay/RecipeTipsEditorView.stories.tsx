@@ -3,12 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { StoryFrame } from "../shared/storyFrame.js";
 
-import { moveRow } from "./recipeListStory.js";
-import {
-  RecipeTipsEditorView,
-  type RecipeTipMoveDirection,
-  type RecipeTipRow,
-} from "./RecipeTipsEditorView.js";
+import { RecipeTipsEditorView, type RecipeTipRow } from "./RecipeTipsEditorView.js";
 
 const meta: Meta<typeof RecipeTipsEditorView> = {
   title: "Views/Eciperay/RecipeTipsEditorView",
@@ -28,21 +23,21 @@ const seedRows: RecipeTipRow[] = [
 /**
  * Stateful harness: the editor is controlled, so the harness
  * plays the host's part — form state, row keys, and the
- * add / move / remove wiring the host folds intents into.
+ * add / remove wiring the host folds intents into. Reordering
+ * is the host's drag container's part: the editor renders the
+ * DS grip per row (or the host's activator-wrapped grip
+ * through `renderDragHandle`) and a drag crosses back as a
+ * new rows array.
  */
 function Harness({ initial }: { initial: RecipeTipRow[] }) {
   const [rows, setRows] = useState(initial);
   const nextKey = useRef(0);
-  const onMove = (key: string, direction: RecipeTipMoveDirection) => {
-    setRows((prev) => moveRow(prev, key, direction));
-  };
   return (
     <RecipeTipsEditorView
       rows={rows}
       onTextChange={(key, value) => {
         setRows((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
       }}
-      onMove={onMove}
       onRemove={(key) => {
         setRows((prev) => prev.filter((r) => r.key !== key));
       }}
@@ -55,9 +50,9 @@ function Harness({ initial }: { initial: RecipeTipRow[] }) {
 }
 
 /** The tips section as the recipe form renders it: three tips
- * with their move and remove actions and the add action in the
- * label row. The first row's Move up and the last row's Move
- * down render disabled. */
+ * with their drag grips and remove actions and the add action
+ * in the label row. Reordering is by drag — there are no
+ * move buttons. */
 export const Default: Story = {
   render: () => (
     <StoryFrame variant="panel">
@@ -76,8 +71,7 @@ export const Empty: Story = {
   ),
 };
 
-/** A single tip: both of its move actions render disabled —
- * there is nowhere for it to move. */
+/** A single tip: its drag grip and remove action render. */
 export const SingleTip: Story = {
   render: () => (
     <StoryFrame variant="panel">
@@ -86,8 +80,8 @@ export const SingleTip: Story = {
   ),
 };
 
-/** No intents bound: the rows render read-only, with no add,
- * move, or remove actions. */
+/** No intents bound: the rows render read-only, with no add
+ * or remove actions. */
 export const WithoutIntents: Story = {
   render: () => (
     <StoryFrame variant="panel">

@@ -13,17 +13,16 @@ release's changed components. The full index lives in
 
 ## RecipeTipRowView
 
-Open in `Views/Eciperay/RecipeTipRowView`: Default; FirstRow; LastRow; and Empty.
+Open in `Views/Eciperay/RecipeTipRowView`: Default; WithoutDragHandle; and Empty.
 
-1. Default: the tip's text renders in its field, with Move up,
-   Move down, and Remove actions all live.
-2. FirstRow: Move up renders disabled; Move down and Remove
-   stay live.
-3. LastRow: Move down renders disabled; Move up and Remove
-   stay live.
-4. Empty: the field renders empty with its "Tip" placeholder,
-   and both move actions render disabled.
-5. Every story: the field and each live action are reachable
+1. Default: the tip's text renders in its field, with its drag
+   handle and Remove action. There are no Move up / Move down
+   buttons — reordering is by drag only.
+2. WithoutDragHandle: the field and Remove action render with
+   no drag handle.
+3. Empty: the field renders empty with its "Tip" placeholder,
+   with its drag handle and Remove action.
+4. Every story: the field and the Remove action are reachable
    and activatable by keyboard alone, with a visible focus
    indication, and are announced by their position-built names.
 

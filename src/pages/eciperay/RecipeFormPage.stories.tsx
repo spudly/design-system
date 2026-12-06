@@ -5,11 +5,7 @@ import { View } from "tamagui";
 
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
-import type {
-  RecipeTipMoveDirection,
-  RecipeTipRow,
-} from "../../views/eciperay/RecipeTipsEditorView.js";
-import { moveRow } from "../../views/eciperay/recipeListStory.js";
+import type { RecipeTipRow } from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
@@ -188,9 +184,6 @@ function FormHarness({
         renderDragHandle: (_row, index, grip) => dragHandle(`Reorder tip ${index + 1}`, grip),
         onTextChange: (key, value) => {
           setTips((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
-        },
-        onMove: (key, direction: RecipeTipMoveDirection) => {
-          setTips((prev) => moveRow(prev, key, direction));
         },
         onRemove: (key) => {
           setTips((prev) => prev.filter((r) => r.key !== key));

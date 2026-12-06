@@ -17,23 +17,22 @@ Open in `Views/Eciperay/RecipeTipsEditorView`: Default; Empty; SingleTip; and Wi
 
 1. Default: the "Tips" section label renders with the "+ Add"
    action in its label row; three tips render in order, each
-   with one text field, Move up / Move down / Remove actions.
-   The first row's Move up and the last row's Move down render
-   disabled.
-2. Typing in a tip field updates only that tip; Move up / Move
-   down swap the tip with its neighbor (its field and actions
-   move with it); Remove drops its tip; + Add appends an empty
-   tip row.
+   with one text field, a drag grip, and a Remove action.
+   There are no Move up / Move down buttons.
+2. Typing in a tip field updates only that tip; dragging a tip
+   by its grip (in a host drag container) reorders it — its
+   field and actions move with it; Remove drops its tip;
+   + Add appends an empty tip row.
 3. Empty: "No tips yet" renders in place of rows; the + Add
    action stays.
-4. SingleTip: the one tip renders with both move actions
-   disabled.
-5. WithoutIntents: no add, move, or remove actions render and
-   the tip fields are not editable.
+4. SingleTip: the one tip renders with its drag grip and
+   Remove action.
+5. WithoutIntents: no add or remove actions render and the
+   tip fields are not editable.
 6. Every story: each field and action is reachable and
    activatable by keyboard alone, with a visible focus
    indication, and is announced by its position-built name
-   ("Tip 1", "Move tip 2 up", "Remove tip 3", …).
+   ("Tip 1", "Remove tip 3", …).
 
 **Run when:** `src/views/eciperay/RecipeTipsEditorView.tsx` or
 its stories.
