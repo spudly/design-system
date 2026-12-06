@@ -823,11 +823,11 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // host passes the member handlers. Member edits go to the
   // shared meal — the entry's `sharedMealNote` labels that
   // above the member list (rendered by renderEntry below).
-  const renderMember = (
+  const renderMemberRow = (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) => (
-    <Col key={member.id}>
+    <>
       {renderMemberDragHandle
         ? renderMemberDragHandle(entry, member, <DragHandleView />)
         : null}
@@ -851,47 +851,82 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
           {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
         </>
       )}
-      {onMemberServingsChange && member.servingsToCook !== undefined ? (
-        <>
-          <NumberStepper
-            label={`Servings to cook · ${member.title}`}
-            value={member.servingsToCook}
-            min={0}
-            onChange={(value) => {
-              onMemberServingsChange(entry, member, {
-                servingsToCook: value,
-                servingsToEat: member.servingsToEat ?? member.servingsToCook ?? value,
-              });
-            }}
-          />
-          <NumberStepper
-            label={`Servings to eat · ${member.title}`}
-            value={member.servingsToEat ?? member.servingsToCook}
-            min={0}
-            onChange={(value) => {
-              onMemberServingsChange(entry, member, {
-                servingsToCook: member.servingsToCook ?? value,
-                servingsToEat: value,
-              });
-            }}
-          />
-        </>
-      ) : null}
-      {onDeleteMember ? (
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            tone="danger"
-            size="sm"
-            accessibilityLabel={`Remove ${member.title} from ${entry.title}`}
-            onPress={() => {
-              onDeleteMember(entry, member);
-            }}
-          >
-            Delete
-          </Button>
-        </ButtonRow>
-      ) : null}
+    </>
+  );
+
+  const renderMemberCookStepper = (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+  ) => (
+    <NumberStepper
+      label={`Servings to cook · ${member.title}`}
+      value={member.servingsToCook ?? 0}
+      min={0}
+      onChange={(value) => {
+        onMemberServingsChange?.(entry, member, {
+          servingsToCook: value,
+          servingsToEat: member.servingsToEat ?? member.servingsToCook ?? value,
+        });
+      }}
+    />
+  );
+
+  const renderMemberEatStepper = (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+  ) => (
+    <NumberStepper
+      label={`Servings to eat · ${member.title}`}
+      value={member.servingsToEat ?? member.servingsToCook ?? 0}
+      min={0}
+      onChange={(value) => {
+        onMemberServingsChange?.(entry, member, {
+          servingsToCook: member.servingsToCook ?? value,
+          servingsToEat: value,
+        });
+      }}
+    />
+  );
+
+  const renderMemberSteppers = (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+  ) =>
+    onMemberServingsChange && member.servingsToCook !== undefined ? (
+      <>
+        {renderMemberCookStepper(entry, member)}
+        {renderMemberEatStepper(entry, member)}
+      </>
+    ) : null;
+
+  const renderMemberDelete = (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+  ) =>
+    onDeleteMember ? (
+      <ButtonRow>
+        <Button
+          variant="secondary"
+          tone="danger"
+          size="sm"
+          accessibilityLabel={`Remove ${member.title} from ${entry.title}`}
+          onPress={() => {
+            onDeleteMember(entry, member);
+          }}
+        >
+          Delete
+        </Button>
+      </ButtonRow>
+    ) : null;
+
+  const renderMember = (
+    entry: MealPlanDetailPageEntry,
+    member: MealPlanDetailPageEntryMember,
+  ) => (
+    <Col key={member.id}>
+      {renderMemberRow(entry, member)}
+      {renderMemberSteppers(entry, member)}
+      {renderMemberDelete(entry, member)}
     </Col>
   );
 
@@ -900,6 +935,99 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // quantity/servings steppers, its meal members, and its
   // add/delete actions. With no editing handlers this is
   // exactly the read-only row above.
+  const renderEntryQuantityStepper = (entry: MealPlanDetailPageEntry) =>
+    onEntryQuantityChange && entry.quantity !== undefined ? (
+      <NumberStepper
+        label={`Quantity · ${entry.title}`}
+        value={entry.quantity}
+        min={1}
+        onChange={(value) => {
+          onEntryQuantityChange(entry, value);
+        }}
+      />
+    ) : null;
+
+  const renderEntryCookStepper = (entry: MealPlanDetailPageEntry) => (
+    <NumberStepper
+      label={`Servings to cook · ${entry.title}`}
+      value={entry.servingsToCook ?? 0}
+      min={0}
+      onChange={(value) => {
+        onEntryServingsChange?.(entry, {
+          servingsToCook: value,
+          servingsToEat: entry.servingsToEat ?? entry.servingsToCook ?? value,
+        });
+      }}
+    />
+  );
+
+  const renderEntryEatStepper = (entry: MealPlanDetailPageEntry) => (
+    <NumberStepper
+      label={`Servings to eat · ${entry.title}`}
+      value={entry.servingsToEat ?? entry.servingsToCook ?? 0}
+      min={0}
+      onChange={(value) => {
+        onEntryServingsChange?.(entry, {
+          servingsToCook: entry.servingsToCook ?? value,
+          servingsToEat: value,
+        });
+      }}
+    />
+  );
+
+  const renderEntryServingsSteppers = (entry: MealPlanDetailPageEntry) =>
+    entry.kind === "recipe" && onEntryServingsChange && entry.servingsToCook !== undefined ? (
+      <>
+        {renderEntryCookStepper(entry)}
+        {renderEntryEatStepper(entry)}
+      </>
+    ) : null;
+
+  const renderEntryMembers = (entry: MealPlanDetailPageEntry) =>
+    entry.kind === "meal" && entry.members && entry.members.length > 0 ? (
+      <>
+        {(onMemberServingsChange || onDeleteMember) && entry.sharedMealNote ? (
+          <Text variant="hint">{entry.sharedMealNote}</Text>
+        ) : null}
+        {entry.members.map((member) => renderMember(entry, member))}
+      </>
+    ) : null;
+
+  const renderEntryAddRecipeButton = (entry: MealPlanDetailPageEntry) =>
+    entry.kind === "meal" && onAddRecipeToMeal ? (
+      <ButtonRow>
+        <Button
+          variant="secondary"
+          size="sm"
+          accessibilityLabel={`Add recipe to ${entry.title}`}
+          onPress={() => {
+            onAddRecipeToMeal(entry);
+          }}
+        >
+          Add recipe
+        </Button>
+      </ButtonRow>
+    ) : null;
+
+  const renderEntryDeleteButton = (entry: MealPlanDetailPageEntry) =>
+    onDeleteEntry ? (
+      <ButtonRow>
+        <Button
+          variant="secondary"
+          tone="danger"
+          size="sm"
+          accessibilityLabel={
+            entry.kind === "meal" ? `Delete meal ${entry.title}` : `Delete recipe ${entry.title}`
+          }
+          onPress={() => {
+            onDeleteEntry(entry);
+          }}
+        >
+          {entry.kind === "meal" ? "Delete meal" : "Delete recipe"}
+        </Button>
+      </ButtonRow>
+    ) : null;
+
   const renderEntry = (entry: MealPlanDetailPageEntry) => {
     // Entry drop highlight (#965): the entry's own
     // isDropTarget / isDropActive fields render the same
@@ -915,83 +1043,11 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     >
       {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
       {renderEntryRow(entry)}
-      {onEntryQuantityChange && entry.quantity !== undefined ? (
-        <NumberStepper
-          label={`Quantity · ${entry.title}`}
-          value={entry.quantity}
-          min={1}
-          onChange={(value) => {
-            onEntryQuantityChange(entry, value);
-          }}
-        />
-      ) : null}
-      {entry.kind === "recipe" &&
-      onEntryServingsChange &&
-      entry.servingsToCook !== undefined ? (
-        <>
-          <NumberStepper
-            label={`Servings to cook · ${entry.title}`}
-            value={entry.servingsToCook}
-            min={0}
-            onChange={(value) => {
-              onEntryServingsChange(entry, {
-                servingsToCook: value,
-                servingsToEat: entry.servingsToEat ?? entry.servingsToCook ?? value,
-              });
-            }}
-          />
-          <NumberStepper
-            label={`Servings to eat · ${entry.title}`}
-            value={entry.servingsToEat ?? entry.servingsToCook}
-            min={0}
-            onChange={(value) => {
-              onEntryServingsChange(entry, {
-                servingsToCook: entry.servingsToCook ?? value,
-                servingsToEat: value,
-              });
-            }}
-          />
-        </>
-      ) : null}
-      {entry.kind === "meal" && entry.members && entry.members.length > 0 ? (
-        <>
-          {(onMemberServingsChange || onDeleteMember) && entry.sharedMealNote ? (
-            <Text variant="hint">{entry.sharedMealNote}</Text>
-          ) : null}
-          {entry.members.map((member) => renderMember(entry, member))}
-        </>
-      ) : null}
-      {entry.kind === "meal" && onAddRecipeToMeal ? (
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            size="sm"
-            accessibilityLabel={`Add recipe to ${entry.title}`}
-            onPress={() => {
-              onAddRecipeToMeal(entry);
-            }}
-          >
-            Add recipe
-          </Button>
-        </ButtonRow>
-      ) : null}
-      {onDeleteEntry ? (
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            tone="danger"
-            size="sm"
-            accessibilityLabel={
-              entry.kind === "meal" ? `Delete meal ${entry.title}` : `Delete recipe ${entry.title}`
-            }
-            onPress={() => {
-              onDeleteEntry(entry);
-            }}
-          >
-            {entry.kind === "meal" ? "Delete meal" : "Delete recipe"}
-          </Button>
-        </ButtonRow>
-      ) : null}
+      {renderEntryQuantityStepper(entry)}
+      {renderEntryServingsSteppers(entry)}
+      {renderEntryMembers(entry)}
+      {renderEntryAddRecipeButton(entry)}
+      {renderEntryDeleteButton(entry)}
     </Col>
     );
     // The host's wrapper element carries no key of its own, so
@@ -1013,6 +1069,75 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // totals strip, then — when the host passes the handlers —
   // its add actions and (outside the day view) its "View day"
   // button.
+  const renderDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
+    visibleEntries.length > 0 ? (
+      <Col>{visibleEntries.map(renderEntry)}</Col>
+    ) : (
+      <Text variant="hint">No entries</Text>
+    );
+
+  const renderDayTotals = (day: MealPlanDetailPageDay) => (
+    <>
+      {day.dailyTotals.map((row) => (
+        <DetailRow key={row.label} label={row.label} value={row.valueLabel} />
+      ))}
+      {day.satietyLabel ? <DetailRow label="Satiety" value={day.satietyLabel} /> : null}
+    </>
+  );
+
+  const renderDayAddMealButton = (day: MealPlanDetailPageDay) =>
+    onAddMealToDay ? (
+      <Button
+        variant="secondary"
+        size="sm"
+        accessibilityLabel={`Add meal to ${day.label}`}
+        onPress={() => {
+          onAddMealToDay(day);
+        }}
+      >
+        Add meal
+      </Button>
+    ) : null;
+
+  const renderDayAddRecipeButton = (day: MealPlanDetailPageDay) =>
+    onAddRecipeToDay ? (
+      <Button
+        variant="secondary"
+        size="sm"
+        accessibilityLabel={`Add recipe to ${day.label}`}
+        onPress={() => {
+          onAddRecipeToDay(day);
+        }}
+      >
+        Add recipe
+      </Button>
+    ) : null;
+
+  const renderDayAddActions = (day: MealPlanDetailPageDay) =>
+    onAddMealToDay || onAddRecipeToDay ? (
+      <ButtonRow>
+        {renderDayAddMealButton(day)}
+        {renderDayAddRecipeButton(day)}
+      </ButtonRow>
+    ) : null;
+
+  const renderDayViewButton = (day: MealPlanDetailPageDay, inDayView: boolean) =>
+    !inDayView && onFocusedDayChange ? (
+      <ButtonRow>
+        <Button
+          variant="secondary"
+          size="sm"
+          ghost
+          accessibilityLabel={`View ${day.label} on its own`}
+          onPress={() => {
+            onFocusedDayChange(day.id);
+          }}
+        >
+          View day
+        </Button>
+      </ButtonRow>
+    ) : null;
+
   const renderDay = (day: MealPlanDetailPageDay, inDayView: boolean) => {
     // Week-grid truncation (#941, decision A): in the grid a
     // column renders at most WEEK_DAY_ENTRY_LIMIT entries and
@@ -1034,58 +1159,10 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
           }
         : {})}
     >
-      {visibleEntries.length > 0 ? (
-        <Col>{visibleEntries.map(renderEntry)}</Col>
-      ) : (
-        <Text variant="hint">No entries</Text>
-      )}
-      {day.dailyTotals.map((row) => (
-        <DetailRow key={row.label} label={row.label} value={row.valueLabel} />
-      ))}
-      {day.satietyLabel ? <DetailRow label="Satiety" value={day.satietyLabel} /> : null}
-      {onAddMealToDay || onAddRecipeToDay ? (
-        <ButtonRow>
-          {onAddMealToDay ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              accessibilityLabel={`Add meal to ${day.label}`}
-              onPress={() => {
-                onAddMealToDay(day);
-              }}
-            >
-              Add meal
-            </Button>
-          ) : null}
-          {onAddRecipeToDay ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              accessibilityLabel={`Add recipe to ${day.label}`}
-              onPress={() => {
-                onAddRecipeToDay(day);
-              }}
-            >
-              Add recipe
-            </Button>
-          ) : null}
-        </ButtonRow>
-      ) : null}
-      {!inDayView && onFocusedDayChange ? (
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            size="sm"
-            ghost
-            accessibilityLabel={`View ${day.label} on its own`}
-            onPress={() => {
-              onFocusedDayChange(day.id);
-            }}
-          >
-            View day
-          </Button>
-        </ButtonRow>
-      ) : null}
+      {renderDayEntries(visibleEntries)}
+      {renderDayTotals(day)}
+      {renderDayAddActions(day)}
+      {renderDayViewButton(day, inDayView)}
     </WeekDayColumn>
     );
   };
@@ -1111,6 +1188,36 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // Selecting the day routes through the focused-day handler
   // (the host's when supplied, else the internal day) and
   // lands in the existing day view.
+  const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
+    visibleEntries.length > 0 ? (
+      <Col>
+        {visibleEntries.map((entry) => (
+          <Text key={entry.id} variant="hint">
+            {entry.title}
+            {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
+          </Text>
+        ))}
+      </Col>
+    ) : (
+      <Text variant="hint">No entries</Text>
+    );
+
+  const renderMonthDayViewButton = (day: MealPlanDetailPageDay) => (
+    <ButtonRow>
+      <Button
+        variant="secondary"
+        size="sm"
+        ghost
+        accessibilityLabel={`View ${day.label} on its own`}
+        onPress={() => {
+          handleFocusedDayChange(day.id);
+        }}
+      >
+        View day
+      </Button>
+    </ButtonRow>
+  );
+
   const renderMonthDay = (day: MealPlanDetailPageDay) => {
     const visibleEntries = day.entries.slice(0, WEEK_DAY_ENTRY_LIMIT);
     const moreCount = day.entries.length - visibleEntries.length;
@@ -1128,31 +1235,8 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
             }
           : {})}
       >
-        {visibleEntries.length > 0 ? (
-          <Col>
-            {visibleEntries.map((entry) => (
-              <Text key={entry.id} variant="hint">
-                {entry.title}
-                {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
-              </Text>
-            ))}
-          </Col>
-        ) : (
-          <Text variant="hint">No entries</Text>
-        )}
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            size="sm"
-            ghost
-            accessibilityLabel={`View ${day.label} on its own`}
-            onPress={() => {
-              handleFocusedDayChange(day.id);
-            }}
-          >
-            View day
-          </Button>
-        </ButtonRow>
+        {renderMonthDayEntries(visibleEntries)}
+        {renderMonthDayViewButton(day)}
       </WeekDayColumn>
     );
   };

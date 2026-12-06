@@ -30,7 +30,7 @@ void test("StepList is exported from the built internal components barrel", asyn
 
 void test("the list owns the active step, first step active by default", () => {
   assert.match(code, /const \[activeIndex, setActiveIndex\] = useState\(0\);/);
-  assert.match(code, /const isActive = i === activeIndex;/);
+  assert.match(code, /isActive: i === activeIndex/);
   assert.match(
     code,
     /borderColor=\{isActive \? "\$primary" : tokens\.colors\.gray\.gray2\}/,
@@ -44,22 +44,27 @@ void test("the numeral presentation is opt-in: a flat row with an orange numeral
   assert.match(code, /presentation = "eyebrow"/, "the eyebrow presentation stays the default");
   assert.match(
     code,
-    /if \(presentation === "numeral"\) \{\s+return \(\s+<Col/,
+    /presentation === "numeral" \? \(\s+<NumeralStep/,
     "the numeral presentation renders its own flat row, not the eyebrow card",
   );
   assert.match(code, /fontSize=\{tokens\.typography\.fontSize\["2xl"\]\}/);
   assert.match(code, /color="\$primary"/);
   assert.match(
     code,
-    /\{step\.number \?\? i \+ 1\}\./,
+    /\{step\.number \?\? index \+ 1\}\./,
     "the numeral is the step's own number when supplied, else its position, followed by a period",
   );
 });
 
 void test("step activation is keyboard-operable on web (the ListItem pattern)", () => {
-  assert.match(code, /tabIndex=\{0\}/);
+  assert.match(code, /tabIndex: 0/);
   assert.match(code, /event\.key === "Enter" \|\| event\.key === " "/);
-  assert.match(code, /setActiveIndex\(i\)/, "keys and presses activate the same step");
+  assert.match(code, /onActivate\(index\)/, "keys and presses activate the same step");
+  assert.match(
+    code,
+    /onActivate: setActiveIndex/,
+    "activation reports through the list's own state",
+  );
 });
 
 void test("the loading state renders skeleton cards in the cards' own geometry (#747, ex-RecipeInstructionsPanel)", () => {

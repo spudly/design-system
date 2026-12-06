@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- single cohesive form-field component (props, styles, render in one definition); splitting it would scatter one component across files (#902 T4) */
 import { forwardRef, useId } from "react";
-import type { ReactNode } from "react";
+import type { ForwardedRef, ReactNode } from "react";
 import { Input as TamaguiInput, View, XStack, isWeb, styled } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
@@ -12,6 +12,7 @@ import {
   SearchHelpPopover,
   type SearchHelpContent,
 } from "../overlays/SearchHelpPopover.js";
+import type { useImeCompositionGuard } from "../../views/shared/useImeCompositionGuard.js";
 
 import { FieldShell } from "./FieldShell.js";
 import { FieldError } from "./FieldError.js";
@@ -271,7 +272,129 @@ export type SearchFieldProps = Omit<StyledInputProps, "value" | "onChangeText"> 
  * "search"` on native — a caller-supplied value in either
  * vocabulary overrides the default.
  */
-export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
+type SearchFieldInputRest = Omit<
+  SearchFieldProps,
+  | "value"
+  | "onChangeText"
+  | "label"
+  | "id"
+  | "placeholder"
+  | "grow"
+  | "embedded"
+  | "error"
+  | "searchHelp"
+  | "disabled"
+  | "enterKeyHint"
+  | "returnKeyType"
+  | "onSubmitEditing"
+  | "onCompositionStart"
+  | "onCompositionEnd"
+>;
+
+type SearchFieldGuard = ReturnType<typeof useImeCompositionGuard>;
+
+function SearchFieldBody({
+  value,
+  onChangeText,
+  id,
+  errorId,
+  placeholder,
+  grow,
+  label,
+  embedded,
+  error,
+  searchHelp,
+  disabled,
+  inputRef,
+  inputProps,
+  searchKeyboardProps,
+  guard,
+}: {
+  value: string;
+  onChangeText: (text: string) => void;
+  id: string;
+  errorId: string;
+  placeholder?: string | undefined;
+  grow: boolean;
+  label?: string | undefined;
+  embedded: boolean;
+  error?: string | undefined;
+  searchHelp?: SearchHelpContent | undefined;
+  disabled: boolean;
+  inputRef: ForwardedRef<TamaguiElement>;
+  inputProps: SearchFieldInputRest;
+  searchKeyboardProps: Pick<StyledInputProps, "enterKeyHint" | "returnKeyType">;
+  guard: SearchFieldGuard;
+}) {
+  const { submitEditingProps, compositionProps } = guard;
+  return (
+    <>
+      <StyledContainer
+        error={!!error}
+        {...(embedded ? { flex: 1, minWidth: 120, embedded: true } : {})}
+        {...(grow && !label ? { flex: 1 } : {})}
+      >
+        <GlyphBox>
+          <SearchGlyph />
+        </GlyphBox>
+        <StyledInput
+          ref={inputRef}
+          id={id}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          {...inputProps}
+          {...searchKeyboardProps}
+          {...submitEditingProps}
+          {...compositionProps}
+        />
+        {value || searchHelp ? (
+          // Tight trailing cluster (#973 rework, Stephen
+          // 2026-12-03): the clear and help controls sit in
+          // their own zero-gap row, each in a 28px-wide box
+          // (44px tall), so the two 20px icons' centers land
+          // 28px apart instead of 52px (two 44px boxes plus
+          // the container's 8px gap) — visually close
+          // together like a password field's trailing icons.
+          <Row middle style={{ flexShrink: 0 }}>
+            {value ? (
+              <Row
+                middle
+                center
+                width={28}
+                minWidth={28}
+                minHeight={44}
+                onPress={
+                  disabled
+                    ? undefined
+                    : () => {
+                        onChangeText("");
+                      }
+                }
+                {...platformAccessibilityProps({
+                  accessibilityRole: "button",
+                  accessibilityLabel: "Clear search",
+                  accessibilityState: { disabled },
+                })}
+              >
+                <CloseIcon size={20} />
+              </Row>
+            ) : null}
+            {searchHelp ? (
+              <SearchHelpPopover {...searchHelp} trigger="icon" disabled={disabled} />
+            ) : null}
+          </Row>
+        ) : null}
+      </StyledContainer>
+      {error ? <FieldError error={error} id={errorId} /> : null}
+    </>
+  );
+}
+
+function SearchFieldImpl(
   {
     value,
     onChangeText,
@@ -290,8 +413,8 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
     onCompositionEnd,
     ...rest
   }: SearchFieldProps,
-  ref,
-) => {
+  ref: ForwardedRef<TamaguiElement>,
+) {
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
@@ -327,65 +450,27 @@ export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>((
       onCompositionEnd={onCompositionEnd}
       onSubmitEditing={onSubmitEditing}
     >
-      {({ submitEditingProps, compositionProps }) => (
-        <>
-          <StyledContainer
-            error={!!error}
-            {...(embedded ? { flex: 1, minWidth: 120, embedded: true } : {})}
-            {...(grow && !label ? { flex: 1 } : {})}
-          >
-            <GlyphBox>
-              <SearchGlyph />
-            </GlyphBox>
-            <StyledInput
-              ref={ref}
-              id={id}
-              value={value}
-              onChangeText={onChangeText}
-              placeholder={placeholder}
-              disabled={disabled}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
-              {...rest}
-              {...searchKeyboardProps}
-              {...submitEditingProps}
-              {...compositionProps}
-            />
-            {value || searchHelp ? (
-              // Tight trailing cluster (#973 rework, Stephen
-              // 2026-12-03): the clear and help controls sit in
-              // their own zero-gap row, each in a 28px-wide box
-              // (44px tall), so the two 20px icons' centers land
-              // 28px apart instead of 52px (two 44px boxes plus
-              // the container's 8px gap) — visually close
-              // together like a password field's trailing icons.
-              <Row middle style={{ flexShrink: 0 }}>
-                {value ? (
-                  <Row
-                    middle
-                    center
-                    width={28}
-                    minWidth={28}
-                    minHeight={44}
-                    onPress={disabled ? undefined : () => { onChangeText(""); }}
-                    {...platformAccessibilityProps({
-                      accessibilityRole: "button",
-                      accessibilityLabel: "Clear search",
-                      accessibilityState: { disabled },
-                    })}
-                  >
-                    <CloseIcon size={20} />
-                  </Row>
-                ) : null}
-                {searchHelp ? (
-                  <SearchHelpPopover {...searchHelp} trigger="icon" disabled={disabled} />
-                ) : null}
-              </Row>
-            ) : null}
-          </StyledContainer>
-          {error ? <FieldError error={error} id={errorId} /> : null}
-        </>
+      {(guard) => (
+        <SearchFieldBody
+          value={value}
+          onChangeText={onChangeText}
+          id={id}
+          errorId={errorId}
+          placeholder={placeholder}
+          grow={grow}
+          label={label}
+          embedded={embedded}
+          error={error}
+          searchHelp={searchHelp}
+          disabled={disabled}
+          inputRef={ref}
+          inputProps={rest}
+          searchKeyboardProps={searchKeyboardProps}
+          guard={guard}
+        />
       )}
     </FieldShell>
   );
-});
+}
+
+export const SearchField = forwardRef<TamaguiElement, SearchFieldProps>(SearchFieldImpl);

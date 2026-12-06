@@ -36,8 +36,8 @@ type Story = StoryObj;
 /** Row and Col across the shared vocabulary: gap sizes, alignment
  * and distribution props, wrapping, and the padding props — the
  * surface where the two primitives must read identically. */
-export const RowColMatrix: Story = {
-  render: () => (
+function RowColMatrixStory() {
+  return (
     <YStack maxWidth={480} gap={20}>
       <Row gap="s">
         <Text>Gap S</Text>
@@ -83,14 +83,18 @@ export const RowColMatrix: Story = {
         <Text>Padded column block two</Text>
       </Col>
     </YStack>
-  ),
+  );
+}
+
+export const RowColMatrix: Story = {
+  render: () => <RowColMatrixStory />,
 };
 
 /** The stack rhythms as Col configurations, and the card
  * arrangements, with identical content, so each rhythm and each
  * card treatment compares directly against its siblings. */
-export const StacksAndCards: Story = {
-  render: () => (
+function StacksAndCardsStory() {
+  return (
     <YStack maxWidth={480} gap={24}>
       <Col gap="m">
         <Text variant="subheading">Col gap m stretch</Text>
@@ -163,14 +167,18 @@ export const StacksAndCards: Story = {
         </Card>
       </CardGrid>
     </YStack>
-  ),
+  );
+}
+
+export const StacksAndCards: Story = {
+  render: () => <StacksAndCardsStory />,
 };
 
 /** A screen shell end to end: the app top bar over a scrolling
  * screen container, with a centered loading state in a framed
  * block beneath — the layout primitives composed as a page. */
-export const ScreenShell: Story = {
-  render: () => (
+function ScreenShellStory() {
+  return (
     <YStack maxWidth={640} gap={20}>
       <AppTopBar
         brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
@@ -207,5 +215,9 @@ export const ScreenShell: Story = {
         </Center>
       </YStack>
     </YStack>
-  ),
+  );
+}
+
+export const ScreenShell: Story = {
+  render: () => <ScreenShellStory />,
 };

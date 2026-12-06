@@ -101,13 +101,35 @@ export function committedBaselineEntries(config: {
   }));
 }
 
-export function fromDirMode(config: CompareConfig & {
+type FromDirConfig = CompareConfig & {
   baselinesLayout: string;
   baselinesDir: string;
   fromDir: string;
   variant: string;
   outDir: string;
-}): number {
+};
+
+function compareFromDirEntry(
+  config: FromDirConfig,
+  entry: { rel: string; absPath: string },
+): "missing" | "failed" | "ok" {
+  const { rel, absPath } = entry;
+  const actualPath = join(config.fromDir, rel);
+  if (!existsSync(actualPath)) {
+    console.error(`FAIL ${rel}: no actual screenshot`);
+    return "missing";
+  }
+  const r = comparePair(config, absPath, actualPath, join(config.outDir, "diff", rel));
+  if (!r.ok) {
+    console.error(
+      `FAIL ${rel}: ${(r.ratio * 100).toFixed(3)}% pixels differ (${r.diffCount}/${r.total})`,
+    );
+    return "failed";
+  }
+  return "ok";
+}
+
+export function fromDirMode(config: FromDirConfig): number {
   const actualDir = config.fromDir;
   // Standard and narrow baselines share one set (the "-narrow"
   // suffix tells them apart); an offline compare covers exactly
@@ -125,20 +147,12 @@ export function fromDirMode(config: CompareConfig & {
   }
   let failed = 0;
   let compared = 0;
-  for (const { rel, absPath } of baselineFiles) {
-    const actualPath = join(actualDir, rel);
-    if (!existsSync(actualPath)) {
-      console.error(`FAIL ${rel}: no actual screenshot`);
-      failed++;
-      continue;
-    }
-    compared++;
-    const r = comparePair(config, absPath, actualPath, join(config.outDir, "diff", rel));
-    if (!r.ok) {
-      console.error(
-        `FAIL ${rel}: ${(r.ratio * 100).toFixed(3)}% pixels differ (${r.diffCount}/${r.total})`,
-      );
-      failed++;
+  for (const entry of baselineFiles) {
+    const outcome = compareFromDirEntry(config, entry);
+    if (outcome === "missing") failed++;
+    else {
+      compared++;
+      if (outcome === "failed") failed++;
     }
   }
   console.log(`compare-only done: ${compared} compared, ${failed} failed`);

@@ -44,11 +44,9 @@ export function makeRenderList(listName: string): (props: Record<string, unknown
   };
 }
 
-/** The two drag-handle tests both list views share verbatim (#878, #926). */
-export function registerDragHandleTests(
+function registerDefaultDragHandleTest(
   renderList: (props: Record<string, unknown>) => Promise<string>,
   baseProps: Record<string, unknown>,
-  rowCount: number,
 ): void {
   void test("default drag handle: the DS grip renders when no renderDragHandle is given (#878)", async () => {
     const html = await renderList({ ...baseProps });
@@ -58,6 +56,13 @@ export function registerDragHandleTests(
     );
     assert.ok(!html.includes("HANDLE"), "no host handle renders");
   });
+}
+
+function registerCallbackDragHandleTest(
+  renderList: (props: Record<string, unknown>) => Promise<string>,
+  baseProps: Record<string, unknown>,
+  rowCount: number,
+): void {
   void test("callback receives the DS grip: renderDragHandle gets the grip as its third argument (#926)", async () => {
     const { createElement: h } = await import("react");
     const received: unknown[] = [];
@@ -80,6 +85,15 @@ export function registerDragHandleTests(
   });
 }
 
+/** The two drag-handle tests both list views share verbatim (#878, #926). */
+export function registerDragHandleTests(
+  renderList: (props: Record<string, unknown>) => Promise<string>,
+  baseProps: Record<string, unknown>,
+  rowCount: number,
+): void {
+  registerDefaultDragHandleTest(renderList, baseProps);
+  registerCallbackDragHandleTest(renderList, baseProps, rowCount);
+}
 
 /** The empty-list and no-intents tests both list views share verbatim (#979 final tranche). */
 export function registerEmptyAndIntentsTests(

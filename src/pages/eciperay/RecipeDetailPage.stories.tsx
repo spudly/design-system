@@ -139,8 +139,7 @@ function useMissingToggle(initialMissing: string[]) {
   return { missing, toggleMissing };
 }
 
-/** The ingredients section both demos build identically (#979 tranche 2). */
-function buildIngredientsSection(args: {
+type IngredientsSectionArgs = {
   servings: number;
   baseServings: number;
   setServings: (value: number) => void;
@@ -148,9 +147,36 @@ function buildIngredientsSection(args: {
   missing: ReadonlySet<string>;
   toggleMissing: (id: string) => void;
   isFull: boolean;
-}): RecipeDetailPageIngredientsProps {
-  const { servings, baseServings, setServings, demoIngredients, missing, toggleMissing, isFull } =
-    args;
+};
+
+function mapDemoIngredients(args: IngredientsSectionArgs) {
+  const { demoIngredients, servings, baseServings, missing } = args;
+  return demoIngredients.map((ingredient) => {
+    const prefix =
+      ingredient.quantityByServings?.[servings] ?? ingredient.quantityByServings?.[baseServings];
+    return {
+      id: ingredient.id,
+      label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
+      isOptional: ingredient.isOptional ?? false,
+      isMissing: missing.has(ingredient.id),
+    };
+  });
+}
+
+function substitutionsFor(args: IngredientsSectionArgs) {
+  return args.isFull && args.missing.has("heavy-cream")
+    ? [
+        {
+          ingredient: "Heavy cream",
+          suggestions: "Half-and-half, evaporated milk, or coconut cream",
+        },
+      ]
+    : [];
+}
+
+/** The ingredients section both demos build identically (#979 tranche 2). */
+function buildIngredientsSection(args: IngredientsSectionArgs): RecipeDetailPageIngredientsProps {
+  const { servings, baseServings, setServings, toggleMissing } = args;
   return {
     servings,
     onServingsChange: setServings,
@@ -158,26 +184,9 @@ function buildIngredientsSection(args: {
     onScaleChange: (value: string) => {
       setServings(Math.max(1, Math.round(baseServings * Number(value))));
     },
-    ingredients: demoIngredients.map((ingredient) => {
-      const prefix =
-        ingredient.quantityByServings?.[servings] ?? ingredient.quantityByServings?.[baseServings];
-      return {
-        id: ingredient.id,
-        label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
-        isOptional: ingredient.isOptional ?? false,
-        isMissing: missing.has(ingredient.id),
-      };
-    }),
+    ingredients: mapDemoIngredients(args),
     onIngredientPress: toggleMissing,
-    substitutions:
-      isFull && missing.has("heavy-cream")
-        ? [
-            {
-              ingredient: "Heavy cream",
-              suggestions: "Half-and-half, evaporated milk, or coconut cream",
-            },
-          ]
-        : [],
+    substitutions: substitutionsFor(args),
   };
 }
 

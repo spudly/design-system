@@ -16,35 +16,28 @@ import { tokens } from "../tokens/index.js";
  * the variant's own ink, resolved like the label colors. The
  * optional danger tone (#480) takes the danger8 ink outright.
  */
-export function useVariantGlyphInk(
-  variant: string | undefined,
-  ghost = false,
-  dangerTone = false,
-): string {
-  const theme = useTheme();
-  if (dangerTone) return tokens.colors.danger.danger8;
-  const roleValue = (key: string): string | undefined => {
-    const variable = theme[key];
-    return typeof variable?.val === "string" ? variable.val : undefined;
-  };
-  if (ghost) {
-    switch (variant) {
-      case "secondary": {
-        return tokens.colors.gray.gray10;
-      }
-      case "danger": {
-        return tokens.colors.danger.danger7;
-      }
-      case "accent": {
-        // The ghost accent button's ink is the accent itself (#850),
-        // matching its label ink from Button's ghostLabelColors.
-        return roleValue("accent") ?? "#b45309";
-      }
-      default: {
-        return roleValue("primary") ?? tokens.colors.primary.primary7;
-      }
+type RoleValue = (key: string) => string | undefined;
+
+function ghostGlyphInk(variant: string | undefined, roleValue: RoleValue): string {
+  switch (variant) {
+    case "secondary": {
+      return tokens.colors.gray.gray10;
+    }
+    case "danger": {
+      return tokens.colors.danger.danger7;
+    }
+    case "accent": {
+      // The ghost accent button's ink is the accent itself (#850),
+      // matching its label ink from Button's ghostLabelColors.
+      return roleValue("accent") ?? "#b45309";
+    }
+    default: {
+      return roleValue("primary") ?? tokens.colors.primary.primary7;
     }
   }
+}
+
+function filledGlyphInk(variant: string | undefined, roleValue: RoleValue): string {
   switch (variant) {
     case "secondary": {
       return tokens.colors.gray.gray10;
@@ -64,4 +57,18 @@ export function useVariantGlyphInk(
       return roleValue("onPrimary") ?? "#ffffff";
     }
   }
+}
+
+export function useVariantGlyphInk(
+  variant: string | undefined,
+  ghost = false,
+  dangerTone = false,
+): string {
+  const theme = useTheme();
+  if (dangerTone) return tokens.colors.danger.danger8;
+  const roleValue: RoleValue = (key) => {
+    const variable = theme[key];
+    return typeof variable?.val === "string" ? variable.val : undefined;
+  };
+  return ghost ? ghostGlyphInk(variant, roleValue) : filledGlyphInk(variant, roleValue);
 }

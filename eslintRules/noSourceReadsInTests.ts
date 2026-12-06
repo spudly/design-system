@@ -40,12 +40,14 @@
 
 import {
   READ_FUNCTIONS,
+  arrowFunctionName,
   calleeName,
   derivesFromReaddir,
   identifiersIn,
   isLegitTarget,
   isSourceDirectory,
   isSourceTarget,
+  paramNamesOf,
   sourceFragmentOf,
   stringFragments,
   type AstNode,
@@ -54,14 +56,133 @@ import { registerDestructuredVariables } from "./noSourceReadsInTestsVariables.j
 
 // Only the report surface of ESLint's rule context is used here.
 type RuleContext = {
-  report: (descriptor: {
-    node: unknown;
-    messageId: string;
-    data?: Record<string, string>;
-  }) => void;
+  report: (descriptor: { node: unknown; messageId: string; data?: Record<string, string> }) => void;
 };
 
 const enumeratorHelpers = new Set<string>();
+
+function createRuleState() {
+  enumeratorHelpers.clear();
+  const variables = new Map<string, AstNode>();
+  // Local source-read helpers: a function whose body passes one of
+  // its parameters into a filesystem read (e.g.
+  // `const readSource = (rel) => readFileSync(join(root, rel))`).
+  // Calls to such a helper with a source-path argument are flagged
+  // at the call site, where the target is statically known.
+  const helpers = new Map<string, number>(); // name -> parameter index
+  const functionStack: { name: string | undefined; params: string[] }[] = [];
+  function registerHelper(paramName: string) {
+    const fn = functionStack.at(-1);
+    if (!fn || !fn.name) return;
+    const index = fn.params.indexOf(paramName);
+    if (index !== -1) helpers.set(fn.name, index);
+  }
+  function pushFunction(node: AstNode, name?: string) {
+    functionStack.push({ name: name ?? node.id?.name, params: paramNamesOf(node) });
+  }
+  return { variables, helpers, functionStack, registerHelper, pushFunction };
+}
+
+type RuleState = ReturnType<typeof createRuleState>;
+
+function functionTrackingVisitors(state: RuleState) {
+  const pop = () => {
+    state.functionStack.pop();
+  };
+  const push = (node: AstNode) => {
+    state.pushFunction(node);
+  };
+  return {
+    FunctionDeclaration: push,
+    "FunctionDeclaration:exit": pop,
+    FunctionExpression: push,
+    "FunctionExpression:exit": pop,
+    ArrowFunctionExpression: (node: AstNode) => {
+      state.pushFunction(node, arrowFunctionName(node));
+    },
+    "ArrowFunctionExpression:exit": pop,
+  };
+}
+
+function handleVariableDeclarator(node: AstNode, variables: Map<string, AstNode>) {
+  if (node.id.type === "ArrayPattern" || node.id.type === "ObjectPattern") {
+    // Destructured loop/table variables (e.g. `const [name, rel] of
+    // pages`): each element name maps to the whole initializer, so
+    // its string fragments stay reachable.
+    registerDestructuredVariables(node, variables);
+    return;
+  }
+  if (node.id.type !== "Identifier") return;
+  const grandparent = node.parent?.parent;
+  const isLoopVariable =
+    grandparent?.type === "ForOfStatement" || grandparent?.type === "ForInStatement";
+  if (node.init) variables.set(node.id.name, node.init);
+  else if (isLoopVariable) variables.set(node.id.name, grandparent.right);
+}
+
+function checkHelperCall(node: AstNode, name: string, state: RuleState, context: RuleContext) {
+  // A call to a local source-read helper with a source path.
+  const paramIndex = state.helpers.get(name);
+  if (paramIndex === undefined) return;
+  const arg = node.arguments[paramIndex];
+  if (!arg) return;
+  const fragments = stringFragments(arg, state.variables);
+  const isSource = !isLegitTarget(fragments) && isSourceTarget(fragments);
+  if (isSource) context.report({ node, messageId: "dynamicSourceRead" });
+}
+
+function registerParameterReads(target: AstNode, state: RuleState) {
+  // A read through one of the enclosing function's parameters
+  // makes that function a source-read helper (flagged at its
+  // call sites, where the path is statically known).
+  const fn = state.functionStack.at(-1);
+  if (!fn) return;
+  for (const id of identifiersIn(target)) {
+    if (fn.params.includes(id)) state.registerHelper(id);
+  }
+}
+
+function handleReaddirCall(
+  node: AstNode,
+  fragments: string[],
+  state: RuleState,
+  context: RuleContext,
+) {
+  if (isSourceDirectory(fragments)) {
+    context.report({ node, messageId: "dynamicSourceRead" });
+  }
+  // A readdir over a parameter makes the enclosing function an
+  // enumerator helper: files it yields are source reads at the
+  // eventual readFileSync call.
+  const fn = state.functionStack.at(-1);
+  if (fn?.name) enumeratorHelpers.add(fn.name);
+}
+
+function handleCallExpression(node: AstNode, context: RuleContext, state: RuleState) {
+  const name = node.callee ? calleeName(node.callee) : undefined;
+  if (!name) return;
+  if (!READ_FUNCTIONS.has(name)) {
+    checkHelperCall(node, name, state, context);
+    return;
+  }
+  const target = node.arguments[0];
+  if (!target) return;
+  registerParameterReads(target, state);
+  const fragments = stringFragments(target, state.variables);
+  if (isLegitTarget(fragments)) return;
+  if (isSourceTarget(fragments)) {
+    const sourceFragment = sourceFragmentOf(fragments);
+    context.report({ node, messageId: "sourceRead", data: { target: sourceFragment ?? name } });
+    return;
+  }
+  if (name === "readdirSync") {
+    handleReaddirCall(node, fragments, state, context);
+    return;
+  }
+  const fromTarget = derivesFromReaddir(target, state.variables, enumeratorHelpers);
+  const fromNode = derivesFromReaddir(node, state.variables, enumeratorHelpers);
+  if (fromTarget || fromNode) context.report({ node, messageId: "dynamicSourceRead" });
+}
 
 const noSourceReadsInTests = {
   meta: {
@@ -79,123 +200,14 @@ const noSourceReadsInTests = {
     schema: [],
   },
   create(context: RuleContext) {
-    enumeratorHelpers.clear();
-    const variables = new Map<string, AstNode>();
-    // Local source-read helpers: a function whose body passes one of
-    // its parameters into a filesystem read (e.g.
-    // `const readSource = (rel) => readFileSync(join(root, rel))`).
-    // Calls to such a helper with a source-path argument are flagged
-    // at the call site, where the target is statically known.
-    const helpers = new Map<string, number>(); // name -> parameter index
-    const functionStack: { name: string | undefined; params: string[] }[] = [];
-    function registerHelper(paramName: string) {
-      const fn = functionStack.at(-1);
-      if (!fn || !fn.name) return;
-      const index = fn.params.indexOf(paramName);
-      if (index !== -1) helpers.set(fn.name, index);
-    }
-    function pushFunction(node: AstNode, name?: string) {
-      functionStack.push({
-        name: name ?? node.id?.name,
-        params: (node.params ?? []).flatMap((p) =>
-          p.type === "Identifier" && p.name !== undefined ? [p.name] : [],
-        ),
-      });
-    }
+    const state = createRuleState();
     return {
-      FunctionDeclaration(node: AstNode) {
-        pushFunction(node);
-      },
-      "FunctionDeclaration:exit"() {
-        functionStack.pop();
-      },
-      FunctionExpression(node: AstNode) {
-        pushFunction(node);
-      },
-      "FunctionExpression:exit"() {
-        functionStack.pop();
-      },
-      ArrowFunctionExpression(node: AstNode) {
-        const parent = node.parent;
-        const name =
-          parent?.type === "VariableDeclarator" && parent.id?.type === "Identifier"
-            ? parent.id.name
-            : undefined;
-        pushFunction(node, name);
-      },
-      "ArrowFunctionExpression:exit"() {
-        functionStack.pop();
-      },
+      ...functionTrackingVisitors(state),
       VariableDeclarator(node: AstNode) {
-        if (node.id.type === "ArrayPattern" || node.id.type === "ObjectPattern") {
-          // Destructured loop/table variables (e.g. `const [name, rel] of
-          // pages`): each element name maps to the whole initializer, so
-          // its string fragments stay reachable.
-          registerDestructuredVariables(node, variables);
-          return;
-        }
-        if (node.id.type !== "Identifier") return;
-        if (node.init) {
-          variables.set(node.id.name, node.init);
-        } else if (
-          node.parent?.parent &&
-          (node.parent.parent.type === "ForOfStatement" || node.parent.parent.type === "ForInStatement")
-        ) {
-          variables.set(node.id.name, node.parent.parent.right);
-        }
+        handleVariableDeclarator(node, state.variables);
       },
       CallExpression(node: AstNode) {
-        const name = node.callee ? calleeName(node.callee) : undefined;
-        if (!name) return;
-        if (!READ_FUNCTIONS.has(name)) {
-          // A call to a local source-read helper with a source path.
-          const paramIndex = helpers.get(name);
-          if (paramIndex === undefined) return;
-          const arg = node.arguments[paramIndex];
-          if (!arg) return;
-          const fragments = stringFragments(arg, variables);
-          if (!isLegitTarget(fragments) && isSourceTarget(fragments)) {
-            context.report({ node, messageId: "dynamicSourceRead" });
-          }
-          return;
-        }
-        const target = node.arguments[0];
-        if (!target) return;
-        // A read through one of the enclosing function's parameters
-        // makes that function a source-read helper (flagged at its
-        // call sites, where the path is statically known).
-        const fn = functionStack.at(-1);
-        if (fn) {
-          for (const id of identifiersIn(target)) {
-            if (fn.params.includes(id)) registerHelper(id);
-          }
-        }
-        const fragments = stringFragments(target, variables);
-        if (isLegitTarget(fragments)) return;
-        if (isSourceTarget(fragments)) {
-          const sourceFragment = sourceFragmentOf(fragments);
-          context.report({
-            node,
-            messageId: "sourceRead",
-            data: { target: sourceFragment ?? name },
-          });
-          return;
-        }
-        if (name === "readdirSync") {
-          if (isSourceDirectory(fragments)) {
-            context.report({ node, messageId: "dynamicSourceRead" });
-          }
-          // A readdir over a parameter makes the enclosing function an
-          // enumerator helper: files it yields are source reads at the
-          // eventual readFileSync call.
-          const fn = functionStack.at(-1);
-          if (fn?.name) enumeratorHelpers.add(fn.name);
-          return;
-        }
-        if (derivesFromReaddir(target, variables, enumeratorHelpers) ||
-          derivesFromReaddir(node, variables, enumeratorHelpers)) {
-          context.report({ node, messageId: "dynamicSourceRead" });
-        }
+        handleCallExpression(node, context, state);
       },
     };
   },
