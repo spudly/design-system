@@ -82,6 +82,7 @@ export {
   type TabbedShellPageLinkTab,
   type TabbedShellPageProps,
   type TabbedShellPageTab,
+  type TabbedShellPageTabType,
 } from "./memorize/TabbedShellPage.js";
 export {
   AppShellPage,
@@ -95,6 +96,8 @@ export {
   type AppShellPageProps,
   type AppShellPageSearch,
   type AppShellPageTabBar,
+  type AppShellPageTabBarTab,
+  type AppShellPageTabBarTabType,
 } from "./eciperay/AppShellPage.js";
 export {
   MemorizeReviewPage,

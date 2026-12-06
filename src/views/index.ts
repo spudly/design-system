@@ -108,5 +108,6 @@ export {
   TabBarView,
   type TabBarViewProps,
   type TabBarViewTab,
+  type TabBarViewTabType,
 } from "./shared/TabBarView.js";
 export { TransferRecipesView, type TransferRecipesViewProps } from "./eciperay/TransferRecipesView.js";

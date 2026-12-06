@@ -3,7 +3,11 @@
 import { Anchor, isWeb, styled, useTheme } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
-import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
+import { iconsByName } from "../../icons/iconRegistry.js";
+import {
+  navItemIconsByType,
+  type NavItemType,
+} from "../../views/shared/tabIconsById.js";
 import { tokens } from "../../tokens/index.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { BackLink } from "../actions/BackLink.js";
@@ -99,32 +103,23 @@ type AppTopBarBrand = {
 
 /**
  * The semantic kinds of nav item the top bar offers (#880):
- * the section an item leads to, named as data. The bar — not
- * the host — selects the glyph each kind renders with (see
+ * the section an item leads to, named as data — the shared
+ * nav-item type enum (#1079), the same type the bottom tab
+ * bar's tabs carry as `type`. The bar — not the host —
+ * selects the glyph each kind renders with (see
  * `navItemIconsByKind` below); hosts never pass an icon name
  * or component.
  */
-export type AppTopBarNavItemKind =
-  | "add"
-  | "feedback"
-  | "home"
-  | "meals"
-  | "profile"
-  | "recipes"
-  | "shared"
-  | "tags";
+export type AppTopBarNavItemKind = NavItemType;
 
-/** The glyph each nav item kind renders with — the bar's own icon selection (#880). */
-const navItemIconsByKind: Record<AppTopBarNavItemKind, IconName> = {
-  add: "add",
-  feedback: "feedback",
-  home: "home",
-  meals: "meals",
-  profile: "profile",
-  recipes: "recipes",
-  shared: "shared",
-  tags: "tags",
-};
+/**
+ * The glyph each nav item kind renders with — the bar's own
+ * icon selection (#880), now the ONE shared nav-item map
+ * (#1079: `navItemIconsByType`, also consumed by the bottom
+ * tab bar and TabbedShellPage), so the web nav and the bottom
+ * nav cannot drift on which glyph a type gets.
+ */
+const navItemIconsByKind = navItemIconsByType;
 
 export type AppTopBarNavItem = {
   /** The item's identity — the value `activeItemId` names. */

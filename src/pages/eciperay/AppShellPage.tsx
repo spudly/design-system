@@ -28,7 +28,12 @@ import {
   InstallBannerView,
   type InstallBannerViewProps,
 } from "../../views/shared/InstallBannerView.js";
-import { TabBarView, type TabBarViewProps } from "../../views/shared/TabBarView.js";
+import {
+  TabBarView,
+  type TabBarViewProps,
+  type TabBarViewTab,
+  type TabBarViewTabType,
+} from "../../views/shared/TabBarView.js";
 
 /**
  * AppShellPage (#437): the routed app shell as a design-system
@@ -146,6 +151,19 @@ export type AppShellPageInstallBanner = InstallBannerViewProps;
 /** The bottom tab bar as data (#933): the TabBarView prop shape, aliased per the page-prop rule. */
 export type AppShellPageTabBar = TabBarViewProps;
 
+/** One bottom-nav tab as data (#1079): identity (`id`) + label + its nav-item `type`. */
+export type AppShellPageTabBarTab = TabBarViewTab;
+
+/**
+ * The nav-item type a bottom-nav tab passes (#1079): the
+ * shared nav-item enum (the same values as
+ * `AppShellPageNavItemKind` for the web nav — "add",
+ * "feedback", "home", "meals", "profile", "recipes",
+ * "shared", "tags"). The DS renders its own web icon for the
+ * type, on web and native alike; hosts never supply an icon.
+ */
+export type AppShellPageTabBarTabType = TabBarViewTabType;
+
 /** The feedback bubble as data + slot (#1046): the FeedbackBubbleView prop shape, aliased per the page-prop rule — its `children` slot carries the host's feedback form. */
 export type AppShellPageFeedbackBubble = FeedbackBubbleViewProps;
 
@@ -237,7 +255,10 @@ export type AppShellPageProps = {
    * shared #880 map and inks it from the theme; selection is a
    * bare callback and the active-tab state stays host-side.
    * Omit (or pass null) — as every web host does — and no bar
-   * renders; the shell is unchanged. The bar is shell layout,
+   * renders; the shell is unchanged. Each tab should carry its
+   * nav-item `type` (#1079) — that, not its `id`, is the icon
+   * contract (the id lookup is only the legacy #880 fallback).
+   * The bar is shell layout,
    * not navigator chrome, so hide-on-keyboard does not apply:
    * a host that wants it gone while the keyboard is up omits
    * the prop (keyboard state is host-owned data).
