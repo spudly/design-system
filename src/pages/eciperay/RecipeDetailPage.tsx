@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { isWeb } from "../../widgets/platform.js";
-import { groupRoleProps, platformAccessibilityProps } from "../../widgets/accessibility.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
@@ -1079,12 +1078,7 @@ function ScaleSelector({ view }: { view: RecipeDetailPageIngredientsProps }) {
     Number.isFinite(factor) && factor > 0 ? Math.max(1, Math.round(view.servings / factor)) : view.servings;
   return (
     <Col gap="xs">
-      <Row
-        middle
-        gap="s"
-        {...groupRoleProps}
-        {...platformAccessibilityProps({ accessibilityLabel: "Scale" })}
-      >
+      <Row middle gap="s">
         <Row>
           <Text
             fontSize={tokens.typography.fontSize.sm}
