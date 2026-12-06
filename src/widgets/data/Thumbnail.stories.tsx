@@ -1,3 +1,4 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
@@ -5,8 +6,6 @@ import { storyImageSquare, storyImageWide } from "../../storyFixtures.js";
 
 import { Text } from "./Text.js";
 import { Thumbnail } from "./Thumbnail.js";
-
-const the64pxListRowCopy = "The 64px list-row thumbnail, cover-cropped.";
 
 const meta: Meta<typeof Thumbnail> = {
   title: "Widgets/Data Display/Thumbnail",
@@ -36,7 +35,7 @@ export const Row: Story = {
   render: () => (
     <YStack maxWidth={430} gap={8}>
       <Thumbnail src={storyImageSquare} variant="row" />
-      <Text variant="hint">{the64pxListRowCopy}</Text>
+      <Text variant="hint">The 64px list-row thumbnail, cover-cropped.</Text>
     </YStack>
   ),
 };

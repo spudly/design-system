@@ -1,19 +1,8 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
 import { Text } from "./Text.js";
-
-const headingCopy = "Heading";
-const titleCopy = "Title";
-const formTitleCopy = "Form title";
-const subheadingCopy = "Subheading";
-const bodyTextCopy = "Body text";
-const sectionLabelCopy = "Section label";
-const hintTextCopy = "Hint text";
-const mutedTextCopy = "Muted text";
-const errorTextCopy = "Error text";
-const successTextCopy = "Success text";
-const verseTextCopy = "Verse text";
 
 const meta: Meta<typeof Text> = {
   title: "Widgets/Data Display/Text",
@@ -92,17 +81,17 @@ export const Verse: Story = {
 export const AllVariants: Story = {
   render: () => (
     <YStack gap={8}>
-      <Text variant="heading">{headingCopy}</Text>
-      <Text variant="title">{titleCopy}</Text>
-      <Text variant="formTitle">{formTitleCopy}</Text>
-      <Text variant="subheading">{subheadingCopy}</Text>
-      <Text variant="body">{bodyTextCopy}</Text>
-      <Text variant="label">{sectionLabelCopy}</Text>
-      <Text variant="hint">{hintTextCopy}</Text>
-      <Text variant="muted">{mutedTextCopy}</Text>
-      <Text variant="error">{errorTextCopy}</Text>
-      <Text variant="success">{successTextCopy}</Text>
-      <Text variant="verse">{verseTextCopy}</Text>
+      <Text variant="heading">Heading</Text>
+      <Text variant="title">Title</Text>
+      <Text variant="formTitle">Form title</Text>
+      <Text variant="subheading">Subheading</Text>
+      <Text variant="body">Body text</Text>
+      <Text variant="label">Section label</Text>
+      <Text variant="hint">Hint text</Text>
+      <Text variant="muted">Muted text</Text>
+      <Text variant="error">Error text</Text>
+      <Text variant="success">Success text</Text>
+      <Text variant="verse">Verse text</Text>
     </YStack>
   ),
 };

@@ -1,12 +1,10 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
 import { ListItem } from "./ListItem.js";
 import { Text } from "./Text.js";
-
-const tacoTuesdayCopy = "Taco Tuesday";
-const rowPressesCopy = "Row presses: ";
 
 const meta: Meta<typeof ListItem> = {
   title: "Widgets/Data Display/ListItem",
@@ -27,11 +25,11 @@ function PrefixedDemo() {
     <YStack maxWidth={430} gap="$2">
       <ListItem
         prefix="Meal · "
-        title={tacoTuesdayCopy}
+        title="Taco Tuesday"
         subtitle="Serves 4 · 2,150 cal"
         onPress={() => { setPresses((count) => count + 1); }}
       />
-      <Text>{rowPressesCopy}{presses}</Text>
+      <Text>Row presses: {presses}</Text>
     </YStack>
   );
 }
@@ -87,7 +85,7 @@ export const LoadingOverlay: Story = {
     <YStack position="relative" maxWidth={430}>
       <ListItem
         prefix="Meal · "
-        title={tacoTuesdayCopy}
+        title="Taco Tuesday"
         subtitle="Serves 4 · 2,150 cal"
         onPress={() => { /* noop */ }}
       />
@@ -102,7 +100,7 @@ export const LoadingOverlay: Story = {
       >
         <ListItem
           prefix="Meal · "
-          title={tacoTuesdayCopy}
+          title="Taco Tuesday"
           subtitle="Serves 4 · 2,150 cal"
           onPress={() => { /* noop */ }}
           loading

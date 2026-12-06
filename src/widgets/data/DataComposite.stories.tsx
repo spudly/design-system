@@ -1,5 +1,6 @@
 /* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the data widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";
@@ -24,19 +25,6 @@ import { StepList } from "./StepList.js";
 import { TagList } from "./TagList.js";
 import { Text } from "./Text.js";
 import { Thumbnail } from "./Thumbnail.js";
-
-const garlicCreamChickenCopy = "Garlic cream chicken";
-const tacoTuesdayCopy = "Taco Tuesday";
-const archivedRecipeCopy = "Archived recipe";
-const weeknightChiliCopy = "Weeknight Chili";
-const sharedSoupCopy = "Shared Soup";
-const readyToActivateCopy = "Ready to activate";
-const learningCopy = "Learning";
-const syncingCopy = "Syncing";
-const memorizedCopy = "Memorized";
-const dueSoonCopy = "Due soon";
-const overdueCopy = "Overdue";
-const nutritionIsEstimatedPerCopy = "Nutrition is estimated per serving.";
 
 /**
  * Composite story (#711): every data-display widget rendered
@@ -138,16 +126,16 @@ export const RowFamily: Story = {
   render: () => (
     <YStack maxWidth={430} gap={16}>
       <Col>
-        <ListItem title={garlicCreamChickenCopy} subtitle="Serves 4 · 2,150 cal" onPress={noop} />
-        <ListItem prefix="Meal · " title={tacoTuesdayCopy} subtitle="Serves 4" onPress={noop} />
-        <ListItem title={archivedRecipeCopy} subtitle="Unavailable" isDisabled onPress={noop} />
+        <ListItem title="Garlic cream chicken" subtitle="Serves 4 · 2,150 cal" onPress={noop} />
+        <ListItem prefix="Meal · " title="Taco Tuesday" subtitle="Serves 4" onPress={noop} />
+        <ListItem title="Archived recipe" subtitle="Unavailable" isDisabled onPress={noop} />
       </Col>
       <Divider />
       <YStack>
-        <MediaRow href="/recipes/1" title={weeknightChiliCopy} subtitle="4 servings · 35 min" />
+        <MediaRow href="/recipes/1" title="Weeknight Chili" subtitle="4 servings · 35 min" />
         <MediaRow
           href="/recipes/2"
-          title={sharedSoupCopy}
+          title="Shared Soup"
           subtitle="6 servings · 50 min"
           badgeLabel="Shared with you"
         />
@@ -168,11 +156,11 @@ export const BadgesAndStats: Story = {
   render: () => (
     <YStack maxWidth={430} gap={16}>
       <XStack gap={8} flexWrap="wrap">
-        <Badge tone="neutral">{learningCopy}</Badge>
-        <Badge tone="info">{syncingCopy}</Badge>
-        <Badge tone="success">{memorizedCopy}</Badge>
-        <Badge tone="warning">{dueSoonCopy}</Badge>
-        <Badge tone="danger">{overdueCopy}</Badge>
+        <Badge tone="neutral">Learning</Badge>
+        <Badge tone="info">Syncing</Badge>
+        <Badge tone="success">Memorized</Badge>
+        <Badge tone="warning">Due soon</Badge>
+        <Badge tone="danger">Overdue</Badge>
       </XStack>
       <TagList tags={[...TAGS]} />
       <MetadataBadge parts={["Weeknight", "45 min", "Serves 4"]} />
@@ -204,7 +192,7 @@ export const StructuredContent: Story = {
           ]}
         />
         <CandidateList
-          title={readyToActivateCopy}
+          title="Ready to activate"
           candidates={[
             { id: "v4", label: "v4 — Adds the slow-cooker variant" },
             { id: "v5", label: "v5 — Doubles the sauce" },
@@ -226,7 +214,7 @@ export const StructuredContent: Story = {
             onRefreshPress: noop,
           }}
         />
-        <Text variant="hint">{nutritionIsEstimatedPerCopy}</Text>
+        <Text variant="hint">Nutrition is estimated per serving.</Text>
       </YStack>
     );
   },

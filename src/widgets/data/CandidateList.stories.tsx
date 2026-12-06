@@ -1,10 +1,9 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
 import { CandidateList } from "./CandidateList.js";
 import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
-
-const readyToActivateCopy = "Ready to activate";
 
 const meta: Meta<typeof CandidateList> = {
   title: "Widgets/Data Display/CandidateList",
@@ -24,7 +23,7 @@ function listStory(extra?: { isActivationPending?: boolean; loading?: boolean; r
     render: () => (
       <YStack maxWidth={430} padding="$4">
         <CandidateList
-          title={readyToActivateCopy}
+          title="Ready to activate"
           candidates={extra?.readOnly || extra?.isActivationPending ? CANDIDATES.slice(0, 1) : CANDIDATES}
           {...(extra?.isActivationPending ? { isActivationPending: true } : {})}
           {...(extra?.loading ? { loading: true } : {})}
@@ -49,7 +48,7 @@ export const LoadingOverlay: Story = {
     <SkeletonOverlayFrame
       overlay={
         <CandidateList
-          title={readyToActivateCopy}
+          title="Ready to activate"
           candidates={CANDIDATES}
           onActivatePress={() => { /* noop */ }}
           loading
@@ -57,7 +56,7 @@ export const LoadingOverlay: Story = {
       }
     >
       <CandidateList
-        title={readyToActivateCopy}
+        title="Ready to activate"
         candidates={CANDIDATES}
         onActivatePress={() => { /* noop */ }}
       />

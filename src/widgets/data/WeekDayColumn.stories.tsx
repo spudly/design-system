@@ -1,3 +1,4 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
@@ -8,10 +9,6 @@ import { ListItem } from "./ListItem.js";
 import { Text } from "./Text.js";
 import { WeekDayColumn, WeekDayColumns } from "./WeekDayColumn.js";
 
-const sundayDinnerLeftoversCopy = "Sunday Dinner leftovers";
-const testRecipeCopy = "Test Recipe";
-const noEntriesCopy = "No entries";
-
 const meta: Meta<typeof WeekDayColumn> = {
   title: "Widgets/Data Display/WeekDayColumn",
   component: WeekDayColumn,
@@ -19,6 +16,7 @@ const meta: Meta<typeof WeekDayColumn> = {
 
 export default meta;
 type Story = StoryObj<typeof WeekDayColumn>;
+
 
 const noop = () => { /* noop */ };
 
@@ -33,13 +31,13 @@ function EntryDayColumn({ moreCount, satiety = true }: { moreCount?: number; sat
       <Col>
         <ListItem
           prefix="Meal · "
-          title={sundayDinnerLeftoversCopy}
+          title="Sunday Dinner leftovers"
           subtitle="Qty 1 · 3 recipes"
           onPress={noop}
         />
         <ListItem
           prefix="Recipe · "
-          title={testRecipeCopy}
+          title="Test Recipe"
           subtitle="Qty 1 · 4 servings · 520 cal"
           onPress={noop}
         />
@@ -64,7 +62,7 @@ function EmptyDayColumn({
 }) {
   return (
     <WeekDayColumn label={label} dateLabel={dateLabel} isDropTarget={isDropTarget} isDropActive={isDropActive}>
-      <Text variant="hint">{noEntriesCopy}</Text>
+      <Text variant="hint">No entries</Text>
       <DetailRow label="Calories" value="0 cal" />
     </WeekDayColumn>
   );
@@ -91,7 +89,7 @@ export const FullWeek: Story = {
       <WeekDayColumns>
         {WEEK_LABELS.map((label, index) => (
           <WeekDayColumn key={label} label={label} dateLabel={`2026-10-${19 + index}`}>
-            <Text variant="hint">{noEntriesCopy}</Text>
+            <Text variant="hint">No entries</Text>
             <DetailRow label="Calories" value="0 cal" />
           </WeekDayColumn>
         ))}

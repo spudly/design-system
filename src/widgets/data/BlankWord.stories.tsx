@@ -1,11 +1,9 @@
+/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { BlankWord } from "./BlankWord.js";
 import { Text } from "./Text.js";
-
-const shepherdLeadCopy = "The LORD is my shepherd; I shall not";
-const lieDownLeadCopy = "He makes me lie down in green";
 
 const meta: Meta<typeof BlankWord> = {
   title: "Widgets/Data Display/BlankWord",
@@ -53,7 +51,7 @@ function InteractiveDrill() {
   /* eslint-enable @typescript-eslint/no-non-null-assertion -- end of the fixed-size index block above */
   return (
     <Text variant="verse">
-      {shepherdLeadCopy}{" "}
+      The LORD is my shepherd; I shall not{" "}
       <BlankWord
         word={word0}
         revealed={revealed0}
@@ -61,7 +59,7 @@ function InteractiveDrill() {
         index={0}
         total={words.length}
       />{" "}
-      {lieDownLeadCopy}{" "}
+      He makes me lie down in green{" "}
       <BlankWord
         word={word1}
         revealed={revealed1}
