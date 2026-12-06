@@ -24,17 +24,23 @@ export type PositionedOverlayProps = {
  * Col form's inset did not hold in the rendered page (the
  * hero star rows rendered flush to — and past — the image's
  * right edge on PR #1071, Stephen's review 2026-12-05). The
- * inset is spacing step 4 (16px) from both edges, so overlaid
- * content sits fully inside the surface with clear space
- * between it and the top/right sides. The overlay content
- * renders as a sibling above the surface, never inside it.
+ * inset is spacing step 8 (32px) from both edges: at step 4
+ * (16px) a lone small overlay element — the hero's collapsed
+ * single gray star for an unrated recipe — still read as
+ * clipped by the hero's top-right corner in the signed-out
+ * screenshot on PR #1071, because a single glyph anchored
+ * that close to the corner sits on the image's edge instead
+ * of visibly inside it; the deeper inset keeps every overlay
+ * row fully inside the surface with clear space between it
+ * and the top/right sides. The overlay content renders as a
+ * sibling above the surface, never inside it.
  */
 export function PositionedOverlay({ children, overlay }: PositionedOverlayProps) {
   return (
     <Col position="relative">
       {children}
       {overlay ? (
-        <View position="absolute" top={tokens.spacing[4]} right={tokens.spacing[4]}>
+        <View position="absolute" top={tokens.spacing[8]} right={tokens.spacing[8]}>
           {overlay}
         </View>
       ) : null}

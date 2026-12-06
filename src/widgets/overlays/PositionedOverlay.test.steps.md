@@ -17,7 +17,7 @@ Open in `Widgets/Overlays & Disclosure/PositionedOverlay`: Default,
 NoOverlay.
 
 1. Default: the star row sits over the surface's top-right
-   corner, inset 16px from both edges — fully contained inside
+   corner, inset 32px from both edges — fully contained inside
    the surface with clear space from the top and right sides —
    and does not shift the surface's layout.
 2. NoOverlay: the surface renders alone, identical geometry.
