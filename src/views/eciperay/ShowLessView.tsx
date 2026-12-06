@@ -19,17 +19,27 @@ export type ShowLessEntry = {
 export type ShowLessViewProps = {
   /** Section heading. Defaults to the voice object's showLessView title (#539). */
   title?: string;
+  /** The section's explanatory line. Defaults to the voice object's showLessView description. */
   description?: string;
+  /** Text shown while the entries are loading. Defaults to the voice object's showLessView loading label. */
   loadingLabel?: string;
+  /** Message shown when the user has no "show less" entries. Defaults to the voice object's showLessView empty message. */
   emptyMessage?: string;
+  /** Text for an entry's Undo action. Defaults to the voice object's showLessView undo label. */
   undoLabel?: string;
+  /** Message shown when the initial load failed (`loadFailed`), in place of the list and the empty message. Defaults to the voice object's showLessView load-failed message. */
   loadFailedMessage?: string;
+  /** The user's "show less like this" entries to list, each a source recipe with its title and an Undo action. */
   entries: ShowLessEntry[];
+  /** The entries are still loading: the section shows `loadingLabel` instead of rows or the empty message. */
   loading?: boolean;
   /** The initial load failed: the list is unknown, not empty. */
   loadFailed?: boolean;
+  /** The source recipe id whose undo is in flight, so only that entry shows its pending state; null when nothing is being undone. */
   undoingId?: string | null;
+  /** An undo failure message, rendered as an error alert in the section; null/absent shows no alert. */
   error?: string | null;
+  /** Called with an entry's source recipe id when its Undo action is pressed; the host removes that "show less" signal. */
   onUndo: (sourceRecipeId: string) => void;
 };
 

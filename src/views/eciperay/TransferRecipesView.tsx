@@ -24,11 +24,15 @@ export type TransferRecipesViewProps = {
    * native) and runs the import; the button reports the press.
    */
   onImportPress: () => void;
+  /** Text for the Import button. Defaults to the voice object's transferRecipesView import label. */
   importLabel?: string;
+  /** Text for the Import button while an import is running. Defaults to the voice object's transferRecipesView import-pending label. */
   importPendingLabel?: string;
+  /** An import is running: the Import button disables and shows `importPendingLabel`. */
   importPending?: boolean;
   /** The last import's outcome line. */
   importSummary?: string | null;
+  /** An import/export failure message, rendered as an error line in the section; null/absent shows no error. */
   error?: string | null;
   /** Loading state (#278): the section title skeletonizes
    * through the SectionCard, the hint renders as a text
