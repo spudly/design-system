@@ -1,9 +1,9 @@
 import { base, react, typescript } from "@spudly/eslint-config";
 
-import pageStyling from "./eslintRules/noPageStyling.mjs";
-import marginSpacing from "./eslintRules/noMarginSpacing.mjs";
-import sourceReadsInTests from "./eslintRules/noSourceReadsInTests.mjs";
-import directStacks from "./eslintRules/noDirectStacks.mjs";
+import pageStyling from "./eslintRules/noPageStyling.js";
+import marginSpacing from "./eslintRules/noMarginSpacing.js";
+import sourceReadsInTests from "./eslintRules/noSourceReadsInTests.js";
+import directStacks from "./eslintRules/noDirectStacks.js";
 
 // The repo-local design-system plugin: the #119 page-styling rule
 // and the #209 margin-spacing rule, registered under one namespace
@@ -62,7 +62,7 @@ export default [
       ".storybook/**/*.ts",
       ".storybook/**/*.tsx",
       "eslintRules/*.test.ts",
-      "eslintRules/*.d.mts",
+      "eslintRules/*.ts",
       "eslint.config.ts",
       "tools/**/*.ts",
     ],
@@ -79,7 +79,7 @@ export default [
     // run under Node, not in the library runtime, so Node globals
     // apply and console is their interface — the shared base's
     // app-code no-console / no-undef stance does not fit them.
-    files: ["tools/**/*.mjs"],
+    files: ["tools/**/*.ts"],
     languageOptions: {
       globals: {
         Buffer: "readonly",
@@ -121,7 +121,7 @@ export default [
     // reusable components under src/widgets, driven by semantic
     // props. The pages were fixed proactively from the audit on #119
     // so the TS lint restoration (#902) activated this as a non-event.
-    // Rule: eslintRules/noPageStyling.mjs.
+    // Rule: eslintRules/noPageStyling.ts.
     // #698 extends the same rule to views: only widgets add styling,
     // so views compose data and callbacks exactly like pages. The
     // violating views are being fixed proactively from the #698
@@ -141,7 +141,7 @@ export default [
     // margin key in a style object) to create space between
     // siblings. The codebase was swept proactively on #209 so the
     // TS lint restoration (#902) activated this as a non-event.
-    // Rule: eslintRules/noMarginSpacing.mjs.
+    // Rule: eslintRules/noMarginSpacing.ts.
     files: ["src/widgets/**/*.tsx", "src/views/**/*.tsx"],
     plugins: { "design-system": designSystem },
     rules: { "design-system/no-margin-spacing": "error" },
@@ -152,7 +152,7 @@ export default [
     // them anywhere in shipped components, views, pages, or
     // icons. The conversion tranches (#820–#827) rebuilt every
     // surface, so the TS lint restoration (#902) activated this
-    // as a non-event. Rule: eslintRules/noDirectStacks.mjs.
+    // as a non-event. Rule: eslintRules/noDirectStacks.ts.
     files: [
       "src/widgets/**/*.tsx",
       "src/views/**/*.tsx",
@@ -189,7 +189,7 @@ export default [
     // source-reading tests. Reads of dist output, declaration files,
     // and data files stay allowed (the audit's LEGIT class). Active
     // since the TS lint restoration (#902). Rule:
-    // eslintRules/noSourceReadsInTests.mjs.
+    // eslintRules/noSourceReadsInTests.ts.
     files: ["src/**/*.test.ts", "src/**/*.test.tsx", "test/**/*.ts", "test/**/*.tsx"],
     plugins: { "design-system": designSystem },
     rules: { "design-system/no-source-reads-in-tests": "error" },

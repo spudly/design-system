@@ -1,6 +1,6 @@
 /**
  * Unit tests for the capture sharding of issue #432 phase 2
- * (tools/visualRegression/shardScope.mjs): the shard count the
+ * (tools/visualRegression/shardScope.ts): the shard count the
  * workflow plan job asks for, and the split itself — shards must
  * be disjoint, union exactly to the input scope (a sharded run
  * captures precisely the set a serial run would), balance
@@ -29,7 +29,7 @@ type ShardScopeModule = {
 };
 
 const { planShardCount, splitScope, MAX_SHARDS, SHARD_SERIAL_MAX_CAPTURES } =
-  (await import(join(repoRoot, "tools/visualRegression/shardScope.mjs"))) as ShardScopeModule;
+  (await import(join(repoRoot, "tools/visualRegression/shardScope.ts"))) as ShardScopeModule;
 
 function decision(standardCount: number, narrowCount: number, mode = "full") {
   return {
@@ -68,7 +68,7 @@ void test("splitScope with one shard returns the decision unchanged", () => {
   assert.equal(
     splitScope(d, 0, 1),
     d,
-    "a serial split must keep mode 'full' so run.mjs takes the untouched set",
+    "a serial split must keep mode 'full' so run.ts takes the untouched set",
   );
 });
 

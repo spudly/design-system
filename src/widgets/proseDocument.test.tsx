@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-module contract test: it pins the ProseDocument renderer and the surfaces that compose it together, so no single sibling module is its subject; colocated in src/widgets with the renderer it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the prose document renderer
  * (spudly/design-system#170, extracted for #119, folded back

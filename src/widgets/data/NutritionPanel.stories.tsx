@@ -62,8 +62,8 @@ export const Loading: Story = {
 };
 
 // The overlay verifies the skeleton reproduces the label's shape/size (#278).
-export const LoadingOverlay: Story = {
-  render: () => (
+function LoadingOverlayStory() {
+  return (
     <YStack position="relative" maxWidth={430}>
       <NutritionPanel
         nutrition={{
@@ -93,7 +93,11 @@ export const LoadingOverlay: Story = {
         />
       </YStack>
     </YStack>
-  ),
+  );
+}
+
+export const LoadingOverlay: Story = {
+  render: () => <LoadingOverlayStory />,
 };
 
 export const Unavailable: Story = {

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the shard-union merge of issue #432 phase 2
- * (tools/visualRegression/ci/mergeShards.mjs): the merged capture
+ * (tools/visualRegression/ci/mergeShards.ts): the merged capture
  * tree must be exactly the shards' captures combined (the union a
  * serial run would have produced), summaries must aggregate, the
  * merged verdict must be regen when any shard needs regeneration
@@ -28,7 +28,7 @@ type MergeShardsArgs = {
 type MergeShardsFn = (args: MergeShardsArgs) => MergeResult;
 type CaptureSummary = { captured: number; compared: number; failed: string[] };
 
-const { mergeShards } = (await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.mjs"))) as {
+const { mergeShards } = (await import(join(repoRoot, "tools/visualRegression/ci/mergeShards.ts"))) as {
   mergeShards: MergeShardsFn;
 };
 

@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the data widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
@@ -176,44 +177,46 @@ export const BadgesAndStats: Story = {
 
 /** Structured recipe content: steps, bullets, candidates, the
  * ratings card, and the nutrition panel in one detail column. */
+function StructuredContentStory() {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
+  const [viewer, setViewer] = useState<number | null>(4);
+  return (
+    <YStack maxWidth={430} gap={16}>
+      <StepList steps={STEPS} />
+      <BulletList
+        items={[
+          "Your email address, so we can sign you in.",
+          "The recipes you save to your account.",
+        ]}
+      />
+      <CandidateList
+        title="Ready to activate"
+        candidates={[
+          { id: "v4", label: "v4 — Adds the slow-cooker variant" },
+          { id: "v5", label: "v5 — Doubles the sauce" },
+        ]}
+        onActivatePress={noop}
+      />
+      <RatingsCard
+        ratings={{
+          community: { stars: "★★★★☆", label: "4.6 (9)" },
+          viewer: { value: viewer },
+        }}
+        onViewerRatingChange={setViewer}
+      />
+      <NutritionPanel
+        nutrition={{
+          state: "ready",
+          facts: FACTS,
+          disclaimer: "Nutrition is estimated per serving.",
+          onRefreshPress: noop,
+        }}
+      />
+      <Text variant="hint">Nutrition is estimated per serving.</Text>
+    </YStack>
+  );
+}
+
 export const StructuredContent: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [viewer, setViewer] = useState<number | null>(4);
-    return (
-      <YStack maxWidth={430} gap={16}>
-        <StepList steps={STEPS} />
-        <BulletList
-          items={[
-            "Your email address, so we can sign you in.",
-            "The recipes you save to your account.",
-          ]}
-        />
-        <CandidateList
-          title="Ready to activate"
-          candidates={[
-            { id: "v4", label: "v4 — Adds the slow-cooker variant" },
-            { id: "v5", label: "v5 — Doubles the sauce" },
-          ]}
-          onActivatePress={noop}
-        />
-        <RatingsCard
-          ratings={{
-            community: { stars: "★★★★☆", label: "4.6 (9)" },
-            viewer: { value: viewer },
-          }}
-          onViewerRatingChange={setViewer}
-        />
-        <NutritionPanel
-          nutrition={{
-            state: "ready",
-            facts: FACTS,
-            disclaimer: "Nutrition is estimated per serving.",
-            onRefreshPress: noop,
-          }}
-        />
-        <Text variant="hint">Nutrition is estimated per serving.</Text>
-      </YStack>
-    );
-  },
+  render: () => <StructuredContentStory />,
 };

@@ -87,17 +87,17 @@ void test("the guarded handlers are wired onto the inner input (#562)", () => {
   );
   assert.match(
     guard,
-    /isWeb[\s\S]*?onCompositionStart: handleCompositionStart[\s\S]*?onCompositionEnd: handleCompositionEnd/,
+    /isWeb\s*\?\s*\{\s*onCompositionStart: handlers\.handleCompositionStart,\s*onCompositionEnd: handlers\.handleCompositionEnd/,
     "on web the input gets the tracking composition handlers",
   );
   assert.match(
     guard,
-    /\.\.\.\(onCompositionStart \? \{ onCompositionStart \} : \{\}\)/,
+    /\.\.\.\(guard\.onCompositionStart \? \{ onCompositionStart: guard\.onCompositionStart \} : \{\}\)/,
     "on native the caller's composition handlers forward unchanged",
   );
   assert.match(
     guard,
-    /\.\.\.\(onCompositionEnd \? \{ onCompositionEnd \} : \{\}\)/,
+    /\.\.\.\(guard\.onCompositionEnd \? \{ onCompositionEnd: guard\.onCompositionEnd \} : \{\}\)/,
     "on native the caller's composition handlers forward unchanged",
   );
   assert.match(searchField, /\{\.\.\.submitEditingProps\}/);
