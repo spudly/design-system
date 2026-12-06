@@ -1094,7 +1094,7 @@ function ScaleSelector({ view }: { view: RecipeDetailPageIngredientsProps }) {
             Scale
           </Text>
         </Row>
-        <Row grow shrink gap="s" style={{ flexBasis: 0 }}>
+        <Row grow shrink gap="s" flexBasis={0}>
           {SCALE_OPTIONS.map((option) => (
             <Button
               key={option.value}
