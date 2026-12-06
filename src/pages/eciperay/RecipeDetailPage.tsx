@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { isWeb } from "../../widgets/platform.js";
+import { groupRoleProps, platformAccessibilityProps } from "../../widgets/accessibility.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
@@ -21,13 +22,10 @@ import {
   type NutritionFactKind,
   type NutritionPanelData,
 } from "../../widgets/data/NutritionPanel.js";
-import { NumberStepper } from "../../widgets/form/NumberStepper.js";
+import { CircledStepButton, NumberStepper } from "../../widgets/form/NumberStepper.js";
 import { Col } from "../../widgets/layout/Col.js";
-import {
-  PresetValueSelector,
-  type PresetValueOption,
-} from "../../widgets/form/PresetValueSelector.js";
-import { RatingStars } from "../../widgets/form/RatingStars.js";
+import type { PresetValueOption } from "../../widgets/form/PresetValueSelector.js";
+import { RatingStars, type RatingStarsSize } from "../../widgets/form/RatingStars.js";
 import { BottomSheet } from "../../widgets/overlays/BottomSheet.js";
 import { PositionedOverlay } from "../../widgets/overlays/PositionedOverlay.js";
 import { Row } from "../../widgets/layout/Row.js";
@@ -165,15 +163,13 @@ import {
  * props' `recipeDeleteConfirmation`,
  * `cookLogDeleteConfirmation`, `restoreConfirmation`, and
  * `nutritionNotice` data props.
- * Ratings (#1067) are view-modeled as two numbers plus two
- * press intents: the community average and the viewer's own
- * rating render as bare star rows overlaid on the hero image
- * (the viewer's large row on top, the small community row
- * below it, no pane, no text — the full-width
- * ratings card this page used to compose is gone), and each
- * row's press is a host callback — the community row asks the
- * host to show others' ratings/comments, the personal row asks
- * it to open log-a-cook, where the rating is actually entered.
+ * Ratings (#1067) are view-modeled as two numbers plus press
+ * intents: ONE bare star row overlays the hero image (no
+ * pane, no text — the full-width ratings card this page used
+ * to compose is gone), showing the viewer's own rating when
+ * they have one and the community average otherwise, and its
+ * press is a host callback to open log-a-cook, where the
+ * rating is actually entered.
  * Comments (#1067) render only when the recipe already has
  * them, and carry no composer: writing one happens inside the
  * host's log-a-cook flow, where rating and comment submit
@@ -182,8 +178,8 @@ import {
  * Ephemeral state stays inside the view's components, mirroring
  * the app components they replace: the instructions section's
  * active step lives in StepList (the app's InstructionsTab holds
- * it in useState), the scale row's custom-value editing lives
- * in PresetValueSelector, and the servings sheet's open state
+ * it in useState), the scale row's dynamic-factor state lives
+ * in ScaleSelector, and the servings sheet's open state
  * lives in ServingsScaleSheet. None is business state.
  *
  * The #119 de-styling pass (this tranche) rebuilt the page as a
@@ -298,27 +294,30 @@ export type RecipeDetailPageLifecycle = {
 };
 
 /**
- * The ratings view-model (#1067): the two star rows overlaid on
- * the hero image — a LARGE row for the viewer's own rating on
- * top over a SMALL row for the community average below it,
- * bare stars with no
- * pane and no text. Both values are plain numbers (the host's
- * averages / star counts); the page owns the star rendering.
+ * The ratings view-model (#1067): ONE star row overlaid on
+ * the hero image, bare stars with no pane and no text. The
+ * row shows the viewer's own rating when they have one, and
+ * the community average otherwise (Stephen's PR #1071
+ * comment, 2026-12-06: render only one rating). Both values
+ * are plain numbers (the host's averages / star counts); the
+ * page owns the star rendering.
  * Omit the whole prop (or pass null) for no overlay.
  */
 export type RecipeDetailPageRatings = {
-  /** Community average (0–5): the small row, below the personal
-   * row. Absent or null hides the small row entirely. */
+  /** Community average (0–5): rendered only when the viewer
+   * has no personal rating. */
   communityRating?: number | null;
-  /** The viewer's own rating (0–5): the large row, on top.
-   * Absent or null collapses the large row to a single large
-   * gray star — the recipe cards' unrated affordance. */
+  /** The viewer's own rating (0–5): rendered whenever present.
+   * When neither rating exists the row collapses to a single
+   * large gray star — the recipe cards' unrated affordance. */
   personalRating?: number | null;
-  /** Community-row press: the host shows others' ratings and
-   * comments. Omit for a display-only row. */
+  /** Community-row press (legacy intent): used only when no
+   * personal press intent is supplied. Omit for display-only. */
   onCommunityRatingPress?: () => void;
-  /** Personal-row press: the host opens its log-a-cook flow,
-   * where the rating is entered. Omit for a display-only row. */
+  /** Row press: the host opens its log-a-cook flow, where the
+   * rating is entered — whichever rating the row shows, its
+   * press prompts log-a-cook (Stephen, 2026-12-06). Omit for
+   * a display-only row. */
   onPersonalRatingPress?: () => void;
 };
 
@@ -473,11 +472,10 @@ export type RecipeDetailPageIngredientsProps = {
   servings: number;
   onServingsChange: (servings: number) => void;
   /** Selected scale multiplier as a plain string: one of the
-   * presets ("0.5" | "1" | "2" | "3") or any other positive number
-   * the user typed into the custom scale field ("4", "2.5"); the
-   * option set below moved with the section. The app maps the
-   * value back to servings — the servings computation stays
-   * app-side. */
+   * presets ("0.5" | "1" | "2") or any other positive number
+   * the dynamic scale button carries ("4", "2.5"). The app maps
+   * the value back to servings — the servings computation
+   * stays app-side. */
   scaleValue: string;
   onScaleChange: (value: string) => void;
   ingredients: RecipeDetailPageIngredient[];
@@ -717,22 +715,47 @@ const SCALE_OPTIONS: PresetValueOption[] = [
   { value: "0.5", label: "½×" },
   { value: "1", label: "1×" },
   { value: "2", label: "2×" },
-  { value: "3", label: "3×" },
 ];
 
-// The scale selector's custom resting label (#73): beside the
-// presets, one more option that turns into a number input when
-// pressed, so any scale beyond the presets (4× and up, or a
-// fraction like 2.5×) is directly enterable. Once a custom value
-// applies, the option shows that value ("4×") selected instead of
-// this label.
-const CUSTOM_SCALE_LABEL = "Custom";
+const PRESET_SCALE_FACTORS = [0.5, 1, 2] as const;
 
-/** A scale value as the custom option shows it: the number without
- * trailing zeros ("2.50" → "2.5"); non-numeric values pass through. */
-function formatScaleValue(value: string): string {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? String(parsed) : value;
+const PRECOMPOSED_FRACTIONS: [number, string][] = [
+  [1 / 6, "⅙"],
+  [1 / 5, "⅕"],
+  [1 / 4, "¼"],
+  [1 / 3, "⅓"],
+  [3 / 8, "⅜"],
+  [2 / 5, "⅖"],
+  [1 / 2, "½"],
+  [3 / 5, "⅗"],
+  [5 / 8, "⅝"],
+  [2 / 3, "⅔"],
+  [3 / 4, "¾"],
+  [4 / 5, "⅘"],
+  [5 / 6, "⅚"],
+  [7 / 8, "⅞"],
+];
+
+/** A scale factor as the dynamic button shows it (Stephen's
+ * PR #1071 review, 2026-12-06): a whole factor plainly ("4×");
+ * a fractional one with a precomposed single-character
+ * fraction when one exists ("2½×"); otherwise a decimal
+ * rounded to the nearest tenth, prefixed "~" when that
+ * decimal is not exact ("~0.3×" for 11 of 32 servings). */
+function formatScaleFactor(factor: number): string {
+  if (!Number.isFinite(factor) || factor <= 0) return "1×";
+  const whole = Math.floor(factor);
+  const fraction = factor - whole;
+  if (fraction < 0.001) return `${whole}×`;
+  if (fraction > 0.999) return `${whole + 1}×`;
+  for (const [value, glyph] of PRECOMPOSED_FRACTIONS) {
+    if (Math.abs(fraction - value) < 0.001) {
+      return `${whole > 0 ? whole : ""}${glyph}×`;
+    }
+  }
+  const rounded = Math.round(factor * 10) / 10;
+  const exact = Math.abs(factor - rounded) < 0.001;
+  return `${exact ? "" : "~"}${rounded.toFixed(1)}×`;
 }
 
 const COOK_LOG_EMPTY_MESSAGE =
@@ -827,48 +850,42 @@ function RecipeWarningsAlert({
 }
 
 /**
- * The hero ratings overlay (#1067): two bare star rows the
+ * The hero ratings overlay (#1067): ONE bare star row the
  * PositionedOverlay anchors INSIDE the hero image's top-right
- * corner, fully contained with space from the top and right
- * edges — no pane, no text. The
- * LARGE row is the viewer's own rating, on TOP (Stephen's
- * PR #1071 review, 2026-12-05), collapsing to a single large
- * gray star when they have not rated; the SMALL row below it
- * is the community average (hidden entirely when there is
- * none). Each row is one press target when the host supplies
- * its callback (personal → the host's log-a-cook flow;
- * community → others' ratings/comments), and a plain display
- * row when it does not.
+ * corner, close to the corner and fully contained — no pane,
+ * no text. The row shows the viewer's own rating at the
+ * large step when they have one, the community average at
+ * the small step when they do not, and collapses to a single
+ * large gray star when neither exists. The stars carry the
+ * dark outline so they read against the photo. The row is
+ * one press target when the host supplies a press intent —
+ * the personal intent first, since its press prompts
+ * log-a-cook whichever rating is showing (Stephen's PR #1071
+ * comment, 2026-12-06) — and a plain display row otherwise.
  */
 function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
   const voice = useVoice();
   const { communityRating, personalRating, onCommunityRatingPress, onPersonalRatingPress } =
     ratings;
-  return (
-    <Col gap="xs" right>
-        {onPersonalRatingPress ? (
-          <RatingStars
-            size="lg"
-            rating={personalRating}
-            accessibilityLabel={voice.ratingsCard.yourRatingLabel}
-            onPress={onPersonalRatingPress}
-          />
-        ) : (
-          <RatingStars size="lg" rating={personalRating} collapseWhenUnrated />
-        )}
-        {communityRating !== null && communityRating !== undefined && communityRating > 0 ? (
-          onCommunityRatingPress ? (
-            <RatingStars
-              size="sm"
-              rating={communityRating}
-              accessibilityLabel={voice.ratingsCard.communityRatingLabel}
-              onPress={onCommunityRatingPress}
-            />
-          ) : (
-            <RatingStars size="sm" rating={communityRating} />
-          )
-        ) : null}
-    </Col>
+  const hasPersonal = personalRating !== null && personalRating !== undefined && personalRating > 0;
+  const hasCommunity =
+    communityRating !== null && communityRating !== undefined && communityRating > 0;
+  const shownRating = hasPersonal ? personalRating : hasCommunity ? communityRating : personalRating;
+  const shownSize: RatingStarsSize = hasPersonal || !hasCommunity ? "lg" : "sm";
+  const onPress = onPersonalRatingPress ?? onCommunityRatingPress;
+  const label = hasPersonal
+    ? voice.ratingsCard.yourRatingLabel
+    : voice.ratingsCard.communityRatingLabel;
+  return onPress ? (
+    <RatingStars
+      size={shownSize}
+      rating={shownRating}
+      outlined
+      accessibilityLabel={label}
+      onPress={onPress}
+    />
+  ) : (
+    <RatingStars size={shownSize} rating={shownRating} outlined collapseWhenUnrated />
   );
 }
 
@@ -1011,8 +1028,9 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
  * −/+ icons around the editable numeric input — bold, with no
  * background or border in that treatment — so a
  * batch of any size is directly typeable), then the scale row
- * (PresetValueSelector: the ½×/1×/2×/3× presets plus the Custom
- * option that turns into a number input when pressed). Changes
+ * (the page-local ScaleSelector: the ½×/1×/2× presets, the
+ * dynamic factor button, and the circled + increment).
+ * Changes
  * report through the ingredients props as before, so ingredient
  * quantities update live behind the sheet; directions text is
  * never rewritten.
@@ -1028,16 +1046,96 @@ function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProp
         editable
         circledOutlineButtons
       />
-      <PresetValueSelector
-        label="Scale"
-        options={SCALE_OPTIONS}
-        value={view.scaleValue}
-        onChange={view.onScaleChange}
-        customLabel={CUSTOM_SCALE_LABEL}
-        customAccessibilityLabel="Custom scale"
-        formatCustomValue={(custom) => `${formatScaleValue(custom)}×`}
-      />
+      <ScaleSelector view={view} />
     </>
+  );
+}
+
+/**
+ * The scale row (Stephen's PR #1071 review, 2026-12-06): the
+ * ½×/1×/2× presets, a DYNAMIC button, and a circled + button
+ * like the servings stepper's. There is no Custom option: the
+ * dynamic button replaces the old 3× preset — it shows the
+ * current factor and is selected whenever the factor is not
+ * exactly a preset (8 servings of a 4-serving recipe scaled
+ * to 32 shows "4×" selected); pressing it re-applies the
+ * factor it shows. The + button increments servings by the
+ * recipe's base amount, so the factor rises by one (the "4×"
+ * above becomes "5×"). The dynamic button's resting factor
+ * starts at 3× — the preset it replaces — and follows every
+ * non-preset factor the sheet sees. This composition is
+ * page-local: the shared PresetValueSelector keeps its
+ * preset-or-custom shape for its other consumers.
+ */
+function ScaleSelector({ view }: { view: RecipeDetailPageIngredientsProps }) {
+  const factor = Number(view.scaleValue);
+  const isPreset = PRESET_SCALE_FACTORS.some((preset) => Math.abs(factor - preset) < 0.0001);
+  const [restingFactor, setRestingFactor] = useState(3);
+  if (!isPreset && Number.isFinite(factor) && factor > 0 && Math.abs(factor - restingFactor) > 0.0001) {
+    setRestingFactor(factor);
+  }
+  const dynamicFactor = isPreset ? restingFactor : factor;
+  const baseServings =
+    Number.isFinite(factor) && factor > 0 ? Math.max(1, Math.round(view.servings / factor)) : view.servings;
+  return (
+    <Col gap="xs">
+      <Row
+        middle
+        gap="s"
+        {...groupRoleProps}
+        {...platformAccessibilityProps({ accessibilityLabel: "Scale" })}
+      >
+        <Row>
+          <Text
+            fontSize={tokens.typography.fontSize.sm}
+            fontWeight={tokens.typography.fontWeight.medium}
+            color={tokens.colors.gray.gray8}
+          >
+            Scale
+          </Text>
+        </Row>
+        <Row grow shrink gap="s" style={{ flexBasis: 0 }}>
+          {SCALE_OPTIONS.map((option) => (
+            <Button
+              key={option.value}
+              variant="secondary"
+              size="sm"
+              grow
+              flexBasis={0}
+              flexShrink={1}
+              selected={Math.abs(factor - Number(option.value)) < 0.0001}
+              onPress={() => {
+                view.onScaleChange(option.value);
+              }}
+            >
+              {option.label}
+            </Button>
+          ))}
+          <Button
+            variant="secondary"
+            size="sm"
+            grow
+            flexBasis={0}
+            flexShrink={1}
+            selected={!isPreset}
+            accessibilityLabel={`Scale ${formatScaleFactor(dynamicFactor)}`}
+            onPress={() => {
+              view.onScaleChange(String(dynamicFactor));
+            }}
+          >
+            {formatScaleFactor(dynamicFactor)}
+          </Button>
+        </Row>
+        <CircledStepButton
+          direction="increase"
+          disabled={false}
+          accessibilityLabel="Increase scale"
+          onPress={() => {
+            view.onServingsChange(view.servings + baseServings);
+          }}
+        />
+      </Row>
+    </Col>
   );
 }
 
@@ -1053,10 +1151,9 @@ function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProp
  * form is its clickable form). The sheet's open state is
  * ephemeral view state held here; the servings and scale
  * values themselves stay host-owned through the ingredients
- * props. Focus order inside the sheet follows the stacked
- * controls (stepper, scale presets, Done), and Done / the
- * overlay / a swipe down all dismiss it, returning focus to
- * the badge.
+ * props. The sheet carries no Done button (Stephen's PR
+ * #1071 review, 2026-12-06): the scrimmed overlay, a swipe
+ * down, or Escape dismisses it, returning focus to the badge.
  */
 function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }) {
   const [open, setOpen] = useState(false);
@@ -1073,17 +1170,6 @@ function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }
       </Badge>
       <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
         <ServingsScaleControls view={view} />
-        <ButtonRow>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => {
-              setOpen(false);
-            }}
-          >
-            Done
-          </Button>
-        </ButtonRow>
       </BottomSheet>
     </>
   );

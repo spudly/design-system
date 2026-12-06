@@ -504,7 +504,7 @@ function countStars(html: string): number {
   return html.split("★").length - 1;
 }
 
-void test("behavior: the hero overlay renders the personal row over the community row, with no ratings card (#1067)", async () => {
+void test("behavior: the hero overlay renders only the personal rating when both exist, with no ratings card (#1067)", async () => {
   const { runtime, React, renderToHtml } = await behaviorKit();
   const html = await renderToHtml(
     React.createElement(
@@ -524,18 +524,14 @@ void test("behavior: the hero overlay renders the personal row over the communit
       }),
     ),
   );
-  assert.equal(countStars(html), 10, "both five-star rows render over the hero");
-  assert.ok(html.includes("Community rating"), "the community row carries its accessible name");
-  assert.ok(html.includes("Your rating"), "the personal row carries its accessible name");
-  assert.ok(
-    html.indexOf("Your rating") < html.indexOf("Community rating"),
-    "the personal row renders above the community row",
-  );
+  assert.equal(countStars(html), 5, "only one five-star row renders over the hero");
+  assert.ok(html.includes("Your rating"), "the rendered row carries the personal accessible name");
+  assert.ok(!html.includes("Community rating"), "the community row does not render beside a personal rating");
   assert.ok(!html.includes("No community ratings yet"), "no ratings-card copy renders");
   assert.ok(!html.includes("COMMUNITY RATING"), "no ratings-card heading renders");
 });
 
-void test("behavior: no community rating hides the small row; no personal rating collapses the large row to one gray star (#1067)", async () => {
+void test("behavior: no personal rating falls back to the community row; neither rating collapses to one gray star (#1067)", async () => {
   const { runtime, React, renderToHtml } = await behaviorKit();
   const unrated = await renderToHtml(
     React.createElement(
@@ -546,7 +542,24 @@ void test("behavior: no community rating hides the small row; no personal rating
       }),
     ),
   );
-  assert.equal(countStars(unrated), 1, "only the single gray personal star renders");
+  assert.equal(countStars(unrated), 1, "only the single gray star renders");
+  const communityOnly = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: {
+          communityRating: 4.6,
+          personalRating: null,
+          onPersonalRatingPress: () => {
+            /* noop */
+          },
+        },
+      }),
+    ),
+  );
+  assert.equal(countStars(communityOnly), 5, "the community row renders when there is no personal rating");
+  assert.ok(communityOnly.includes("Community rating"), "the community row carries its accessible name");
   const noOverlay = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,

@@ -41,7 +41,7 @@ const StyledValueInput = styled(TamaguiInput, {
  * disabled step (at the min/max bound, or a disabled stepper)
  * dims and never activates.
  */
-function CircledStepButton({
+export function CircledStepButton({
   direction,
   disabled,
   accessibilityLabel,

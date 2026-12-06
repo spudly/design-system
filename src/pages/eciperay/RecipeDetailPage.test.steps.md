@@ -61,13 +61,14 @@ VersionsHistoryReadOnly.
    two comments (the stale one carrying its warning marker) and
    NO composer (#1067: comments render only when the recipe has
    them, and writing one happens in the host's log-a-cook flow).
-7. Ratings overlay (#1067): two bare star rows sit INSIDE the
-   hero image's top-right corner, fully contained with clear
-   space from the top and right edges — a LARGE personal row
-   (4 stars) on top over a SMALL community row (4.6), no pane
-   and no text; there is
-   no ratings card anywhere in the scroll. Pressing the personal
-   row opens the cook-log form (the story's host wiring).
+7. Ratings overlay (#1067): ONE bare star row sits INSIDE the
+   hero image's top-right corner, close to the corner and fully
+   contained with clear space from the top and right edges —
+   the personal row (4 stars, dark-outlined so it reads over
+   the photo); the community average (4.6) renders only when
+   there is no personal rating. No pane and no text; there is
+   no ratings card anywhere in the scroll. Pressing the row
+   opens the cook-log form (the story's host wiring).
 8. Servings badge + sheet (#1067): the Ingredients heading carries
    a "4 servings" badge (the pressable Badge form) at its right
    and NO in-flow stepper or
@@ -75,9 +76,14 @@ VersionsHistoryReadOnly.
    "Servings & scale" bottom sheet: Feather circled −/+ icons
    around an editable servings input — bold, with no background
    or border (type 84 and commit — the
-   ingredient quantities update), the ½×/1×/2×/3×/Custom scale
-   row below, and a Done button that dismisses the sheet and
-   returns focus to the badge.
+   ingredient quantities update), and the scale row below:
+   ½×/1×/2× presets, a dynamic button (resting at 3×, selected
+   whenever the factor is not exactly a preset — set servings
+   to 32 on the 4-serving recipe and it shows "4×" selected),
+   and a circled + button that increments servings by the base
+   amount (the dynamic button then shows "5×"). There is no
+   Custom option and no Done button: tapping the scrimmed
+   overlay dismisses the sheet and returns focus to the badge.
 
 **Run when:** `src/pages/eciperay/RecipeDetailPage.tsx`, its stories, or a
 changeset naming RecipeDetailPage.
@@ -96,10 +102,10 @@ NotFound, Unavailable.
    SignedInNonOwner shows a sign-up / save-a-copy / get-the-app
    card — the guest composition is overview, Ingredients,
    Instructions, tags, comments, and the cooking-tip lines
-   last. The hero carries the ratings overlay (#1067): the
-   small community row in both stories; the large personal row
-   is the single gray star when signed out and the viewer's
-   4 stars in SignedInNonOwner. There is no ratings card.
+   last. The hero carries the ratings overlay (#1067): one
+   row only — the small community row when signed out (no
+   personal rating) and the viewer's 4 stars in
+   SignedInNonOwner. There is no ratings card.
 3. NotFound shows the card "Recipe not found" / "This recipe may
    be private or no longer available.", centered horizontally
    and vertically on the surface; Unavailable shows "Recipe
@@ -118,12 +124,13 @@ NotFound, Unavailable.
    disappear); tapping it again restores them. The servings
    badge at the Ingredients heading opens the "Servings & scale"
    bottom sheet (#1067): the Feather circled −/+ icons and the
-   bold, backgroundless, borderless editable servings input, and the Scale preset row below —
-   the selected scale is primary-filled, and the Custom button
-   turns into a number input when pressed; entering a value
-   does not apply it immediately — press Enter or move focus
-   outside the selector, and only then it shows the applied
-   value selected (e.g. "4×").
+   bold, backgroundless, borderless editable servings input, and the Scale row below —
+   the selected scale is primary-filled; the dynamic button
+   shows the current factor (a precomposed fraction glyph when
+   one exists, else a nearest-tenth decimal, "~"-prefixed when
+   inexact) and is selected whenever the factor is not exactly
+   ½×, 1×, or 2×; the circled + button increments servings by
+   the base amount.
 6. Instructions: steps render as flat numeral rows (an orange
    numeral and period beside the body — the #721 presentation,
    no card highlight), in step-number order.
@@ -216,10 +223,12 @@ RecipeDetailPage's guest mode, or a changeset naming ScrollShell.
 Open in `Widgets/Form/RatingStars`: Rated, Unrated, Pressable.
 
 1. Rated shows four filled stars then one gray for the 4 rating.
-   RecipeDetailPage's hero overlay (#1067) composes two rows at
-   different size steps: the large personal row over the small
-   community row, the personal row collapsing to a single large
-   gray star when the viewer has not rated.
+   RecipeDetailPage's hero overlay (#1067) composes ONE row:
+   the personal rating at the large step when present, the
+   community average at the small step otherwise, collapsing
+   to a single large gray star when neither exists; the hero
+   row's stars carry the dark outline so they read over the
+   photo.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
 RecipeDetailPage's hero ratings overlay, or a changeset naming

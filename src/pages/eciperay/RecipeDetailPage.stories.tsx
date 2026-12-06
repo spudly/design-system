@@ -344,10 +344,11 @@ function RecipeDetailPageDemo({
             { id: "one-pan", name: "One pan", color: tagColorNameForHex("#14b8a6") },
           ]
         : [],
-      // The hero ratings overlay (#1067): the large personal
-      // row (4 stars) over the small community row (4.6 average);
-      // the personal row's press opens the story's cook-log
-      // form, the host flow where the rating is entered.
+      // The hero ratings overlay (#1067): only the personal
+      // row (4 stars) renders — the community average (4.6)
+      // shows only when there is no personal rating; the row's
+      // press opens the story's cook-log form, the host flow
+      // where the rating is entered.
       ratings: isFull
         ? {
             communityRating: 4.6,
@@ -696,9 +697,8 @@ function RecipeDetailGuestDemo({
     ...(isFull
       ? {
           // The hero ratings overlay (#1067): signed out, the
-          // personal rating is null — the large row collapses
-          // to the single gray star; signed in, it shows the
-          // viewer's 4 stars.
+          // personal rating is null, so the community row (4.6)
+          // renders; signed in, it shows the viewer's 4 stars.
           ratings: {
             communityRating: 4.6,
             personalRating: signedIn ? 4 : null,

@@ -2,7 +2,26 @@ import type { ReactNode } from "react";
 import { Sheet, styled } from "tamagui";
 
 import { Col } from "../layout/Col.js";
+import { tokens } from "../../tokens/index.js";
 import { Text } from "../data/Text.js";
+
+const StyledSheetOverlay = styled(Sheet.Overlay, {
+  name: "BottomSheetOverlay",
+
+  backgroundColor: tokens.colors.gray.gray10,
+  opacity: 0.5,
+});
+
+const StyledSheetHandle = styled(Sheet.Handle, {
+  name: "BottomSheetHandle",
+
+  backgroundColor: tokens.colors.gray.gray5,
+  width: 48,
+  height: 5,
+  borderRadius: tokens.radii.full,
+  alignSelf: "center",
+  marginTop: tokens.spacing[2],
+});
 
 const StyledSheetContainer = styled(Sheet.Container, {
   name: "BottomSheetContainer",
@@ -31,7 +50,11 @@ export type BottomSheetProps = {
  * A modal bottom sheet (#1067): a Tamagui Sheet anchored to
  * the screen's bottom edge, snap-to-fit its content, dismissed
  * by the overlay, a swipe down, or the host's own close
- * control in the children. Controlled via `open` /
+ * control in the children. The overlay carries the Dialog
+ * scrim (gray10 at half opacity) so the dismissal affordance
+ * reads, and the panel's top carries the gray drag handle
+ * the approved reference shows (Stephen's PR #1071 comments,
+ * 2026-12-06). Controlled via `open` /
  * `onOpenChange`; the host renders its own trigger and flips
  * `open`. The title renders as the panel's level-2 heading.
  * Focus order inside the sheet follows the children's order.
@@ -46,7 +69,8 @@ export function BottomSheet({ open, onOpenChange, title, children }: BottomSheet
       dismissOnSnapToBottom
       aria-label={title}
     >
-      <Sheet.Overlay />
+      <StyledSheetOverlay />
+      <StyledSheetHandle />
       <StyledSheetContainer>
         <Sheet.ScrollView>
           <Col gap="l" p="l">

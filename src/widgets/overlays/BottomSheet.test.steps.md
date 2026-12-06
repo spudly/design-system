@@ -17,10 +17,12 @@ Open in `Widgets/Overlays & Disclosure/BottomSheet`: Default.
 
 1. Pressing "Open sheet" opens the sheet anchored to the bottom
    edge of the screen, titled "Servings & scale", with the
-   children stacked under the heading.
-2. The sheet dismisses three ways: tapping the dimmed overlay,
-   swiping the panel down, and the host's Done control — each
-   returns focus to the trigger.
+   children stacked under the heading, a gray drag handle at
+   the panel's top, and the page dimmed behind the Dialog-style
+   scrim (gray10 at half opacity).
+2. The sheet dismisses by tapping the dimmed overlay or
+   swiping the panel down — each returns focus to the trigger.
+   There is no Done button.
 3. Keyboard: Tab order inside the sheet follows the children's
    order; Escape dismisses.
 

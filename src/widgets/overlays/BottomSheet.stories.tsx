@@ -28,15 +28,6 @@ function BottomSheetDemo() {
       </Button>
       <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
         <Text variant="body">The sheet&apos;s controls render here, stacked.</Text>
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={() => {
-            setOpen(false);
-          }}
-        >
-          Done
-        </Button>
       </BottomSheet>
     </YStack>
   );
