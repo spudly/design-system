@@ -64,7 +64,9 @@ export type ImportReviewProvenanceOption = {
 export type ImportReviewPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** Label naming the imported recipe's version, rendered in the review's header. */
   versionLabel: string;
+  /** The imported recipe's image URL, rendered as the review's hero image; null or absent renders no image. */
   imageUrl?: string | null;
   /**
    * Accessible name for the hero image (hosts pass the recipe
@@ -85,18 +87,26 @@ export type ImportReviewPageProps = {
   provenanceOptions?: ImportReviewProvenanceOption[];
   /** The selected provenance type's id, from `provenanceOptions`. */
   provenanceTypeId?: string;
+  /** Reports the provenance type the user selected, by its option id. */
   onProvenanceTypeChange?: (typeId: string) => void;
   /**
    * The free-text provenance value, shown only when the
    * selected option's `requiresValue` is set.
    */
   provenanceValue?: string;
+  /** Reports each edit to the free-text provenance value. */
   onProvenanceValueChange?: (value: string) => void;
+  /** A host-reported failure message, rendered as the page's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Whether any review request is in flight; while true, the page's actions show their busy state. */
   busy: boolean;
+  /** Whether the accept request is in flight; while true, the accept action shows its pending state. */
   acceptPending: boolean;
+  /** Whether starting the edit flow is in flight; while true, the edit action shows its pending state. */
   editsPending: boolean;
+  /** Accepts the imported recipe as reviewed, saving it. */
   onAccept: () => void;
+  /** Leaves the review to edit the imported recipe's fields. */
   onStartEdits: () => void;
 };
 

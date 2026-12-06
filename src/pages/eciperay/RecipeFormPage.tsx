@@ -136,21 +136,34 @@ export type RecipeFormPageProps = {
   header?: BigFooterShellHeader;
   /** Controlled field values (text — the host parses numerics). */
   title: string;
+  /** Reports each edit to the title field so the host can update `title`. */
   onTitleChange: (value: string) => void;
+  /** The controlled value of the recipe description field. */
   description: string;
+  /** Reports each edit to the description field so the host can update `description`. */
   onDescriptionChange: (value: string) => void;
+  /** The controlled value of the servings field, as text — the host parses it to a number. */
   servings: string;
+  /** Reports each edit to the servings field so the host can update `servings`. */
   onServingsChange: (value: string) => void;
+  /** The controlled value of the prep-time field, in minutes as text — the host parses it to a number. */
   prepTimeMin: string;
+  /** Reports each edit to the prep-time field so the host can update `prepTimeMin`. */
   onPrepTimeMinChange: (value: string) => void;
+  /** The controlled value of the cook-time field, in minutes as text — the host parses it to a number. */
   cookTimeMin: string;
+  /** Reports each edit to the cook-time field so the host can update `cookTimeMin`. */
   onCookTimeMinChange: (value: string) => void;
+  /** The controlled value of the source-URL field — where the recipe came from. */
   sourceUrl: string;
+  /** Reports each edit to the source-URL field so the host can update `sourceUrl`. */
   onSourceUrlChange: (value: string) => void;
 
   /** Tag picker: options come from the host's tags query. */
   tagOptions: RecipeFormPageOption[];
+  /** The ids of the tags currently selected for the recipe, chosen from `tagOptions`. */
   tagIds: string[];
+  /** Reports the full new selection of tag ids when the user changes the tag picker. */
   onTagIdsChange: (ids: string[]) => void;
   /** Tags query in flight: a spinner renders in place of the chips. */
   loadingTags?: boolean;
@@ -162,22 +175,29 @@ export type RecipeFormPageProps = {
   /** Pre-formatted parent-value hint per field, rendered after
    * "Revert to: " (the host formats parent values its own way). */
   revertLabels?: Partial<Record<RecipeFormPageField, string>>;
+  /** Reverts the named changed field to its parent value (the version-diff affordance). */
   onRevertField?: (field: RecipeFormPageField) => void;
   /** Tags-changed revert hint (parent tag names, host-formatted);
    * its presence renders the tags row's revert affordance. */
   tagsRevertLabel?: string;
+  /** Reverts the recipe's tags to their parent value. */
   onRevertTags?: () => void;
   /** Changed-list banner lines (host-formatted, parent summary
    * included); presence renders the banner above its list slot. */
   ingredientsChangedLabel?: string;
+  /** Reverts the ingredient list to its parent version. */
   onRevertIngredients?: () => void;
+  /** Changed-list banner line for the instructions (host-formatted, parent summary included); its presence renders the banner above the instruction list. */
   instructionsChangedLabel?: string;
+  /** Reverts the instruction list to its parent version. */
   onRevertInstructions?: () => void;
 
   /** AI description generation: the call and its state stay
    * app-side; the button renders only when the callback is given. */
   onGenerateDescription?: () => void;
+  /** Whether description generation is in flight; while true, the generate action shows its pending state. */
   isGeneratingDescription?: boolean;
+  /** A host-reported failure from description generation, rendered with the description field; null or absent when generation has not failed. */
   descriptionError?: string | null;
 
   /** Active-version lock: the list slots are replaced by the lock
@@ -205,9 +225,11 @@ export type RecipeFormPageProps = {
   /** Save in flight: the button disables and shows
    * `submittingLabel`. */
   isSubmitting?: boolean;
+  /** Label shown on the submit button while `isSubmitting` — the host's in-flight wording for the save. */
   submittingLabel?: string;
   /** Host-reported save failure, rendered above the submit row. */
   submitError?: string | null;
+  /** Submits the recipe form with the current field values. */
   onSubmit: () => void;
 };
 

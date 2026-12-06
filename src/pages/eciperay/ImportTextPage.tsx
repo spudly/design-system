@@ -48,8 +48,11 @@ export type ImportTextPageProps = {
    * before submitting. Omit for the usual empty field.
    */
   initialText?: string;
+  /** Whether the text import is in flight; while true, the page renders its loading state. */
   loading?: boolean;
+  /** A host-reported failure message, rendered as the page's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Submits the entered recipe text for import, with the field's current text. */
   onSubmit: (text: string) => void;
 };
 

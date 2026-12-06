@@ -39,15 +39,21 @@ export type ConsentPreferencesPageProps = {
   footer?: BigFooterData;
   /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
   header?: BigFooterShellHeader;
+  /** The user's recorded consent choice — accepted, declined, or null when no choice is recorded yet; the page renders the state matching it. */
   currentChoice: ConsentPreferencesPageChoice;
   /** Loading state (#874): the section renders its skeleton
    * (see the header's loading note); `currentChoice` does not
    * render in this state. */
   loading?: boolean;
+  /** Records the user's choice to accept. */
   onAccept: () => void;
+  /** Records the user's choice to decline. */
   onDecline: () => void;
+  /** Withdraws a previously recorded consent choice. */
   onWithdraw: () => void;
+  /** Optional override for the section's explanatory text; absent, the page's default consent wording renders. */
   description?: string;
+  /** Optional hint text rendered with the choice, explaining what changing it means. */
   hint?: string;
 };
 

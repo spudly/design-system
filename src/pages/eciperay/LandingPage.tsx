@@ -130,13 +130,21 @@ export type LandingPageProps = {
    * banner renders.
    */
   installBanner?: LandingPageInstallBanner | null;
+  /** The hero section's headline text. */
   heroTitle: string;
+  /** The supporting line rendered under the hero headline. */
   heroSubtitle: string;
+  /** The discover call-to-action as data: its label and destination for the hero's browse action. */
   discoverCta: LandingPageCta;
+  /** The sign-up call-to-action as data: its label and destination. */
   signUpCta: LandingPageCta;
+  /** The get-the-app call-to-action as data: its label and destination. */
   getAppCta: LandingPageCta;
+  /** The first feature card's content as data, rendered in the first feature position. */
   featureOne: LandingPageFeature;
+  /** The second feature card's content as data, rendered in the second feature position. */
   featureTwo: LandingPageFeature;
+  /** The third feature card's content as data, rendered in the third feature position. */
   featureThree: LandingPageFeature;
 };
 

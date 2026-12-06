@@ -76,12 +76,14 @@ export type RecipeRowItem = {
 };
 
 type RecipeRowProps = {
+  /** The row's recipe data: the summary the row renders and the destination it links to. */
   item: RecipeRowItem;
   /** Log-cook callback (the RecipesPage semantics): absent, or
    * the item's `canLogCook` false, renders no log-cook control;
    * an accessory also suppresses it (the accessory owns the
    * row's action surface). */
   onLogCookPress?: ((recipeId: string) => void) | undefined;
+  /** Optional content rendered in the row's action area; when present, it replaces the log-cook control — the accessory owns the row's action surface. */
   accessory?: ReactNode;
 };
 

@@ -26,6 +26,7 @@ export function ManualEntryPage({
   children,
   footer,
 }: {
+  /** The page's content — the composed recipe form this shell frames. */
   children: ReactNode;
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
