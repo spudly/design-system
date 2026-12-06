@@ -904,3 +904,60 @@ void test("behavior: guest overview renders the plural cooking tips, one line ea
   );
   assert.ok(html.includes("Tip: Warm the plates before serving."), "the second guest tip renders");
 });
+
+// ---------------------------------------------------------------------------
+// Pending hero image behavior tests (#1068): rendered-output checks
+// on the SSR HTML — these do NOT expand the overview section by
+// calling it directly, because OverviewSection calls useVoice (a
+// hook), so a direct call outside a renderer fails with a null
+// React dispatcher ("Cannot read properties of null (reading
+// 'useContext')"). Rendered through the page's providers instead,
+// the skeleton bone's aspect ratio is observable in the SSR style
+// output as an `aspect-ratio:` declaration. The pending skeleton
+// must hold the HOST-supplied ratio, fall back to the hero frame's
+// 4:3 shape when the host supplies none, and render nothing when
+// the image is not pending and no URL has arrived. Assertions
+// run on the markup with <style> blocks stripped: the bone's
+// ratio is an inline style on the bone element, while Tamagui's
+// generated stylesheet can carry aspect-ratio rules for other
+// components (the hero frame) rendered earlier in the suite.
+// ---------------------------------------------------------------------------
+
+void test("behavior: a pending hero image renders a skeleton at the host-supplied aspect ratio (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ isImagePending: true, imageAspectRatio: 16 / 9 }),
+    ),
+  );
+  assert.ok(
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${16 / 9}`),
+    "the pending skeleton holds the host-supplied 16:9 ratio",
+  );
+});
+
+void test("behavior: a pending hero image with no host ratio holds the hero fallback shape (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ isImagePending: true }),
+    ),
+  );
+  assert.ok(
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${4 / 3}`),
+    "the pending skeleton falls back to the 4:3 hero shape",
+  );
+});
+
+void test("behavior: no pending skeleton renders when the image is not pending and no URL has arrived (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
+  );
+  assert.ok(
+    !html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes("aspect-ratio:"),
+    "no aspect-shaped skeleton bone renders in the not-pending, no-image form",
+  );
+});

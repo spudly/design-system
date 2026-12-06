@@ -78,6 +78,19 @@ export type ThumbnailProps = {
    */
   variant?: "hero" | "banner" | "row";
   /**
+   * The hero frame's aspect ratio (width / height), supplied by
+   * the host when it knows the image's ratio before the image
+   * loads (#1068 — e.g. the ratio of an image being generated
+   * for this slot). Hero variant only: when a positive finite
+   * value is supplied, the frame holds exactly that ratio from
+   * the first render and no measurement happens, so a pending
+   * placeholder at the same ratio and the arriving image share
+   * one box with zero layout shift. The value is the host's —
+   * the design system carries no ratio of its own here. Omit it
+   * and the frame keeps the measured-ratio behavior (#721).
+   */
+  aspectRatio?: number;
+  /**
    * Accessible name for the image. When given, the image is exposed
    * as an image with this name (the import review names its preview
    * this way); without it the image is decorative — `alt=""` on web
@@ -113,7 +126,16 @@ export type ThumbnailProps = {
  */
 const decorativeImageProps = isWeb ? ({ alt: "" } as const) : ({} as const);
 
-export function Thumbnail({ src, variant = "hero", accessibilityLabel }: ThumbnailProps) {
+export function Thumbnail({ src, variant = "hero", accessibilityLabel, aspectRatio }: ThumbnailProps) {
+  // A host-supplied hero aspect (#1068) wins over measurement:
+  // the host declared the ratio, so the frame holds it exactly
+  // and the probe / load measurement below is skipped. A
+  // non-positive or non-finite value is not a ratio — it is
+  // treated as unsupplied and the measured behavior applies.
+  const hostAspect =
+    aspectRatio !== undefined && Number.isFinite(aspectRatio) && aspectRatio > 0
+      ? aspectRatio
+      : undefined;
   // The hero frame's aspect ratio (#721): the image's measured
   // natural ratio once it loads, clamped to the hero bounds;
   // the 4:3 fallback until then. Measurement is widget-internal
@@ -143,7 +165,7 @@ export function Thumbnail({ src, variant = "hero", accessibilityLabel }: Thumbna
   // reports. Native measures through the Image onLoad above,
   // whose event carries the source dimensions.
   useEffect(() => {
-    if (variant !== "hero") {
+    if (variant !== "hero" || hostAspect !== undefined) {
       return;
     }
     setHeroAspect(HERO_FALLBACK_ASPECT);
@@ -158,7 +180,7 @@ export function Thumbnail({ src, variant = "hero", accessibilityLabel }: Thumbna
     return () => {
       probe.onload = null;
     };
-  }, [src, variant]);
+  }, [src, variant, hostAspect]);
   // A named image is exposed as an image with that name, routed
   // through the accessibility translator (Avatar's pattern, #235):
   // the RN `image` role and label become `role="img"` and
@@ -184,7 +206,7 @@ export function Thumbnail({ src, variant = "hero", accessibilityLabel }: Thumbna
     return <StyledRowImage src={src} {...a11yProps} />;
   }
   return (
-    <HeroFrame aspectRatio={heroAspect}>
+    <HeroFrame aspectRatio={hostAspect ?? heroAspect}>
       <Image
         src={src}
         width="100%"
