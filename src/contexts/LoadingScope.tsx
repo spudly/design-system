@@ -19,6 +19,12 @@ const LoadingScopeContext = createContext(false);
 export type LoadingScopeProps = {
   /** Whether the enclosing composite is in its loading state. */
   active?: boolean;
+  /**
+   * The composite's internal pieces. They render inside the provider
+   * and pick up the loading state through useLoadingScope() — swap
+   * content for skeletons there instead of receiving a loading flag
+   * drilled through every internal layer as a prop.
+   */
   children?: ReactNode;
 };
 
