@@ -30,21 +30,25 @@ const eciperayNav = [
   { id: "shared", label: "Shared with me", href: "/shared", kind: "shared" as const },
   { id: "add", label: "Add", href: "/add", kind: "add" as const },
   { id: "tags", label: "Tags", href: "/tags", kind: "tags" as const },
-  { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const },
+  { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const, avatarName: "Stephen Sorensen" },
 ];
 
-/** Brand link, kind nav with Recipes current, and a callback header action. */
+/**
+ * Brand link, kind nav with Recipes current, the nav centered
+ * between the brand and the right-hand group, and Profile as
+ * an Avatar link at the bar's right (#1066 review round 2 —
+ * no sign-out in the header; it lives on the profile page).
+ */
 export const Default: Story = {
   args: {
     brand: { label: "Eciperay", href: "/", mark: "eciperay" },
     navItems: eciperayNav,
     navLabel: "Eciperay sections",
     activeItemId: "recipes",
-    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
-/** Header search supplied (#542): the labeled SearchField renders between nav and actions. */
+/** Header search supplied (#542): the labeled SearchField renders in the right-hand group, after the centered nav. */
 export const WithSearch: Story = {
   args: {
     brand: { label: "Eciperay", href: "/", mark: "eciperay" },
@@ -58,7 +62,6 @@ export const WithSearch: Story = {
       onValueChange: () => { /* noop */ },
       onSubmit: () => { /* noop */ },
     },
-    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
@@ -79,7 +82,6 @@ export const WithSearchHelp: Story = {
       onSubmit: () => { /* noop */ },
       searchHelp: searchHelpFixture,
     },
-    actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
   },
 };
 
@@ -124,17 +126,18 @@ const phoneWidthArgs = {
   navItems: phoneNav,
   navLabel: "Eciperay sections",
   activeItemId: "recipes",
-  actions: [{ id: "sign-out", label: "Sign out", icon: "signOut" as const, onPress: () => { /* noop */ } }],
 };
 
 /**
  * Phone width (#564, #1066): the 6-item signed-in nav inside a
  * 390px frame — the bar stays on ONE row: the brand drops its
- * wordmark (mark only) and the nav renders icon-only, so every
- * link (Profile included) stays fully visible and the page
- * gains no horizontal scroll. The story renders full-bleed
- * (phoneWidthFrame) so the preview's own padding cannot push
- * the fixed frame past the viewport.
+ * wordmark (mark only), the nav renders icon-only and centered
+ * between the brand and the right-hand group, and Profile
+ * renders as the Avatar link at the bar's right, so every
+ * link stays fully visible and the page gains no horizontal
+ * scroll. The story renders full-bleed (phoneWidthFrame) so
+ * the preview's own padding cannot push the fixed frame past
+ * the viewport.
  */
 export const PhoneWidthNav: Story = {
   parameters: { layout: "fullscreen", phoneWidthFrame: true },
@@ -196,10 +199,9 @@ export const PhoneWidthWithSearch: Story = {
  * 869px width from Stephen's review — above the compact
  * breakpoint the two-word nav labels wrapped mid-item; inside
  * this 869px frame the bar is in its COMPACT form instead:
- * icon-only nav, icon-only Sign out (its label is its
- * accessible name), the search trigger right-aligned with
- * Sign out, and the leftover space split between the brand
- * and the nav.
+ * icon-only nav centered between the brand and the search /
+ * profile group, and the Profile Avatar at the bar's right
+ * (review round 2: no sign-out in the header).
  */
 export const TabletWidthWithSearch: Story = {
   parameters: { layout: "fullscreen", phoneWidthFrame: true },
@@ -218,7 +220,7 @@ export const TabletWidthWithSearch: Story = {
  * round): the 745px width from Stephen's review, where the
  * labeled Sign out overlapped the nav items. Same compact
  * form as the 869px story, in a 745px frame: nothing overlaps
- * and the row stays single.
+ * (sign-out is gone from the header) and the row stays single.
  */
 export const NarrowWidthWithSearch: Story = {
   parameters: { layout: "fullscreen", phoneWidthFrame: true },

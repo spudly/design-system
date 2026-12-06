@@ -23,11 +23,52 @@ const stories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
 void test("the nav list can shrink below its intrinsic width inside the bar (#564)", () => {
   // #746: Row's shrink is flexShrink in the subset's
   // vocabulary; minWidth rides the passthrough. The nav also
-  // grows into the bar's leftover space and takes a left
-  // margin out of it (#1066 review round: the empty space
-  // splits between the brand and the nav instead of sitting
-  // entirely right of the nav).
-  assert.match(topBar, /<Row\s+shrink\s+grow\s+middle\s+gap="xs"\s+minWidth=\{0\}\s+marginLeft=\{tokens\.spacing\[6\]\}/);
+  // grows into the bar's leftover space and CENTERS its items
+  // in it (#1066 review round 2: the nav is horizontally
+  // centered between the brand and the right-hand group, so
+  // the empty space splits evenly on both sides of the nav).
+  assert.match(topBar, /<Row\s+shrink\s+grow\s+center\s+middle\s+gap="xs"\s+minWidth=\{0\}/);
+});
+
+void test("every header box shares the one 48px height, so all glyphs share one vertical axis (#1066 review round 2)", () => {
+  // Stephen's review: the logo and the search / action icons
+  // sat off the nav icons' axis while the brand and nav
+  // frames carried 44px against the Button md frame's 48px.
+  // One named height now governs the nav frame, the profile
+  // link, the plain-brand rows, and the bar row itself (the
+  // header Buttons are 48px by their md size).
+  assert.match(topBar, /const APP_TOP_BAR_HEIGHT = 48;/);
+  // The nav anchor must be a real flex box: without
+  // `display: "flex"` the Tamagui Anchor lays its content
+  // out as text and the glyph sits at the frame's top —
+  // the misalignment Stephen's round-2 review caught (nav
+  // glyph ink sat ~7px above the brand / search / avatar
+  // axis in captures; with the flex frame every glyph's ink
+  // center lands on the one axis).
+  assert.match(topBar, /display: "flex",\s+flexDirection: "row",\s+alignItems: "center",/);
+  assert.match(topBar, /minHeight: APP_TOP_BAR_HEIGHT,/);
+  assert.match(topBar, /minHeight=\{APP_TOP_BAR_HEIGHT\}/);
+  const brandLink = codeOf("src/widgets/actions/BrandLink.tsx");
+  assert.match(brandLink, /minHeight: 48,/);
+  assert.doesNotMatch(brandLink, /minHeight: 44/);
+});
+
+void test("the profile item leaves the nav list and renders as an Avatar link in the right-hand group (#1066 review round 2)", () => {
+  // Sign-out is gone from the header (it moves to the
+  // profile page, host-side); the profile-kind item renders
+  // where sign-out sat, as a link carrying the DS Avatar —
+  // never an icon with text.
+  assert.match(topBar, /item\.kind === "profile"/);
+  assert.match(topBar, /item\.kind !== "profile"/);
+  assert.match(topBar, /function ProfileAvatarLink/);
+  assert.match(topBar, /<Avatar\s+name=\{item\.avatarName \?\? item\.label\}\s+size=\{32\}/);
+  assert.match(topBar, /<ProfileAvatarLink item=\{profileItem\} active=\{profileItem\.id === activeItemId\} \/>/);
+  assert.doesNotMatch(topBar, /signOut/);
+  assert.doesNotMatch(stories, /\{ id: "sign-out"/);
+});
+
+void test("the desktop search field is bounded, so the nav can center before it (#1066 review round 2)", () => {
+  assert.match(topBar, /style=\{\{ width: 224 \}\}/);
 });
 
 void test("no row in the bar wraps — the header is a single row at every width (#1066)", () => {
@@ -69,11 +110,12 @@ void test("mobile search collapses to an icon trigger and expands over the bar, 
 });
 
 void test("the collapsed search trigger is right-aligned with the header actions (#1066 review round)", () => {
-  // One right-hand group (marginLeft auto) carries both the
-  // search trigger and the actions, in the same Button
-  // geometry — the search glyph shares the actions' row and
-  // vertical axis instead of floating beside the nav.
-  assert.match(topBar, /\{searchCollapsed \|\| \(actions !== undefined && actions\.length > 0\) \? \(/);
+  // One right-hand group (marginLeft auto) carries the
+  // search trigger, the actions, and the profile Avatar
+  // link, in the same 48px geometry — the search glyph shares
+  // the group's row and vertical axis instead of floating
+  // beside the nav.
+  assert.match(topBar, /const showRightGroup =\s+searchCollapsed \|\| \(actions !== undefined && actions\.length > 0\) \|\| profileItem !== undefined;/);
   assert.match(topBar, /<Row middle gap="s" marginLeft="auto">/);
 });
 
@@ -94,7 +136,7 @@ void test("the expanded search animates from zero width to full width and render
 });
 
 void test("header actions carry an icon, icon-only at compact widths (#1066 review round)", () => {
-  // Sign out gains the signOut glyph: icon + label on desktop,
+  // An icon-carrying action renders icon + label on desktop,
   // icon alone (label as the accessible name) at compact
   // widths, so it can never overlap the nav at 745px or ~400px.
   assert.match(topBar, /icon\?: IconName;/);
@@ -139,6 +181,6 @@ void test("stories demonstrate the compact widths Stephen reviewed at 869px and 
   assert.match(stories, /width=\{745\}/);
 });
 
-void test("the stories' sign-out action carries the signOut icon (#1066 review round)", () => {
-  assert.match(stories, /icon: "signOut"/);
+void test("the stories' profile item carries an avatar name for its Avatar link (#1066 review round 2)", () => {
+  assert.match(stories, /avatarName: "Stephen Sorensen"/);
 });

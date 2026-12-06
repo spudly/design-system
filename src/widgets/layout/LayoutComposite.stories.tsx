@@ -181,7 +181,6 @@ export const ScreenShell: Story = {
         ]}
         navLabel="Eciperay sections"
         activeItemId="recipes"
-        actions={[{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }]}
       />
       <YStack height={300} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
         <ScreenContainer>

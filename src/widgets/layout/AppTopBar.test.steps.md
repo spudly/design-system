@@ -22,8 +22,10 @@ LinkActions, NoFooter, ChunkFailedContent;
    icon glyphs left of their labels, and Recipes — the active
    item — filled in the primary treatment with its label in
    on-primary ink; the other items are muted. Exactly one item
-   reads as current. The Sign out action sits at the bar's
-   right, and the BigFooter band closes the page.
+   reads as current. There is NO sign-out in the header
+   (it lives at the bottom of the profile page); Profile
+   renders as an Avatar link at the bar's right, and the
+   BigFooter band closes the page.
 2. NoIcons: the same nav renders label-only, with no glyph
    gaps. LinkActions: Sign in / Create account render as real
    links carrying their hrefs. NoFooter: no footer band
@@ -47,7 +49,7 @@ LinkActions, NoFooter, ChunkFailedContent;
    inactive.
 7. Collapsing search (#1066): open PhoneWidthWithSearch
    (390px frame) — the search renders as a search icon in
-   the row, right-aligned with the icon-only Sign out. Tap
+   the row, right-aligned with the Profile Avatar link. Tap
    it: the field animates open from zero width across the
    whole bar (no field outline), covering the brand, nav,
    and actions, and takes focus; the icon inside the field
@@ -57,12 +59,15 @@ LinkActions, NoFooter, ChunkFailedContent;
 8. Compact widths (#1066 review round): open
    TabletWidthWithSearch (869px frame) and
    NarrowWidthWithSearch (745px frame) — at both widths the
-   nav is icon-only (no label wraps), Sign out is icon-only
-   and overlaps nothing, the brand mark lines up with the
-   icons on the row's vertical axis, and the empty space is
-   split between the brand and the nav instead of sitting
-   entirely right of the nav. On desktop-width stories Sign
-   out shows its log-out glyph beside its label.
+   nav is icon-only (no label wraps) and CENTERED between
+   the brand and the search / profile group, nothing
+   overlaps, and the brand mark, the nav icons, the search
+   icon, and the Profile Avatar all line up on the row's
+   one vertical axis (every header box is 48px). On
+   desktop-width stories the nav is likewise centered
+   between the wordmark and the search / profile group, and
+   Profile is the Avatar at the bar's right — no sign-out
+   anywhere in the header.
 
 **Run when:** `src/pages/eciperay/AppShellPage.tsx`,
 `src/pages/memorize/TabbedShellPage.tsx`, `src/widgets/layout/AppTopBar.tsx`,

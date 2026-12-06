@@ -59,21 +59,10 @@ const eciperayNav: AppShellPageNavItem[] = [
   { id: "shared", label: "Shared with me", href: "/shared", kind: "shared" },
   { id: "add", label: "Add", href: "/add", kind: "add" },
   { id: "tags", label: "Tags", href: "/tags", kind: "tags" },
-  { id: "profile", label: "Profile", href: "/profile", kind: "profile" },
+  { id: "profile", label: "Profile", href: "/profile", kind: "profile", avatarName: "Stephen Sorensen" },
 ];
 
 const labelOnlyNav: AppShellPageNavItem[] = eciperayNav.map(({ kind: _kind, ...item }) => item);
-
-const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
-  {
-    id: "sign-out",
-    label: "Sign out",
-    icon: "signOut" as const,
-    onPress: () => {
-      /* noop */
-    },
-  },
-];
 
 /**
  * Shared shell rendering for the stories (#979 tranche 2):
@@ -101,7 +90,6 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   };
   const { actions, footer, search, notice, consentBanner, installBanner, tabBar, feedbackBubble, onReload } = extra;
   if (actions !== undefined) props.actions = actions;
-  else if (!has("actions")) props.actions = signOutActions;
   if (footer !== undefined) props.footer = footer;
   else if (!has("footer")) props.footer = eciperayFooterFixture;
   if (search !== undefined) props.search = search;
@@ -118,7 +106,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   );
 }
 
-/** The Eciperay shell as the app renders it: icon nav, Recipes current, account action, footer. */
+/** The Eciperay shell as the app renders it: icon nav centered in the header, Recipes current, Profile as an Avatar link at the bar's right (no sign-out in the header, #1066), footer. */
 export const Default: Story = {
   render: () => renderShell(),
 };
