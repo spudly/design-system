@@ -919,9 +919,9 @@ export function AppTopBar({
             {actions?.map((action) => (
               <HeaderAction key={action.id} action={action} compact={isCompact} />
             ))}
-            {profileItem !== undefined ? (
+            {profileItem === undefined ? null : (
               <ProfileAvatarLink item={profileItem} active={profileItem.id === activeItemId} />
-            ) : null}
+            )}
           </Row>
         ) : null}
         {isMobile && searchExpanded && hasSearch ? (
