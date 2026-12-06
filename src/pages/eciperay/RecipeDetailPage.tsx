@@ -235,6 +235,16 @@ import {
  *   ratio (#721), measured and clamped inside Thumbnail's hero
  *   variant; the loading skeleton's hero bone holds the same
  *   fallback 4:3 shape.
+ * - A hero image the host is still producing (#1068) renders
+ *   as a skeleton bone in the hero slot while the overview's
+ *   `isImagePending` is set and no image URL has arrived: the
+ *   bone holds the HOST-supplied `imageAspectRatio` (the ratio
+ *   is the host's data — it follows whatever image source the
+ *   host uses, so no generation ratio is baked in here), or
+ *   the hero frame's existing fallback shape when the host
+ *   supplies none. The arrived image renders through
+ *   Thumbnail with the same supplied ratio, so skeleton and
+ *   image share one box and the swap shifts nothing.
  * No lineHeight is set anywhere in this file (the #162 rule).
  */
 
@@ -367,6 +377,26 @@ export type RecipeDetailPageAttribution = {
 
 export type RecipeDetailPageOverviewProps = {
   imageUrl?: string | null;
+  /** Hero image still being produced by the host (#1068 — e.g.
+   * an auto-generated image for a recipe imported without
+   * one): while true and no `imageUrl` is present, the hero
+   * slot renders a loading skeleton in the hero box instead of
+   * rendering nothing. When the image arrives the host passes
+   * its `imageUrl` and clears this flag, and the image replaces
+   * the skeleton in the same box. Omit (or pass false) and no
+   * skeleton renders — the not-pending, no-image form renders
+   * exactly as before. */
+  isImagePending?: boolean;
+  /** The hero image's aspect ratio (width / height), supplied
+   * by the HOST (#1068): the ratio depends on the image source
+   * the host uses, so the design system carries no ratio of
+   * its own and never substitutes one. The pending skeleton
+   * holds a box at this ratio, and the arriving image's hero
+   * frame holds the same ratio, so the swap has zero layout
+   * shift. Omit it and the pending skeleton holds the hero
+   * frame's existing fallback shape, and an arrived image
+   * keeps Thumbnail's measured-ratio behavior (#721). */
+  imageAspectRatio?: number;
   title: string;
   description?: string | null;
   /** Source attribution (#945): a small line under the
@@ -644,6 +674,13 @@ export type RecipeDetailPageOwnerReadyProps = {
 
 export type RecipeDetailPageGuestOverviewProps = {
   imageUrl?: string | null;
+  /** Hero image pending (#1068): same contract as the owner
+   * overview's `isImagePending` — while true and no `imageUrl`
+   * is present, the hero slot renders the loading skeleton. */
+  isImagePending?: boolean;
+  /** The hero image's host-supplied aspect ratio (#1068): same
+   * contract as the owner overview's `imageAspectRatio`. */
+  imageAspectRatio?: number;
   title: string;
   description?: string | null;
   /** Provenance attribution (#945): passed through to the
@@ -889,6 +926,8 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
  */
 function OverviewSection({
   imageUrl,
+  isImagePending,
+  imageAspectRatio,
   title,
   description,
   attribution,
@@ -896,6 +935,8 @@ function OverviewSection({
   meta,
 }: {
   imageUrl: string | null | undefined;
+  isImagePending: boolean | undefined;
+  imageAspectRatio: number | undefined;
   title: string;
   description: string | null | undefined;
   attribution: RecipeDetailPageAttribution | null | undefined;
@@ -932,12 +973,29 @@ function OverviewSection({
             : undefined,
         ];
 
+  // The host-supplied hero aspect (#1068): a positive finite
+  // number is the host's declared ratio for this slot; anything
+  // else is unsupplied. The pending skeleton and the arrived
+  // image's frame both consume this one value, so the two
+  // states hold the identical box.
+  const hostAspect =
+    imageAspectRatio !== undefined && Number.isFinite(imageAspectRatio) && imageAspectRatio > 0
+      ? imageAspectRatio
+      : undefined;
+
   return (
     <Col gap="l">
       {imageUrl ? (
         <PositionedOverlay overlay={ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}>
-          <Thumbnail variant="hero" src={imageUrl} />
+          <Thumbnail variant="hero" src={imageUrl} aspectRatio={hostAspect} />
         </PositionedOverlay>
+      ) : isImagePending ? (
+        // Pending hero (#1068): the skeleton bone occupies the
+        // hero box at the host-supplied ratio — or, with no
+        // ratio supplied, the hero frame's existing fallback
+        // shape (the same 4:3 the loading skeleton's hero bone
+        // and Thumbnail's unmeasured frame hold, #721).
+        <BoxSkeleton aspectRatio={hostAspect ?? 4 / 3} />
       ) : null}
       <MetadataBadge parts={parts} />
       <Text variant="display">{title}</Text>
@@ -1624,6 +1682,8 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <ScrollShell measure="page">
             <OverviewSection
               imageUrl={props.overview.imageUrl}
+              isImagePending={props.overview.isImagePending}
+              imageAspectRatio={props.overview.imageAspectRatio}
               title={props.overview.title}
               description={props.overview.description}
               attribution={props.overview.attribution}
@@ -1661,6 +1721,8 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <Col gap="l" p="l">
             <OverviewSection
               imageUrl={props.overview.imageUrl}
+              isImagePending={props.overview.isImagePending}
+              imageAspectRatio={props.overview.imageAspectRatio}
               title={props.overview.title}
               description={props.overview.description}
               attribution={props.overview.attribution}

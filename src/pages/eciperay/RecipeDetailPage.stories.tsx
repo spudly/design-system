@@ -211,6 +211,8 @@ function RecipeDetailPageDemo({
   heroImage = "wide",
   attribution,
   withWarnings = false,
+  pendingImageAspectRatio,
+  heroImageAspectRatio,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -232,6 +234,17 @@ function RecipeDetailPageDemo({
    * (0.5 — clamps to the hero's 0.75 floor), or the panorama
    * placeholder (4.0 — clamps to the 2.25 ceiling). */
   heroImage?: "wide" | "portrait" | "panorama";
+  /** The pending hero (#1068): the host declares its image
+   * still in flight at this host-supplied aspect ratio — the
+   * overview carries no imageUrl, only `isImagePending` plus
+   * the ratio, and the hero slot renders the skeleton at that
+   * ratio. The two pending stories use different ratios to
+   * prove the shape is host-driven, not a DS constant. */
+  pendingImageAspectRatio?: number;
+  /** The arrived hero at a host-supplied ratio (#1068): the
+   * image renders in the same box the pending skeleton held
+   * at this ratio, so the swap shifts nothing. */
+  heroImageAspectRatio?: number;
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -297,14 +310,22 @@ function RecipeDetailPageDemo({
       : {}),
     overview: {
       title: isFull ? recipeDetailFixture.title : "Weeknight Tomato Pasta",
+      ...(pendingImageAspectRatio !== undefined
+        ? { isImagePending: true, imageAspectRatio: pendingImageAspectRatio }
+        : {}),
+      ...(heroImageAspectRatio !== undefined
+        ? { imageAspectRatio: heroImageAspectRatio }
+        : {}),
       ...(isFull
         ? {
             imageUrl:
-              heroImage === "portrait"
-                ? storyImagePortrait
-                : heroImage === "panorama"
-                  ? storyImagePanorama
-                  : storyImageRecipeHero,
+              pendingImageAspectRatio !== undefined
+                ? undefined
+                : heroImage === "portrait"
+                  ? storyImagePortrait
+                  : heroImage === "panorama"
+                    ? storyImagePanorama
+                    : storyImageRecipeHero,
             description:
               "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
             prepTimeLabel: "15m",
@@ -502,6 +523,29 @@ export const PanoramaHero: Story = {
   // frame clamps at the 2.25 ceiling instead of rendering a
   // letterbox-thin strip.
   render: () => <RecipeDetailPageDemo heroImage="panorama" />,
+};
+
+export const PendingImageWide: Story = {
+  // #1068: the hero image is still being generated and the
+  // host supplies a wide 16:9 aspect for it — the hero slot
+  // renders the loading skeleton in a 16:9 box, reserving the
+  // exact space the image will occupy.
+  render: () => <RecipeDetailPageDemo pendingImageAspectRatio={16 / 9} />,
+};
+
+export const PendingImageSquare: Story = {
+  // #1068: the same pending state at a host-supplied square
+  // (1:1) aspect — a different box from PendingImageWide,
+  // proving the ratio comes from the host, not a DS constant.
+  render: () => <RecipeDetailPageDemo pendingImageAspectRatio={1} />,
+};
+
+export const PendingImageArrived: Story = {
+  // #1068: the image has arrived at the host-supplied 16:9
+  // aspect — it renders through the hero frame at the same
+  // ratio the PendingImageWide skeleton held, so the swap
+  // changes no layout.
+  render: () => <RecipeDetailPageDemo heroImageAspectRatio={16 / 9} />,
 };
 
 export const CreateDraft: Story = {

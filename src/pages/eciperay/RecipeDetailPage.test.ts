@@ -891,3 +891,71 @@ void test("behavior: guest overview renders the plural cooking tips, one line ea
   );
   assert.ok(html.includes("Tip: Warm the plates before serving."), "the second guest tip renders");
 });
+
+// ---------------------------------------------------------------------------
+// Pending hero image behavior tests (#1068): element-tree checks —
+// the page function is called directly and its overview section
+// expanded, so the skeleton bone's aspectRatio prop is observable
+// without rendering. The pending skeleton must hold the HOST-
+// supplied ratio, fall back to the hero frame's 4:3 shape when the
+// host supplies none, and render nothing when the image is not
+// pending and no URL has arrived.
+// ---------------------------------------------------------------------------
+
+function pendingSkeletonAspects(props: Record<string, unknown>): (number | undefined)[] {
+  return findBehaviorElements(props)
+    .filter((element) => typeof element.props.aspectRatio === "number")
+    .map((element) => element.props.aspectRatio as number);
+}
+
+function overviewSkeletonAspects(
+  Page: (props: Record<string, unknown>) => unknown,
+  props: Record<string, unknown>,
+): (number | undefined)[] {
+  const tree = Page(props);
+  const overview = findBehaviorElements(tree).find(
+    (element) => element.props.isImagePending !== undefined || element.props.imageAspectRatio !== undefined,
+  );
+  assert.ok(overview, "the page renders an overview section carrying the pending-image props");
+  const overviewTree = (overview.type as (p: Record<string, unknown>) => unknown)(overview.props);
+  return pendingSkeletonAspects(overviewTree as Record<string, unknown>);
+}
+
+void test("behavior: a pending hero image renders a skeleton at the host-supplied aspect ratio (#1068)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const aspects = overviewSkeletonAspects(
+    Page,
+    behaviorOwnerPropsWithOverview({ isImagePending: true, imageAspectRatio: 16 / 9 }),
+  );
+  assert.ok(
+    aspects.includes(16 / 9),
+    "the pending skeleton holds the host-supplied 16:9 ratio",
+  );
+});
+
+void test("behavior: a pending hero image with no host ratio holds the hero fallback shape (#1068)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const aspects = overviewSkeletonAspects(
+    Page,
+    behaviorOwnerPropsWithOverview({ isImagePending: true }),
+  );
+  assert.ok(aspects.includes(4 / 3), "the pending skeleton falls back to the 4:3 hero shape");
+});
+
+void test("behavior: no pending skeleton renders when the image is not pending and no URL has arrived (#1068)", async () => {
+  const runtime = await loadBehaviorRuntime();
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const tree = Page(behaviorOwnerProps());
+  const overview = findBehaviorElements(tree).find(
+    (element) => element.props.title !== undefined && "meta" in element.props && "ratings" in element.props,
+  );
+  assert.ok(overview, "the page renders an overview section");
+  const overviewTree = (overview.type as (p: Record<string, unknown>) => unknown)(overview.props);
+  assert.deepEqual(
+    pendingSkeletonAspects(overviewTree as Record<string, unknown>),
+    [],
+    "no aspect-shaped skeleton bone renders in the not-pending, no-image form",
+  );
+});
