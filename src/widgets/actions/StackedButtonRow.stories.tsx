@@ -1,12 +1,9 @@
+/* eslint-disable jsx-no-literals/no-literals -- story copy is demo content, not shipped UI, so it does not flow through the i18n voice/catalog machinery this rule guards */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
 import { Button } from "./Button.js";
 import { StackedButtonRow } from "./StackedButtonRow.js";
-
-const discoverRecipesCopy = "Discover recipes";
-const signUpCopy = "Sign up";
-const getAppCopy = "Get the app";
 
 const meta: Meta<typeof StackedButtonRow> = {
   title: "Widgets/Actions & Navigation/StackedButtonRow",
@@ -21,13 +18,13 @@ export const Default: Story = {
     <YStack maxWidth={640}>
       <StackedButtonRow>
         <Button href="/discover" variant="primary">
-          {discoverRecipesCopy}
+          Discover recipes
         </Button>
         <Button href="/sign-up" variant="secondary">
-          {signUpCopy}
+          Sign up
         </Button>
         <Button href="/get-app" variant="secondary">
-          {getAppCopy}
+          Get the app
         </Button>
       </StackedButtonRow>
     </YStack>

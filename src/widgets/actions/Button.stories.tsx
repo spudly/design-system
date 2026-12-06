@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
+/* eslint-disable jsx-no-literals/no-literals -- story copy is demo content, not shipped UI, so it does not flow through the i18n voice/catalog machinery this rule guards */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";
@@ -6,33 +7,6 @@ import { XStack, YStack } from "tamagui";
 import { Text } from "../data/Text.js";
 
 import { Button } from "./Button.js";
-
-const ghostPrimaryCopy = "Ghost primary";
-const ghostSecondaryCopy = "Ghost secondary";
-const ghostDangerCopy = "Ghost danger";
-const smallCopy = "Small";
-const mediumCopy = "Medium";
-const largeCopy = "Large";
-const primaryCopy = "Primary";
-const secondaryCopy = "Secondary";
-const ghostCopy = "Ghost";
-const dangerCopy = "Danger";
-const accentCopy = "Accent";
-const addRecipeCopy = "Add recipe";
-const printCopy = "Print";
-const shareCopy = "Share";
-const deleteCopy = "Delete";
-const printRecipeCopy = "Print recipe";
-const pressedCopy = "Pressed";
-const timesCopy = "times";
-const browseRecipesCopy = "Browse recipes";
-const signInCopy = "Sign in";
-const learnMoreCopy = "Learn more";
-const deleteAccountCopy = "Delete account";
-const selectedPrefixCopy = "Selected:";
-const unselectedCopy = "Unselected";
-const selectedCopy = "Selected";
-const selectedDisabledCopy = "Selected disabled";
 
 const meta: Meta<typeof Button> = {
   title: "Widgets/Actions & Navigation/Button",
@@ -81,12 +55,12 @@ export const Ghost: Story = {
   // danger danger7).
   render: () => (
     <XStack gap={12} alignItems="center">
-      <Button ghost>{ghostPrimaryCopy}</Button>
+      <Button ghost>Ghost primary</Button>
       <Button ghost variant="secondary">
-        {ghostSecondaryCopy}
+        Ghost secondary
       </Button>
       <Button ghost variant="danger">
-        {ghostDangerCopy}
+        Ghost danger
       </Button>
     </XStack>
   ),
@@ -103,9 +77,9 @@ export const Accent: Story = {
 export const Sizes: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
-      <Button size="sm">{smallCopy}</Button>
-      <Button size="md">{mediumCopy}</Button>
-      <Button size="lg">{largeCopy}</Button>
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
     </XStack>
   ),
 };
@@ -117,11 +91,11 @@ export const Disabled: Story = {
 export const AllVariants: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
-      <Button variant="primary">{primaryCopy}</Button>
-      <Button variant="secondary">{secondaryCopy}</Button>
-      <Button ghost>{ghostCopy}</Button>
-      <Button variant="danger">{dangerCopy}</Button>
-      <Button variant="accent">{accentCopy}</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button ghost>Ghost</Button>
+      <Button variant="danger">Danger</Button>
+      <Button variant="accent">Accent</Button>
     </XStack>
   ),
 };
@@ -140,16 +114,16 @@ export const WithIconVariants: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
       <Button variant="primary" icon="add" onPress={noop}>
-        {addRecipeCopy}
+        Add recipe
       </Button>
       <Button variant="secondary" icon="print" onPress={noop}>
-        {printCopy}
+        Print
       </Button>
       <Button ghost icon="share" onPress={noop}>
-        {shareCopy}
+        Share
       </Button>
       <Button variant="danger" icon="warning" onPress={noop}>
-        {deleteCopy}
+        Delete
       </Button>
     </XStack>
   ),
@@ -181,13 +155,13 @@ export const IconSizes: Story = {
     <YStack gap={12}>
       <XStack gap={12} alignItems="center">
         <Button size="sm" icon="print" onPress={noop}>
-          {printCopy}
+          Print
         </Button>
         <Button size="md" icon="print" onPress={noop}>
-          {printCopy}
+          Print
         </Button>
         <Button size="lg" icon="print" onPress={noop}>
-          {printCopy}
+          Print
         </Button>
       </XStack>
       <XStack gap={12} alignItems="center">
@@ -203,7 +177,7 @@ export const IconDisabled: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
       <Button icon="print" disabled onPress={noop}>
-        {printRecipeCopy}
+        Print recipe
       </Button>
       <Button icon="print" accessibilityLabel="Print recipe" disabled onPress={noop} />
     </XStack>
@@ -222,7 +196,7 @@ function IconPressCounterDemo() {
           setCount((current) => current + 1);
         }}
       />
-      <Text>{pressedCopy} {count} {timesCopy}</Text>
+      <Text>Pressed {count} times</Text>
     </YStack>
   );
 }
@@ -237,16 +211,16 @@ export const LinkVariants: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
       <Button variant="primary" href="/recipes">
-        {browseRecipesCopy}
+        Browse recipes
       </Button>
       <Button variant="secondary" href="/sign-in">
-        {signInCopy}
+        Sign in
       </Button>
       <Button ghost href="/about">
-        {learnMoreCopy}
+        Learn more
       </Button>
       <Button variant="danger" href="/account/delete">
-        {deleteAccountCopy}
+        Delete account
       </Button>
     </XStack>
   ),
@@ -256,13 +230,13 @@ export const LinkSizes: Story = {
   render: () => (
     <XStack gap={12} alignItems="center">
       <Button size="sm" href="/recipes">
-        {smallCopy}
+        Small
       </Button>
       <Button size="md" href="/recipes">
-        {mediumCopy}
+        Medium
       </Button>
       <Button size="lg" href="/recipes">
-        {largeCopy}
+        Large
       </Button>
     </XStack>
   ),
@@ -299,7 +273,7 @@ function ToggleDemo() {
           );
         })}
       </XStack>
-      <Text>{selectedPrefixCopy} {picked}×</Text>
+      <Text>Selected: {picked}×</Text>
     </YStack>
   );
 }
@@ -310,13 +284,13 @@ export const ToggleStates: Story = {
   render: () => (
     <XStack gap={8} alignItems="center">
       <Button variant="secondary" size="sm" selected={false} onPress={noop}>
-        {unselectedCopy}
+        Unselected
       </Button>
       <Button variant="secondary" size="sm" selected onPress={noop}>
-        {selectedCopy}
+        Selected
       </Button>
       <Button variant="secondary" size="sm" selected disabled onPress={noop}>
-        {selectedDisabledCopy}
+        Selected disabled
       </Button>
     </XStack>
   ),
