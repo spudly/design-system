@@ -919,7 +919,7 @@ void test("behavior: a pending hero image renders a skeleton at the host-supplie
     ),
   );
   assert.ok(
-    html.replace(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${16 / 9}`),
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${16 / 9}`),
     "the pending skeleton holds the host-supplied 16:9 ratio",
   );
 });
@@ -933,7 +933,7 @@ void test("behavior: a pending hero image with no host ratio holds the hero fall
     ),
   );
   assert.ok(
-    html.replace(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${4 / 3}`),
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${4 / 3}`),
     "the pending skeleton falls back to the 4:3 hero shape",
   );
 });
@@ -944,7 +944,7 @@ void test("behavior: no pending skeleton renders when the image is not pending a
     React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
   );
   assert.ok(
-    !html.replace(/<style[\s\S]*?<\/style>/g, "").includes("aspect-ratio:"),
+    !html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes("aspect-ratio:"),
     "no aspect-shaped skeleton bone renders in the not-pending, no-image form",
   );
 });
