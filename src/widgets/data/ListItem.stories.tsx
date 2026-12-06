@@ -5,6 +5,9 @@ import { YStack } from "tamagui";
 import { ListItem } from "./ListItem.js";
 import { Text } from "./Text.js";
 
+const tacoTuesdayCopy = "Taco Tuesday";
+const rowPressesCopy = "Row presses: ";
+
 const meta: Meta<typeof ListItem> = {
   title: "Widgets/Data Display/ListItem",
   component: ListItem,
@@ -24,11 +27,11 @@ function PrefixedDemo() {
     <YStack maxWidth={430} gap="$2">
       <ListItem
         prefix="Meal · "
-        title="Taco Tuesday"
+        title={tacoTuesdayCopy}
         subtitle="Serves 4 · 2,150 cal"
         onPress={() => { setPresses((count) => count + 1); }}
       />
-      <Text>Row presses: {presses}</Text>
+      <Text>{rowPressesCopy}{presses}</Text>
     </YStack>
   );
 }
@@ -84,7 +87,7 @@ export const LoadingOverlay: Story = {
     <YStack position="relative" maxWidth={430}>
       <ListItem
         prefix="Meal · "
-        title="Taco Tuesday"
+        title={tacoTuesdayCopy}
         subtitle="Serves 4 · 2,150 cal"
         onPress={() => { /* noop */ }}
       />
@@ -99,7 +102,7 @@ export const LoadingOverlay: Story = {
       >
         <ListItem
           prefix="Meal · "
-          title="Taco Tuesday"
+          title={tacoTuesdayCopy}
           subtitle="Serves 4 · 2,150 cal"
           onPress={() => { /* noop */ }}
           loading

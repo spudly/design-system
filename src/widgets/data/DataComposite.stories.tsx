@@ -25,6 +25,19 @@ import { TagList } from "./TagList.js";
 import { Text } from "./Text.js";
 import { Thumbnail } from "./Thumbnail.js";
 
+const garlicCreamChickenCopy = "Garlic cream chicken";
+const tacoTuesdayCopy = "Taco Tuesday";
+const archivedRecipeCopy = "Archived recipe";
+const weeknightChiliCopy = "Weeknight Chili";
+const sharedSoupCopy = "Shared Soup";
+const readyToActivateCopy = "Ready to activate";
+const learningCopy = "Learning";
+const syncingCopy = "Syncing";
+const memorizedCopy = "Memorized";
+const dueSoonCopy = "Due soon";
+const overdueCopy = "Overdue";
+const nutritionIsEstimatedPerCopy = "Nutrition is estimated per serving.";
+
 /**
  * Composite story (#711): every data-display widget rendered
  * together in realistic list and detail arrangements, so
@@ -125,16 +138,16 @@ export const RowFamily: Story = {
   render: () => (
     <YStack maxWidth={430} gap={16}>
       <Col>
-        <ListItem title="Garlic cream chicken" subtitle="Serves 4 · 2,150 cal" onPress={noop} />
-        <ListItem prefix="Meal · " title="Taco Tuesday" subtitle="Serves 4" onPress={noop} />
-        <ListItem title="Archived recipe" subtitle="Unavailable" isDisabled onPress={noop} />
+        <ListItem title={garlicCreamChickenCopy} subtitle="Serves 4 · 2,150 cal" onPress={noop} />
+        <ListItem prefix="Meal · " title={tacoTuesdayCopy} subtitle="Serves 4" onPress={noop} />
+        <ListItem title={archivedRecipeCopy} subtitle="Unavailable" isDisabled onPress={noop} />
       </Col>
       <Divider />
       <YStack>
-        <MediaRow href="/recipes/1" title="Weeknight Chili" subtitle="4 servings · 35 min" />
+        <MediaRow href="/recipes/1" title={weeknightChiliCopy} subtitle="4 servings · 35 min" />
         <MediaRow
           href="/recipes/2"
-          title="Shared Soup"
+          title={sharedSoupCopy}
           subtitle="6 servings · 50 min"
           badgeLabel="Shared with you"
         />
@@ -155,11 +168,11 @@ export const BadgesAndStats: Story = {
   render: () => (
     <YStack maxWidth={430} gap={16}>
       <XStack gap={8} flexWrap="wrap">
-        <Badge tone="neutral">Learning</Badge>
-        <Badge tone="info">Syncing</Badge>
-        <Badge tone="success">Memorized</Badge>
-        <Badge tone="warning">Due soon</Badge>
-        <Badge tone="danger">Overdue</Badge>
+        <Badge tone="neutral">{learningCopy}</Badge>
+        <Badge tone="info">{syncingCopy}</Badge>
+        <Badge tone="success">{memorizedCopy}</Badge>
+        <Badge tone="warning">{dueSoonCopy}</Badge>
+        <Badge tone="danger">{overdueCopy}</Badge>
       </XStack>
       <TagList tags={[...TAGS]} />
       <MetadataBadge parts={["Weeknight", "45 min", "Serves 4"]} />
@@ -191,7 +204,7 @@ export const StructuredContent: Story = {
           ]}
         />
         <CandidateList
-          title="Ready to activate"
+          title={readyToActivateCopy}
           candidates={[
             { id: "v4", label: "v4 — Adds the slow-cooker variant" },
             { id: "v5", label: "v5 — Doubles the sauce" },
@@ -213,7 +226,7 @@ export const StructuredContent: Story = {
             onRefreshPress: noop,
           }}
         />
-        <Text variant="hint">Nutrition is estimated per serving.</Text>
+        <Text variant="hint">{nutritionIsEstimatedPerCopy}</Text>
       </YStack>
     );
   },

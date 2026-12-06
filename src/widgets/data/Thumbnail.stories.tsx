@@ -6,6 +6,8 @@ import { storyImageSquare, storyImageWide } from "../../storyFixtures.js";
 import { Text } from "./Text.js";
 import { Thumbnail } from "./Thumbnail.js";
 
+const the64pxListRowCopy = "The 64px list-row thumbnail, cover-cropped.";
+
 const meta: Meta<typeof Thumbnail> = {
   title: "Widgets/Data Display/Thumbnail",
   component: Thumbnail,
@@ -34,7 +36,7 @@ export const Row: Story = {
   render: () => (
     <YStack maxWidth={430} gap={8}>
       <Thumbnail src={storyImageSquare} variant="row" />
-      <Text variant="hint">The 64px list-row thumbnail, cover-cropped.</Text>
+      <Text variant="hint">{the64pxListRowCopy}</Text>
     </YStack>
   ),
 };

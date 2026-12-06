@@ -8,6 +8,10 @@ import { ListItem } from "./ListItem.js";
 import { Text } from "./Text.js";
 import { WeekDayColumn, WeekDayColumns } from "./WeekDayColumn.js";
 
+const sundayDinnerLeftoversCopy = "Sunday Dinner leftovers";
+const testRecipeCopy = "Test Recipe";
+const noEntriesCopy = "No entries";
+
 const meta: Meta<typeof WeekDayColumn> = {
   title: "Widgets/Data Display/WeekDayColumn",
   component: WeekDayColumn,
@@ -15,7 +19,6 @@ const meta: Meta<typeof WeekDayColumn> = {
 
 export default meta;
 type Story = StoryObj<typeof WeekDayColumn>;
-
 
 const noop = () => { /* noop */ };
 
@@ -30,13 +33,13 @@ function EntryDayColumn({ moreCount, satiety = true }: { moreCount?: number; sat
       <Col>
         <ListItem
           prefix="Meal · "
-          title="Sunday Dinner leftovers"
+          title={sundayDinnerLeftoversCopy}
           subtitle="Qty 1 · 3 recipes"
           onPress={noop}
         />
         <ListItem
           prefix="Recipe · "
-          title="Test Recipe"
+          title={testRecipeCopy}
           subtitle="Qty 1 · 4 servings · 520 cal"
           onPress={noop}
         />
@@ -61,7 +64,7 @@ function EmptyDayColumn({
 }) {
   return (
     <WeekDayColumn label={label} dateLabel={dateLabel} isDropTarget={isDropTarget} isDropActive={isDropActive}>
-      <Text variant="hint">No entries</Text>
+      <Text variant="hint">{noEntriesCopy}</Text>
       <DetailRow label="Calories" value="0 cal" />
     </WeekDayColumn>
   );
@@ -88,7 +91,7 @@ export const FullWeek: Story = {
       <WeekDayColumns>
         {WEEK_LABELS.map((label, index) => (
           <WeekDayColumn key={label} label={label} dateLabel={`2026-10-${19 + index}`}>
-            <Text variant="hint">No entries</Text>
+            <Text variant="hint">{noEntriesCopy}</Text>
             <DetailRow label="Calories" value="0 cal" />
           </WeekDayColumn>
         ))}

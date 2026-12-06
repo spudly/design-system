@@ -7,6 +7,16 @@ import { tagColorNames } from "../../themes/tagColors.js";
 
 import { Badge } from "./Badge.js";
 
+const weeknightCopy = "Weeknight";
+const comfortFoodCopy = "Comfort food";
+const neutralCopy = "Neutral";
+const infoCopy = "Info";
+const successCopy = "Success";
+const warningCopy = "Warning";
+const dangerCopy = "Danger";
+const masteryCopy = "Mastery";
+const accentCopy = "Accent";
+
 const meta: Meta<typeof Badge> = {
   title: "Widgets/Data Display/Badge",
   component: Badge,
@@ -58,8 +68,8 @@ export const ColoredTag: Story = {
 export const ColoredTags: Story = {
   render: () => (
     <XStack gap={8}>
-      <Badge color="indigo">Weeknight</Badge>
-      <Badge color="amber">Comfort food</Badge>
+      <Badge color="indigo">{weeknightCopy}</Badge>
+      <Badge color="amber">{comfortFoodCopy}</Badge>
     </XStack>
   ),
 };
@@ -67,13 +77,13 @@ export const ColoredTags: Story = {
 export const AllTones: Story = {
   render: () => (
     <XStack gap={8}>
-      <Badge tone="neutral">Neutral</Badge>
-      <Badge tone="info">Info</Badge>
-      <Badge tone="success">Success</Badge>
-      <Badge tone="warning">Warning</Badge>
-      <Badge tone="danger">Danger</Badge>
-      <Badge tone="mastery">Mastery</Badge>
-      <Badge tone="accent">Accent</Badge>
+      <Badge tone="neutral">{neutralCopy}</Badge>
+      <Badge tone="info">{infoCopy}</Badge>
+      <Badge tone="success">{successCopy}</Badge>
+      <Badge tone="warning">{warningCopy}</Badge>
+      <Badge tone="danger">{dangerCopy}</Badge>
+      <Badge tone="mastery">{masteryCopy}</Badge>
+      <Badge tone="accent">{accentCopy}</Badge>
     </XStack>
   ),
 };
@@ -96,7 +106,7 @@ export const SelectableDisabled: Story = {
           setSelected((current) => !current);
         }}
       >
-        Weeknight
+        {weeknightCopy}
       </Badge>
     );
   },

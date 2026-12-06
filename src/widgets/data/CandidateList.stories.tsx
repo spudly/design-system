@@ -4,6 +4,8 @@ import { YStack } from "tamagui";
 import { CandidateList } from "./CandidateList.js";
 import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
+const readyToActivateCopy = "Ready to activate";
+
 const meta: Meta<typeof CandidateList> = {
   title: "Widgets/Data Display/CandidateList",
   component: CandidateList,
@@ -22,7 +24,7 @@ function listStory(extra?: { isActivationPending?: boolean; loading?: boolean; r
     render: () => (
       <YStack maxWidth={430} padding="$4">
         <CandidateList
-          title="Ready to activate"
+          title={readyToActivateCopy}
           candidates={extra?.readOnly || extra?.isActivationPending ? CANDIDATES.slice(0, 1) : CANDIDATES}
           {...(extra?.isActivationPending ? { isActivationPending: true } : {})}
           {...(extra?.loading ? { loading: true } : {})}
@@ -47,7 +49,7 @@ export const LoadingOverlay: Story = {
     <SkeletonOverlayFrame
       overlay={
         <CandidateList
-          title="Ready to activate"
+          title={readyToActivateCopy}
           candidates={CANDIDATES}
           onActivatePress={() => { /* noop */ }}
           loading
@@ -55,7 +57,7 @@ export const LoadingOverlay: Story = {
       }
     >
       <CandidateList
-        title="Ready to activate"
+        title={readyToActivateCopy}
         candidates={CANDIDATES}
         onActivatePress={() => { /* noop */ }}
       />
