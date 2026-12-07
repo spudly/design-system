@@ -25,7 +25,7 @@ type SvgStubProps = Record<string, unknown> & { children?: ReactNode };
 
 function makeSvgElement(tag: string) {
   return function SvgStubElement(props: SvgStubProps) {
-    const { children, ...rest } = props ?? {};
+    const { children, ...rest } = props;
     return createElement(tag, rest, children);
   };
 }

@@ -63,7 +63,9 @@ function OutlinedStarGlyph({ size, fill }: { size: RatingStarsSize; fill: string
   return (
     <Svg width={px} height={px} aria-hidden>
       <SvgText
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- react-native-svg geometry props position the element itself; the transform-prop replacement would change the rendered geometry
         x={px / 2}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- react-native-svg geometry props position the element itself; the transform-prop replacement would change the rendered geometry
         y={px * 0.82}
         fontSize={px}
         fill={fill}
