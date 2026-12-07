@@ -54,7 +54,12 @@ export type BottomSheetProps = {
  * scrim (gray10 at half opacity) so the dismissal affordance
  * reads, and the panel's top carries the gray drag handle
  * the approved reference shows (Stephen's PR #1071 comments,
- * 2026-12-06). Controlled via `open` /
+ * 2026-12-06) — rendered INSIDE the sheet container, as the
+ * panel surface's first child, so the grabber sits within
+ * the sheet's own top surface rather than floating above
+ * its top edge (#1088); it stays a Sheet.Handle, so the
+ * sheet's drag-to-dismiss gesture still binds to it.
+ * Controlled via `open` /
  * `onOpenChange`; the host renders its own trigger and flips
  * `open`. The title renders as the panel's level-2 heading.
  * Focus order inside the sheet follows the children's order.
@@ -70,8 +75,8 @@ export function BottomSheet({ open, onOpenChange, title, children }: BottomSheet
       aria-label={title}
     >
       <StyledSheetOverlay />
-      <StyledSheetHandle />
       <StyledSheetContainer>
+        <StyledSheetHandle />
         <Sheet.ScrollView>
           <Col gap="l" p="l">
             <Text variant="subheading" accessibilityRole="header" aria-level={2}>
