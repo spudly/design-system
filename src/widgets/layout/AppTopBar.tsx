@@ -5,7 +5,7 @@ import { Anchor, isWeb, styled, useTheme } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
-import { iconsByName } from "../../icons/iconRegistry.js";
+import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import {
   navItemIconsByType,
   type NavItemType,
@@ -173,9 +173,13 @@ export type AppTopBarNavItemKind = NavItemType;
  * icon selection (#880), now the ONE shared nav-item map
  * (#1079: `navItemIconsByType`, also consumed by the bottom
  * tab bar and TabbedShellPage), so the web nav and the bottom
- * nav cannot drift on which glyph a type gets.
+ * nav cannot drift on which glyph a type gets. Exported
+ * inside the package only (not from the package root) so
+ * NavIconView (#1093) renders a react-navigation host's
+ * per-tab icons through this same map: the web top bar and
+ * the native tab bar cannot drift on which glyph a kind gets.
  */
-const navItemIconsByKind = navItemIconsByType;
+export const navItemIconsByKind = navItemIconsByType;
 
 export type AppTopBarNavItem = {
   /** The item's identity — the value `activeItemId` names. */
