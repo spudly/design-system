@@ -98,7 +98,7 @@ void test("the shell manages focus: dialog semantics and a web mount focus move 
   assert.match(code, /\{\.\.\.\(dialogRoleProps\)\}/);
   assert.ok(!code.includes('accessibilityRole: "dialog"'), "dialog never routes as an RN role");
   // The dialog is named for its title, through the translator.
-  assert.match(code, /\{\.\.\.\(platformAccessibilityProps\(\{ accessibilityLabel: title \}\)\)\}/);
+  assert.match(code, /\{\.\.\.platformAccessibilityProps\(\{ accessibilityLabel: title \}\)\}/);
   // The shell is the focus target: focusable but never a tab
   // stop, and the mount effect moves web focus into it once.
   assert.match(code, /tabIndex=\{-1\}/);
