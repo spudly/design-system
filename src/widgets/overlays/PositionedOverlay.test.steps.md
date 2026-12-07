@@ -17,9 +17,10 @@ Open in `Widgets/Overlays & Disclosure/PositionedOverlay`: Default,
 NoOverlay.
 
 1. Default: the star row sits over the surface's top-right
-   corner, inset 4px from both edges — tight to the corner,
-   fully contained inside the surface — and does not shift
-   the surface's layout.
+   corner, tight to the corner, with the glyphs' visible
+   distance to the top edge EQUAL to their visible distance
+   to the right edge, fully contained inside the surface —
+   and does not shift the surface's layout.
 2. NoOverlay: the surface renders alone, identical geometry.
 
 **Run when:** `src/widgets/overlays/PositionedOverlay.tsx`, its
