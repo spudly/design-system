@@ -6,12 +6,51 @@ import { Text } from "../data/Text.js";
 
 const STAR_STEPS = [1, 2, 3, 4, 5] as const;
 
+/** Glyph size steps: `sm` and `lg` flank the default reading
+ * size so two rows set at different steps read as deliberately
+ * different weights (the recipe hero's large personal row over
+ * its small community row, #1067 — roughly 2× apart).
+ *
+ * @public — part of the component's public props surface
+ * (RatingStarsProps), consumed through the pages that compose
+ * RatingStars, so knip cannot trace its consumers. */
+export type RatingStarsSize = "sm" | "md" | "lg";
+
+const STAR_FONT_SIZES: Record<RatingStarsSize, number> = {
+  sm: tokens.typography.fontSize.sm,
+  md: tokens.typography.fontSize.lg,
+  lg: tokens.typography.fontSize["3xl"],
+};
+
 type RatingStarsBase = {
   /** Display rating, 0–5, or null/absent when unrated. The app
    * computes it by its display-rating rule; the composition
    * renders it and never formats it into text. */
   rating?: number | null | undefined;
+  /** Glyph size step; defaults to the reading size (`md`). */
+  size?: RatingStarsSize | undefined;
+  /** Display form only: render an unrated value as a single
+   * gray star instead of the five-glyph row, matching the
+   * press form's unrated shape. For overlays where five empty
+   * glyphs would read as a zero rating (the recipe hero's
+   * personal row, #1067); list rows leave it off — their
+   * five-glyph row is the alignment other rows share. */
+  collapseWhenUnrated?: boolean | undefined;
+  /** Render each glyph with a dark outline so the stars stay
+   * readable over photography (the recipe hero overlay,
+   * Stephen's PR #1071 review, 2026-12-06: the amber/gray
+   * fills alone washed out against the photo). */
+  outlined?: boolean | undefined;
 };
+
+/** The outlined glyph treatment: a zero-offset dark shadow
+ * blurred around every edge of the glyph reads as a stroke —
+ * the text-shadow form both targets render. */
+const OUTLINED_GLYPH_STYLE = {
+  textShadowColor: "rgba(0,0,0,0.9)",
+  textShadowOffset: { width: 0, height: 0 },
+  textShadowRadius: 3,
+} as const;
 
 export type RatingStarsProps =
   | (RatingStarsBase & { onPress?: undefined; accessibilityLabel?: string | undefined })
@@ -45,9 +84,26 @@ export type RatingStarsProps =
  */
 export function RatingStars(props: RatingStarsProps) {
   if (!props.onPress) {
-    return <RatingStarRow rating={props.rating} />;
+    const size = props.size ?? "md";
+    const unrated =
+      props.rating === null || props.rating === undefined || props.rating <= 0;
+    if (props.collapseWhenUnrated && unrated) {
+      return (
+        <Text
+          style={{
+            fontSize: STAR_FONT_SIZES[size],
+            color: tokens.colors.gray.gray4,
+            ...(props.outlined ? OUTLINED_GLYPH_STYLE : {}),
+          }}
+        >
+          ★
+        </Text>
+      );
+    }
+    return <RatingStarRow rating={props.rating} size={size} outlined={props.outlined} />;
   }
-  const { rating, onPress, accessibilityLabel } = props;
+  const { rating, onPress, accessibilityLabel, outlined } = props;
+  const size = props.size ?? "md";
   const handlePress = (event: { preventDefault: () => void }) => {
     event.preventDefault();
     onPress();
@@ -78,9 +134,15 @@ export function RatingStars(props: RatingStarsProps) {
       })}
     >
       {rating !== null && rating !== undefined && rating > 0 ? (
-        <RatingStarRow rating={rating} />
+        <RatingStarRow rating={rating} size={size} outlined={outlined} />
       ) : (
-        <Text style={{ fontSize: tokens.typography.fontSize.lg, color: tokens.colors.gray.gray4 }}>
+        <Text
+          style={{
+            fontSize: STAR_FONT_SIZES[size],
+            color: tokens.colors.gray.gray4,
+            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
+          }}
+        >
           ★
         </Text>
       )}
@@ -89,7 +151,15 @@ export function RatingStars(props: RatingStarsProps) {
 }
 
 /** The five glyphs themselves, filled by the rounded rating. */
-function RatingStarRow({ rating }: { rating?: number | null | undefined }) {
+function RatingStarRow({
+  rating,
+  size,
+  outlined,
+}: {
+  rating?: number | null | undefined;
+  size: RatingStarsSize;
+  outlined?: boolean | undefined;
+}) {
   const filled =
     rating !== null && rating !== undefined && rating > 0
       ? Math.min(5, Math.max(1, Math.round(rating)))
@@ -100,8 +170,9 @@ function RatingStarRow({ rating }: { rating?: number | null | undefined }) {
         <Text
           key={star}
           style={{
-            fontSize: tokens.typography.fontSize.lg,
+            fontSize: STAR_FONT_SIZES[size],
             color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
+            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
           }}
         >
           ★
