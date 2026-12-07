@@ -14,13 +14,22 @@ const meta: Meta<typeof RecipeIngredientRowView> = {
 export default meta;
 type Story = StoryObj<typeof RecipeIngredientRowView>;
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 /** The host-bound drag handle stand-in: in the apps this node
  * is the drag container's activator (dnd-kit / DraggableFlatList). */
 function DragHandle() {
   return (
-    <Button variant="secondary" size="sm" accessibilityLabel="Reorder ingredient 1" onPress={() => { /* noop */ }}>
+    <Button
+      variant="secondary"
+      size="sm"
+      accessibilityLabel="Reorder ingredient 1"
+      onPress={() => {
+        /* noop */
+      }}
+    >
       Drag
     </Button>
   );
@@ -62,6 +71,22 @@ export const Empty: Story = {
       <RecipeIngredientRowView
         row={{ key: "new", quantity: "", unit: "", name: "" }}
         index={2}
+        dragHandle={<DragHandle />}
+        onFieldChange={noop}
+        onRemove={noop}
+      />
+    </StoryFrame>
+  ),
+};
+
+/** A heading row (#1081): the group-header form — one heading
+ * text field, drag handle, remove — with no quantity/unit. */
+export const HeadingRow: Story = {
+  render: () => (
+    <StoryFrame variant="panel">
+      <RecipeIngredientRowView
+        row={{ key: "sauce", kind: "heading", quantity: "", unit: "", name: "For the sauce" }}
+        index={0}
         dragHandle={<DragHandle />}
         onFieldChange={noop}
         onRemove={noop}

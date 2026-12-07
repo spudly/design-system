@@ -20,8 +20,9 @@ const steps = [
   { stepNumber: 3, body: "Stir in the sauce and simmer until thickened." },
 ];
 
-
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 /** Shared story props (#979 tranche 2): the skillet-chicken recipe and its nav handlers. */
 const cookingBase = {
@@ -65,7 +66,12 @@ export const WithIngredientsPanel: Story = {
 export const NoFooter: Story = {
   render: () => (
     <>
-      <CookingModePage {...cookingBase} steps={steps} stepIndex={1} ingredients={ingredientsPanel} />
+      <CookingModePage
+        {...cookingBase}
+        steps={steps}
+        stepIndex={1}
+        ingredients={ingredientsPanel}
+      />
     </>
   ),
 };
@@ -150,7 +156,9 @@ function PerStepCooking() {
       onNext={() => {
         setStepIndex((current) => Math.min(perStepIngredients.length - 1, current + 1));
       }}
-      onDone={() => { /* noop */ }}
+      onDone={() => {
+        /* noop */
+      }}
     />
   );
 }
@@ -175,9 +183,15 @@ export const StepPanelHidden: Story = {
         recipeTitle="Skillet Chicken"
         steps={perStepIngredients}
         stepIndex={2}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
+        onPrev={() => {
+          /* noop */
+        }}
+        onNext={() => {
+          /* noop */
+        }}
+        onDone={() => {
+          /* noop */
+        }}
       />
     </>
   ),
@@ -215,7 +229,9 @@ function SwipeCooking() {
       }}
       onPrev={onPrev}
       onNext={onNext}
-      onDone={() => { /* noop */ }}
+      onDone={() => {
+        /* noop */
+      }}
     />
   );
 }
@@ -235,9 +251,50 @@ export const LastStep: Story = {
         recipeTitle="Skillet Chicken"
         steps={steps}
         stepIndex={2}
-        onPrev={() => { /* noop */ }}
-        onNext={() => { /* noop */ }}
-        onDone={() => { /* noop */ }}
+        onPrev={() => {
+          /* noop */
+        }}
+        onNext={() => {
+          /* noop */
+        }}
+        onDone={() => {
+          /* noop */
+        }}
+      />
+    </>
+  ),
+};
+
+/**
+ * Sectioned steps (#1081): heading rows sit between step runs
+ * in the raw list — they are never a stoppable step (the story
+ * starts on the second STEP row — the simmer step), step
+ * progress counts steps only ("Step 2 of 3"), the current
+ * section's heading ("For the sauce") banners every step of
+ * the section, and the step's title ("Simmer the sauce")
+ * renders above its body.
+ */
+export const SectionedSteps: Story = {
+  render: () => (
+    <>
+      <CookingModePage
+        {...cookingBase}
+        steps={[
+          { stepNumber: 1, kind: "heading", body: "For the crust" },
+          {
+            stepNumber: 2,
+            title: "Mix the dough",
+            body: "Whisk the flour and salt, then cut in the butter.",
+          },
+          { stepNumber: 3, kind: "heading", body: "For the sauce" },
+          {
+            stepNumber: 4,
+            title: "Simmer the sauce",
+            body: "Stir in the sauce and simmer until thickened.",
+          },
+          { stepNumber: 5, title: "Serve", body: "Serve warm." },
+        ]}
+        stepIndex={1}
       />
     </>
   ),

@@ -11,6 +11,8 @@ import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 import { Text } from "./Text.js";
 
+const { fontWeight } = tokens.typography;
+
 type StepListStep = {
   /** Stable key for the step. */
   id: string;
@@ -25,6 +27,9 @@ type StepListStep = {
    * supplied, falling back to the step's 1-based position.
    */
   number?: number;
+  /** The step's optional title (#1081 — HowToStep.name): in
+   * the numeral presentation, a strong line above the body. */
+  title?: string | null;
 };
 
 export type StepListProps = {
@@ -115,16 +120,17 @@ function NumeralStep(props: StepItemProps) {
   return (
     <Col {...stepPressableProps(props)}>
       <Row gap="m" top>
-        <Text
-          fontSize={tokens.typography.fontSize["2xl"]}
-          fontWeight={tokens.typography.fontWeight.bold}
-          color="$primary"
-        >
+        <Text fontSize={tokens.typography.fontSize["2xl"]} fontWeight={fontWeight.bold} color="$primary">
           {step.number ?? index + 1}.
         </Text>
-        <Text flex={1} fontSize={tokens.typography.fontSize.md}>
-          {step.body}
-        </Text>
+        <Col grow shrink gap="xs">
+          {step.title ? (
+            <Text fontSize={tokens.typography.fontSize.md} fontWeight={fontWeight.semibold}>
+              {step.title}
+            </Text>
+          ) : null}
+          <Text fontSize={tokens.typography.fontSize.md}>{step.body}</Text>
+        </Col>
       </Row>
       <Spacer y="m" />
     </Col>
@@ -133,6 +139,8 @@ function NumeralStep(props: StepItemProps) {
 
 function EyebrowStep(props: StepItemProps) {
   const { step, isActive } = props;
+  const labelColor = isActive ? "$primary" : "$textMuted";
+  const bodyProps = isActive ? { color: "$primaryEmphasis" as const } : {};
   return (
     <Col {...stepPressableProps(props)}>
       <Col>
@@ -144,19 +152,12 @@ function EyebrowStep(props: StepItemProps) {
           backgroundColor={isActive ? "$primarySubtle" : "$surface"}
         >
           <Col>
-            <Text
-              fontSize={tokens.typography.fontSize.xs}
-              fontWeight={tokens.typography.fontWeight.semibold}
-              color={isActive ? "$primary" : "$textMuted"}
-            >
+            <Text fontSize={tokens.typography.fontSize.xs} fontWeight={fontWeight.semibold} color={labelColor}>
               {step.label}
             </Text>
             <Spacer y="xs" />
           </Col>
-          <Text
-            fontSize={tokens.typography.fontSize.md}
-            {...(isActive ? { color: "$primaryEmphasis" as const } : {})}
-          >
+          <Text fontSize={tokens.typography.fontSize.md} {...bodyProps}>
             {step.body}
           </Text>
         </Col>
@@ -203,7 +204,12 @@ export function StepList({ steps, presentation = "eyebrow", loading = false }: S
   return (
     <>
       {steps.map((step, i) => {
-        const itemProps = { step, index: i, isActive: i === activeIndex, onActivate: setActiveIndex };
+        const itemProps = {
+          step,
+          index: i,
+          isActive: i === activeIndex,
+          onActivate: setActiveIndex,
+        };
         return presentation === "numeral" ? (
           <NumeralStep key={step.id} {...itemProps} />
         ) : (

@@ -49,7 +49,6 @@ import {
   testListViewsShipInBuiltSurface,
 } from "../../../test/listViewTests.js";
 
-
 testListViewsShipInBuiltSurface("RecipeInstructionListView", "RecipeInstructionRowView");
 const rows = [
   {
@@ -96,4 +95,50 @@ registerEmptyAndIntentsTests(renderList, baseProps, rows, {
   emptyLine: "No instructions yet",
   removeLabel: "Remove step",
   firstRowText: "Season the chicken",
+});
+
+void test("sectioned list (#1081): heading rows render as headers, step numbers skip headings, titles and the add-heading action render", async () => {
+  const sectionedRows = [
+    { key: "crust-h", kind: "heading", body: "For the crust" },
+    { key: "mix", title: "Mix the dough", body: "Whisk the flour and salt." },
+    { key: "chill", body: "Chill the dough." },
+    { key: "fill-h", kind: "heading", body: "For the filling" },
+    { key: "bake", body: "Fill and bake until golden." },
+  ];
+  const html = await renderList({
+    rows: sectionedRows,
+    onAdd: () => {
+      /* noop */
+    },
+    onAddHeading: () => {
+      /* noop */
+    },
+    onBodyChange: () => {
+      /* noop */
+    },
+    onTitleChange: () => {
+      /* noop */
+    },
+    onRemove: () => {
+      /* noop */
+    },
+  });
+  assert.ok(html.includes("For the crust"), "the first heading renders");
+  assert.ok(html.includes("For the filling"), "the second heading renders");
+  assert.ok(html.includes("Section heading 1"), "the heading field is named as a heading");
+  assert.ok(
+    html.includes("Remove section heading 1"),
+    "the heading remove action is named as a heading",
+  );
+  assert.ok(html.includes("1."), "the first step number renders");
+  assert.ok(html.includes("2."), "the second step number renders");
+  assert.ok(html.includes("3."), "numbering continues across sections, skipping headings");
+  assert.ok(!html.includes("4."), "headings never consume a step number");
+  assert.ok(html.includes("Mix the dough"), "the step title renders");
+  assert.ok(html.includes("+ Add heading"), "the add-heading action renders beside add");
+});
+
+void test("no add-heading intent (#1081): no add-heading action renders", async () => {
+  const html = await renderList({ ...baseProps });
+  assert.ok(!html.includes("+ Add heading"), "no add-heading action without its intent");
 });

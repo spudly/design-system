@@ -22,7 +22,6 @@ const page = readCode("src/pages/eciperay/CookingModePage.tsx");
 const stories = readCode("src/pages/eciperay/CookingModePage.stories.tsx");
 const pagesBarrel = readCode("src/pages/index.ts");
 
-
 void test("the cookLogForm prop and its types follow the #687 shape (#871)", () => {
   assert.match(
     page,
@@ -70,7 +69,7 @@ void test("the form branch renders the dark RatingForm before the step guard (#8
   );
   const formBranch = page.indexOf("if (cookLogForm) {");
   assert.ok(formBranch !== -1, "the page must branch on the cookLogForm data");
-  const stepGuard = page.indexOf("steps.at(stepIndex)");
+  const stepGuard = page.indexOf("stepEntries.at(stepIndex)");
   assert.ok(
     formBranch < stepGuard,
     "the form branch must precede the step/out-of-range rendering — the hosts open the form from Done on any step",
@@ -90,11 +89,14 @@ void test("the form branch renders the dark RatingForm before the step guard (#8
 });
 
 void test("the step branch is unchanged when the prop is absent (#871)", () => {
-  const stepBranch = page.slice(page.indexOf("steps.at(stepIndex)"));
+  const stepBranch = page.slice(page.indexOf("stepEntries.at(stepIndex)"));
   assert.match(stepBranch, /<StepOverlay/, "the step branch still renders StepOverlay");
   assert.match(stepBranch, /<StepNavControls/, "the step branch still renders StepNavControls");
   assert.ok(!stepBranch.includes("RatingForm"), "no RatingForm in the step branch");
-  assert.match(stepBranch, /stepLabel=\{`Step \$\{current\.stepNumber\} of \$\{steps\.length\}`\}/);
+  assert.match(
+    stepBranch,
+    /stepLabel=\{`Step \$\{stepIndex \+ 1\} of \$\{stepEntries\.length\}`\}/,
+  );
   assert.match(stepBranch, /onDone=\{onDone\}/, "the step branch keeps its Done pill callback");
 });
 
@@ -115,7 +117,7 @@ void test("the active step's panel wins, with the page-level panel as fallback (
   );
   assert.match(
     page,
-    /heading=\{activeIngredients\.heading\} lines=\{activeIngredients\.lines\}/,
+    /heading=\{activeIngredients\.heading\}\s+lines=\{activeIngredients\.lines\}/,
     "the accessory renders the resolved panel through ScaledIngredientsView",
   );
 });
@@ -204,4 +206,27 @@ void test("the SwipeNavigation story passes the responder handlers over the step
     story.includes("delta > 50"),
     "the story's host-side threshold mirrors the eciperay swipe hook",
   );
+});
+
+void test("sectioned steps (#1081): heading rows are not steps, progress counts steps only, the section banner and step title pass through", () => {
+  const step = typeBlock(page, "CookingModePageStep");
+  assert.ok(step.includes('kind?: "step" | "heading";'), "the step carries the kind discriminator");
+  assert.ok(step.includes("title?: string | null;"), "the step carries its optional title");
+  assert.ok(
+    step.includes("sectionTitle?: string | null;"),
+    "the step carries an optional explicit section title",
+  );
+  assert.ok(page.includes('entry.kind === "heading"'), "heading rows are separated from step rows");
+  assert.ok(page.includes("stepEntries.push"), "step entries are built from step rows only");
+  assert.ok(
+    page.includes("sectionLabel={currentEntry.sectionTitle}"),
+    "the section banner passes to the overlay on the current step",
+  );
+  assert.ok(
+    page.includes("stepTitle={current.title ?? null}"),
+    "the step title passes to the overlay",
+  );
+  assert.ok(page.includes("count={stepEntries.length}"), "nav progress counts step rows only");
+  assert.ok(stories.includes("SectionedSteps"), "a sectioned story exists");
+  assert.ok(stories.includes('kind: "heading"'), "the sectioned story carries heading rows");
 });

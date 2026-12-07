@@ -52,6 +52,9 @@ import { useVoice } from "../../voice/index.js";
 
 type RecipeIngredientsPanelIngredient = {
   id: string;
+  /** Row kind (#1081): "ingredient" (default) or "heading" —
+   * a group heading whose text rides in `label`. */
+  kind?: "ingredient" | "heading";
   label: string;
   isOptional?: boolean;
   /** Dimmed (opacity) rendering; pairs with the missing hint
@@ -298,21 +301,27 @@ export function RecipeIngredientsPanel({
           equal-width preset buttons plus a Custom button that
           turns into a number input when pressed and afterwards
           shows the applied custom value selected. */}
-      {view.ingredients.map((ingredient) => (
-        <MarkableRow
-          key={ingredient.id}
-          label={ingredient.label}
-          {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
-          isMarked={ingredient.isMissing ?? false}
-          {...(view.onIngredientPress
-            ? {
-                onPress: () => {
-                  view.onIngredientPress?.(ingredient.id);
-                },
-              }
-            : {})}
-        />
-      ))}
+      {view.ingredients.map((ingredient) =>
+        ingredient.kind === "heading" ? (
+          <Text key={ingredient.id} variant="strong">
+            {ingredient.label}
+          </Text>
+        ) : (
+          <MarkableRow
+            key={ingredient.id}
+            label={ingredient.label}
+            {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
+            isMarked={ingredient.isMissing ?? false}
+            {...(view.onIngredientPress
+              ? {
+                  onPress: () => {
+                    view.onIngredientPress?.(ingredient.id);
+                  },
+                }
+              : {})}
+          />
+        ),
+      )}
       <Spacer y="l" />
       <Col gap="m">
         <NumberStepper

@@ -45,6 +45,10 @@ const meta: Meta<typeof RecipeDetailPage> = {
 export default meta;
 type Story = StoryObj<typeof RecipeDetailPage>;
 
+const noopStory = () => {
+  /* noop */
+};
+
 const SCALE_MULTIPLIERS = [0.5, 1, 2, 3];
 
 // Attribution fixtures (#945): a URL import's linked source and
@@ -120,7 +124,6 @@ const minimalIngredients: DemoIngredient[] = [
   { id: "pasta", name: "spaghetti" },
   { id: "tomatoes", name: "crushed tomatoes" },
 ];
-
 
 /** Shared missing-ingredient toggle state for the demos (#979 tranche 2). */
 function useMissingToggle(initialMissing: string[]) {
@@ -222,6 +225,7 @@ function RecipeDetailPageDemo({
   withWarnings = false,
   pendingImageAspectRatio,
   heroImageAspectRatio,
+  sectioned = false,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -254,6 +258,10 @@ function RecipeDetailPageDemo({
    * image renders in the same box the pending skeleton held
    * at this ratio, so the swap shifts nothing. */
   heroImageAspectRatio?: number;
+  /** Sectioned recipe (#1081): grouped instructions with
+   * continuous numbering and titled steps, plus ingredient
+   * group headings. */
+  sectioned?: boolean;
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -262,7 +270,6 @@ function RecipeDetailPageDemo({
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
   const [formOpen, setFormOpen] = useState(cookLogFormOpen);
-
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
@@ -299,21 +306,27 @@ function RecipeDetailPageDemo({
       ...(versionHistoryReadOnly
         ? {}
         : {
-            onRestoreVersionPress: () => { /* noop */ },
+            onRestoreVersionPress: () => {
+              /* noop */
+            },
           }),
     },
     ...(restoreConfirmationOpen
       ? {
           restoreConfirmation: {
             open: true,
-            onOpenChange: () => { /* noop */ },
+            onOpenChange: () => {
+              /* noop */
+            },
             title: "Restore this version?",
             description:
               "v2: Initial import becomes the current version. Meal plans, shopping lists, and API reads will serve it.",
             confirmLabel: "Restore",
             confirmTone: "primary" as const,
             cancelLabel: "Cancel",
-            onConfirm: () => { /* noop */ },
+            onConfirm: () => {
+              /* noop */
+            },
           },
         }
       : {}),
@@ -322,9 +335,7 @@ function RecipeDetailPageDemo({
       ...(pendingImageAspectRatio === undefined
         ? {}
         : { isImagePending: true, imageAspectRatio: pendingImageAspectRatio }),
-      ...(heroImageAspectRatio === undefined
-        ? {}
-        : { imageAspectRatio: heroImageAspectRatio }),
+      ...(heroImageAspectRatio === undefined ? {} : { imageAspectRatio: heroImageAspectRatio }),
       ...(isFull && pendingImageAspectRatio === undefined
         ? {
             imageUrl:
@@ -356,14 +367,28 @@ function RecipeDetailPageDemo({
           : {}),
       servingsLabel: String(servings),
       cookingHref: "/recipes/1/cook",
-      onPrintPress: () => { /* noop */ },
-      onSharePress: () => { /* noop */ },
+      onPrintPress: () => {
+        /* noop */
+      },
+      onSharePress: () => {
+        /* noop */
+      },
       editHref: "/recipes/1/edit",
       ...(isFull && !createDraft ? { editDraftHref: "/recipes/1/edit-draft" } : {}),
-      ...(createDraft ? { onCreateDraftPress: () => { /* noop */ } } : {}),
-      onDeletePress: () => { /* noop */ },
+      ...(createDraft
+        ? {
+            onCreateDraftPress: () => {
+              /* noop */
+            },
+          }
+        : {}),
+      onDeletePress: () => {
+        /* noop */
+      },
       lifecycle: isFull ? { isEditable: true } : null,
-      onTweakManuallyPress: () => { /* noop */ },
+      onTweakManuallyPress: () => {
+        /* noop */
+      },
       tweakAiHref: "/recipes/1/tweak-ai",
       // Tag colors are names at the prop boundary (#207): stored
       // hexes convert through `tagColorNameForHex`, as the host's
@@ -385,7 +410,9 @@ function RecipeDetailPageDemo({
         ? {
             communityRating: 4.6,
             personalRating: 4,
-            onCommunityRatingPress: () => { /* noop */ },
+            onCommunityRatingPress: () => {
+              /* noop */
+            },
             onPersonalRatingPress: () => {
               setFormOpen(true);
             },
@@ -408,12 +435,20 @@ function RecipeDetailPageDemo({
                 { value: "public", label: "Public", description: "Anyone can find and view it." },
               ],
               value: "unlisted",
-              onValueChange: () => { /* noop */ },
-              onSave: () => { /* noop */ },
+              onValueChange: () => {
+                /* noop */
+              },
+              onSave: () => {
+                /* noop */
+              },
               shareLinkUrl: "https://example.com/s/abc123",
-              onRotateShareLink: () => { /* noop */ },
+              onRotateShareLink: () => {
+                /* noop */
+              },
               rotateShareLinkLabel: "Rotate share link",
-              onCopyShareLink: () => { /* noop */ },
+              onCopyShareLink: () => {
+                /* noop */
+              },
             },
             comments: {
               comments: [
@@ -436,16 +471,65 @@ function RecipeDetailPageDemo({
           }
         : {}),
     },
-    ingredients: buildIngredientsSection({
-      servings,
-      baseServings,
-      setServings,
-      demoIngredients,
-      missing,
-      toggleMissing,
-      isFull,
-    }),
-    instructions: buildInstructionsSection(isFull),
+    ingredients: sectioned
+      ? {
+          ...buildIngredientsSection({
+            servings,
+            baseServings,
+            setServings,
+            demoIngredients,
+            missing,
+            toggleMissing,
+            isFull,
+          }),
+          ingredients: [
+            { id: "grp-main", kind: "heading" as const, label: "For the chicken" },
+            { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
+            { id: "garlic", label: "4 garlic cloves, minced" },
+            { id: "grp-sauce", kind: "heading" as const, label: "For the sauce" },
+            { id: "heavy-cream", label: "1 cup heavy cream" },
+            { id: "parmesan", label: "1/2 cup Parmesan cheese, grated", isOptional: true },
+          ],
+        }
+      : buildIngredientsSection({
+          servings,
+          baseServings,
+          setServings,
+          demoIngredients,
+          missing,
+          toggleMissing,
+          isFull,
+        }),
+    instructions: sectioned
+      ? {
+          instructions: [
+            { id: "sec-1", stepNumber: 1, kind: "heading" as const, body: "For the chicken" },
+            {
+              id: "step-1",
+              stepNumber: 2,
+              title: "Sear the chicken",
+              body: "Season the chicken and sear in a large skillet until golden, about 5 minutes per side. Set aside.",
+            },
+            {
+              id: "step-2",
+              stepNumber: 3,
+              body: "In the same skillet, cook the garlic and sun-dried tomatoes until fragrant, about 1 minute.",
+            },
+            { id: "sec-2", stepNumber: 4, kind: "heading" as const, body: "For the sauce" },
+            {
+              id: "step-3",
+              stepNumber: 5,
+              title: "Build the sauce",
+              body: "Pour in the cream, simmer gently, and stir in the Parmesan until the sauce thickens.",
+            },
+            {
+              id: "step-4",
+              stepNumber: 6,
+              body: "Wilt the spinach into the sauce, return the chicken, and simmer 5 minutes until cooked through.",
+            },
+          ],
+        }
+      : buildInstructionsSection(isFull),
     history: {
       cookLogs: isFull
         ? [
@@ -461,7 +545,9 @@ function RecipeDetailPageDemo({
       onLogCookPress: () => {
         setFormOpen(true);
       },
-      onDeleteCookLogPress: () => { /* noop */ },
+      onDeleteCookLogPress: () => {
+        /* noop */
+      },
       ...(formOpen
         ? {
             // The cook-log form renders from data (#687): the
@@ -506,9 +592,16 @@ function RecipeDetailPageDemo({
           },
           disclaimer:
             "I estimated these values from the ingredient list; they are approximate and not a substitute for professional nutrition advice.",
-          onRefreshPress: () => { /* noop */ },
+          onRefreshPress: () => {
+            /* noop */
+          },
         }
-      : { state: "unavailable", onEstimatePress: () => { /* noop */ } },
+      : {
+          state: "unavailable",
+          onEstimatePress: () => {
+            /* noop */
+          },
+        },
   };
 
   return (
@@ -582,9 +675,19 @@ export const Loading: Story = {
 // with that section's state exercised (missing ingredient +
 // substitutions, cook logs, ready nutrition). The screenshots pin
 // the page as composed; the contract test pins the section order.
-export const Ingredients: Story = { render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} /> };
+export const Ingredients: Story = {
+  render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} />,
+};
 
 export const Instructions: Story = { render: () => <RecipeDetailPageDemo /> };
+
+/** Sectioned recipe (#1081): instruction section headings
+ * above each run of steps, continuous step numbers that skip
+ * headings (1–2, then 3–4), step titles above step bodies,
+ * and ingredient group headings in the ingredients list. */
+export const SectionedInstructions: Story = {
+  render: () => <RecipeDetailPageDemo sectioned />,
+};
 
 export const CookHistory: Story = { render: () => <RecipeDetailPageDemo /> };
 
@@ -698,7 +801,6 @@ function RecipeDetailGuestDemo({
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
 
-
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
     viewer: signedIn ? "signedIn" : "signedOut",
@@ -757,8 +859,12 @@ function RecipeDetailGuestDemo({
           ratings: {
             communityRating: 4.6,
             personalRating: signedIn ? 4 : null,
-            onCommunityRatingPress: () => { /* noop */ },
-            onPersonalRatingPress: () => { /* noop */ },
+            onCommunityRatingPress: () => {
+              /* noop */
+            },
+            onPersonalRatingPress: () => {
+              /* noop */
+            },
           },
         }
       : {}),
@@ -860,18 +966,16 @@ export const Unavailable: Story = {
 
 function RecipeDetailSlimBarDemo() {
   const [isFavorite, setIsFavorite] = useState(false);
+  const toggleFavorite = () => {
+    setIsFavorite((value) => !value);
+  };
   return (
     <AppShellPage
       contextualHeader={{
         title: "Recipe",
         back: { href: "/recipes" },
-        share: { onPress: () => { /* noop */ } },
-        favorite: {
-          isFavorite,
-          onPress: () => {
-            setIsFavorite((value) => !value);
-          },
-        },
+        share: { onPress: noopStory },
+        favorite: { isFavorite, onPress: toggleFavorite },
       }}
       footer={eciperayFooterFixture}
     >

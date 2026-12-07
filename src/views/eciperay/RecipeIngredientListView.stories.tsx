@@ -43,6 +43,13 @@ function Harness({
       }}
       onRemove={onRemove}
       onAdd={onAdd((key) => ({ key, quantity: "", unit: "", name: "" }))}
+      onAddHeading={onAdd((key) => ({
+        key,
+        kind: "heading" as const,
+        quantity: "",
+        unit: "",
+        name: "",
+      }))}
       {...(hostDragHandle ? hostDragHandleProps((index) => `Reorder ingredient ${index + 1}`) : {})}
     />
   );
