@@ -9,7 +9,9 @@ import { LinkOverlay } from "../linkOverlay.js";
 import { Text } from "../data/Text.js";
 
 export type OptionCardProps = Omit<CardProps, "onPress"> & {
+  /** The option's headline text, rendered as the card's title line. */
   title: string;
+  /** Supporting text under the title that explains what choosing this option does. */
   description?: string;
 } & (
     | {
@@ -42,33 +44,16 @@ export type OptionCardProps = Omit<CardProps, "onPress"> & {
  * card keeps a minimum 44px height and a trailing chevron signals
  * navigation.
  */
-export function OptionCard({
+function OptionCardContent({
   title,
   description,
-  onPress,
-  href,
-  accessible,
-  accessibilityElementsHidden,
-  accessibilityHint,
-  accessibilityLabel,
-  accessibilityLabelledBy,
-  accessibilityLiveRegion,
-  accessibilityRole,
-  accessibilityState,
-  accessibilityValue,
-  ...rest
-}: OptionCardProps) {
-  // `decorative` marks the visible texts non-accessible: the
-  // native href form's LinkOverlay carries the card's composed
-  // label as the one accessibility stop, so the texts it names
-  // must not also surface as separate stops (see LinkOverlay).
-  // Two props do that work on native: `accessible={false}` alone
-  // does not hide a Text on Android — React Native's Text view
-  // managers implement the `accessible` setter as `isFocusable`
-  // only, leaving `importantForAccessibility` at AUTO, so the
-  // text still enters the accessibility tree; the Android
-  // descendant-hiding value is what actually removes it.
-  const renderContent = (decorative: boolean) => (
+  decorative,
+}: {
+  title: string;
+  description?: string | undefined;
+  decorative: boolean;
+}) {
+  return (
     <Row middle between gap="m">
       <Col grow shrink gap="xs">
         <Text
@@ -101,7 +86,35 @@ export function OptionCard({
       </Text>
     </Row>
   );
-  const content = renderContent(false);
+}
+
+export function OptionCard({
+  title,
+  description,
+  onPress,
+  href,
+  accessible,
+  accessibilityElementsHidden,
+  accessibilityHint,
+  accessibilityLabel,
+  accessibilityLabelledBy,
+  accessibilityLiveRegion,
+  accessibilityRole,
+  accessibilityState,
+  accessibilityValue,
+  ...rest
+}: OptionCardProps) {
+  // `decorative` marks the visible texts non-accessible: the
+  // native href form's LinkOverlay carries the card's composed
+  // label as the one accessibility stop, so the texts it names
+  // must not also surface as separate stops (see LinkOverlay).
+  // Two props do that work on native: `accessible={false}` alone
+  // does not hide a Text on Android — React Native's Text view
+  // managers implement the `accessible` setter as `isFocusable`
+  // only, leaving `importantForAccessibility` at AUTO, so the
+  // text still enters the accessibility tree; the Android
+  // descendant-hiding value is what actually removes it.
+  const content = <OptionCardContent title={title} description={description} decorative={false} />;
   if (href !== undefined) {
     // The anchor is the card's link: no underline (this is a card,
     // not prose) and no color of its own — the card's texts carry
@@ -147,7 +160,7 @@ export function OptionCard({
     // caller supplied none.
     return (
       <Card minHeight={44} {...rest} position="relative">
-        {renderContent(true)}
+        <OptionCardContent title={title} description={description} decorative />
         <LinkOverlay
           href={href}
           accessible={accessible}

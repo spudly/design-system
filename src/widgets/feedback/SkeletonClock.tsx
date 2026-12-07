@@ -63,62 +63,78 @@ type SkeletonClockStore = {
   setFrozen: (frozen: boolean) => void;
 };
 
+type SkeletonClockState = {
+  listeners: Set<() => void>;
+  frozen: boolean;
+  frame: number | null;
+  lastOpacity: number;
+};
+
+function notifyClockListeners(state: SkeletonClockState): void {
+  for (const listener of state.listeners) listener();
+}
+
+function stopClockLoop(state: SkeletonClockState): void {
+  if (state.frame !== null) {
+    cancelAnimationFrame(state.frame);
+    state.frame = null;
+  }
+}
+
+function tickClock(state: SkeletonClockState): void {
+  state.frame = null;
+  const next = pulseOpacity(Date.now());
+  if (Math.abs(next - state.lastOpacity) > 0.002) {
+    state.lastOpacity = next;
+    notifyClockListeners(state);
+  }
+  if (state.listeners.size > 0 && !state.frozen) {
+    state.frame = requestAnimationFrame(() => {
+      tickClock(state);
+    });
+  }
+}
+
+function startClockLoop(state: SkeletonClockState): void {
+  if (state.frame === null && !state.frozen && state.listeners.size > 0) {
+    state.frame = requestAnimationFrame(() => {
+      tickClock(state);
+    });
+  }
+}
+
+function setClockFrozen(state: SkeletonClockState, next: boolean): void {
+  if (state.frozen === next) return;
+  state.frozen = next;
+  if (state.frozen) {
+    stopClockLoop(state);
+  } else {
+    state.lastOpacity = pulseOpacity(Date.now());
+    startClockLoop(state);
+  }
+  notifyClockListeners(state);
+}
+
 function createSkeletonClockStore(initiallyFrozen: boolean): SkeletonClockStore {
-  const listeners = new Set<() => void>();
-  let frozen = initiallyFrozen;
-  let frame: number | null = null;
-  let lastOpacity = frozen ? FROZEN_OPACITY : pulseOpacity(Date.now());
-
-  const notify = () => {
-    for (const listener of listeners) listener();
+  const state: SkeletonClockState = {
+    listeners: new Set<() => void>(),
+    frozen: initiallyFrozen,
+    frame: null,
+    lastOpacity: initiallyFrozen ? FROZEN_OPACITY : pulseOpacity(Date.now()),
   };
-
-  const stopLoop = () => {
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-      frame = null;
-    }
-  };
-
-  const tick = () => {
-    frame = null;
-    const next = pulseOpacity(Date.now());
-    if (Math.abs(next - lastOpacity) > 0.002) {
-      lastOpacity = next;
-      notify();
-    }
-    if (listeners.size > 0 && !frozen) {
-      frame = requestAnimationFrame(tick);
-    }
-  };
-
-  const startLoop = () => {
-    if (frame === null && !frozen && listeners.size > 0) {
-      frame = requestAnimationFrame(tick);
-    }
-  };
-
   return {
     subscribe: (listener) => {
-      listeners.add(listener);
-      startLoop();
+      state.listeners.add(listener);
+      startClockLoop(state);
       return () => {
-        listeners.delete(listener);
-        if (listeners.size === 0) stopLoop();
+        state.listeners.delete(listener);
+        if (state.listeners.size === 0) stopClockLoop(state);
       };
     },
-    getOpacity: () => (frozen ? FROZEN_OPACITY : lastOpacity),
+    getOpacity: () => (state.frozen ? FROZEN_OPACITY : state.lastOpacity),
     getServerOpacity: () => FROZEN_OPACITY,
     setFrozen: (next) => {
-      if (frozen === next) return;
-      frozen = next;
-      if (frozen) {
-        stopLoop();
-      } else {
-        lastOpacity = pulseOpacity(Date.now());
-        startLoop();
-      }
-      notify();
+      setClockFrozen(state, next);
     },
   };
 }
@@ -209,6 +225,7 @@ export function setDefaultSkeletonClockFrozen(frozen: boolean): void {
 }
 
 export type SkeletonClockProps = {
+  /** The subtree whose skeleton bones pulse on this provider's clock; without a provider, bones share the synchronized default clock. */
   children?: ReactNode;
   /**
    * Freeze the pulse at a static mid-opacity. For deterministic
@@ -278,7 +295,9 @@ export type RadiusThemeReference =
 type RadiusThemeKey = RadiusThemeReference extends `$${infer K}` ? K : never;
 
 export type SkeletonBoneProps = {
+  /** Bone width in pixels, or a percentage string of its container. */
   width?: number | `${number}%`;
+  /** Bone height in pixels; omit it when `aspectRatio` sizes the bone instead. */
   height?: number;
   /** Aspect ratio (width / height) the bone holds instead of a
    * fixed height — for bones standing in for aspect-shaped media

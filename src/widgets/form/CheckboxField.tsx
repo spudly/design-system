@@ -78,6 +78,7 @@ const FIRST_LINE_BOX_CONTAINER_HEIGHT = FIRST_LINE_HEIGHT - 8;
 type StyledCheckboxProps = GetProps<typeof StyledCheckbox>;
 
 export type CheckboxFieldProps = Omit<StyledCheckboxProps, "checked" | "onCheckedChange"> & {
+  /** The field's label text; in the list shape it is also composed into the row's accessible name. */
   label: string;
   /**
    * Supporting text under the label. A plain string renders in the hint
@@ -111,9 +112,13 @@ export type CheckboxFieldProps = Omit<StyledCheckboxProps, "checked" | "onChecke
    * following the visual direction.
    */
   strikeWhenChecked?: boolean;
+  /** Whether the box currently shows its check glyph. */
   checked: boolean;
+  /** Called with the next checked state when the field is pressed. */
   onCheckedChange: (checked: boolean) => void;
+  /** Validation error for the field, rendered below it through the shared FieldError. */
   error?: string;
+  /** Element id for the checkbox; its label and error wiring derive from it. */
   id?: string;
   /**
    * Extra content slotted below the field, inside its layout stack —

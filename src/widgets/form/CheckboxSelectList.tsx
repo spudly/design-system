@@ -19,12 +19,15 @@ type CheckboxSelectItem = {
 };
 
 export type CheckboxSelectListProps = {
+  /** The selectable options, each an id plus its label text. */
   items: CheckboxSelectItem[];
   /** Ids of the selected items (the multi-select convention: a plain array). */
   selectedIds: string[];
   /** Called with the id of the item whose checkbox was toggled. */
   onToggle: (id: string) => void;
+  /** Disables every checkbox in the list; selections cannot change while it is set. */
   disabled?: boolean;
+  /** Renders skeleton placeholder rows in place of the items while the list loads. */
   loading?: boolean;
   /** Shown through EmptyState when there are no items. */
   emptyMessage?: string;
@@ -35,6 +38,7 @@ export type CheckboxSelectListProps = {
    * `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the list group; its error wiring derives from it. */
   id?: string;
 };
 

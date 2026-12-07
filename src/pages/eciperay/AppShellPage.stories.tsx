@@ -59,7 +59,7 @@ const eciperayNav: AppShellPageNavItem[] = [
   { id: "shared", label: "Shared with me", href: "/shared", kind: "shared" },
   { id: "add", label: "Add", href: "/add", kind: "add" },
   { id: "tags", label: "Tags", href: "/tags", kind: "tags" },
-  { id: "profile", label: "Profile", href: "/profile", kind: "profile" },
+  { id: "profile", label: "Profile", href: "/profile", kind: "profile", avatarName: "Stephen Sorensen" },
 ];
 
 const labelOnlyNav: AppShellPageNavItem[] = eciperayNav.map(({ kind: _kind, ...item }) => item);
@@ -68,6 +68,7 @@ const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
   {
     id: "sign-out",
     label: "Sign out",
+    icon: "signOut" as const,
     onPress: () => {
       /* noop */
     },
@@ -100,7 +101,6 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   };
   const { actions, footer, search, notice, consentBanner, installBanner, tabBar, feedbackBubble, onReload } = extra;
   if (actions !== undefined) props.actions = actions;
-  else if (!has("actions")) props.actions = signOutActions;
   if (footer !== undefined) props.footer = footer;
   else if (!has("footer")) props.footer = eciperayFooterFixture;
   if (search !== undefined) props.search = search;
@@ -117,7 +117,7 @@ function renderShell(extra: ShellExtra = {}, children?: import("react").ReactNod
   );
 }
 
-/** The Eciperay shell as the app renders it: icon nav, Recipes current, account action, footer. */
+/** The Eciperay shell as the app renders it: icon nav centered in the header, Recipes current, Profile as an Avatar link at the bar's right (no sign-out in the header, #1066), footer. */
 export const Default: Story = {
   render: () => renderShell(),
 };
@@ -209,11 +209,11 @@ export const WithTabBar: Story = {
       actions: undefined,
       tabBar: {
         tabs: [
-          { id: "home", label: "Home" },
-          { id: "recipes", label: "Recipes" },
-          { id: "meals", label: "Meals" },
-          { id: "add", label: "Add" },
-          { id: "profile", label: "Profile" },
+          { id: "home", type: "home", label: "Home" },
+          { id: "recipes", type: "recipes", label: "Recipes" },
+          { id: "meals", type: "meals", label: "Meals" },
+          { id: "add", type: "add", label: "Add" },
+          { id: "profile", type: "profile", label: "Profile" },
         ],
         activeTabId: "recipes",
         onTabSelect: () => {
@@ -283,6 +283,56 @@ function ContextualHeaderDemo() {
 }
 
 export const ContextualHeader: Story = { render: () => <ContextualHeaderDemo /> };
+
+/**
+ * The contextual header with the standard header data also
+ * supplied (#1069): the host supplies both, unconditionally,
+ * and the DS decides which header renders by viewport — at
+ * desktop web width the standard brand/nav/actions header
+ * renders and the slim bar does not.
+ */
+function ContextualHeaderWithStandardDemo() {
+  const [isFavorite, setIsFavorite] = useState(false);
+  return (
+    <AppShellPage
+      brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
+      navItems={eciperayNav}
+      navLabel="Eciperay sections"
+      activeItemId="recipes"
+      actions={signOutActions}
+      contextualHeader={{
+        title: "Recipe",
+        back: { href: "/recipes" },
+        share: {
+          onPress: () => {
+            /* noop */
+          },
+        },
+        favorite: {
+          isFavorite,
+          onPress: () => {
+            setIsFavorite((value) => !value);
+          },
+        },
+      }}
+      footer={eciperayFooterFixture}
+    >
+      <RecipesContent />
+    </AppShellPage>
+  );
+}
+
+/** Contextual + standard data at desktop web width (#1069): the standard header renders. */
+export const ContextualHeaderDesktopWeb: Story = {
+  parameters: { dsViewport: "desktop" },
+  render: () => <ContextualHeaderWithStandardDemo />,
+};
+
+/** Contextual + standard data below the desktop breakpoint (#1069): the slim bar renders. */
+export const ContextualHeaderMobileWeb: Story = {
+  parameters: { dsViewport: "phone" },
+  render: () => <ContextualHeaderWithStandardDemo />,
+};
 
 /** The contextual header with the favorite already on (host state in). */
 export const ContextualHeaderFavorited: Story = {

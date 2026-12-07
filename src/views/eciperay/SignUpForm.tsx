@@ -46,7 +46,9 @@ export type SignUpLegalNoticeSpan =
   { type: "text"; text: string } | { type: "link"; label: string; href: string };
 
 export type SignUpFormProps = EmailPasswordFormProps & {
+  /** Controlled value of the display-name field. */
   displayName: string;
+  /** Called with the display name as the user edits the field. */
   onDisplayNameChange: (value: string) => void;
   /** The sign-in destination (#248: navigation crosses as an
    * href, not a press callback); the link renders only when

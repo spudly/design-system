@@ -19,6 +19,7 @@ export type SubscriptionViewProps = {
   upsellText?: string | null;
   /** A status refresh is reconciling with the provider. */
   reconcilingText?: string | null;
+  /** A manage/refresh failure message, rendered as an error line in the section; null/absent shows no error. */
   error?: string | null;
   /** Loading state (#278): the section title skeletonizes
    * through the SectionCard, the plan line renders as a text
@@ -36,16 +37,25 @@ export type SubscriptionViewProps = {
    * state is now a skeleton (#278), so this text no longer
    * renders as visible text. */
   loadingText?: string;
+  /** Called when the Manage action is pressed; the host opens its subscription-management flow. Omit it to hide the action. */
   onManage?: () => void;
+  /** Text for the manage button. Defaults to the voice object's subscriptionView manage label. */
   manageLabel?: string;
+  /** Text for the manage button while the manage flow is opening. Defaults to the voice object's subscriptionView manage-pending label. */
   managePendingLabel?: string;
+  /** Opening the manage flow is in flight: the manage button disables and shows `managePendingLabel`. */
   managePending?: boolean;
+  /** Called when the Refresh action is pressed; the host re-fetches the subscription status. Omit it to hide the action. */
   onRefresh?: () => void;
+  /** Text for the refresh button. Defaults to the voice object's subscriptionView refresh label. */
   refreshLabel?: string;
+  /** Text for the refresh button while a refresh is in flight. Defaults to the voice object's subscriptionView refresh-pending label. */
   refreshPendingLabel?: string;
+  /** A status refresh is in flight: the refresh button disables and shows `refreshPendingLabel`. */
   refreshPending?: boolean;
   /** The provider's customer-portal destination (#248: an href, not a callback). */
   portalUrl?: string | null;
+  /** Text for the customer-portal link, which navigates to `portalUrl`. Defaults to the voice object's subscriptionView portal label. */
   portalLabel?: string;
 };
 

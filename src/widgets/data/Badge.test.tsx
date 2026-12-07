@@ -99,6 +99,25 @@ void describe("badgeSelectable", () => {
     assert.match(html, /aria-disabled="true"/, "a disabled badge announces disabled");
     assert.match(html, /tabindex="-1"/, "a disabled badge is out of the tab order");
   });
+  void test("SSR: a selectable Badge renders its accessibilityLabel as aria-label, never a leaked RN attribute (#237, #1067)", async () => {
+    const { Badge } = await loadRuntime();
+    const html = await renderToHtml(
+      <Badge
+        accessibilityLabel="Servings and scale, currently 4 servings"
+        onPress={() => null}
+      >
+        4 servings
+      </Badge>,
+    );
+    assert.ok(
+      html.includes('aria-label="Servings and scale, currently 4 servings"'),
+      "the caller's label renders as the badge's aria-label on web",
+    );
+    assert.ok(
+      !html.toLowerCase().includes("accessibilitylabel"),
+      "no raw accessibilityLabel attribute leaks to the DOM",
+    );
+  });
   void test("SSR: a display-only Badge renders no button role and no pressed state", async () => {
     const { Badge } = await loadRuntime();
     const html = await renderToHtml(<Badge tone="info">Syncing</Badge>);

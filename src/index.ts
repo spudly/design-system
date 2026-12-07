@@ -74,6 +74,18 @@
  * repo as an internal building block (src/views/). The
  * #298 pages-only rule now holds with zero view exceptions.
  *
+ * #1093 (2026-12-07, Stephen's direction on eciperay #891)
+ * adds back exactly one named exception of the same kind:
+ * `NavIconView` (plus its prop type), the per-tab icon a
+ * react-navigation host renders inside the library's own
+ * `tabBarIcon` slot — chrome no DS page composes, so the
+ * #1046 shell-renders-it pattern cannot reach it. The host
+ * passes the nav item's semantic kind (the same kind web's
+ * AppTopBar items carry) and the DS selects and renders
+ * the glyph, so the native tab bar shows the same icons
+ * as web. No icon name, icon component, or glyph data is
+ * exported with it.
+ *
  * Widgets, icons, and the Storybook factories remain in the repo
  * as internal building blocks (src/widgets, src/icons,
  * src/tamagui.config.ts) that the pages are composed from and that
@@ -97,3 +109,4 @@ export {
 export type { Theme, SemanticColors, EciperayTheme, MemorizeTheme } from "./themes/index.js";
 export { createTamaguiConfig } from "./tamagui.config.js";
 export { VoiceProvider, useVoice, type Voice, type VoiceFormatter, type VoiceProviderProps } from "./voice/index.js";
+export { NavIconView, type NavIconViewProps } from "./views/shared/NavIconView.js";

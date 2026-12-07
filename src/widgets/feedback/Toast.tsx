@@ -39,7 +39,9 @@ function ToastCard(props: ColProps) {
 }
 
 export type ToastProps = ColProps & {
+  /** The toast's headline line, rendered semibold above the description. */
   title?: string;
+  /** The toast's body content under the title — the detail of what happened. */
   description?: ReactNode;
 };
 
@@ -79,6 +81,7 @@ export function Toast({ title, description, ...rest }: ToastProps) {
 }
 
 export type ToastProviderProps = {
+  /** The app subtree that can fire toasts through the `toast()` function. */
   children: ReactNode;
 };
 

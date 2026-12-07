@@ -38,6 +38,7 @@ export type AddRecipeMenuPageOption = {
 export type AddRecipeMenuPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The menu's options, in display order: each entry carries the label, description, and destination href for one add-recipe path the page offers. */
   options: AddRecipeMenuPageOption[];
 };
 

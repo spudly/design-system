@@ -186,6 +186,68 @@ export type MealPlanMoveTriggerProps = {
  * Space activate). The close control is a DS Button carrying
  * its host-supplied accessible name.
  */
+type MealPlanPickerOptionRowProps = {
+  /** The option this row renders. */
+  option: MealPlanPickerOption;
+  /** Whether this row's option is the selected one. */
+  selected: boolean;
+  /** Fires with the option when the row is activated. */
+  onSelect: (option: MealPlanPickerOption) => void;
+};
+
+function MealPlanPickerOptionRow({ option, selected, onSelect }: MealPlanPickerOptionRowProps) {
+  const composedLabel = `${option.prefix ?? ""}${option.label}${option.suffix ?? ""}${
+    option.detail ?? ""
+  }`;
+  // Web keyboard support for the row (the ListItem
+  // pattern): a view carrying the button role is made
+  // focusable and the button activation keys — Enter
+  // and Space — invoke the same callback as a press.
+  // A disabled row is not activatable at all: no
+  // press, no focus, marked disabled.
+  const handleKeyDown = (event: { key: string; preventDefault: () => void }) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onSelect(option);
+    }
+  };
+  return (
+    <Col
+      py="s"
+      {...(selected ? { backgroundColor: "$primarySubtle" } : {})}
+      {...(option.disabled
+        ? platformAccessibilityProps({
+            accessibilityState: { disabled: true, selected },
+          })
+        : {
+            ...platformAccessibilityProps({
+              accessibilityRole: "button",
+              accessibilityLabel: option.accessibilityLabel ?? composedLabel,
+              accessibilityState: { selected },
+            }),
+            onPress: () => {
+              onSelect(option);
+            },
+            tabIndex: 0,
+            onKeyDown: handleKeyDown,
+            cursor: "web:pointer",
+          })}
+    >
+      <Text
+        fontSize={tokens.typography.fontSize.md}
+        fontWeight={
+          selected ? tokens.typography.fontWeight.semibold : tokens.typography.fontWeight.medium
+        }
+      >
+        {option.prefix}
+        {option.label}
+        {option.suffix}
+        {option.detail}
+      </Text>
+    </Col>
+  );
+}
+
 export function MealPlanPickerPanel({
   open = true,
   title,
@@ -250,62 +312,14 @@ export function MealPlanPickerPanel({
       {showEmpty ? <Text>{emptyMessage}</Text> : null}
       {isSearching
         ? null
-        : options.map((option) => {
-            const selected = selectedValue !== undefined && option.id === selectedValue;
-            const composedLabel = `${option.prefix ?? ""}${option.label}${option.suffix ?? ""}${
-              option.detail ?? ""
-            }`;
-            // Web keyboard support for the row (the ListItem
-            // pattern): a view carrying the button role is made
-            // focusable and the button activation keys — Enter
-            // and Space — invoke the same callback as a press.
-            // A disabled row is not activatable at all: no
-            // press, no focus, marked disabled.
-            const handleKeyDown = (event: { key: string; preventDefault: () => void }) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onSelect(option);
-              }
-            };
-            return (
-              <Col
-                key={option.id}
-                py="s"
-                {...(selected ? { backgroundColor: "$primarySubtle" } : {})}
-                {...(option.disabled
-                  ? platformAccessibilityProps({
-                      accessibilityState: { disabled: true, selected },
-                    })
-                  : {
-                      ...platformAccessibilityProps({
-                        accessibilityRole: "button",
-                        accessibilityLabel: option.accessibilityLabel ?? composedLabel,
-                        accessibilityState: { selected },
-                      }),
-                      onPress: () => {
-                        onSelect(option);
-                      },
-                      tabIndex: 0,
-                      onKeyDown: handleKeyDown,
-                      cursor: "web:pointer",
-                    })}
-              >
-                <Text
-                  fontSize={tokens.typography.fontSize.md}
-                  fontWeight={
-                    selected
-                      ? tokens.typography.fontWeight.semibold
-                      : tokens.typography.fontWeight.medium
-                  }
-                >
-                  {option.prefix}
-                  {option.label}
-                  {option.suffix}
-                  {option.detail}
-                </Text>
-              </Col>
-            );
-          })}
+        : options.map((option) => (
+            <MealPlanPickerOptionRow
+              key={option.id}
+              option={option}
+              selected={selectedValue !== undefined && option.id === selectedValue}
+              onSelect={onSelect}
+            />
+          ))}
       <Row>
         <Button
           ghost

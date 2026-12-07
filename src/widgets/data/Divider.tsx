@@ -10,6 +10,7 @@ const StyledSeparator = styled(TamaguiSeparator, {
 type StyledSeparatorProps = GetProps<typeof StyledSeparator>;
 
 export type DividerProps = StyledSeparatorProps & {
+  /** Renders the divider as a vertical rule between side-by-side content instead of the default horizontal rule. */
   vertical?: boolean;
 };
 

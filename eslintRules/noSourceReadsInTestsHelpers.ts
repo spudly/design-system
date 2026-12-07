@@ -52,6 +52,27 @@ export function calleeName(callee: AstNode): string | undefined {
   return undefined;
 }
 
+/** String fragments from every child expression in a list. */
+function fragmentsOfChildren(
+  children: (AstNode | null | undefined)[],
+  variables: Map<string, AstNode>,
+  depth: number,
+): string[] {
+  return children.flatMap((child) => stringFragments(child, variables, depth));
+}
+
+/** The value nodes an object expression's properties contribute. */
+function objectPropertyValues(node: AstNode): AstNode[] {
+  return (node.properties ?? []).map((prop) =>
+    prop.type === "Property" ? (prop.value as AstNode) : prop,
+  );
+}
+
+/** The literal fragments a template literal's quasis contribute. */
+function templateFragments(node: AstNode): string[] {
+  return (node.quasis ?? []).map((quasi) => quasi.value.cooked ?? "").filter(Boolean);
+}
+
 /** All statically known string fragments inside an expression. */
 export function stringFragments(
   node: AstNode | null | undefined,
@@ -59,48 +80,42 @@ export function stringFragments(
   depth = 0,
 ): string[] {
   if (!node || depth > 6) return [];
-  switch (node.type) {
-    case "Literal": {
-      return typeof node.value === "string" ? [node.value] : [];
-    }
-    case "TemplateLiteral": {
-      return node.quasis.map((quasi) => quasi.value.cooked ?? "").filter(Boolean);
-    }
-    case "BinaryExpression": {
-      return [
-        ...stringFragments(node.left, variables, depth + 1),
-        ...stringFragments(node.right, variables, depth + 1),
-      ];
-    }
-    case "CallExpression": {
-      return node.arguments.flatMap((arg) => stringFragments(arg, variables, depth + 1));
-    }
-    case "Identifier": {
-      const init = variables.get(node.name);
-      return init ? stringFragments(init, variables, depth + 1) : [];
-    }
-    case "MemberExpression": {
-      return stringFragments(node.object, variables, depth + 1);
-    }
-    case "ArrayExpression": {
-      return node.elements.flatMap((el) => stringFragments(el, variables, depth + 1));
-    }
-    case "ObjectExpression": {
-      return (node.properties ?? []).flatMap((prop) =>
-        stringFragments(
-          prop.type === "Property" ? (prop.value as AstNode) : prop,
-          variables,
-          depth + 1,
-        ),
-      );
-    }
-    case "SpreadElement": {
-      return stringFragments(node.argument, variables, depth + 1);
-    }
-    default: {
-      return [];
-    }
+  const nextDepth = depth + 1;
+  if (node.type === "Literal") return typeof node.value === "string" ? [node.value] : [];
+  if (node.type === "TemplateLiteral") return templateFragments(node);
+  if (node.type === "BinaryExpression") {
+    return fragmentsOfChildren([node.left, node.right], variables, nextDepth);
   }
+  if (node.type === "CallExpression") {
+    return fragmentsOfChildren(node.arguments ?? [], variables, nextDepth);
+  }
+  if (node.type === "Identifier") {
+    const init = variables.get(node.name);
+    return init ? stringFragments(init, variables, nextDepth) : [];
+  }
+  if (node.type === "MemberExpression") return stringFragments(node.object, variables, nextDepth);
+  if (node.type === "ArrayExpression") {
+    return fragmentsOfChildren(node.elements ?? [], variables, nextDepth);
+  }
+  if (node.type === "ObjectExpression") {
+    return fragmentsOfChildren(objectPropertyValues(node), variables, nextDepth);
+  }
+  if (node.type === "SpreadElement") return stringFragments(node.argument, variables, nextDepth);
+  return [];
+}
+
+/** The variable name an arrow function is assigned to, if any. */
+export function arrowFunctionName(node: AstNode): string | undefined {
+  const parent = node.parent;
+  const isDeclarator = parent?.type === "VariableDeclarator" && parent.id?.type === "Identifier";
+  return isDeclarator ? parent.id.name : undefined;
+}
+
+/** The identifier parameter names a function node declares. */
+export function paramNamesOf(node: AstNode): string[] {
+  return (node.params ?? []).flatMap((p) =>
+    p.type === "Identifier" && p.name !== undefined ? [p.name] : [],
+  );
 }
 
 /** Whether an expression is (or is built from) a readdirSync result. */
@@ -111,11 +126,6 @@ export function derivesFromReaddir(
   depth = 0,
 ): boolean {
   if (!node || depth > 6) return false;
-  if (node.type === "CallExpression") {
-    if (node.callee && calleeName(node.callee) === "readdirSync") return true;
-    if (node.callee?.type === "Identifier" && node.callee.name !== undefined && enumeratorHelpers.has(node.callee.name)) return true;
-    return (node.arguments ?? []).some((arg) => derivesFromReaddir(arg, variables, enumeratorHelpers, depth + 1));
-  }
   if (node.type === "Identifier") {
     const init = variables.get(node.name);
     return init ? derivesFromReaddir(init, variables, enumeratorHelpers, depth + 1) : false;
@@ -123,23 +133,25 @@ export function derivesFromReaddir(
   if (node.type === "MemberExpression") {
     return derivesFromReaddir(node.object, variables, enumeratorHelpers, depth + 1);
   }
-  return false;
+  if (node.type !== "CallExpression") return false;
+  if (node.callee && calleeName(node.callee) === "readdirSync") return true;
+  const helperName = node.callee?.type === "Identifier" ? node.callee.name : undefined;
+  if (helperName !== undefined && enumeratorHelpers.has(helperName)) return true;
+  return (node.arguments ?? []).some((arg) =>
+    derivesFromReaddir(arg, variables, enumeratorHelpers, depth + 1),
+  );
+}
+
+function isDistFragment(f: string): boolean {
+  return f.endsWith(".d.ts") || f === "dist" || f.includes("/dist/");
 }
 
 export function isLegitTarget(fragments: string[]): boolean {
-  return fragments.some(
-    (fragment) =>
-      fragment.endsWith(".d.ts") ||
-      fragment === "dist" ||
-      fragment.includes("/dist/") ||
-      fragment.startsWith("dist/"),
-  );
+  return fragments.some((f) => isDistFragment(f) || f.startsWith("dist/"));
 }
 
 export function isSourceTarget(fragments: string[]): boolean {
-  return fragments.some(
-    (fragment) => SOURCE_EXTENSION.test(fragment) || SOURCE_TEMPLATE_TAIL.test(fragment.trim()),
-  );
+  return fragments.some((f) => SOURCE_EXTENSION.test(f) || SOURCE_TEMPLATE_TAIL.test(f.trim()));
 }
 
 export function sourceFragmentOf(fragments: string[]): string | undefined {
@@ -147,17 +159,11 @@ export function sourceFragmentOf(fragments: string[]): string | undefined {
 }
 
 export function isSourceDirectory(fragments: string[]): boolean {
-  return fragments.some(
-    (fragment) => fragment === "src" || fragment.endsWith("/src") || fragment.startsWith("src/"),
-  );
+  return fragments.some((f) => f === "src" || f.endsWith("/src") || f.startsWith("src/"));
 }
 
 /** Every identifier name appearing anywhere under a node. */
-export function identifiersIn(
-  node: unknown,
-  out: Set<string> = new Set(),
-  depth = 0,
-): Set<string> {
+export function identifiersIn(node: unknown, out: Set<string> = new Set(), depth = 0): Set<string> {
   if (!node || typeof node !== "object" || depth > 8) return out;
   const record = node as { type?: string; name?: string };
   if (record.type === "Identifier" && typeof record.name === "string") out.add(record.name);
@@ -172,4 +178,3 @@ export function identifiersIn(
   }
   return out;
 }
-

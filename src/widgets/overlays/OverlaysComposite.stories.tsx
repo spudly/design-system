@@ -128,41 +128,43 @@ export const DialogOpen: Story = {
 
 /** The step overlay filling its frame, as in cook mode: title,
  * step position, body, and the step dots beneath. */
-export const StepOverlayOpen: Story = {
-  render: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
-    const [stepIndex, setStepIndex] = useState(0);
-    return (
-      <YStack maxWidth={430}>
-        <YStack height={420} position="relative">
-          <StepOverlay
-            title="Beef tacos"
-            stepLabel={`Step ${stepIndex + 1} of ${STEPS.length}`}
-            body={STEPS[stepIndex] ?? ""}
-            onDone={() => { /* noop */ }}
-          >
-            <StepDots steps={STEPS} stepIndex={stepIndex} />
-            <XStack justifyContent="space-between" alignItems="center">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={stepIndex === 0}
-                onPress={() => { setStepIndex((current) => Math.max(0, current - 1)); }}
-              >
-                Back
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                disabled={stepIndex === STEPS.length - 1}
-                onPress={() => { setStepIndex((current) => Math.min(STEPS.length - 1, current + 1)); }}
-              >
-                Next
-              </Button>
-            </XStack>
-          </StepOverlay>
-        </YStack>
+function StepOverlayOpenStory() {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
+  const [stepIndex, setStepIndex] = useState(0);
+  return (
+    <YStack maxWidth={430}>
+      <YStack height={420} position="relative">
+        <StepOverlay
+          title="Beef tacos"
+          stepLabel={`Step ${stepIndex + 1} of ${STEPS.length}`}
+          body={STEPS[stepIndex] ?? ""}
+          onDone={() => { /* noop */ }}
+        >
+          <StepDots steps={STEPS} stepIndex={stepIndex} />
+          <XStack justifyContent="space-between" alignItems="center">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={stepIndex === 0}
+              onPress={() => { setStepIndex((current) => Math.max(0, current - 1)); }}
+            >
+              Back
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={stepIndex === STEPS.length - 1}
+              onPress={() => { setStepIndex((current) => Math.min(STEPS.length - 1, current + 1)); }}
+            >
+              Next
+            </Button>
+          </XStack>
+        </StepOverlay>
       </YStack>
-    );
-  },
+    </YStack>
+  );
+}
+
+export const StepOverlayOpen: Story = {
+  render: () => <StepOverlayOpenStory />,
 };

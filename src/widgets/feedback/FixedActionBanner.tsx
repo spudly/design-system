@@ -16,10 +16,13 @@ type FixedActionBannerAction = {
 export type FixedActionBannerProps = {
   /** Banner content; a ReactNode so callers can compose text and links. */
   message: ReactNode;
+  /** The banner's main action (label + press handler); omit it for an informational banner with no primary action. */
   primaryAction?: FixedActionBannerAction;
+  /** A lower-emphasis action rendered beside the primary action. */
   secondaryAction?: FixedActionBannerAction;
   /** Optional: without it the banner renders no dismiss control. */
   onDismiss?: () => void;
+  /** Accessible name for the dismiss button, overriding the default name when the banner's context needs spelling out. */
   dismissAriaLabel?: string;
   /** Which screen edge the bar pins to (the ActionBar placement). */
   position?: "top" | "bottom";

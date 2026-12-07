@@ -232,7 +232,9 @@ export type AdminDataQualityPageProps = {
    * admin nav (the pre-#1018 rendering).
    */
   adminNav?: AdminSectionNavData;
+  /** The data-quality rows to render, one per flagged record the host's check produced. */
   rows: AdminDataQualityRow[];
+  /** Whether the host is still loading the rows; while true, the page renders its loading state instead of the table. */
   loading?: boolean;
   /** Generates the recipe's image; returning `false` (or rejecting) reports failure. */
   onGenerateImage: (recipeId: string) => AdminDataQualityOperationResult;
@@ -324,162 +326,200 @@ export function AdminDataQualityPage({
       (filter === "all" || filter === kind) && rows.some((row) => row.issues.includes(kind)),
   );
 
+  const renderRowHeader = (row: AdminDataQualityRow) => (
+    <>
+      <Row gap="m" wrap>
+        {row.imageUrl ? (
+          <Thumbnail variant="row" src={row.imageUrl} accessibilityLabel={row.title} />
+        ) : null}
+        <Col gap="xs">
+          <Text variant="strong">{row.title}</Text>
+          <Text variant="hint">{row.ownerEmail}</Text>
+          <Text variant="hint">
+            {row.visibility}
+            {" · "}
+            {row.provenance
+              ? `Provenance: ${provenanceOption(row.provenance.source)?.label ?? row.provenance.source}${row.provenance.detail ? ` — ${row.provenance.detail}` : ""}`
+              : "Provenance: Not set"}
+          </Text>
+        </Col>
+      </Row>
+      <Row gap="s" wrap>
+        {row.issues.map((kind) => (
+          <Badge key={kind} tone="warning">
+            {adminDataQualityIssueKindLabels[kind]}
+          </Badge>
+        ))}
+      </Row>
+    </>
+  );
+
+  const renderRowWarnings = (row: AdminDataQualityRow) =>
+    row.warnings.length > 0 ? (
+      <Col gap="xs">
+        {row.warnings.map((warning) =>
+          warning.editorHref ? (
+            <TextLink key={warningLabel(warning)} href={warning.editorHref}>
+              {warningLabel(warning)}
+            </TextLink>
+          ) : (
+            <Text key={warningLabel(warning)} variant="hint">
+              {warningLabel(warning)}
+            </Text>
+          ),
+        )}
+      </Col>
+    ) : null;
+
+  const renderProvenanceDetailField = () =>
+    detailKind === "none" ? null : (
+      <TextField
+        label={selectedOption?.detailLabel ?? "Source detail"}
+        placeholder={detailKind === "url" ? "https://example.com/recipe" : undefined}
+        value={provenanceDetail}
+        onChangeText={setProvenanceDetail}
+        accessibilityLabel={selectedOption?.detailLabel ?? "Source detail"}
+      />
+    );
+
+  const renderProvenanceEditorActions = (row: AdminDataQualityRow) => (
+    <Row gap="s" wrap>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setEditingRecipeId(null);
+        }}
+        accessibilityLabel="Cancel provenance edit"
+      >
+        Cancel
+      </Button>
+      <Button
+        variant="primary"
+        disabled={urlDetailInvalid}
+        onPress={() => {
+          handleSaveProvenance(row);
+        }}
+        accessibilityLabel={`Save provenance for ${row.title}`}
+      >
+        Save provenance
+      </Button>
+    </Row>
+  );
+
+  const renderProvenanceEditor = (row: AdminDataQualityRow) => (
+    <Col gap="m">
+      <SelectField
+        label="Provenance source"
+        options={adminDataQualityProvenanceOptions.map((option) => ({
+          value: option.value,
+          label: option.label,
+        }))}
+        value={provenanceSource}
+        onValueChange={(value) => {
+          setProvenanceSource(value as AdminDataQualityProvenanceSource);
+        }}
+      />
+      {renderProvenanceDetailField()}
+      {urlDetailInvalid ? (
+        <Text variant="error">Enter a valid http(s) URL for the source.</Text>
+      ) : null}
+      {renderProvenanceEditorActions(row)}
+    </Col>
+  );
+
+  const renderImageAndLinkingActions = (row: AdminDataQualityRow) => (
+    <>
+      {row.issues.includes("no-image") ? (
+        <Button
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={`Generate image for ${row.title}`}
+          onPress={() => {
+            void runOperation("generateImage", () => onGenerateImage(row.recipeId));
+          }}
+        >
+          Generate image
+        </Button>
+      ) : null}
+      {row.issues.includes("never-linked") ? (
+        <Button
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={`Run linking for ${row.title}`}
+          onPress={() => {
+            void runOperation("runLinking", () => onRunLinking(row.recipeId));
+          }}
+        >
+          Run linking
+        </Button>
+      ) : null}
+    </>
+  );
+
+  const renderProvenanceButton = (row: AdminDataQualityRow) => (
+    <Button
+      size="sm"
+      variant="secondary"
+      accessibilityLabel={`Set provenance for ${row.title}`}
+      onPress={() => {
+        startProvenanceEdit(row);
+      }}
+    >
+      {row.provenance ? "Edit provenance" : "Set provenance"}
+    </Button>
+  );
+
+  const renderRewordAndPublicActions = (row: AdminDataQualityRow) => (
+    <>
+      {row.visibility === "private" ? (
+        <Button
+          size="sm"
+          variant="secondary"
+          accessibilityLabel={`Reword ${row.title}`}
+          onPress={() => {
+            void runOperation("reword", () => onReword(row.recipeId));
+          }}
+        >
+          Reword
+        </Button>
+      ) : null}
+      {row.visibility === "public" ? null : (
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={row.provenance === null}
+          accessibilityLabel={`Make ${row.title} public`}
+          onPress={() => {
+            void runOperation("makePublic", () => onMakePublic(row.recipeId));
+          }}
+        >
+          Make public
+        </Button>
+      )}
+    </>
+  );
+
+  const renderRowActions = (row: AdminDataQualityRow) => (
+    <Col gap="s">
+      <Row gap="s" wrap>
+        {renderImageAndLinkingActions(row)}
+        {renderProvenanceButton(row)}
+        {renderRewordAndPublicActions(row)}
+      </Row>
+      {row.visibility !== "public" && row.provenance === null ? (
+        <Text variant="hint">Set provenance first — a recipe needs provenance before it can be made public.</Text>
+      ) : null}
+    </Col>
+  );
+
   const renderRow = (row: AdminDataQualityRow) => (
     <Card key={row.recipeId} variant="compact">
       <Col gap="m">
-        <Row gap="m" wrap>
-          {row.imageUrl ? (
-            <Thumbnail variant="row" src={row.imageUrl} accessibilityLabel={row.title} />
-          ) : null}
-          <Col gap="xs">
-            <Text variant="strong">{row.title}</Text>
-            <Text variant="hint">{row.ownerEmail}</Text>
-            <Text variant="hint">
-              {row.visibility}
-              {" · "}
-              {row.provenance
-                ? `Provenance: ${provenanceOption(row.provenance.source)?.label ?? row.provenance.source}${row.provenance.detail ? ` — ${row.provenance.detail}` : ""}`
-                : "Provenance: Not set"}
-            </Text>
-          </Col>
-        </Row>
-        <Row gap="s" wrap>
-          {row.issues.map((kind) => (
-            <Badge key={kind} tone="warning">
-              {adminDataQualityIssueKindLabels[kind]}
-            </Badge>
-          ))}
-        </Row>
-        {row.warnings.length > 0 ? (
-          <Col gap="xs">
-            {row.warnings.map((warning) =>
-              warning.editorHref ? (
-                <TextLink key={warningLabel(warning)} href={warning.editorHref}>
-                  {warningLabel(warning)}
-                </TextLink>
-              ) : (
-                <Text key={warningLabel(warning)} variant="hint">
-                  {warningLabel(warning)}
-                </Text>
-              ),
-            )}
-          </Col>
-        ) : null}
-        {editingRecipeId === row.recipeId ? (
-          <Col gap="m">
-            <SelectField
-              label="Provenance source"
-              options={adminDataQualityProvenanceOptions.map((option) => ({
-                value: option.value,
-                label: option.label,
-              }))}
-              value={provenanceSource}
-              onValueChange={(value) => {
-                setProvenanceSource(value as AdminDataQualityProvenanceSource);
-              }}
-            />
-            {detailKind === "none" ? null : (
-              <TextField
-                label={selectedOption?.detailLabel ?? "Source detail"}
-                placeholder={detailKind === "url" ? "https://example.com/recipe" : undefined}
-                value={provenanceDetail}
-                onChangeText={setProvenanceDetail}
-                accessibilityLabel={selectedOption?.detailLabel ?? "Source detail"}
-              />
-            )}
-            {urlDetailInvalid ? (
-              <Text variant="error">Enter a valid http(s) URL for the source.</Text>
-            ) : null}
-            <Row gap="s" wrap>
-              <Button
-                variant="secondary"
-                onPress={() => {
-                  setEditingRecipeId(null);
-                }}
-                accessibilityLabel="Cancel provenance edit"
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                disabled={urlDetailInvalid}
-                onPress={() => {
-                  handleSaveProvenance(row);
-                }}
-                accessibilityLabel={`Save provenance for ${row.title}`}
-              >
-                Save provenance
-              </Button>
-            </Row>
-          </Col>
-        ) : (
-          <Col gap="s">
-            <Row gap="s" wrap>
-              {row.issues.includes("no-image") ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  accessibilityLabel={`Generate image for ${row.title}`}
-                  onPress={() => {
-                    void runOperation("generateImage", () => onGenerateImage(row.recipeId));
-                  }}
-                >
-                  Generate image
-                </Button>
-              ) : null}
-              {row.issues.includes("never-linked") ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  accessibilityLabel={`Run linking for ${row.title}`}
-                  onPress={() => {
-                    void runOperation("runLinking", () => onRunLinking(row.recipeId));
-                  }}
-                >
-                  Run linking
-                </Button>
-              ) : null}
-              <Button
-                size="sm"
-                variant="secondary"
-                accessibilityLabel={`Set provenance for ${row.title}`}
-                onPress={() => {
-                  startProvenanceEdit(row);
-                }}
-              >
-                {row.provenance ? "Edit provenance" : "Set provenance"}
-              </Button>
-              {row.visibility === "private" ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  accessibilityLabel={`Reword ${row.title}`}
-                  onPress={() => {
-                    void runOperation("reword", () => onReword(row.recipeId));
-                  }}
-                >
-                  Reword
-                </Button>
-              ) : null}
-              {row.visibility === "public" ? null : (
-                <Button
-                  size="sm"
-                  variant="primary"
-                  disabled={row.provenance === null}
-                  accessibilityLabel={`Make ${row.title} public`}
-                  onPress={() => {
-                    void runOperation("makePublic", () => onMakePublic(row.recipeId));
-                  }}
-                >
-                  Make public
-                </Button>
-              )}
-            </Row>
-            {row.visibility !== "public" && row.provenance === null ? (
-              <Text variant="hint">Set provenance first — a recipe needs provenance before it can be made public.</Text>
-            ) : null}
-          </Col>
-        )}
+        {renderRowHeader(row)}
+        {renderRowWarnings(row)}
+        {editingRecipeId === row.recipeId
+          ? renderProvenanceEditor(row)
+          : renderRowActions(row)}
       </Col>
     </Card>
   );

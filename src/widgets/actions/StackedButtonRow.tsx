@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Col } from "../layout/Col.js";
 
 export type StackedButtonRowProps = {
+  /** The buttons to stack vertically, one per row (e.g. a primary action over a secondary one). */
   children: ReactNode;
 };
 

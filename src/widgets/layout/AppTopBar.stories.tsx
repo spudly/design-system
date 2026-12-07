@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
 import { View } from "tamagui";
 
@@ -29,21 +30,25 @@ const eciperayNav = [
   { id: "shared", label: "Shared with me", href: "/shared", kind: "shared" as const },
   { id: "add", label: "Add", href: "/add", kind: "add" as const },
   { id: "tags", label: "Tags", href: "/tags", kind: "tags" as const },
-  { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const },
+  { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const, avatarName: "Stephen Sorensen" },
 ];
 
-/** Brand link, kind nav with Recipes current, and a callback header action. */
+/**
+ * Brand link, kind nav with Recipes current, the nav centered
+ * between the brand and the right-hand group, and Profile as
+ * an Avatar link at the bar's right (#1066 review round 2 —
+ * no sign-out in the header; it lives on the profile page).
+ */
 export const Default: Story = {
   args: {
     brand: { label: "Eciperay", href: "/", mark: "eciperay" },
     navItems: eciperayNav,
     navLabel: "Eciperay sections",
     activeItemId: "recipes",
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
   },
 };
 
-/** Header search supplied (#542): the labeled SearchField renders between nav and actions. */
+/** Header search supplied (#542): the labeled SearchField renders in the right-hand group, after the centered nav. */
 export const WithSearch: Story = {
   args: {
     brand: { label: "Eciperay", href: "/", mark: "eciperay" },
@@ -57,7 +62,6 @@ export const WithSearch: Story = {
       onValueChange: () => { /* noop */ },
       onSubmit: () => { /* noop */ },
     },
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
   },
 };
 
@@ -78,7 +82,6 @@ export const WithSearchHelp: Story = {
       onSubmit: () => { /* noop */ },
       searchHelp: searchHelpFixture,
     },
-    actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
   },
 };
 
@@ -123,16 +126,18 @@ const phoneWidthArgs = {
   navItems: phoneNav,
   navLabel: "Eciperay sections",
   activeItemId: "recipes",
-  actions: [{ id: "sign-out", label: "Sign out", onPress: () => { /* noop */ } }],
 };
 
 /**
- * Phone width (#564): the 6-item signed-in nav inside a 390px
- * frame — the nav list shrinks and wraps within the bar, so
- * every link (Profile included) stays fully visible and the
- * page gains no horizontal scroll. The story renders
- * full-bleed (phoneWidthFrame) so the preview's own padding
- * cannot push the fixed frame past the viewport.
+ * Phone width (#564, #1066): the 6-item signed-in nav inside a
+ * 390px frame — the bar stays on ONE row: the brand drops its
+ * wordmark (mark only), the nav renders icon-only and centered
+ * between the brand and the right-hand group, and Profile
+ * renders as the Avatar link at the bar's right, so every
+ * link stays fully visible and the page gains no horizontal
+ * scroll. The story renders full-bleed (phoneWidthFrame) so
+ * the preview's own padding cannot push the fixed frame past
+ * the viewport.
  */
 export const PhoneWidthNav: Story = {
   parameters: { layout: "fullscreen", phoneWidthFrame: true },
@@ -157,4 +162,74 @@ export const PhoneWidthNav430: Story = {
     ),
   ],
   args: phoneWidthArgs,
+};
+
+/** The collapsing-search story args (#1066): the phone nav plus the header search. */
+const collapsingSearchArgs = {
+  ...phoneWidthArgs,
+  search: {
+    label: "Search recipes",
+    placeholder: "Search recipes",
+    value: "",
+    onValueChange: () => { /* noop */ },
+    onSubmit: () => { /* noop */ },
+  },
+};
+
+/**
+ * Phone width with header search (#1066): the same single
+ * icon-only row, with the search collapsed to its search-icon
+ * trigger beside the nav. Tapping the trigger expands the
+ * field across the whole bar; blurring it collapses it back.
+ */
+export const PhoneWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={390}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: collapsingSearchArgs,
+};
+
+/**
+ * Tablet width with header search (#1066 review round): the
+ * 869px width from Stephen's review — above the compact
+ * breakpoint the two-word nav labels wrapped mid-item; inside
+ * this 869px frame the bar is in its COMPACT form instead:
+ * icon-only nav centered between the brand and the search /
+ * profile group, and the Profile Avatar at the bar's right
+ * (review round 2: no sign-out in the header).
+ */
+export const TabletWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={869}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: { ...collapsingSearchArgs, navItems: eciperayNav },
+};
+
+/**
+ * Narrow tablet width with header search (#1066 review
+ * round): the 745px width from Stephen's review, where the
+ * labeled Sign out overlapped the nav items. Same compact
+ * form as the 869px story, in a 745px frame: nothing overlaps
+ * (sign-out is gone from the header) and the row stays single.
+ */
+export const NarrowWidthWithSearch: Story = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={745}>
+        <Story />
+      </View>
+    ),
+  ],
+  args: { ...collapsingSearchArgs, navItems: eciperayNav },
 };

@@ -30,6 +30,7 @@ export type RecipeSharingViewProps = {
   options: RadioOption[];
   /** The selected visibility (the host's pending selection). */
   value: string;
+  /** Called with the newly selected visibility value when the user picks a different option; the host holds it as its pending selection. */
   onValueChange: (value: string) => void;
   /** A visibility mutation is in flight: the controls disable. */
   pending?: boolean;
@@ -49,11 +50,15 @@ export type RecipeSharingViewProps = {
    * rendered UI crosses the boundary. Defaults to the voice object's recipeSharingView consentLabel (#539).
    */
   consentLabel?: string;
+  /** The publishing-consent copy under the consent checkbox: a plain string, or an ordered run of text/link spans when the copy carries a link (e.g. the Privacy Policy). */
   consentDescription?: string | RecipeSharingConsentSpan[];
+  /** Whether the publishing-consent checkbox is currently checked (controlled). */
   consentChecked?: boolean;
+  /** Called with the next checked state when the consent checkbox is toggled; providing it is what makes the consent checkbox render. */
   onConsentCheckedChange?: (checked: boolean) => void;
   /** Saving requires consent: Save disables until it is checked. */
   consentRequired?: boolean;
+  /** Called when Save is pressed; the host persists the selected visibility (and consent state). */
   onSave?: () => void;
   /** Defaults to the voice object's recipeSharingView saveLabel (#539). */
   saveLabel?: string;
@@ -61,17 +66,23 @@ export type RecipeSharingViewProps = {
   savePendingLabel?: string;
   /** The token share-link block; renders when `onRotateShareLink` is provided. Defaults to the voice object's recipeSharingView shareLinkLabel (#539). */
   shareLinkLabel?: string;
+  /** The current token share-link URL to display and copy; null/absent when no share link exists yet. */
   shareLinkUrl?: string | null;
+  /** Called when the share-link action is pressed; the host generates or rotates the token. Providing it is what makes the share-link block render. */
   onRotateShareLink?: () => void;
   /** The host composes the label (a generate or rotate wording). Defaults to the voice object's recipeSharingView rotateShareLinkLabel (#539). */
   rotateShareLinkLabel?: string;
+  /** A share-link generate/rotate request is in flight: the share-link action disables while it runs. */
   shareLinkPending?: boolean;
+  /** Called when the share link's Copy action is pressed; the host copies `shareLinkUrl` to the clipboard. */
   onCopyShareLink?: () => void;
   /** Defaults to the voice object's recipeSharingView copyShareLinkLabel (#539). */
   copyShareLinkLabel?: string;
   /** The public permalink block; renders when a URL and copy intent exist. Defaults to the voice object's recipeSharingView permalinkLabel (#539). */
   permalinkLabel?: string;
+  /** The recipe's public permalink URL to display and copy; null/absent hides the permalink block. */
   permalinkUrl?: string | null;
+  /** Called when the permalink's Copy action is pressed; the host copies `permalinkUrl` to the clipboard. */
   onCopyPermalink?: () => void;
   /** Defaults to the voice object's recipeSharingView copyPermalinkLabel (#539). */
   copyPermalinkLabel?: string;

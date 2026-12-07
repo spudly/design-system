@@ -135,7 +135,9 @@ export type ProfilePageProps = {
    * action pattern); omitted, the Alert renders with no
    * action. */
   onRetry?: () => void;
+  /** The signed-in user's email address, rendered in the account section; null or absent when it is unavailable. */
   email?: string | null;
+  /** Signs the user out when the sign-out action is pressed. */
   onSignOut: () => void;
   /** The tags destination (#248: navigation crosses as an href,
    * not a press callback); the button renders only when the href
@@ -174,12 +176,19 @@ export type ProfilePageProps = {
    * position.
    */
   authorDisplay?: ProfilePageAuthorDisplay;
+  /** The family-sharing section as data (#438): when supplied, the page renders that section itself at the before-feedback position. */
   familySharing?: ProfilePageFamilySharing;
+  /** The show-less section as data (#438): when supplied, the page renders that section itself at the before-feedback position. */
   showLess?: ProfilePageShowLess;
+  /** The feedback-preference section as data (#438): when supplied, the page renders that section itself at the feedback position. */
   feedbackPreferenceSection?: ProfilePageFeedbackPreference;
+  /** The transfer-recipes section as data (#438): when supplied, the page renders that section itself after the feedback position. */
   transfer?: ProfilePageTransfer;
+  /** The account-data section as data (#438): when supplied, the page renders that section itself after the feedback position. */
   accountData?: ProfilePageAccountData;
+  /** The nutrition-goals section as data (#438): when supplied, the page renders that section itself at the before-feedback position. */
   nutritionGoals?: ProfilePageNutritionGoals;
+  /** The access-tokens section as data (#438): when supplied, the page renders that section itself at the before-feedback position. */
   accessTokens?: ProfilePageAccessTokens;
 };
 

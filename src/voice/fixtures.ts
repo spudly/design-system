@@ -90,6 +90,18 @@ export const fixtureVoice: Voice = {
     removeLabel: "Remove",
     removeStepLabel: (position: number) => `Remove step ${position}`,
   },
+  recipeTipsEditorView: {
+    label: "Tips",
+    emptyMessage: "No tips yet",
+    addLabel: "+ Add",
+    addTipLabel: "Add tip",
+  },
+  recipeTipRowView: {
+    placeholder: "Tip",
+    tipLabel: (position: number) => `Tip ${position}`,
+    removeLabel: "Remove",
+    removeTipLabel: (position: number) => `Remove tip ${position}`,
+  },
   accessTokensPanel: {
     title: "API access tokens",
     infoText:

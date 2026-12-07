@@ -28,10 +28,15 @@ import { useVoice } from "../../voice/index.js";
 export type ResetPasswordPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The controlled value of the new-password field. */
   password: string;
+  /** Reports each edit to the password field so the host can update `password`. */
   onPasswordChange: (value: string) => void;
+  /** Whether the password-reset submission is in flight; while true, the form shows its pending state. */
   loading?: boolean;
+  /** A host-reported failure message, rendered as the form's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Submits the new password. */
   onSubmit: () => void;
 };
 

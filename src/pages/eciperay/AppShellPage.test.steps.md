@@ -54,6 +54,16 @@ WithNoticeAction, WithConsentBanner, WithInstallBanner.
    at once — the install banner in flow at the top, the consent
    banner pinned to the bottom edge. Without banner data
    supplied, neither banner renders.
+7. Contextual header switch (#1069): ContextualHeaderDesktopWeb
+   (desktop web width, contextual + standard header data
+   supplied) — the standard brand/nav/actions header renders
+   and no slim bar appears. ContextualHeaderMobileWeb (phone
+   web width, same data) — the slim bar (back link + "Recipe"
+   title + share/favorite) renders instead. On native the slim
+   bar renders at any width. A page supplying a contextual
+   header with no brand data (ContextualHeader) shows the slim
+   bar at every width, and a page with no contextual header is
+   unchanged.
 
 **Run when:** `src/pages/eciperay/AppShellPage.tsx`,
 `src/pages/memorize/TabbedShellPage.tsx`, `src/widgets/layout/AppTopBar.tsx`,

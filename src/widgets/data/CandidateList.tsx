@@ -56,6 +56,92 @@ const LOADING_CANDIDATE_IDS = ["loading-1", "loading-2", "loading-3"] as const;
  * The list owns its heading rhythm and card treatment; its
  * separation from surrounding content is the parent stack's.
  */
+function SkeletonCandidateCard({
+  candidate,
+  isActivationPending,
+  onActivatePress,
+}: {
+  candidate: { id: string; label: string };
+  isActivationPending: boolean;
+  onActivatePress?: ((candidateId: string) => void) | undefined;
+}) {
+  return (
+    <Col
+      width="100%"
+      borderRadius="$radiusMd"
+      borderWidth={1}
+      borderColor="transparent"
+      backgroundColor="$primarySubtle"
+      p="m"
+    >
+      {/* The label block's 8px bottom inset composes as
+        a Spacer in a gapless Col (#746) — the card's own
+        gap can't own it without moving the card's
+        other separations. */}
+      <Col>
+        <TextSkeleton size="sm" lines={1} />
+        <Spacer y="s" />
+      </Col>
+      {onActivatePress ? (
+        <Col left>
+          <Button
+            variant="primary"
+            size="sm"
+            accessibilityLabel={`Activate ${candidate.label}`}
+            disabled={isActivationPending}
+            onPress={() => {
+              onActivatePress(candidate.id);
+            }}
+          >
+            Activate
+          </Button>
+        </Col>
+      ) : null}
+    </Col>
+  );
+}
+
+function CandidateCard({
+  candidate,
+  isActivationPending,
+  onActivatePress,
+}: {
+  candidate: CandidateListItem;
+  isActivationPending: boolean;
+  onActivatePress?: ((candidateId: string) => void) | undefined;
+}) {
+  return (
+    <Col
+      borderRadius="$radiusMd"
+      borderWidth={1}
+      borderColor={tokens.colors.terracotta.terracotta3}
+      backgroundColor="$primarySubtle"
+      p="m"
+    >
+      <Col>
+        <Text fontSize={tokens.typography.fontSize.sm} color={tokens.colors.gray.gray9}>
+          {candidate.label}
+        </Text>
+        <Spacer y="s" />
+      </Col>
+      {onActivatePress ? (
+        <Button
+          variant="primary"
+          size="sm"
+          alignSelf="flex-start"
+          accessibilityLabel={`Activate ${candidate.label}`}
+          disabled={isActivationPending}
+          onPress={() => {
+            onActivatePress(candidate.id);
+          }}
+        >
+          Activate
+        </Button>
+      ) : null}
+    </Col>
+  );
+}
+
 export function CandidateList({
   title,
   candidates,
@@ -72,39 +158,12 @@ export function CandidateList({
         <TextSkeleton size="sm" lines={1} />
         <LoadingScope active>
           {skeletonItems.map((candidate) => (
-            <Col
+            <SkeletonCandidateCard
               key={candidate.id}
-              width="100%"
-              borderRadius="$radiusMd"
-              borderWidth={1}
-              borderColor="transparent"
-              backgroundColor="$primarySubtle"
-              p="m"
-            >
-              {/* The label block's 8px bottom inset composes as
-                a Spacer in a gapless Col (#746) — the card's own
-                gap can't own it without moving the card's
-                other separations. */}
-              <Col>
-                <TextSkeleton size="sm" lines={1} />
-                <Spacer y="s" />
-              </Col>
-              {onActivatePress ? (
-                <Col left>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    accessibilityLabel={`Activate ${candidate.label}`}
-                    disabled={isActivationPending}
-                    onPress={() => {
-                      onActivatePress(candidate.id);
-                    }}
-                  >
-                    Activate
-                  </Button>
-                </Col>
-              ) : null}
-            </Col>
+              candidate={candidate}
+              isActivationPending={isActivationPending}
+              onActivatePress={onActivatePress}
+            />
           ))}
         </LoadingScope>
       </Col>
@@ -120,35 +179,12 @@ export function CandidateList({
         {title}
       </Text>
       {candidates.map((candidate) => (
-        <Col
+        <CandidateCard
           key={candidate.id}
-          borderRadius="$radiusMd"
-          borderWidth={1}
-          borderColor={tokens.colors.terracotta.terracotta3}
-          backgroundColor="$primarySubtle"
-          p="m"
-        >
-          <Col>
-            <Text fontSize={tokens.typography.fontSize.sm} color={tokens.colors.gray.gray9}>
-              {candidate.label}
-            </Text>
-            <Spacer y="s" />
-          </Col>
-          {onActivatePress ? (
-            <Button
-              variant="primary"
-              size="sm"
-              alignSelf="flex-start"
-              accessibilityLabel={`Activate ${candidate.label}`}
-              disabled={isActivationPending}
-              onPress={() => {
-                onActivatePress(candidate.id);
-              }}
-            >
-              Activate
-            </Button>
-          ) : null}
-        </Col>
+          candidate={candidate}
+          isActivationPending={isActivationPending}
+          onActivatePress={onActivatePress}
+        />
       ))}
     </Col>
   );

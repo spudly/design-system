@@ -16,15 +16,21 @@ type RecipeExportPickerViewItem = {
 export type RecipeExportPickerViewProps = {
   /** The search text; the host filters `items` by it. */
   search: string;
+  /** Called with the search text as the user edits it; the host filters `items` by it. */
   onSearchChange: (text: string) => void;
   /** Defaults to the voice object's recipeExportPickerView searchPlaceholder (#539). */
   searchPlaceholder?: string;
   /** The filtered items to offer for selection. */
   items: RecipeExportPickerViewItem[];
+  /** The ids of the items currently selected for export; drives each row's checked state and the toolbar's selection count. */
   selectedIds: string[];
+  /** Called with an item's id when its checkbox is toggled; the caller adds or removes it from `selectedIds`. */
   onToggle: (id: string) => void;
+  /** Called when Select all is pressed; the caller selects every currently filtered item. */
   onSelectAll: () => void;
+  /** Called when Clear selection is pressed; the caller empties `selectedIds`. */
   onClearSelection: () => void;
+  /** Disables the picker's selection controls and Export action, e.g. while the item list is unavailable. */
   disabled?: boolean;
   /** Loading state (#278): the list renders its skeleton rows
    * through the CheckboxSelectList, the bordered list frame's
@@ -40,7 +46,9 @@ export type RecipeExportPickerViewProps = {
   error?: string | null;
   /** Defaults to the voice object's recipeExportPickerView emptyMessage (#539). */
   emptyMessage?: string;
+  /** An export is in flight: the Export button disables and shows `exportPendingLabel`. */
   exporting?: boolean;
+  /** Called when the Export button is pressed; the host exports the recipes in `selectedIds`. */
   onExport: () => void;
   /** The host composes the label with its count ("Export selected (3)"). */
   exportLabel: string;

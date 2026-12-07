@@ -4,6 +4,7 @@ import { isWeb } from "tamagui";
 import { Col } from "./Col.js";
 
 export type FullScreenShellProps = {
+  /** The screen's content, filling the full-viewport region the shell provides. */
   children: ReactNode;
 };
 

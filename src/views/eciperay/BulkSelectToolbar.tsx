@@ -12,18 +12,27 @@ import { SearchField } from "../../widgets/form/SearchField.js";
 import { useVoice } from "../../voice/index.js";
 
 export type BulkSelectToolbarProps = {
+  /** Controlled value of the toolbar's search field; the caller filters its list by it. */
   search: string;
+  /** Called with the search text as the user edits the search field. */
   onSearchChange: (text: string) => void;
+  /** Placeholder for the search field. Defaults to the voice object's bulkSelectToolbar search placeholder. */
   searchPlaceholder?: string;
+  /** How many items are currently selected; drives the "N selected" count and disables Clear selection at zero. */
   selectedCount: number;
   /** How many items the current filter shows; Select all disables at zero. */
   filteredCount: number;
+  /** Disables the search field's companion actions and both selection buttons, e.g. while the list is unavailable. */
   disabled?: boolean;
   /** A bulk operation is in flight: controls disable as if `disabled`. */
   busy?: boolean;
+  /** Called when Select all is pressed; the caller adds every currently filtered item to the selection. */
   onSelectAll: () => void;
+  /** Called when Clear selection is pressed; the caller empties the selection. */
   onClearSelection: () => void;
+  /** Text for the select-all button. Defaults to the voice object's bulkSelectToolbar select-all label. */
   selectAllLabel?: string;
+  /** Text for the clear-selection button. Defaults to the voice object's bulkSelectToolbar clear-selection label. */
   clearSelectionLabel?: string;
 };
 

@@ -1,0 +1,106 @@
+import type { ReactNode } from "react";
+
+import { Button } from "../../widgets/actions/Button.js";
+import { FieldRow } from "../../widgets/form/FieldRow.js";
+import { TextField } from "../../widgets/form/TextField.js";
+import { useVoice } from "../../voice/index.js";
+
+/**
+ * One tip row's view-model: the host's stable row identity
+ * (`key`, which its form state keys on) and the tip's text.
+ * The tip's number is its position in the list, never data —
+ * it names the row's field and actions from the row's index.
+ */
+export type RecipeTipRow = {
+  key: string;
+  text: string;
+};
+
+export type RecipeTipRowViewProps = {
+  /** The row's view-model (the contract above). */
+  row: RecipeTipRow;
+  /** The row's position in its list: names the row's field
+   * and actions for assistive tech, through the voice
+   * object's recipeTipRowView formatters (#539). */
+  index: number;
+  /**
+   * The drag handle for this row — the same contract as the
+   * ingredient and instruction rows. Stephen's 2026-11-26
+   * boundary revision on #878: the design system owns the
+   * handle visual (DragHandleView's grip) and hosts keep
+   * drag behavior — no drag library enters the DS. The
+   * editor view passes the DS grip by default, or the
+   * host's own handle when the host binds one through its
+   * drag container (dnd-kit on web, DraggableFlatList on
+   * native). Omitted on a directly rendered row, the row
+   * renders without a handle.
+   */
+  dragHandle?: ReactNode;
+  /** Text-change intent: the row's key and the new text. The
+   * host folds it into its form state. */
+  onTextChange?: (rowKey: string, value: string) => void;
+  /** Remove intent: the row's key. Renders the remove action
+   * only when provided. */
+  onRemove?: (rowKey: string) => void;
+};
+
+/**
+ * RecipeTipRowView (#1056): one editable recipe tip as a
+ * view — the tip's text field beside its drag handle, with
+ * its remove action to the right of the field in the same
+ * row, composed from the DS fields so hosts no longer
+ * build the row from raw inputs. This is the ingredient /
+ * instruction row composition (Stephen, 2026-12-07: the
+ * remove button belongs to the right of the tip text
+ * field, never wrapped below it): the field grows to take
+ * the row's remaining width and the action sits beside it.
+ *
+ * The row is controlled and owns no state: the text crosses
+ * as the view-model, every edit reports the row's key, and
+ * reordering never enters the row — the host's drag
+ * container owns the gesture (Stephen, 2026-12-05: tips
+ * reorder by drag, the ingredient/instruction pattern; the
+ * move up / move down buttons were removed 2026-12-06
+ * because drag makes them redundant) and feeds the new
+ * order back in as a new rows array on the editor view.
+ * With no text-change intent bound, the field renders
+ * non-editable: a read-only rendering must not invite edits
+ * it cannot report.
+ */
+export function RecipeTipRowView({
+  row,
+  index,
+  dragHandle,
+  onTextChange,
+  onRemove,
+}: RecipeTipRowViewProps) {
+  const voice = useVoice();
+  const position = index + 1;
+  return (
+    <FieldRow>
+      {dragHandle ?? null}
+      <TextField
+        grow
+        accessibilityLabel={voice.recipeTipRowView.tipLabel(position)}
+        placeholder={voice.recipeTipRowView.placeholder}
+        readOnly={onTextChange === undefined}
+        value={row.text}
+        onChangeText={(value) => {
+          onTextChange?.(row.key, value);
+        }}
+      />
+      {onRemove ? (
+        <Button
+          variant="danger"
+          size="sm"
+          accessibilityLabel={voice.recipeTipRowView.removeTipLabel(position)}
+          onPress={() => {
+            onRemove(row.key);
+          }}
+        >
+          {voice.recipeTipRowView.removeLabel}
+        </Button>
+      ) : null}
+    </FieldRow>
+  );
+}

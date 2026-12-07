@@ -8,6 +8,7 @@ import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { ChunkErrorBoundary } from "./ChunkErrorBoundary.js";
 
 export type LazySlotProps = {
+  /** The lazy content the slot renders once loaded, wrapped in the Suspense fallback and chunk-error boundary. */
   children: ReactNode;
   /**
    * Recovery action for a failed chunk, forwarded to the boundary.

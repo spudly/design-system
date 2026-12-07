@@ -19,6 +19,15 @@ import { Text } from "../data/Text.js";
  */
 const StyledBrandAnchor = styled(Anchor, {
   name: "BrandLinkAnchor",
+  // The brand box is 48px tall and centers its content, so the
+  // mark/wordmark shares the header row's one vertical axis
+  // with the 48px nav items and icon buttons beside it (#1066
+  // review rounds: the logo read as misaligned against the
+  // icons while the brand carried 44px against the buttons'
+  // 48px).
+  minHeight: 48,
+  display: "flex",
+  alignItems: "center",
   color: "$primary",
   fontSize: tokens.typography.fontSize.lg,
   fontWeight: tokens.typography.fontWeight.semibold,
@@ -32,6 +41,7 @@ const StyledBrandAnchor = styled(Anchor, {
  */
 const StyledMarkedBrandAnchor = styled(Anchor, {
   name: "BrandLinkMarkedAnchor",
+  minHeight: 48,
   color: "$primary",
   fontSize: tokens.typography.fontSize.lg,
   fontWeight: tokens.typography.fontWeight.semibold,
@@ -53,7 +63,7 @@ const StyledMarkedBrandAnchor = styled(Anchor, {
  * over.
  */
 function MarkedBrandFrame(props: RowProps) {
-  return <Row position="relative" middle gap="s" {...props} />;
+  return <Row position="relative" middle gap="s" minHeight={48} {...props} />;
 }
 
 export type BrandLinkProps = {
@@ -92,6 +102,16 @@ export type BrandLinkProps = {
    * exactly as before, with no placeholder or empty slot.
    */
   mark?: BrandMarkName;
+  /**
+   * Hide the visible wordmark text, keeping the graphic mark
+   * (when one is named) as the link's visible content
+   * (#1066): the AppTopBar's mobile layout drops the wordmark
+   * to fit its single row. The link's accessible name stays
+   * the brand label either way. With no mark named there is
+   * nothing left visible, so callers set this only alongside
+   * a mark.
+   */
+  hideLabel?: boolean;
 };
 
 /**
@@ -121,7 +141,7 @@ export type BrandLinkProps = {
  * childless LinkOverlay stretched over it carries the href and
  * the link's one accessibility stop.
  */
-export function BrandLink({ label, href, mark }: BrandLinkProps) {
+export function BrandLink({ label, href, mark, hideLabel = false }: BrandLinkProps) {
   if (mark === undefined) {
     return (
       <StyledBrandAnchor
@@ -129,7 +149,7 @@ export function BrandLink({ label, href, mark }: BrandLinkProps) {
         href={href}
         cursor="web:pointer"
       >
-        {label}
+        {hideLabel ? null : label}
       </StyledBrandAnchor>
     );
   }
@@ -141,24 +161,26 @@ export function BrandLink({ label, href, mark }: BrandLinkProps) {
         cursor="web:pointer"
       >
         <BrandMark mark={mark} size={28} />
-        {label}
+        {hideLabel ? null : label}
       </StyledMarkedBrandAnchor>
     );
   }
   return (
     <MarkedBrandFrame>
       <BrandMark mark={mark} size={28} />
-      <Text
-        accessible={false}
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          color: "$primary",
-          fontSize: tokens.typography.fontSize.lg,
-          fontWeight: tokens.typography.fontWeight.semibold,
-        }}
-      >
-        {label}
-      </Text>
+      {hideLabel ? null : (
+        <Text
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            color: "$primary",
+            fontSize: tokens.typography.fontSize.lg,
+            fontWeight: tokens.typography.fontWeight.semibold,
+          }}
+        >
+          {label}
+        </Text>
+      )}
       <LinkOverlay href={href} accessibilityRole="link" accessibilityLabel={label} />
     </MarkedBrandFrame>
   );

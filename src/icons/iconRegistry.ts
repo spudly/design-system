@@ -14,7 +14,9 @@ import { MoreIcon } from "./MoreIcon.js";
 import { PrintIcon } from "./PrintIcon.js";
 import { ProfileIcon } from "./ProfileIcon.js";
 import { RecipesIcon } from "./RecipesIcon.js";
+import { SearchIcon } from "./SearchIcon.js";
 import { ShareIcon } from "./ShareIcon.js";
+import { SignOutIcon } from "./SignOutIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { SuccessIcon } from "./SuccessIcon.js";
 import { TagsIcon } from "./TagsIcon.js";
@@ -52,7 +54,9 @@ import { WarningIcon } from "./WarningIcon.js";
  * (DiscoveryCard's per-card actions, #791), plus "error", "info",
  * and "success" for Alert severity icons and EmptyState (#856),
  * plus "favorite" for the AppShellPage contextual header's
- * favorite action (#974).
+ * favorite action (#974), plus "search" for AppTopBar's
+ * collapsed mobile search trigger (#1066), plus "signOut"
+ * for the header sign-out action (#1066 review round).
  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export const iconNames = [
@@ -69,8 +73,10 @@ export const iconNames = [
   "print",
   "profile",
   "recipes",
+  "search",
   "share",
   "shared",
+  "signOut",
   "success",
   "tags",
   "warning",
@@ -94,8 +100,10 @@ export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = 
   print: PrintIcon,
   profile: ProfileIcon,
   recipes: RecipesIcon,
+  search: SearchIcon,
   share: ShareIcon,
   shared: SharedIcon,
+  signOut: SignOutIcon,
   success: SuccessIcon,
   tags: TagsIcon,
   warning: WarningIcon,

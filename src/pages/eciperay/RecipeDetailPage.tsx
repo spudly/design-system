@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- single cohesive page component (hero, ingredients, instructions, nutrition, and sharing sections driven by one recipe state); splitting it would scatter one page across files (#902 T4) */
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
@@ -20,18 +21,13 @@ import {
   type NutritionFactKind,
   type NutritionPanelData,
 } from "../../widgets/data/NutritionPanel.js";
-import { NumberStepper } from "../../widgets/form/NumberStepper.js";
+import { CircledStepButton, NumberStepper } from "../../widgets/form/NumberStepper.js";
 import { Col } from "../../widgets/layout/Col.js";
-import {
-  PresetValueSelector,
-  type PresetValueOption,
-} from "../../widgets/form/PresetValueSelector.js";
-import {
-  RatingsCard,
-  type RatingsCardCommunityRating,
-  type RatingsCardRatings,
-  type RatingsCardViewerRating,
-} from "../../widgets/data/RatingsCard.js";
+import type { PresetValueOption } from "../../widgets/form/PresetValueSelector.js";
+import { RatingStars, type RatingStarsSize } from "../../widgets/form/RatingStars.js";
+import { BottomSheet } from "../../widgets/overlays/BottomSheet.js";
+import { PositionedOverlay } from "../../widgets/overlays/PositionedOverlay.js";
+import { Row } from "../../widgets/layout/Row.js";
 import { ScrollRegion } from "../../widgets/layout/ScrollRegion.js";
 import { MainLandmark } from "../../widgets/layout/MainLandmark.js";
 import { ScrollShell } from "../../widgets/layout/ScrollShell.js";
@@ -88,9 +84,11 @@ import {
  * direction's in-image flow — hero, metadata pill, serif title,
  * description, Ingredients, Instructions, Start Cooking, tip
  * line — with everything else
- * (servings/scale controls, action rows, substitutions,
- * history, nutrition) below Start Cooking, each section
- * under its own heading. The page originally split the sections across
+ * (action rows, substitutions, history, nutrition) below
+ * Start Cooking, each section under its own heading. The
+ * servings/scale controls left the flow in #1067: a pill at
+ * the Ingredients heading opens them in a bottom sheet. The
+ * page originally split the sections across
  * a tab layout; #71 replaced the tabs with this single scrollable
  * page, so the per-tab view-models became section view-models and
  * the tab state (activeTab / onTabChange) left the contract.
@@ -126,11 +124,11 @@ import {
  * (#1013, Stephen's rescope 2026-12-04): the shared sections —
  * overview, ingredients, instructions — are single
  * implementations below (OverviewSection, IngredientsSection,
- * InstructionsSection, plus the shared servings/scale controls
+ * InstructionsSection, plus the shared servings badge + sheet
  * and substitutions block), and each form is that one
  * composition driven by its props: the variant differences
- * (the meta pill's parts, where the servings/scale controls
- * sit, the owner-only sections, the guest's tip lines last)
+ * (the meta pill's parts, the owner-only sections, the
+ * guest's tip lines last)
  * arrive as data and placement, never as a second copy of a
  * section. Parity between the forms is therefore structural —
  * a single implementation cannot drift against itself — which
@@ -164,16 +162,24 @@ import {
  * props' `recipeDeleteConfirmation`,
  * `cookLogDeleteConfirmation`, `restoreConfirmation`, and
  * `nutritionNotice` data props.
- * Ratings, by contrast, ARE view-modeled: the community rating is
- * display data, and the viewer's star input is a controlled input
- * (value in, change out, pending disables it) with the mutation
- * behind the callback — the same shape as RecipesPage's filters.
+ * Ratings (#1067) are view-modeled as two numbers plus press
+ * intents: ONE bare star row overlays the hero image (no
+ * pane, no text — the full-width ratings card this page used
+ * to compose is gone), showing the viewer's own rating when
+ * they have one and the community average otherwise, and its
+ * press is a host callback to open log-a-cook, where the
+ * rating is actually entered.
+ * Comments (#1067) render only when the recipe already has
+ * them, and carry no composer: writing one happens inside the
+ * host's log-a-cook flow, where rating and comment submit
+ * together.
  *
  * Ephemeral state stays inside the view's components, mirroring
  * the app components they replace: the instructions section's
  * active step lives in StepList (the app's InstructionsTab holds
- * it in useState), and the scale row's custom-value editing lives
- * in PresetValueSelector. Neither is business state.
+ * it in useState), the scale row's dynamic-factor state lives
+ * in ScaleSelector, and the servings sheet's open state
+ * lives in ServingsScaleSheet. None is business state.
  *
  * The #119 de-styling pass (this tranche) rebuilt the page as a
  * composition of design-system components — ScreenShell + Toolbar
@@ -217,14 +223,23 @@ import {
  * - The instructions section's steps render flat in the numeral
  *   presentation (#721 fidelity round): no active card wash at
  *   all — an orange numeral and period beside the body text.
- * - Stale-rating hints: the app renders an alert icon whose
- *   accessibility label is the hint; the view renders the hint as
- *   visible hint text. The copy moved verbatim from the app's
- *   client constants (STALE_*_RATING_HINT, now in RatingsCard).
+ * - Stale-rating hints left with the ratings card (#1067):
+ *   the hero overlay is bare stars with no text, so there is
+ *   no hint slot in the new treatment.
  * - The hero image frame's shape is the image's own aspect
  *   ratio (#721), measured and clamped inside Thumbnail's hero
  *   variant; the loading skeleton's hero bone holds the same
  *   fallback 4:3 shape.
+ * - A hero image the host is still producing (#1068) renders
+ *   as a skeleton bone in the hero slot while the overview's
+ *   `isImagePending` is set and no image URL has arrived: the
+ *   bone holds the HOST-supplied `imageAspectRatio` (the ratio
+ *   is the host's data — it follows whatever image source the
+ *   host uses, so no generation ratio is baked in here), or
+ *   the hero frame's existing fallback shape when the host
+ *   supplies none. The arrived image renders through
+ *   Thumbnail with the same supplied ratio, so skeleton and
+ *   image share one box and the swap shifts nothing.
  * No lineHeight is set anywhere in this file (the #162 rule).
  */
 
@@ -287,20 +302,58 @@ export type RecipeDetailPageLifecycle = {
   isTweakPending?: boolean;
 };
 
-// The ratings view-model lives with RatingsCard (the widget the
-// #119 pass extracted from this page's engagement stack); the
-// page's contract names are aliases, so existing consumers of
-// the page's types are untouched.
-export type RecipeDetailPageCommunityRating = RatingsCardCommunityRating;
-export type RecipeDetailPageViewerRating = RatingsCardViewerRating;
-export type RecipeDetailPageRatings = RatingsCardRatings;
+/**
+ * The ratings view-model (#1067): ONE star row overlaid on
+ * the hero image, bare stars with no pane and no text. The
+ * row shows the viewer's own rating when they have one, and
+ * the community average otherwise (Stephen's PR #1071
+ * comment, 2026-12-06: render only one rating). Both values
+ * are plain numbers (the host's averages / star counts); the
+ * page owns the star rendering.
+ * Omit the whole prop (or pass null) for no overlay.
+ */
+export type RecipeDetailPageRatings = {
+  /** Community average (0–5): rendered only when the viewer
+   * has no personal rating. */
+  communityRating?: number | null;
+  /** The viewer's own rating (0–5): rendered whenever present.
+   * When neither rating exists the row collapses to a single
+   * large gray star — the recipe cards' unrated affordance. */
+  personalRating?: number | null;
+  /** Community-row press (legacy intent): used only when no
+   * personal press intent is supplied. Omit for display-only. */
+  onCommunityRatingPress?: () => void;
+  /** Row press: the host opens its log-a-cook flow, where the
+   * rating is entered — whichever rating the row shows, its
+   * press prompts log-a-cook (Stephen, 2026-12-06). Omit for
+   * a display-only row. */
+  onPersonalRatingPress?: () => void;
+};
 
-// The sharing / comments view-models live with the views
-// (#438 Part 3); the page's contract names are aliases, as
-// with the ratings types above.
+// The sharing view-model lives with its view (#438 Part 3);
+// the page's contract names are aliases.
 export type RecipeDetailPageSharing = RecipeSharingViewProps;
 export type RecipeDetailPageSharingConsentSpan = RecipeSharingConsentSpan;
-export type RecipeDetailPageComments = RecipeCommentsViewProps;
+/**
+ * The comments view-model (#1067): the section renders ONLY
+ * when `comments` is non-empty, so the composer members of
+ * RecipeCommentsViewProps leave this contract — there is no
+ * standalone comment form on this page; writing a comment
+ * happens inside the host's log-a-cook flow, where rating and
+ * comment submit together. Editing and deleting an existing
+ * comment stay.
+ */
+export type RecipeDetailPageComments = Omit<
+  RecipeCommentsViewProps,
+  | "draft"
+  | "onDraftChange"
+  | "onPost"
+  | "isPostPending"
+  | "composerLabel"
+  | "composerPlaceholder"
+  | "postLabel"
+  | "emptyMessage"
+>;
 /** A confirmation-dialog view-model (ConfirmActionView's props). */
 export type RecipeDetailPageConfirmation = ConfirmActionViewProps;
 
@@ -322,6 +375,26 @@ export type RecipeDetailPageAttribution = {
 
 export type RecipeDetailPageOverviewProps = {
   imageUrl?: string | null;
+  /** Hero image still being produced by the host (#1068 — e.g.
+   * an auto-generated image for a recipe imported without
+   * one): while true and no `imageUrl` is present, the hero
+   * slot renders a loading skeleton in the hero box instead of
+   * rendering nothing. When the image arrives the host passes
+   * its `imageUrl` and clears this flag, and the image replaces
+   * the skeleton in the same box. Omit (or pass false) and no
+   * skeleton renders — the not-pending, no-image form renders
+   * exactly as before. */
+  isImagePending?: boolean;
+  /** The hero image's aspect ratio (width / height), supplied
+   * by the HOST (#1068): the ratio depends on the image source
+   * the host uses, so the design system carries no ratio of
+   * its own and never substitutes one. The pending skeleton
+   * holds a box at this ratio, and the arriving image's hero
+   * frame holds the same ratio, so the swap has zero layout
+   * shift. Omit it and the pending skeleton holds the hero
+   * frame's existing fallback shape, and an arrived image
+   * keeps Thumbnail's measured-ratio behavior (#721). */
+  imageAspectRatio?: number;
   title: string;
   description?: string | null;
   /** Source attribution (#945): a small line under the
@@ -388,9 +461,9 @@ export type RecipeDetailPageOverviewProps = {
    * provided. */
   tweakAiHref?: string;
   tags: RecipeDetailPageTag[];
-  /** Engagement ratings card; omit to hide it. */
+  /** Hero ratings overlay (#1067): the star rows over the hero
+   * image; omit (or pass null) for no overlay. */
   ratings?: RecipeDetailPageRatings | null;
-  onViewerRatingChange?: (stars: number | null) => void;
   /**
    * The sharing section as data (#438 Part 3): renders
    * RecipeSharingView after the lifecycle section and before
@@ -398,9 +471,10 @@ export type RecipeDetailPageOverviewProps = {
    */
   sharing?: RecipeDetailPageSharing | null;
   /**
-   * The comments section as data (#438 Part 3): renders
-   * RecipeCommentsView in the engagement stack, under the
-   * ratings card.
+   * The comments section as data (#438 Part 3, #1067): renders
+   * RecipeCommentsView in the details stack ONLY when it
+   * carries at least one comment — an empty list renders no
+   * section at all.
    */
   comments?: RecipeDetailPageComments | null;
 };
@@ -427,11 +501,10 @@ export type RecipeDetailPageIngredientsProps = {
   servings: number;
   onServingsChange: (servings: number) => void;
   /** Selected scale multiplier as a plain string: one of the
-   * presets ("0.5" | "1" | "2" | "3") or any other positive number
-   * the user typed into the custom scale field ("4", "2.5"); the
-   * option set below moved with the section. The app maps the
-   * value back to servings — the servings computation stays
-   * app-side. */
+   * presets ("0.5" | "1" | "2") or any other positive number
+   * the dynamic scale button carries ("4", "2.5"). The app maps
+   * the value back to servings — the servings computation
+   * stays app-side. */
   scaleValue: string;
   onScaleChange: (value: string) => void;
   ingredients: RecipeDetailPageIngredient[];
@@ -587,9 +660,9 @@ export type RecipeDetailPageOwnerReadyProps = {
 // Guest form (#757): the retired PublicRecipePage's ready contract,
 // absorbed as this page's second ready form. A guest — a signed-in
 // non-owner or a signed-out visitor — sees the public treatment:
-// the shared overview / ingredients / instructions panels, then
-// the engagement stack (ratings, comments) — and no CTA bar
-// (#974: removed altogether). No
+// the shared overview / ingredients / instructions panels, the
+// hero ratings overlay, and comments when present — and no CTA
+// bar (#974: removed altogether). No
 // account data in the view-model, no version picker, no
 // lifecycle/sharing/cook-history/nutrition sections. The section
 // shapes are this page's own (ingredients, instructions, ratings,
@@ -598,6 +671,13 @@ export type RecipeDetailPageOwnerReadyProps = {
 
 export type RecipeDetailPageGuestOverviewProps = {
   imageUrl?: string | null;
+  /** Hero image pending (#1068): same contract as the owner
+   * overview's `isImagePending` — while true and no `imageUrl`
+   * is present, the hero slot renders the loading skeleton. */
+  isImagePending?: boolean;
+  /** The hero image's host-supplied aspect ratio (#1068): same
+   * contract as the owner overview's `imageAspectRatio`. */
+  imageAspectRatio?: number;
   title: string;
   description?: string | null;
   /** Provenance attribution (#945): passed through to the
@@ -634,13 +714,12 @@ export type RecipeDetailPageGuestReadyProps = {
   overview: RecipeDetailPageGuestOverviewProps;
   ingredients: RecipeDetailPageIngredientsProps;
   instructions: RecipeDetailPageInstructionsProps;
-  /** Engagement block; omit (or pass null) to hide it. */
+  /** Hero ratings overlay (#1067); omit (or pass null) to hide it. */
   ratings?: RecipeDetailPageRatings | null;
-  onViewerRatingChange?: (stars: number | null) => void;
   /**
-   * The comments section as data (#130 T7): renders
-   * RecipeCommentsView in the engagement stack, under the
-   * ratings card.
+   * The comments section as data (#130 T7, #1067): renders
+   * RecipeCommentsView ONLY when it carries at least one
+   * comment — an empty list renders no section at all.
    */
   comments?: RecipeDetailPageComments | null;
 };
@@ -672,22 +751,47 @@ const SCALE_OPTIONS: PresetValueOption[] = [
   { value: "0.5", label: "½×" },
   { value: "1", label: "1×" },
   { value: "2", label: "2×" },
-  { value: "3", label: "3×" },
 ];
 
-// The scale selector's custom resting label (#73): beside the
-// presets, one more option that turns into a number input when
-// pressed, so any scale beyond the presets (4× and up, or a
-// fraction like 2.5×) is directly enterable. Once a custom value
-// applies, the option shows that value ("4×") selected instead of
-// this label.
-const CUSTOM_SCALE_LABEL = "Custom";
+const PRESET_SCALE_FACTORS = [0.5, 1, 2] as const;
 
-/** A scale value as the custom option shows it: the number without
- * trailing zeros ("2.50" → "2.5"); non-numeric values pass through. */
-function formatScaleValue(value: string): string {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? String(parsed) : value;
+const PRECOMPOSED_FRACTIONS: [number, string][] = [
+  [1 / 6, "⅙"],
+  [1 / 5, "⅕"],
+  [1 / 4, "¼"],
+  [1 / 3, "⅓"],
+  [3 / 8, "⅜"],
+  [2 / 5, "⅖"],
+  [1 / 2, "½"],
+  [3 / 5, "⅗"],
+  [5 / 8, "⅝"],
+  [2 / 3, "⅔"],
+  [3 / 4, "¾"],
+  [4 / 5, "⅘"],
+  [5 / 6, "⅚"],
+  [7 / 8, "⅞"],
+];
+
+/** A scale factor as the dynamic button shows it (Stephen's
+ * PR #1071 review, 2026-12-06): a whole factor plainly ("4×");
+ * a fractional one with a precomposed single-character
+ * fraction when one exists ("2½×"); otherwise a decimal
+ * rounded to the nearest tenth, prefixed "~" when that
+ * decimal is not exact ("~0.3×" for 11 of 32 servings). */
+function formatScaleFactor(factor: number): string {
+  if (!Number.isFinite(factor) || factor <= 0) return "1×";
+  const whole = Math.floor(factor);
+  const fraction = factor - whole;
+  if (fraction < 0.001) return `${whole}×`;
+  if (fraction > 0.999) return `${whole + 1}×`;
+  for (const [value, glyph] of PRECOMPOSED_FRACTIONS) {
+    if (Math.abs(fraction - value) < 0.001) {
+      return `${whole > 0 ? whole : ""}${glyph}×`;
+    }
+  }
+  const rounded = Math.round(factor * 10) / 10;
+  const exact = Math.abs(factor - rounded) < 0.001;
+  return `${exact ? "" : "~"}${rounded.toFixed(1)}×`;
 }
 
 const COOK_LOG_EMPTY_MESSAGE =
@@ -782,6 +886,46 @@ function RecipeWarningsAlert({
 }
 
 /**
+ * The hero ratings overlay (#1067): ONE bare star row the
+ * PositionedOverlay anchors INSIDE the hero image's top-right
+ * corner, close to the corner and fully contained — no pane,
+ * no text. The row shows the viewer's own rating at the
+ * large step when they have one, the community average at
+ * the small step when they do not, and collapses to a single
+ * large gray star when neither exists. The stars carry the
+ * dark outline so they read against the photo. The row is
+ * one press target when the host supplies a press intent —
+ * the personal intent first, since its press prompts
+ * log-a-cook whichever rating is showing (Stephen's PR #1071
+ * comment, 2026-12-06) — and a plain display row otherwise.
+ */
+function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
+  const voice = useVoice();
+  const { communityRating, personalRating, onCommunityRatingPress, onPersonalRatingPress } =
+    ratings;
+  const hasPersonal = personalRating !== null && personalRating !== undefined && personalRating > 0;
+  const hasCommunity =
+    communityRating !== null && communityRating !== undefined && communityRating > 0;
+  const shownRating = hasPersonal ? personalRating : hasCommunity ? communityRating : personalRating;
+  const shownSize: RatingStarsSize = hasPersonal || !hasCommunity ? "lg" : "sm";
+  const onPress = onPersonalRatingPress ?? onCommunityRatingPress;
+  const label = hasPersonal
+    ? voice.ratingsCard.yourRatingLabel
+    : voice.ratingsCard.communityRatingLabel;
+  return onPress ? (
+    <RatingStars
+      size={shownSize}
+      rating={shownRating}
+      outlined
+      accessibilityLabel={label}
+      onPress={onPress}
+    />
+  ) : (
+    <RatingStars size={shownSize} rating={shownRating} outlined collapseWhenUnrated />
+  );
+}
+
+/**
  * The overview header block — ONE implementation for both
  * forms (#1013): hero image, the metadata pill, the serif
  * display title, the description, and the attribution line
@@ -798,15 +942,21 @@ function RecipeWarningsAlert({
  */
 function OverviewSection({
   imageUrl,
+  isImagePending,
+  imageAspectRatio,
   title,
   description,
   attribution,
+  ratings,
   meta,
 }: {
   imageUrl: string | null | undefined;
+  isImagePending: boolean | undefined;
+  imageAspectRatio: number | undefined;
   title: string;
   description: string | null | undefined;
   attribution: RecipeDetailPageAttribution | null | undefined;
+  ratings: RecipeDetailPageRatings | null | undefined;
   meta:
     | {
         kind: "owner";
@@ -839,9 +989,34 @@ function OverviewSection({
             : undefined,
         ];
 
+  // The host-supplied hero aspect (#1068): a positive finite
+  // number is the host's declared ratio for this slot; anything
+  // else is unsupplied. The pending skeleton and the arrived
+  // image's frame both consume this one value, so the two
+  // states hold the identical box.
+  const hostAspect =
+    imageAspectRatio !== undefined && Number.isFinite(imageAspectRatio) && imageAspectRatio > 0
+      ? imageAspectRatio
+      : undefined;
+
   return (
     <Col gap="l">
-      {imageUrl ? <Thumbnail variant="hero" src={imageUrl} /> : null}
+      {imageUrl ? (
+        <PositionedOverlay overlay={ratings ? <HeroRatingsOverlay ratings={ratings} /> : null}>
+          <Thumbnail
+            variant="hero"
+            src={imageUrl}
+            {...(hostAspect === undefined ? {} : { aspectRatio: hostAspect })}
+          />
+        </PositionedOverlay>
+      ) : isImagePending ? (
+        // Pending hero (#1068): the skeleton bone occupies the
+        // hero box at the host-supplied ratio — or, with no
+        // ratio supplied, the hero frame's existing fallback
+        // shape (the same 4:3 the loading skeleton's hero bone
+        // and Thumbnail's unmeasured frame hold, #721).
+        <BoxSkeleton aspectRatio={hostAspect ?? 4 / 3} />
+      ) : null}
       <MetadataBadge parts={parts} />
       <Text variant="display">{title}</Text>
       {description ? <Text variant="body">{description}</Text> : null}
@@ -908,43 +1083,150 @@ function StartCookingPanel({ overview }: { overview: RecipeDetailPageOverviewPro
 }
 
 /**
- * The servings stepper and scale selector (#73) — ONE
- * implementation for both forms (#1013): one compact block, two
- * fixed rows, and every value directly enterable — stepping is
- * no longer the only way to reach a large batch. Servings is an
- * inline editable stepper (label beside the stepper, the value
- * a number input in a fixed-width box); Scale is the
- * PresetValueSelector — a single non-wrapping row of
- * equal-width preset buttons plus a Custom option that turns
- * into a number input when pressed and afterwards shows the
- * applied custom value selected (the selector owns that editing
- * state). Same props contract as before — the app wiring is
- * untouched. The forms differ only in placement, which the
- * compositions own: the owner form renders the controls in its
- * details panel below Start Cooking (#721); the guest form
- * renders them inside its ingredients section below the
- * ingredient rows (#974).
+ * The servings stepper and scale selector (#73) — the content
+ * of the servings & scale bottom sheet (#1067): the controls
+ * STACKED VERTICALLY, the servings row first (Feather circled
+ * −/+ icons around the editable numeric input — bold, with no
+ * background or border in that treatment — so a
+ * batch of any size is directly typeable), then the scale row
+ * (the page-local ScaleSelector: the ½×/1×/2× presets, the
+ * dynamic factor button, and the circled + increment).
+ * Changes
+ * report through the ingredients props as before, so ingredient
+ * quantities update live behind the sheet; directions text is
+ * never rewritten.
  */
 function ServingsScaleControls({ view }: { view: RecipeDetailPageIngredientsProps }) {
   return (
     <>
       <NumberStepper
         label="Servings"
-        layout="inline"
         value={view.servings}
         min={1}
         onChange={view.onServingsChange}
         editable
+        circledOutlineButtons
       />
-      <PresetValueSelector
-        label="Scale"
-        options={SCALE_OPTIONS}
-        value={view.scaleValue}
-        onChange={view.onScaleChange}
-        customLabel={CUSTOM_SCALE_LABEL}
-        customAccessibilityLabel="Custom scale"
-        formatCustomValue={(custom) => `${formatScaleValue(custom)}×`}
-      />
+      <ScaleSelector view={view} />
+    </>
+  );
+}
+
+/**
+ * The scale row (Stephen's PR #1071 review, 2026-12-06): the
+ * ½×/1×/2× presets, a DYNAMIC button, and a circled + button
+ * like the servings stepper's. There is no Custom option: the
+ * dynamic button replaces the old 3× preset — it shows the
+ * current factor and is selected whenever the factor is not
+ * exactly a preset (8 servings of a 4-serving recipe scaled
+ * to 32 shows "4×" selected); pressing it re-applies the
+ * factor it shows. The + button increments servings by the
+ * recipe's base amount, so the factor rises by one (the "4×"
+ * above becomes "5×"). The dynamic button's resting factor
+ * starts at 3× — the preset it replaces — and follows every
+ * non-preset factor the sheet sees. This composition is
+ * page-local: the shared PresetValueSelector keeps its
+ * preset-or-custom shape for its other consumers.
+ */
+function ScaleSelector({ view }: { view: RecipeDetailPageIngredientsProps }) {
+  const factor = Number(view.scaleValue);
+  const isPreset = PRESET_SCALE_FACTORS.some((preset) => Math.abs(factor - preset) < 0.0001);
+  const [restingFactor, setRestingFactor] = useState(3);
+  if (!isPreset && Number.isFinite(factor) && factor > 0 && Math.abs(factor - restingFactor) > 0.0001) {
+    setRestingFactor(factor);
+  }
+  const dynamicFactor = isPreset ? restingFactor : factor;
+  const baseServings =
+    Number.isFinite(factor) && factor > 0 ? Math.max(1, Math.round(view.servings / factor)) : view.servings;
+  return (
+    <Col gap="xs">
+      <Row middle gap="s">
+        <Row>
+          <Text
+            fontSize={tokens.typography.fontSize.sm}
+            fontWeight={tokens.typography.fontWeight.medium}
+            color={tokens.colors.gray.gray8}
+          >
+            Scale
+          </Text>
+        </Row>
+        <Row grow shrink gap="s" flexBasis={0}>
+          {SCALE_OPTIONS.map((option) => (
+            <Button
+              key={option.value}
+              variant="secondary"
+              size="sm"
+              grow
+              flexBasis={0}
+              flexShrink={1}
+              selected={Math.abs(factor - Number(option.value)) < 0.0001}
+              onPress={() => {
+                view.onScaleChange(option.value);
+              }}
+            >
+              {option.label}
+            </Button>
+          ))}
+          <Button
+            variant="secondary"
+            size="sm"
+            grow
+            flexBasis={0}
+            flexShrink={1}
+            selected={!isPreset}
+            accessibilityLabel={`Scale ${formatScaleFactor(dynamicFactor)}`}
+            onPress={() => {
+              view.onScaleChange(String(dynamicFactor));
+            }}
+          >
+            {formatScaleFactor(dynamicFactor)}
+          </Button>
+        </Row>
+        <CircledStepButton
+          direction="increase"
+          disabled={false}
+          accessibilityLabel="Increase scale"
+          onPress={() => {
+            view.onServingsChange(view.servings + baseServings);
+          }}
+        />
+      </Row>
+    </Col>
+  );
+}
+
+/**
+ * The servings badge and its bottom sheet (#1067) — ONE
+ * implementation for both forms: the page flow carries only
+ * the badge ("N servings", at the right of the Ingredients
+ * heading); pressing it opens the BottomSheet holding the
+ * servings / scale controls. The badge is the DS Badge in its
+ * pressable form (Stephen's PR #1071 review, 2026-12-05: the
+ * clickable servings control is a badge, not a Button — the
+ * DS has no separate ButtonBadge component; Badge's `onPress`
+ * form is its clickable form). The sheet's open state is
+ * ephemeral view state held here; the servings and scale
+ * values themselves stay host-owned through the ingredients
+ * props. The sheet carries no Done button (Stephen's PR
+ * #1071 review, 2026-12-06): the scrimmed overlay, a swipe
+ * down, or Escape dismisses it, returning focus to the badge.
+ */
+function ServingsScaleSheet({ view }: { view: RecipeDetailPageIngredientsProps }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Badge
+        tone="info"
+        accessibilityLabel={`Servings and scale, currently ${view.servings} servings`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      >
+        {`${view.servings} servings`}
+      </Badge>
+      <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
+        <ServingsScaleControls view={view} />
+      </BottomSheet>
     </>
   );
 }
@@ -977,10 +1259,10 @@ function SubstitutionsBlock({ view }: { view: RecipeDetailPageIngredientsProps }
 /**
  * Everything below Start Cooking (#721 fidelity round, Stephen's
  * ruling: anything not in the visual direction image moves below
- * the Start Cooking button): the servings stepper and scale pills, the
+ * the Start Cooking button): the
  * print/share/edit/delete and tweak action rows, the
  * substitutions panel, and the overview's remaining sections
- * (sharing, tags, ratings, comments) in their established order.
+ * (sharing, tags, comments) in their established order.
  */
 function DetailsPanel({
   overview,
@@ -999,8 +1281,6 @@ function DetailsPanel({
     onDeletePress,
     lifecycle,
     tags,
-    ratings,
-    onViewerRatingChange,
     sharing,
     comments: commentsData,
   } = overview;
@@ -1017,7 +1297,11 @@ function DetailsPanel({
   const showLifecycle = lifecycle?.isEditable;
   // The sections render from their data props (#438 Part 3).
   const sharingControls = sharing ? <RecipeSharingView {...sharing} /> : null;
-  const comments = commentsData ? <RecipeCommentsView {...commentsData} /> : null;
+  // Comments render only when the recipe has them (#1067).
+  const comments =
+    commentsData && commentsData.comments.length > 0 ? (
+      <RecipeCommentsView {...commentsData} />
+    ) : null;
   // The secondary action row renders only when at least one of
   // its actions applies — Start Cooking has its own panel now
   // (#721), so this row can legitimately be empty.
@@ -1031,10 +1315,6 @@ function DetailsPanel({
 
   return (
     <Col gap="l" p="l">
-      {/* The servings/scale controls (#73) render here for the
-          owner form — below Start Cooking, per #721 — through
-          the shared ServingsScaleControls (#1013). */}
-      <ServingsScaleControls view={view} />
       {hasSecondaryActions ? (
         <ButtonRow>
           {onPrintPress ? (
@@ -1092,9 +1372,6 @@ function DetailsPanel({
       <SubstitutionsBlock view={view} />
       {sharingControls}
       {tags.length > 0 ? <TagList tags={tags} /> : null}
-      {ratings ? (
-        <RatingsCard ratings={ratings} onViewerRatingChange={onViewerRatingChange} />
-      ) : null}
       {comments}
     </Col>
   );
@@ -1108,19 +1385,21 @@ function DetailsPanel({
  * The ingredients section — ONE implementation for both forms
  * (#1013): the pressable MarkableRow rows (missing marking,
  * optional note) and the missing-ingredients hint. The guest
- * form additionally renders the shared servings/scale controls
- * and substitutions block inside the section, below the rows
- * (#974 — `withControls`); the owner form renders those same
- * components in its details panel below Start Cooking (#721),
- * so the section takes no heading or padding — each form's
+ * form additionally renders the substitutions block inside
+ * the section, below the rows (#974 — `withSubstitutions`);
+ * the owner form renders it in its details panel below Start
+ * Cooking (#721). The servings/scale controls are NOT here
+ * (#1067): they live in the bottom sheet the Ingredients
+ * heading's pill opens (ServingsScaleSheet), in both forms.
+ * The section takes no heading or padding — each form's
  * composition supplies them.
  */
 function IngredientsSection({
   ingredients: view,
-  withControls = false,
+  withSubstitutions = false,
 }: {
   ingredients: RecipeDetailPageIngredientsProps;
-  withControls?: boolean;
+  withSubstitutions?: boolean;
 }) {
   const hasMissing = view.ingredients.some((ingredient) => ingredient.isMissing);
   return (
@@ -1142,9 +1421,8 @@ function IngredientsSection({
           />
         ))}
       </Col>
-      {withControls ? <ServingsScaleControls view={view} /> : null}
       {hasMissing ? <Text variant="hint">{MISSING_INGREDIENTS_HINT}</Text> : null}
-      {withControls ? <SubstitutionsBlock view={view} /> : null}
+      {withSubstitutions ? <SubstitutionsBlock view={view} /> : null}
     </Col>
   );
 }
@@ -1469,14 +1747,18 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
     // (#974 — ScrollShell's "page" measure replaces the 768px
     // legacy cap). The #974 reevaluation composition: NO CTA
     // card anywhere (Stephen removed it altogether), the tag
-    // row below the instructions (owner parity), the servings /
-    // scale controls below the ingredient rows (inside the
-    // shared ingredients section), the numeral instructions presentation,
+    // row below the instructions (owner parity), the numeral
+    // instructions presentation, the ratings as a hero overlay
+    // and the servings badge at the Ingredients heading (#1067),
     // and the cooking-tip lines last — so the first screen is
     // the photo, the meta pill, the title, and the first
     // ingredients, the visual direction's composition.
-    const { ratings, onViewerRatingChange, comments: commentsData } = props;
-    const comments = commentsData ? <RecipeCommentsView {...commentsData} /> : null;
+    const { ratings, comments: commentsData } = props;
+    // Comments render only when the recipe has them (#1067).
+    const comments =
+      commentsData && commentsData.comments.length > 0 ? (
+        <RecipeCommentsView {...commentsData} />
+      ) : null;
 
     return (
       <BigFooterShell footer={props.footer} scrollMode="content">
@@ -1484,9 +1766,12 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <ScrollShell measure="page">
             <OverviewSection
               imageUrl={props.overview.imageUrl}
+              isImagePending={props.overview.isImagePending}
+              imageAspectRatio={props.overview.imageAspectRatio}
               title={props.overview.title}
               description={props.overview.description}
               attribution={props.overview.attribution}
+              ratings={ratings}
               meta={{
                 kind: "guest",
                 servingsLabel: props.overview.servingsLabel,
@@ -1494,14 +1779,14 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
                 cookTimeLabel: props.overview.cookTimeLabel,
               }}
             />
-            <SectionHeading>Ingredients</SectionHeading>
-            <IngredientsSection ingredients={props.ingredients} withControls />
+            <Row middle between gap="m">
+              <SectionHeading>Ingredients</SectionHeading>
+              <ServingsScaleSheet view={props.ingredients} />
+            </Row>
+            <IngredientsSection ingredients={props.ingredients} withSubstitutions />
             <SectionHeading>Instructions</SectionHeading>
             <InstructionsSection instructions={props.instructions.instructions} />
             {props.overview.tags.length > 0 ? <TagList tags={props.overview.tags} /> : null}
-            {ratings ? (
-              <RatingsCard ratings={ratings} onViewerRatingChange={onViewerRatingChange} />
-            ) : null}
             {comments}
             {/* The guest form's tip lines render last (#974),
                 through the shared CookingTipLines (#1013). */}
@@ -1520,9 +1805,12 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
           <Col gap="l" p="l">
             <OverviewSection
               imageUrl={props.overview.imageUrl}
+              isImagePending={props.overview.isImagePending}
+              imageAspectRatio={props.overview.imageAspectRatio}
               title={props.overview.title}
               description={props.overview.description}
               attribution={props.overview.attribution}
+              ratings={props.overview.ratings}
               meta={{
                 kind: "owner",
                 servingsLabel: props.overview.servingsLabel,
@@ -1532,7 +1820,10 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
             />
           </Col>
           <Col gap="l" p="l">
-            <SectionHeading icon="list">Ingredients</SectionHeading>
+            <Row middle between gap="m">
+              <SectionHeading icon="list">Ingredients</SectionHeading>
+              <ServingsScaleSheet view={props.ingredients} />
+            </Row>
             <IngredientsSection ingredients={props.ingredients} />
           </Col>
           <Col gap="l" p="l">

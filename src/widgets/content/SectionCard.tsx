@@ -9,6 +9,7 @@ import { Text } from "../data/Text.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 export type SectionCardProps = CardProps & {
+  /** The section's heading, rendered in the card's header row. */
   title: string;
   /** Optional trailing element in the header row, e.g. an "Edit" button. */
   action?: ReactNode;

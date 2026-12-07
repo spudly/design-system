@@ -6,6 +6,7 @@ import {
 } from "./accessibility.js";
 
 export type LinkOverlayProps = TranslatableAccessibilityProps & {
+  /** Destination the overlay navigates to; the overlay stretches over its host row so the whole row acts as this one link. */
   href: string;
 };
 
