@@ -33,6 +33,10 @@ item in the pressable form renders a single gray star button.
    also renders the single gray star at the row's size (the
    hero's personal row); without it, step 2's five gray stars
    stand.
+6. With `outlined` (the Outlined story), each star renders as a
+   filled glyph with a visible dark stroke/outline and NO drop
+   shadow, and the row stays legible over both the light and
+   the dark background bands.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
 the pages that compose RatingStars (RecipesPage and HomePage through recipeRow), or a

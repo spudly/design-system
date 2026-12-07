@@ -1,3 +1,5 @@
+import { Svg, Text as SvgText } from "react-native-svg";
+
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
@@ -43,14 +45,39 @@ type RatingStarsBase = {
   outlined?: boolean | undefined;
 };
 
-/** The outlined glyph treatment: a zero-offset dark shadow
- * blurred around every edge of the glyph reads as a stroke —
- * the text-shadow form both targets render. */
-const OUTLINED_GLYPH_STYLE = {
-  textShadowColor: "rgba(0,0,0,0.9)",
-  textShadowOffset: { width: 0, height: 0 },
-  textShadowRadius: 3,
-} as const;
+/** The `outlined` glyph treatment (#1087): the ★ itself,
+ * drawn as SVG text with a real dark stroke — not a drop
+ * shadow — so the glyph's edge stays crisp and legible
+ * over light and dark photography alike, on web and
+ * native alike. The glyph stays a ★ character in the
+ * rendered output (an SVG path renders no character at
+ * all, which is what hid the outlined stars from the
+ * pages' rendered-output star counts — the RecipeDetail
+ * #1067 tests count ★ in the SSR HTML and saw 0 outlined
+ * stars when this glyph was a path). The baseline sits
+ * at 0.82 of the box so the glyph's ink, which hangs
+ * from the baseline, centers in the square SVG box the
+ * way the plain text glyph centers in its row. */
+function OutlinedStarGlyph({ size, fill }: { size: RatingStarsSize; fill: string }) {
+  const px = STAR_FONT_SIZES[size];
+  return (
+    <Svg width={px} height={px} aria-hidden>
+      <SvgText
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- react-native-svg geometry props position the element itself; the transform-prop replacement would change the rendered geometry
+        x={px / 2}
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- react-native-svg geometry props position the element itself; the transform-prop replacement would change the rendered geometry
+        y={px * 0.82}
+        fontSize={px}
+        fill={fill}
+        stroke={tokens.colors.gray.gray10}
+        strokeWidth={1.5}
+        textAnchor="middle"
+      >
+        ★
+      </SvgText>
+    </Svg>
+  );
+}
 
 export type RatingStarsProps =
   | (RatingStarsBase & { onPress?: undefined; accessibilityLabel?: string | undefined })
@@ -88,16 +115,10 @@ export function RatingStars(props: RatingStarsProps) {
     const unrated =
       props.rating === null || props.rating === undefined || props.rating <= 0;
     if (props.collapseWhenUnrated && unrated) {
-      return (
-        <Text
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: tokens.colors.gray.gray4,
-            ...(props.outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
+      return props.outlined ? (
+        <OutlinedStarGlyph size={size} fill={tokens.colors.gray.gray4} />
+      ) : (
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>★</Text>
       );
     }
     return <RatingStarRow rating={props.rating} size={size} outlined={props.outlined} />;
@@ -135,16 +156,10 @@ export function RatingStars(props: RatingStarsProps) {
     >
       {rating !== null && rating !== undefined && rating > 0 ? (
         <RatingStarRow rating={rating} size={size} outlined={outlined} />
+      ) : outlined ? (
+        <OutlinedStarGlyph size={size} fill={tokens.colors.gray.gray4} />
       ) : (
-        <Text
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: tokens.colors.gray.gray4,
-            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>★</Text>
       )}
     </Col>
   );
@@ -166,18 +181,25 @@ function RatingStarRow({
       : 0;
   return (
     <Row gap="xs" middle>
-      {STAR_STEPS.map((star) => (
-        <Text
-          key={star}
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
-            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
-      ))}
+      {STAR_STEPS.map((star) =>
+        outlined ? (
+          <OutlinedStarGlyph
+            key={star}
+            size={size}
+            fill={star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4}
+          />
+        ) : (
+          <Text
+            key={star}
+            style={{
+              fontSize: STAR_FONT_SIZES[size],
+              color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
+            }}
+          >
+            ★
+          </Text>
+        ),
+      )}
     </Row>
   );
 }
