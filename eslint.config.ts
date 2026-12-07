@@ -218,19 +218,14 @@ export default [
       "design-system/no-direct-stacks": "off",
     },
   },
-  {
-    // Story files are excluded from jsx-no-literals by file pattern
-    // (Stephen, 2026-12-07): the rule exists to force shipped UI copy
-    // through internationalization, and story copy is demo content,
-    // not shipped UI, so it does not flow through the i18n
-    // voice/catalog machinery this rule guards. Excluding by pattern
-    // here — not per-file eslint-disable comments or hoisting
-    // literals to constants — keeps every story file covered.
-    files: ["src/**/*.stories.tsx"],
-    rules: {
-      "jsx-no-literals/no-literals": "off",
-    },
-  },
+  // Story files are excluded from jsx-no-literals by file pattern
+  // (Stephen, 2026-12-07): the rule exists to force shipped UI copy
+  // through internationalization, and story copy is demo content,
+  // not shipped UI, so it does not flow through the i18n
+  // voice/catalog machinery this rule guards. Excluding by pattern
+  // here — not per-file eslint-disable comments or hoisting
+  // literals to constants — keeps every story file covered.
+  { files: ["src/**/*.stories.tsx"], rules: { "jsx-no-literals/no-literals": "off" } },
   {
     // The storybook host app's Babel/Metro configs are CommonJS in
     // .js files. The shared base's CommonJS overrides only cover
