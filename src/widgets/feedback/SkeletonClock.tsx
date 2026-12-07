@@ -225,6 +225,7 @@ export function setDefaultSkeletonClockFrozen(frozen: boolean): void {
 }
 
 export type SkeletonClockProps = {
+  /** The subtree whose skeleton bones pulse on this provider's clock; without a provider, bones share the synchronized default clock. */
   children?: ReactNode;
   /**
    * Freeze the pulse at a static mid-opacity. For deterministic
@@ -294,7 +295,9 @@ export type RadiusThemeReference =
 type RadiusThemeKey = RadiusThemeReference extends `$${infer K}` ? K : never;
 
 export type SkeletonBoneProps = {
+  /** Bone width in pixels, or a percentage string of its container. */
   width?: number | `${number}%`;
+  /** Bone height in pixels; omit it when `aspectRatio` sizes the bone instead. */
   height?: number;
   /** Aspect ratio (width / height) the bone holds instead of a
    * fixed height — for bones standing in for aspect-shaped media

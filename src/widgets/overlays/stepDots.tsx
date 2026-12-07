@@ -13,7 +13,9 @@ export function StepDots({
   steps,
   stepIndex,
 }: {
+  /** The step names, one dot per entry; only their count and order are rendered. */
   steps: readonly string[];
+  /** Zero-based index of the current step; its dot renders at full opacity and the rest dimmed. */
   stepIndex: number;
 }): ReactNode {
   return (

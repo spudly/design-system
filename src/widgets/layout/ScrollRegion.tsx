@@ -4,6 +4,7 @@ import { ScrollView, isWeb } from "tamagui";
 import { Col } from "./Col.js";
 
 export type ScrollRegionProps = {
+  /** The content that scrolls within this region while the surrounding layout stays fixed. */
   children: ReactNode;
 };
 

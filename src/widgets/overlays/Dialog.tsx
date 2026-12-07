@@ -36,10 +36,15 @@ const StyledContent = styled(TamaguiDialog.Content, {
 });
 
 export type DialogProps = {
+  /** Whether the dialog is currently shown. Controlled — pair with `onOpenChange`. */
   open: boolean;
+  /** Called with the next open state when the dialog asks to open or close (dismiss, action, or programmatic change). */
   onOpenChange: (open: boolean) => void;
+  /** The dialog's heading text; it is also the dialog's accessible name. */
   title: string;
+  /** Supporting text under the title explaining what the dialog is asking or confirming. */
   description?: string;
+  /** The dialog's body content, rendered between the description and the footer actions. */
   children: ReactNode;
   /** Optional footer row of buttons (the app composes these). */
   actions?: ReactNode;

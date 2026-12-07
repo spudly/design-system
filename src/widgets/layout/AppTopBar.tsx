@@ -359,6 +359,7 @@ export function ContextualTopBar({
   header,
   standard,
 }: {
+  /** The contextual header data — page title, back control, and any share/favorite actions — that this bar renders. */
   header: AppTopBarContextualHeader;
   standard?: AppTopBarProps | null;
 }) {

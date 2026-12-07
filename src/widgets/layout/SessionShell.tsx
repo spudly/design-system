@@ -15,6 +15,7 @@ export type SessionShellProps = {
    * single form.
    */
   scrollable?: boolean;
+  /** The session's content, laid out in the shell's column (and scrolled when `scrollable` is set). */
   children: ReactNode;
 };
 

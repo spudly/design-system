@@ -54,13 +54,17 @@ type AlertAction = {
 };
 
 export type AlertProps = Omit<ColProps, "children"> & {
+  /** The alert's severity treatment, which sets its icon and its fill, border, and text colors. */
   severity?: AlertSeverity;
   /** Plain-text message. Use `children` instead for rich content; children win when both are given. */
   message?: string;
+  /** Optional action buttons rendered under the message (e.g. Retry or Undo); each carries its own label and press handler. */
   actions?: AlertAction[];
   /** Renders the dismiss (×) button; requires `onDismiss`. */
   dismissible?: boolean;
+  /** Called when the dismiss (×) button is pressed; pair with `dismissible`, which renders the button. */
   onDismiss?: () => void;
+  /** Rich alert content, rendered instead of the plain-text `message` when both are given. */
   children?: ReactNode;
 };
 
