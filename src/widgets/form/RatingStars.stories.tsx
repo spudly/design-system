@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
+import { tokens } from "../../tokens/index.js";
+
 import { RatingStars } from "./RatingStars.js";
 
 const meta: Meta<typeof RatingStars> = {
@@ -24,6 +26,20 @@ export const Unrated: Story = {
   render: () => (
     <YStack>
       <RatingStars rating={null} />
+    </YStack>
+  ),
+};
+
+export const Outlined: Story = {
+  render: () => (
+    <YStack>
+      <YStack backgroundColor="$surfaceRaised" padding={tokens.spacing[2]}>
+        <RatingStars rating={4} size="lg" outlined />
+      </YStack>
+      <YStack backgroundColor={tokens.colors.gray.gray10} padding={tokens.spacing[2]}>
+        <RatingStars rating={4} size="lg" outlined />
+        <RatingStars rating={null} size="lg" outlined collapseWhenUnrated />
+      </YStack>
     </YStack>
   ),
 };

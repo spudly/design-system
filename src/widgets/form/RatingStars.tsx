@@ -1,3 +1,5 @@
+import { Polygon, Svg } from "react-native-svg";
+
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
@@ -43,14 +45,28 @@ type RatingStarsBase = {
   outlined?: boolean | undefined;
 };
 
-/** The outlined glyph treatment: a zero-offset dark shadow
- * blurred around every edge of the glyph reads as a stroke —
- * the text-shadow form both targets render. */
-const OUTLINED_GLYPH_STYLE = {
-  textShadowColor: "rgba(0,0,0,0.9)",
-  textShadowOffset: { width: 0, height: 0 },
-  textShadowRadius: 3,
-} as const;
+/** The Feather star outline (24×24 viewBox), drawn as a
+ * filled polygon with a dark stroke for the `outlined`
+ * treatment (#1087): a real stroke, not a drop shadow, so
+ * the glyph's edge stays crisp and legible over light and
+ * dark photography alike, on web and native alike. */
+const STAR_POINTS =
+  "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2";
+
+function OutlinedStarGlyph({ size, fill }: { size: RatingStarsSize; fill: string }) {
+  const px = STAR_FONT_SIZES[size];
+  return (
+    <Svg width={px} height={px} viewBox="0 0 24 24" aria-hidden>
+      <Polygon
+        points={STAR_POINTS}
+        fill={fill}
+        stroke={tokens.colors.gray.gray10}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
 
 export type RatingStarsProps =
   | (RatingStarsBase & { onPress?: undefined; accessibilityLabel?: string | undefined })
@@ -88,16 +104,10 @@ export function RatingStars(props: RatingStarsProps) {
     const unrated =
       props.rating === null || props.rating === undefined || props.rating <= 0;
     if (props.collapseWhenUnrated && unrated) {
-      return (
-        <Text
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: tokens.colors.gray.gray4,
-            ...(props.outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
+      return props.outlined ? (
+        <OutlinedStarGlyph size={size} fill={tokens.colors.gray.gray4} />
+      ) : (
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>★</Text>
       );
     }
     return <RatingStarRow rating={props.rating} size={size} outlined={props.outlined} />;
@@ -135,16 +145,10 @@ export function RatingStars(props: RatingStarsProps) {
     >
       {rating !== null && rating !== undefined && rating > 0 ? (
         <RatingStarRow rating={rating} size={size} outlined={outlined} />
+      ) : outlined ? (
+        <OutlinedStarGlyph size={size} fill={tokens.colors.gray.gray4} />
       ) : (
-        <Text
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: tokens.colors.gray.gray4,
-            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
+        <Text style={{ fontSize: STAR_FONT_SIZES[size], color: tokens.colors.gray.gray4 }}>★</Text>
       )}
     </Col>
   );
@@ -166,18 +170,25 @@ function RatingStarRow({
       : 0;
   return (
     <Row gap="xs" middle>
-      {STAR_STEPS.map((star) => (
-        <Text
-          key={star}
-          style={{
-            fontSize: STAR_FONT_SIZES[size],
-            color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
-            ...(outlined ? OUTLINED_GLYPH_STYLE : {}),
-          }}
-        >
-          ★
-        </Text>
-      ))}
+      {STAR_STEPS.map((star) =>
+        outlined ? (
+          <OutlinedStarGlyph
+            key={star}
+            size={size}
+            fill={star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4}
+          />
+        ) : (
+          <Text
+            key={star}
+            style={{
+              fontSize: STAR_FONT_SIZES[size],
+              color: star <= filled ? tokens.colors.warning.warning6 : tokens.colors.gray.gray4,
+            }}
+          >
+            ★
+          </Text>
+        ),
+      )}
     </Row>
   );
 }
