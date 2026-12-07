@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/widgets/layout, so the test-colocation rule's companion scan reports the LayoutComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in LayoutComposite.stories.tsx */
+/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/widgets/layout, so the test-colocation rule's companion scan reports the LayoutComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in LayoutComposite.stories.tsx */
 /* eslint-disable max-lines -- single cohesive layout component (brand, search, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
 import { useEffect, useRef, useState } from "react";
 import { Anchor, isWeb, styled, useTheme } from "tamagui";

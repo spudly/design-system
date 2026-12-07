@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/widgets/data, so the test-colocation rule's companion scan reports the DataComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in DataComposite.stories.tsx */
+/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/widgets/data, so the test-colocation rule's companion scan reports the DataComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in DataComposite.stories.tsx */
 import { Image as TamaguiImage, styled } from "tamagui";
 import type { GetProps } from "tamagui";
 

@@ -27,6 +27,10 @@ const designSystem = {
 export default [
   {
     ignores: [
+      // Manual-test descriptors are never linted (the shared
+      // config's *.test.* exemption glob would otherwise select
+      // them and hand their YAML frontmatter to the JS parser).
+      "**/*.test.steps.md",
       "**/dist/**",
       "**/test-dist/**",
       "**/node_modules/**",
@@ -225,7 +229,7 @@ export default [
   // voice/catalog machinery this rule guards. Excluding by pattern
   // here — not per-file eslint-disable comments or hoisting
   // literals to constants — keeps every story file covered.
-  { files: ["src/**/*.stories.tsx"], rules: { "jsx-no-literals/no-literals": "off" } },
+  { files: ["src/**/*.stories.tsx"], rules: { "spudly/no-literals": "off" } },
   {
     // The storybook host app's Babel/Metro configs are CommonJS in
     // .js files. The shared base's CommonJS overrides only cover

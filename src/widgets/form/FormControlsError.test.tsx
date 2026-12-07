@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- multi-control behavioral test: it pins the uniform error treatment of every form control in this directory together, so no single sibling control module is its subject; colocated in src/widgets/form with the controls it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/* eslint-disable spudly/exact-base-name -- multi-control behavioral test: it pins the uniform error treatment of every form control in this directory together, so no single sibling control module is its subject; colocated in src/widgets/form with the controls it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Behavioral tests for the uniform form-control error treatment
  * (#804): every form control renders its `error` through the
