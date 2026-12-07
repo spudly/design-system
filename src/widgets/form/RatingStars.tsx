@@ -1,4 +1,4 @@
-import { Path, Svg } from "react-native-svg";
+import { Svg, Text as SvgText } from "react-native-svg";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
@@ -45,25 +45,34 @@ type RatingStarsBase = {
   outlined?: boolean | undefined;
 };
 
-/** The Feather star outline (24×24 viewBox), drawn as a
- * filled path with a dark stroke for the `outlined`
- * treatment (#1087): a real stroke, not a drop shadow, so
- * the glyph's edge stays crisp and legible over light and
- * dark photography alike, on web and native alike. */
-const STAR_PATH =
-  "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
-
+/** The `outlined` glyph treatment (#1087): the ★ itself,
+ * drawn as SVG text with a real dark stroke — not a drop
+ * shadow — so the glyph's edge stays crisp and legible
+ * over light and dark photography alike, on web and
+ * native alike. The glyph stays a ★ character in the
+ * rendered output (an SVG path renders no character at
+ * all, which is what hid the outlined stars from the
+ * pages' rendered-output star counts — the RecipeDetail
+ * #1067 tests count ★ in the SSR HTML and saw 0 outlined
+ * stars when this glyph was a path). The baseline sits
+ * at 0.82 of the box so the glyph's ink, which hangs
+ * from the baseline, centers in the square SVG box the
+ * way the plain text glyph centers in its row. */
 function OutlinedStarGlyph({ size, fill }: { size: RatingStarsSize; fill: string }) {
   const px = STAR_FONT_SIZES[size];
   return (
-    <Svg width={px} height={px} viewBox="0 0 24 24" aria-hidden>
-      <Path
-        d={STAR_PATH}
+    <Svg width={px} height={px} aria-hidden>
+      <SvgText
+        x={px / 2}
+        y={px * 0.82}
+        fontSize={px}
         fill={fill}
         stroke={tokens.colors.gray.gray10}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
+        strokeWidth={1.5}
+        textAnchor="middle"
+      >
+        ★
+      </SvgText>
     </Svg>
   );
 }
