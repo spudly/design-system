@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { NutritionPanel, type NutritionFacts } from "./NutritionPanel.js";
+import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
 const meta: Meta<typeof NutritionPanel> = {
   title: "Widgets/Data Display/NutritionPanel",
@@ -40,7 +42,7 @@ const DISCLAIMER = "Estimates are per serving and may vary with substitutions.";
 
 export const Ready: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <NutritionPanel
         nutrition={{
           state: "ready",
@@ -49,50 +51,44 @@ export const Ready: Story = {
           onRefreshPress: () => { /* noop */ },
         }}
       />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <NutritionPanel nutrition={{ state: "loading" }} />
-    </YStack>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the label's shape/size (#278).
 function LoadingOverlayStory() {
   return (
-    <YStack position="relative" maxWidth={430}>
-      <NutritionPanel
-        nutrition={{
-          state: "ready",
-          facts: FULL_FACTS,
-          disclaimer: DISCLAIMER,
-          onRefreshPress: () => { /* noop */ },
-        }}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <NutritionPanel
-          nutrition={{
-            state: "ready",
-            facts: FULL_FACTS,
-            disclaimer: DISCLAIMER,
-            onRefreshPress: () => { /* noop */ },
-          }}
-          loading
-        />
-      </YStack>
-    </YStack>
+                  nutrition={{
+                    state: "ready",
+                    facts: FULL_FACTS,
+                    disclaimer: DISCLAIMER,
+                    onRefreshPress: () => { /* noop */ },
+                  }}
+                  loading
+                />
+      }
+    >
+      <NutritionPanel
+              nutrition={{
+                state: "ready",
+                facts: FULL_FACTS,
+                disclaimer: DISCLAIMER,
+                onRefreshPress: () => { /* noop */ },
+              }}
+            />
+    </SkeletonOverlayFrame>
   );
 }
 
@@ -102,18 +98,18 @@ export const LoadingOverlay: Story = {
 
 export const Unavailable: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <NutritionPanel nutrition={{ state: "unavailable", onEstimatePress: () => { /* noop */ } }} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const UnavailableRefreshing: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <NutritionPanel
         nutrition={{ state: "unavailable", isRefreshing: true, onEstimatePress: () => { /* noop */ } }}
       />
-    </YStack>
+    </Col>
   ),
 };

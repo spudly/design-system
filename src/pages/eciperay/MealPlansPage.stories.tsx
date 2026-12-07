@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
 
@@ -127,31 +127,25 @@ export const NoActions: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative" height="100%">
-      <MealPlansPage
-        footer={eciperayFooterFixture}
-        plans={planItems}
-        loading={false}
-        createHref="/meal-plans/new"
-        onPlanDelete={() => { /* noop */ }}
-      />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      height="100%"
+      overlay={
         <MealPlansPage
-          footer={eciperayFooterFixture}
-          plans={planItems}
-          loading
-          createHref="/meal-plans/new"
-          onPlanDelete={() => { /* noop */ }}
-        />
-      </View>
-    </View>
+                  footer={eciperayFooterFixture}
+                  plans={planItems}
+                  loading
+                  createHref="/meal-plans/new"
+                  onPlanDelete={() => { /* noop */ }}
+                />
+      }
+    >
+      <MealPlansPage
+              footer={eciperayFooterFixture}
+              plans={planItems}
+              loading={false}
+              createHref="/meal-plans/new"
+              onPlanDelete={() => { /* noop */ }}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

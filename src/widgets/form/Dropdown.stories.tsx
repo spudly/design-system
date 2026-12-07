@@ -1,13 +1,15 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View, XStack, YStack } from "tamagui";
+import { View } from "tamagui";
 
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { Dropdown, useDropdownClose } from "./Dropdown.js";
 import { DropdownButton } from "./DropdownButton.js";
@@ -50,7 +52,7 @@ function MenuRowShell({
     }
   };
   return (
-    <XStack
+    <Row
       {...platformAccessibilityProps({
         accessibilityRole: "button",
         accessibilityLabel: label,
@@ -59,15 +61,15 @@ function MenuRowShell({
       onKeyDown={handleKeyDown}
       tabIndex={0}
       cursor="web:pointer"
-      alignItems="center"
-      gap={tokens.spacing[2]}
+      middle
+      gap="s"
       minHeight={44}
-      paddingHorizontal={tokens.spacing[3]}
-      paddingVertical={tokens.spacing[2]}
+      px="m"
+      py="s"
       borderRadius={tokens.radii.md}
     >
       {children}
-    </XStack>
+    </Row>
   );
 }
 
@@ -99,20 +101,20 @@ function MenuRow({
 function RecipeActionsMenu() {
   const [lastAction, setLastAction] = useState("none yet");
   return (
-    <YStack gap={tokens.spacing[3]}>
+    <Col gap="m">
       <Dropdown
         accessibilityLabel="Recipe actions"
         trigger={<DropdownButton label="Recipe actions" />}
       >
-        <YStack>
+        <Col>
           <MenuRow icon="print" label="Print recipe" onAction={setLastAction} />
           <MenuRow icon="share" label="Share recipe" onAction={setLastAction} />
           <MenuRow label="Duplicate recipe" onAction={setLastAction} />
           <MenuRow label="Delete recipe" destructive onAction={setLastAction} />
-        </YStack>
+        </Col>
       </Dropdown>
       <Text variant="hint">Last action: {lastAction}</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -124,45 +126,45 @@ export const IconOnlyTrigger: Story = {
       accessibilityLabel="Account menu"
       trigger={<DropdownButton icon="profile" accessibilityLabel="Account menu" />}
     >
-      <YStack>
+      <Col>
         <MenuRow label="Profile" onAction={() => { /* noop */ }} />
         <MenuRow label="Sign out" onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };
 
 export const AlignEnd: Story = {
   render: () => (
-    <XStack justifyContent="flex-end">
+    <Row right>
       <Dropdown
         accessibilityLabel="Card actions"
         trigger={<DropdownButton label="Card actions" />}
         align="end"
       >
-        <YStack>
+        <Col>
           <MenuRow label="Open" onAction={() => { /* noop */ }} />
           <MenuRow label="Remove from board" destructive onAction={() => { /* noop */ }} />
-        </YStack>
+        </Col>
       </Dropdown>
-    </XStack>
+    </Row>
   ),
 };
 
 export const SideTop: Story = {
   render: () => (
-    <YStack paddingTop={160}>
+    <View paddingTop={160}>
       <Dropdown
         accessibilityLabel="Upward menu"
         trigger={<DropdownButton label="Opens upward" />}
         side="top"
       >
-        <YStack>
+        <Col>
           <MenuRow label="First row" onAction={() => { /* noop */ }} />
           <MenuRow label="Second row" onAction={() => { /* noop */ }} />
-        </YStack>
+        </Col>
       </Dropdown>
-    </YStack>
+    </View>
   ),
 };
 
@@ -173,11 +175,11 @@ export const InitiallyOpen: Story = {
       trigger={<DropdownButton label="Recipe actions" />}
       defaultOpen
     >
-      <YStack>
+      <Col>
         <MenuRow icon="print" label="Print recipe" onAction={() => { /* noop */ }} />
         <MenuRow icon="share" label="Share recipe" onAction={() => { /* noop */ }} />
         <MenuRow label="Delete recipe" destructive onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };
@@ -185,22 +187,22 @@ export const InitiallyOpen: Story = {
 function ControlledMenu() {
   const [open, setOpen] = useState(false);
   return (
-    <YStack gap={tokens.spacing[3]}>
+    <Col gap="m">
       <Dropdown
         accessibilityLabel="Controlled menu"
         trigger={<DropdownButton label="Controlled menu" />}
         open={open}
         onOpenChange={setOpen}
       >
-        <YStack>
+        <Col>
           <MenuRow label="Only row" onAction={() => { /* noop */ }} />
-        </YStack>
+        </Col>
       </Dropdown>
       <Text variant="hint">Menu is {open ? "open" : "closed"}</Text>
       <Button variant="secondary" size="sm" onPress={() => { setOpen(true); }}>
         Open from outside
       </Button>
-    </YStack>
+    </Col>
   );
 }
 
@@ -220,10 +222,10 @@ export const WidePanelShortButton: Story = {
       trigger={<DropdownButton label="More" />}
       defaultOpen
     >
-      <YStack>
+      <Col>
         <MenuRow label="Move this recipe to another collection" onAction={() => { /* noop */ }} />
         <MenuRow label="Remove from this week's meal plan" onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };
@@ -243,10 +245,10 @@ export const WideButtonShortPanel: Story = {
       trigger={<DropdownButton label="Recipe actions for this week" />}
       defaultOpen
     >
-      <YStack>
+      <Col>
         <MenuRow label="Open" onAction={() => { /* noop */ }} />
         <MenuRow label="Print" onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };
@@ -302,10 +304,10 @@ export const EqualWidthButtonAndPanel: Story = {
       trigger={<DropdownButton label="Add recipe to a collection" />}
       defaultOpen
     >
-      <YStack>
+      <Col>
         <MatchedWidthRow label="Add recipe to a collection" onAction={() => { /* noop */ }} />
         <MenuRow label="Print recipe" onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };
@@ -326,10 +328,10 @@ export const ButtonWiderThanPanel: Story = {
       trigger={<DropdownButton label="Recipe actions for this week's meal plan" />}
       defaultOpen
     >
-      <YStack>
+      <Col>
         <MenuRow label="Open" onAction={() => { /* noop */ }} />
         <MenuRow label="Print" onAction={() => { /* noop */ }} />
-      </YStack>
+      </Col>
     </Dropdown>
   ),
 };

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 
 import { FullBleed, PAGE_CONTENT_MAX_WIDTH, PageContentColumn } from "./PageContentColumn.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof PageContentColumn> = {
   title: "Widgets/Layout & Structure/PageContentColumn",
@@ -21,18 +21,18 @@ type Story = StoryObj<typeof PageContentColumn>;
  */
 export const CenteredColumn: Story = {
   render: () => (
-    <YStack width="100%" borderWidth={1} borderColor="$borderColor">
+    <Col width="100%" borderWidth={1} borderColor="$borderColor">
       <PageContentColumn>
-        <YStack backgroundColor="$surface" padding="$4" gap="$2">
+        <Col backgroundColor="$surface" p="l" gap="s">
           <Text variant="heading">Page content</Text>
           <Text>
             This block sits inside the centered {PAGE_CONTENT_MAX_WIDTH}px column: on a
             desktop-width canvas it stops at {PAGE_CONTENT_MAX_WIDTH}px and centers; the frame
             around it shows the space the column leaves on each side.
           </Text>
-        </YStack>
+        </Col>
       </PageContentColumn>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -44,18 +44,18 @@ export const CenteredColumn: Story = {
  */
 export const WithFullBleedBreakout: Story = {
   render: () => (
-    <YStack width="100%" borderWidth={1} borderColor="$borderColor">
+    <Col width="100%" borderWidth={1} borderColor="$borderColor">
       <PageContentColumn>
-        <YStack gap="$2">
+        <Col gap="s">
           <Text variant="heading">Inside the column</Text>
           <FullBleed>
-            <YStack backgroundColor="$primary" padding="$4">
+            <Col backgroundColor="$primary" p="l">
               <Text color="$onPrimary">Full-bleed band — this band breaks out of the column.</Text>
-            </YStack>
+            </Col>
           </FullBleed>
           <Text>Back inside the column, constrained and centered again.</Text>
-        </YStack>
+        </Col>
       </PageContentColumn>
-    </YStack>
+    </Col>
   ),
 };

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { AccountDataView } from "./AccountDataView.js";
 
@@ -46,24 +46,17 @@ export const Loading: Story = {
 export const LoadingOverlay: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <View position="relative">
-        <AccountDataView onExportData={() => { /* noop */ }} onDeleteAccount={() => { /* noop */ }} />
-        <View
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <AccountDataView
-            onExportData={() => { /* noop */ }}
-            onDeleteAccount={() => { /* noop */ }}
-            loading
-          />
-        </View>
-      </View>
+                      onExportData={() => { /* noop */ }}
+                      onDeleteAccount={() => { /* noop */ }}
+                      loading
+                    />
+        }
+      >
+        <AccountDataView onExportData={() => { /* noop */ }} onDeleteAccount={() => { /* noop */ }} />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   ),
 };

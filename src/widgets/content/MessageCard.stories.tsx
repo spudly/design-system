@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { MessageCard } from "./MessageCard.js";
 
@@ -8,9 +9,9 @@ const meta: Meta<typeof MessageCard> = {
   component: MessageCard,
   decorators: [
     (Story) => (
-      <YStack width={430} maxWidth="100%" height={640}>
+      <Col width={430} maxWidth="100%" height={640}>
         <Story />
-      </YStack>
+      </Col>
     ),
   ],
 };

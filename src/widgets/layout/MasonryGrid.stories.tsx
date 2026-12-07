@@ -1,8 +1,9 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
-import { View, YStack } from "tamagui";
+import { View } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { Card } from "./Card.js";
 import {
@@ -124,30 +125,24 @@ export const Loading: Story = gridStory(760, { loading: true });
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: (args) => (
-    <YStack position="relative" width={760}>
-      <MasonryGrid
-        {...layoutArgs(args)}
-        items={VARIED}
-        renderItem={renderDemoItem}
-        keyExtractor={(item: DemoItem) => item.id}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      width={760}
+      overlay={
         <MasonryGrid
-          {...layoutArgs(args)}
-          items={VARIED}
-          renderItem={renderDemoItem}
-          keyExtractor={(item: DemoItem) => item.id}
-          loading
-        />
-      </YStack>
-    </YStack>
+                  {...layoutArgs(args)}
+                  items={VARIED}
+                  renderItem={renderDemoItem}
+                  keyExtractor={(item: DemoItem) => item.id}
+                  loading
+                />
+      }
+    >
+      <MasonryGrid
+              {...layoutArgs(args)}
+              items={VARIED}
+              renderItem={renderDemoItem}
+              keyExtractor={(item: DemoItem) => item.id}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

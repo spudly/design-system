@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { RevertAction } from "../../views/eciperay/RevertAction.js";
+import { Col } from "../layout/Col.js";
 
 import { LabeledField } from "./LabeledField.js";
 import { TextAreaField } from "./TextAreaField.js";
@@ -17,7 +17,7 @@ type Story = StoryObj<typeof LabeledField>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <LabeledField label="Title" fieldId="title">
         <TextField
           id="title"
@@ -26,13 +26,13 @@ export const Default: Story = {
           onChangeText={() => { /* noop */ }}
         />
       </LabeledField>
-    </YStack>
+    </Col>
   ),
 };
 
 export const WithAction: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <LabeledField
         label="Title"
         fieldId="title"
@@ -46,13 +46,13 @@ export const WithAction: Story = {
           onChangeText={() => { /* noop */ }}
         />
       </LabeledField>
-    </YStack>
+    </Col>
   ),
 };
 
 export const WithError: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <LabeledField
         label="Description"
         fieldId="description"
@@ -66,6 +66,6 @@ export const WithError: Story = {
           onChangeText={() => { /* noop */ }}
         />
       </LabeledField>
-    </YStack>
+    </Col>
   ),
 };

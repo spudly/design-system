@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { MediaRow } from "./MediaRow.js";
 
@@ -13,7 +14,7 @@ type Story = StoryObj<typeof MediaRow>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <MediaRow href="/recipes/1" title="Weeknight Chili" subtitle="4 servings · 35 min" />
       <MediaRow
         href="/recipes/2"
@@ -27,6 +28,6 @@ export const Default: Story = {
         subtitle="4 servings · 40 min"
         warningLabel="Has recipe warnings"
       />
-    </YStack>
+    </Col>
   ),
 };

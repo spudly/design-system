@@ -1,11 +1,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
-
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import {
   RecipesPage,
@@ -379,19 +378,12 @@ export const OwnLoadMoreWhileDiscoveryError: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative">
-      <RecipesPageDemo />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      overlay={
         <RecipesPageDemo loadingOwn loadingDiscovery ownRecipes={[]} discoveryRecipes={[]} />
-      </View>
-    </View>
+      }
+    >
+      <RecipesPageDemo />
+    </SkeletonOverlayFrame>
   ),
 };

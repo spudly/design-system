@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { nutritionGoalsFixture } from "../../pages/shared/fixtures/nutritionGoalsFixture.js";
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { NutritionGoalsForm } from "./NutritionGoalsForm.js";
 
@@ -57,29 +57,22 @@ export const Loading: Story = {
 export const LoadingOverlay: Story = {
   render: () => (
     <StoryFrame variant="phone">
-      <YStack position="relative">
-        <NutritionGoalsForm
-          goals={nutritionGoalsFixture}
-          onChange={() => { /* noop */ }}
-          onSave={() => { /* noop */ }}
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <NutritionGoalsForm
-            goals={nutritionGoalsFixture}
-            onChange={() => { /* noop */ }}
-            onSave={() => { /* noop */ }}
-            loading
-          />
-        </YStack>
-      </YStack>
+                      goals={nutritionGoalsFixture}
+                      onChange={() => { /* noop */ }}
+                      onSave={() => { /* noop */ }}
+                      loading
+                    />
+        }
+      >
+        <NutritionGoalsForm
+                  goals={nutritionGoalsFixture}
+                  onChange={() => { /* noop */ }}
+                  onSave={() => { /* noop */ }}
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   ),
 };

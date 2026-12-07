@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Col } from "../layout/Col.js";
 
@@ -22,7 +21,7 @@ export const Default: Story = {
       setMarked((current) => ({ ...current, [id]: !current[id] }));
     };
     return (
-      <YStack maxWidth={430}>
+      <Col maxWidth={430}>
         <Col>
           <MarkableRow
             label="1 1/2 lb chicken thighs"
@@ -42,7 +41,7 @@ export const Default: Story = {
           />
           <MarkableRow label="Salt to taste" />
         </Col>
-      </YStack>
+      </Col>
     );
   },
 };

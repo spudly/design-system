@@ -1,12 +1,12 @@
 /* eslint-disable spudly/exact-base-name -- composite story (#711 pattern): the content widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
 import { eciperayFooterFixture } from "../../pages/shared/fixtures/eciperayFooterFixture.js";
 import { Button } from "../actions/Button.js";
 import { TextLink } from "../actions/TextLink.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { BigFooter } from "./BigFooter.js";
 import { CenteredText } from "./CenteredText.js";
@@ -48,7 +48,7 @@ const noop = () => { /* noop */ };
  * padding, radii, and subtitle rhythm compare directly. */
 function BrowsePageStory() {
   return (
-    <YStack maxWidth={430} gap={16}>
+    <Col maxWidth={430} gap="l">
       <SectionHeading icon="list">Fresh this week</SectionHeading>
       <DiscoveryCard
         title="Creamy Tuscan Garlic Chicken"
@@ -79,7 +79,7 @@ function BrowsePageStory() {
         actionLabel="Delete"
         onActionPress={noop}
       />
-    </YStack>
+    </Col>
   );
 }
 
@@ -92,7 +92,7 @@ export const BrowsePage: Story = {
  * transcript, a created-secret panel, and an overlay text panel. */
 function CardsAndPanelsStory() {
   return (
-    <YStack maxWidth={480} gap={16}>
+    <Col maxWidth={480} gap="l">
       <OptionCard
         title="Manual entry"
         description="Type or paste a recipe by hand"
@@ -138,10 +138,10 @@ function CardsAndPanelsStory() {
         doneLabel="Done"
         onDismiss={noop}
       />
-      <YStack backgroundColor={tokens.colors.gray.gray9} padding="$4">
+      <Col backgroundColor={tokens.colors.gray.gray9} p="l">
         <OverlayTextPanel heading="Panel heading" lines={["First line", "Second line"]} />
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   );
 }
 
@@ -154,7 +154,7 @@ export const CardsAndPanels: Story = {
  * the page. */
 export const EmptyAndClosing: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={16}>
+    <Col maxWidth={430} gap="l">
       <CenteredText muted>Your recipes, plans, and lists in one place.</CenteredText>
       <DashedPlaceholder>
         <Text variant="hint">Nothing here yet</Text>
@@ -164,6 +164,6 @@ export const EmptyAndClosing: Story = {
         <TextLink href="#/terms">Terms of Service</TextLink>
       </LegalSection>
       <BigFooter footer={eciperayFooterFixture} />
-    </YStack>
+    </Col>
   ),
 };

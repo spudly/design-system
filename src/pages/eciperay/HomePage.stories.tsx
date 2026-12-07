@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { homeFixture } from "../shared/fixtures/homeFixture.js";
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { storyImageWide } from "../../storyFixtures.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { HomePage } from "./HomePage.js";
 
@@ -116,35 +116,30 @@ export const Loading: Story = {
 
 function LoadingOverlayStory() {
   return (
-    <View width="100%" height="100%" position="relative">
-      <HomePage
-        footer={eciperayFooterFixture}
-        {...homeFixture}
-        onLogCookPress={noop}
-        browseHref="/recipes"
-        addHref="/recipes/new"
-        sharedWithMeHref="/shared-with-me"
-      />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      width="100%"
+      height="100%"
+      overlay={
         <HomePage
-          footer={eciperayFooterFixture}
-          {...homeFixture}
-          recipes={[]}
-          loading
-          browseHref="/recipes"
-          addHref="/recipes/new"
-          sharedWithMeHref="/shared-with-me"
-        />
-      </View>
-    </View>
+                  footer={eciperayFooterFixture}
+                  {...homeFixture}
+                  recipes={[]}
+                  loading
+                  browseHref="/recipes"
+                  addHref="/recipes/new"
+                  sharedWithMeHref="/shared-with-me"
+                />
+      }
+    >
+      <HomePage
+              footer={eciperayFooterFixture}
+              {...homeFixture}
+              onLogCookPress={noop}
+              browseHref="/recipes"
+              addHref="/recipes/new"
+              sharedWithMeHref="/shared-with-me"
+            />
+    </SkeletonOverlayFrame>
   );
 }
 

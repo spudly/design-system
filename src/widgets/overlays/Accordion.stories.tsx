@@ -1,9 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Accordion, type AccordionItem } from "./Accordion.js";
 
@@ -32,10 +31,10 @@ export const FirstOpen: Story = { render: () => <Accordion sections={faqSections
 function ControlledDemo() {
   const [openValue, setOpenValue] = useState<string | null>("how");
   return (
-    <YStack gap={tokens.spacing[3]}>
+    <Col gap="m">
       <Accordion sections={faqSections} openValue={openValue} onOpenValueChange={setOpenValue} />
       <Text variant="hint">Open section: {openValue ?? "none"}</Text>
-    </YStack>
+    </Col>
   );
 }
 

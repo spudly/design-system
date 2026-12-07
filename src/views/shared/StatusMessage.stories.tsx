@@ -1,10 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { Text } from "../../widgets/data/Text.js";
+import { Col } from "../../widgets/layout/Col.js";
 
 import { StatusMessage } from "./StatusMessage.js";
 
@@ -19,9 +18,9 @@ type Story = StoryObj<typeof StatusMessage>;
 /** A transient confirmation, announced politely when it appears. */
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={tokens.spacing[4]}>
+    <Col maxWidth={430} gap="l">
       <StatusMessage message="Recipe saved to your collection." />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -32,10 +31,10 @@ export const Default: Story = {
  */
 export const Empty: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={tokens.spacing[4]}>
+    <Col maxWidth={430} gap="l">
       <Text>No message right now — the live region is still mounted above this line.</Text>
       <StatusMessage message={null} />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -48,7 +47,7 @@ export const Transient: Story = {
   render: function TransientStory() {
     const [message, setMessage] = useState<string | null>(null);
     return (
-      <YStack maxWidth={430} gap={tokens.spacing[4]}>
+      <Col maxWidth={430} gap="l">
         <Button
           onPress={() => { setMessage((current) => (current === null ? "Added to this week's meal plan." : null)); }
           }
@@ -56,7 +55,7 @@ export const Transient: Story = {
           Toggle confirmation
         </Button>
         <StatusMessage message={message} />
-      </YStack>
+      </Col>
     );
   },
 };

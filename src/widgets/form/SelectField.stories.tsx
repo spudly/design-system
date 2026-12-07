@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { SelectField, type SelectOption } from "./SelectField.js";
 
@@ -28,9 +29,9 @@ function SelectDemo(props: React.ComponentProps<typeof SelectField>) {
   const { value: initialValue, onValueChange: _ignored, options, ...rest } = props;
   const [value, setValue] = useState(initialValue ?? "");
   return (
-    <YStack maxWidth={320}>
+    <Col maxWidth={320}>
       <SelectField {...rest} options={options} value={value} onValueChange={setValue} />
-    </YStack>
+    </Col>
   );
 }
 

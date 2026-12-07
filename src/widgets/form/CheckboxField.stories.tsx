@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 import { TextLink } from "../actions/TextLink.js";
+import { Col } from "../layout/Col.js";
 
 import { CheckboxField } from "./CheckboxField.js";
 
@@ -114,7 +114,7 @@ export const ListShape: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [checked, setChecked] = useState(false);
     return (
-      <YStack maxWidth={430}>
+      <Col maxWidth={430}>
         <CheckboxField
           label="Olive oil"
           detail="2 tbsp · optional"
@@ -123,14 +123,14 @@ export const ListShape: Story = {
           checked={checked}
           onCheckedChange={setChecked}
         />
-      </YStack>
+      </Col>
     );
   },
 };
 
 export const ListShapeChecked: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <CheckboxField
         label="Eggs"
         detail="1 dozen"
@@ -139,7 +139,7 @@ export const ListShapeChecked: Story = {
         checked
         onCheckedChange={() => { /* noop */ }}
       />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -148,7 +148,7 @@ export const ListShapeWrappedLabel: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [checked, setChecked] = useState(false);
     return (
-      <YStack maxWidth={260}>
+      <Col maxWidth={260}>
         <CheckboxField
           label="Extra virgin olive oil, cold pressed, for the dressing and the pan"
           detail="2 tbsp · optional"
@@ -157,7 +157,7 @@ export const ListShapeWrappedLabel: Story = {
           checked={checked}
           onCheckedChange={setChecked}
         />
-      </YStack>
+      </Col>
     );
   },
 };

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { TextActionCardRow } from "./TextActionCardRow.js";
 
@@ -13,9 +14,9 @@ type Story = StoryObj<typeof TextActionCardRow>;
 
 export const Default: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TextActionCardRow {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     title: "Taco night",
@@ -28,9 +29,9 @@ export const Default: Story = {
 
 export const TitleOnly: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TextActionCardRow {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     title: "Soup Sunday",

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { Toolbar } from "./Toolbar.js";
 import { VersionToolbar } from "./versionToolbar.js";
@@ -14,8 +15,8 @@ type Story = StoryObj<typeof Toolbar>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <VersionToolbar />
-    </YStack>
+    </Col>
   ),
 };

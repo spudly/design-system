@@ -1,11 +1,11 @@
 /* eslint-disable spudly/exact-base-name -- composite story (#711 pattern): the overlay widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { Accordion, type AccordionItem } from "./Accordion.js";
 import { Collapsible } from "./Collapsible.js";
@@ -64,9 +64,9 @@ export const Disclosure: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [isOpen, setOpen] = useState(true);
     return (
-      <YStack maxWidth={430} gap={20}>
+      <Col maxWidth={430} gap="xl">
         <Accordion sections={FAQ_SECTIONS} defaultOpenValue="what" />
-        <YStack gap={tokens.spacing[2]}>
+        <Col gap="s">
           <Button
             variant="secondary"
             alignSelf="flex-start"
@@ -79,7 +79,7 @@ export const Disclosure: Story = {
           <Collapsible isOpen={isOpen}>
             <Text>{CONTENT}</Text>
           </Collapsible>
-        </YStack>
+        </Col>
         <SearchHelpPopover
           label="Search syntax"
           title="Search syntax"
@@ -87,7 +87,7 @@ export const Disclosure: Story = {
           entries={SEARCH_ENTRIES}
           defaultOpen
         />
-      </YStack>
+      </Col>
     );
   },
 };
@@ -99,7 +99,7 @@ export const DialogOpen: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [open, setOpen] = useState(true);
     return (
-      <YStack height={360} maxWidth={480}>
+      <Col height={360} maxWidth={480}>
         <Dialog
           open={open}
           onOpenChange={setOpen}
@@ -121,7 +121,7 @@ export const DialogOpen: Story = {
           </Text>
         </Dialog>
         {open ? null : <Text variant="hint">Dialog closed — reload the story to reopen.</Text>}
-      </YStack>
+      </Col>
     );
   },
 };
@@ -132,8 +132,8 @@ function StepOverlayOpenStory() {
   // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
   const [stepIndex, setStepIndex] = useState(0);
   return (
-    <YStack maxWidth={430}>
-      <YStack height={420} position="relative">
+    <Col maxWidth={430}>
+      <Col height={420} position="relative">
         <StepOverlay
           title="Beef tacos"
           stepLabel={`Step ${stepIndex + 1} of ${STEPS.length}`}
@@ -141,7 +141,7 @@ function StepOverlayOpenStory() {
           onDone={() => { /* noop */ }}
         >
           <StepDots steps={STEPS} stepIndex={stepIndex} />
-          <XStack justifyContent="space-between" alignItems="center">
+          <Row between middle>
             <Button
               variant="secondary"
               size="sm"
@@ -158,10 +158,10 @@ function StepOverlayOpenStory() {
             >
               Next
             </Button>
-          </XStack>
+          </Row>
         </StepOverlay>
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   );
 }
 

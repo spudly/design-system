@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { PasswordField } from "./PasswordField.js";
 
@@ -21,7 +22,7 @@ type Story = StoryObj<typeof PasswordField>;
 function PasswordDemo({ defaultRevealed = false }: { defaultRevealed?: boolean }) {
   const [value, setValue] = useState("correct horse battery staple");
   return (
-    <YStack maxWidth={360}>
+    <Col maxWidth={360}>
       <PasswordField
         label="Password"
         placeholder="Enter your password"
@@ -32,7 +33,7 @@ function PasswordDemo({ defaultRevealed = false }: { defaultRevealed?: boolean }
         hidePasswordLabel="Hide password"
         defaultRevealed={defaultRevealed}
       />
-    </YStack>
+    </Col>
   );
 }
 
@@ -47,7 +48,7 @@ export const WithError: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [value, setValue] = useState("");
     return (
-      <YStack maxWidth={360}>
+      <Col maxWidth={360}>
         <PasswordField
           label="New password"
           placeholder="Choose a password"
@@ -58,7 +59,7 @@ export const WithError: Story = {
           showPasswordLabel="Show password"
           hidePasswordLabel="Hide password"
         />
-      </YStack>
+      </Col>
     );
   },
 };

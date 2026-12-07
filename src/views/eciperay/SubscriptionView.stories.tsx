@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { SubscriptionView } from "./SubscriptionView.js";
 
@@ -52,33 +52,26 @@ export const Loading: Story = {
 function LoadingOverlayStory() {
   return (
     <StoryFrame variant="panel">
-      <YStack position="relative">
-        <SubscriptionView
-          planLabel="Plus plan"
-          statusText="Your Plus plan is active and renews on Dec 1, 2026."
-          onManage={() => { /* noop */ }}
-          onRefresh={() => { /* noop */ }}
-          portalUrl="https://example.com/portal"
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <SubscriptionView
-            planLabel="Plus plan"
-            statusText="Your Plus plan is active and renews on Dec 1, 2026."
-            onManage={() => { /* noop */ }}
-            onRefresh={() => { /* noop */ }}
-            portalUrl="https://example.com/portal"
-            loading
-          />
-        </YStack>
-      </YStack>
+                      planLabel="Plus plan"
+                      statusText="Your Plus plan is active and renews on Dec 1, 2026."
+                      onManage={() => { /* noop */ }}
+                      onRefresh={() => { /* noop */ }}
+                      portalUrl="https://example.com/portal"
+                      loading
+                    />
+        }
+      >
+        <SubscriptionView
+                  planLabel="Plus plan"
+                  statusText="Your Plus plan is active and renews on Dec 1, 2026."
+                  onManage={() => { /* noop */ }}
+                  onRefresh={() => { /* noop */ }}
+                  portalUrl="https://example.com/portal"
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   );
 }

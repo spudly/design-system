@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../../widgets/layout/Col.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { RecipeOverviewPanel, type RecipeOverviewPanelProps } from "./RecipeOverviewPanel.js";
 
@@ -24,49 +26,44 @@ const panelProps: RecipeOverviewPanelProps = {
 
 export const Default: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <RecipeOverviewPanel {...panelProps} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <RecipeOverviewPanel {...panelProps} loading />
-    </YStack>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" width={640} maxWidth="100%">
-      <RecipeOverviewPanel {...panelProps} />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      width={640}
+      maxWidth="100%"
+      overlay={
         <RecipeOverviewPanel {...panelProps} loading />
-      </YStack>
-    </YStack>
+      }
+    >
+      <RecipeOverviewPanel {...panelProps} />
+    </SkeletonOverlayFrame>
   ),
 };
 
 export const Minimal: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <RecipeOverviewPanel
         title="Weeknight Tomato Pasta"
         statusTone="neutral"
         statusLabel="Idea"
         servingsLabel="2"
       />
-    </YStack>
+    </Col>
   ),
 };

@@ -1,7 +1,6 @@
 /* eslint-disable spudly/exact-base-name -- aggregate page-collection story (#44, docs/storybooks.md): composed overview demos spanning every Eciperay page, so no single sibling page module is its subject; each page additionally has its own colocated stories, and this file's VR snapshots are named from it */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { Badge } from "../../widgets/data/Badge.js";
 import { Button } from "../../widgets/actions/Button.js";
@@ -10,10 +9,11 @@ import { ChecklistRow } from "../../widgets/data/ChecklistRow.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { tokens } from "../../tokens/index.js";
 import { PageFrame } from "../../widgets/layout/PageFrame.js";
 import { mealPlanFixture } from "../shared/fixtures/mealPlanFixture.js";
 import { recipeDetailFixture } from "../shared/fixtures/recipeDetailFixture.js";
+import { Row } from "../../widgets/layout/Row.js";
+import { Col } from "../../widgets/layout/Col.js";
 
 /**
  * Full-page demo stories for Eciperay's core screens (#44), composed
@@ -49,15 +49,15 @@ function RecipeDetailDemo() {
       <TextLink onPress={() => { /* noop */ }}>Back to recipes</TextLink>
       <Text variant="heading">{recipeDetailFixture.title}</Text>
       <Text variant="hint">{recipeDetailFixture.meta}</Text>
-      <XStack gap={tokens.spacing[2]} flexWrap="wrap">
+      <Row gap="s" wrap>
         {recipeDetailFixture.tags.map((tag) => (
           <Badge key={tag} tone="info">
             {tag}
           </Badge>
         ))}
-      </XStack>
+      </Row>
       <SectionCard title="Ingredients">
-        <YStack>
+        <Col>
           {recipeDetailFixture.ingredients.map((ingredient, index) => (
             <ChecklistRow
               key={ingredient.label}
@@ -68,16 +68,16 @@ function RecipeDetailDemo() {
               }
             />
           ))}
-        </YStack>
+        </Col>
       </SectionCard>
       <SectionCard title="Steps">
-        <YStack gap={tokens.spacing[3]}>
+        <Col gap="m">
           {recipeDetailFixture.steps.map((step, index) => (
             <Text key={step} variant="body">
               {index + 1}. {step}
             </Text>
           ))}
-        </YStack>
+        </Col>
       </SectionCard>
       <Button>Start cooking</Button>
     </PageFrame>
@@ -91,21 +91,21 @@ export const MealPlans: Story = {
     <PageFrame>
       <Text variant="heading">Meal plans</Text>
       <Text variant="hint">{mealPlanFixture.weekLabel}</Text>
-      <YStack gap={tokens.spacing[3]}>
+      <Col gap="m">
         {mealPlanFixture.days.map((entry) => (
           <Card key={entry.day}>
-            <XStack justifyContent="space-between" alignItems="center" gap={tokens.spacing[3]}>
-              <YStack gap={tokens.spacing[1]} flex={1}>
+            <Row between middle gap="m">
+              <Col gap="xs" grow>
                 <Text variant="subheading">
                   {entry.day} · {entry.dateLabel}
                 </Text>
                 <Text variant="body">{entry.dish}</Text>
-              </YStack>
+              </Col>
               <Text variant="hint">{entry.meta}</Text>
-            </XStack>
+            </Row>
           </Card>
         ))}
-      </YStack>
+      </Col>
       <Button variant="secondary">New meal plan</Button>
     </PageFrame>
   ),

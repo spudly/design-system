@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { ButtonRow } from "../actions/ButtonRow.js";
 import { RevertAction } from "../../views/eciperay/RevertAction.js";
+import { Col } from "../layout/Col.js";
 
 import { LabeledGroup } from "./LabeledGroup.js";
 
@@ -30,7 +30,7 @@ function TagsDemo({ withAction = false }: { withAction?: boolean }) {
     );
   };
   return (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <LabeledGroup
         label="Tags"
         action={
@@ -55,7 +55,7 @@ function TagsDemo({ withAction = false }: { withAction?: boolean }) {
           ))}
         </ButtonRow>
       </LabeledGroup>
-    </YStack>
+    </Col>
   );
 }
 

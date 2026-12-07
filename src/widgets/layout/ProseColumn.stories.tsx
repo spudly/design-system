@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 
@@ -16,7 +15,7 @@ type Story = StoryObj<typeof ProseColumn>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={1024}>
+    <Col maxWidth={1024}>
       <ProseColumn>
         <Col gap="m">
           <Text variant="heading">Privacy Policy</Text>
@@ -27,6 +26,6 @@ export const Default: Story = {
           <Text>The account details you give us when you sign up.</Text>
         </Col>
       </ProseColumn>
-    </YStack>
+    </Col>
   ),
 };

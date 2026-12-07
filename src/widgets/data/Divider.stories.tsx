@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
+
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { Divider } from "./Divider.js";
 import { Text } from "./Text.js";
@@ -17,22 +19,22 @@ type Story = StoryObj<typeof Divider>;
 
 export const Horizontal: Story = {
   render: (args) => (
-    <YStack maxWidth={360}>
+    <Col maxWidth={360} gap="s">
       <Text variant="body">Psalm 23:1</Text>
-      <Divider {...args} style={{ marginTop: 8, marginBottom: 8 }} />
+      <Divider {...args} />
       <Text variant="body">Philippians 4:6–7</Text>
-    </YStack>
+    </Col>
   ),
 };
 
 export const Vertical: Story = {
   render: (args) => (
-    <XStack alignItems="center" gap={8} height={40}>
+    <Row middle gap="s" height={40}>
       <Text variant="body">30 min</Text>
       <Divider {...args} vertical />
       <Text variant="body">Medium</Text>
       <Divider {...args} vertical />
       <Text variant="body">4.8 stars</Text>
-    </XStack>
+    </Row>
   ),
 };

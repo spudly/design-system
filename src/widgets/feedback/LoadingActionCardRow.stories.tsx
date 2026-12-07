@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { Col } from "../layout/Col.js";
@@ -16,7 +15,7 @@ type Story = StoryObj<typeof LoadingActionCardRow>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <LoadingScope active>
         <Col gap="s">
           <LoadingActionCardRow accessibilityLabel="Delete meal">Delete</LoadingActionCardRow>
@@ -24,6 +23,6 @@ export const Default: Story = {
           <LoadingActionCardRow accessibilityLabel="Delete meal">Delete</LoadingActionCardRow>
         </Col>
       </LoadingScope>
-    </YStack>
+    </Col>
   ),
 };

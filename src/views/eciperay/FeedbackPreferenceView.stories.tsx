@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { FeedbackPreferenceView } from "./FeedbackPreferenceView.js";
 
@@ -82,31 +82,24 @@ export const Loading: Story = {
 export const LoadingOverlay: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <View position="relative">
-        <FeedbackPreferenceView
-          shortcutEnabled
-          consent={true}
-          consentStatusText="Analytics consent: Accepted"
-          {...actions}
-        />
-        <View
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <FeedbackPreferenceView
-            shortcutEnabled
-            consent={true}
-            consentStatusText="Analytics consent: Accepted"
-            {...actions}
-            loading
-          />
-        </View>
-      </View>
+                      shortcutEnabled
+                      consent={true}
+                      consentStatusText="Analytics consent: Accepted"
+                      {...actions}
+                      loading
+                    />
+        }
+      >
+        <FeedbackPreferenceView
+                  shortcutEnabled
+                  consent={true}
+                  consentStatusText="Analytics consent: Accepted"
+                  {...actions}
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   ),
 };

@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View, XStack, YStack } from "tamagui";
+import { View } from "tamagui";
+
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { BoxSkeleton } from "./BoxSkeleton.js";
 import { CircleSkeleton } from "./CircleSkeleton.js";
@@ -21,16 +24,16 @@ type Story = StoryObj<typeof SkeletonClock>;
  */
 function CardSkeleton() {
   return (
-    <YStack gap={12} width={300}>
-      <XStack gap={12} alignItems="center">
+    <Col gap="m" width={300}>
+      <Row gap="m" middle>
         <CircleSkeleton size={48} />
         <View flex={1}>
           <TextSkeleton lines={2} />
         </View>
-      </XStack>
+      </Row>
       <BoxSkeleton height={140} />
       <TextSkeleton lines={3} />
-    </YStack>
+    </Col>
   );
 }
 

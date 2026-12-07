@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { StepList } from "./StepList.js";
+import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
 const meta: Meta<typeof StepList> = {
   title: "Widgets/Data Display/StepList",
@@ -31,9 +33,9 @@ const steps = [
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <StepList steps={steps} />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -42,44 +44,39 @@ export const Numerals: Story = {
   // beside each step's body instead of the eyebrow label
   // (RecipeDetailPage's instructions).
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <StepList presentation="numeral" steps={steps} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <StepList
         steps={steps}
         loading
       />
-    </YStack>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the loaded cards' shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430} padding="$4">
-      <StepList
-        steps={steps}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      p="l"
+      overlay={
         <StepList
-        steps={steps}
-          loading
-        />
-      </YStack>
-    </YStack>
+                steps={steps}
+                  loading
+                />
+      }
+    >
+      <StepList
+              steps={steps}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

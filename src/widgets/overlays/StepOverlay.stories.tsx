@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { StepOverlay } from "./StepOverlay.js";
 import { StepDots } from "./stepDots.js";
@@ -46,8 +47,8 @@ function Demo({
   // and offers a reopen control below the frame.
   const [open, setOpen] = useState(true);
   return (
-    <YStack maxWidth={430}>
-      <YStack height={frameHeight} position="relative">
+    <Col maxWidth={430}>
+      <Col height={frameHeight} position="relative">
         {open ? (
           <StepOverlay
             title="Beef tacos"
@@ -59,7 +60,7 @@ function Demo({
             }}
           >
             <StepDots steps={steps} stepIndex={stepIndex} />
-            <XStack justifyContent="space-between" alignItems="center">
+            <Row between middle>
               <Button
                 variant="secondary"
                 disabled={stepIndex === 0}
@@ -77,15 +78,15 @@ function Demo({
               >
                 Next step
               </Button>
-            </XStack>
+            </Row>
           </StepOverlay>
         ) : null}
-      </YStack>
+      </Col>
       {/* The reopen control stays mounted while the overlay is
           open: it is the element that held focus when the overlay
           opened, so the shell's focus-restore-on-close can only
           return focus to it if it never unmounts. */}
-      <YStack paddingBlockStart="$3">
+      <Col paddingBlockStart="$3">
         <Button
           onPress={() => {
             setOpen(true);
@@ -93,13 +94,13 @@ function Demo({
         >
           Reopen the overlay
         </Button>
-      </YStack>
+      </Col>
       {donePresses > 0 ? (
         <Text variant="hint">
           Done activated ({donePresses}) — the host would exit the steps here.
         </Text>
       ) : null}
-    </YStack>
+    </Col>
   );
 }
 

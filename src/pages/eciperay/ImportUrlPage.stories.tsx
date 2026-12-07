@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { Text } from "../../widgets/data/Text.js";
+import { Col } from "../../widgets/layout/Col.js";
 
 import { ImportUrlPage } from "./ImportUrlPage.js";
 
@@ -39,7 +39,7 @@ function InteractiveDemo() {
   const [url, setUrl] = useState("https://example.com/recipes/mushroom-stroganoff");
   const [submitted, setSubmitted] = useState(0);
   return (
-    <YStack>
+    <Col>
       <ImportUrlPage
         footer={eciperayFooterFixture}
         url={url}
@@ -49,7 +49,7 @@ function InteractiveDemo() {
         }}
       />
       <Text>Submitted {submitted} times</Text>
-    </YStack>
+    </Col>
   );
 }
 

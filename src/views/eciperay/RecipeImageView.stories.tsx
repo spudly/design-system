@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { storyImageWide } from "../../storyFixtures.js";
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { RecipeImageView } from "./RecipeImageView.js";
 
@@ -119,33 +119,26 @@ export const Loading: Story = {
 function LoadingOverlayStory() {
   return (
     <StoryFrame variant="panel">
-      <YStack position="relative">
-        <RecipeImageView
-          imagePreviewUri={storyImageWide}
-          onPickImageRequest={noop}
-          onTakePhotoRequest={noop}
-          onGenerateImageRequest={noop}
-          onRemoveImage={noop}
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <RecipeImageView
-            imagePreviewUri={storyImageWide}
-            onPickImageRequest={noop}
-            onTakePhotoRequest={noop}
-            onGenerateImageRequest={noop}
-            onRemoveImage={noop}
-            loading
-          />
-        </YStack>
-      </YStack>
+                      imagePreviewUri={storyImageWide}
+                      onPickImageRequest={noop}
+                      onTakePhotoRequest={noop}
+                      onGenerateImageRequest={noop}
+                      onRemoveImage={noop}
+                      loading
+                    />
+        }
+      >
+        <RecipeImageView
+                  imagePreviewUri={storyImageWide}
+                  onPickImageRequest={noop}
+                  onTakePhotoRequest={noop}
+                  onGenerateImageRequest={noop}
+                  onRemoveImage={noop}
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   );
 }
