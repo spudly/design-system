@@ -47,10 +47,15 @@ export type NutritionGoalsValues = {
 };
 
 export type NutritionGoalsFormProps = {
+  /** The current nutrition-goal values for every goal field, as the host's form state carries them. */
   goals: NutritionGoalsValues;
+  /** Called with the whole updated goals object whenever any goal field changes (the host form-state contract). */
   onChange: (goals: NutritionGoalsValues) => void;
+  /** A save is in flight: the Save action disables while it runs. */
   saving?: boolean;
+  /** A save failure message, rendered as an error alert in the form; null/absent shows no alert. */
   error?: string | null;
+  /** Called when Save is pressed; the host persists the current `goals`. */
   onSave: () => void;
   /** Loading state (#278): the section title skeletonizes
    * through the SectionCard, each of the ten goal fields

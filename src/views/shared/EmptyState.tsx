@@ -6,9 +6,13 @@ import { Button } from "../../widgets/actions/Button.js";
 import { Text } from "../../widgets/data/Text.js";
 
 export type EmptyStateProps = {
+  /** The empty state's headline, naming what is missing. */
   title: string;
+  /** Optional supporting text under the title, explaining the empty state or what to do next. */
   body?: string;
+  /** Text for the empty state's action button; the button renders only when `onAction` is also provided. */
   actionLabel?: string;
+  /** Called when the action button is pressed (e.g. to create the first item or retry); omit it to render no action. */
   onAction?: () => void;
   /**
    * Link form of the action (#856): when the action navigates, the

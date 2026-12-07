@@ -5,12 +5,15 @@ import { useVoice } from "../../voice/index.js";
 export type ConsentBannerViewProps = {
   /** The message up to the policy link. */
   messageBeforeLink: string;
+  /** Text of the inline privacy-policy link inside the banner message (the link navigates to `linkHref`). */
   linkLabel: string;
   /** The privacy policy destination (#248: an href, not a callback). */
   linkHref: string;
   /** The message after the link ("" when the link ends the sentence). */
   messageAfterLink?: string;
+  /** Called when Accept is pressed; the host records the consent choice and dismisses the banner. */
   onAccept: () => void;
+  /** Called when Decline is pressed; the host records the declined choice and dismisses the banner. */
   onDecline: () => void;
   /** Defaults to the voice object's consentBannerView acceptLabel (#539). */
   acceptLabel?: string;

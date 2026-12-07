@@ -80,6 +80,7 @@ export type RecipeIngredientsPanelView = {
 };
 
 export type RecipeIngredientsPanelProps = {
+  /** The panel's whole view-model: servings and scale state with their change handlers, the ingredient rows, and the substitutions state the host fetches. */
   ingredients: RecipeIngredientsPanelView;
   /** Loading state (#278): the panel renders skeletons mirroring
    * its layout — the servings stepper and scale selector as
