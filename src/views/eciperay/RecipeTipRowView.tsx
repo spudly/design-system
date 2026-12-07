@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
 
 import { Button } from "../../widgets/actions/Button.js";
-import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
 import { FieldRow } from "../../widgets/form/FieldRow.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { Col } from "../../widgets/layout/Col.js";
 import { useVoice } from "../../voice/index.js";
 
 /**
@@ -48,13 +46,14 @@ export type RecipeTipRowViewProps = {
 
 /**
  * RecipeTipRowView (#1056): one editable recipe tip as a
- * view — the tip's text field beside its drag handle, over
- * its remove action, composed from the DS fields so hosts
- * no longer build the row from raw inputs. The remove
- * action sits under the field, not beside it: a labeled
- * action beside the field would squeeze a sentence-length
- * tip to a sliver of the row, so the field keeps the row's
- * remaining width and the action takes its own line.
+ * view — the tip's text field beside its drag handle, with
+ * its remove action to the right of the field in the same
+ * row, composed from the DS fields so hosts no longer
+ * build the row from raw inputs. This is the ingredient /
+ * instruction row composition (Stephen, 2026-12-07: the
+ * remove button belongs to the right of the tip text
+ * field, never wrapped below it): the field grows to take
+ * the row's remaining width and the action sits beside it.
  *
  * The row is controlled and owns no state: the text crosses
  * as the view-model, every edit reports the row's key, and
@@ -78,34 +77,30 @@ export function RecipeTipRowView({
   const voice = useVoice();
   const position = index + 1;
   return (
-    <Col gap="s">
-      <FieldRow>
-        {dragHandle ?? null}
-        <TextField
-          grow
-          accessibilityLabel={voice.recipeTipRowView.tipLabel(position)}
-          placeholder={voice.recipeTipRowView.placeholder}
-          readOnly={onTextChange === undefined}
-          value={row.text}
-          onChangeText={(value) => {
-            onTextChange?.(row.key, value);
-          }}
-        />
-      </FieldRow>
+    <FieldRow>
+      {dragHandle ?? null}
+      <TextField
+        grow
+        accessibilityLabel={voice.recipeTipRowView.tipLabel(position)}
+        placeholder={voice.recipeTipRowView.placeholder}
+        readOnly={onTextChange === undefined}
+        value={row.text}
+        onChangeText={(value) => {
+          onTextChange?.(row.key, value);
+        }}
+      />
       {onRemove ? (
-        <ButtonRow>
-          <Button
-            variant="danger"
-            size="sm"
-            accessibilityLabel={voice.recipeTipRowView.removeTipLabel(position)}
-            onPress={() => {
-              onRemove(row.key);
-            }}
-          >
-            {voice.recipeTipRowView.removeLabel}
-          </Button>
-        </ButtonRow>
+        <Button
+          variant="danger"
+          size="sm"
+          accessibilityLabel={voice.recipeTipRowView.removeTipLabel(position)}
+          onPress={() => {
+            onRemove(row.key);
+          }}
+        >
+          {voice.recipeTipRowView.removeLabel}
+        </Button>
       ) : null}
-    </Col>
+    </FieldRow>
   );
 }

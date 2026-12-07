@@ -16,8 +16,10 @@ release's changed components. The full index lives in
 Open in `Views/Eciperay/RecipeTipRowView`: Default; WithoutDragHandle; and Empty.
 
 1. Default: the tip's text renders in its field, with its drag
-   handle and Remove action. There are no Move up / Move down
-   buttons — reordering is by drag only.
+   handle beside it and its Remove action to the right of the
+   field in the same row — never wrapped below the field.
+   There are no Move up / Move down buttons — reordering is
+   by drag only.
 2. WithoutDragHandle: the field and Remove action render with
    no drag handle.
 3. Empty: the field renders empty with its "Tip" placeholder,

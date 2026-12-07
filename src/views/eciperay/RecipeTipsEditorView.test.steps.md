@@ -17,7 +17,8 @@ Open in `Views/Eciperay/RecipeTipsEditorView`: Default; Empty; SingleTip; and Wi
 
 1. Default: the "Tips" section label renders with the "+ Add"
    action in its label row; three tips render in order, each
-   with one text field, a drag grip, and a Remove action.
+   with one text field, a drag grip, and a Remove action to
+   the right of its field in the same row.
    There are no Move up / Move down buttons.
 2. Typing in a tip field updates only that tip; dragging a tip
    by its grip (in a host drag container) reorders it — its
