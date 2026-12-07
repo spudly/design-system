@@ -408,7 +408,7 @@ export function StepOverlay({
         backgroundColor={tokens.colors.gray.gray10}
         tabIndex={-1}
         onKeyDown={handleShellKeyDown}
-        {...dialogRoleProps}
+        {...(dialogRoleProps)}
         {...platformAccessibilityProps({ accessibilityLabel: title })}
       >
         <ScrollView
