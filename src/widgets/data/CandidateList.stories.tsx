@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { CandidateList } from "./CandidateList.js";
 import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
@@ -20,7 +21,7 @@ const CANDIDATES = [
 function listStory(extra?: { isActivationPending?: boolean; loading?: boolean; readOnly?: boolean }): Story {
   return {
     render: () => (
-      <YStack maxWidth={430} padding="$4">
+      <Col maxWidth={430} p="l">
         <CandidateList
           title="Ready to activate"
           candidates={extra?.readOnly || extra?.isActivationPending ? CANDIDATES.slice(0, 1) : CANDIDATES}
@@ -28,7 +29,7 @@ function listStory(extra?: { isActivationPending?: boolean; loading?: boolean; r
           {...(extra?.loading ? { loading: true } : {})}
           {...(extra?.readOnly ? {} : { onActivatePress: () => { /* noop */ } })}
         />
-      </YStack>
+      </Col>
     ),
   };
 }
@@ -45,6 +46,9 @@ export const Loading: Story = listStory({ loading: true });
 export const LoadingOverlay: Story = {
   render: () => (
     <SkeletonOverlayFrame
+      maxWidth={430}
+      p="l"
+      overlayPadded
       overlay={
         <CandidateList
           title="Ready to activate"

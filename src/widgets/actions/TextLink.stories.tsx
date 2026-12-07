@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { TextLink } from "./TextLink.js";
 
@@ -25,27 +25,27 @@ export const Default: Story = {
 
 export const InProse: Story = {
   render: () => (
-    <YStack maxWidth={420}>
+    <Col maxWidth={420}>
       <Text variant="body">
         By continuing you agree to the{" "}
         <TextLink onPress={() => { /* noop */ }}>Terms of Service</TextLink> and{" "}
         <TextLink onPress={() => { /* noop */ }}>Privacy Policy</TextLink>. Questions?{" "}
         <TextLink onPress={() => { /* noop */ }}>Contact support</TextLink>.
       </Text>
-    </YStack>
+    </Col>
   ),
 };
 
 export const InHintText: Story = {
   render: () => (
-    <YStack maxWidth={420}>
+    <Col maxWidth={420}>
       <Text variant="hint">
         Tokens let scripts act on your behalf.{" "}
         <TextLink onPress={() => { /* noop */ }} fontSize={14}>
           Learn how tokens work
         </TextLink>
       </Text>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -66,12 +66,12 @@ export const Muted: Story = {
 
 export const HrefInProse: Story = {
   render: () => (
-    <YStack maxWidth={420}>
+    <Col maxWidth={420}>
       <Text variant="body">
         By continuing you agree to the <TextLink href="/terms">Terms of Service</TextLink> and{" "}
         <TextLink href="/privacy">Privacy Policy</TextLink>. Questions?{" "}
         <TextLink href="/support">Contact support</TextLink>.
       </Text>
-    </YStack>
+    </Col>
   ),
 };

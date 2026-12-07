@@ -1,10 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Collapsible } from "./Collapsible.js";
 
@@ -38,7 +37,7 @@ export const Open: Story = {
 function InteractiveDemo() {
   const [isOpen, setOpen] = useState(false);
   return (
-    <YStack gap={tokens.spacing[2]}>
+    <Col gap="s">
       <Button
         variant="secondary"
         alignSelf="flex-start"
@@ -51,7 +50,7 @@ function InteractiveDemo() {
       <Collapsible isOpen={isOpen}>
         <Text>{CONTENT}</Text>
       </Collapsible>
-    </YStack>
+    </Col>
   );
 }
 

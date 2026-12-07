@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { PresetValueSelector } from "./PresetValueSelector.js";
 
@@ -31,7 +32,7 @@ function ScaleStory({
 }) {
   const [value, setValue] = useState(initialValue);
   return (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <PresetValueSelector
         label="Scale"
         options={SCALE_OPTIONS}
@@ -43,7 +44,7 @@ function ScaleStory({
         disabled={disabled}
         {...(error === undefined ? {} : { error })}
       />
-    </YStack>
+    </Col>
   );
 }
 

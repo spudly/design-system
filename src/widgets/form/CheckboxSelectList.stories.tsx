@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { CheckboxSelectList } from "./CheckboxSelectList.js";
 
@@ -47,20 +49,14 @@ export const Empty: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <CheckboxSelectList items={ITEMS} selectedIds={["a"]} onToggle={() => { /* noop */ }} />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <CheckboxSelectList items={ITEMS} selectedIds={["a"]} onToggle={() => { /* noop */ }} loading />
-      </YStack>
-    </YStack>
+      }
+    >
+      <CheckboxSelectList items={ITEMS} selectedIds={["a"]} onToggle={() => { /* noop */ }} />
+    </SkeletonOverlayFrame>
   ),
 };
 

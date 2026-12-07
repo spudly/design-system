@@ -1,12 +1,12 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
 import { tagsFixture } from "../shared/fixtures/tagsFixture.js";
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
 import { adminTagsNavFixture } from "../shared/fixtures/adminTagsNavFixture.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { TagsPage, type TagsPageTag } from "./TagsPage.js";
 
@@ -170,24 +170,26 @@ export const Loading: Story = { render: () => <TagsPage {...staticTagsProps} tag
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative" height="100%">
-      <TagsPage
-        {...staticTagsProps}
-        tags={tagsFixture.tags}
-        name=""
-        color={tagsFixture.colorOptions[0] ?? "indigo"}
-        onStartEdit={noop}
-      />
-      <View position="absolute" top={0} left={0} right={0} bottom={0} opacity={0.45} pointerEvents="none">
+    <SkeletonOverlayFrame
+      height="100%"
+      overlay={
         <TagsPage
-          {...staticTagsProps}
-          tags={tagsFixture.tags}
-          loading
-          name=""
-          color={tagsFixture.colorOptions[0] ?? "indigo"}
-          onStartEdit={noop}
-        />
-      </View>
-    </View>
+                  {...staticTagsProps}
+                  tags={tagsFixture.tags}
+                  loading
+                  name=""
+                  color={tagsFixture.colorOptions[0] ?? "indigo"}
+                  onStartEdit={noop}
+                />
+      }
+    >
+      <TagsPage
+              {...staticTagsProps}
+              tags={tagsFixture.tags}
+              name=""
+              color={tagsFixture.colorOptions[0] ?? "indigo"}
+              onStartEdit={noop}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

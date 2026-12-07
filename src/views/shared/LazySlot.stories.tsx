@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../../widgets/data/Text.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { LazySlot } from "./LazySlot.js";
 
@@ -44,24 +44,17 @@ export const Loading: Story = {
 // expecting a bone-for-line match.
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative">
-      <LazySlot>
-        <Text>This section loaded successfully.</Text>
-      </LazySlot>
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      overlay={
         <LazySlot>
-          <PendingChild />
-        </LazySlot>
-      </YStack>
-    </YStack>
+                  <PendingChild />
+                </LazySlot>
+      }
+    >
+      <LazySlot>
+              <Text>This section loaded successfully.</Text>
+            </LazySlot>
+    </SkeletonOverlayFrame>
   ),
 };
 

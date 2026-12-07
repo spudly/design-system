@@ -1,8 +1,8 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useRef, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
+import { Col } from "../../widgets/layout/Col.js";
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
 import { recipeTipStoryRows } from "../../views/eciperay/recipeListStory.js";
@@ -11,6 +11,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
 
@@ -309,20 +310,14 @@ export const LoadingTags: Story = {
 // The overlay verifies the tag-pill skeletons reproduce the loaded tag row's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative" height="100%">
-      <FormHarness submitLabel="Create Recipe" />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      height="100%"
+      overlay={
         <FormHarness submitLabel="Create Recipe" loadingTags />
-      </View>
-    </View>
+      }
+    >
+      <FormHarness submitLabel="Create Recipe" />
+    </SkeletonOverlayFrame>
   ),
 };
 
@@ -330,8 +325,8 @@ export const LoadingOverlay: Story = {
  * title field, and the add-heading actions beside add. */
 export const Sectioned: Story = {
   render: () => (
-    <View width={430} height={844}>
+    <Col width={430} height={844}>
       <FormHarness submitLabel="Create Recipe" sectioned />
-    </View>
+    </Col>
   ),
 };

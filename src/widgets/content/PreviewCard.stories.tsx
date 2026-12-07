@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { PreviewCard } from "./PreviewCard.js";
 
@@ -51,33 +51,27 @@ export const Loading: Story = {
 // the card's 3-line skeleton.
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <PreviewCard title="Your recipe" actions={<Button variant="primary">Looks good</Button>}>
-        <Text>
-          Tuscan Chicken — 4 servings, 15 min prep, 30 min cook. A creamy garlic sauce with
-          sun-dried tomatoes, spinach, and parmesan.
-        </Text>
-      </PreviewCard>
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <PreviewCard
-          title="Your recipe"
-          actions={<Button variant="primary">Looks good</Button>}
-          loading
-        >
-          <Text>
-            Tuscan Chicken — 4 servings, 15 min prep, 30 min cook. A creamy garlic sauce with
-            sun-dried tomatoes, spinach, and parmesan.
-          </Text>
-        </PreviewCard>
-      </YStack>
-    </YStack>
+                  title="Your recipe"
+                  actions={<Button variant="primary">Looks good</Button>}
+                  loading
+                >
+                  <Text>
+                    Tuscan Chicken — 4 servings, 15 min prep, 30 min cook. A creamy garlic sauce with
+                    sun-dried tomatoes, spinach, and parmesan.
+                  </Text>
+                </PreviewCard>
+      }
+    >
+      <PreviewCard title="Your recipe" actions={<Button variant="primary">Looks good</Button>}>
+              <Text>
+                Tuscan Chicken — 4 servings, 15 min prep, 30 min cook. A creamy garlic sauce with
+                sun-dried tomatoes, spinach, and parmesan.
+              </Text>
+            </PreviewCard>
+    </SkeletonOverlayFrame>
   ),
 };

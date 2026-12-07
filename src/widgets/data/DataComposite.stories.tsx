@@ -2,10 +2,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { storyImageSquare } from "../../storyFixtures.js";
 import { Col } from "../layout/Col.js";
+import { Row } from "../layout/Row.js";
 
 import { Avatar } from "./Avatar.js";
 import { Badge } from "./Badge.js";
@@ -123,14 +123,14 @@ function MarkableDemo() {
  * where row height, padding, and separator drift shows. */
 export const RowFamily: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={16}>
+    <Col maxWidth={430} gap="l">
       <Col>
         <ListItem title="Garlic cream chicken" subtitle="Serves 4 · 2,150 cal" onPress={noop} />
         <ListItem prefix="Meal · " title="Taco Tuesday" subtitle="Serves 4" onPress={noop} />
         <ListItem title="Archived recipe" subtitle="Unavailable" isDisabled onPress={noop} />
       </Col>
       <Divider />
-      <YStack>
+      <Col>
         <MediaRow href="/recipes/1" title="Weeknight Chili" subtitle="4 servings · 35 min" />
         <MediaRow
           href="/recipes/2"
@@ -138,12 +138,12 @@ export const RowFamily: Story = {
           subtitle="6 servings · 50 min"
           badgeLabel="Shared with you"
         />
-      </YStack>
+      </Col>
       <Divider />
       <ChecklistDemo />
       <Divider />
       <MarkableDemo />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -153,25 +153,25 @@ export const RowFamily: Story = {
  * sizes, a row thumbnail, and step dots. */
 export const BadgesAndStats: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={16}>
-      <XStack gap={8} flexWrap="wrap">
+    <Col maxWidth={430} gap="l">
+      <Row gap="s" wrap>
         <Badge tone="neutral">Learning</Badge>
         <Badge tone="info">Syncing</Badge>
         <Badge tone="success">Memorized</Badge>
         <Badge tone="warning">Due soon</Badge>
         <Badge tone="danger">Overdue</Badge>
-      </XStack>
+      </Row>
       <TagList tags={[...TAGS]} />
       <MetadataBadge parts={["Weeknight", "45 min", "Serves 4"]} />
       <MetadataBadge parts={["Servings 4", "Prep 15m", "Cook 30m"]} />
       <MetadataBadge parts={["Calories 520", "Protein 42g"]} />
-      <XStack gap={12} alignItems="center">
+      <Row gap="m" middle>
         <Avatar name="Stephen Sorensen" />
         <Avatar name="Maria" size={48} />
         <Thumbnail src={storyImageSquare} variant="row" />
-      </XStack>
+      </Row>
       <StepDots count={4} activeIndex={1} label="Step 2 of 4" />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -181,7 +181,7 @@ function StructuredContentStory() {
   // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
   const [viewer, setViewer] = useState<number | null>(4);
   return (
-    <YStack maxWidth={430} gap={16}>
+    <Col maxWidth={430} gap="l">
       <StepList steps={STEPS} />
       <BulletList
         items={[
@@ -213,7 +213,7 @@ function StructuredContentStory() {
         }}
       />
       <Text variant="hint">Nutrition is estimated per serving.</Text>
-    </YStack>
+    </Col>
   );
 }
 

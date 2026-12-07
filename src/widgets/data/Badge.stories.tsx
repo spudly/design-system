@@ -1,9 +1,9 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack } from "tamagui";
 
 import { tagColorNames } from "../../themes/tagColors.js";
+import { Row } from "../layout/Row.js";
 
 import { Badge } from "./Badge.js";
 
@@ -57,16 +57,16 @@ export const ColoredTag: Story = {
 
 export const ColoredTags: Story = {
   render: () => (
-    <XStack gap={8}>
+    <Row gap="s">
       <Badge color="indigo">Weeknight</Badge>
       <Badge color="amber">Comfort food</Badge>
-    </XStack>
+    </Row>
   ),
 };
 
 export const AllTones: Story = {
   render: () => (
-    <XStack gap={8}>
+    <Row gap="s">
       <Badge tone="neutral">Neutral</Badge>
       <Badge tone="info">Info</Badge>
       <Badge tone="success">Success</Badge>
@@ -74,7 +74,7 @@ export const AllTones: Story = {
       <Badge tone="danger">Danger</Badge>
       <Badge tone="mastery">Mastery</Badge>
       <Badge tone="accent">Accent</Badge>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -110,7 +110,7 @@ export const Removable: Story = {
       "Freezer friendly",
     ]);
     return (
-      <XStack gap={8}>
+      <Row gap="s">
         {values.map((label) => (
           <Badge
             key={label}
@@ -121,7 +121,7 @@ export const Removable: Story = {
             {label}
           </Badge>
         ))}
-      </XStack>
+      </Row>
     );
   },
 };
@@ -133,7 +133,7 @@ export const RemovableDisabled: Story = {
     // activated, the chip would visibly disappear — inertness is
     // demonstrated, not just asserted.
     return (
-      <XStack gap={8}>
+      <Row gap="s">
         {values.map((label) => (
           <Badge
             key={label}
@@ -145,7 +145,7 @@ export const RemovableDisabled: Story = {
             {label}
           </Badge>
         ))}
-      </XStack>
+      </Row>
     );
   },
 };
@@ -159,7 +159,7 @@ export const Selectable: Story = {
       { value: "freezer", label: "Freezer friendly" },
     ];
     return (
-      <XStack gap={8}>
+      <Row gap="s">
         {options.map((option) => (
           <Badge
             key={option.value}
@@ -175,7 +175,7 @@ export const Selectable: Story = {
             {option.label}
           </Badge>
         ))}
-      </XStack>
+      </Row>
     );
   },
 };

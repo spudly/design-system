@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 
 import { ScrollShell } from "./ScrollShell.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof ScrollShell> = {
   title: "Widgets/Layout & Structure/ScrollShell",
@@ -20,7 +20,7 @@ type Story = StoryObj<typeof ScrollShell>;
 // (#340).
 export const Default: Story = {
   render: () => (
-    <YStack width={430} height={480}>
+    <Col width={430} height={480}>
       <ScrollShell>
         <Text variant="subheading">First block</Text>
         <Text>
@@ -47,6 +47,6 @@ export const Default: Story = {
           this paragraph is readable, the column scrolled: that is the whole check.
         </Text>
       </ScrollShell>
-    </YStack>
+    </Col>
   ),
 };

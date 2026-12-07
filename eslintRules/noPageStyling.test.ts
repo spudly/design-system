@@ -135,7 +135,7 @@ void test("className and the inline style prop are banned in views (#698)", () =
   assert.deepEqual(viewMessageIds(`<Alert intent="error" />`), []);
 });
 
-void test("eslint.config.ts wires the rule at error for pages, off for stories", async () => {
+void test("eslint.config.ts wires the rule at error for pages, including stories (#1036)", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const pagesBlock = config.find(
@@ -145,15 +145,18 @@ void test("eslint.config.ts wires the rule at error for pages, off for stories",
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
   assert.equal(pagesBlock.rules!["design-system/no-page-styling"], "error");
   assert.ok(pagesBlock.plugins?.["design-system"], "the design-system plugin must be registered");
-  const storiesBlock = config.find(
-    (block) => block.files?.includes("src/pages/**/*.stories.tsx") && block.rules,
+  // #1036 removed the stories exemption: page stories match the
+  // src/pages/**/*.tsx glob above, so they inherit "error"; no block
+  // may turn the rule off for them.
+  const offBlock = config.find(
+    (block) =>
+      block.files?.includes("src/pages/**/*.stories.tsx") &&
+      block.rules?.["design-system/no-page-styling"] === "off",
   );
-  assert.ok(storiesBlock, "a config block must target src/pages/**/*.stories.tsx");
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
-  assert.equal(storiesBlock.rules!["design-system/no-page-styling"], "off");
+  assert.equal(offBlock, undefined, "no config block may exempt page stories from the rule");
 });
 
-void test("eslint.config.ts wires the rule at error for views, off for view stories (#698)", async () => {
+void test("eslint.config.ts wires the rule at error for views, including view stories (#698, #1036)", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const viewsBlock = config.find(
@@ -162,12 +165,15 @@ void test("eslint.config.ts wires the rule at error for views, off for view stor
   assert.ok(viewsBlock, "a config block must target src/views/**/*.tsx with the rule");
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
   assert.equal(viewsBlock.rules!["design-system/no-page-styling"], "error");
-  const storiesBlock = config.find(
-    (block) => block.files?.includes("src/views/**/*.stories.tsx") && block.rules?.["design-system/no-page-styling"],
+  // #1036 removed the view-stories exemption: view stories match the
+  // src/views/**/*.tsx glob above, so they inherit "error"; no block
+  // may turn the rule off for them.
+  const offBlock = config.find(
+    (block) =>
+      block.files?.includes("src/views/**/*.stories.tsx") &&
+      block.rules?.["design-system/no-page-styling"] === "off",
   );
-  assert.ok(storiesBlock, "a config block must target src/views/**/*.stories.tsx");
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
-  assert.equal(storiesBlock.rules!["design-system/no-page-styling"], "off");
+  assert.equal(offBlock, undefined, "no config block may exempt view stories from the rule");
 });
 
 void test("dormant today: the real config reports nothing for a violating view (#698)", async () => {

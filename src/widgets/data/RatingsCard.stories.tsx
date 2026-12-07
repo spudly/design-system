@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { RatingsCard } from "./RatingsCard.js";
 import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
@@ -18,7 +19,7 @@ export const Default: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [viewer, setViewer] = useState<number | null>(4);
     return (
-      <YStack maxWidth={430} padding="$4">
+      <Col maxWidth={430} p="l">
         <RatingsCard
           ratings={{
             community: { stars: "★★★★☆", label: "4.6 (9)" },
@@ -26,14 +27,14 @@ export const Default: Story = {
           }}
           onViewerRatingChange={setViewer}
         />
-      </YStack>
+      </Col>
     );
   },
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <RatingsCard
         ratings={{
           community: { stars: "★★★★☆", label: "4.6 (9)" },
@@ -42,7 +43,7 @@ export const Loading: Story = {
         onViewerRatingChange={() => { /* noop */ }}
         loading
       />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -55,6 +56,9 @@ const RATINGS = {
 export const LoadingOverlay: Story = {
   render: () => (
     <SkeletonOverlayFrame
+      maxWidth={430}
+      p="l"
+      overlayPadded
       overlay={
         <RatingsCard ratings={RATINGS} onViewerRatingChange={() => { /* noop */ }} loading />
       }
@@ -66,9 +70,9 @@ export const LoadingOverlay: Story = {
 
 export const NoRatingsYet: Story = {
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <RatingsCard ratings={{ community: null, viewer: null }} onViewerRatingChange={undefined} />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -79,7 +83,7 @@ export const Stale: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [viewerIsStale, setViewerIsStale] = useState(true);
     return (
-      <YStack maxWidth={430} padding="$4">
+      <Col maxWidth={430} p="l">
         <RatingsCard
           ratings={{
             community: { stars: "★★★★☆", label: "4.6 (9)", hasStaleRatings: true },
@@ -90,7 +94,7 @@ export const Stale: Story = {
             setViewerIsStale(false);
           }}
         />
-      </YStack>
+      </Col>
     );
   },
 };

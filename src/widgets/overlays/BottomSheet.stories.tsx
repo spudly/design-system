@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { BottomSheet } from "./BottomSheet.js";
 
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof BottomSheet>;
 function BottomSheetDemo() {
   const [open, setOpen] = useState(false);
   return (
-    <YStack>
+    <Col>
       <Button
         onPress={() => {
           setOpen(true);
@@ -29,7 +29,7 @@ function BottomSheetDemo() {
       <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
         <Text variant="body">The sheet&apos;s controls render here, stacked.</Text>
       </BottomSheet>
-    </YStack>
+    </Col>
   );
 }
 
@@ -38,11 +38,11 @@ export const Default: Story = { render: () => <BottomSheetDemo /> };
 function BottomSheetOpenDemo() {
   const [open, setOpen] = useState(true);
   return (
-    <YStack>
+    <Col>
       <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
         <Text variant="body">The sheet&apos;s controls render here, stacked.</Text>
       </BottomSheet>
-    </YStack>
+    </Col>
   );
 }
 

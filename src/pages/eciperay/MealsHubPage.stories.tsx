@@ -1,10 +1,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { mealsHubFixture } from "../shared/fixtures/mealsHubFixture.js";
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { MealsHubPage, type MealsHubPageTab } from "./MealsHubPage.js";
 
@@ -144,42 +144,37 @@ export const Loading: Story = {
 
 function LoadingOverlayStory() {
   return (
-    <View width="100%" height="100%" position="relative">
-      <MealsHubPage
-        footer={eciperayFooterFixture}
-        activeTab="meals"
-        onSelectTab={() => { /* noop */ }}
-        meals={mealsHubFixture.meals}
-        plans={mealsHubFixture.plans}
-        loading={false}
-        createMealHref="/meals/new"
-        createPlanHref="/meal-plans/new"
-        onDeleteMeal={() => { /* noop */ }}
-        onDeletePlan={() => { /* noop */ }}
-      />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      width="100%"
+      height="100%"
+      overlay={
         <MealsHubPage
-          footer={eciperayFooterFixture}
-          activeTab="meals"
-          onSelectTab={() => { /* noop */ }}
-          meals={mealsHubFixture.meals}
-          plans={mealsHubFixture.plans}
-          loading
-          createMealHref="/meals/new"
-          createPlanHref="/meal-plans/new"
-          onDeleteMeal={() => { /* noop */ }}
-          onDeletePlan={() => { /* noop */ }}
-        />
-      </View>
-    </View>
+                  footer={eciperayFooterFixture}
+                  activeTab="meals"
+                  onSelectTab={() => { /* noop */ }}
+                  meals={mealsHubFixture.meals}
+                  plans={mealsHubFixture.plans}
+                  loading
+                  createMealHref="/meals/new"
+                  createPlanHref="/meal-plans/new"
+                  onDeleteMeal={() => { /* noop */ }}
+                  onDeletePlan={() => { /* noop */ }}
+                />
+      }
+    >
+      <MealsHubPage
+              footer={eciperayFooterFixture}
+              activeTab="meals"
+              onSelectTab={() => { /* noop */ }}
+              meals={mealsHubFixture.meals}
+              plans={mealsHubFixture.plans}
+              loading={false}
+              createMealHref="/meals/new"
+              createPlanHref="/meal-plans/new"
+              onDeleteMeal={() => { /* noop */ }}
+              onDeletePlan={() => { /* noop */ }}
+            />
+    </SkeletonOverlayFrame>
   );
 }
 

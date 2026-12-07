@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { OptionCard } from "./OptionCard.js";
 
@@ -22,18 +23,18 @@ export const WithDescription: Story = {
     onPress: () => { /* noop */ },
   },
   render: (args) => (
-    <YStack maxWidth={480}>
+    <Col maxWidth={480}>
       <OptionCard {...args} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const TitleOnly: Story = {
   args: { title: "Import from URL", onPress: () => { /* noop */ } },
   render: (args) => (
-    <YStack maxWidth={480}>
+    <Col maxWidth={480}>
       <OptionCard {...args} />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -44,15 +45,15 @@ export const Href: Story = {
     href: "/recipes/new/manual",
   },
   render: (args) => (
-    <YStack maxWidth={480}>
+    <Col maxWidth={480}>
       <OptionCard {...args} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Multiple: Story = {
   render: () => (
-    <YStack maxWidth={480} gap={12}>
+    <Col maxWidth={480} gap="m">
       <OptionCard
         title="Manual entry"
         description="Type or paste a recipe by hand"
@@ -68,6 +69,6 @@ export const Multiple: Story = {
         description="Extract a recipe from a photo"
         onPress={() => { /* noop */ }}
       />
-    </YStack>
+    </Col>
   ),
 };

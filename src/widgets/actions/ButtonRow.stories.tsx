@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Card } from "../layout/Card.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 import { ButtonRow } from "./ButtonRow.js";
@@ -18,7 +17,7 @@ type Story = StoryObj<typeof ButtonRow>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={360} gap={tokens.spacing[2]}>
+    <Col maxWidth={360} gap="s">
       <Text>
         Tender chicken, garlic cream sauce with spinach and sun-dried tomatoes — the button row
         below follows the content at the separation this parent stack's gap supplies; the bar
@@ -28,36 +27,36 @@ export const Default: Story = {
         <Button>Shopping list</Button>
         <Button variant="secondary">Edit</Button>
       </ButtonRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const Equal: Story = {
   render: () => (
-    <YStack width={400} maxWidth="100%">
+    <Col width={400} maxWidth="100%">
       <ButtonRow equal>
         <Button variant="primary">Get started</Button>
         <Button variant="secondary">Learn more</Button>
       </ButtonRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const EqualThreeButtons: Story = {
   render: () => (
-    <YStack width={400} maxWidth="100%">
+    <Col width={400} maxWidth="100%">
       <ButtonRow equal>
         <Button variant="primary">Get started</Button>
         <Button variant="secondary">Save a copy</Button>
         <Button variant="secondary">Get the mobile app</Button>
       </ButtonRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const EqualInCard: Story = {
   render: () => (
-    <YStack width={400} maxWidth="100%">
+    <Col width={400} maxWidth="100%">
       <Card>
         <ButtonRow equal>
           <Button variant="primary">Get started</Button>
@@ -65,6 +64,6 @@ export const EqualInCard: Story = {
           <Button variant="secondary">Get the mobile app</Button>
         </ButtonRow>
       </Card>
-    </YStack>
+    </Col>
   ),
 };

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { eciperayFooterFixture } from "../../pages/shared/fixtures/eciperayFooterFixture.js";
 import { memorizeFooterFixture } from "../../pages/shared/fixtures/memorizeFooterFixture.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { BigFooter, BigFooterShell } from "./BigFooter.js";
 
@@ -39,9 +39,9 @@ export const MobileStacked: Story = {
   args: { footer: eciperayFooterFixture },
   decorators: [
     (Story) => (
-      <YStack width={430} maxWidth="100%">
+      <Col width={430} maxWidth="100%">
         <Story />
-      </YStack>
+      </Col>
     ),
   ],
 };
@@ -50,9 +50,9 @@ export const MobileStacked: Story = {
 export const StickyOnShortPage: Story = {
   render: () => (
     <BigFooterShell footer={eciperayFooterFixture}>
-      <YStack padding="$4">
+      <Col p="l">
         <Text variant="body">A short page: the footer sits at the viewport bottom.</Text>
-      </YStack>
+      </Col>
     </BigFooterShell>
   ),
 };
@@ -67,9 +67,9 @@ export const ShortPageMemorize: Story = {
   globals: { theme: "light_quietDawn" },
   render: () => (
     <BigFooterShell footer={memorizeFooterFixture}>
-      <YStack padding="$4">
+      <Col p="l">
         <Text variant="body">A short Memorize page: the footer sits at the viewport bottom.</Text>
-      </YStack>
+      </Col>
     </BigFooterShell>
   ),
 };
@@ -94,9 +94,9 @@ export const ShortPageWithHeader: Story = {
         actions: [{ id: "sign-in", label: "Sign in", href: "/login" }],
       }}
     >
-      <YStack padding="$4">
+      <Col p="l">
         <Text variant="body">A short standalone page with the full header.</Text>
-      </YStack>
+      </Col>
     </BigFooterShell>
   ),
 };

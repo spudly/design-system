@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { Dropdown } from "./Dropdown.js";
 import { DropdownButton } from "./DropdownButton.js";
@@ -17,9 +17,9 @@ type Story = StoryObj<typeof DropdownButton>;
 
 function Panel() {
   return (
-    <YStack padding={tokens.spacing[2]}>
+    <Col p="s">
       <Text>Menu content</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -52,7 +52,7 @@ export const IconOnly: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <XStack gap={tokens.spacing[3]}>
+    <Row gap="m">
       <Dropdown
         accessibilityLabel="Primary"
         trigger={<DropdownButton label="Primary" variant="primary" />}
@@ -65,7 +65,7 @@ export const Variants: Story = {
       <Dropdown accessibilityLabel="Ghost" trigger={<DropdownButton label="Ghost" ghost />}>
         <Panel />
       </Dropdown>
-    </XStack>
+    </Row>
   ),
 };
 

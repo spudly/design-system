@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { CommentItem } from "./CommentItem.js";
 
@@ -42,33 +43,27 @@ export const Loading: Story = {
 // so the overlay pairs two loaded lines with two bones.
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={300}>
-      <CommentItem
-        authorName="Chef Demo"
-        body="Doubled the garlic — excellent. The kids asked for seconds."
-        canEdit
-        canDelete
-        onDelete={() => { /* noop */ }}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={300}
+      overlay={
         <CommentItem
-          authorName="Chef Demo"
-          body="Doubled the garlic — excellent. The kids asked for seconds."
-          canEdit
-          canDelete
-          onDelete={() => { /* noop */ }}
-          loading
-        />
-      </YStack>
-    </YStack>
+                  authorName="Chef Demo"
+                  body="Doubled the garlic — excellent. The kids asked for seconds."
+                  canEdit
+                  canDelete
+                  onDelete={() => { /* noop */ }}
+                  loading
+                />
+      }
+    >
+      <CommentItem
+              authorName="Chef Demo"
+              body="Doubled the garlic — excellent. The kids asked for seconds."
+              canEdit
+              canDelete
+              onDelete={() => { /* noop */ }}
+            />
+    </SkeletonOverlayFrame>
   ),
 };
 

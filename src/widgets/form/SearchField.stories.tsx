@@ -1,8 +1,8 @@
 import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { searchHelpFixture } from "../searchHelpFixture.js";
+import { Col } from "../layout/Col.js";
 
 import { SearchField } from "./SearchField.js";
 
@@ -21,9 +21,9 @@ type Story = StoryObj<typeof SearchField>;
 function SearchDemo(args: Partial<ComponentProps<typeof SearchField>>) {
   const [value, setValue] = useState("pasta");
   return (
-    <YStack maxWidth={360}>
+    <Col maxWidth={360}>
       <SearchField value={value} onChangeText={setValue} {...args} />
-    </YStack>
+    </Col>
   );
 }
 
@@ -36,14 +36,14 @@ export const Empty: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [value, setValue] = useState("");
     return (
-      <YStack maxWidth={360}>
+      <Col maxWidth={360}>
         <SearchField
           label="Search verses"
           placeholder="Search by reference or text…"
           value={value}
           onChangeText={setValue}
         />
-      </YStack>
+      </Col>
     );
   },
 };
@@ -53,14 +53,14 @@ export const WithoutLabel: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [value, setValue] = useState("");
     return (
-      <YStack maxWidth={360}>
+      <Col maxWidth={360}>
         <SearchField
           aria-label="Search recipes"
           placeholder="Search recipes…"
           value={value}
           onChangeText={setValue}
         />
-      </YStack>
+      </Col>
     );
   },
 };
@@ -70,7 +70,7 @@ export const WithError: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [value, setValue] = useState("");
     return (
-      <YStack maxWidth={360}>
+      <Col maxWidth={360}>
         <SearchField
           label="Search recipes"
           placeholder="Search recipes…"
@@ -78,7 +78,7 @@ export const WithError: Story = {
           onChangeText={setValue}
           error="Enter a search term."
         />
-      </YStack>
+      </Col>
     );
   },
 };

@@ -1,9 +1,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
+import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 
@@ -53,7 +54,7 @@ export const Ghost: Story = {
   // matches the variant (primary $primary, secondary gray10,
   // danger danger7).
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button ghost>Ghost primary</Button>
       <Button ghost variant="secondary">
         Ghost secondary
@@ -61,7 +62,7 @@ export const Ghost: Story = {
       <Button ghost variant="danger">
         Ghost danger
       </Button>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -75,11 +76,11 @@ export const Accent: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button size="sm">Small</Button>
       <Button size="md">Medium</Button>
       <Button size="lg">Large</Button>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -89,13 +90,13 @@ export const Disabled: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button variant="primary">Primary</Button>
       <Button variant="secondary">Secondary</Button>
       <Button ghost>Ghost</Button>
       <Button variant="danger">Danger</Button>
       <Button variant="accent">Accent</Button>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -111,7 +112,7 @@ export const WithIcon: Story = {
 
 export const WithIconVariants: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button variant="primary" icon="add" onPress={noop}>
         Add recipe
       </Button>
@@ -124,7 +125,7 @@ export const WithIconVariants: Story = {
       <Button variant="danger" icon="warning" onPress={noop}>
         Delete
       </Button>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -140,19 +141,19 @@ export const IconOnly: Story = {
 
 export const IconOnlyVariants: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button variant="primary" icon="add" accessibilityLabel="Add recipe" onPress={noop} />
       <Button variant="secondary" icon="print" accessibilityLabel="Print recipe" onPress={noop} />
       <Button ghost icon="share" accessibilityLabel="Share recipe" onPress={noop} />
       <Button variant="danger" icon="warning" accessibilityLabel="Delete recipe" onPress={noop} />
-    </XStack>
+    </Row>
   ),
 };
 
 export const IconSizes: Story = {
   render: () => (
-    <YStack gap={12}>
-      <XStack gap={12} alignItems="center">
+    <Col gap="m">
+      <Row gap="m" middle>
         <Button size="sm" icon="print" onPress={noop}>
           Print
         </Button>
@@ -162,31 +163,31 @@ export const IconSizes: Story = {
         <Button size="lg" icon="print" onPress={noop}>
           Print
         </Button>
-      </XStack>
-      <XStack gap={12} alignItems="center">
+      </Row>
+      <Row gap="m" middle>
         <Button size="sm" icon="print" accessibilityLabel="Print recipe" onPress={noop} />
         <Button size="md" icon="print" accessibilityLabel="Print recipe" onPress={noop} />
         <Button size="lg" icon="print" accessibilityLabel="Print recipe" onPress={noop} />
-      </XStack>
-    </YStack>
+      </Row>
+    </Col>
   ),
 };
 
 export const IconDisabled: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button icon="print" disabled onPress={noop}>
         Print recipe
       </Button>
       <Button icon="print" accessibilityLabel="Print recipe" disabled onPress={noop} />
-    </XStack>
+    </Row>
   ),
 };
 
 function IconPressCounterDemo() {
   const [count, setCount] = useState(0);
   return (
-    <YStack gap={12}>
+    <Col gap="m">
       <Button
         icon="add"
         accessibilityLabel="Add one"
@@ -196,7 +197,7 @@ function IconPressCounterDemo() {
         }}
       />
       <Text>Pressed {count} times</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -208,7 +209,7 @@ export const Link: Story = {
 
 export const LinkVariants: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button variant="primary" href="/recipes">
         Browse recipes
       </Button>
@@ -221,13 +222,13 @@ export const LinkVariants: Story = {
       <Button variant="danger" href="/account/delete">
         Delete account
       </Button>
-    </XStack>
+    </Row>
   ),
 };
 
 export const LinkSizes: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <Button size="sm" href="/recipes">
         Small
       </Button>
@@ -237,7 +238,7 @@ export const LinkSizes: Story = {
       <Button size="lg" href="/recipes">
         Large
       </Button>
-    </XStack>
+    </Row>
   ),
 };
 
@@ -254,8 +255,8 @@ export const LinkDisabled: Story = {
 function ToggleDemo() {
   const [picked, setPicked] = useState("½");
   return (
-    <YStack gap={12}>
-      <XStack gap={8} alignItems="center">
+    <Col gap="m">
+      <Row gap="s" middle>
         {["½", "1", "2", "3"].map((amount) => {
           return (
             <Button
@@ -271,9 +272,9 @@ function ToggleDemo() {
             </Button>
           );
         })}
-      </XStack>
+      </Row>
       <Text>Selected: {picked}×</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -281,7 +282,7 @@ export const Toggle: Story = { render: () => <ToggleDemo /> };
 
 export const ToggleStates: Story = {
   render: () => (
-    <XStack gap={8} alignItems="center">
+    <Row gap="s" middle>
       <Button variant="secondary" size="sm" selected={false} onPress={noop}>
         Unselected
       </Button>
@@ -291,6 +292,6 @@ export const ToggleStates: Story = {
       <Button variant="secondary" size="sm" selected disabled onPress={noop}>
         Selected disabled
       </Button>
-    </XStack>
+    </Row>
   ),
 };

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { ScrollView, YStack } from "tamagui";
+import { ScrollView } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Tabs } from "../actions/Tabs.js";
 import { Text } from "../data/Text.js";
 
@@ -30,7 +29,7 @@ const lines = Array.from({ length: 30 }, (_, index) => (
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430} height={480}>
+    <Col maxWidth={430} height={480}>
       <PinnedHeaderShell
         header={
           <Col gap="xxl">
@@ -62,11 +61,11 @@ export const Default: Story = {
           content and the document scrolls instead.
         */}
         <ScrollView flex={1} minHeight={0}>
-          <YStack padding={tokens.spacing[4]} gap={tokens.spacing[3]}>
+          <Col p="l" gap="m">
             {lines}
-          </YStack>
+          </Col>
         </ScrollView>
       </PinnedHeaderShell>
-    </YStack>
+    </Col>
   ),
 };

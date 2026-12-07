@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { ChatTranscript } from "./ChatTranscript.js";
 
@@ -13,7 +14,7 @@ type Story = StoryObj<typeof ChatTranscript>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <ChatTranscript
         messages={[
           { own: false, author: "Plan", content: "Here is a first draft of your week." },
@@ -21,6 +22,6 @@ export const Default: Story = {
           { own: false, author: "Plan", content: "Done — Tuesday is now a 20-minute meal." },
         ]}
       />
-    </YStack>
+    </Col>
   ),
 };

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
+import { Col } from "../layout/Col.js";
 
 import { StarRatingInput } from "./StarRatingInput.js";
 
@@ -45,13 +45,13 @@ export const WithoutLabel: Story = {
 export const DarkTone: Story = {
   args: { label: "Rate this recipe", value: 3, tone: "dark" },
   render: (args) => (
-    <YStack
+    <Col
       backgroundColor={tokens.colors.gray.gray10}
-      padding={tokens.spacing[3]}
+      p="m"
       borderRadius={tokens.radii.md}
     >
       <RatingDemo {...args} />
-    </YStack>
+    </Col>
   ),
 };
 

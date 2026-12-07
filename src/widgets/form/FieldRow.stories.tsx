@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
+import { Col } from "../layout/Col.js";
 
 import { FieldRow } from "./FieldRow.js";
 import { SearchField } from "./SearchField.js";
@@ -16,18 +16,18 @@ type Story = StoryObj<typeof FieldRow>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <FieldRow>
         <SearchField grow value="" onChangeText={() => { /* noop */ }} placeholder="e.g. Ether 12:27" />
         <Button>Search</Button>
       </FieldRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const SmallAction: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <FieldRow>
         <SearchField
           grow
@@ -40,6 +40,6 @@ export const SmallAction: Story = {
           Filters
         </Button>
       </FieldRow>
-    </YStack>
+    </Col>
   ),
 };

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { exportPickerFixture } from "../../pages/shared/fixtures/exportPickerFixture.js";
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { TransferRecipesView } from "./TransferRecipesView.js";
 
@@ -40,28 +40,21 @@ export const Loading: Story = {
 export const LoadingOverlay: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <YStack position="relative">
-        <TransferRecipesView
-          exportPicker={exportPickerFixture}
-          onImportPress={() => { /* noop */ }}
-          importSummary="Imported 3 recipes."
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <TransferRecipesView
-            exportPicker={exportPickerFixture}
-            onImportPress={() => { /* noop */ }}
-            loading
-          />
-        </YStack>
-      </YStack>
+                      exportPicker={exportPickerFixture}
+                      onImportPress={() => { /* noop */ }}
+                      loading
+                    />
+        }
+      >
+        <TransferRecipesView
+                  exportPicker={exportPickerFixture}
+                  onImportPress={() => { /* noop */ }}
+                  importSummary="Imported 3 recipes."
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   ),
 };

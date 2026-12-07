@@ -1,6 +1,5 @@
 /* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the feedback widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { BrandLink } from "../actions/BrandLink.js";
@@ -52,7 +51,7 @@ const noop = () => { /* noop */ };
  * treatment drift between surfaces shows. */
 export const Messaging: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={16}>
+    <Col maxWidth={430} gap="l">
       <Row middle between gap="l">
         <BrandLink label="Eciperay" href="/" />
         <TextLink href="/sign-in">Sign in</TextLink>
@@ -72,7 +71,7 @@ export const Messaging: Story = {
         secondaryAction={{ label: "Decline", onPress: noop }}
         onDismiss={noop}
       />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -81,20 +80,20 @@ export const Messaging: Story = {
  * track and fill treatments compare directly. */
 export const Progress: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={20}>
-      <YStack gap={8}>
+    <Col maxWidth={430} gap="xl">
+      <Col gap="s">
         <ProgressBar value={5} />
         <ProgressBar value={70} />
         <ProgressBar value={100} />
-      </YStack>
-      <XStack gap={16} alignItems="center">
+      </Col>
+      <Row gap="l" middle>
         <Spinner value={5} label="Progress 5 percent" />
         <Spinner value={70} label="Progress 70 percent" />
         <Spinner value={100} label="Progress 100 percent" />
         <Spinner label="Loading recipes" />
         <Spinner size="large" label="Loading" />
-      </XStack>
-    </YStack>
+      </Row>
+    </Col>
   ),
 };
 
@@ -103,7 +102,7 @@ export const Progress: Story = {
  * skeleton panel — where bone shapes and pulse rhythm compare. */
 export const LoadingFamily: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={20}>
+    <Col maxWidth={430} gap="xl">
       <LoadingScope active>
         <Col>
           <LoadingListItem />
@@ -115,20 +114,20 @@ export const LoadingFamily: Story = {
           <LoadingCardRow />
           <LoadingActionCardRow accessibilityLabel="Delete meal">Delete</LoadingActionCardRow>
         </Col>
-        <YStack gap={12}>
+        <Col gap="m">
           <CheckboxSkeletonRow description />
           <RadioSkeletonRow />
-          <XStack gap={12} alignItems="center">
+          <Row gap="m" middle>
             <CircleSkeleton size={48} />
             <TextSkeleton lines={2} />
-          </XStack>
+          </Row>
           <BoxSkeleton width="100%" height={120} />
-        </YStack>
+        </Col>
         <SkeletonPanel>
           <Text>First bone</Text>
           <Text>Second bone</Text>
         </SkeletonPanel>
       </LoadingScope>
-    </YStack>
+    </Col>
   ),
 };

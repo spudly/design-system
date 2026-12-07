@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { ListItem } from "../data/ListItem.js";
 import { Text } from "../data/Text.js";
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { SectionCard } from "./SectionCard.js";
 
@@ -107,43 +107,37 @@ export const Loading: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 function LoadingOverlayStory() {
   return (
-    <YStack position="relative" maxWidth={480}>
-      <SectionCard
-        title="API access tokens"
-        style={{ maxWidth: 480 }}
-        action={
-          <Button ghost size="sm">
-            Edit
-          </Button>
-        }
-      >
-        <ListItem title="ci-token" subtitle="Created Oct 2, 2026" onPress={() => { /* noop */ }} />
-        <ListItem title="deploy-token" subtitle="Created Oct 19, 2026" onPress={() => { /* noop */ }} />
-      </SectionCard>
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={480}
+      overlay={
         <SectionCard
-          title="API access tokens"
-          style={{ maxWidth: 480 }}
-          action={
-            <Button ghost size="sm">
-              Edit
-            </Button>
-          }
-          loading
-        >
-          <ListItem title="ci-token" subtitle="Created Oct 2, 2026" onPress={() => { /* noop */ }} />
-          <ListItem title="deploy-token" subtitle="Created Oct 19, 2026" onPress={() => { /* noop */ }} />
-        </SectionCard>
-      </YStack>
-    </YStack>
+                  title="API access tokens"
+                  style={{ maxWidth: 480 }}
+                  action={
+                    <Button ghost size="sm">
+                      Edit
+                    </Button>
+                  }
+                  loading
+                >
+                  <ListItem title="ci-token" subtitle="Created Oct 2, 2026" onPress={() => { /* noop */ }} />
+                  <ListItem title="deploy-token" subtitle="Created Oct 19, 2026" onPress={() => { /* noop */ }} />
+                </SectionCard>
+      }
+    >
+      <SectionCard
+              title="API access tokens"
+              style={{ maxWidth: 480 }}
+              action={
+                <Button ghost size="sm">
+                  Edit
+                </Button>
+              }
+            >
+              <ListItem title="ci-token" subtitle="Created Oct 2, 2026" onPress={() => { /* noop */ }} />
+              <ListItem title="deploy-token" subtitle="Created Oct 19, 2026" onPress={() => { /* noop */ }} />
+            </SectionCard>
+    </SkeletonOverlayFrame>
   );
 }
 

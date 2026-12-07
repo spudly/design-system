@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack } from "tamagui";
+
+import { Row } from "../layout/Row.js";
 
 import { CircleSkeleton } from "./CircleSkeleton.js";
 
@@ -20,10 +21,10 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <XStack gap={12} alignItems="center">
+    <Row gap="m" middle>
       <CircleSkeleton size={24} />
       <CircleSkeleton size={40} />
       <CircleSkeleton size={64} />
-    </XStack>
+    </Row>
   ),
 };

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { FieldLabel } from "./FieldLabel.js";
 import { TextField } from "./TextField.js";
@@ -16,19 +16,19 @@ type Story = StoryObj<typeof FieldLabel>;
 
 export const Default: Story = {
   render: () => (
-    <YStack padding="$4" gap="$4" maxWidth={430}>
-      <YStack gap="$1">
+    <Col p="l" gap="l" maxWidth={430}>
+      <Col gap="xs">
         <FieldLabel>Title</FieldLabel>
         <Text variant="hint">The label treatment every form field and labeled group shares.</Text>
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   ),
 };
 
 export const Associated: Story = {
   render: () => (
-    <YStack padding="$4" gap="$4" maxWidth={430}>
-      <YStack gap="$1">
+    <Col p="l" gap="l" maxWidth={430}>
+      <Col gap="xs">
         <FieldLabel htmlFor="field-label-title">Title</FieldLabel>
         <TextField
           id="field-label-title"
@@ -40,7 +40,7 @@ export const Associated: Story = {
           With `htmlFor` the web rendering is a real label element naming the field; clicking it
           focuses the field.
         </Text>
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   ),
 };

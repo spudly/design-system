@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Badge } from "../data/Badge.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 import { TrailingActionsRow } from "./TrailingActionsRow.js";
@@ -19,17 +19,17 @@ const noop = () => { /* noop */ };
 
 export const FieldAndAction: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TrailingActionsRow leading={<Text variant="label">Color</Text>}>
         <Button onPress={noop}>Add</Button>
       </TrailingActionsRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const ContentAndGhostButtons: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TrailingActionsRow leading={<Badge color="green">Weeknight</Badge>}>
         <Button ghost size="sm" onPress={noop}>
           Edit
@@ -38,13 +38,13 @@ export const ContentAndGhostButtons: Story = {
           Delete
         </Button>
       </TrailingActionsRow>
-    </YStack>
+    </Col>
   ),
 };
 
 export const Narrow: Story = {
   render: () => (
-    <YStack maxWidth={220}>
+    <Col maxWidth={220}>
       <TrailingActionsRow
         leading={
           <Text variant="label" flexShrink={1}>
@@ -54,6 +54,6 @@ export const Narrow: Story = {
       >
         <Button onPress={noop}>Add</Button>
       </TrailingActionsRow>
-    </YStack>
+    </Col>
   ),
 };

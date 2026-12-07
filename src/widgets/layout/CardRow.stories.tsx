@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { CardRow } from "./CardRow.js";
+import { Row } from "./Row.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof CardRow> = {
   title: "Widgets/Layout & Structure/CardRow",
@@ -45,16 +47,16 @@ const rows = [
 function DefaultDemo() {
   const [rowPresses, setRowPresses] = useState(0);
   return (
-    <YStack maxWidth={960} gap="$3">
-      <XStack gap="$3">
+    <Col maxWidth={960} gap="m">
+      <Row gap="m">
         {rows.map((row) => (
-          <YStack key={row.title} flex={1}>
+          <Col key={row.title} grow>
             <CardRow {...row} onPress={() => { setRowPresses((count) => count + 1); }} />
-          </YStack>
+          </Col>
         ))}
-      </XStack>
+      </Row>
       <Text>Row presses: {rowPresses}</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -69,7 +71,7 @@ function WithActionDemo() {
   const [rowPresses, setRowPresses] = useState(0);
   const [actionPresses, setActionPresses] = useState(0);
   return (
-    <YStack maxWidth={430} gap="$2">
+    <Col maxWidth={430} gap="s">
       <CardRow
         title="Weeknight favorites"
         subtitle="4 entries · Oct 19 – Oct 25 · 12,400 cal"
@@ -80,7 +82,7 @@ function WithActionDemo() {
       />
       <Text>Row presses: {rowPresses}</Text>
       <Text>Delete presses: {actionPresses}</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -88,9 +90,9 @@ export const WithAction: Story = { render: () => <WithActionDemo /> };
 
 export const TitleOnly: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <CardRow {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     title: "Empty plan",
@@ -100,60 +102,54 @@ export const TitleOnly: Story = {
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={960}>
-      <XStack gap="$3">
+    <Col maxWidth={960}>
+      <Row gap="m">
         {rows.map((row) => (
-          <YStack key={row.title} flex={1}>
+          <Col key={row.title} grow>
             <CardRow {...row} onPress={() => { /* noop */ }} loading />
-          </YStack>
+          </Col>
         ))}
-      </XStack>
-    </YStack>
+      </Row>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 function LoadingOverlayStory() {
   return (
-    <YStack position="relative" maxWidth={960}>
-      <XStack gap="$3">
-        {rows.map((row) => (
-          <YStack key={row.title} flex={1}>
-            <CardRow
-              {...row}
-              onPress={() => { /* noop */ }}
-              actionLabel="Delete"
-              actionTone="danger"
-              onActionPress={() => { /* noop */ }}
-            />
-          </YStack>
-        ))}
-      </XStack>
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
-        <XStack gap="$3">
-          {rows.map((row) => (
-            <YStack key={row.title} flex={1}>
-              <CardRow
-                {...row}
-                onPress={() => { /* noop */ }}
-                actionLabel="Delete"
-                actionTone="danger"
-                onActionPress={() => { /* noop */ }}
-                loading
-              />
-            </YStack>
-          ))}
-        </XStack>
-      </YStack>
-    </YStack>
+    <SkeletonOverlayFrame
+      maxWidth={960}
+      overlay={
+        <Row gap="m">
+                  {rows.map((row) => (
+                    <Col key={row.title} grow>
+                      <CardRow
+                        {...row}
+                        onPress={() => { /* noop */ }}
+                        actionLabel="Delete"
+                        actionTone="danger"
+                        onActionPress={() => { /* noop */ }}
+                        loading
+                      />
+                    </Col>
+                  ))}
+                </Row>
+      }
+    >
+      <Row gap="m">
+              {rows.map((row) => (
+                <Col key={row.title} grow>
+                  <CardRow
+                    {...row}
+                    onPress={() => { /* noop */ }}
+                    actionLabel="Delete"
+                    actionTone="danger"
+                    onActionPress={() => { /* noop */ }}
+                  />
+                </Col>
+              ))}
+            </Row>
+    </SkeletonOverlayFrame>
   );
 }
 
