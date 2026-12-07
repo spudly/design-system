@@ -106,7 +106,9 @@ function stepPressableProps({ index, isActive, onActivate }: StepItemProps) {
       accessibilityRole: "button" as const,
       accessibilityState: { selected: isActive },
     }),
-    onPress: () => onActivate(index),
+    onPress: () => {
+      onActivate(index);
+    },
     tabIndex: 0,
     onKeyDown: handleKeyDown,
     cursor: "web:pointer" as const,
