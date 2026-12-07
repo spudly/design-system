@@ -8,7 +8,9 @@ import { Text } from "./Text.js";
 export type BlankWordProps = {
   /** The word shown once revealed. */
   word: string;
+  /** Whether the hidden word is currently shown; the host flips it (through `onReveal`) once the learner asks to peek. */
   revealed: boolean;
+  /** Called when the learner presses the blank to reveal the word; the host answers by setting `revealed`. */
   onReveal: () => void;
   /** Zero-based position of this blank in the drill. */
   index: number;

@@ -37,9 +37,11 @@ function AvatarFallback(props: ColProps) {
 type StyledImageProps = GetProps<typeof StyledImage>;
 
 export type AvatarProps = Omit<StyledImageProps, "source"> & {
+  /** Image URL for the avatar photo. Omit it to render the initials fallback disc instead. */
   src?: string;
   /** Full name; used for the accessibility label and the initials fallback. */
   name: string;
+  /** Avatar diameter in pixels; the initials fallback scales its type from it. Defaults to 40. */
   size?: number;
 };
 

@@ -23,27 +23,45 @@ export type FamilySharingGrant = {
 export type FamilySharingViewProps = {
   /** Section heading. Defaults to the voice object's familySharingView title (#539). */
   title?: string;
+  /** The section's explanatory line. Defaults to the voice object's familySharingView description. */
   description?: string;
+  /** Label for the invite email field. Defaults to the voice object's familySharingView email label. */
   emailLabel?: string;
+  /** Placeholder for the invite email field. Defaults to the voice object's familySharingView email placeholder. */
   emailPlaceholder?: string;
+  /** Text for the add-member button. Defaults to the voice object's familySharingView add label. */
   addLabel?: string;
+  /** Text for the add button while an add is in flight. Defaults to the voice object's familySharingView adding label. */
   addingLabel?: string;
+  /** Text shown in place of the grants list while `loading`. Defaults to the voice object's familySharingView loading label. */
   loadingLabel?: string;
+  /** Message shown when the account has no sharing grants yet. Defaults to the voice object's familySharingView empty message. */
   emptyMessage?: string;
+  /** Text for a grant's remove action. Defaults to the voice object's familySharingView remove label. */
   removeLabel?: string;
+  /** Text for the remove action while that removal is in flight. Defaults to the voice object's familySharingView removing label. */
   removingLabel?: string;
+  /** The current sharing grants to list, each rendered as a row with its remove action. */
   grants: FamilySharingGrant[];
+  /** The grants are still loading: the list area shows `loadingLabel` instead of rows or the empty message. */
   loading?: boolean;
   /** The initial load failed: the list is unknown, not empty. */
   loadFailed?: boolean;
   /** Display-ready load error (the host composes it from its load failure). */
   loadError?: string | null;
+  /** Controlled value of the invite email field. */
   email: string;
+  /** Called with the invite email as the user edits the field. */
   onEmailChange: (email: string) => void;
+  /** An add request is in flight: the add button disables and shows `addingLabel`. */
   adding?: boolean;
+  /** The id of the grant whose removal is in flight, so only that row shows its removing state; null when nothing is being removed. */
   removingId?: string | null;
+  /** An add/remove failure message, rendered as an error alert in the section; null/absent shows no alert. */
   error?: string | null;
+  /** Called when the add button is pressed; the host grants sharing to the current `email`. */
   onAdd: () => void;
+  /** Called with the grant when its remove action is pressed; the host revokes that grant. */
   onRemove: (grant: FamilySharingGrant) => void;
 };
 

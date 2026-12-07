@@ -123,18 +123,27 @@ export type MealPlanFormPageEntryOption = {
 export type MealPlanFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The controlled value of the plan title field. */
   title: string;
+  /** Reports each edit to the title field so the host can update `title`. */
   onTitleChange: (value: string) => void;
+  /** The controlled value of the plan notes field. */
   notes: string;
+  /** Reports each edit to the notes field so the host can update `notes`. */
   onNotesChange: (value: string) => void;
+  /** The controlled value of the plan's start-date field, as text in the host's date format. */
   startsOn: string;
+  /** Reports each edit to the start-date field so the host can update `startsOn`. */
   onStartsOnChange: (value: string) => void;
+  /** The controlled value of the plan's end-date field, as text in the host's date format. */
   endsOn: string;
+  /** Reports each edit to the end-date field so the host can update `endsOn`. */
   onEndsOnChange: (value: string) => void;
   /** The entry search text, held by the host, which runs
    * the server-side search it drives. Optional (details-only
    * mode, #646 tranche 1): omit with the other entry props. */
   searchText?: string;
+  /** Reports each edit to the entry search text so the host can update `searchText` and re-run its search. */
   onSearchTextChange?: (value: string) => void;
   /** Results of the host's search for `searchText`, in the
    * host's order. A selected entry need not appear here. */
@@ -169,7 +178,9 @@ export type MealPlanFormPageProps = {
   onSelectEntry?: (key: string) => void;
   /** Remove the selected entry with this key. */
   onRemoveEntry?: (key: string) => void;
+  /** Reports a quantity edit for the selected entry with this key, with its new quantity. */
   onQuantityChange?: (key: string, quantity: number) => void;
+  /** Reports a servings edit for the plan recipe entry with this id, with its new servings count. */
   onRecipeServingsChange?: (recipeId: string, servings: number) => void;
   /** Report a servings-to-eat edit for one plan recipe entry,
    * independently of `onRecipeServingsChange` (#659). */
@@ -190,6 +201,7 @@ export type MealPlanFormPageProps = {
   loading?: boolean;
   /** Host-reported save failure, rendered above the submit row. */
   error?: string | null;
+  /** Saves the meal plan with the current form values. */
   onSubmit: () => void;
 };
 

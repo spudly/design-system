@@ -1,11 +1,25 @@
 import { ActionBar } from "../../widgets/actions/ActionBar.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
 
-import { tabIconsById } from "./tabIconsById.js";
+import { navItemIconFor, type NavItemType } from "./tabIconsById.js";
+
+/** The nav-item type a bottom-nav tab renders its DS icon for (#1079): the shared nav-item enum, aliased per the view-prop rule. */
+export type TabBarViewTabType = NavItemType;
 
 export type TabBarViewTab = {
-  /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. */
+  /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. It is NOT the icon contract: pass `type` for the icon. */
   id: string;
+  /**
+   * The tab's nav-item type (#1079): the semantic section it
+   * leads to (e.g. "recipes", "meals", "profile"). The DS
+   * renders its own web icon for the type, on web and native
+   * alike — hosts never supply an icon. This is the documented
+   * host contract. Omit it and the view falls back to the
+   * legacy #880 lookup of `id` against the same enum (an `id`
+   * equal to a type name renders that type's glyph); a tab
+   * with neither renders label-only.
+   */
+  type?: TabBarViewTabType;
   /** The tab's visible label — also its accessible name, unless `accessibilityLabel` overrides it. */
   label: string;
   /**
@@ -39,9 +53,11 @@ export type TabBarViewProps = {
  * the app tabs rendered label-only with host hard-coded
  * tints. This view is the DS-owned bar the host's shell
  * renders instead: the host passes tab identity as data
- * (id + label), the DS picks each tab's glyph from the
- * shared #880 map (`tabIconsById` — an unknown id renders
- * label-only), and the active/inactive ink comes from the
+ * (id + label + the tab's nav-item `type`, #1079), the DS
+ * picks each tab's glyph from the shared nav-item map
+ * (`navItemIconsByType` — the explicit `type` wins, the
+ * legacy #880 id lookup is the fallback, and a tab with
+ * neither renders label-only), and the active/inactive ink comes from the
  * theme through the Tabs widget ($link / $textMuted — no
  * hard-coded colors).
  *
@@ -56,16 +72,16 @@ export type TabBarViewProps = {
  * `onTabSelect`), so they are buttons with a callback, per
  * the navigation rule (#248) — never links.
  *
- * No icon name or component crosses the props (#880): a
- * tab's `id` is its only identity, and the view picks its
- * glyph.
+ * No icon name or component crosses the props (#880/#1079):
+ * a tab's `type` is its only icon input, and the view picks
+ * its glyph — the same DS web icon on web and native.
  */
 export function TabBarView({ tabs, activeTabId, onTabSelect, label }: TabBarViewProps) {
   return (
     <ActionBar placement="bottom" pinning="flow">
       <Tabs
         tabs={tabs.map((tab) => {
-          const icon = tabIconsById[tab.id];
+          const icon = navItemIconFor(tab);
           const tabAccessibilityLabel = tab.accessibilityLabel;
           return {
             value: tab.id,

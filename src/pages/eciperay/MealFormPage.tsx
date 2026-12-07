@@ -116,13 +116,18 @@ type MealFormPageIngredientPatch = Partial<Omit<MealFormPageIngredient, "id">>;
 export type MealFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The controlled value of the meal title field. */
   title: string;
+  /** Reports each edit to the title field so the host can update `title`. */
   onTitleChange: (value: string) => void;
+  /** The controlled value of the meal notes field. */
   notes: string;
+  /** Reports each edit to the notes field so the host can update `notes`. */
   onNotesChange: (value: string) => void;
   /** The recipe search text, held by the host, which runs
    * the server-side search it drives. */
   searchText: string;
+  /** Reports each edit to the recipe search text so the host can update `searchText` and re-run its search. */
   onSearchTextChange: (value: string) => void;
   /** Results of the host's search for `searchText`, in the
    * host's order. A selected recipe need not appear here. */
@@ -152,6 +157,7 @@ export type MealFormPageProps = {
   onSelectRecipe: (recipeId: string) => void;
   /** Remove the selected recipe with this id. */
   onRemoveRecipe: (recipeId: string) => void;
+  /** Reports a servings edit for the selected recipe with this id, with its new servings count. */
   onServingsChange: (recipeId: string, servings: number) => void;
   /** Report a servings-to-eat edit for one selected recipe,
    * independently of `onServingsChange` (#659). */
@@ -181,6 +187,7 @@ export type MealFormPageProps = {
   loading?: boolean;
   /** Host-reported save failure, rendered above the submit row. */
   error?: string | null;
+  /** Saves the meal with the current form values. */
   onSubmit: () => void;
 };
 

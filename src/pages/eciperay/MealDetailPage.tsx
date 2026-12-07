@@ -96,12 +96,14 @@ type MealDetailPageIngredient = {
 export type MealDetailPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The meal's title, rendered as the page's heading. */
   title: string;
   /** The meal's notes; omit or pass null to hide the line. */
   notes?: string | null;
   /** The meal's nutrition summary, pre-composed by the
    * app's formatter; omit when the meal has no summary. */
   nutritionLabel?: string | null;
+  /** The meal's member recipes, in display order; each renders as one member entry with its ingredients. */
   members: MealDetailPageMember[];
   /** The meal's direct ingredients (#440): ingredients entered
    * on the meal itself, not through a member recipe. A direct

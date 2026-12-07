@@ -23,6 +23,7 @@ export function PageFrame({
   children,
   variant,
 }: {
+  /** The page content rendered inside the fixed phone-width frame. */
   children: ReactNode;
   /** ScreenContainer shell mode — pass "list" for list screens whose
    * content manages its own padding, like the real Recipes screen. */

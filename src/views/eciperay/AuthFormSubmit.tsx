@@ -30,6 +30,7 @@ export type AuthFormSubmitProps = {
   /** While loading, the submit button is disabled (the forms'
    * field submission is held the same way). */
   loading?: boolean | undefined;
+  /** Called when the submit button is pressed; the host submits the form's current values. */
   onSubmit: () => void;
   /** The submit button's label — also its accessible name;
    * the caller resolves the pending variant while loading. */

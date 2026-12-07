@@ -32,7 +32,9 @@ type StarRatingTone = "default" | "dark";
 export type StarRatingInputProps = {
   /** Current rating, 0–5. */
   value: number;
+  /** Called with the new rating (1–5, or 0 when `allowClear` clears it) when a star is pressed. */
   onChange: (value: number) => void;
+  /** Label for the rating group, announced as the radiogroup's accessible name. */
   label?: string;
   /**
    * Color treatment for the stars. `default` renders unselected stars in
@@ -63,6 +65,7 @@ export type StarRatingInputProps = {
    * `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the rating group; its error wiring derives from it. */
   id?: string;
 };
 

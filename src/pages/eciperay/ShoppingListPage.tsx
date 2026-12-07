@@ -73,8 +73,11 @@ export type ShoppingListPageLine = {
 export type ShoppingListPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The shopping list's lines, in display order; each renders as one checkable row. */
   lines: ShoppingListPageLine[];
+  /** Whether the host is still loading the list; while true, the page renders skeleton rows instead of the lines. */
   loading?: boolean;
+  /** Toggles the checked state of the line with this key. */
   onToggleLine: (key: string) => void;
 };
 

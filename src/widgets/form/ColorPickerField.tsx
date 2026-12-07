@@ -50,6 +50,7 @@ function Swatch({ selected, ...rest }: SwatchProps) {
 }
 
 export type ColorPickerFieldProps = {
+  /** Label rendered above the swatch group. */
   label?: string;
   /**
    * Tag color token names to choose from (e.g. "blue", "pink"). Each
@@ -62,10 +63,13 @@ export type ColorPickerFieldProps = {
    * `tagColorNameForHex` first).
    */
   value?: TagColorName;
+  /** Called with the chosen color's token name when a swatch is pressed. */
   onChange?: (color: TagColorName) => void;
+  /** Validation error for the selection, rendered below the swatch group. */
   error?: string;
   /** When true, every swatch is inert and the group is dimmed. */
   disabled?: boolean;
+  /** Element id for the swatch group; its label and error wiring derive from it. */
   id?: string;
 };
 

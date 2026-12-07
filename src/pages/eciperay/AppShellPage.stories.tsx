@@ -209,11 +209,11 @@ export const WithTabBar: Story = {
       actions: undefined,
       tabBar: {
         tabs: [
-          { id: "home", label: "Home" },
-          { id: "recipes", label: "Recipes" },
-          { id: "meals", label: "Meals" },
-          { id: "add", label: "Add" },
-          { id: "profile", label: "Profile" },
+          { id: "home", type: "home", label: "Home" },
+          { id: "recipes", type: "recipes", label: "Recipes" },
+          { id: "meals", type: "meals", label: "Meals" },
+          { id: "add", type: "add", label: "Add" },
+          { id: "profile", type: "profile", label: "Profile" },
         ],
         activeTabId: "recipes",
         onTabSelect: () => {

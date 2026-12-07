@@ -11,9 +11,13 @@ import { StepDots } from "../../widgets/data/StepDots.js";
  * the pages layer — not exported from the pages barrel.
  */
 export function StepNavControls(props: {
+  /** The total number of steps; the progress dots render one per step. */
   count: number;
+  /** The index of the current step; its dot renders active, and the first-step / last-step disabling derives from it. */
   activeIndex: number;
+  /** Moves to the previous step; the control is disabled on the first step. */
   onPrev: () => void;
+  /** Moves to the next step; the control is disabled on the last step. */
   onNext: () => void;
 }) {
   return (

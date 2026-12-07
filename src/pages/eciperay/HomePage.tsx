@@ -109,13 +109,21 @@ export type HomePageProps = {
   leadImageUrl?: string | null;
   /** Accessible name for the lead image; absent, it is decorative. */
   leadImageAccessibilityLabel?: string;
+  /** The home page's heading text. */
   title: string;
+  /** The supporting line rendered under the heading. */
   subtitle: string;
+  /** Label for the browse-recipes action, which navigates to `browseHref`. */
   browseLabel: string;
+  /** Label for the add-recipe action, which navigates to `addHref`. */
   addLabel: string;
+  /** Label for the shared-with-me action, which navigates to `sharedWithMeHref`. */
   sharedWithMeLabel: string;
+  /** Heading for the recipes list section. */
   recipesTitle: string;
+  /** Message rendered in place of the list when `recipes` is empty. */
   emptyMessage: string;
+  /** The recipes to list, in display order; each entry renders as one row. */
   recipes: HomePageRecipe[];
   /** Log-cook callback, with the RecipesPage semantics: pressing
    * a row's stars fires it with the recipe's id; absent, no
@@ -127,11 +135,14 @@ export type HomePageProps = {
    * replaces the row's star log-cook control). Absent or null,
    * no form renders. */
   cookLogForm?: HomePageCookLogForm | null;
+  /** Whether the host is still loading the recipes; while true, the page renders skeleton rows instead of the list. */
   loading?: boolean;
   /** Navigation destinations (#248: navigation crosses as hrefs,
    * not press callbacks); the host composes them from its routes. */
   browseHref: string;
+  /** The add-recipe destination (#248: navigation crosses as an href, composed by the host from its routes). */
   addHref: string;
+  /** The shared-with-me destination (#248: navigation crosses as an href, composed by the host from its routes). */
   sharedWithMeHref: string;
 };
 

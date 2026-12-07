@@ -60,6 +60,7 @@ export type PresetValueSelectorProps = {
    * carries `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the selector group; its error wiring derives from it. */
   id?: string;
 };
 

@@ -51,9 +51,13 @@ const StyledThumb = styled(TamaguiSwitch.Thumb, {
 });
 
 export type SwitchProps = {
+  /** The switch's label text, rendered beside the track; it is also the switch's accessible name. */
   label: string;
+  /** Supporting text under the label explaining what the setting controls. */
   description?: string;
+  /** Whether the switch is currently on. Controlled — update it from `onCheckedChange`. */
   checked: boolean;
+  /** Called with the next on/off state when the switch is toggled. */
   onCheckedChange: (checked: boolean) => void;
   /** When true, the switch is inert and dimmed; it cannot be toggled. */
   disabled?: boolean;
@@ -63,6 +67,7 @@ export type SwitchProps = {
    * `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the switch; its label and error wiring derive from it. */
   id?: string;
 };
 

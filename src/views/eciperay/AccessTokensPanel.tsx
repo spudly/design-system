@@ -45,6 +45,7 @@ type AccessTokensPanelToken = {
 };
 
 export type AccessTokensPanelProps = {
+  /** The account's API tokens as display rows (name, non-secret prefix, and pre-formatted meta line); revoked tokens render without a revoke action. */
   tokens: AccessTokensPanelToken[];
   /** Loading state (#278): the token list renders skeleton
    * TokenRows — one per real token when tokens are known, or
@@ -54,14 +55,23 @@ export type AccessTokensPanelProps = {
    * LoadingScope can also put the panel into this state
    * without prop-drilling. */
   loading?: boolean;
+  /** Controlled value of the new-token name field. */
   tokenName: string;
+  /** Called with the new-token name as the user edits the name field. */
   onTokenNameChange: (value: string) => void;
+  /** Called when the Create action is pressed; the host runs the create mutation with the current `tokenName`. */
   onCreate: () => void;
+  /** A create request is in flight: the Create button disables while it runs. */
   isCreating?: boolean;
+  /** The just-created token's full secret, shown once in the created-secret panel until dismissed; null when there is no new secret to show. */
   createdSecret: string | null;
+  /** Called when the user dismisses the created-secret panel; the host clears `createdSecret`, since the secret cannot be shown again. */
   onDismissSecret: () => void;
+  /** The id of the token whose revoke request is in flight, so only that row shows its revoking state; null when nothing is being revoked. */
   revokingId?: string | null;
+  /** Called with a token's id when its Revoke action is pressed; the host runs the revoke mutation. */
   onRevoke: (id: string) => void;
+  /** A create/revoke failure message, rendered as an error alert in the panel; null/absent shows no alert. */
   error?: string | null;
   /**
    * When set, the create form is replaced by this explainer

@@ -5,6 +5,8 @@ import { View } from "tamagui";
 
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
+import { recipeTipStoryRows } from "../../views/eciperay/recipeListStory.js";
+import type { RecipeTipRow } from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
 import { recipeFormFixture } from "../shared/fixtures/recipeFormFixture.js";
@@ -126,6 +128,8 @@ function FormHarness({
   // current row count would reuse a removed row's key on a later add.
   const addedIngredientCount = useRef(0);
   const addedInstructionCount = useRef(0);
+  const addedTipCount = useRef(0);
+  const [tips, setTips] = useState<RecipeTipRow[]>(empty ? [] : recipeTipStoryRows);
   const [instructions, setInstructions] = useState<RecipeInstructionRow[]>(
     empty ? [] : sectioned ? sectionedInstructionRows : instructionRows,
   );
@@ -223,6 +227,22 @@ function FormHarness({
           ]);
         },
         renderDragHandle: (_row, index, grip) => dragHandle(`Reorder step ${index + 1}`, grip),
+      }}
+      tips={{
+        rows: tips,
+        renderDragHandle: (_row, index, grip) => dragHandle(`Reorder tip ${index + 1}`, grip),
+        onTextChange: (key, value) => {
+          setTips((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
+        },
+        onRemove: (key) => {
+          setTips((prev) => prev.filter((r) => r.key !== key));
+        },
+        onAdd: () => {
+          setTips((prev) => [
+            ...prev,
+            { key: `added-tip-${(addedTipCount.current += 1)}`, text: "" },
+          ]);
+        },
       }}
       submitLabel={submitLabel}
       onSubmit={noop}

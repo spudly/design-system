@@ -137,7 +137,10 @@ const ingredientData = {
 const instructionData = {
   rows: [{ key: "sear", body: "Season the chicken and sear until golden." }],
 };
-const listData = { ingredients: ingredientData, instructions: instructionData };
+const tipsData = {
+  rows: [{ key: "rest", text: "Let the chicken rest before slicing." }],
+};
+const listData = { ingredients: ingredientData, instructions: instructionData, tips: tipsData };
 
 void test("all four B3a pages are exported from the built pages barrel", async () => {
   const runtime = await loadRuntime();
@@ -254,11 +257,14 @@ void test("the image and list sections render from their data props; the lock re
   const locked = findBehaviorElements(Form(formProps({ contentLocked: true, ...listData })));
   const IngredientList = runtime.RecipeIngredientListView;
   const InstructionList = runtime.RecipeInstructionListView;
+  const TipsEditor = runtime.RecipeTipsEditorView;
   const listCases: [BehaviorElement[], unknown, boolean, string][] = [
     [withData, IngredientList, true, "the ingredient list renders from its data prop"],
     [withData, InstructionList, true, "the instruction list renders from its data prop"],
+    [withData, TipsEditor, true, "the tips editor renders from its data prop (#1056)"],
     [locked, IngredientList, false, "the ingredient list does not render under the lock"],
     [locked, InstructionList, false, "the instruction list does not render under the lock"],
+    [locked, TipsEditor, false, "the tips editor does not render under the lock (#1056)"],
   ];
   for (const [elements, type, expected, message] of listCases) {
     assert.equal(hasType(elements, type), expected, message);

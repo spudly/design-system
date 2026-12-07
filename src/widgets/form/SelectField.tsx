@@ -36,14 +36,21 @@ const themeColor = (token: { val?: unknown } | undefined, fallback: string): str
 export type SelectOption = { value: string; label: string };
 
 export type SelectFieldProps = {
+  /** Label rendered above the select. */
   label?: string;
+  /** The choices in the dropdown, each a value plus its display label. */
   options: SelectOption[];
+  /** The currently selected option's value. Controlled — update it from `onValueChange`. */
   value?: string;
+  /** Called with the newly chosen option's value when the selection changes. */
   onValueChange?: (value: string) => void;
+  /** Text shown in the field before any option is chosen. */
   placeholder?: string;
+  /** Validation error for the field, rendered below it through the shared FieldError. */
   error?: string;
   /** When true, the select is inert and dimmed; the value cannot change. */
   disabled?: boolean;
+  /** Element id for the select; its label and error wiring derive from it. */
   id?: string;
   /**
    * Grow to fill the row's remaining width (SearchField's `grow`

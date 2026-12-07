@@ -12,7 +12,9 @@ export function SkeletonOverlayFrame({
   children,
   overlay,
 }: {
+  /** The loaded surface, rendered underneath as the skeleton's shape reference. */
   children: ReactNode;
+  /** The skeleton variant of the surface, layered over the loaded surface at reduced opacity so the two shapes can be compared. */
   overlay: ReactNode;
 }): ReactNode {
   return (
