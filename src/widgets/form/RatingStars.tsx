@@ -1,4 +1,4 @@
-import { Polygon, Svg } from "react-native-svg";
+import { Path, Svg } from "react-native-svg";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
@@ -46,19 +46,19 @@ type RatingStarsBase = {
 };
 
 /** The Feather star outline (24×24 viewBox), drawn as a
- * filled polygon with a dark stroke for the `outlined`
+ * filled path with a dark stroke for the `outlined`
  * treatment (#1087): a real stroke, not a drop shadow, so
  * the glyph's edge stays crisp and legible over light and
  * dark photography alike, on web and native alike. */
-const STAR_POINTS =
-  "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2";
+const STAR_PATH =
+  "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
 
 function OutlinedStarGlyph({ size, fill }: { size: RatingStarsSize; fill: string }) {
   const px = STAR_FONT_SIZES[size];
   return (
     <Svg width={px} height={px} viewBox="0 0 24 24" aria-hidden>
-      <Polygon
-        points={STAR_POINTS}
+      <Path
+        d={STAR_PATH}
         fill={fill}
         stroke={tokens.colors.gray.gray10}
         strokeWidth={2}
