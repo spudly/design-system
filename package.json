@@ -2,7 +2,7 @@
   "description": "Shared design system (tokens, themes, universal components) for Spudly apps: Eciperay and Memorize.",
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@spudly/commitlint-config": "^0.2.0",
     "@spudly/eslint-config": "^0.10.0",
     "@spudly/tooling": "^0.2.0",
@@ -15,9 +15,9 @@
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "jscpd": "^5.4.3",
-    "knip": "^6.49.0",
-    "lint-staged": "^17.6.2",
-    "prettier": "^3.10.1",
+    "knip": "^6.51.1",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-native": "^0.88.1",
@@ -98,7 +98,7 @@
     "@react-native-picker/picker": "^2.13.1",
     "@tamagui/animations-css": "^3.3.3",
     "@tamagui/constants": "3.3.3",
-    "react-native-svg": "^15.16.1",
+    "react-native-svg": "^15.16.2",
     "tamagui": "^3.3.3"
   }
 }
