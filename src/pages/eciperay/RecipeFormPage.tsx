@@ -17,6 +17,10 @@ import {
   RecipeInstructionListView,
   type RecipeInstructionListViewProps,
 } from "../../views/eciperay/RecipeInstructionListView.js";
+import {
+  RecipeTipsEditorView,
+  type RecipeTipsEditorViewProps,
+} from "../../views/eciperay/RecipeTipsEditorView.js";
 import { EqualColumns } from "../../widgets/form/EqualColumns.js";
 import { LabeledField } from "../../widgets/form/LabeledField.js";
 import { LabeledGroup } from "../../widgets/form/LabeledGroup.js";
@@ -71,6 +75,15 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   affordance as its header action. (The section's former
  *   render slot was removed in #683 — the data prop is the
  *   only path.)
+ * - The tips editor renders from props the same way (#1056):
+ *   the `tips` data prop carries the editor view's contract
+ *   (keyed tip rows plus text-change / remove / add
+ *   intents), and the page renders RecipeTipsEditorView from
+ *   it. The host keeps the tip rows and folds the intents into
+ *   its own state; the page renders the section's headings,
+ *   fields, and remove/add actions itself. Tips reorder by
+ *   drag through the editor's `renderDragHandle`, the lists'
+ *   pattern — there are no move buttons.
  * - The sortable lists render from props the same way: the
  *   `ingredients` / `instructions` data props carry the list
  *   views' contracts (the settled #124 row view-models plus
@@ -128,6 +141,11 @@ type RecipeFormPageImage = Omit<RecipeImageViewProps, "headerAction">;
 // data props are the views' full contracts.
 type RecipeFormPageIngredients = RecipeIngredientListViewProps;
 type RecipeFormPageInstructions = RecipeInstructionListViewProps;
+
+// The tips editor's view-model lives with its view (#1056);
+// the page's contract name is an alias, the same precedent
+// as the lists above.
+type RecipeFormPageTips = RecipeTipsEditorViewProps;
 
 export type RecipeFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
@@ -218,6 +236,12 @@ export type RecipeFormPageProps = {
   /** The instruction list's data: the page renders
    * RecipeInstructionListView from it. */
   instructions?: RecipeFormPageInstructions | null;
+  /** The tips editor's data (#1056): the page renders
+   * RecipeTipsEditorView from it. The host's drag handle
+   * binds through the editor's `renderDragHandle`, the
+   * lists' pattern. Like the lists, the editor does not
+   * render while `contentLocked` is set. */
+  tips?: RecipeFormPageTips | null;
 
   /** Submit row: a bare intent out; the label is the host's
    * ("Create Recipe" / "Save Changes" / "Save Draft"). */
@@ -267,6 +291,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
     image,
     ingredients,
     instructions,
+    tips,
     submitLabel,
     isSubmitting = false,
     submittingLabel = "Saving…",
@@ -455,6 +480,8 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
           {contentLocked ? null : instructions ? (
             <RecipeInstructionListView {...instructions} />
           ) : null}
+
+          {contentLocked ? null : tips ? <RecipeTipsEditorView {...tips} /> : null}
 
           {submitError ? <Alert severity="error" message={submitError} /> : null}
           <Button disabled={isSubmitting} onPress={onSubmit}>

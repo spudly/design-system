@@ -16,6 +16,17 @@ import type { ReactElement, ReactNode } from "react";
 import { Button } from "../../widgets/actions/Button.js";
 import { StoryFrame } from "../shared/storyFrame.js";
 
+import type { RecipeTipRow } from "./RecipeTipsEditorView.js";
+
+/** The recipe form's tip seed rows (#1056), shared by the tips
+ * editor's stories and the recipe form page's stories: both
+ * render the same three tips, so the rows live here once. */
+export const recipeTipStoryRows: RecipeTipRow[] = [
+  { key: "rest", text: "Let the chicken rest 5 minutes before slicing." },
+  { key: "cream", text: "Warm the cream before adding it so the sauce stays silky." },
+  { key: "plates", text: "Warm the plates before serving." },
+];
+
 /** Controlled-rows state for a list story harness: the current
  * rows, the add/remove wiring, and a patch-one-row updater. */
 export function useListStoryRows<Row extends { key: string }>(initial: Row[]) {
