@@ -32,12 +32,15 @@ void test("button-role pressables are keyboard-operable on web (#237, CodeRabbit
   assert.match(aiSession, /<Button\s+ghost\s+size="sm"\s+onPress=\{onCancel\}\s+disabled=\{busy\}/);
   assert.match(aiSession, /accessibilityLabel="Cancel session"/);
   // The scale control is no longer a page-level stack pressable:
-  // PresetValueSelector's Custom slot is a DS Button.
+  // the page-local ScaleSelector composes DS Buttons (and the
+  // circled step button) — real buttons, keyboard-operable by
+  // construction. Stephen removed the Custom option on PR #1071
+  // (2026-12-06); the dynamic factor button replaced it.
   assert.ok(!recipeDetail.includes("handleCustomScaleKeyDown"), "the scale pressable retired");
-  assert.match(recipeDetail, /<PresetValueSelector/);
+  assert.match(recipeDetail, /<ScaleSelector/);
 });
 
-void test("busy Cancel is activation-guarded and the Custom scale name carries the multiplier (#237)", () => {
+void test("busy Cancel is activation-guarded and the dynamic scale name carries the multiplier (#237)", () => {
   // A disabled native button refuses activation and leaves the
   // tab order, so the Cancel control must expose its disabled
   // state while busy: the page's busy flag drives the ghost
@@ -47,13 +50,10 @@ void test("busy Cancel is activation-guarded and the Custom scale name carries t
   // virtual click that can reach a press handler on an enabled
   // control (CodeRabbit finding on PR #241).
   assert.match(aiSession, /disabled=\{busy\}/);
-  // The selected custom-scale button shows the multiplier as its visible
-  // text; the accessible name must include it (composed in the selector).
-  assert.match(recipeDetail, /customAccessibilityLabel="Custom scale"/);
-  assert.match(
-    recipeDetail,
-    /formatCustomValue=\{\(custom\) => `\$\{formatScaleValue\(custom\)\}×`\}/,
-  );
+  // The dynamic scale button shows the multiplier as its visible
+  // text; the accessible name must include it (composed in the
+  // page's ScaleSelector from the same formatted factor).
+  assert.match(recipeDetail, /accessibilityLabel=\{`Scale \$\{formatScaleFactor\(dynamicFactor\)\}`\}/);
   const selector = readCode("src/widgets/form/PresetValueSelector.tsx");
   assert.match(selector, /`\$\{customAccessibilityLabel\} \$\{formattedCustom\}`/);
 });

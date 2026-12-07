@@ -120,9 +120,15 @@ const sourceFiles = (dir: string): string[] =>
 // `accessibilityLabel` through platformAccessibilityProps internally.
 // DragActivatorView (#983) is sanctioned on the same ground: it
 // routes its `accessibilityLabel` through platformAccessibilityProps
-// internally onto the activator surface it renders.
+// internally onto the activator surface it renders. Badge (#1067)
+// is sanctioned on the Thumbnail ground too: it destructures a
+// caller's `accessibilityLabel` out of rest and routes it through
+// platformAccessibilityProps onto the badge surface it renders.
+// CircledStepButton (#1067, NumberStepper's circled form) is
+// sanctioned on the same ground: it routes its `accessibilityLabel`
+// through platformAccessibilityProps onto its press target.
 const SANCTIONED_TAGS = new Set(
-  "Button,ButtonInternal,Text,TextField,TextAreaField,ProgressBar,TouchableOpacity,Image,Dropdown,DropdownButton,LinkOverlay,Thumbnail,RatingStars,Alert,LoadingActionCardRow,PasswordField,DragHandleView,DragActivatorView".split(
+  "Button,ButtonInternal,Text,TextField,TextAreaField,ProgressBar,TouchableOpacity,Image,Dropdown,DropdownButton,LinkOverlay,Thumbnail,RatingStars,Alert,LoadingActionCardRow,PasswordField,DragHandleView,DragActivatorView,Badge,CircledStepButton".split(
     ",",
   ),
 );
@@ -179,7 +185,7 @@ const PAGE_STACKS: string[] = [];
 // TouchableOpacity / LinkOverlay) before RAW is applied.
 const RAW = /accessibility(Label|State|Role|Value)=/;
 const TAGS =
-  /<(Button|Text|TextField|TextAreaField|ProgressBar|TouchableOpacity|LinkOverlay|LoadingActionCardRow)\b[^>]*>/g;
+  /<(Button|Text|TextField|TextAreaField|ProgressBar|TouchableOpacity|LinkOverlay|LoadingActionCardRow|RatingStars|Badge|CircledStepButton)\b[^>]*>/g;
 void test("page-level stack pressables route through the translator, never raw RN JSX props (#237)", () => {
   for (const rel of PAGE_STACKS) {
     const code = readCode(rel);

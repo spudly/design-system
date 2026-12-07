@@ -15,6 +15,11 @@ import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 import { Text } from "./Text.js";
 
+/**
+ * @public — part of the card's public props surface, re-exported
+ * from the widgets barrel (src/widgets/index.ts, which knip
+ * ignores), so knip cannot trace its consumers.
+ */
 export type RatingsCardCommunityRating = {
   /** Pre-rendered star string ("★★★★★"), app-formatted from the average. */
   stars: string;
@@ -23,6 +28,7 @@ export type RatingsCardCommunityRating = {
   hasStaleRatings?: boolean;
 };
 
+/** @public — see RatingsCardCommunityRating. */
 export type RatingsCardViewerRating = {
   /** The viewer's stars, or null when they have not rated. */
   value: number | null;
@@ -31,6 +37,7 @@ export type RatingsCardViewerRating = {
   isPending?: boolean;
 };
 
+/** @public — see RatingsCardCommunityRating. */
 export type RatingsCardRatings = {
   /** Null renders the "No community ratings yet" line. */
   community: RatingsCardCommunityRating | null;
