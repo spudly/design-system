@@ -475,9 +475,9 @@ void test("behavior: the owner sections render in tab order in one scroll, detai
   const sequence = [
     "Tuscan Chicken",
     "Ingredients",
+    "4 servings",
     "Instructions",
     "Start Cooking",
-    "Servings",
     "History",
     "Nutrition",
   ];
@@ -487,6 +487,156 @@ void test("behavior: the owner sections render in tab order in one scroll, detai
     assert.ok(at > lastAt, `${marker} renders after the previous marker in the one scroll`);
     lastAt = at;
   }
+});
+
+// ---------------------------------------------------------------------------
+// Star-overlay ratings, servings pill + sheet, and
+// comments-only-when-present (#1067): rendered-output checks on
+// the SSR HTML plus element-tree pins for the wiring the SSR
+// output cannot show (the overlay's ratings prop, the sheet's
+// ingredients view-model). The ratings card's copy and the
+// in-flow servings/scale controls must be gone from the
+// rendered page; the sheet's controls render only inside the
+// (closed, portalled) sheet, never in the page flow.
+// ---------------------------------------------------------------------------
+
+function countStars(html: string): number {
+  return html.split("★").length - 1;
+}
+
+void test("behavior: the hero overlay renders only the personal rating when both exist, with no ratings card (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: {
+          communityRating: 4.6,
+          personalRating: 4,
+          onCommunityRatingPress: () => {
+            /* noop */
+          },
+          onPersonalRatingPress: () => {
+            /* noop */
+          },
+        },
+      }),
+    ),
+  );
+  assert.equal(countStars(html), 5, "only one five-star row renders over the hero");
+  assert.ok(html.includes("Your rating"), "the rendered row carries the personal accessible name");
+  assert.ok(
+    !html.includes("Community rating"),
+    "the community row does not render beside a personal rating",
+  );
+  assert.ok(!html.includes("No community ratings yet"), "no ratings-card copy renders");
+  assert.ok(!html.includes("COMMUNITY RATING"), "no ratings-card heading renders");
+});
+
+void test("behavior: no personal rating falls back to the community row; neither rating collapses to one gray star (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const unrated = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: { personalRating: null },
+      }),
+    ),
+  );
+  assert.equal(countStars(unrated), 1, "only the single gray star renders");
+  const communityOnly = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({
+        imageUrl: "https://example.com/hero.jpg",
+        ratings: {
+          communityRating: 4.6,
+          personalRating: null,
+          onPersonalRatingPress: () => {
+            /* noop */
+          },
+        },
+      }),
+    ),
+  );
+  assert.equal(
+    countStars(communityOnly),
+    5,
+    "the community row renders when there is no personal rating",
+  );
+  assert.ok(
+    communityOnly.includes("Community rating"),
+    "the community row carries its accessible name",
+  );
+  const noOverlay = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ imageUrl: "https://example.com/hero.jpg" }),
+    ),
+  );
+  assert.equal(countStars(noOverlay), 0, "no ratings prop renders no overlay stars");
+});
+
+void test("behavior: the servings pill sits in the page flow and the sheet's controls do not (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
+  );
+  assert.ok(html.includes("4 servings"), "the pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no in-flow servings stepper renders");
+  assert.ok(!html.includes("Custom scale"), "no in-flow scale selector renders");
+  const Page = runtime.RecipeDetailPage as (props: Record<string, unknown>) => unknown;
+  const tree = Page(behaviorOwnerProps());
+  const sheet = findBehaviorElements(tree).find(
+    (element) => element.props.view !== undefined && element.props.overview === undefined,
+  );
+  assert.ok(sheet, "the page renders its servings sheet from the ingredients view-model");
+});
+
+void test("behavior: comments render only when the recipe has them, in both forms (#1067)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const ownerEmpty = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ comments: { comments: [] } }),
+    ),
+  );
+  assert.ok(!ownerEmpty.includes("Comments"), "an empty owner comments list renders no section");
+  const ownerWith = behaviorOwnerPropsWithOverview({
+    comments: {
+      comments: [{ id: "c1", authorName: "Alex", body: "Doubled the garlic — perfect." }],
+    },
+  });
+  const ownerHtml = await renderToHtml(React.createElement(runtime.RecipeDetailPage, ownerWith));
+  assert.ok(ownerHtml.includes("Doubled the garlic — perfect."), "the owner comment renders");
+  const guestEmptyProps = behaviorGuestProps({});
+  guestEmptyProps.comments = { comments: [] };
+  const guestEmpty = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, guestEmptyProps),
+  );
+  assert.ok(!guestEmpty.includes("Comments"), "an empty guest comments list renders no section");
+  const guestWith = behaviorGuestProps({});
+  guestWith.comments = {
+    comments: [{ id: "c1", authorName: "Jamie", body: "Made this last night." }],
+  };
+  const guestHtml = await renderToHtml(React.createElement(runtime.RecipeDetailPage, guestWith));
+  assert.ok(guestHtml.includes("Made this last night."), "the guest comment renders");
+});
+
+void test("behavior: the built contract carries the #1067 ratings and drops the card contract", () => {
+  const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
+  assert.ok(
+    types.includes("onCommunityRatingPress"),
+    "the community press intent is in the contract",
+  );
+  assert.ok(
+    types.includes("onPersonalRatingPress"),
+    "the personal press intent is in the contract",
+  );
+  assert.ok(!types.includes("onViewerRatingChange"), "the card's rating-change callback is gone");
+  assert.ok(!types.includes("RecipeDetailPageViewerRating"), "the card's viewer type is gone");
 });
 
 void test("behavior: optional content is omitted cleanly, never rendered as a shell", async () => {
@@ -769,4 +919,106 @@ void test("behavior: guest overview renders the plural cooking tips, one line ea
     "the first guest tip renders",
   );
   assert.ok(html.includes("Tip: Warm the plates before serving."), "the second guest tip renders");
+});
+
+// ---------------------------------------------------------------------------
+// Pending hero image behavior tests (#1068): rendered-output checks
+// on the SSR HTML — these do NOT expand the overview section by
+// calling it directly, because OverviewSection calls useVoice (a
+// hook), so a direct call outside a renderer fails with a null
+// React dispatcher ("Cannot read properties of null (reading
+// 'useContext')"). Rendered through the page's providers instead,
+// the skeleton bone's aspect ratio is observable in the SSR style
+// output as an `aspect-ratio:` declaration. The pending skeleton
+// must hold the HOST-supplied ratio, fall back to the hero frame's
+// 4:3 shape when the host supplies none, and render nothing when
+// the image is not pending and no URL has arrived. Assertions
+// run on the markup with <style> blocks stripped: the bone's
+// ratio is an inline style on the bone element, while Tamagui's
+// generated stylesheet can carry aspect-ratio rules for other
+// components (the hero frame) rendered earlier in the suite.
+// ---------------------------------------------------------------------------
+
+void test("behavior: a pending hero image renders a skeleton at the host-supplied aspect ratio (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ isImagePending: true, imageAspectRatio: 16 / 9 }),
+    ),
+  );
+  assert.ok(
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${16 / 9}`),
+    "the pending skeleton holds the host-supplied 16:9 ratio",
+  );
+});
+
+void test("behavior: a pending hero image with no host ratio holds the hero fallback shape (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerPropsWithOverview({ isImagePending: true }),
+    ),
+  );
+  assert.ok(
+    html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes(`aspect-ratio:${4 / 3}`),
+    "the pending skeleton falls back to the 4:3 hero shape",
+  );
+});
+
+void test("behavior: no pending skeleton renders when the image is not pending and no URL has arrived (#1068)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
+  );
+  assert.ok(
+    !html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes("aspect-ratio:"),
+    "no aspect-shaped skeleton bone renders in the not-pending, no-image form",
+  );
+});
+
+void test("behavior: sectioned instructions render group headings, continuous numbers skipping headings, and step titles (#1081)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        ingredients: {
+          servings: 4,
+          onServingsChange: () => {
+            /* noop */
+          },
+          scaleValue: "1",
+          onScaleChange: () => {
+            /* noop */
+          },
+          ingredients: [
+            { id: "g1", kind: "heading", label: "For the sauce" },
+            { id: "i1", label: "1 cup heavy cream" },
+          ],
+        },
+        instructions: {
+          instructions: [
+            { id: "h1", stepNumber: 1, kind: "heading", body: "For the crust" },
+            { id: "s1", stepNumber: 2, title: "Mix the dough", body: "Whisk the flour and salt." },
+            { id: "s2", stepNumber: 3, body: "Chill the dough." },
+            { id: "h2", stepNumber: 4, kind: "heading", body: "For the filling" },
+            { id: "s3", stepNumber: 5, body: "Fill and bake until golden." },
+          ],
+        },
+      }),
+    ),
+  );
+  assert.ok(html.includes("For the crust"), "the first section heading renders");
+  assert.ok(html.includes("For the filling"), "the second section heading renders");
+  assert.ok(html.includes("For the sauce"), "the ingredient group heading renders");
+  assert.ok(html.includes("Mix the dough"), "the step title renders");
+  assert.ok(html.includes(">1<!-- -->."), "the first step number renders");
+  assert.ok(html.includes(">3<!-- -->."), "numbering is continuous across sections");
+  assert.ok(!html.includes(">4<!-- -->."), "headings never consume a step number");
+  assert.ok(
+    !html.includes(">5<!-- -->."),
+    "display numbering counts step rows only, not storage slots",
+  );
 });

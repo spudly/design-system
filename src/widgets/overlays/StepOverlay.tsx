@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- single cohesive overlay component (step state and render in one definition); splitting it would scatter one component across files (#902 T4) */
 import { useContext, useEffect, useRef, useState } from "react";
-import type { ReactNode, Ref  } from "react";
+import type { ReactNode, Ref } from "react";
 import { ScrollView, isWeb } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
@@ -42,6 +42,14 @@ export type StepOverlayProps = {
   /** The step's body text, rendered at reading size. Required
    * in step mode; omitted in panel mode (see `panel`). */
   body?: string;
+  /** Optional section banner (#1081): the current section's
+   * heading, rendered as a distinct banner line above the step
+   * label in step mode. CookingModePage supplies it on EVERY
+   * step of a section, not just the section's first step. */
+  sectionLabel?: string | null;
+  /** Optional step title (#1081 — HowToStep.name): rendered as
+   * a strong heading above the body in step mode. */
+  stepTitle?: string | null;
   /** The Done pill's label ("Done"). */
   doneLabel?: string;
   /** The Done pill's callback: leaving the steps. The pill
@@ -172,19 +180,69 @@ function activeShellNode(
 }
 
 function shellTabbables(node: HTMLElement): HTMLElement[] {
-  return [...node.querySelectorAll<HTMLElement>(
+  return [
+    ...node.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
-    )].filter(
+    ),
+  ].filter(
     (element) =>
       element.tabIndex >= 0 &&
       (element.offsetParent !== null || element === document.activeElement),
   );
 }
 
+// Yield check for the outside-Tab containment: a FOREIGN
+// modal holding focus (a host-built role="dialog" aria-modal
+// element that is not a DS layer, or a native <dialog> shown
+// with showModal()) has the user's Tab — the same rule
+// Dialog's containment keeps for foreign modals. DS layers
+// are exempt through their registered roots (a covered DS
+// Dialog's focus is the overlay's to reclaim), as are modals
+// containing the shell or contained by it.
+function foreignModalCoversShell(node: HTMLElement, active: HTMLElement | null): boolean {
+  const foreignModal =
+    active && typeof active.closest === "function"
+      ? active.closest('[role="dialog"][aria-modal="true"], dialog:modal')
+      : null;
+  return Boolean(
+    foreignModal &&
+    !foreignModal.contains(node) &&
+    !node.contains(foreignModal) &&
+    !registeredModalRoots().has(foreignModal),
+  );
+}
+
+function handleOutsideTabKey(
+  event: KeyboardEvent,
+  shellRef: { current: TamaguiElement | null },
+  layerRef: { current: ModalLayer | null },
+) {
+  if (event.key !== "Tab") {
+    return;
+  }
+  const node = activeShellNode(shellRef, layerRef);
+  if (!node) {
+    return;
+  }
+  const active = document.activeElement as HTMLElement | null;
+  if (active && node.contains(active)) {
+    return;
+  }
+  if (foreignModalCoversShell(node, active)) {
+    return;
+  }
+  event.preventDefault();
+  const focusables = shellTabbables(node);
+  const landing = event.shiftKey ? (focusables.at(-1) ?? node) : (focusables[0] ?? node);
+  landing.focus();
+}
+
 export function StepOverlay({
   title,
   stepLabel,
   body,
+  sectionLabel,
+  stepTitle,
   doneLabel,
   onDone,
   panel,
@@ -312,47 +370,7 @@ export function StepOverlay({
       return;
     }
     const handleOutsideTab = (event: KeyboardEvent) => {
-      if (event.key !== "Tab") {
-        return;
-      }
-      const node = activeShellNode(shellRef, layerRef);
-      if (!node) {
-        return;
-      }
-      const active = document.activeElement as HTMLElement | null;
-      if (active && node.contains(active)) {
-        return;
-      }
-      // Yield to a FOREIGN modal holding focus (CodeRabbit
-      // review on PR #398): a host-built role="dialog"
-      // aria-modal element that is not a DS layer has the
-      // user's Tab — the same rule Dialog's containment keeps
-      // for foreign modals. A native <dialog> shown with
-      // showModal() carries neither attribute but is just as
-      // foreign (and makes the shell inert, so redirecting
-      // would strand the key entirely) — the :modal arm of
-      // the selector covers it. DS layers are exempt through
-      // their registered roots (a covered DS Dialog's focus is
-      // this overlay's to reclaim), as are modals containing
-      // the shell or contained by it.
-      const foreignModal =
-        active && typeof active.closest === "function"
-          ? active.closest('[role="dialog"][aria-modal="true"], dialog:modal')
-          : null;
-      if (
-        foreignModal &&
-        !foreignModal.contains(node) &&
-        !node.contains(foreignModal) &&
-        !registeredModalRoots().has(foreignModal)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      const focusables = shellTabbables(node);
-      const landing = event.shiftKey
-        ? (focusables.at(-1) ?? node)
-        : (focusables[0] ?? node);
-      landing.focus();
+      handleOutsideTabKey(event, shellRef, layerRef);
     };
     document.addEventListener("keydown", handleOutsideTab, true);
     return () => {
@@ -391,7 +409,7 @@ export function StepOverlay({
         tabIndex={-1}
         onKeyDown={handleShellKeyDown}
         {...(dialogRoleProps)}
-        {...(platformAccessibilityProps({ accessibilityLabel: title }))}
+        {...platformAccessibilityProps({ accessibilityLabel: title })}
       >
         <ScrollView
           flex={1}
@@ -426,6 +444,20 @@ export function StepOverlay({
                 </>
               ) : (
                 <>
+                  {sectionLabel ? (
+                    <>
+                      <Spacer y="s" />
+                      <Col>
+                        <Text
+                          fontSize={tokens.typography.fontSize.md}
+                          fontWeight={tokens.typography.fontWeight.semibold}
+                          color="$surface"
+                        >
+                          {sectionLabel}
+                        </Text>
+                      </Col>
+                    </>
+                  ) : null}
                   <Spacer y="s" />
                   <Col>
                     <Text
@@ -446,6 +478,18 @@ export function StepOverlay({
                     </>
                   ) : null}
                   <Col style={{ paddingBlockEnd: 32 }}>
+                    {stepTitle ? (
+                      <>
+                        <Text
+                          fontSize={tokens.typography.fontSize.xl}
+                          fontWeight={tokens.typography.fontWeight.semibold}
+                          color="$surface"
+                        >
+                          {stepTitle}
+                        </Text>
+                        <Spacer y="s" />
+                      </>
+                    ) : null}
                     <Text fontSize={tokens.typography.fontSize["2xl"]} color="$surface">
                       {body}
                     </Text>

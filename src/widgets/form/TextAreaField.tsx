@@ -54,9 +54,13 @@ const StyledTextArea = styled(TamaguiTextArea, {
 type StyledTextAreaProps = GetProps<typeof StyledTextArea>;
 
 export type TextAreaFieldProps = StyledTextAreaProps & {
+  /** Label rendered above the text area. */
   label?: string;
+  /** Validation error for the field, rendered below it through the shared FieldError. */
   error?: string;
+  /** Element id for the text area; its label and error wiring derive from it. */
   id?: string;
+  /** Visible line count the area sizes itself to before its content scrolls. */
   numberOfLines?: number;
   /** Height step: `md` (default), `lg`, or `xl` — see the styled
    * variant. A semantic size, never a raw height. */

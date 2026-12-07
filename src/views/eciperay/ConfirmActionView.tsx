@@ -3,16 +3,23 @@ import { Button } from "../../widgets/actions/Button.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
 
 export type ConfirmActionViewProps = {
+  /** Whether the confirmation dialog is open (controlled). */
   open: boolean;
+  /** Called with the next open state when the dialog requests a change (e.g. dismissal); the caller updates `open`. */
   onOpenChange: (open: boolean) => void;
+  /** The dialog's heading, naming the action being confirmed. */
   title: string;
+  /** Optional explanatory text under the title, describing what confirming will do. */
   description?: string;
   /** A failure from the last confirm attempt, shown inside the dialog. */
   error?: string | null;
+  /** Text for the confirm button, naming the action it performs. */
   confirmLabel: string;
   /** The confirm button's label while the action runs ("Deleting…"). */
   confirmPendingLabel?: string;
+  /** The confirmed action is in flight: the confirm button shows its pending state and the dialog cannot be re-confirmed. */
   pending?: boolean;
+  /** Called when the confirm button is pressed; the host runs the confirmed action. */
   onConfirm: () => void;
   /** The confirm button's tone: destructive confirmations are danger (the default). */
   confirmTone?: "danger" | "primary";
@@ -22,6 +29,7 @@ export type ConfirmActionViewProps = {
    * is the only action).
    */
   cancelLabel?: string;
+  /** Called when the dialog is cancelled, in addition to the open-state change; omit it when `onOpenChange` alone is enough. */
   onCancel?: () => void;
 };
 

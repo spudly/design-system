@@ -5,6 +5,8 @@ import { Input as TamaguiInput, styled } from "tamagui";
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
+import { MinusCircleIcon } from "../../icons/MinusCircleIcon.js";
+import { PlusCircleIcon } from "../../icons/PlusCircleIcon.js";
 import { groupRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
@@ -27,12 +29,82 @@ const StyledValueInput = styled(TamaguiInput, {
   textAlign: "center",
 });
 
+/**
+ * One circled step button (the `circledOutlineButtons` form):
+ * a ≥44px press target carrying ONLY the Feather circled glyph
+ * (minus-circle / plus-circle at 36px) — no button frame, fill,
+ * or border, so the circle Stephen asked for is the glyph's own
+ * (PR #1071 review, 2026-12-05). Press handling mirrors the
+ * RatingStars press form: the handler cancels the event's
+ * default, and the target is keyboard-operable on web (a focus
+ * stop with Enter/Space activation, no held-key repeats). A
+ * disabled step (at the min/max bound, or a disabled stepper)
+ * dims and never activates.
+ */
+export function CircledStepButton({
+  direction,
+  disabled,
+  accessibilityLabel,
+  onPress,
+}: {
+  direction: "decrease" | "increase";
+  disabled: boolean;
+  accessibilityLabel: string;
+  onPress: () => void;
+}) {
+  const handlePress = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    if (!disabled) {
+      onPress();
+    }
+  };
+  const handleKeyDown = (event: {
+    key: string;
+    preventDefault: () => void;
+    repeat?: boolean;
+  }) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat && !disabled) {
+        onPress();
+      }
+    }
+  };
+  const Glyph = direction === "decrease" ? MinusCircleIcon : PlusCircleIcon;
+  return (
+    <Col
+      center
+      middle
+      minWidth={44}
+      minHeight={44}
+      cursor={disabled ? undefined : "pointer"}
+      opacity={disabled ? 0.5 : 1}
+      onPress={handlePress}
+      tabIndex={disabled ? -1 : 0}
+      onKeyDown={handleKeyDown}
+      {...platformAccessibilityProps({
+        accessibilityRole: "button",
+        accessibilityLabel,
+        accessibilityState: { disabled },
+      })}
+    >
+      <Glyph size={36} color={tokens.colors.gray.gray10} />
+    </Col>
+  );
+}
+
 export type NumberStepperProps = {
+  /** The current value. Controlled — the host owns it and updates it from `onChange`. */
   value: number;
+  /** Called with the next value when the −/+ buttons step or an edited entry commits (snapped to `step`, clamped to `min`/`max`). */
   onChange: (value: number) => void;
+  /** Lowest value the stepper allows; stepping or typing below it clamps to it. */
   min?: number;
+  /** Highest value the stepper allows; stepping or typing above it clamps to it. */
   max?: number;
+  /** Amount each −/+ press moves the value, and the granularity typed entries snap to. Defaults to 1. */
   step?: number;
+  /** Label rendered above the stepper; it also generates the −/+ buttons' accessible names unless those are overridden. */
   label?: string;
   /**
    * "stacked" (default): the label sits on its own line above the
@@ -67,7 +139,19 @@ export type NumberStepperProps = {
    * generated pattern; unset keeps the generated names.
    */
   decreaseAccessibilityLabel?: string;
+  /** Accessible name for the + button, overriding the name generated from `label` (`Increase ${label}`) — the mirror of `decreaseAccessibilityLabel`. */
   increaseAccessibilityLabel?: string;
+  /**
+   * The −/+ buttons render as the Feather circled −/+ ICONS
+   * (minus-circle / plus-circle glyphs — the circle is part of
+   * the glyph, not a rounded button frame; the bottom-sheet
+   * treatment, #1067 as corrected on Stephen's PR #1071 review
+   * 2026-12-05) instead of the filled secondary buttons, and
+   * the value field goes plain in the same treatment: bold
+   * text with no background and no border. The stepping
+   * semantics are unchanged.
+   */
+  circledOutlineButtons?: boolean;
   /** When true, the whole stepper is inert and dimmed: both buttons (and the editable field, when present) are disabled. */
   disabled?: boolean;
   /**
@@ -77,6 +161,7 @@ export type NumberStepperProps = {
    * `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the stepper's controls group; its error wiring derives from it. */
   id?: string;
 };
 
@@ -105,6 +190,7 @@ export function NumberStepper({
   editable = false,
   decreaseAccessibilityLabel,
   increaseAccessibilityLabel,
+  circledOutlineButtons = false,
   disabled = false,
   error,
   id: idProp,
@@ -163,23 +249,37 @@ export function NumberStepper({
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? errorId : undefined}
     >
-      <Button
-        variant="secondary"
-        size="md"
-        disabled={disabled || !canDecrement}
-        onPress={() => {
-          if (disabled) {
-            return;
+      {circledOutlineButtons ? (
+        <CircledStepButton
+          direction="decrease"
+          disabled={disabled || !canDecrement}
+          accessibilityLabel={
+            decreaseAccessibilityLabel ?? (label ? `Decrease ${label}` : "Decrease value")
           }
-          setDraft(null);
-          onChange(value - step);
-        }}
-        accessibilityLabel={
-          decreaseAccessibilityLabel ?? (label ? `Decrease ${label}` : "Decrease value")
-        }
-      >
-        −
-      </Button>
+          onPress={() => {
+            setDraft(null);
+            onChange(value - step);
+          }}
+        />
+      ) : (
+        <Button
+          variant="secondary"
+          size="md"
+          disabled={disabled || !canDecrement}
+          onPress={() => {
+            if (disabled) {
+              return;
+            }
+            setDraft(null);
+            onChange(value - step);
+          }}
+          accessibilityLabel={
+            decreaseAccessibilityLabel ?? (label ? `Decrease ${label}` : "Decrease value")
+          }
+        >
+          −
+        </Button>
+      )}
       {editable ? (
         <StyledValueInput
           disabled={disabled}
@@ -194,6 +294,13 @@ export function NumberStepper({
           })}
           minWidth={tokens.spacing[10]}
           width={tokens.spacing[16]}
+          {...(circledOutlineButtons
+            ? {
+                backgroundColor: "transparent" as const,
+                borderWidth: 0,
+                fontWeight: tokens.typography.fontWeight.bold,
+              }
+            : {})}
           value={draft ?? String(value)}
           onChangeText={setDraft}
           onBlur={commitDraft}
@@ -201,27 +308,46 @@ export function NumberStepper({
           selectTextOnFocus
         />
       ) : (
-        <Text variant="body" textAlign="center" minWidth={tokens.spacing[10]} aria-live="polite">
+        <Text
+          variant={circledOutlineButtons ? "strong" : "body"}
+          textAlign="center"
+          minWidth={tokens.spacing[10]}
+          aria-live="polite"
+        >
           {value}
         </Text>
       )}
-      <Button
-        variant="secondary"
-        size="md"
-        disabled={disabled || !canIncrement}
-        onPress={() => {
-          if (disabled) {
-            return;
+      {circledOutlineButtons ? (
+        <CircledStepButton
+          direction="increase"
+          disabled={disabled || !canIncrement}
+          accessibilityLabel={
+            increaseAccessibilityLabel ?? (label ? `Increase ${label}` : "Increase value")
           }
-          setDraft(null);
-          onChange(value + step);
-        }}
-        accessibilityLabel={
-          increaseAccessibilityLabel ?? (label ? `Increase ${label}` : "Increase value")
-        }
-      >
-        +
-      </Button>
+          onPress={() => {
+            setDraft(null);
+            onChange(value + step);
+          }}
+        />
+      ) : (
+        <Button
+          variant="secondary"
+          size="md"
+          disabled={disabled || !canIncrement}
+          onPress={() => {
+            if (disabled) {
+              return;
+            }
+            setDraft(null);
+            onChange(value + step);
+          }}
+          accessibilityLabel={
+            increaseAccessibilityLabel ?? (label ? `Increase ${label}` : "Increase value")
+          }
+        >
+          +
+        </Button>
+      )}
     </Row>
   );
 

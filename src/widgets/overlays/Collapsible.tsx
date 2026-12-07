@@ -19,6 +19,7 @@ export type CollapsibleProps = {
    * whenever this changes. Defaults to false.
    */
   isOpen?: boolean;
+  /** The content shown while open; it stays mounted (inert on web) while closed so the height animation can measure it. */
   children?: ReactNode;
 };
 

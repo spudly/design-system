@@ -4,11 +4,17 @@ import { useVoice } from "../../voice/index.js";
 import { Button } from "./Button.js";
 
 export type PrevNextNavProps = {
+  /** Called when the Back button is pressed. Omit it to hide the Back button entirely — the Next button then aligns right on its own. */
   onBack?: () => void;
+  /** Called when the Next button is pressed. Omit it to render no Next button. */
   onNext?: () => void;
+  /** Text for the Back button. Defaults to the voice object's prevNextNav back label. */
   backLabel?: string;
+  /** Text for the Next button. Defaults to the voice object's prevNextNav next label. */
   nextLabel?: string;
+  /** Keeps the Back button visible but inert — e.g. on a flow's first step, where hiding it would shift the row layout. */
   backDisabled?: boolean;
+  /** Disables the Next button while keeping it visible — e.g. until the current step validates. */
   nextDisabled?: boolean;
 };
 

@@ -64,7 +64,7 @@ export type CardProps = Omit<YStackProps, "variant" | "gap"> & {
    * medium radius, small shadow; dense rows and inline editors).
    */
   variant?: CardVariant;
-  /** @deprecated Use `variant="elevated"` instead. Kept for existing consumers. */
+  /** Renders the card with the elevated treatment (filled, soft shadow, no border). @deprecated Use `variant="elevated"` instead. Kept for existing consumers. */
   elevated?: boolean;
   /** Loading state (#278): the card marks its region busy and
    * provides a LoadingScope to its children, so nested DS

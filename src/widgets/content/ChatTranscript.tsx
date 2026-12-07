@@ -15,6 +15,7 @@ type ChatTranscriptMessage = {
 };
 
 export type ChatTranscriptProps = {
+  /** The conversation to render, in order: each message's author label and body, with `own` marking the user's own messages so they align and tint as the sender's side. */
   messages: ChatTranscriptMessage[];
 };
 

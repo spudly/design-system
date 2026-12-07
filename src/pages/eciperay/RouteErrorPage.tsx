@@ -23,11 +23,15 @@ export type RouteErrorPageVariant = "notFound" | "error";
 export type RouteErrorPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** Which error the route hit — notFound or error; it selects the page's default copy and treatment. */
   variant: RouteErrorPageVariant;
+  /** Optional override for the error heading; absent, the variant's voice wording renders. */
   title?: string;
+  /** Optional override for the error body text; absent, the variant's voice wording renders. */
   message?: string;
   /** The home destination (#248: navigation crosses as an href). */
   homeHref?: string;
+  /** Label for the home link that points at `homeHref`; absent, the page's default home wording renders. */
   homeLabel?: string;
   /**
    * An optional recovery action (#765), as data: the host

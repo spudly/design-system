@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single declarative configuration object; splitting it would fragment one config definition (#902 T4) */
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { Preview } from "@storybook/react";
 import { TamaguiProvider, View, YStack } from "tamagui";
 
@@ -99,6 +99,113 @@ function isStorybookThemeName(value: string): value is StorybookThemeName {
   return (themeNames as string[]).includes(value);
 }
 
+type DecoratorContextLike = {
+  globals: Record<string, unknown>;
+  parameters: Record<string, unknown>;
+  title: string;
+};
+
+type ResolvedFrame = { viewport: string; frameHeight: number; widthOverride: number | undefined };
+
+function resolveFrame(context: DecoratorContextLike): ResolvedFrame {
+  // #668/#754: the frame viewport resolves toolbar-first, then
+  // the story's own default frame (a `dsViewport` PARAMETER — a
+  // global here would lock the toolbar control and disable
+  // switching), then the responsive full-width preset (#754:
+  // pages present full-width by default, not in a phone frame).
+  // Captures load stories without touching the toolbar, so a
+  // story's parameter IS its capture pin: stories that must keep
+  // a pinned capture size declare it (AppShellPage 1024×844 and
+  // PublicRecipePage 1024×900 via their parameters); unpinned
+  // page stories now capture at full width — a deliberate
+  // baseline change called out in the #754 PR.
+  const toolbarViewport = context.globals.dsViewport as string | undefined;
+  const viewport =
+    toolbarViewport ?? (context.parameters.dsViewport as string | undefined) ?? "full";
+  // A toolbar selection owns the frame entirely: the story's
+  // dsViewportHeight pin (e.g. PublicRecipePage's 900) applies
+  // only to the no-toolbar capture default, never over a
+  // Phone/Short phone switch.
+  const frameHeight = toolbarViewport
+    ? toolbarViewport === "shortPhone"
+      ? 430
+      : 844
+    : ((context.parameters.dsViewportHeight as number | undefined) ??
+      (viewport === "shortPhone" ? 430 : 844));
+  // Same capture-default rule for width (#754): a story's
+  // dsViewportWidth pin (e.g. MealsHubPage's 864px regression
+  // stories) overrides the preset width only when the toolbar
+  // has no selection — a toolbar selection owns the frame.
+  const widthOverride = toolbarViewport
+    ? undefined
+    : (context.parameters.dsViewportWidth as number | undefined);
+  return { viewport, frameHeight, widthOverride };
+}
+
+function frameWidthFor(viewport: string, widthOverride: number | undefined): number | "100%" {
+  if (widthOverride !== undefined) return widthOverride;
+  if (viewport === "desktop") return 1280;
+  if (viewport === "wide") return 1024;
+  if (viewport === "full") return "100%";
+  return 430;
+}
+
+function renderPageStory(width: number | "100%", frameHeight: number, children: ReactNode) {
+  // Page stories (#547, #668): full-bleed — the page shell
+  // owns the viewport exactly as in an app, with no
+  // padded 100vh wrapper around it (that wrapper was
+  // half of the #547 Storybook overlap: a 100dvh page
+  // shell nested inside a padded viewport-height
+  // decorator mis-measured its height distribution).
+  // The frame size comes from the resolved viewport:
+  // the toolbar switches a page story between phone, wide,
+  // desktop and full fluid widths so desktop layouts
+  // (e.g. #628's centered 1200px column and full-width
+  // Big Footer) can be evaluated interactively; with no
+  // toolbar selection the story's parameter pins captures
+  // at its declared dimensions; unpinned stories capture
+  // at the full-width default (#754).
+  return (
+    <View
+      width={width}
+      maxWidth="100%"
+      height={frameHeight}
+      position="relative"
+      // #854: center a fixed-width page frame in the
+      // Storybook canvas — a pinned frame (e.g. the old
+      // 1024px AppShellPage pin) otherwise hugs the left
+      // edge and masquerades as a shell layout defect.
+      // The page itself centers its content column
+      // (PageContentColumn, #628) and its footer stays
+      // full-width inside the frame.
+      style={{ marginLeft: "auto", marginRight: "auto" }}
+    >
+      {children}
+    </View>
+  );
+}
+
+function renderStoryFrame(
+  mode: "plain" | "page" | "padded",
+  width: number | "100%",
+  frameHeight: number,
+  children: ReactNode,
+) {
+  if (mode === "plain") {
+    // Phone-width frame stories (#564) keep their own pinned
+    // phone frame (their story-level decorators supply it) in
+    // interactive mode too — the parameter is the opt-out
+    // from the viewport-driven frame below.
+    return <>{children}</>;
+  }
+  if (mode === "page") return renderPageStory(width, frameHeight, children);
+  return (
+    <YStack padding={24} style={{ minHeight: "100vh" }}>
+      {children}
+    </YStack>
+  );
+}
+
 const preview: Preview = {
   parameters: {
     options: {
@@ -149,41 +256,11 @@ const preview: Preview = {
   },
   decorators: [
     (Story, context) => {
-      // #668/#754: the frame viewport resolves toolbar-first, then
-      // the story's own default frame (a `dsViewport` PARAMETER — a
-      // global here would lock the toolbar control and disable
-      // switching), then the responsive full-width preset (#754:
-      // pages present full-width by default, not in a phone frame).
-      // Captures load stories without touching the toolbar, so a
-      // story's parameter IS its capture pin: stories that must keep
-      // a pinned capture size declare it (AppShellPage 1024×844 and
-      // PublicRecipePage 1024×900 via their parameters); unpinned
-      // page stories now capture at full width — a deliberate
-      // baseline change called out in the #754 PR.
-      const toolbarViewport = context.globals.dsViewport as string | undefined;
-      const viewport =
-        toolbarViewport ??
-        (context.parameters.dsViewport as string | undefined) ??
-        "full";
-      // A toolbar selection owns the frame entirely: the story's
-      // dsViewportHeight pin (e.g. PublicRecipePage's 900) applies
-      // only to the no-toolbar capture default, never over a
-      // Phone/Short phone switch.
-      const frameHeight = toolbarViewport
-        ? toolbarViewport === "shortPhone"
-          ? 430
-          : 844
-        : ((context.parameters.dsViewportHeight as number | undefined) ??
-          (viewport === "shortPhone" ? 430 : 844));
-      // Same capture-default rule for width (#754): a story's
-      // dsViewportWidth pin (e.g. MealsHubPage's 864px regression
-      // stories) overrides the preset width only when the toolbar
-      // has no selection — a toolbar selection owns the frame.
-      const widthOverride = toolbarViewport
-        ? undefined
-        : (context.parameters.dsViewportWidth as number | undefined);
+      const { viewport, frameHeight, widthOverride } = resolveFrame(context);
       const themeValue = context.globals.theme as string;
       const theme: StorybookThemeName = isStorybookThemeName(themeValue) ? themeValue : "light";
+      const isPage = context.title.startsWith("Pages/");
+      const mode = context.parameters.phoneWidthFrame ? "plain" : isPage ? "page" : "padded";
       return (
         <TamaguiProvider
           // Remount on switch so Tamagui re-reads defaultTheme. All brands
@@ -194,61 +271,10 @@ const preview: Preview = {
           defaultTheme={theme}
         >
           <FontStackSync theme={theme} />
-          <BodyStyleSync theme={theme} isPage={context.title.startsWith("Pages/")} />
+          <BodyStyleSync theme={theme} isPage={isPage} />
           {/* #539: stories render under the fixture voice — fixtures only, never defaults. */}
           <VoiceProvider voice={fixtureVoice}>
-          {context.parameters.phoneWidthFrame ? (
-            // Phone-width frame stories (#564) keep their own pinned
-            // phone frame (their story-level decorators supply it) in
-            // interactive mode too — the parameter is the opt-out
-            // from the viewport-driven frame below.
-            <Story />
-          ) : context.title.startsWith("Pages/") ? (
-            // Page stories (#547, #668): full-bleed — the page shell
-            // owns the viewport exactly as in an app, with no
-            // padded 100vh wrapper around it (that wrapper was
-            // half of the #547 Storybook overlap: a 100dvh page
-            // shell nested inside a padded viewport-height
-            // decorator mis-measured its height distribution).
-            // The frame size comes from the resolved viewport above:
-            // the toolbar switches a page story between phone, wide,
-            // desktop and full fluid widths so desktop layouts
-            // (e.g. #628's centered 1200px column and full-width
-            // Big Footer) can be evaluated interactively; with no
-            // toolbar selection the story's parameter pins captures
-            // at its declared dimensions; unpinned stories capture
-            // at the full-width default (#754).
-            <View
-                width={
-                  widthOverride ??
-                  (viewport === "desktop"
-                    ? 1280
-                    : viewport === "wide"
-                      ? 1024
-                      : viewport === "full"
-                        ? "100%"
-                        : 430
-                  )
-                }
-                maxWidth="100%"
-                height={frameHeight}
-                position="relative"
-                // #854: center a fixed-width page frame in the
-                // Storybook canvas — a pinned frame (e.g. the old
-                // 1024px AppShellPage pin) otherwise hugs the left
-                // edge and masquerades as a shell layout defect.
-                // The page itself centers its content column
-                // (PageContentColumn, #628) and its footer stays
-                // full-width inside the frame.
-                style={{ marginLeft: "auto", marginRight: "auto" }}
-              >
-                <Story />
-            </View>
-          ) : (
-            <YStack padding={24} style={{ minHeight: "100vh" }}>
-              <Story />
-            </YStack>
-          )}
+            {renderStoryFrame(mode, frameWidthFor(viewport, widthOverride), frameHeight, <Story />)}
           </VoiceProvider>
         </TamaguiProvider>
       );

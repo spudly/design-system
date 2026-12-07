@@ -26,14 +26,19 @@ import { AuthFormSubmit } from "./AuthFormSubmit.js";
  */
 
 export type ForgotPasswordFormProps = {
+  /** Controlled value of the email field. */
   email: string;
+  /** Called with the email as the user edits the field. */
   onEmailChange: (value: string) => void;
+  /** A reset request is in flight: the form's fields and submit are held while it runs. */
   loading?: boolean | undefined;
+  /** The form-level failure message, rendered as an error alert above the submit button; null/absent shows no alert. */
   error?: string | null | undefined;
   /** The host's field-level email validation error (#535):
    * renders under the email field with the field's error
    * styling, distinct from the form-level `error` alert. */
   emailError?: string | null | undefined;
+  /** Called when the form is submitted; the host requests a password reset for the current `email`. */
   onSubmit: () => void;
   /** The sign-in destination (#248: navigation crosses as an
    * href, not a press callback); the "Back to sign in" link

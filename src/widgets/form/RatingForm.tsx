@@ -26,9 +26,13 @@ type RatingFormValues = {
 };
 
 export type RatingFormProps = {
+  /** Called with the form's view-model — the chosen rating (null when no stars were picked) and the trimmed notes (null when empty) — when Save is pressed. */
   onSubmit: (values: RatingFormValues) => void;
+  /** Called when the secondary (skip) action is pressed; it stays live while a submit is pending. */
   onSkip: () => void;
+  /** Marks a submit in flight: the Save action disables at half opacity while it is set. */
   isPending: boolean;
+  /** `light` (the default) renders the form's standard chrome on light surfaces; `dark` re-tints its fills for a dark overlay surface. */
   variant?: "dark" | "light";
   /** Defaults to the voice object's ratingForm secondaryLabel (#539). */
   secondaryLabel?: string | undefined;

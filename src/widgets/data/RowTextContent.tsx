@@ -29,7 +29,9 @@ export function RowSubtitleText({
   subtitle,
   decorative = false,
 }: {
+  /** The hint text this line renders; the caller mounts the component only when a subtitle exists. */
   subtitle: string;
+  /** Marks the subtitle non-accessible — for link rows whose LinkOverlay carries the row's one accessibility label, so the text is not announced twice. */
   decorative?: boolean;
 }) {
   return (

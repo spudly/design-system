@@ -12,6 +12,7 @@ export type FramedScrollRegionProps = {
    * rows the region renders while loading.
    */
   loading?: boolean;
+  /** The scrollable content rendered inside the bordered frame. */
   children: ReactNode;
 };
 

@@ -18,7 +18,7 @@ void describe("tagsPageCreateForm", () => {
       'the TrailingActionsRow XStack must set flexWrap="wrap" so the Add button wraps instead of overflowing (#219)',
     );
     assert.notEqual(createFormEnd, -1, "TagsPage must keep its loading branch boundary");
-    const createForm = tagsPage.slice(0, createFormEnd);
+    const createForm = tagsPage.slice(tagsPage.indexOf('<Text variant="title">'), createFormEnd);
     const createRow =
       /<TrailingActionsRow\s+leading=\{\s*<ColorPickerField[\s\S]*?<\/TrailingActionsRow>/.exec(
         createForm,
@@ -127,7 +127,7 @@ void describe("tagsPageErrorSurface", () => {
     // The alert sits at page level (before the create form), so every
     // operation's failure is visible in the same place.
     const alertAt = page.indexOf("<Alert");
-    const formAt = page.indexOf('placeholder="Tag name"');
+    const formAt = page.indexOf('<TextField placeholder="Tag name" value={name}');
     assert.ok(alertAt !== -1 && formAt !== -1 && alertAt < formAt, "the alert precedes the form");
     // Success clears: any non-false result resets the failed operation.
     assert.match(page, /result === false \? operation : null/);
@@ -225,7 +225,7 @@ void describe("tagsPageRowEligibility", () => {
   void test("an edit-ineligible row never swaps to the edit form (#375)", () => {
     assert.match(
       page,
-      /editingTagId === tag\.id && tag\.canEdit !== false \? \(/,
+      /editingTagId === tag\.id && tag\.canEdit !== false\s+\? renderEditTagRow\(tag\)/,
       "the inline editor renders only for an edit-eligible tag, even if editingTagId names it",
     );
   });
@@ -304,7 +304,7 @@ void describe("tagsPageAdminNav", () => {
     // The nav sits under the title, ahead of the page's content.
     const titleAt = page.indexOf('<Text variant="title">Tags</Text>');
     const navAt = page.indexOf("<AdminSectionNav");
-    const formAt = page.indexOf('placeholder="Tag name"');
+    const formAt = page.indexOf('<TextField placeholder="Tag name" value={name}');
     assert.ok(titleAt !== -1 && navAt > titleAt && navAt < formAt, "the nav follows the title");
   });
 

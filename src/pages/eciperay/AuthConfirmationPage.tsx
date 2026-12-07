@@ -23,7 +23,9 @@ export type AuthConfirmationPageProps = {
   footer?: BigFooterData;
   /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
   header?: BigFooterShellHeader;
+  /** The confirmation's heading text; each calling flow supplies its own, since each confirms something different. */
   title: string;
+  /** The confirmation's body text, supplied by the calling flow for the same reason as `title`. */
   body: string;
   /** The way back's label; renders only with `backHref`. */
   backLabel?: string;

@@ -31,10 +31,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import {
-  baselineRelPath,
-  listCommittedBaselines,
-} from "./baselineResolver.js";
+import { baselineRelPath, listCommittedBaselines, type CommittedBaseline, type StoryIndex } from "./baselineResolver.js";
 
 const TOOL_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_REPO_ROOT = join(TOOL_DIR, "..", "..");
@@ -97,6 +94,48 @@ function parseTreeRel(rel: string): { theme: string; storyId: string; narrow: bo
 // the tree is deleted (a retired story's baseline leaves with
 // its staged set, exactly as the old rsync --delete behaved).
 // Returns { published, deleted }.
+function resolveTreeBaselineRelPath(index: StoryIndex, rel: string): string | null {
+  const parsed = parseTreeRel(rel);
+  if (!parsed) return null;
+  // A standard story id may itself end in "-narrow" (an export
+  // slug ending in "narrow", e.g.
+  // mealshubpage--plans-tab-long-list-narrow), which parseTreeRel
+  // cannot tell apart from the narrow variant of the stripped
+  // id. Resolve against the story index: the full id as a
+  // standard story first, then the stripped id's narrow variant.
+  const fullId = parsed.narrow ? `${parsed.storyId}-narrow` : parsed.storyId;
+  const relPath = baselineRelPath(index, fullId, parsed.theme, false);
+  return relPath ?? (parsed.narrow ? baselineRelPath(index, parsed.storyId, parsed.theme, true) : null);
+}
+
+function publishTreePngs(
+  repoRoot: string,
+  treeDir: string,
+  index: StoryIndex,
+  treePngs: string[],
+): Set<string> {
+  const kept = new Set<string>();
+  for (const rel of treePngs) {
+    const relPath = resolveTreeBaselineRelPath(index, rel);
+    if (!relPath) {
+      throw new Error(
+        `staged baseline ${rel} does not resolve to a story in the index — refusing to publish`,
+      );
+    }
+    const dest = join(repoRoot, relPath);
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(join(treeDir, rel), dest);
+    kept.add(rel);
+  }
+  return kept;
+}
+
+function deleteStaleBaselines(repoRoot: string, baselines: CommittedBaseline[], kept: Set<string>): number {
+  const stale = baselines.filter((b) => !kept.has(`${b.theme}/${b.storyId}${b.narrow ? "-narrow" : ""}.png`));
+  for (const b of stale) rmSync(join(repoRoot, b.relPath));
+  return stale.length;
+}
+
 export function publishBaselines(
   repoRoot: string,
   treeDir: string,
@@ -109,44 +148,9 @@ export function publishBaselines(
       `no baselines found under ${treeDir} — refusing to publish (an empty tree would delete every committed baseline)`,
     );
   }
-  const kept = new Set<string>();
-  let published = 0;
-  for (const rel of treePngs) {
-    const parsed = parseTreeRel(rel);
-    // A standard story id may itself end in "-narrow" (an export
-    // slug ending in "narrow", e.g.
-    // mealshubpage--plans-tab-long-list-narrow), which parseTreeRel
-    // cannot tell apart from the narrow variant of the stripped
-    // id. Resolve against the story index: the full id as a
-    // standard story first, then the stripped id's narrow variant.
-    let relPath: string | null = null;
-    if (parsed) {
-      const fullId = parsed.narrow ? `${parsed.storyId}-narrow` : parsed.storyId;
-      relPath = baselineRelPath(index, fullId, parsed.theme, false);
-      if (!relPath && parsed.narrow) {
-        relPath = baselineRelPath(index, parsed.storyId, parsed.theme, true);
-      }
-    }
-    if (!relPath) {
-      throw new Error(
-        `staged baseline ${rel} does not resolve to a story in the index — refusing to publish`,
-      );
-    }
-    const dest = join(repoRoot, relPath);
-    mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(join(treeDir, rel), dest);
-    kept.add(rel);
-    published++;
-  }
-  let deleted = 0;
-  for (const b of baselines) {
-    const canonical = `${b.theme}/${b.storyId}${b.narrow ? "-narrow" : ""}.png`;
-    if (!kept.has(canonical)) {
-      rmSync(join(repoRoot, b.relPath));
-      deleted++;
-    }
-  }
-  return { published, deleted };
+  const kept = publishTreePngs(repoRoot, treeDir, index, treePngs);
+  const deleted = deleteStaleBaselines(repoRoot, baselines, kept);
+  return { published: kept.size, deleted };
 }
 
 // Hand back a canonical tree dir for a --baselines argument of

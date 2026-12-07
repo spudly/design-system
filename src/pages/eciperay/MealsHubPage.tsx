@@ -94,16 +94,24 @@ export type MealsHubPageMeal = {
 export type MealsHubPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The currently selected hub tab; the page renders that tab's list. */
   activeTab: MealsHubPageTab;
+  /** Reports the tab the user selected so the host can update `activeTab`. */
   onSelectTab: (tab: MealsHubPageTab) => void;
+  /** The user's meals to list on the meals tab, in display order. */
   meals: MealsHubPageMeal[];
+  /** The user's meal plans to list on the plans tab, in display order. */
   plans: MealPlansPageItem[];
+  /** Whether the hub's data is still loading; while true, the lists render skeleton rows. */
   loading: boolean;
   /** The create destinations (#248: both create actions
    * navigate, so they cross as hrefs, not press callbacks). */
   createMealHref: string;
+  /** The create-plan destination (#248: navigation crosses as an href, composed by the host from its routes). */
   createPlanHref: string;
+  /** Deletes the meal with this id; the host performs the mutation. */
   onDeleteMeal: (mealId: string) => void;
+  /** Deletes the meal plan with this id; the host performs the mutation. */
   onDeletePlan: (planId: string) => void;
 };
 

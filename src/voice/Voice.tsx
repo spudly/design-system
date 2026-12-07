@@ -126,6 +126,8 @@ export type Voice = {
     emptyMessage: string;
     addLabel: string;
     addIngredientLabel: string;
+    addHeadingLabel: string;
+    addHeadingAccessibilityLabel: string;
   };
   /** RecipeIngredientRowView (tranche 2a): field placeholders and accessible names built from the row's position. */
   recipeIngredientRowView: {
@@ -141,6 +143,11 @@ export type Voice = {
     removeLabel: string;
     /** Formatter: builds the remove action's accessible name from the row's position. */
     removeIngredientLabel: VoiceFormatter<[position: number]>;
+    /** Formatter: builds a heading row's field accessible name from its position (#1081). */
+    headingLabel: VoiceFormatter<[position: number]>;
+    headingPlaceholder: string;
+    /** Formatter: builds a heading row's remove action name from its position (#1081). */
+    removeHeadingLabel: VoiceFormatter<[position: number]>;
   };
   /** RecipeInstructionListView (tranche 2a): defaults when label / emptyMessage / addLabel props are not passed, plus the add action's name. */
   recipeInstructionListView: {
@@ -148,6 +155,8 @@ export type Voice = {
     emptyMessage: string;
     addLabel: string;
     addInstructionLabel: string;
+    addHeadingLabel: string;
+    addHeadingAccessibilityLabel: string;
   };
   /** RecipeInstructionRowView (tranche 2a): the step field's accessible name and the remove action, built from the row's position. */
   recipeInstructionRowView: {
@@ -156,6 +165,30 @@ export type Voice = {
     removeLabel: string;
     /** Formatter: builds the remove action's accessible name from the row's position. */
     removeStepLabel: VoiceFormatter<[position: number]>;
+    /** Formatter: builds a heading row's field accessible name from its position (#1081). */
+    headingLabel: VoiceFormatter<[position: number]>;
+    headingPlaceholder: string;
+    /** Formatter: builds the step title field's accessible name from the step's number (#1081). */
+    titleLabel: VoiceFormatter<[position: number]>;
+    titlePlaceholder: string;
+    /** Formatter: builds a heading row's remove action name from its position (#1081). */
+    removeHeadingLabel: VoiceFormatter<[position: number]>;
+  };
+  /** RecipeTipsEditorView (#1056): defaults when label / emptyMessage / addLabel props are not passed, plus the add action's name. */
+  recipeTipsEditorView: {
+    label: string;
+    emptyMessage: string;
+    addLabel: string;
+    addTipLabel: string;
+  };
+  /** RecipeTipRowView (#1056): the tip field's placeholder and accessible name and the remove action, built from the row's position. */
+  recipeTipRowView: {
+    placeholder: string;
+    /** Formatter: builds the tip field's accessible name from the row's position. */
+    tipLabel: VoiceFormatter<[position: number]>;
+    removeLabel: string;
+    /** Formatter: builds the remove action's accessible name from the row's position. */
+    removeTipLabel: VoiceFormatter<[position: number]>;
   };
   /** AccessTokensPanel view (tranche 2b): the section's own chrome — title, intro, created-secret panel, create form, and empty state. */
   accessTokensPanel: {
@@ -506,6 +539,7 @@ const VoiceContext = createContext<Voice | null>(null);
 export type VoiceProviderProps = {
   /** The app's complete voice object. No defaults are supplied by the DS. */
   voice: Voice;
+  /** The app content that consumes the voice through the provider's context; rendered inside the provider. */
   children?: ReactNode;
 };
 

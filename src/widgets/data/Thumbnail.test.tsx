@@ -91,7 +91,7 @@ void test("the hero frame is aspect-preserving: the measured image ratio, clampe
     /setHeroAspect\(Math\.min\(HERO_MAX_ASPECT, Math\.max\(HERO_MIN_ASPECT, width \/ height\)\)\);/,
     "the measured natural ratio is clamped to the hero bounds",
   );
-  assert.match(code, /<HeroFrame aspectRatio=\{heroAspect\}>/);
+  assert.match(code, /<HeroFrame aspectRatio=\{hostAspect \?\? heroAspect\}>/);
   assert.match(
     code,
     /const probe = new window\.Image\(\);\s+probe\.onload = \(\) => \{\s+applyMeasuredAspect\(probe\.naturalWidth, probe\.naturalHeight\);\s+\};\s+probe\.src = src;/,

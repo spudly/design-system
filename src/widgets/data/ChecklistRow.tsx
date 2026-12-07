@@ -35,9 +35,13 @@ const FIRST_LINE_HEIGHT = tokens.typography.fontSize.md * tokens.typography.line
 const FIRST_LINE_BOX_CONTAINER_HEIGHT = FIRST_LINE_HEIGHT - 8;
 
 export type ChecklistRowProps = {
+  /** The row's primary text — the item being checked off. */
   label: string;
+  /** Optional secondary line under the label (e.g. a quantity or a due note); the box stays aligned to the label's first line when it renders. */
   metadata?: string;
+  /** Whether the row's box currently shows its check glyph. */
   checked: boolean;
+  /** Called with the next checked state when the row or its box is pressed. */
   onCheckedChange: (checked: boolean) => void;
 };
 

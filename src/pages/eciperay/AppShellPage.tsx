@@ -28,7 +28,12 @@ import {
   InstallBannerView,
   type InstallBannerViewProps,
 } from "../../views/shared/InstallBannerView.js";
-import { TabBarView, type TabBarViewProps } from "../../views/shared/TabBarView.js";
+import {
+  TabBarView,
+  type TabBarViewProps,
+  type TabBarViewTab,
+  type TabBarViewTabType,
+} from "../../views/shared/TabBarView.js";
 
 /**
  * AppShellPage (#437): the routed app shell as a design-system
@@ -146,6 +151,19 @@ export type AppShellPageInstallBanner = InstallBannerViewProps;
 /** The bottom tab bar as data (#933): the TabBarView prop shape, aliased per the page-prop rule. */
 export type AppShellPageTabBar = TabBarViewProps;
 
+/** One bottom-nav tab as data (#1079): identity (`id`) + label + its nav-item `type`. */
+export type AppShellPageTabBarTab = TabBarViewTab;
+
+/**
+ * The nav-item type a bottom-nav tab passes (#1079): the
+ * shared nav-item enum (the same values as
+ * `AppShellPageNavItemKind` for the web nav — "add",
+ * "feedback", "home", "meals", "profile", "recipes",
+ * "shared", "tags"). The DS renders its own web icon for the
+ * type, on web and native alike; hosts never supply an icon.
+ */
+export type AppShellPageTabBarTabType = TabBarViewTabType;
+
 /** The feedback bubble as data + slot (#1046): the FeedbackBubbleView prop shape, aliased per the page-prop rule — its `children` slot carries the host's feedback form. */
 export type AppShellPageFeedbackBubble = FeedbackBubbleViewProps;
 
@@ -159,11 +177,12 @@ export type AppShellPageProps = {
    */
   /**
    * The brand wordmark. Required for the standard header;
-   * omit it when `contextualHeader` selects the slim bar (the
-   * slim bar carries no brand).
+   * omit it only when `contextualHeader` is the page's sole
+   * header (with no brand supplied, the slim bar renders at
+   * every width — there is no standard header to switch to).
    */
   brand?: { label: string; href: string; mark?: BrandMarkName };
-  /** The routed nav items as data, in display order. Omit for the slim bar. */
+  /** The routed nav items as data, in display order. */
   navItems?: AppShellPageNavItem[];
   /** The nav list's accessible name (e.g. "Eciperay sections"). */
   navLabel?: string;
@@ -175,13 +194,18 @@ export type AppShellPageProps = {
   /**
    * The contextual header (#974): when supplied, the shell
    * renders the slim contextual bar (back link + page title +
-   * optional icon-only share / favorite actions) INSTEAD of
-   * the standard top bar — no brand wordmark, nav, search, or
-   * text actions render, whatever else is passed. For
-   * immersive / detail routes whose content must lead the
-   * first screen (recipe detail adopts it now). The favorite's
-   * state crosses as host data, wired through the header's
-   * `favorite` member.
+   * optional icon-only share / favorite actions) on native and
+   * on web below the desktop breakpoint, and the STANDARD top
+   * bar (brand, nav, search, actions) on web at desktop width
+   * (#1069 — the switch is the DS's viewport decision, never
+   * the host's: hosts supply this prop and their standard
+   * header data unconditionally and write no viewport code).
+   * For immersive / detail routes whose content must lead the
+   * first screen on small screens (recipe detail adopts it
+   * now). The favorite's state crosses as host data, wired
+   * through the header's `favorite` member. Omit the standard
+   * header data (brand above all) and the slim bar renders at
+   * every width, as before #1069.
    */
   contextualHeader?: AppShellPageContextualHeader | null;
   /**
@@ -237,7 +261,10 @@ export type AppShellPageProps = {
    * shared #880 map and inks it from the theme; selection is a
    * bare callback and the active-tab state stays host-side.
    * Omit (or pass null) — as every web host does — and no bar
-   * renders; the shell is unchanged. The bar is shell layout,
+   * renders; the shell is unchanged. Each tab should carry its
+   * nav-item `type` (#1079) — that, not its `id`, is the icon
+   * contract (the id lookup is only the legacy #880 fallback).
+   * The bar is shell layout,
    * not navigator chrome, so hide-on-keyboard does not apply:
    * a host that wants it gone while the keyboard is up omits
    * the prop (keyboard state is host-owned data).
@@ -304,7 +331,21 @@ export function AppShellPage({
       <ScreenContainer>
         {installBanner ? <InstallBannerView {...installBanner} pinning="flow" /> : null}
         {contextualHeader ? (
-          <ContextualTopBar header={contextualHeader} />
+          <ContextualTopBar
+            header={contextualHeader}
+            standard={
+              brand === undefined
+                ? null
+                : {
+                    brand,
+                    navItems: navItems ?? [],
+                    activeItemId: activeItemId ?? null,
+                    ...(navLabel === undefined ? null : { navLabel }),
+                    ...(search === undefined ? null : { search }),
+                    ...(actions === undefined ? null : { actions }),
+                  }
+            }
+          />
         ) : brand === undefined ? null : (
           <AppTopBar
             brand={brand}

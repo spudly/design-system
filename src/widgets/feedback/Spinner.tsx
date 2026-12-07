@@ -6,6 +6,7 @@ import { platformAccessibilityProps } from "../accessibility.js";
 type TamaguiSpinnerProps = GetProps<typeof TamaguiSpinner>;
 
 export type SpinnerProps = TamaguiSpinnerProps & {
+  /** Accessible name for the loading indicator, announced while the wait is in progress. */
   label?: string;
   /**
    * Determinate progress, 0–100. When set, the spinner renders as a

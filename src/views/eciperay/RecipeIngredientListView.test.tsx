@@ -49,7 +49,6 @@ import {
   testListViewsShipInBuiltSurface,
 } from "../../../test/listViewTests.js";
 
-
 testListViewsShipInBuiltSurface("RecipeIngredientListView", "RecipeIngredientRowView");
 const rows = [
   {
@@ -99,4 +98,34 @@ registerEmptyAndIntentsTests(renderList, baseProps, rows, {
   emptyLine: "No ingredients yet",
   removeLabel: "Remove ingredient",
   firstRowText: "Chicken breasts",
+});
+
+void test("grouped list (#1081): heading rows render as group headers and the add-heading action renders", async () => {
+  const groupedRows = [
+    { key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" },
+    { key: "sauce-h", kind: "heading", quantity: "", unit: "", name: "For the sauce" },
+    { key: "cream", quantity: "1", unit: "cup", name: "Heavy cream" },
+  ];
+  const html = await renderList({
+    rows: groupedRows,
+    onAdd: () => {
+      /* noop */
+    },
+    onAddHeading: () => {
+      /* noop */
+    },
+    onFieldChange: () => {
+      /* noop */
+    },
+    onRemove: () => {
+      /* noop */
+    },
+  });
+  assert.ok(html.includes("For the sauce"), "the group heading renders");
+  assert.ok(html.includes("Ingredient heading 2"), "the heading field is named as a heading");
+  assert.ok(
+    html.includes("Remove ingredient heading 2"),
+    "the heading remove action is named as a heading",
+  );
+  assert.ok(html.includes("+ Add heading"), "the add-heading action renders beside add");
 });

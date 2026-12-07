@@ -53,6 +53,7 @@ export {
 export { ForgotPasswordForm, type ForgotPasswordFormProps } from "./eciperay/ForgotPasswordForm.js";
 export { InstallBannerView, type InstallBannerViewProps } from "./shared/InstallBannerView.js";
 export { LazySlot, type LazySlotProps } from "./shared/LazySlot.js";
+export { NavIconView, type NavIconViewProps } from "./shared/NavIconView.js";
 export { LogEntryCard, type LogEntryCardProps } from "./eciperay/LogEntryCard.js";
 export {
   NutritionGoalsForm,
@@ -90,6 +91,15 @@ export {
   RecipeInstructionRowView,
   type RecipeInstructionRowViewProps,
 } from "./eciperay/RecipeInstructionRowView.js";
+export {
+  RecipeTipsEditorView,
+  type RecipeTipsEditorViewProps,
+  type RecipeTipRow,
+} from "./eciperay/RecipeTipsEditorView.js";
+export {
+  RecipeTipRowView,
+  type RecipeTipRowViewProps,
+} from "./eciperay/RecipeTipRowView.js";
 export { RecipePreviewView, type RecipePreviewViewProps } from "./eciperay/RecipePreviewView.js";
 export {
   RecipeSharingView,
@@ -108,5 +118,6 @@ export {
   TabBarView,
   type TabBarViewProps,
   type TabBarViewTab,
+  type TabBarViewTabType,
 } from "./shared/TabBarView.js";
 export { TransferRecipesView, type TransferRecipesViewProps } from "./eciperay/TransferRecipesView.js";

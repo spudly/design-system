@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Row } from "./Row.js";
 
 export type CardGridProps = {
+  /** The cards to lay out in the grid; each child is placed in its own grid cell. */
   children: ReactNode;
 };
 

@@ -49,8 +49,8 @@ export const Loading: Story = {
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
-export const LoadingOverlay: Story = {
-  render: () => (
+function LoadingOverlayStory() {
+  return (
     <StoryFrame variant="panel">
       <YStack position="relative">
         <SubscriptionView
@@ -80,5 +80,9 @@ export const LoadingOverlay: Story = {
         </YStack>
       </YStack>
     </StoryFrame>
-  ),
+  );
+}
+
+export const LoadingOverlay: Story = {
+  render: () => <LoadingOverlayStory />,
 };

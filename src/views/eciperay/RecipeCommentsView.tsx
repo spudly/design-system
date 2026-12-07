@@ -23,6 +23,7 @@ type RecipeCommentsViewComment = {
 };
 
 export type RecipeCommentsViewProps = {
+  /** The recipe's comments to render, in display order; each is forwarded to a CommentItem with its edit/delete capabilities. */
   comments: RecipeCommentsViewComment[];
   /** The comments query is in flight: the card renders
    * skeleton CommentItems — one per real comment when
@@ -41,21 +42,32 @@ export type RecipeCommentsViewProps = {
   staleHintLabel?: string;
   /** The comment currently being edited, if any. */
   editingCommentId?: string | null;
+  /** Controlled draft text for the comment currently being edited (`editingCommentId`). */
   editDraft?: string;
+  /** A save of the edited comment is in flight: the item's Save action disables while it runs. */
   isUpdatePending?: boolean;
+  /** A delete of a comment is in flight: the item's delete action disables while it runs. */
   isDeletePending?: boolean;
+  /** Called with the draft text as the user edits the comment being edited. */
   onEditDraftChange?: (value: string) => void;
+  /** Called with the comment's id when its Edit action is pressed; the caller marks it as the comment being edited. */
   onStartEdit?: (commentId: string) => void;
+  /** Called when editing is cancelled; the caller clears the editing state without saving. */
   onCancelEdit?: () => void;
+  /** Called with the comment's id when its Save action is pressed; the caller persists `editDraft` for that comment. */
   onSaveEdit?: (commentId: string) => void;
+  /** Called with the comment's id when its Delete action is pressed; the caller deletes that comment. */
   onDeleteComment?: (commentId: string) => void;
   /**
    * The composer. It renders only when `onPost` is provided (the
    * host passes it for signed-in viewers); the draft is controlled.
    */
   draft?: string;
+  /** Called with the new-comment composer's text as the user types. */
   onDraftChange?: (value: string) => void;
+  /** Called when the composer's Post action is pressed; the host posts the current draft. The composer renders only when this is provided. */
   onPost?: () => void;
+  /** Posting the new comment is in flight: the composer's Post action disables while it runs. */
   isPostPending?: boolean;
   /** Defaults to the voice object's recipeCommentsView composerLabel (#539). */
   composerLabel?: string;

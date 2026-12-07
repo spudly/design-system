@@ -14,6 +14,13 @@
 import { Image } from "react-native";
 import type { ImageRequireSource } from "react-native";
 
+import storyImageLandingCookModeFile from "./assets/storyImages/storyImageLandingCookMode.jpg";
+import storyImageLandingImportFile from "./assets/storyImages/storyImageLandingImport.jpg";
+import storyImageLandingMealPlanningFile from "./assets/storyImages/storyImageLandingMealPlanning.jpg";
+import storyImageLandingMcpFile from "./assets/storyImages/storyImageLandingMcp.jpg";
+import storyImageLandingRailChickenFile from "./assets/storyImages/storyImageLandingRailChicken.jpg";
+import storyImageLandingRailPizzaFile from "./assets/storyImages/storyImageLandingRailPizza.jpg";
+import storyImageLandingTweakFile from "./assets/storyImages/storyImageLandingTweak.jpg";
 import storyImagePanoramaFile from "./assets/storyImages/storyImagePanorama.jpg";
 import storyImagePortraitFile from "./assets/storyImages/storyImagePortrait.jpg";
 import storyImageRecipeHeroFile from "./assets/storyImages/storyImageRecipeHero.jpg";
@@ -31,3 +38,10 @@ export const storyImageSquare = toUri(storyImageSquareFile);
 export const storyImagePortrait = toUri(storyImagePortraitFile);
 export const storyImagePanorama = toUri(storyImagePanoramaFile);
 export const storyImageRecipeHero = toUri(storyImageRecipeHeroFile);
+export const storyImageLandingTweak = toUri(storyImageLandingTweakFile);
+export const storyImageLandingImport = toUri(storyImageLandingImportFile);
+export const storyImageLandingMealPlanning = toUri(storyImageLandingMealPlanningFile);
+export const storyImageLandingCookMode = toUri(storyImageLandingCookModeFile);
+export const storyImageLandingMcp = toUri(storyImageLandingMcpFile);
+export const storyImageLandingRailChicken = toUri(storyImageLandingRailChickenFile);
+export const storyImageLandingRailPizza = toUri(storyImageLandingRailPizzaFile);

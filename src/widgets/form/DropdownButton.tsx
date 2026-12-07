@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import type { ComponentProps, ReactElement } from "react";
+import type { ComponentProps, ForwardedRef, ReactElement } from "react";
 import type { TamaguiElement } from "tamagui";
 
 import { CollapsibleIcon } from "../../icons/CollapsibleIcon.js";
@@ -89,10 +89,7 @@ const glyphSizes = {
  * button. Rendered outside one it stays a plain closed button whose
  * press does nothing.
  */
-export const DropdownButton = forwardRef<
-  TamaguiElement,
-  DropdownButtonProps & DropdownButtonTriggerProps
->((
+function DropdownButtonImpl(
   {
     label,
     icon,
@@ -106,8 +103,8 @@ export const DropdownButton = forwardRef<
     onPressIn,
     onMouseEnter,
   }: DropdownButtonProps & DropdownButtonTriggerProps,
-  ref,
-) => {
+  ref: ForwardedRef<TamaguiElement>,
+) {
   const context = useDropdownContext();
   const open = context?.open ?? false;
   const chevronInk = useVariantGlyphInk(variant, ghost);
@@ -184,4 +181,9 @@ export const DropdownButton = forwardRef<
       {content}
     </Button>
   );
-});
+}
+
+export const DropdownButton = forwardRef<
+  TamaguiElement,
+  DropdownButtonProps & DropdownButtonTriggerProps
+>(DropdownButtonImpl);

@@ -66,6 +66,7 @@ const toneStyles = {
 type Tone = keyof typeof toneStyles;
 
 export type BadgeProps = Omit<RowProps, "onPress"> & {
+  /** The badge's color treatment: each named tone pairs a theme background with a contrast-checked label and border ink for a distinct role (status, mastery, accent, and the like). */
   tone?: Tone;
   /**
    * The selectable form's press handler: a bare intent with no
@@ -157,6 +158,7 @@ export function Badge({
   onRemove,
   removeAccessibilityLabel,
   disabled = false,
+  accessibilityLabel,
   children,
   ...rest
 }: BadgeProps) {
@@ -199,9 +201,16 @@ export function Badge({
     tabIndex: disabled ? -1 : 0,
     onKeyDown: handleRemoveKeyDown,
   };
+  // A caller-supplied `accessibilityLabel` is destructured out of
+  // rest and routed through the translator (Thumbnail's pattern,
+  // #237): spread raw onto the Row it would leak to the DOM on web
+  // as a raw attribute with no `aria-label`. It names the badge
+  // itself — in the selectable form, the press target (e.g.
+  // RecipeDetailPage's servings badge, #1067).
+  const labelProps = platformAccessibilityProps({ accessibilityLabel });
   const selectableProps = selectable
     ? {
-        ...platformAccessibilityProps({ accessibilityRole: "button" }),
+        ...platformAccessibilityProps({ accessibilityRole: "button", accessibilityLabel }),
         onPress: disabled ? undefined : onPress,
         tabIndex: disabled ? -1 : 0,
         onKeyDown: handleKeyDown,
@@ -235,6 +244,7 @@ export function Badge({
       {...(removable ? { gap: "xs" as const } : {})}
       opacity={removable && disabled ? 0.5 : undefined}
       {...rest}
+      {...labelProps}
       {...selectableProps}
     >
       <Text style={{ ...labelType, color: textColor }}>{children}</Text>

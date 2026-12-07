@@ -60,6 +60,7 @@ export type PresetValueSelectorProps = {
    * carries `aria-invalid` / `aria-describedby` pointing at it.
    */
   error?: string;
+  /** Element id for the selector group; its error wiring derives from it. */
   id?: string;
 };
 
@@ -114,6 +115,95 @@ export type PresetValueSelectorProps = {
  */
 function GroupRow({ ref, ...props }: RowProps & { ref?: Ref<TamaguiElement> }) {
   return <Row {...{ ...props, ref }} />;
+}
+
+function PresetOptionButton({
+  option,
+  selected,
+  disabled,
+  isCustomEditing,
+  presetPressPendingRef,
+  setCustomEditing,
+  onChange,
+}: {
+  option: PresetValueOption;
+  selected: boolean;
+  disabled: boolean;
+  isCustomEditing: boolean;
+  presetPressPendingRef: { current: boolean };
+  setCustomEditing: (editing: boolean) => void;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      grow
+      // Equal shares of a non-wrapping row need a zero
+      // basis: Button's `grow` default is a content-sized
+      // basis (the wrapping-row treatment), so this caller
+      // passes the zero basis and shrink back — a
+      // caller-passed flex wins over `grow` by Button's
+      // contract.
+      flexBasis={0}
+      flexShrink={1}
+      selected={selected}
+      disabled={disabled}
+      onPressIn={() => {
+        if (isCustomEditing) {
+          presetPressPendingRef.current = true;
+        }
+      }}
+      onPressOut={() => {
+        // #315 cancel path: a press that ends WITHOUT
+        // onPress (canceled by a scroll stealing the
+        // responder, or by releasing off the button) must
+        // not leave the pending flag set — a later genuine
+        // blur would read it and wrongly discard the draft
+        // instead of committing. The clear is deferred to
+        // a microtask: the blur a completed press causes
+        // fires during press-in (before press-out), and a
+        // completed press's onPress runs synchronously
+        // right after press-out and clears the flag itself,
+        // so this deferred clear only ever takes effect
+        // for a canceled press.
+        if (presetPressPendingRef.current) {
+          queueMicrotask(() => {
+            presetPressPendingRef.current = false;
+          });
+        }
+      }}
+      onPointerCancel={() => {
+        // #315 web touch-cancel path: Tamagui's web event
+        // mapping (getWebEvents) wires onPressOut only to
+        // onMouseUp/onTouchEnd — a touch CANCELED by the
+        // browser (scroll gesture, gesture takeover) fires
+        // neither, so onPressOut never runs and the pending
+        // flag would stay set; a later genuine blur outside
+        // the group would then discard the draft instead of
+        // committing it. The pointer-cancel event is the
+        // web-supported cancellation signal: clear the flag
+        // here too, with the same deferred microtask (a
+        // canceled press produces no onPress, so the defer
+        // can only ever take effect for a canceled press).
+        if (presetPressPendingRef.current) {
+          queueMicrotask(() => {
+            presetPressPendingRef.current = false;
+          });
+        }
+      }}
+      onPress={() => {
+        if (disabled) {
+          return;
+        }
+        presetPressPendingRef.current = false;
+        setCustomEditing(false);
+        onChange(option.value);
+      }}
+    >
+      {option.label}
+    </Button>
+  );
 }
 
 export function PresetValueSelector({
@@ -229,75 +319,16 @@ export function PresetValueSelector({
           buttons' own basis already is. */}
         <Row grow shrink gap="s" style={{ flexBasis: 0 }}>
           {options.map((option) => (
-            <Button
+            <PresetOptionButton
               key={option.value}
-              variant="secondary"
-              size="sm"
-              grow
-              // Equal shares of a non-wrapping row need a zero
-              // basis: Button's `grow` default is a content-sized
-              // basis (the wrapping-row treatment), so this caller
-              // passes the zero basis and shrink back — a
-              // caller-passed flex wins over `grow` by Button's
-              // contract.
-              flexBasis={0}
-              flexShrink={1}
+              option={option}
               selected={value === option.value}
               disabled={disabled}
-              onPressIn={() => {
-                if (isCustomEditing) {
-                  presetPressPendingRef.current = true;
-                }
-              }}
-              onPressOut={() => {
-                // #315 cancel path: a press that ends WITHOUT
-                // onPress (canceled by a scroll stealing the
-                // responder, or by releasing off the button) must
-                // not leave the pending flag set — a later genuine
-                // blur would read it and wrongly discard the draft
-                // instead of committing. The clear is deferred to
-                // a microtask: the blur a completed press causes
-                // fires during press-in (before press-out), and a
-                // completed press's onPress runs synchronously
-                // right after press-out and clears the flag itself,
-                // so this deferred clear only ever takes effect
-                // for a canceled press.
-                if (presetPressPendingRef.current) {
-                  queueMicrotask(() => {
-                    presetPressPendingRef.current = false;
-                  });
-                }
-              }}
-              onPointerCancel={() => {
-                // #315 web touch-cancel path: Tamagui's web event
-                // mapping (getWebEvents) wires onPressOut only to
-                // onMouseUp/onTouchEnd — a touch CANCELED by the
-                // browser (scroll gesture, gesture takeover) fires
-                // neither, so onPressOut never runs and the pending
-                // flag would stay set; a later genuine blur outside
-                // the group would then discard the draft instead of
-                // committing it. The pointer-cancel event is the
-                // web-supported cancellation signal: clear the flag
-                // here too, with the same deferred microtask (a
-                // canceled press produces no onPress, so the defer
-                // can only ever take effect for a canceled press).
-                if (presetPressPendingRef.current) {
-                  queueMicrotask(() => {
-                    presetPressPendingRef.current = false;
-                  });
-                }
-              }}
-              onPress={() => {
-                if (disabled) {
-                  return;
-                }
-                presetPressPendingRef.current = false;
-                setCustomEditing(false);
-                onChange(option.value);
-              }}
-            >
-              {option.label}
-            </Button>
+              isCustomEditing={isCustomEditing}
+              presetPressPendingRef={presetPressPendingRef}
+              setCustomEditing={setCustomEditing}
+              onChange={onChange}
+            />
           ))}
         </Row>
         {/* #327: the custom slot's share must leave the small

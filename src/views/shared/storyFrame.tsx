@@ -7,6 +7,7 @@ import { tokens } from "../../tokens/index.js";
 type StoryFrameVariant = "phone" | "dialog" | "banner" | "panel" | "overlayPanel";
 
 type StoryFrameProps = {
+  /** The story content rendered inside the 430px phone-width frame. */
   children: ReactNode;
   /**
    * The named frame configuration the story needs — variants, not
@@ -64,7 +65,9 @@ export function StoryLoadingOverlay({
   children,
   overlay,
 }: {
+  /** The loaded view, rendered as the base layer under the skeleton overlay. */
   children: ReactNode;
+  /** The view's skeleton variant, rendered over `children` at reduced opacity so the story can verify the skeleton matches the loaded layout. */
   overlay: ReactNode;
 }) {
   return (

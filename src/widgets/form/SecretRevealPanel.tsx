@@ -38,6 +38,7 @@ export type SecretRevealPanelProps = {
   copyLabel?: string;
   /** Called with the secret when Copy is pressed; the app wires the real clipboard. */
   onCopy: (secret: string) => void;
+  /** Called when the panel's dismiss action is pressed, once the user has saved the secret elsewhere. */
   onDismiss?: () => void;
   /** Loading state (#278): the panel renders skeletons mirroring
    * its layout — title and hint bones at their own sizes, a text

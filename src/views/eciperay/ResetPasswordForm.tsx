@@ -25,10 +25,15 @@ import { AuthFormSubmit } from "./AuthFormSubmit.js";
  */
 
 export type ResetPasswordFormProps = {
+  /** Controlled value of the new-password field. */
   password: string;
+  /** Called with the new password as the user edits the field. */
   onPasswordChange: (value: string) => void;
+  /** A reset request is in flight: the form's fields and submit are held while it runs. */
   loading?: boolean | undefined;
+  /** The form-level failure message, rendered as an error alert above the submit button; null/absent shows no alert. */
   error?: string | null | undefined;
+  /** Called when the form is submitted; the host sets the new password from the current `password`. */
   onSubmit: () => void;
 };
 

@@ -96,6 +96,7 @@ const StyledText = styled(TamaguiText, {
 type StyledTextProps = GetProps<typeof StyledText>;
 
 export type TextProps = StyledTextProps & {
+  /** The text's semantic style — size, weight, and color as one named treatment: `body` by default, the heading/title/display steps for titles, `hint`/`muted` for secondary text, `error`/`success` for status, `verse` for scripture. */
   variant?:
     | "heading"
     | "title"
@@ -113,6 +114,7 @@ export type TextProps = StyledTextProps & {
   // A caller-supplied heading level for the web target (routed
   // through platformAccessibilityProps and dropped on native, where
   // RN has no heading-level prop).
+  /** Heading level for the web target when this text renders as a heading; dropped on native, where there is no heading-level prop. */
   "aria-level"?: number | undefined;
 };
 

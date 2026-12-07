@@ -132,6 +132,7 @@ export type VerseSearchPageProps = {
   header?: BigFooterShellHeader;
   /** The query text, held by the app (it runs the search). */
   query: string;
+  /** Reports each edit to the query field so the app can update `query` — the app runs the search it drives. */
   onQueryChange: (value: string) => void;
   /** Run the search: fired by the field's submit-editing signal
    * and by the Search button alike, mirroring the app, where both

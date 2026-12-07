@@ -45,6 +45,10 @@ const meta: Meta<typeof RecipeDetailPage> = {
 export default meta;
 type Story = StoryObj<typeof RecipeDetailPage>;
 
+const noopStory = () => {
+  /* noop */
+};
+
 const SCALE_MULTIPLIERS = [0.5, 1, 2, 3];
 
 // Attribution fixtures (#945): a URL import's linked source and
@@ -121,7 +125,6 @@ const minimalIngredients: DemoIngredient[] = [
   { id: "tomatoes", name: "crushed tomatoes" },
 ];
 
-
 /** Shared missing-ingredient toggle state for the demos (#979 tranche 2). */
 function useMissingToggle(initialMissing: string[]) {
   const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set(initialMissing));
@@ -139,8 +142,7 @@ function useMissingToggle(initialMissing: string[]) {
   return { missing, toggleMissing };
 }
 
-/** The ingredients section both demos build identically (#979 tranche 2). */
-function buildIngredientsSection(args: {
+type IngredientsSectionArgs = {
   servings: number;
   baseServings: number;
   setServings: (value: number) => void;
@@ -148,9 +150,36 @@ function buildIngredientsSection(args: {
   missing: ReadonlySet<string>;
   toggleMissing: (id: string) => void;
   isFull: boolean;
-}): RecipeDetailPageIngredientsProps {
-  const { servings, baseServings, setServings, demoIngredients, missing, toggleMissing, isFull } =
-    args;
+};
+
+function mapDemoIngredients(args: IngredientsSectionArgs) {
+  const { demoIngredients, servings, baseServings, missing } = args;
+  return demoIngredients.map((ingredient) => {
+    const prefix =
+      ingredient.quantityByServings?.[servings] ?? ingredient.quantityByServings?.[baseServings];
+    return {
+      id: ingredient.id,
+      label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
+      isOptional: ingredient.isOptional ?? false,
+      isMissing: missing.has(ingredient.id),
+    };
+  });
+}
+
+function substitutionsFor(args: IngredientsSectionArgs) {
+  return args.isFull && args.missing.has("heavy-cream")
+    ? [
+        {
+          ingredient: "Heavy cream",
+          suggestions: "Half-and-half, evaporated milk, or coconut cream",
+        },
+      ]
+    : [];
+}
+
+/** The ingredients section both demos build identically (#979 tranche 2). */
+function buildIngredientsSection(args: IngredientsSectionArgs): RecipeDetailPageIngredientsProps {
+  const { servings, baseServings, setServings, toggleMissing } = args;
   return {
     servings,
     onServingsChange: setServings,
@@ -158,26 +187,9 @@ function buildIngredientsSection(args: {
     onScaleChange: (value: string) => {
       setServings(Math.max(1, Math.round(baseServings * Number(value))));
     },
-    ingredients: demoIngredients.map((ingredient) => {
-      const prefix =
-        ingredient.quantityByServings?.[servings] ?? ingredient.quantityByServings?.[baseServings];
-      return {
-        id: ingredient.id,
-        label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
-        isOptional: ingredient.isOptional ?? false,
-        isMissing: missing.has(ingredient.id),
-      };
-    }),
+    ingredients: mapDemoIngredients(args),
     onIngredientPress: toggleMissing,
-    substitutions:
-      isFull && missing.has("heavy-cream")
-        ? [
-            {
-              ingredient: "Heavy cream",
-              suggestions: "Half-and-half, evaporated milk, or coconut cream",
-            },
-          ]
-        : [],
+    substitutions: substitutionsFor(args),
   };
 }
 
@@ -211,6 +223,9 @@ function RecipeDetailPageDemo({
   heroImage = "wide",
   attribution,
   withWarnings = false,
+  pendingImageAspectRatio,
+  heroImageAspectRatio,
+  sectioned = false,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -232,6 +247,21 @@ function RecipeDetailPageDemo({
    * (0.5 — clamps to the hero's 0.75 floor), or the panorama
    * placeholder (4.0 — clamps to the 2.25 ceiling). */
   heroImage?: "wide" | "portrait" | "panorama";
+  /** The pending hero (#1068): the host declares its image
+   * still in flight at this host-supplied aspect ratio — the
+   * overview carries no imageUrl, only `isImagePending` plus
+   * the ratio, and the hero slot renders the skeleton at that
+   * ratio. The two pending stories use different ratios to
+   * prove the shape is host-driven, not a DS constant. */
+  pendingImageAspectRatio?: number;
+  /** The arrived hero at a host-supplied ratio (#1068): the
+   * image renders in the same box the pending skeleton held
+   * at this ratio, so the swap shifts nothing. */
+  heroImageAspectRatio?: number;
+  /** Sectioned recipe (#1081): grouped instructions with
+   * continuous numbering and titled steps, plus ingredient
+   * group headings. */
+  sectioned?: boolean;
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -239,9 +269,7 @@ function RecipeDetailPageDemo({
 
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
-  const [viewerRating, setViewerRating] = useState<number | null>(isFull ? 4 : null);
   const [formOpen, setFormOpen] = useState(cookLogFormOpen);
-
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
@@ -278,27 +306,37 @@ function RecipeDetailPageDemo({
       ...(versionHistoryReadOnly
         ? {}
         : {
-            onRestoreVersionPress: () => { /* noop */ },
+            onRestoreVersionPress: () => {
+              /* noop */
+            },
           }),
     },
     ...(restoreConfirmationOpen
       ? {
           restoreConfirmation: {
             open: true,
-            onOpenChange: () => { /* noop */ },
+            onOpenChange: () => {
+              /* noop */
+            },
             title: "Restore this version?",
             description:
               "v2: Initial import becomes the current version. Meal plans, shopping lists, and API reads will serve it.",
             confirmLabel: "Restore",
             confirmTone: "primary" as const,
             cancelLabel: "Cancel",
-            onConfirm: () => { /* noop */ },
+            onConfirm: () => {
+              /* noop */
+            },
           },
         }
       : {}),
     overview: {
       title: isFull ? recipeDetailFixture.title : "Weeknight Tomato Pasta",
-      ...(isFull
+      ...(pendingImageAspectRatio === undefined
+        ? {}
+        : { isImagePending: true, imageAspectRatio: pendingImageAspectRatio }),
+      ...(heroImageAspectRatio === undefined ? {} : { imageAspectRatio: heroImageAspectRatio }),
+      ...(isFull && pendingImageAspectRatio === undefined
         ? {
             imageUrl:
               heroImage === "portrait"
@@ -306,6 +344,10 @@ function RecipeDetailPageDemo({
                 : heroImage === "panorama"
                   ? storyImagePanorama
                   : storyImageRecipeHero,
+          }
+        : {}),
+      ...(isFull
+        ? {
             description:
               "A one-pan weeknight chicken in a garlicky cream sauce with sun-dried tomatoes and spinach.",
             prepTimeLabel: "15m",
@@ -325,14 +367,28 @@ function RecipeDetailPageDemo({
           : {}),
       servingsLabel: String(servings),
       cookingHref: "/recipes/1/cook",
-      onPrintPress: () => { /* noop */ },
-      onSharePress: () => { /* noop */ },
+      onPrintPress: () => {
+        /* noop */
+      },
+      onSharePress: () => {
+        /* noop */
+      },
       editHref: "/recipes/1/edit",
       ...(isFull && !createDraft ? { editDraftHref: "/recipes/1/edit-draft" } : {}),
-      ...(createDraft ? { onCreateDraftPress: () => { /* noop */ } } : {}),
-      onDeletePress: () => { /* noop */ },
+      ...(createDraft
+        ? {
+            onCreateDraftPress: () => {
+              /* noop */
+            },
+          }
+        : {}),
+      onDeletePress: () => {
+        /* noop */
+      },
       lifecycle: isFull ? { isEditable: true } : null,
-      onTweakManuallyPress: () => { /* noop */ },
+      onTweakManuallyPress: () => {
+        /* noop */
+      },
       tweakAiHref: "/recipes/1/tweak-ai",
       // Tag colors are names at the prop boundary (#207): stored
       // hexes convert through `tagColorNameForHex`, as the host's
@@ -345,11 +401,23 @@ function RecipeDetailPageDemo({
             { id: "one-pan", name: "One pan", color: tagColorNameForHex("#14b8a6") },
           ]
         : [],
-      ratings: {
-        community: isFull ? { stars: "★★★★★", label: "4.6 (9)" } : null,
-        viewer: isFull ? { value: viewerRating } : null,
-      },
-      onViewerRatingChange: setViewerRating,
+      // The hero ratings overlay (#1067): only the personal
+      // row (4 stars) renders — the community average (4.6)
+      // shows only when there is no personal rating; the row's
+      // press opens the story's cook-log form, the host flow
+      // where the rating is entered.
+      ratings: isFull
+        ? {
+            communityRating: 4.6,
+            personalRating: 4,
+            onCommunityRatingPress: () => {
+              /* noop */
+            },
+            onPersonalRatingPress: () => {
+              setFormOpen(true);
+            },
+          }
+        : null,
       ...(withCoverageSections
         ? {
             sharing: {
@@ -367,12 +435,20 @@ function RecipeDetailPageDemo({
                 { value: "public", label: "Public", description: "Anyone can find and view it." },
               ],
               value: "unlisted",
-              onValueChange: () => { /* noop */ },
-              onSave: () => { /* noop */ },
+              onValueChange: () => {
+                /* noop */
+              },
+              onSave: () => {
+                /* noop */
+              },
               shareLinkUrl: "https://example.com/s/abc123",
-              onRotateShareLink: () => { /* noop */ },
+              onRotateShareLink: () => {
+                /* noop */
+              },
               rotateShareLinkLabel: "Rotate share link",
-              onCopyShareLink: () => { /* noop */ },
+              onCopyShareLink: () => {
+                /* noop */
+              },
             },
             comments: {
               comments: [
@@ -391,23 +467,69 @@ function RecipeDetailPageDemo({
                 },
               ],
               staleHintLabel: "Based on an older version",
-              draft: "",
-              onDraftChange: () => { /* noop */ },
-              onPost: () => { /* noop */ },
             },
           }
         : {}),
     },
-    ingredients: buildIngredientsSection({
-      servings,
-      baseServings,
-      setServings,
-      demoIngredients,
-      missing,
-      toggleMissing,
-      isFull,
-    }),
-    instructions: buildInstructionsSection(isFull),
+    ingredients: sectioned
+      ? {
+          ...buildIngredientsSection({
+            servings,
+            baseServings,
+            setServings,
+            demoIngredients,
+            missing,
+            toggleMissing,
+            isFull,
+          }),
+          ingredients: [
+            { id: "grp-main", kind: "heading" as const, label: "For the chicken" },
+            { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
+            { id: "garlic", label: "4 garlic cloves, minced" },
+            { id: "grp-sauce", kind: "heading" as const, label: "For the sauce" },
+            { id: "heavy-cream", label: "1 cup heavy cream" },
+            { id: "parmesan", label: "1/2 cup Parmesan cheese, grated", isOptional: true },
+          ],
+        }
+      : buildIngredientsSection({
+          servings,
+          baseServings,
+          setServings,
+          demoIngredients,
+          missing,
+          toggleMissing,
+          isFull,
+        }),
+    instructions: sectioned
+      ? {
+          instructions: [
+            { id: "sec-1", stepNumber: 1, kind: "heading" as const, body: "For the chicken" },
+            {
+              id: "step-1",
+              stepNumber: 2,
+              title: "Sear the chicken",
+              body: "Season the chicken and sear in a large skillet until golden, about 5 minutes per side. Set aside.",
+            },
+            {
+              id: "step-2",
+              stepNumber: 3,
+              body: "In the same skillet, cook the garlic and sun-dried tomatoes until fragrant, about 1 minute.",
+            },
+            { id: "sec-2", stepNumber: 4, kind: "heading" as const, body: "For the sauce" },
+            {
+              id: "step-3",
+              stepNumber: 5,
+              title: "Build the sauce",
+              body: "Pour in the cream, simmer gently, and stir in the Parmesan until the sauce thickens.",
+            },
+            {
+              id: "step-4",
+              stepNumber: 6,
+              body: "Wilt the spinach into the sauce, return the chicken, and simmer 5 minutes until cooked through.",
+            },
+          ],
+        }
+      : buildInstructionsSection(isFull),
     history: {
       cookLogs: isFull
         ? [
@@ -423,7 +545,9 @@ function RecipeDetailPageDemo({
       onLogCookPress: () => {
         setFormOpen(true);
       },
-      onDeleteCookLogPress: () => { /* noop */ },
+      onDeleteCookLogPress: () => {
+        /* noop */
+      },
       ...(formOpen
         ? {
             // The cook-log form renders from data (#687): the
@@ -468,9 +592,16 @@ function RecipeDetailPageDemo({
           },
           disclaimer:
             "I estimated these values from the ingredient list; they are approximate and not a substitute for professional nutrition advice.",
-          onRefreshPress: () => { /* noop */ },
+          onRefreshPress: () => {
+            /* noop */
+          },
         }
-      : { state: "unavailable", onEstimatePress: () => { /* noop */ } },
+      : {
+          state: "unavailable",
+          onEstimatePress: () => {
+            /* noop */
+          },
+        },
   };
 
   return (
@@ -499,6 +630,29 @@ export const PanoramaHero: Story = {
   render: () => <RecipeDetailPageDemo heroImage="panorama" />,
 };
 
+export const PendingImageWide: Story = {
+  // #1068: the hero image is still being generated and the
+  // host supplies a wide 16:9 aspect for it — the hero slot
+  // renders the loading skeleton in a 16:9 box, reserving the
+  // exact space the image will occupy.
+  render: () => <RecipeDetailPageDemo pendingImageAspectRatio={16 / 9} />,
+};
+
+export const PendingImageSquare: Story = {
+  // #1068: the same pending state at a host-supplied square
+  // (1:1) aspect — a different box from PendingImageWide,
+  // proving the ratio comes from the host, not a DS constant.
+  render: () => <RecipeDetailPageDemo pendingImageAspectRatio={1} />,
+};
+
+export const PendingImageArrived: Story = {
+  // #1068: the image has arrived at the host-supplied 16:9
+  // aspect — it renders through the hero frame at the same
+  // ratio the PendingImageWide skeleton held, so the swap
+  // changes no layout.
+  render: () => <RecipeDetailPageDemo heroImageAspectRatio={16 / 9} />,
+};
+
 export const CreateDraft: Story = {
   // A Perfected recipe with no existing draft (#357): the
   // overview's "Edit draft" button is the create-a-draft callback
@@ -521,9 +675,19 @@ export const Loading: Story = {
 // with that section's state exercised (missing ingredient +
 // substitutions, cook logs, ready nutrition). The screenshots pin
 // the page as composed; the contract test pins the section order.
-export const Ingredients: Story = { render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} /> };
+export const Ingredients: Story = {
+  render: () => <RecipeDetailPageDemo initialMissing={["heavy-cream"]} />,
+};
 
 export const Instructions: Story = { render: () => <RecipeDetailPageDemo /> };
+
+/** Sectioned recipe (#1081): instruction section headings
+ * above each run of steps, continuous step numbers that skip
+ * headings (1–2, then 3–4), step titles above step bodies,
+ * and ingredient group headings in the ingredients list. */
+export const SectionedInstructions: Story = {
+  render: () => <RecipeDetailPageDemo sectioned />,
+};
 
 export const CookHistory: Story = { render: () => <RecipeDetailPageDemo /> };
 
@@ -636,8 +800,6 @@ function RecipeDetailGuestDemo({
 
   const [servings, setServings] = useState(baseServings);
   const { missing, toggleMissing } = useMissingToggle(initialMissing);
-  const [viewerRating, setViewerRating] = useState<number | null>(4);
-
 
   const readyProps: RecipeDetailPageProps = {
     state: "ready",
@@ -691,21 +853,26 @@ function RecipeDetailGuestDemo({
     instructions: buildInstructionsSection(isFull),
     ...(isFull
       ? {
+          // The hero ratings overlay (#1067): signed out, the
+          // personal rating is null, so the community row (4.6)
+          // renders; signed in, it shows the viewer's 4 stars.
           ratings: {
-            community: { stars: "★★★★★", label: "4.6 (9)" },
-            // Signed out, the viewer is null and the star input
-            // hides — the anonymous audience sees the community
-            // rating only.
-            viewer: signedIn ? { value: viewerRating } : null,
+            communityRating: 4.6,
+            personalRating: signedIn ? 4 : null,
+            onCommunityRatingPress: () => {
+              /* noop */
+            },
+            onPersonalRatingPress: () => {
+              /* noop */
+            },
           },
-          onViewerRatingChange: setViewerRating,
         }
       : {}),
     ...(showCommentsData
       ? {
           // The comments section as data (#130 T7): the page renders
-          // RecipeCommentsView from the view-model; signed out, no
-          // `onPost` is passed, so no composer renders.
+          // RecipeCommentsView from the view-model when the recipe
+          // has comments; there is no composer (#1067).
           comments: {
             comments: [
               {
@@ -750,7 +917,7 @@ export const SignedOutAttribution: Story = {
 
 export const CommentsAsData: Story = {
   // The comments section supplied as data (#130 T7): the page
-  // renders RecipeCommentsView under the ratings card, signed
+  // renders RecipeCommentsView from the data, signed
   // out — the comment list with no composer.
   parameters: guestParameters,
   render: () => <RecipeDetailGuestDemo showCommentsData />,
@@ -799,18 +966,16 @@ export const Unavailable: Story = {
 
 function RecipeDetailSlimBarDemo() {
   const [isFavorite, setIsFavorite] = useState(false);
+  const toggleFavorite = () => {
+    setIsFavorite((value) => !value);
+  };
   return (
     <AppShellPage
       contextualHeader={{
         title: "Recipe",
         back: { href: "/recipes" },
-        share: { onPress: () => { /* noop */ } },
-        favorite: {
-          isFavorite,
-          onPress: () => {
-            setIsFavorite((value) => !value);
-          },
-        },
+        share: { onPress: noopStory },
+        favorite: { isFavorite, onPress: toggleFavorite },
       }}
       footer={eciperayFooterFixture}
     >

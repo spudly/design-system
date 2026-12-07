@@ -13,14 +13,23 @@ export type AccountDataViewProps = {
   title?: string;
   /** The section's explanatory line. */
   description?: string;
+  /** Called when the Export action is pressed; the host runs the data export. Omit it to hide the export action. */
   onExportData?: () => void;
+  /** Text for the export button. Defaults to the voice object's accountDataView export label. */
   exportLabel?: string;
+  /** Text for the export button while an export is in flight. Defaults to the voice object's accountDataView export-pending label. */
   exportPendingLabel?: string;
+  /** An export is in flight: the export button disables and shows `exportPendingLabel`. */
   exportPending?: boolean;
+  /** Called when the Delete action is pressed; the host presents its deletion confirmation flow. Omit it to hide the delete action. */
   onDeleteAccount?: () => void;
+  /** Text for the delete-account button. Defaults to the voice object's accountDataView delete label. */
   deleteLabel?: string;
+  /** Text for the delete button while deletion is in flight. Defaults to the voice object's accountDataView delete-pending label. */
   deletePendingLabel?: string;
+  /** A deletion is in flight: the delete button disables and shows `deletePendingLabel`. */
   deletePending?: boolean;
+  /** An export/deletion failure message, rendered as an error line under the actions; null/absent shows no error. */
   error?: string | null;
   /** Loading state (#278): the section title skeletonizes
    * through the SectionCard, the description renders as a text

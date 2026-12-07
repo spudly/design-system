@@ -17,6 +17,10 @@ import {
   RecipeInstructionListView,
   type RecipeInstructionListViewProps,
 } from "../../views/eciperay/RecipeInstructionListView.js";
+import {
+  RecipeTipsEditorView,
+  type RecipeTipsEditorViewProps,
+} from "../../views/eciperay/RecipeTipsEditorView.js";
 import { EqualColumns } from "../../widgets/form/EqualColumns.js";
 import { LabeledField } from "../../widgets/form/LabeledField.js";
 import { LabeledGroup } from "../../widgets/form/LabeledGroup.js";
@@ -71,6 +75,15 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   affordance as its header action. (The section's former
  *   render slot was removed in #683 — the data prop is the
  *   only path.)
+ * - The tips editor renders from props the same way (#1056):
+ *   the `tips` data prop carries the editor view's contract
+ *   (keyed tip rows plus text-change / remove / add
+ *   intents), and the page renders RecipeTipsEditorView from
+ *   it. The host keeps the tip rows and folds the intents into
+ *   its own state; the page renders the section's headings,
+ *   fields, and remove/add actions itself. Tips reorder by
+ *   drag through the editor's `renderDragHandle`, the lists'
+ *   pattern — there are no move buttons.
  * - The sortable lists render from props the same way: the
  *   `ingredients` / `instructions` data props carry the list
  *   views' contracts (the settled #124 row view-models plus
@@ -129,6 +142,11 @@ type RecipeFormPageImage = Omit<RecipeImageViewProps, "headerAction">;
 type RecipeFormPageIngredients = RecipeIngredientListViewProps;
 type RecipeFormPageInstructions = RecipeInstructionListViewProps;
 
+// The tips editor's view-model lives with its view (#1056);
+// the page's contract name is an alias, the same precedent
+// as the lists above.
+type RecipeFormPageTips = RecipeTipsEditorViewProps;
+
 export type RecipeFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
@@ -136,21 +154,34 @@ export type RecipeFormPageProps = {
   header?: BigFooterShellHeader;
   /** Controlled field values (text — the host parses numerics). */
   title: string;
+  /** Reports each edit to the title field so the host can update `title`. */
   onTitleChange: (value: string) => void;
+  /** The controlled value of the recipe description field. */
   description: string;
+  /** Reports each edit to the description field so the host can update `description`. */
   onDescriptionChange: (value: string) => void;
+  /** The controlled value of the servings field, as text — the host parses it to a number. */
   servings: string;
+  /** Reports each edit to the servings field so the host can update `servings`. */
   onServingsChange: (value: string) => void;
+  /** The controlled value of the prep-time field, in minutes as text — the host parses it to a number. */
   prepTimeMin: string;
+  /** Reports each edit to the prep-time field so the host can update `prepTimeMin`. */
   onPrepTimeMinChange: (value: string) => void;
+  /** The controlled value of the cook-time field, in minutes as text — the host parses it to a number. */
   cookTimeMin: string;
+  /** Reports each edit to the cook-time field so the host can update `cookTimeMin`. */
   onCookTimeMinChange: (value: string) => void;
+  /** The controlled value of the source-URL field — where the recipe came from. */
   sourceUrl: string;
+  /** Reports each edit to the source-URL field so the host can update `sourceUrl`. */
   onSourceUrlChange: (value: string) => void;
 
   /** Tag picker: options come from the host's tags query. */
   tagOptions: RecipeFormPageOption[];
+  /** The ids of the tags currently selected for the recipe, chosen from `tagOptions`. */
   tagIds: string[];
+  /** Reports the full new selection of tag ids when the user changes the tag picker. */
   onTagIdsChange: (ids: string[]) => void;
   /** Tags query in flight: a spinner renders in place of the chips. */
   loadingTags?: boolean;
@@ -162,22 +193,29 @@ export type RecipeFormPageProps = {
   /** Pre-formatted parent-value hint per field, rendered after
    * "Revert to: " (the host formats parent values its own way). */
   revertLabels?: Partial<Record<RecipeFormPageField, string>>;
+  /** Reverts the named changed field to its parent value (the version-diff affordance). */
   onRevertField?: (field: RecipeFormPageField) => void;
   /** Tags-changed revert hint (parent tag names, host-formatted);
    * its presence renders the tags row's revert affordance. */
   tagsRevertLabel?: string;
+  /** Reverts the recipe's tags to their parent value. */
   onRevertTags?: () => void;
   /** Changed-list banner lines (host-formatted, parent summary
    * included); presence renders the banner above its list slot. */
   ingredientsChangedLabel?: string;
+  /** Reverts the ingredient list to its parent version. */
   onRevertIngredients?: () => void;
+  /** Changed-list banner line for the instructions (host-formatted, parent summary included); its presence renders the banner above the instruction list. */
   instructionsChangedLabel?: string;
+  /** Reverts the instruction list to its parent version. */
   onRevertInstructions?: () => void;
 
   /** AI description generation: the call and its state stay
    * app-side; the button renders only when the callback is given. */
   onGenerateDescription?: () => void;
+  /** Whether description generation is in flight; while true, the generate action shows its pending state. */
   isGeneratingDescription?: boolean;
+  /** A host-reported failure from description generation, rendered with the description field; null or absent when generation has not failed. */
   descriptionError?: string | null;
 
   /** Active-version lock: the list slots are replaced by the lock
@@ -198,6 +236,12 @@ export type RecipeFormPageProps = {
   /** The instruction list's data: the page renders
    * RecipeInstructionListView from it. */
   instructions?: RecipeFormPageInstructions | null;
+  /** The tips editor's data (#1056): the page renders
+   * RecipeTipsEditorView from it. The host's drag handle
+   * binds through the editor's `renderDragHandle`, the
+   * lists' pattern. Like the lists, the editor does not
+   * render while `contentLocked` is set. */
+  tips?: RecipeFormPageTips | null;
 
   /** Submit row: a bare intent out; the label is the host's
    * ("Create Recipe" / "Save Changes" / "Save Draft"). */
@@ -205,9 +249,11 @@ export type RecipeFormPageProps = {
   /** Save in flight: the button disables and shows
    * `submittingLabel`. */
   isSubmitting?: boolean;
+  /** Label shown on the submit button while `isSubmitting` — the host's in-flight wording for the save. */
   submittingLabel?: string;
   /** Host-reported save failure, rendered above the submit row. */
   submitError?: string | null;
+  /** Submits the recipe form with the current field values. */
   onSubmit: () => void;
 };
 
@@ -245,6 +291,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
     image,
     ingredients,
     instructions,
+    tips,
     submitLabel,
     isSubmitting = false,
     submittingLabel = "Saving…",
@@ -433,6 +480,8 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
           {contentLocked ? null : instructions ? (
             <RecipeInstructionListView {...instructions} />
           ) : null}
+
+          {contentLocked ? null : tips ? <RecipeTipsEditorView {...tips} /> : null}
 
           {submitError ? <Alert severity="error" message={submitError} /> : null}
           <Button disabled={isSubmitting} onPress={onSubmit}>

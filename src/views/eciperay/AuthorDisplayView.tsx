@@ -22,11 +22,17 @@ type AuthorDisplaySettings = {
 export type AuthorDisplayViewProps = {
   /** Section heading. Defaults to the voice object's authorDisplayView title (#539). */
   title?: string;
+  /** Label for the display-name field. Defaults to the voice object's authorDisplayView display-name label. */
   displayNameLabel?: string;
+  /** Placeholder for the display-name field. Defaults to the voice object's authorDisplayView display-name placeholder. */
   displayNamePlaceholder?: string;
+  /** Explanatory line under the display-name field. Defaults to the voice object's authorDisplayView hint. */
   hint?: string;
+  /** Label for the show-my-name checkbox. Defaults to the voice object's authorDisplayView show-name label. */
   showNameLabel?: string;
+  /** Text for the Save button. Defaults to the voice object's authorDisplayView save label. */
   saveLabel?: string;
+  /** The current author-display settings (display name and whether it shows on public recipes), as the host's form state carries them. */
   settings: AuthorDisplaySettings;
   /** Whole-settings change handler (the host form-state contract). */
   onChange: (settings: AuthorDisplaySettings) => void;
@@ -35,10 +41,13 @@ export type AuthorDisplayViewProps = {
    * skeletonize (the #278 pattern); no stored settings or
    * error render in this state. */
   loading?: boolean;
+  /** A save is in flight: the Save button disables while it runs. */
   saving?: boolean;
   /** Disable Save (e.g. until the stored settings have loaded). */
   saveDisabled?: boolean;
+  /** A save failure message, rendered as an error alert above Save; null/absent shows no alert. */
   error?: string | null;
+  /** Called when Save is pressed; the host persists the current `settings`. */
   onSave: () => void;
 };
 

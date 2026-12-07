@@ -33,13 +33,19 @@ export type RadioOptionGroupProps = Omit<
   RadioGroupProps,
   "value" | "onValueChange" | "children"
 > & {
+  /** Label rendered above the option group. */
   label?: string;
+  /** The choices to render, each a value plus its label and optional description. */
   options: RadioOption[];
+  /** The currently selected option's value. Controlled — update it from `onValueChange`. */
   value: string;
+  /** Called with the newly selected option's value when an option is pressed. */
   onValueChange: (value: string) => void;
+  /** Validation error for the group, rendered below it through the shared FieldError. */
   error?: string;
   /** When true, the whole group is inert and dimmed; no option can be selected. */
   disabled?: boolean;
+  /** Element id for the radio group; its label and error wiring derive from it. */
   id?: string;
 };
 
@@ -51,6 +57,74 @@ export type RadioOptionGroupProps = Omit<
  * not select) with `aria-labelledby` for programmatic association. Option
  * selection is idempotent, so label presses never double-fire.
  */
+function RadioOptionRow({
+  opt,
+  selected,
+  disabled,
+  optionLabelId,
+  onValueChange,
+}: {
+  opt: RadioOption;
+  selected: boolean;
+  disabled: boolean;
+  optionLabelId: string;
+  onValueChange: (value: string) => void;
+}) {
+  return (
+    <Row middle gap="s">
+      <StyledItem value={opt.value} disabled={disabled} aria-labelledby={optionLabelId}>
+        <Row
+          middle
+          center
+          width={24}
+          height={24}
+          borderRadius={tokens.radii.full}
+          borderWidth={2}
+          // Selected chrome uses $link, the dark-aware interactive
+          // role: $primary falls below the 3:1 state-indicator
+          // minimum in dark mode (border 2.85:1 against the base
+          // dark background), while $link holds ≥5:1 against both
+          // the circle's $surface and the page background in every
+          // brand and mode. The UNSELECTED border is $textMuted,
+          // not $borderColor: as an input boundary it needs the
+          // same ≥3:1 (WCAG 1.4.11) in both modes — see TextField.
+          borderColor={selected ? "$link" : "$textMuted"}
+          backgroundColor="$surface"
+        >
+          {/* The Indicator itself is the dot: Tamagui sizes the
+              Indicator frame to 50% of the circle (10x10), so a
+              fixed 12x12 child overflowed it from the top-left
+              and rendered off-center. Its color is $link for the
+              same reason as the border above: as $primary it sat
+              at 2.41–2.92:1 against the dark $surface circle. */}
+          <TamaguiRadioGroup.Indicator
+            width={12}
+            height={12}
+            borderRadius={tokens.radii.full}
+            backgroundColor="$link"
+          />
+        </Row>
+      </StyledItem>
+      <Col grow shrink gap="xs">
+        <Label
+          id={optionLabelId}
+          onPress={
+            disabled
+              ? undefined
+              : () => {
+                  onValueChange(opt.value);
+                }
+          }
+          fontSize={tokens.typography.fontSize.md}
+        >
+          {opt.label}
+        </Label>
+        {opt.description ? <Text variant="hint">{opt.description}</Text> : null}
+      </Col>
+    </Row>
+  );
+}
+
 export function RadioOptionGroup({
   label,
   options,
@@ -90,63 +164,16 @@ export function RadioOptionGroup({
         {...rest}
       >
         <Col gap="xs">
-          {options.map((opt) => {
-            const selected = opt.value === value;
-            const optionLabelId = `${id}-option-${opt.value}`;
-            return (
-              <Row key={opt.value} middle gap="s">
-                <StyledItem value={opt.value} disabled={disabled} aria-labelledby={optionLabelId}>
-                  <Row
-                    middle
-                    center
-                    width={24}
-                    height={24}
-                    borderRadius={tokens.radii.full}
-                    borderWidth={2}
-                    // Selected chrome uses $link, the dark-aware interactive
-                    // role: $primary falls below the 3:1 state-indicator
-                    // minimum in dark mode (border 2.85:1 against the base
-                    // dark background), while $link holds ≥5:1 against both
-                    // the circle's $surface and the page background in every
-                    // brand and mode. The UNSELECTED border is $textMuted,
-                    // not $borderColor: as an input boundary it needs the
-                    // same ≥3:1 (WCAG 1.4.11) in both modes — see TextField.
-                    borderColor={selected ? "$link" : "$textMuted"}
-                    backgroundColor="$surface"
-                  >
-                    {/* The Indicator itself is the dot: Tamagui sizes the
-                        Indicator frame to 50% of the circle (10x10), so a
-                        fixed 12x12 child overflowed it from the top-left
-                        and rendered off-center. Its color is $link for the
-                        same reason as the border above: as $primary it sat
-                        at 2.41–2.92:1 against the dark $surface circle. */}
-                    <TamaguiRadioGroup.Indicator
-                      width={12}
-                      height={12}
-                      borderRadius={tokens.radii.full}
-                      backgroundColor="$link"
-                    />
-                  </Row>
-                </StyledItem>
-                <Col grow shrink gap="xs">
-                  <Label
-                    id={optionLabelId}
-                    onPress={
-                      disabled
-                        ? undefined
-                        : () => {
-                            onValueChange(opt.value);
-                          }
-                    }
-                    fontSize={tokens.typography.fontSize.md}
-                  >
-                    {opt.label}
-                  </Label>
-                  {opt.description ? <Text variant="hint">{opt.description}</Text> : null}
-                </Col>
-              </Row>
-            );
-          })}
+          {options.map((opt) => (
+            <RadioOptionRow
+              key={opt.value}
+              opt={opt}
+              selected={opt.value === value}
+              disabled={disabled}
+              optionLabelId={`${id}-option-${opt.value}`}
+              onValueChange={onValueChange}
+            />
+          ))}
         </Col>
       </TamaguiRadioGroup>
       {error ? <FieldError error={error} id={errorId} /> : null}

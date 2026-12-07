@@ -81,11 +81,11 @@ baselines in Chromatic himself.
 | Host app         | `apps/storybook/`                                                  | Expo (SDK 58) app mounting @storybook/react-native v10 with the repo's stories. Also the capture target for the VR driver.                                                                                                                                                       |
 | On-device config | `src/tamagui.config.ts` → `createOnDeviceStorybookTamaguiConfig()` | Combined three-brand config (base, Warm Harvest, Quiet Dawn) with native font registrations. The web combined config uses CSS-variable font stacks, invalid on native. One process-wide config either way — Tamagui cannot swap brand configs at runtime (spudly/eciperay#149).  |
 | Preview          | `apps/storybook/.rnstorybook/preview.tsx`                          | Mirrors the web preview: a `theme` global (the six sub-theme names, e.g. `light_warmHarvest`, `dark_quietDawn`) drives `defaultTheme`, keyed remount per theme.                                                                                                                  |
-| VR driver        | `tools/visualRegression/run.ts`                                   | Drives the app over ADB, captures screenshots, pixel-compares against baselines. Zero dependencies (own PNG codec in `png.ts`, validated round-trip against PIL).                                                                                                               |
+| VR driver        | `tools/visualRegression/run.ts`                                    | Drives the app over ADB, captures screenshots, pixel-compares against baselines. Zero dependencies (own PNG codec in `png.ts`, validated round-trip against PIL).                                                                                                                |
 | Capture module   | `apps/storybook/modules/dsvr-capture/`                             | Local Expo native module (issue #137): draws the story's full content — below the fold included — into a PNG on a software canvas, which the driver pulls over ADB instead of screenshotting the display surface (see "Full-page captures" below).                               |
-| Luminance guard  | `tools/visualRegression/guard.ts`                                 | Pre-commit check on fresh captures: rejects a set that looks uniformly dimmed or scrimmed (issue #101) before CI may turn it into baselines (below).                                                                                                                             |
-| Commit gate      | `tools/visualRegression/commitGate.ts`                            | Pixel-diff gate on the commit step (issue #296): a fresh capture replaces its baseline only when its differing-pixel ratio exceeds `COMMIT_GATE_MAX_RATIO` (1%), so render/re-encode noise never lands as baseline churn. Used by the PR auto-commit staging and by update mode. |
-| Baselines        | `src/**/__snapshots__/<StoryFileBase>--<storyExport>--<theme>.png` | Committed reference screenshots, colocated beside the story files they capture (issue #530). The narrow-viewport variant's baselines carry a `--narrow` segment before the theme. `tools/visualRegression/baselineResolver.ts` maps storyId + theme to the path.                |
+| Luminance guard  | `tools/visualRegression/guard.ts`                                  | Pre-commit check on fresh captures: rejects a set that looks uniformly dimmed or scrimmed (issue #101) before CI may turn it into baselines (below).                                                                                                                             |
+| Commit gate      | `tools/visualRegression/commitGate.ts`                             | Pixel-diff gate on the commit step (issue #296): a fresh capture replaces its baseline only when its differing-pixel ratio exceeds `COMMIT_GATE_MAX_RATIO` (1%), so render/re-encode noise never lands as baseline churn. Used by the PR auto-commit staging and by update mode. |
+| Baselines        | `src/**/__snapshots__/<StoryFileBase>--<storyExport>--<theme>.png` | Committed reference screenshots, colocated beside the story files they capture (issue #530). The narrow-viewport variant's baselines carry a `--narrow` segment before the theme. `tools/visualRegression/baselineResolver.ts` maps storyId + theme to the path.                 |
 | Sanity patch     | `tools/visualRegression/sanity/searchfield-162.patch`              | Reintroduces the #162 bug for the sanity job.                                                                                                                                                                                                                                    |
 | CI               | `.github/workflows/android-storybook.yml`                          | Emulator capture/compare job + sanity job + jobs that commit regenerated baselines to a PR branch (PR auto-commit) or the dispatched branch (update mode) (below).                                                                                                               |
 
@@ -322,10 +322,10 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-addrecipemenupage            | light_warmHarvest |       1 |         1 |
 | pages-eciperay-admindataqualitypage         | light_warmHarvest |       5 |         5 |
 | pages-eciperay-aisessionpage                | light_warmHarvest |       4 |         4 |
-| pages-eciperay-appshellpage                 | light_warmHarvest |      16 |        14 |
+| pages-eciperay-appshellpage                 | light_warmHarvest |      18 |        14 |
 | pages-eciperay-authconfirmationpage         | light_warmHarvest |       2 |         2 |
 | pages-eciperay-consentpreferencespage       | light_warmHarvest |       3 |         3 |
-| pages-eciperay-cookingmodepage              | light_warmHarvest |       9 |         9 |
+| pages-eciperay-cookingmodepage              | light_warmHarvest |      10 |         9 |
 | pages-eciperay-editrecipepage               | light_warmHarvest |       1 |         1 |
 | pages-eciperay-editversionpage              | light_warmHarvest |       3 |         3 |
 | pages-eciperay-feedbackpage                 | light_warmHarvest |       3 |         3 |
@@ -347,8 +347,8 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-mealshubpage                 | light_warmHarvest |       7 |         7 |
 | pages-eciperay-paypage                      | light_warmHarvest |       5 |         5 |
 | pages-eciperay-profilepage                  | light_warmHarvest |       4 |         4 |
-| pages-eciperay-recipedetailpage             | light_warmHarvest |      28 |        28 |
-| pages-eciperay-recipeformpage               | light_warmHarvest |       6 |         6 |
+| pages-eciperay-recipedetailpage             | light_warmHarvest |      32 |        28 |
+| pages-eciperay-recipeformpage               | light_warmHarvest |       7 |         6 |
 | pages-eciperay-recipespage                  | light_warmHarvest |      15 |        15 |
 | pages-eciperay-recipespage — narrow variant | light_warmHarvest |      15 |        15 |
 | pages-eciperay-resetpasswordpage            | light_warmHarvest |       2 |         2 |
@@ -357,6 +357,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-signinpage                   | light_warmHarvest |       4 |         4 |
 | pages-eciperay-signuppage                   | light_warmHarvest |       4 |         4 |
 | pages-eciperay-tagspage                     | light_warmHarvest |       5 |         5 |
+| pages-eciperay-unifiedlandingpage           | light_warmHarvest |       6 |         0 |
 | pages-memorize                              | light_quietDawn   |       4 |         4 |
 | pages-memorize-memorizationsessionpage      | light_quietDawn   |       5 |         5 |
 | pages-memorize-memorizereviewpage           | light_quietDawn   |       2 |         2 |
@@ -364,7 +365,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **260** |   **255** |
+| **Total**                                   |                   | **274** |   **255** |
 
 <!-- VR-COVERAGE-END -->
 

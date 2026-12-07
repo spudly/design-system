@@ -4,7 +4,10 @@ import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFoo
 import { Row } from "../../widgets/layout/Row.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
-import { tabIconsById as sharedTabIconsById } from "../../views/shared/tabIconsById.js";
+import {
+  navItemIconFor,
+  type NavItemType,
+} from "../../views/shared/tabIconsById.js";
 import { AppTopBar } from "../../widgets/layout/AppTopBar.js";
 import { LazySlot } from "../../views/shared/LazySlot.js";
 import { Button } from "../../widgets/actions/Button.js";
@@ -44,9 +47,9 @@ import {
  * `label`, and the tab's `content`, the surface the host renders
  * when the tab is active. Hosts never select icons (#880): the
  * page owns icon selection — in the button form it maps the
- * tab's semantic `id` to a glyph from its own icon set
- * (`tabIconsById` below) and renders it left of the label; a tab
- * whose id the page does not know renders with no icon.
+ * tab's nav-item `type` (#1079; the legacy fallback is its
+ * semantic `id`) to a glyph from its own icon set and renders
+ * it left of the label; a tab with neither renders with no icon.
  * Navigation follows Stephen's rule, in the Tabs widget's two
  * shipped forms:
  *
@@ -114,20 +117,28 @@ import {
  */
 
 /**
- * The glyph each known tab id renders with (#880): the page —
- * not the host — selects tab icons, from the one shared map
- * (`views/shared/tabIconsById`, #933) every DS tab surface
- * consumes, so this shell and the AppShellPage bottom tab bar
- * cannot drift. A tab whose id is absent there renders with
- * NO icon — the documented default for unknown ids (e.g.
- * Memorize's verses / search / review / settings tabs, which
- * render label-only exactly as they did before #880).
+ * Tab icons (#880/#1079): the page — not the host — selects
+ * them, from the one shared nav-item map
+ * (`views/shared/tabIconsById`) every DS nav surface
+ * consumes, keyed by the tab's explicit `type` with the #880
+ * id lookup as fallback, so this shell, the AppShellPage
+ * bottom tab bar, and the web top-bar nav cannot drift.
  */
-const tabIconsById = sharedTabIconsById;
+
+/** The nav-item type a TabbedShellPage tab renders its DS icon for (#1079): the shared nav-item enum. */
+export type TabbedShellPageTabType = NavItemType;
 
 export type TabbedShellPageTab = {
-  /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. */
+  /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. It is NOT the icon contract: pass `type` for the icon. */
   id: string;
+  /**
+   * The tab's nav-item type (#1079): the semantic section it
+   * leads to. The DS renders its own web icon for the type.
+   * Omit it and the page falls back to the legacy #880 lookup
+   * of `id` against the same enum; a tab with neither renders
+   * label-only (e.g. Memorize's verses / search / review tabs).
+   */
+  type?: TabbedShellPageTabType;
   /** The tab's visible label — also its accessible name. */
   label: string;
   /**
@@ -280,7 +291,7 @@ export function TabbedShellPage(props: TabbedShellPageProps) {
     tabBar = (
       <Tabs
         tabs={props.tabs.map((tab) => {
-          const icon = tabIconsById[tab.id];
+          const icon = navItemIconFor(tab);
           return {
             value: tab.id,
             label: tab.label,

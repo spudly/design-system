@@ -122,6 +122,7 @@ export type AutocompletePickerProps = {
    * / `aria-describedby` at `${id}-error`.
    */
   error?: string | null | undefined;
+  /** Element id for the search input; the picker's error and results wiring derive their ids from it. */
   id?: string;
   /** Disables the search field, the results, and removal. */
   disabled?: boolean;
