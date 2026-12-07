@@ -5,7 +5,7 @@ import { Anchor, isWeb, styled, useTheme } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
-import { iconsByName } from "../../icons/iconRegistry.js";
+import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import {
   navItemIconsByType,
   type NavItemType,
