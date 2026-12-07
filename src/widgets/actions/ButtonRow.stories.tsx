@@ -1,4 +1,3 @@
-/* eslint-disable jsx-no-literals/no-literals -- story copy is demo content, not shipped UI, so it does not flow through the i18n voice/catalog machinery this rule guards */
 import type { Meta, StoryObj } from "@storybook/react";
 import { YStack } from "tamagui";
 
