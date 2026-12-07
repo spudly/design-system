@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/views, so the test-colocation rule's companion scan reports the aggregate view tests colocated in this directory (AccountViewsVoice, AuthFormsVoice, RecipeEditorViewsVoice, RemainingViewsVoice, TitledBannerViewsVoice, catalogComponents, formComponents) against it; each is a deliberate multi-view test carrying its own reasoned disable in its header */
 /**
  * Views (#438 Part 2): page fragments shared between pages —
  * forms included. Like pages, views apply no styling of their
@@ -52,6 +53,7 @@ export {
 export { ForgotPasswordForm, type ForgotPasswordFormProps } from "./eciperay/ForgotPasswordForm.js";
 export { InstallBannerView, type InstallBannerViewProps } from "./shared/InstallBannerView.js";
 export { LazySlot, type LazySlotProps } from "./shared/LazySlot.js";
+export { NavIconView, type NavIconViewProps } from "./shared/NavIconView.js";
 export { LogEntryCard, type LogEntryCardProps } from "./eciperay/LogEntryCard.js";
 export {
   NutritionGoalsForm,
@@ -116,5 +118,6 @@ export {
   TabBarView,
   type TabBarViewProps,
   type TabBarViewTab,
+  type TabBarViewTabType,
 } from "./shared/TabBarView.js";
 export { TransferRecipesView, type TransferRecipesViewProps } from "./eciperay/TransferRecipesView.js";

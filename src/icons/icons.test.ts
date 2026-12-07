@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- whole-set contract test: it pins the design system's one icon set — the base Icon renderer plus every icon module in this directory — together, so no single sibling icon module is its subject; colocated in src/icons with the icon set it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the icons module (spudly/eciperay#246).
  *
@@ -65,8 +66,10 @@ const ICONS: [string, string | null][] = [
   ["PrintIcon", "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"],
   ["ProfileIcon", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"],
   ["RecipesIcon", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"],
+  ["SearchIcon", null],
   ["ShareIcon", null],
   ["SharedIcon", "M23 21v-2a4 4 0 0 0-3-3.87"],
+  ["SignOutIcon", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"],
   ["SuccessIcon", "M22 11.08V12a10 10 0 1 1-5.93-9.14"],
   ["TagsIcon", "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"],
   ["WarningIcon", "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94"],

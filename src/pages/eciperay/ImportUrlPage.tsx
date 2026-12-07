@@ -27,10 +27,15 @@ import { TextField } from "../../widgets/form/TextField.js";
 export type ImportUrlPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The controlled value of the URL field. */
   url: string;
+  /** Reports each edit to the URL field so the host can update `url`. */
   onUrlChange: (value: string) => void;
+  /** Whether the URL import is in flight; while true, the page renders its loading state. */
   loading?: boolean;
+  /** A host-reported failure message, rendered as the page's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Submits the entered URL for import. */
   onSubmit: () => void;
 };
 

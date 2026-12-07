@@ -155,12 +155,15 @@ export type LegalDocumentPageProps = {
    * renders it through the voice's last-updated formatter (#539).
    */
   lastUpdated: string;
+  /** The document's sections, in order; each renders as one headed block of the legal text. */
   sections: LegalDocumentSection[];
   /** Brand wordmark in the frame header, linking to the host's home. */
   brandLabel: string;
+  /** The brand wordmark's destination (#248: navigation crosses as an href) — the host's home. */
   brandHref: string;
   /** Sign-in link in the frame header. */
   signInLabel: string;
+  /** The sign-in link's destination (#248: navigation crosses as an href). */
   signInHref: string;
 };
 

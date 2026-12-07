@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/pages/eciperay, so the test-colocation rule's companion scan reports the EciperayPages aggregate story and its VR snapshots, and the MealPlanDetailPageDrag / MealPlanDetailPageSnackbar split tests, against it; the story is a deliberate multi-module showcase carrying its own reasoned disable in EciperayPages.stories.tsx, and the tests are deliberate split tests of MealPlanDetailPage carrying their own reasoned disables in their headers */
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { OptionCard } from "../../widgets/content/OptionCard.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
@@ -37,6 +38,7 @@ export type AddRecipeMenuPageOption = {
 export type AddRecipeMenuPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The menu's options, in display order: each entry carries the label, description, and destination href for one add-recipe path the page offers. */
   options: AddRecipeMenuPageOption[];
 };
 

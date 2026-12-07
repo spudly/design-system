@@ -141,6 +141,11 @@ const restoredByModule: [string, string[]][] = [
     "./voice/index.js",
     ["VoiceProvider", "useVoice", "Voice", "VoiceFormatter", "VoiceProviderProps"],
   ],
+  // #1093 (2026-12-07, Stephen's direction on eciperay #891):
+  // exactly one named view exception returns — NavIconView and
+  // its prop type, so a react-navigation host can render the
+  // DS-chosen nav glyph inside the library's tabBarIcon slot.
+  ["./views/shared/NavIconView.js", ["NavIconView", "NavIconViewProps"]],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -180,8 +185,9 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
         "./themes/index.js",
         "./tamagui.config.js",
         "./voice/index.js",
+        "./views/shared/NavIconView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, and the #539 voice module`,
+      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, and the #1093 nav-icon module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -199,6 +205,7 @@ void test("the root entry re-exports the pages barrel and exactly the #411 addit
             "createTamaguiConfig",
             "VoiceProvider",
             "useVoice",
+            "NavIconView",
           ])
         : restoredNames;
     assert.deepEqual(

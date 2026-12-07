@@ -4,6 +4,7 @@ export type RevertActionProps = {
   /** The pre-formatted parent value, rendered after "Revert
    * to: " (the host formats parent values its own way). */
   label: string;
+  /** Called when the revert pressable is pressed; the host restores the field or list to the parent value named by `label`. */
   onPress: () => void;
 };
 

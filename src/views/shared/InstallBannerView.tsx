@@ -11,9 +11,11 @@ type InstallBannerViewLink = {
 };
 
 export type InstallBannerViewProps = {
+  /** The banner's message text, rendered before its inline app-store links. */
   message: string;
   /** The app-store links rendered inline after the message. */
   links: InstallBannerViewLink[];
+  /** Called when the banner's dismiss action is pressed; the host records the dismissal and hides the banner. */
   onDismiss: () => void;
   /** Defaults to the voice object's installBannerView dismissLabel (#539). */
   dismissAriaLabel?: string;

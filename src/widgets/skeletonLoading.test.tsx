@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-module test: it pins the skeleton-loading treatment across the skeleton primitives, the LoadingScope context, and the loading states of many pages, so no single sibling module is its subject; it cannot move to the shared test/ directory either, because this repo's eslint config caps files under test/** at 300 lines (max-lines) and this file is over 1,200 counted lines */
 import "../../test/registerSvgStub.js";
 import "../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";

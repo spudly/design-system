@@ -34,6 +34,7 @@ export type PayPageProps = {
   footer?: BigFooterData;
   /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
   header?: BigFooterShellHeader;
+  /** Where the payment flow currently stands — unconfigured, needs-transaction, opening, closed, or error; the page renders the state matching it. */
   status: PayPageStatus;
   /** Reopen the checkout window (the closed and error states). */
   onRetryPress?: () => void;

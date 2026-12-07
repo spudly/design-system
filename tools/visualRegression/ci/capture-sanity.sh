@@ -22,7 +22,7 @@ adb shell wm density 320
 adb shell settings put system font_scale 1.0
 adb logcat -G 8M
 
-DRIVER="node ../../tools/visualRegression/run.mjs"
+DRIVER="npx tsx ../../tools/visualRegression/run.ts"
 
 # Clean capture (SearchField stories, one theme is enough).
 $DRIVER --stories searchfield --themes light_warmHarvest --out /tmp/dsvr-clean

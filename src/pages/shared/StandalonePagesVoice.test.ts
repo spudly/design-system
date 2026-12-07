@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-page voice test: it pins the voice slots of the standalone pages built on this directory's shared page modules together, so no single sibling module is its subject; colocated in src/pages/shared with the pages it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Voice-slot contract for the standalone pages (#539 tranche
  * 3c; #733 tranche 4b).

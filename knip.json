@@ -14,7 +14,7 @@
       "project": [
         "src/**/*.{ts,tsx}",
         "test/**/*.{ts,tsx}",
-        "eslintRules/**/*.{ts,mjs}",
+        "eslintRules/**/*.ts",
         ".storybook/**/*.{ts,tsx}"
       ],
       "ignore": [

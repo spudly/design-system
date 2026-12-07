@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-theme contract test: it pins the field-background contract across the themes and field widgets together, so no single sibling module is its subject; colocated in src/themes with the themes it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the field fill (#971; reworked 2026-12-03 to
  * behavioral tests per Stephen's send-back of PR #978).

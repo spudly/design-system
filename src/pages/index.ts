@@ -37,8 +37,6 @@ export {
   type RecipeDetailPageTag,
   type RecipeDetailPageLifecycle,
   type RecipeDetailPageRatings,
-  type RecipeDetailPageCommunityRating,
-  type RecipeDetailPageViewerRating,
   type RecipeDetailPageOverviewProps,
   type RecipeDetailPageAttribution,
   type RecipeDetailPageWarnings,
@@ -65,7 +63,10 @@ export {
   type MealPlanDetailPageDay,
   type MealPlanDetailPageEntry,
   type MealPlanDetailPageMonthView,
+  type MealPlanDetailPageMoveTrigger,
   type MealPlanDetailPageNutritionGoals,
+  type MealPlanDetailPagePicker,
+  type MealPlanDetailPagePickerOption,
   type MealPlanDetailPageProps,
   type MealPlanDetailPageUndoNotice,
   type MealPlanDetailPageWeekView,
@@ -79,6 +80,7 @@ export {
   type TabbedShellPageLinkTab,
   type TabbedShellPageProps,
   type TabbedShellPageTab,
+  type TabbedShellPageTabType,
 } from "./memorize/TabbedShellPage.js";
 export {
   AppShellPage,
@@ -92,6 +94,8 @@ export {
   type AppShellPageProps,
   type AppShellPageSearch,
   type AppShellPageTabBar,
+  type AppShellPageTabBarTab,
+  type AppShellPageTabBarTabType,
 } from "./eciperay/AppShellPage.js";
 export {
   MemorizeReviewPage,

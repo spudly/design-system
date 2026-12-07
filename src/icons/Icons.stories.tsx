@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- aggregate gallery story: it renders the whole icon set together as one showcase, so no single sibling icon module is its subject; the per-icon companions live beside each icon */
 import type { Meta, StoryObj } from "@storybook/react";
 import { XStack, YStack } from "tamagui";
 

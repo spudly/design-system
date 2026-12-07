@@ -12,7 +12,9 @@ import { useVoice } from "../../voice/index.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 
 export type CommentItemProps = {
+  /** The comment author's display name, rendered on the item's author line. */
   authorName: string;
+  /** The comment's text, rendered as the item's body (replaced by the inline editor while `isEditing`). */
   body: string;
   /** The comment was written against an older version of the content. */
   isStale?: boolean;
@@ -22,14 +24,23 @@ export type CommentItemProps = {
   canEdit?: boolean;
   /** The viewer may delete this comment (author or content owner). */
   canDelete?: boolean;
+  /** This comment is being edited: the body renders as an inline editor holding `editDraft`, with Save/Cancel actions. */
   isEditing?: boolean;
+  /** Controlled draft text for the inline editor while editing. */
   editDraft?: string;
+  /** A save of the edit is in flight: Save disables while it runs. */
   isUpdatePending?: boolean;
+  /** A delete of this comment is in flight: the delete action disables while it runs. */
   isDeletePending?: boolean;
+  /** Called with the draft text as the user edits it in the inline editor. */
   onEditDraftChange?: (value: string) => void;
+  /** Called when Edit is pressed; the caller puts this comment into editing state. */
   onStartEdit?: () => void;
+  /** Called when Cancel is pressed in the editor; the caller leaves editing state without saving. */
   onCancelEdit?: () => void;
+  /** Called when Save is pressed in the editor; the caller persists `editDraft`. */
   onSaveEdit?: () => void;
+  /** Called when Delete is pressed; the caller deletes this comment. */
   onDelete?: () => void;
   /** Loading state (#278): the item renders text skeletons in
    * place of its author line and body, with no editor; its

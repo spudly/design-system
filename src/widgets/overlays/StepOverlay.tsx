@@ -181,6 +181,52 @@ function shellTabbables(node: HTMLElement): HTMLElement[] {
   );
 }
 
+// Yield check for the outside-Tab containment: a FOREIGN
+// modal holding focus (a host-built role="dialog" aria-modal
+// element that is not a DS layer, or a native <dialog> shown
+// with showModal()) has the user's Tab — the same rule
+// Dialog's containment keeps for foreign modals. DS layers
+// are exempt through their registered roots (a covered DS
+// Dialog's focus is the overlay's to reclaim), as are modals
+// containing the shell or contained by it.
+function foreignModalCoversShell(node: HTMLElement, active: HTMLElement | null): boolean {
+  const foreignModal =
+    active && typeof active.closest === "function"
+      ? active.closest('[role="dialog"][aria-modal="true"], dialog:modal')
+      : null;
+  return Boolean(
+    foreignModal &&
+      !foreignModal.contains(node) &&
+      !node.contains(foreignModal) &&
+      !registeredModalRoots().has(foreignModal),
+  );
+}
+
+function handleOutsideTabKey(
+  event: KeyboardEvent,
+  shellRef: { current: TamaguiElement | null },
+  layerRef: { current: ModalLayer | null },
+) {
+  if (event.key !== "Tab") {
+    return;
+  }
+  const node = activeShellNode(shellRef, layerRef);
+  if (!node) {
+    return;
+  }
+  const active = document.activeElement as HTMLElement | null;
+  if (active && node.contains(active)) {
+    return;
+  }
+  if (foreignModalCoversShell(node, active)) {
+    return;
+  }
+  event.preventDefault();
+  const focusables = shellTabbables(node);
+  const landing = event.shiftKey ? (focusables.at(-1) ?? node) : (focusables[0] ?? node);
+  landing.focus();
+}
+
 export function StepOverlay({
   title,
   stepLabel,
@@ -312,47 +358,7 @@ export function StepOverlay({
       return;
     }
     const handleOutsideTab = (event: KeyboardEvent) => {
-      if (event.key !== "Tab") {
-        return;
-      }
-      const node = activeShellNode(shellRef, layerRef);
-      if (!node) {
-        return;
-      }
-      const active = document.activeElement as HTMLElement | null;
-      if (active && node.contains(active)) {
-        return;
-      }
-      // Yield to a FOREIGN modal holding focus (CodeRabbit
-      // review on PR #398): a host-built role="dialog"
-      // aria-modal element that is not a DS layer has the
-      // user's Tab — the same rule Dialog's containment keeps
-      // for foreign modals. A native <dialog> shown with
-      // showModal() carries neither attribute but is just as
-      // foreign (and makes the shell inert, so redirecting
-      // would strand the key entirely) — the :modal arm of
-      // the selector covers it. DS layers are exempt through
-      // their registered roots (a covered DS Dialog's focus is
-      // this overlay's to reclaim), as are modals containing
-      // the shell or contained by it.
-      const foreignModal =
-        active && typeof active.closest === "function"
-          ? active.closest('[role="dialog"][aria-modal="true"], dialog:modal')
-          : null;
-      if (
-        foreignModal &&
-        !foreignModal.contains(node) &&
-        !node.contains(foreignModal) &&
-        !registeredModalRoots().has(foreignModal)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      const focusables = shellTabbables(node);
-      const landing = event.shiftKey
-        ? (focusables.at(-1) ?? node)
-        : (focusables[0] ?? node);
-      landing.focus();
+      handleOutsideTabKey(event, shellRef, layerRef);
     };
     document.addEventListener("keydown", handleOutsideTab, true);
     return () => {

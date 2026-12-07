@@ -1,14 +1,22 @@
+/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/widgets/layout, so the test-colocation rule's companion scan reports the LayoutComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in LayoutComposite.stories.tsx */
 /* eslint-disable max-lines -- single cohesive layout component (brand, search, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
+import { useEffect, useRef, useState } from "react";
 import { Anchor, isWeb, styled, useTheme } from "tamagui";
+import type { TamaguiElement } from "tamagui";
 
 import { BrandMark, type BrandMarkName } from "../../icons/BrandMark.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
+import {
+  navItemIconsByType,
+  type NavItemType,
+} from "../../views/shared/tabIconsById.js";
 import { tokens } from "../../tokens/index.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { BackLink } from "../actions/BackLink.js";
 import { BrandLink } from "../actions/BrandLink.js";
 import { Button } from "../actions/Button.js";
 import { LinkOverlay } from "../linkOverlay.js";
+import { Avatar } from "../data/Avatar.js";
 import { Text } from "../data/Text.js";
 import { SearchField } from "../form/SearchField.js";
 import type { SearchHelpContent } from "../overlays/SearchHelpPopover.js";
@@ -70,6 +78,59 @@ import { Col } from "./Col.js";
  * actions inside a search landmark (web `role="search"`).
  * Submit is a callback under #248's dynamic-destination
  * exemption — the destination is built from the typed term.
+ *
+ * Mobile layout (#1066): the bar measures its own laid-out
+ * width (the Dropdown onLayout precedent — the DS Tamagui
+ * config defines no width breakpoints, and a widget may not
+ * read the window through react-native) and below
+ * APP_TOP_BAR_MOBILE_BREAKPOINT switches to its mobile form:
+ * the whole bar is ONE row that never wraps, the brand drops
+ * its wordmark (the graphic mark stays; a brand with no mark
+ * keeps its wordmark), nav items render icon-only (their
+ * labels stay their accessible names), and the search
+ * collapses to a search-icon trigger. Tapping the trigger
+ * expands the field as an overlay across the full bar —
+ * covering the brand, nav, and actions — focused on open;
+ * on blur it collapses back to the icon. The expansion state
+ * is the bar's own; the host's search data contract is
+ * unchanged. Desktop rendering is exactly as before.
+ *
+ * Review round (#1066, Stephen 2026-12-05): a second, wider
+ * COMPACT tier (at or below 920px) now sits above the mobile
+ * tier: nav items render icon-only there too (their labels
+ * never wrap mid-word at tablet widths) and header actions
+ * that carry an icon render icon-only, so a labeled action
+ * can never overlap the nav at 745px or ~400px. The collapsed
+ * search trigger moved into the right-hand actions group —
+ * right-aligned with the actions — and the expanded search
+ * now ANIMATES: the overlay grows from zero width to the
+ * full bar width on a slight-overshoot (bounce) CSS width
+ * transition, and the field inside renders outline-free (the
+ * embedded form — the overlay owns the surface).
+ *
+ * Review round 2 (#1066, Stephen 2026-12-06): three fixes.
+ * (1) ONE VERTICAL AXIS: every element in the bar — brand,
+ * nav items, search trigger, header actions, and the profile
+ * avatar link — now carries the SAME 48px box height (the
+ * Button md frame height) and the bar row centers them, so
+ * the logo and the right-hand icons line up with the nav
+ * icons instead of sitting on their own axis (the brand and
+ * nav frames previously carried 44px against the buttons'
+ * 48px). (2) CENTERED NAV: the nav list is centered in the
+ * space between the brand and the right-hand group at every
+ * width (desktop and mobile alike) — the list grows to fill
+ * that space and centers its items in it, replacing the
+ * earlier left-margin share of the leftover space. (3) NO
+ * SIGN-OUT IN THE HEADER, PROFILE AS AN AVATAR: sign-out
+ * leaves the header entirely (it moves to the bottom of the
+ * profile page, host-side), and the nav item of kind
+ * `profile` no longer renders in the nav list — it renders
+ * in the right-hand group, where sign-out used to sit, as a
+ * link carrying the DS Avatar (the item's `avatarName` /
+ * `avatarSrc` when the host supplies them, its label
+ * otherwise) instead of an icon with text. Its label stays
+ * its accessible name, and the active treatment is the
+ * subtle fill behind the avatar.
  */
 
 type AppTopBarBrand = {
@@ -98,32 +159,27 @@ type AppTopBarBrand = {
 
 /**
  * The semantic kinds of nav item the top bar offers (#880):
- * the section an item leads to, named as data. The bar — not
- * the host — selects the glyph each kind renders with (see
+ * the section an item leads to, named as data — the shared
+ * nav-item type enum (#1079), the same type the bottom tab
+ * bar's tabs carry as `type`. The bar — not the host —
+ * selects the glyph each kind renders with (see
  * `navItemIconsByKind` below); hosts never pass an icon name
  * or component.
  */
-export type AppTopBarNavItemKind =
-  | "add"
-  | "feedback"
-  | "home"
-  | "meals"
-  | "profile"
-  | "recipes"
-  | "shared"
-  | "tags";
+export type AppTopBarNavItemKind = NavItemType;
 
-/** The glyph each nav item kind renders with — the bar's own icon selection (#880). */
-const navItemIconsByKind: Record<AppTopBarNavItemKind, IconName> = {
-  add: "add",
-  feedback: "feedback",
-  home: "home",
-  meals: "meals",
-  profile: "profile",
-  recipes: "recipes",
-  shared: "shared",
-  tags: "tags",
-};
+/**
+ * The glyph each nav item kind renders with — the bar's own
+ * icon selection (#880), now the ONE shared nav-item map
+ * (#1079: `navItemIconsByType`, also consumed by the bottom
+ * tab bar and TabbedShellPage), so the web nav and the bottom
+ * nav cannot drift on which glyph a type gets. Exported
+ * inside the package only (not from the package root) so
+ * NavIconView (#1093) renders a react-navigation host's
+ * per-tab icons through this same map: the web top bar and
+ * the native tab bar cannot drift on which glyph a kind gets.
+ */
+export const navItemIconsByKind = navItemIconsByType;
 
 export type AppTopBarNavItem = {
   /** The item's identity — the value `activeItemId` names. */
@@ -142,9 +198,27 @@ export type AppTopBarNavItem = {
   /**
    * The item's semantic kind (#880): the section it leads to.
    * The bar maps the kind to its own glyph and renders it with
-   * the label; omit it for a label-only item.
+   * the label; omit it for a label-only item. The `profile`
+   * kind is special (#1066 review round 2): the item renders
+   * in the bar's right-hand group as an Avatar link, not in
+   * the centered nav list.
    */
   kind?: AppTopBarNavItemKind;
+  /**
+   * The profile item's avatar name (#1066 review round 2):
+   * the signed-in user's full name, rendered by the Avatar as
+   * its initials fallback (and its accessible name alongside
+   * the item label). Only meaningful on the `profile` kind;
+   * omit it and the Avatar falls back to the item's label.
+   */
+  avatarName?: string;
+  /**
+   * The profile item's avatar image URL (#1066 review round
+   * 2): when supplied, the Avatar renders the image instead of
+   * the initials fallback. Only meaningful on the `profile`
+   * kind.
+   */
+  avatarSrc?: string;
 };
 
 export type AppTopBarAction =
@@ -165,6 +239,17 @@ export type AppTopBarAction =
       /** The action acts in place (#248): it renders the button form. */
       onPress: () => void;
       href?: never;
+      /**
+       * The action's glyph (#1066 review round), named as data
+       * from the DS icon registry (the Button icon slot's
+       * contract): when supplied, the glyph renders left of the
+       * label at desktop widths and ALONE at compact widths
+       * (the label stays the button's accessible name), so a
+       * labeled action can never crowd or overlap the nav.
+       * Callback form only — a link-form action's content is
+       * its label text (the Button link form's rule).
+       */
+      icon?: IconName;
     };
 
 export type AppTopBarSearch = {
@@ -237,15 +322,62 @@ export type AppTopBarContextualHeader = {
 };
 
 /**
- * The slim contextual bar (#974): back link + page title +
- * optional icon-only share / favorite actions, inside the same
- * 1200px content column as the standard bar. Rendered by
- * AppShellPage in place of the standard top bar when the host
- * supplies `contextualHeader` data.
+ * The width at or below which web counts as below desktop for
+ * the contextual-header switch (#1069): the DS's standard
+ * mobile/desktop dividing line — the same named 640px
+ * breakpoint as the BigFooter stack breakpoint (#410) and the
+ * AppTopBar mobile form (#1066). Above it web is desktop width;
+ * at or below it web takes the slim bar, as native always does.
  */
-export function ContextualTopBar({ header }: { header: AppTopBarContextualHeader }) {
+const CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT = 640;
+
+/**
+ * The slim contextual bar (#974), viewport-conditional since
+ * #1069: back link + page title + optional icon-only share /
+ * favorite actions, inside the same 1200px content column as
+ * the standard bar. Rendered by AppShellPage when the host
+ * supplies `contextualHeader` data.
+ *
+ * Which header renders is the DS's decision, never the host's
+ * (#1069): the host supplies the contextual header once,
+ * alongside its standard brand/nav/search/actions data (the
+ * `standard` prop — the AppTopBar props the shell forwards),
+ * and this bar renders the STANDARD header on web at desktop
+ * width and the slim bar below the desktop breakpoint and on
+ * native. The width is measured from the bar's own laid-out
+ * width through onLayout (the #1066 precedent — the DS Tamagui
+ * config defines no width breakpoints, and a widget may not
+ * read the window through react-native); an unmeasured bar
+ * (first render, SSR) takes the desktop form on web, and the
+ * first layout corrects a narrow viewport to the slim bar. A
+ * host that supplies no standard data has no standard header
+ * to show, so the slim bar renders at every width, exactly as
+ * before #1069. Pages that supply no `contextualHeader` never
+ * reach this component and are unchanged.
+ */
+export function ContextualTopBar({
+  header,
+  standard,
+}: {
+  header: AppTopBarContextualHeader;
+  standard?: AppTopBarProps | null;
+}) {
+  const [barWidth, setBarWidth] = useState(0);
   const { title, back, share, favorite } = header;
+  const showStandard =
+    isWeb &&
+    standard !== undefined &&
+    standard !== null &&
+    !(barWidth > 0 && barWidth <= CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT);
   return (
+    <Col
+      onLayout={(event) => {
+        setBarWidth(event.nativeEvent.layout.width);
+      }}
+    >
+      {showStandard ? (
+        <AppTopBar {...standard} />
+      ) : (
     <PageContentColumn>
       <Row middle gap="m">
         {back.href === undefined ? (
@@ -287,6 +419,8 @@ export function ContextualTopBar({ header }: { header: AppTopBarContextualHeader
         ) : null}
       </Row>
     </PageContentColumn>
+      )}
+    </Col>
   );
 }
 
@@ -310,16 +444,59 @@ export type AppTopBarProps = {
   actions?: AppTopBarAction[];
 };
 
+/**
+ * The one header height (#1066 review round 2): every box in
+ * the bar — nav items, the brand, the header buttons, the
+ * profile avatar link — is 48px tall (the Button md frame
+ * height), and the bar row centers them all, so every glyph
+ * in the header shares one vertical axis.
+ */
+const APP_TOP_BAR_HEIGHT = 48;
+
 const navItemFrameStyles = {
+  // The anchor must be a real flex box for its centering to
+  // apply (#1066 review round 2: without `display: "flex"`
+  // the Tamagui Anchor lays its content out as text, so the
+  // glyph sat at the frame's top — the nav icons read as
+  // vertically mis-aligned against the brand and the
+  // right-hand icons, whose frames are flex).
+  display: "flex",
   flexDirection: "row",
   alignItems: "center",
   gap: tokens.spacing[2],
   paddingHorizontal: tokens.spacing[3],
   paddingVertical: tokens.spacing[2],
-  minHeight: 44,
+  minHeight: APP_TOP_BAR_HEIGHT,
   justifyContent: "center",
   borderRadius: "$radiusMd",
 } as const;
+
+/**
+ * The profile avatar link's web frame (#1066 review round 2):
+ * a 48px circular link box centering the Avatar, so the
+ * avatar shares the header's one vertical axis; the active
+ * item takes the subtle fill behind the avatar.
+ */
+const StyledProfileLink = styled(Anchor, {
+  name: "AppTopBarProfileLink",
+  display: "flex",
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: APP_TOP_BAR_HEIGHT,
+  minWidth: APP_TOP_BAR_HEIGHT,
+  paddingHorizontal: tokens.spacing[1],
+  borderRadius: tokens.radii.full,
+  textDecorationLine: "none",
+
+  variants: {
+    active: {
+      true: {
+        backgroundColor: "$primarySubtle",
+      },
+    },
+  } as const,
+});
 
 const StyledNavLink = styled(Anchor, {
   name: "AppTopBarNavLink",
@@ -339,6 +516,15 @@ const StyledNavLink = styled(Anchor, {
       false: {
         color: "$textMuted",
         fontWeight: tokens.typography.fontWeight.regular,
+      },
+    },
+    // Icon-only (#1066): the mobile item keeps its 48px touch
+    // height but narrows its horizontal padding, so the whole
+    // icon row fits a phone-width bar without overflowing into
+    // the search trigger and actions beside it.
+    iconOnly: {
+      true: {
+        paddingHorizontal: tokens.spacing[1],
       },
     },
   } as const,
@@ -380,20 +566,28 @@ function NavItem({
   item,
   active,
   glyphInks,
+  iconOnly,
 }: {
   item: AppTopBarNavItem;
   active: boolean;
   glyphInks: { active: string; inactive: string };
+  iconOnly: boolean;
 }) {
   const Glyph = item.kind === undefined ? undefined : iconsByName[navItemIconsByKind[item.kind]];
   const glyph = Glyph ? (
     <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />
   ) : null;
+  // Icon-only (#1066) hides the visible label; the label stays
+  // the item's accessible name on both platforms. An item with
+  // no glyph keeps its label — icon-only must never leave a
+  // link with nothing visible.
+  const showLabel = !iconOnly || glyph === null;
   if (isWeb) {
     return (
       <StyledNavLink
         href={item.href}
         active={active}
+        iconOnly={iconOnly}
         cursor="web:pointer"
         {...platformAccessibilityProps({
           accessibilityRole: "link",
@@ -403,16 +597,23 @@ function NavItem({
       >
         <Col center middle gap="xs">
           {glyph}
-          <Text
-            style={{
-              color: active ? "$onPrimary" : "$textMuted",
-              fontWeight: active
-                ? tokens.typography.fontWeight.semibold
-                : tokens.typography.fontWeight.regular,
-            }}
-          >
-            {item.label}
-          </Text>
+          {showLabel ? (
+            <Text
+              style={{
+                color: active ? "$onPrimary" : "$textMuted",
+                fontWeight: active
+                  ? tokens.typography.fontWeight.semibold
+                  : tokens.typography.fontWeight.regular,
+                // A nav label never wraps (#1066 review round:
+                // at 869px the two-word labels wrapped mid-item
+                // and read as broken); below the compact
+                // breakpoint the item is icon-only instead.
+                whiteSpace: "nowrap",
+              }}
+            >
+              {item.label}
+            </Text>
+          ) : null}
         </Col>
       </StyledNavLink>
     );
@@ -420,33 +621,35 @@ function NavItem({
   return (
     // The native item frame (#746, Option B): the nav item
     // frame geometry as Row props — centered row, 8px gap,
-    // 12px/8px padding, the 44px minimum height, the medium
+    // 12px/8px padding, the 48px minimum height, the medium
     // radius, positioned for the LinkOverlay stretched over it;
     // the active item takes the primary fill. No styled root.
     <Row
       middle
       center
       gap="s"
-      px="m"
+      px={iconOnly ? "xs" : "m"}
       py="s"
-      minHeight={44}
+      minHeight={APP_TOP_BAR_HEIGHT}
       borderRadius="$radiusMd"
       position="relative"
       {...(active ? { backgroundColor: "$primary" } : null)}
     >
       {glyph}
-      <Text
-        accessible={false}
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          color: active ? "$onPrimary" : "$textMuted",
-          fontWeight: active
-            ? tokens.typography.fontWeight.semibold
-            : tokens.typography.fontWeight.regular,
-        }}
-      >
-        {item.label}
-      </Text>
+      {showLabel ? (
+        <Text
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            color: active ? "$onPrimary" : "$textMuted",
+            fontWeight: active
+              ? tokens.typography.fontWeight.semibold
+              : tokens.typography.fontWeight.regular,
+          }}
+        >
+          {item.label}
+        </Text>
+      ) : null}
       <LinkOverlay
         href={item.href}
         accessibilityRole="link"
@@ -454,6 +657,118 @@ function NavItem({
         accessibilityState={{ selected: active }}
       />
     </Row>
+  );
+}
+
+/**
+ * The profile nav item as an Avatar link (#1066 review round
+ * 2): the item leaves the centered nav list and renders in
+ * the right-hand group where sign-out used to sit, as a real
+ * link (#248) carrying the DS Avatar — the host's avatar
+ * name/image when supplied, the item label otherwise — in
+ * the bar's one 48px box, so the avatar shares the header's
+ * vertical axis. The item's label is the link's accessible
+ * name; the active item takes the subtle fill.
+ */
+function ProfileAvatarLink({ item, active }: { item: AppTopBarNavItem; active: boolean }) {
+  const avatar = (
+    <Avatar
+      name={item.avatarName ?? item.label}
+      size={32}
+      {...(item.avatarSrc === undefined ? null : { src: item.avatarSrc })}
+    />
+  );
+  if (isWeb) {
+    return (
+      <StyledProfileLink
+        href={item.href}
+        active={active}
+        cursor="web:pointer"
+        {...platformAccessibilityProps({
+          accessibilityRole: "link",
+          accessibilityLabel: item.label,
+        })}
+        {...{ "aria-current": active ? ("page" as const) : undefined }}
+      >
+        {avatar}
+      </StyledProfileLink>
+    );
+  }
+  return (
+    <Row
+      middle
+      center
+      minHeight={APP_TOP_BAR_HEIGHT}
+      px="xs"
+      borderRadius={tokens.radii.full}
+      position="relative"
+      {...(active ? { backgroundColor: "$primarySubtle" } : null)}
+    >
+      {avatar}
+      <LinkOverlay
+        href={item.href}
+        accessibilityRole="link"
+        accessibilityLabel={item.label}
+        accessibilityState={{ selected: active }}
+      />
+    </Row>
+  );
+}
+
+/**
+ * The bar width at or below which the mobile layout (#1066)
+ * engages — the BigFooter named mobile breakpoint (#410): at
+ * 640px and below the labeled desktop composition cannot fit
+ * one row, so the bar switches form instead of wrapping.
+ */
+const APP_TOP_BAR_MOBILE_BREAKPOINT = 640;
+
+/**
+ * The bar width at or below which the COMPACT form (#1066
+ * review round) engages: nav items render icon-only and
+ * icon-carrying header actions render icon-only. At 869px the
+ * labeled nav items started wrapping and at 745px a labeled
+ * Sign out overlapped the nav — the labeled composition stops
+ * fitting well above the mobile breakpoint, so the compact
+ * tier covers tablet widths too. The mobile tier's own
+ * switches (wordmark hiding, collapsing search) still engage
+ * only at the mobile breakpoint.
+ */
+const APP_TOP_BAR_COMPACT_BREAKPOINT = 920;
+
+/**
+ * One header action in the right-hand group (#1066 review
+ * round): the link form for an href action (its content is
+ * its label text — the Button link form's rule); for a
+ * callback action, icon + label at desktop widths, icon-only
+ * at compact widths when the action carries an icon (the
+ * label stays the accessible name), and the plain labeled
+ * button when it does not.
+ */
+function HeaderAction({ action, compact }: { action: AppTopBarAction; compact: boolean }) {
+  if (action.href !== undefined) {
+    return (
+      <Button ghost href={action.href}>
+        {action.label}
+      </Button>
+    );
+  }
+  if (action.icon !== undefined && compact) {
+    return (
+      <Button ghost icon={action.icon} accessibilityLabel={action.label} onPress={action.onPress} />
+    );
+  }
+  if (action.icon !== undefined) {
+    return (
+      <Button ghost icon={action.icon} onPress={action.onPress}>
+        {action.label}
+      </Button>
+    );
+  }
+  return (
+    <Button ghost onPress={action.onPress}>
+      {action.label}
+    </Button>
   );
 }
 
@@ -467,6 +782,84 @@ export function AppTopBar({
   actions,
 }: AppTopBarProps) {
   const glyphInks = useNavGlyphInks();
+  const [barWidth, setBarWidth] = useState(0);
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  // The expanded search's animated width (#1066 review round):
+  // 0 while closed, "100%" once open — the overlay's CSS width
+  // transition animates between the two, growing the field
+  // from zero width to full width (and, on blur, shrinking it
+  // back before unmount). The field row inside keeps the bar's
+  // measured pixel width, so the transition reveals the field
+  // instead of reflowing it.
+  const [searchOverlayWidth, setSearchOverlayWidth] = useState<number | string>(0);
+  const searchCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<TamaguiElement>(null);
+  const isMobile = barWidth > 0 && barWidth <= APP_TOP_BAR_MOBILE_BREAKPOINT;
+  const isCompact = barWidth > 0 && barWidth <= APP_TOP_BAR_COMPACT_BREAKPOINT;
+  const hasSearch = search !== undefined && search !== null;
+  const searchCollapsed = isMobile && hasSearch && !searchExpanded;
+  const hideWordmark = isMobile && brand.mark !== undefined;
+  // The profile item (#1066 review round 2) leaves the nav
+  // list for the right-hand group, where it renders as an
+  // Avatar link; every other item stays in the centered list.
+  const profileItem = navItems?.find((item) => item.kind === "profile");
+  const centeredNavItems = navItems?.filter((item) => item.kind !== "profile");
+  const showRightGroup =
+    searchCollapsed || (actions !== undefined && actions.length > 0) || profileItem !== undefined;
+
+  useEffect(() => {
+    if (isMobile && searchExpanded) {
+      const input = searchInputRef.current as { focus?: () => void } | null;
+      input?.focus?.();
+      // Open on the next frame at full width: the overlay
+      // mounts at zero width, so this flip is the expansion
+      // animation's start-to-end (#1066 review round).
+      const frame = setTimeout(() => {
+        setSearchOverlayWidth("100%");
+      }, 30);
+      return () => {
+        clearTimeout(frame);
+      };
+    }
+    setSearchOverlayWidth(0);
+  }, [isMobile, searchExpanded]);
+
+  useEffect(
+    () => () => {
+      if (searchCollapseTimer.current !== null) {
+        clearTimeout(searchCollapseTimer.current);
+      }
+    },
+    [],
+  );
+
+  const openSearch = () => {
+    if (searchCollapseTimer.current !== null) {
+      clearTimeout(searchCollapseTimer.current);
+      searchCollapseTimer.current = null;
+    }
+    setSearchExpanded(true);
+  };
+
+  const closeSearch = () => {
+    // Shrink first, unmount when the spring has settled: the
+    // collapse animates back to the icon instead of snapping.
+    setSearchOverlayWidth(0);
+    searchCollapseTimer.current = setTimeout(() => {
+      setSearchExpanded(false);
+    }, 340);
+  };
+
+  const searchFieldProps = {
+    grow: true,
+    value: search?.value ?? "",
+    onChangeText: search?.onValueChange ?? (() => { /* no search supplied */ }),
+    onSubmitEditing: search?.onSubmit ?? (() => { /* no search supplied */ }),
+    ...(search?.searchHelp === undefined ? null : { searchHelp: search.searchHelp }),
+    ...(search?.placeholder === undefined ? null : { placeholder: search.placeholder }),
+    ...platformAccessibilityProps({ accessibilityLabel: search?.label ?? "" }),
+  } as const;
+
   // Desktop content column (#628): the bar's content — brand,
   // nav, search, actions — constrains to the same centered
   // 1200px column as the page body (PageContentColumn), so the
@@ -475,76 +868,160 @@ export function AppTopBar({
   // whole constraint; on native the column is a pass-through.
   return (
     <PageContentColumn>
-      <Row wrap middle gap="m">
+      <Row
+        middle
+        gap={isMobile ? "s" : "m"}
+        position="relative"
+        minHeight={APP_TOP_BAR_HEIGHT}
+        onLayout={(event) => {
+          setBarWidth(event.nativeEvent.layout.width);
+        }}
+      >
         {brand.href === undefined ? brand.mark === undefined ? (
-          <Text variant="heading">{brand.label}</Text>
-        ) : (
-          <Row middle gap="s">
-            <BrandMark mark={brand.mark} size={28} />
+          <Row middle minHeight={APP_TOP_BAR_HEIGHT}>
             <Text variant="heading">{brand.label}</Text>
+          </Row>
+        ) : (
+          <Row middle gap="s" minHeight={APP_TOP_BAR_HEIGHT}>
+            <BrandMark mark={brand.mark} size={28} />
+            {hideWordmark ? null : <Text variant="heading">{brand.label}</Text>}
           </Row>
         ) : (
           <BrandLink
             label={brand.label}
             href={brand.href}
+            hideLabel={hideWordmark}
             {...(brand.mark === undefined ? null : { mark: brand.mark })}
           />
         )}
-        {navItems !== undefined && navItems.length > 0 ? (
-          // The nav list (#564): items wrap onto multiple lines
-          // when the bar is narrow instead of overflowing, and
-          // the list shrinks (flexShrink + minWidth 0) so long
-          // labels ellipsize inside their items rather than
-          // pushing the actions off the bar. #746 (Option B):
-          // the geometry is Row props at the use site — no
-          // styled root.
+        {centeredNavItems !== undefined && centeredNavItems.length > 0 ? (
+          // The nav list (#564, #1066): ONE row that never
+          // wraps — the list shrinks (flexShrink + minWidth 0)
+          // so its items stay inside the bar instead of
+          // pushing the actions off it, and below the mobile
+          // breakpoint the items render icon-only so the row
+          // fits. #746 (Option B): the geometry is Row props
+          // at the use site — no styled root. Review round 2:
+          // the list is CENTERED in the space between the
+          // brand and the right-hand group — it grows to fill
+          // that space and centers its items in it, at every
+          // width, so the leftover space splits evenly on both
+          // sides of the nav instead of sitting right of it.
           <Row
-            wrap
             shrink
+            grow
+            center
             middle
             gap="xs"
             minWidth={0}
             {...navigationRoleProps}
             {...platformAccessibilityProps({ accessibilityLabel: navLabel })}
           >
-            {navItems.map((item) => (
+            {centeredNavItems.map((item) => (
               <NavItem
                 key={item.id}
                 item={item}
                 active={item.id === activeItemId}
                 glyphInks={glyphInks}
+                iconOnly={isCompact}
               />
             ))}
           </Row>
         ) : null}
-        {search !== undefined && search !== null ? (
-          <Row grow shrink {...platformAccessibilityProps({ accessibilityRole: "search" })}>
-            <SearchField
-              grow
-              value={search.value}
-              onChangeText={search.onValueChange}
-              onSubmitEditing={search.onSubmit}
-              {...(search.searchHelp === undefined ? null : { searchHelp: search.searchHelp })}
-              {...(search.placeholder === undefined ? null : { placeholder: search.placeholder })}
-              {...platformAccessibilityProps({ accessibilityLabel: search.label })}
-            />
+        {hasSearch && !isMobile ? (
+          // The desktop search field (#542, #1066 review
+          // round 2): part of the right-hand side, at a
+          // bounded width — it no longer grows into the
+          // leftover space, so the nav can center in the space
+          // between the brand and this search/actions group.
+          // It still shrinks (minWidth 0) at tight widths.
+          <Row
+            shrink
+            minWidth={0}
+            style={{ width: 224 }}
+            {...platformAccessibilityProps({ accessibilityRole: "search" })}
+          >
+            <SearchField {...searchFieldProps} />
           </Row>
         ) : null}
-        {actions !== undefined && actions.length > 0 ? (
-          // eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption pattern: the auto left margin pushes the actions group to the end of the top-bar row — alignment within a row, not space between items.
-          <Row wrap middle gap="s" marginLeft="auto">
-            {actions.map((action) =>
-              action.href === undefined ? (
-                <Button key={action.id} ghost onPress={action.onPress}>
-                  {action.label}
-                </Button>
-              ) : (
-                <Button key={action.id} ghost href={action.href}>
-                  {action.label}
-                </Button>
-              ),
+        {showRightGroup ? (
+          // The right-hand group (#1066 review rounds): the
+          // collapsed search trigger sits WITH the header
+          // actions, right-aligned at the bar's end, in the
+          // same 48px Button geometry — so the search glyph
+          // shares the other icons' vertical axis and box
+          // instead of floating on its own beside the nav.
+          // Review round 2: the profile Avatar link closes
+          // the group, where sign-out used to sit.
+          // eslint-disable-next-line design-system/no-margin-spacing -- #209 exemption pattern: the auto left margin pushes the right-hand group to the end of the top-bar row — alignment within a row, not space between items.
+          <Row middle gap="s" marginLeft="auto">
+            {searchCollapsed ? (
+              <Row {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+                <Button
+                  ghost
+                  icon="search"
+                  accessibilityLabel={search.label}
+                  onPress={openSearch}
+                />
+              </Row>
+            ) : null}
+            {actions?.map((action) => (
+              <HeaderAction key={action.id} action={action} compact={isCompact} />
+            ))}
+            {profileItem === undefined ? null : (
+              <ProfileAvatarLink item={profileItem} active={profileItem.id === activeItemId} />
             )}
           </Row>
+        ) : null}
+        {isMobile && searchExpanded && hasSearch ? (
+          // The expanded search (#1066, review round): an
+          // overlay that ANIMATES from zero width to the full
+          // bar width on the medium spring (its width state
+          // flips a frame after mount, and back to zero before
+          // unmount on blur), covering the brand, nav, and
+          // actions while open. The field inside renders in its
+          // embedded form — no border, background, or focus
+          // outline of its own; the overlay owns the surface.
+          <Col
+            middle
+            position="absolute"
+            zIndex={2}
+            backgroundColor="$background"
+            overflow="hidden"
+            style={{
+              top: 0,
+              left: 0,
+              bottom: 0,
+              width: searchOverlayWidth,
+              // The expansion animation (#1066 review round):
+              // the width state flips 0 -> 100% a frame after
+              // mount (and back before unmount), and this
+              // transition — a slight-overshoot ease, the
+              // bounce Stephen asked for — is what animates
+              // between them on web. (Col forwards no width
+              // prop of its own — #746's subset has none — so
+              // the animated width rides the style channel,
+              // like this overlay's position offsets already
+              // did.) On native the width flips without the
+              // transition; the overlay still covers the bar.
+              transition: "width 320ms cubic-bezier(0.34, 1.3, 0.64, 1)",
+            }}
+          >
+            <Row
+              grow
+              shrink
+              px="s"
+              style={{ width: barWidth }}
+              {...platformAccessibilityProps({ accessibilityRole: "search" })}
+            >
+              <SearchField
+                ref={searchInputRef}
+                embedded
+                {...searchFieldProps}
+                onBlur={closeSearch}
+              />
+            </Row>
+          </Col>
         ) : null}
       </Row>
     </PageContentColumn>

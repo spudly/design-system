@@ -46,7 +46,7 @@
 # Within a run, PR compare runs
 # capture only the stories the PR's changes can affect (issue #114:
 # the "Compute VR capture scope" step and
-# tools/visualRegression/scope.mjs; anything shared or unmappable
+# tools/visualRegression/scope.ts; anything shared or unmappable
 # falls back to the full set), and the emulator boots from a
 # cached AVD (issue #114) instead of paying AVD creation +
 # first-boot setup every run.
@@ -55,7 +55,7 @@
 # 2026-10-23): when the compare finds screenshot diffs, the capture
 # script regenerates the baselines from the fresh captures, gates
 # them through the luminance guard (tools/visualRegression/
-# guard.mjs, issue #101), proves them with an in-job re-capture and
+# guard.ts, issue #101), proves them with an in-job re-capture and
 # re-compare, and the commit-pr-baselines job below pushes them
 # onto the PR branch — no manual update dispatch. Since the
 # 2026-11-02 gating above, this auto-commit cycle runs on release
@@ -84,7 +84,7 @@
 # Sharded capture (issue #432 phase 2): the plan job below
 # computes the capture scope once and splits it across a matrix
 # of parallel visual-regression emulator jobs
-# (tools/visualRegression/shardScope.mjs — up to 4 shards; runs at
+# (tools/visualRegression/shardScope.ts — up to 4 shards; runs at
 # or below the tooling's serial threshold, and update dispatches,
 # stay on one shard). Each shard runs only its slice's compare
 # pass; the merge-verify job unions the shards' captures, runs
@@ -145,7 +145,7 @@ jobs:
   # Shard plan (issue #432 phase 2): decide the run's shape ONCE,
   # before any emulator boots — the bot-head pass-through, the
   # #114 capture scope, and how many parallel shards the scope
-  # splits into (shardScope.mjs: at or below the serial threshold,
+  # splits into (shardScope.ts: at or below the serial threshold,
   # and for update dispatches, exactly one shard — the pre-#432
   # shape). The matrix jobs and the merge-verify job consume this
   # job's outputs plus the scope artifact uploaded here; the scope
@@ -213,7 +213,7 @@ jobs:
       # Affected-stories scoping (issue #114): decide the capture
       # set BEFORE the emulator boots. PR runs map the PR's changed
       # files through the component import graph
-      # (tools/visualRegression/scope.mjs); a dispatch with
+      # (tools/visualRegression/scope.ts); a dispatch with
       # scope=auto diffs this branch against the default branch.
       # Anything shared or unmappable, the vr-full-run PR label, or
       # any failure here degrades to the FULL set — never a smaller
@@ -245,9 +245,9 @@ jobs:
             fi
           fi
           if [ "$have_list" = "1" ]; then
-            node tools/visualRegression/scope.mjs --changed-files "$changed_file" --out "$scope_file" || rm -f "$scope_file"
+            npx tsx tools/visualRegression/scope.ts --changed-files "$changed_file" --out "$scope_file" || rm -f "$scope_file"
           else
-            node tools/visualRegression/scope.mjs --force-full --out "$scope_file" || rm -f "$scope_file"
+            npx tsx tools/visualRegression/scope.ts --force-full --out "$scope_file" || rm -f "$scope_file"
           fi
           if [ ! -f "$scope_file" ]; then
             echo "Scope computation failed; falling back to the full capture set."
@@ -255,7 +255,7 @@ jobs:
           fi
           { echo "### VR capture scope (#114)"; echo '```json'; cat "$scope_file"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      # shardScope.mjs --plan is the single place the shard count
+      # shardScope.ts --plan is the single place the shard count
       # is decided (its serial threshold is a named setting there).
       # A bot head needs no plan — but the outputs must still be
       # set, or the matrix jobs' fromJSON would have nothing to
@@ -275,7 +275,7 @@ jobs:
           if [ "$DSVR_FORCE_SERIAL" = "true" ]; then
             force="--force-serial"
           fi
-          plan="$(node tools/visualRegression/shardScope.mjs --scope /tmp/dsvr-scope.json --plan $force)"
+          plan="$(npx tsx tools/visualRegression/shardScope.ts --scope /tmp/dsvr-scope.json --plan $force)"
           echo "shards=$(printf '%s' "$plan" | node -pe 'JSON.stringify(JSON.parse(require("node:fs").readFileSync(0, "utf8")).shards)')" >> "$GITHUB_OUTPUT"
           echo "shard_count=$(printf '%s' "$plan" | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).shardCount')" >> "$GITHUB_OUTPUT"
           { echo "### VR capture shards (#432 phase 2)"; echo '```json'; echo "$plan"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -363,12 +363,12 @@ jobs:
           path: ${{ runner.temp }}/dsvr-scope
 
       # This shard's slice of the plan job's scope decision
-      # (shardScope.mjs: deterministic round-robin; the slices are
+      # (shardScope.ts: deterministic round-robin; the slices are
       # disjoint and union to the decision). Update mode ignores
       # scope files entirely, so it needs no slice.
       - name: Compute this shard's capture scope
         if: inputs.mode != 'update'
-        run: node tools/visualRegression/shardScope.mjs --scope "${{ runner.temp }}/dsvr-scope/dsvr-scope.json" --index ${{ matrix.shard }} --count ${{ needs.plan.outputs.shard_count }} --out /tmp/dsvr-shard-scope.json
+        run: npx tsx tools/visualRegression/shardScope.ts --scope "${{ runner.temp }}/dsvr-scope/dsvr-scope.json" --index ${{ matrix.shard }} --count ${{ needs.plan.outputs.shard_count }} --out /tmp/dsvr-shard-scope.json
 
       - name: Install host app dependencies
         working-directory: apps/storybook
@@ -466,7 +466,7 @@ jobs:
 
       # PR runs: hand this shard's captures + classification to
       # the merge-verify job (artifact name dsvr-shard-<index> is
-      # the contract ci/mergeShards.mjs reads). Uploaded even when
+      # the contract ci/mergeShards.ts reads). Uploaded even when
       # the capture step failed, so the merge job and reviewers
       # can see every shard's evidence; a shard that produced no
       # result file fails this step loudly rather than silently
@@ -495,7 +495,7 @@ jobs:
           if-no-files-found: error
 
   # Shard merge + verification (issue #432 phase 2), PR runs
-  # only: union the matrix shards' captures (ci/mergeShards.mjs —
+  # only: union the matrix shards' captures (ci/mergeShards.ts —
   # strict: a missing shard, a non-diff shard failure, or a
   # capture two shards both produced all fail here, so no staged
   # set is ever built from an incomplete or colliding union), run
@@ -553,7 +553,7 @@ jobs:
       - name: Merge shard captures
         id: merge
         run: |
-          node tools/visualRegression/ci/mergeShards.mjs --shards-dir "${{ runner.temp }}/dsvr-shards" --expected ${{ needs.plan.outputs.shard_count }} --out /tmp/dsvr-out --out-narrow /tmp/dsvr-out-narrow --result /tmp/dsvr-merge-result.json
+          npx tsx tools/visualRegression/ci/mergeShards.ts --shards-dir "${{ runner.temp }}/dsvr-shards" --expected ${{ needs.plan.outputs.shard_count }} --out /tmp/dsvr-out --out-narrow /tmp/dsvr-out-narrow --result /tmp/dsvr-merge-result.json
           verdict="$(node -pe 'JSON.parse(require("node:fs").readFileSync("/tmp/dsvr-merge-result.json", "utf8")).verdict')"
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
           if [ "$verdict" = "clean" ]; then
@@ -736,14 +736,14 @@ jobs:
       # into the colocated committed layout (mirroring — a
       # baseline absent from the tree is deleted).
       - name: Publish baselines into the tree
-        run: node tools/visualRegression/baselinesLayout.mjs publish --from "${{ runner.temp }}/dsvr-baselines"
+        run: npx tsx tools/visualRegression/baselinesLayout.ts publish --from "${{ runner.temp }}/dsvr-baselines"
 
       # Issue #284: refresh the docs coverage listing from the
       # synced baselines so it lands in the same bot commit —
       # otherwise the scope test goes red on the follow-up run
       # until a human refreshes the table by hand.
       - name: Refresh the VR coverage listing
-        run: node tools/visualRegression/coverageListing.mjs
+        run: npx tsx tools/visualRegression/coverageListing.ts
 
       # The subject deliberately differs from the PR auto-commit
       # subject: update mode runs neither the luminance guard nor
@@ -825,13 +825,13 @@ jobs:
       # publish it into the colocated committed layout
       # (mirroring — a baseline absent from the tree is deleted).
       - name: Publish baselines into the tree
-        run: node tools/visualRegression/baselinesLayout.mjs publish --from "${{ runner.temp }}/dsvr-pr-baselines"
+        run: npx tsx tools/visualRegression/baselinesLayout.ts publish --from "${{ runner.temp }}/dsvr-pr-baselines"
 
       # Issue #284: same listing refresh as the update-mode job —
       # the refreshed table lands in this bot commit, so the
       # follow-up run's scope test passes with no manual doc edit.
       - name: Refresh the VR coverage listing
-        run: node tools/visualRegression/coverageListing.mjs
+        run: npx tsx tools/visualRegression/coverageListing.ts
 
       - name: Commit and push regenerated baselines
         env:

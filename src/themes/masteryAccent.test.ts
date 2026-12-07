@@ -1,3 +1,4 @@
+/* eslint-disable test-colocation/exact-base-name -- multi-theme contract test: it pins the mastery-accent wiring across every theme defined in this directory, so no single sibling theme module is its subject; colocated in src/themes with the themes it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the mastery accent wiring (#850).
  *

@@ -48,6 +48,7 @@ export type EditVersionPageProps = {
    * composes the recipe URL as an href); the link renders only
    * when the href is provided. */
   backHref?: string;
+  /** Optional additional content rendered inside the page with the version form. */
   children?: ReactNode;
 };
 

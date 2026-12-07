@@ -16,12 +16,17 @@ import { useVoice } from "../../voice/index.js";
 export type FeedbackPreferenceViewProps = {
   /** Section heading. Defaults to the voice object's feedbackPreferenceView title (#539). */
   title?: string;
+  /** Label for the feedback-shortcut checkbox. Defaults to the voice object's feedbackPreferenceView shortcut label. */
   shortcutLabel?: string;
+  /** Description under the shortcut checkbox, explaining what the shortcut does. Defaults to the voice object's feedbackPreferenceView shortcut description. */
   shortcutDescription?: string;
+  /** Whether the feedback shortcut is currently enabled (controlled checkbox state). */
   shortcutEnabled: boolean;
+  /** Called with the next checked state when the shortcut checkbox is toggled. */
   onShortcutEnabledChange: (enabled: boolean) => void;
   /** The shortcut is unavailable (analytics not configured): the checkbox disables. */
   shortcutUnavailable?: boolean;
+  /** Hint shown when the shortcut is unavailable (e.g. analytics not configured); null/absent shows no hint. */
   unavailableHint?: string | null;
   /** The current consent state; null = not set. Display state — the host owns the consent record.
    * Optional (#890): when no consent props are supplied at all, no consent UI
@@ -31,24 +36,33 @@ export type FeedbackPreferenceViewProps = {
   consentStatusText?: string | null;
   /** The in-section consent prompt is open (a feature asked for consent). */
   consentPromptOpen?: boolean;
+  /** The in-section consent prompt's text, shown while the prompt is open. Defaults to the voice object's feedbackPreferenceView consent prompt text. */
   consentPromptText?: string;
+  /** Called when the user accepts analytics consent, from the prompt or the standing consent actions; omit it (with the other consent props) to render no consent UI. */
   onAcceptConsent?: () => void;
+  /** Called when the user declines analytics consent; omit it (with the other consent props) to render no consent UI. */
   onDeclineConsent?: () => void;
   /** Withdraw renders only when provided (the host passes it while a choice is recorded). */
   onWithdrawConsent?: () => void;
+  /** Short text for the consent prompt's accept action. Defaults to the voice object's feedbackPreferenceView accept label. */
   acceptLabel?: string;
+  /** Short text for the consent prompt's decline action. Defaults to the voice object's feedbackPreferenceView decline label. */
   declineLabel?: string;
   /** Long labels for the out-of-prompt consent actions (#890), distinct from
    * the prompt's short acceptLabel/declineLabel pair. Each falls back to its
    * short label when not supplied, so existing consumers render unchanged. */
   acceptLongLabel?: string;
+  /** Long text for the out-of-prompt decline action, for contexts where the short `declineLabel` is ambiguous; falls back to `declineLabel` when not supplied. */
   declineLongLabel?: string;
+  /** Text for the withdraw-consent action, rendered while a consent choice is recorded. Defaults to the voice object's feedbackPreferenceView withdraw label. */
   withdrawLabel?: string;
   /** The privacy-choices sentence: text before the link, then the link itself. */
   choicesHintBefore?: string;
+  /** Text of the privacy-choices link at the end of the choices sentence. Defaults to the voice object's feedbackPreferenceView choices link label. */
   choicesLinkLabel?: string;
   /** The privacy-choices destination (#248: an href, not a callback). */
   choicesHref?: string;
+  /** A preference/consent failure message, rendered as an error alert in the section; null/absent shows no alert. */
   error?: string | null;
   /** Loading state (#278): the section title skeletonizes
    * through the SectionCard, and the body renders a skeleton

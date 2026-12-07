@@ -70,7 +70,7 @@ void test("MealPlanPickerPanel declares the semantic props and no styling props 
   assert.match(panel, /emptyMessage\?: string/);
   assert.match(panel, /closeLabel\?: string/);
   assert.match(panel, /closeAccessibilityLabel\?: string/);
-  assert.doesNotMatch(panel, /ColProps|RowProps/);
+  assert.doesNotMatch(panel, /ColProps|(?<!MealPlanPickerOption)RowProps/);
   assert.doesNotMatch(panel, /\binterface\s/);
 });
 

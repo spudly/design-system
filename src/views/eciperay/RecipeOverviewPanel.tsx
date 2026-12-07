@@ -74,8 +74,11 @@ type RecipeOverviewPanelAttribution = {
 };
 
 export type RecipeOverviewPanelProps = {
+  /** The recipe hero image's URL; null/absent renders the panel without a hero image block. */
   imageUrl?: string | null;
+  /** The recipe's title, rendered as the panel's heading. */
   title: string;
+  /** The recipe's description, rendered under the title; null/absent shows no description. */
   description?: string | null;
   /** Source attribution (#945), host-composed from its
    * provenance data: a small line under the description — a
@@ -91,7 +94,9 @@ export type RecipeOverviewPanelProps = {
   statusLabel?: string;
   /** Metadata badge values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
+  /** App-formatted preparation-time value for the metadata badges (e.g. "15m"); omit it to show no prep-time badge. */
   prepTimeLabel?: string;
+  /** App-formatted cooking-time value for the metadata badges (e.g. "30m"); omit it to show no cook-time badge. */
   cookTimeLabel?: string;
   /** Loading state (#278): the panel renders skeletons mirroring
    * its layout block by block — a box skeleton at the hero

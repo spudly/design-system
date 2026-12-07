@@ -32,7 +32,12 @@ export function useAuthFormDemo(initialLoading = false): {
 }
 
 /** The "Submissions: N" readout under an auth story's form. */
-export function SubmissionsReadout({ submissions }: { submissions: number }): ReactNode {
+export function SubmissionsReadout({
+  submissions,
+}: {
+  /** How many times the story's form has been submitted, rendered as the "Submissions: N" readout. */
+  submissions: number;
+}): ReactNode {
   return <Text>Submissions: {submissions}</Text>;
 }
 
@@ -41,7 +46,9 @@ export function AuthFormStoryStack({
   submissions,
   children,
 }: {
+  /** The story's submission count, forwarded to the SubmissionsReadout under the form. */
   submissions: number;
+  /** The auth form the story renders inside the max-width stack, above the submissions readout. */
   children: ReactNode;
 }): ReactNode {
   return (

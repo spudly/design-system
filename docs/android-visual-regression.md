@@ -81,11 +81,11 @@ baselines in Chromatic himself.
 | Host app         | `apps/storybook/`                                                  | Expo (SDK 58) app mounting @storybook/react-native v10 with the repo's stories. Also the capture target for the VR driver.                                                                                                                                                       |
 | On-device config | `src/tamagui.config.ts` → `createOnDeviceStorybookTamaguiConfig()` | Combined three-brand config (base, Warm Harvest, Quiet Dawn) with native font registrations. The web combined config uses CSS-variable font stacks, invalid on native. One process-wide config either way — Tamagui cannot swap brand configs at runtime (spudly/eciperay#149).  |
 | Preview          | `apps/storybook/.rnstorybook/preview.tsx`                          | Mirrors the web preview: a `theme` global (the six sub-theme names, e.g. `light_warmHarvest`, `dark_quietDawn`) drives `defaultTheme`, keyed remount per theme.                                                                                                                  |
-| VR driver        | `tools/visualRegression/run.mjs`                                   | Drives the app over ADB, captures screenshots, pixel-compares against baselines. Zero dependencies (own PNG codec in `png.mjs`, validated round-trip against PIL).                                                                                                               |
+| VR driver        | `tools/visualRegression/run.ts`                                   | Drives the app over ADB, captures screenshots, pixel-compares against baselines. Zero dependencies (own PNG codec in `png.ts`, validated round-trip against PIL).                                                                                                               |
 | Capture module   | `apps/storybook/modules/dsvr-capture/`                             | Local Expo native module (issue #137): draws the story's full content — below the fold included — into a PNG on a software canvas, which the driver pulls over ADB instead of screenshotting the display surface (see "Full-page captures" below).                               |
-| Luminance guard  | `tools/visualRegression/guard.mjs`                                 | Pre-commit check on fresh captures: rejects a set that looks uniformly dimmed or scrimmed (issue #101) before CI may turn it into baselines (below).                                                                                                                             |
-| Commit gate      | `tools/visualRegression/commitGate.mjs`                            | Pixel-diff gate on the commit step (issue #296): a fresh capture replaces its baseline only when its differing-pixel ratio exceeds `COMMIT_GATE_MAX_RATIO` (1%), so render/re-encode noise never lands as baseline churn. Used by the PR auto-commit staging and by update mode. |
-| Baselines        | `src/**/__snapshots__/<StoryFileBase>--<storyExport>--<theme>.png` | Committed reference screenshots, colocated beside the story files they capture (issue #530). The narrow-viewport variant's baselines carry a `--narrow` segment before the theme. `tools/visualRegression/baselineResolver.mjs` maps storyId + theme to the path.                |
+| Luminance guard  | `tools/visualRegression/guard.ts`                                 | Pre-commit check on fresh captures: rejects a set that looks uniformly dimmed or scrimmed (issue #101) before CI may turn it into baselines (below).                                                                                                                             |
+| Commit gate      | `tools/visualRegression/commitGate.ts`                            | Pixel-diff gate on the commit step (issue #296): a fresh capture replaces its baseline only when its differing-pixel ratio exceeds `COMMIT_GATE_MAX_RATIO` (1%), so render/re-encode noise never lands as baseline churn. Used by the PR auto-commit staging and by update mode. |
+| Baselines        | `src/**/__snapshots__/<StoryFileBase>--<storyExport>--<theme>.png` | Committed reference screenshots, colocated beside the story files they capture (issue #530). The narrow-viewport variant's baselines carry a `--narrow` segment before the theme. `tools/visualRegression/baselineResolver.ts` maps storyId + theme to the path.                |
 | Sanity patch     | `tools/visualRegression/sanity/searchfield-162.patch`              | Reintroduces the #162 bug for the sanity job.                                                                                                                                                                                                                                    |
 | CI               | `.github/workflows/android-storybook.yml`                          | Emulator capture/compare job + sanity job + jobs that commit regenerated baselines to a PR branch (PR auto-commit) or the dispatched branch (update mode) (below).                                                                                                               |
 
@@ -148,7 +148,7 @@ For a native build instead of Expo Go-style loading:
   also logs its story index: `DSVR INDEX_BEGIN <count>`, one
   `DSVR INDEX_ITEM <storyId>` per story, `DSVR INDEX_END`.
 
-The driver (`run.mjs`) force-stops and launches the app, reads the
+The driver (`run.ts`) force-stops and launches the app, reads the
 index (one relaunch if the index never arrives — an emulator
 app-process death at boot must not fail the whole run, issue #352),
 then for each theme × story: sends the capture deep link,
@@ -157,7 +157,7 @@ captures the frame. By default the frame is **app-drawn**: the deep
 link carries `&appcapture=1`, the app draws the story's full
 content via the dsvr-capture module and logs a `DSVR APPCAP
 <nonce> <storyId> …` line, and the driver pulls that PNG over ADB
-(`tools/visualRegression/appCapture.mjs`). `--no-app-capture`
+(`tools/visualRegression/appCapture.ts`). `--no-app-capture`
 restores the legacy path — one `adb exec-out screencap -p` of the
 display surface — for debugging only.
 
@@ -187,7 +187,7 @@ the app itself:
   must be the root's full natural height (a shorter bitmap would
   clip the root's lower rows and any content sitting in them).
   A rejected capture fails the run and commits nothing.
-- **Blank-tail crop** (`tools/visualRegression/crop.mjs`): the
+- **Blank-tail crop** (`tools/visualRegression/crop.ts`): the
   drawn frame still carries the root's below-viewport region
   under the content; the driver trims trailing uniform rows so a
   baseline ends at the page's real last row. A scroll capture
@@ -291,7 +291,7 @@ deleted outright. With the current story set, that is
 more review surface than the Android check needs; component stories
 stay covered by Chromatic on web, and wrong-brand page captures are
 excluded because pages pin their brand. The rule lives in the
-`CAPTURE_SCOPE` table in `tools/visualRegression/run.mjs` — the
+`CAPTURE_SCOPE` table in `tools/visualRegression/run.ts` — the
 driver captures only in-scope (story, theme) pairs in both compare
 and update modes, so the baseline folder and the CI runs follow the
 table. Edit the table to change the scope.
@@ -309,7 +309,7 @@ capture set and the baseline files on disk. A row that drifts from
 the files fails the test suite on every PR. A page story without a
 committed baseline fails it on release PRs only (see "Baselines:
 generating and updating"). The table itself is generated by
-`tools/visualRegression/coverageListing.mjs` (run it to refresh
+`tools/visualRegression/coverageListing.ts` (run it to refresh
 by hand); the baseline auto-commit jobs run it and stage this
 file in the same bot commit as the baselines, so the listing
 refreshes itself when baselines land (issue #284).
@@ -322,7 +322,7 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-addrecipemenupage            | light_warmHarvest |       1 |         1 |
 | pages-eciperay-admindataqualitypage         | light_warmHarvest |       5 |         5 |
 | pages-eciperay-aisessionpage                | light_warmHarvest |       4 |         4 |
-| pages-eciperay-appshellpage                 | light_warmHarvest |      16 |        14 |
+| pages-eciperay-appshellpage                 | light_warmHarvest |      18 |        14 |
 | pages-eciperay-authconfirmationpage         | light_warmHarvest |       2 |         2 |
 | pages-eciperay-consentpreferencespage       | light_warmHarvest |       3 |         3 |
 | pages-eciperay-cookingmodepage              | light_warmHarvest |       9 |         9 |
@@ -341,13 +341,13 @@ refreshes itself when baselines land (issue #284).
 | pages-eciperay-mealcookingmodepage          | light_warmHarvest |       7 |         7 |
 | pages-eciperay-mealdetailpage               | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealformpage                 | light_warmHarvest |       5 |         5 |
-| pages-eciperay-mealplandetailpage           | light_warmHarvest |      20 |        20 |
+| pages-eciperay-mealplandetailpage           | light_warmHarvest |      23 |        20 |
 | pages-eciperay-mealplanformpage             | light_warmHarvest |       4 |         4 |
 | pages-eciperay-mealplanspage                | light_warmHarvest |       6 |         6 |
 | pages-eciperay-mealshubpage                 | light_warmHarvest |       7 |         7 |
 | pages-eciperay-paypage                      | light_warmHarvest |       5 |         5 |
 | pages-eciperay-profilepage                  | light_warmHarvest |       4 |         4 |
-| pages-eciperay-recipedetailpage             | light_warmHarvest |      28 |        28 |
+| pages-eciperay-recipedetailpage             | light_warmHarvest |      31 |        28 |
 | pages-eciperay-recipeformpage               | light_warmHarvest |       6 |         6 |
 | pages-eciperay-recipespage                  | light_warmHarvest |      15 |        15 |
 | pages-eciperay-recipespage — narrow variant | light_warmHarvest |      15 |        15 |
@@ -364,7 +364,7 @@ refreshes itself when baselines land (issue #284).
 | pages-memorize-myversespage                 | light_quietDawn   |       3 |         3 |
 | pages-memorize-tabbedshellpage              | light_quietDawn   |      10 |        10 |
 | pages-memorize-versesearchpage              | light_quietDawn   |       6 |         6 |
-| **Total**                                   |                   | **257** |   **255** |
+| **Total**                                   |                   | **265** |   **255** |
 
 <!-- VR-COVERAGE-END -->
 
@@ -404,7 +404,7 @@ the variant follows the light-only policy):
 
 The standard display is restored after the pass, whatever its
 outcome. Scope lives in the `NARROW_SCOPE` table in
-`tools/visualRegression/run.mjs` (driver flag `--variant narrow`):
+`tools/visualRegression/run.ts` (driver flag `--variant narrow`):
 11 `pages-eciperay-recipespage` stories x light = **8
 baselines** (139 total). RecipesPage only, deliberately — a second
 full pass would roughly double the job's emulator time, and issue
@@ -412,7 +412,7 @@ full pass would roughly double the job's emulator time, and issue
 
 Variant baselines are the same stories' baselines with a
 `--narrow` filename segment before the theme
-(`baselineResolver.mjs`), so the variant flows through the
+(`baselineResolver.ts`), so the variant flows through the
 existing machinery unchanged: PR compare runs check both sets,
 the luminance guard runs per set (each capture is judged against
 its own baseline), the PR auto-commit flow regenerates and commits
@@ -464,10 +464,10 @@ stories only, each in its own brand's LIGHT theme —
 `pages-eciperay` under light_warmHarvest, `pages-memorize` under
 light_quietDawn, plus the narrow-viewport RecipesPage variant; the
 enforcing rule is the `CAPTURE_SCOPE` / `NARROW_SCOPE` tables in
-`tools/visualRegression/run.mjs` (see "Capture scope" above).
-`tools/visualRegression/baselineResolver.mjs` maps storyId + theme
+`tools/visualRegression/run.ts` (see "Capture scope" above).
+`tools/visualRegression/baselineResolver.ts` maps storyId + theme
 to the colocated path from the story index, and
-`tools/visualRegression/baselinesLayout.mjs` converts between the
+`tools/visualRegression/baselinesLayout.ts` converts between the
 colocated layout and the canonical tree (`<theme>/<storyId>.png`)
 the pipeline's intermediate sets use — fresh captures, the commit
 gate's staged set, and the workflow artifacts are trees;
@@ -514,14 +514,14 @@ before merging the release.
    fresh captures, runs them through the **luminance guard**
    (below), and then **re-captures the staged baselines and
    compares them against the regenerated set, in the same job**
-   (issue #432 phase 1, `verifyScope.mjs`: when the gate stages
+   (issue #432 phase 1, `verifyScope.ts`: when the gate stages
    zero files the verification pass is skipped — the regenerated
    set is the committed set the compare pass already proved; when
    the staged set exceeds 25% of the capture scope, or a scoped
    re-compare disagrees, verification falls back to re-capturing
    the full original scope). The
    regenerated set is built by the **pixel-diff commit gate**
-   (issue #296, `commitGate.mjs`): each fresh capture is
+   (issue #296, `commitGate.ts`): each fresh capture is
    pixel-diffed against its committed baseline and staged only
    when more than `COMMIT_GATE_MAX_RATIO` (1%) of its pixels
    differ — captures at or under the gate keep their baseline
@@ -538,7 +538,7 @@ before merging the release.
    publishes nothing — no baseline commit at all. Only a
    set that passes that in-job re-compare is committed: the
    `commit-pr-baselines` job publishes it into the colocated
-   committed layout (`baselinesLayout.mjs publish`) and pushes it
+   committed layout (`baselinesLayout.ts publish`) and pushes it
    to the PR's head branch as github-actions[bot]
    ("chore(vr): update Android Storybook baselines"). Review the baseline PNGs in the PR diff
    like any other change — a green VR check on a PR whose head
@@ -548,13 +548,13 @@ before merging the release.
    `dsvr-output-<shard>` artifacts.
 
    The compare pass is **sharded** (issue #432 phase 2,
-   `shardScope.mjs`): the workflow's `plan` job computes the
+   `shardScope.ts`): the workflow's `plan` job computes the
    capture scope once and, for scopes over the tooling's serial
    threshold (20 captures), splits it round-robin across up to
    four parallel emulator jobs, each running only its slice's
    compare (`capture-compare.sh` mode `pr-shard`). The
    `merge-verify` job then unions the shards' captures
-   (`ci/mergeShards.mjs` — the merge refuses a missing shard, a
+   (`ci/mergeShards.ts` — the merge refuses a missing shard, a
    shard's non-diff failure, or a capture two shards both
    produced), runs the commit gate and luminance guard over the
    union (mode `stage-merged`), and runs the phase-1 verification
@@ -590,12 +590,12 @@ baseline yet` and skips it (a BOOTSTRAP note when nothing at all
    them in its summary), so a dispatched update no longer
    rewrites noise-only files either. To force a sub-gate change
    into the baselines deliberately, lower the gate for the run
-   (`--commit-max-ratio` on `run.mjs`, or the
+   (`--commit-max-ratio` on `run.ts`, or the
    `DSVR_COMMIT_MAX_RATIO` env var) — local runs only: the
    Actions dispatch accepts no gate override, so dispatched
    updates always use the default gate. The follow-on
    `commit-baselines` job then publishes the fresh screenshots
-   into the colocated committed layout (`baselinesLayout.mjs
+   into the colocated committed layout (`baselinesLayout.ts
 publish`) and — only if something actually changed — commits
    them to the dispatched branch as github-actions[bot]
    ("chore(vr): update Android Storybook baselines (manual
@@ -630,7 +630,7 @@ publish`) and — only if something actually changed — commits
    immediately without re-capturing, so the bot never commits twice
    for the same change.
 
-Locally (with an emulator): `node tools/visualRegression/run.mjs --update`.
+Locally (with an emulator): `npx tsx tools/visualRegression/run.ts --update`.
 
 ### The luminance guard (issue #101 mitigation)
 
@@ -639,7 +639,7 @@ dimmed emulator display (every story uniformly darkened to ~40%
 brightness) despite the display pin in the CI script. A compare run
 in that state only fails loudly, but the PR auto-commit path turns
 captures into baselines — a dimmed set committed as baselines would
-poison every future compare. `tools/visualRegression/guard.mjs`
+poison every future compare. `tools/visualRegression/guard.ts`
 therefore gates the automatic path. Over the fresh captures it
 rejects the whole set when:
 
@@ -728,9 +728,9 @@ those (and since 2026-11-02 the run itself happens on release
 PRs only — see "CI scoping" above):
 
 - The workflow's **Compute VR capture scope** step lists the PR's
-  changed files and runs `tools/visualRegression/scope.mjs`,
+  changed files and runs `tools/visualRegression/scope.ts`,
   which writes a decision JSON to `/tmp/dsvr-scope.json`.
-- `scope.mjs` derives every story id in `src/` from the CSF
+- `scope.ts` derives every story id in `src/` from the CSF
   files (Storybook's own title/export → id rules) and builds the
   component import graph over `src/`. A changed file affects
   every story whose transitive import closure contains it — page
@@ -738,7 +738,7 @@ PRs only — see "CI scoping" above):
   affects itself. All variants of an affected story are captured
   (standard, plus narrow for RecipesPage).
 - `ci/capture-compare.sh` passes the decision to the driver
-  (`run.mjs --scope-file`), which restricts captures to the
+  (`run.ts --scope-file`), which restricts captures to the
   listed ids. The drawn==measured and truncation guards behave
   exactly as in a full run. In the PR auto-commit flow, a scoped
   run regenerates, luminance-guards, and commits **only its

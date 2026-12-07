@@ -473,48 +473,24 @@ type RecipesPageRow =
   | { kind: "discoveryError"; message: string }
   | { kind: "discoveryEmpty" };
 
+const recipesPageStaticRowKeys = {
+  ownHeading: "own-heading",
+  loadingOwn: "own-loading",
+  ownError: "own-error",
+  ownEmpty: "own-empty",
+  loadingOwnMore: "own-loading-more",
+  ownLoadMoreError: "own-load-more-error",
+  discoveryHeading: "discovery-heading",
+  discoveryLoadMoreError: "discovery-load-more-error",
+  loadingDiscovery: "discovery-loading",
+  discoveryError: "discovery-error",
+  discoveryEmpty: "discovery-empty",
+} as const;
+
 function recipesPageRowKey(row: RecipesPageRow): string {
-  switch (row.kind) {
-    case "ownHeading": {
-      return "own-heading";
-    }
-    case "ownRecipe": {
-      return `own-recipe-${row.item.id}`;
-    }
-    case "loadingOwn": {
-      return "own-loading";
-    }
-    case "ownError": {
-      return "own-error";
-    }
-    case "ownEmpty": {
-      return "own-empty";
-    }
-    case "loadingOwnMore": {
-      return "own-loading-more";
-    }
-    case "ownLoadMoreError": {
-      return "own-load-more-error";
-    }
-    case "discoveryHeading": {
-      return "discovery-heading";
-    }
-    case "discoveryRecipe": {
-      return `discovery-recipe-${row.item.id}`;
-    }
-    case "discoveryLoadMoreError": {
-      return "discovery-load-more-error";
-    }
-    case "loadingDiscovery": {
-      return "discovery-loading";
-    }
-    case "discoveryError": {
-      return "discovery-error";
-    }
-    case "discoveryEmpty": {
-      return "discovery-empty";
-    }
-  }
+  if (row.kind === "ownRecipe") return `own-recipe-${row.item.id}`;
+  if (row.kind === "discoveryRecipe") return `discovery-recipe-${row.item.id}`;
+  return recipesPageStaticRowKeys[row.kind];
 }
 
 /**
@@ -642,60 +618,66 @@ function WebScrollSentinel({ sections }: { sections: WebScrollSentinelSection[] 
   useEffect(() => {
     sectionsRef.current = sections;
   });
+  const onWindowScroll = () => {
+    markScrolled();
+    if (visibleRef.current) {
+      fireAllSections();
+    }
+  };
+  const checkSentinelVisibility = () => {
+    const doc = document.documentElement;
+    const nearBottom = doc.scrollHeight - window.innerHeight - window.scrollY <= 400;
+    visibleRef.current = nearBottom;
+    if (window.scrollY > 0) {
+      markScrolled();
+    }
+    if (nearBottom) {
+      if (hasScrolledRef.current) {
+        fireAllSections();
+      }
+    } else {
+      clearAllLatches();
+    }
+  };
+  const setupObserverSentinel = (node: Element) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        visibleRef.current = visible;
+        if (visible) {
+          if (hasScrolledRef.current) {
+            fireAllSections();
+          }
+        } else {
+          clearAllLatches();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
+    observer.observe(node);
+    return () => {
+      window.removeEventListener("scroll", onWindowScroll);
+      observer.disconnect();
+    };
+  };
+  const setupFallbackSentinel = () => {
+    checkSentinelVisibility();
+    window.addEventListener("scroll", checkSentinelVisibility, { passive: true });
+    window.addEventListener("resize", checkSentinelVisibility);
+    return () => {
+      window.removeEventListener("scroll", checkSentinelVisibility);
+      window.removeEventListener("resize", checkSentinelVisibility);
+    };
+  };
   useEffect(() => {
     if (!isWeb || typeof window === "undefined") return;
     const node = ref.current as unknown as Element | null;
     if (node && typeof IntersectionObserver !== "undefined" && "nodeType" in node) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.some((entry) => entry.isIntersecting);
-          visibleRef.current = visible;
-          if (visible) {
-            if (hasScrolledRef.current) {
-              fireAllSections();
-            }
-          } else {
-            clearAllLatches();
-          }
-        },
-        { rootMargin: "400px" },
-      );
-      const onWindowScroll = () => {
-        markScrolled();
-        if (visibleRef.current) {
-          fireAllSections();
-        }
-      };
-      window.addEventListener("scroll", onWindowScroll, { passive: true });
-      observer.observe(node);
-      return () => {
-        window.removeEventListener("scroll", onWindowScroll);
-        observer.disconnect();
-      };
+      return setupObserverSentinel(node);
     }
     if (typeof document === "undefined") return;
-    const check = () => {
-      const doc = document.documentElement;
-      const nearBottom = doc.scrollHeight - window.innerHeight - window.scrollY <= 400;
-      visibleRef.current = nearBottom;
-      if (window.scrollY > 0) {
-        markScrolled();
-      }
-      if (nearBottom) {
-        if (hasScrolledRef.current) {
-          fireAllSections();
-        }
-      } else {
-        clearAllLatches();
-      }
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
+    return setupFallbackSentinel();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once listener registration: fireAllSections/fireSection read only refs (sectionsRef/requestedRefs), so there is no reactive value to depend on.
   }, []);
   // The recheck, per section: a section becoming available, or
@@ -914,114 +896,117 @@ export function RecipesPage(props: RecipesPageProps) {
     }
   }
 
-  const renderRow = (row: RecipesPageRow) => {
-    switch (row.kind) {
-      case "ownHeading": {
-        return (
-          <Col>
-            <SectionHeading>{ownTitle}</SectionHeading>
-            <Spacer y="m" />
-          </Col>
-        );
-      }
-      case "ownRecipe": {
-        const item = row.item;
-        const accessory =
-          cookLogForm?.recipeId === item.id ? (
-            <RatingForm
-              variant="light"
-              onSubmit={cookLogForm.onSubmit}
-              onSkip={cookLogForm.onSkip}
-              isPending={cookLogForm.isPending}
-              title={cookLogForm.title}
-              notesPlaceholder={cookLogForm.notesPlaceholder}
-              secondaryLabel={cookLogForm.secondaryLabel}
-            />
-          ) : null;
-        return <RecipeRow item={item} onLogCookPress={onLogCookPress} accessory={accessory} />;
-      }
-      case "loadingOwn": {
-        return <LoadingOwnRows />;
-      }
-      case "ownError": {
-        return <Alert severity="error">{row.message}</Alert>;
-      }
-      case "ownEmpty": {
-        return (
-          <EmptyState title={ownEmptyTitle} {...(ownEmptyBody ? { body: ownEmptyBody } : {})} />
-        );
-      }
-      case "loadingOwnMore": {
-        return <LoadingOwnRows />;
-      }
-      case "ownLoadMoreError": {
-        return (
-          <Alert
-            severity="error"
-            message={row.message}
-            {...(onOwnLoadMoreRetry
-              ? {
-                  actions: [{ label: ownLoadMoreRetryLabel, onPress: onOwnLoadMoreRetry }],
-                }
-              : {})}
-          />
-        );
-      }
-      case "discoveryHeading": {
-        return (
-          <Col>
-            <SectionHeading>{row.title}</SectionHeading>
-            <Spacer y="m" />
-          </Col>
-        );
-      }
-      case "discoveryRecipe": {
-        const item = row.item;
-        return (
-          <Col>
-            <DiscoveryCard
-              title={item.title}
-              {...(item.subtitle ? { subtitle: item.subtitle } : {})}
-              imageUrl={item.imageUrl}
-              href={item.href}
-              {...(item.actions ? { actions: item.actions } : {})}
-            />
-            <Spacer y="m" />
-          </Col>
-        );
-      }
-      case "discoveryLoadMoreError": {
-        return (
-          <Alert
-            severity="error"
-            message={row.message}
-            {...(onDiscoveryLoadMoreRetry
-              ? {
-                  actions: [
-                    { label: discoveryLoadMoreRetryLabel, onPress: onDiscoveryLoadMoreRetry },
-                  ],
-                }
-              : {})}
-          />
-        );
-      }
-      case "loadingDiscovery": {
-        return <LoadingDiscoveryRows variant="section" />;
-      }
-      case "discoveryError": {
-        return <Alert severity="error">{row.message}</Alert>;
-      }
-      case "discoveryEmpty": {
-        return (
-          <EmptyState
-            title={discoveryEmptyTitle}
-            {...(discoveryEmptyBody ? { body: discoveryEmptyBody } : {})}
-          />
-        );
-      }
-    }
+  const ownRecipeRow = (row: Extract<RecipesPageRow, { kind: "ownRecipe" }>) => {
+    const item = row.item;
+    const accessory =
+      cookLogForm?.recipeId === item.id ? (
+        <RatingForm
+          variant="light"
+          onSubmit={cookLogForm.onSubmit}
+          onSkip={cookLogForm.onSkip}
+          isPending={cookLogForm.isPending}
+          title={cookLogForm.title}
+          notesPlaceholder={cookLogForm.notesPlaceholder}
+          secondaryLabel={cookLogForm.secondaryLabel}
+        />
+      ) : null;
+    return <RecipeRow item={item} onLogCookPress={onLogCookPress} accessory={accessory} />;
   };
 
+  const ownHeadingRow = () => (
+    <Col>
+      <SectionHeading>{ownTitle}</SectionHeading>
+      <Spacer y="m" />
+    </Col>
+  );
+
+  const ownEmptyRow = () => (
+    <EmptyState title={ownEmptyTitle} {...(ownEmptyBody ? { body: ownEmptyBody } : {})} />
+  );
+
+  const ownLoadMoreErrorRow = (row: Extract<RecipesPageRow, { kind: "ownLoadMoreError" }>) => (
+    <Alert
+      severity="error"
+      message={row.message}
+      {...(onOwnLoadMoreRetry
+        ? {
+            actions: [{ label: ownLoadMoreRetryLabel, onPress: onOwnLoadMoreRetry }],
+          }
+        : {})}
+    />
+  );
+
+  const renderOwnRow = (row: RecipesPageRow) => {
+    if (row.kind === "ownHeading") return ownHeadingRow();
+    if (row.kind === "ownRecipe") return ownRecipeRow(row);
+    if (row.kind === "loadingOwn") return <LoadingOwnRows />;
+    if (row.kind === "ownError") return <Alert severity="error">{row.message}</Alert>;
+    if (row.kind === "ownEmpty") return ownEmptyRow();
+    if (row.kind === "loadingOwnMore") return <LoadingOwnRows />;
+    if (row.kind === "ownLoadMoreError") return ownLoadMoreErrorRow(row);
+    return null;
+  };
+
+  const discoveryHeadingRow = (row: Extract<RecipesPageRow, { kind: "discoveryHeading" }>) => (
+    <Col>
+      <SectionHeading>{row.title}</SectionHeading>
+      <Spacer y="m" />
+    </Col>
+  );
+
+  const discoveryRecipeRow = (row: Extract<RecipesPageRow, { kind: "discoveryRecipe" }>) => {
+    const item = row.item;
+    return (
+      <Col>
+        <DiscoveryCard
+          title={item.title}
+          {...(item.subtitle ? { subtitle: item.subtitle } : {})}
+          imageUrl={item.imageUrl}
+          href={item.href}
+          {...(item.actions ? { actions: item.actions } : {})}
+        />
+        <Spacer y="m" />
+      </Col>
+    );
+  };
+
+  const discoveryLoadMoreErrorRow = (
+    row: Extract<RecipesPageRow, { kind: "discoveryLoadMoreError" }>,
+  ) => (
+    <Alert
+      severity="error"
+      message={row.message}
+      {...(onDiscoveryLoadMoreRetry
+        ? {
+            actions: [
+              { label: discoveryLoadMoreRetryLabel, onPress: onDiscoveryLoadMoreRetry },
+            ],
+          }
+        : {})}
+    />
+  );
+
+  const discoveryEmptyRow = () => (
+    <EmptyState
+      title={discoveryEmptyTitle}
+      {...(discoveryEmptyBody ? { body: discoveryEmptyBody } : {})}
+    />
+  );
+
+  const renderDiscoveryRow = (row: RecipesPageRow) => {
+    if (row.kind === "discoveryHeading") return discoveryHeadingRow(row);
+    if (row.kind === "discoveryRecipe") return discoveryRecipeRow(row);
+    if (row.kind === "discoveryLoadMoreError") return discoveryLoadMoreErrorRow(row);
+    if (row.kind === "loadingDiscovery") return <LoadingDiscoveryRows variant="section" />;
+    if (row.kind === "discoveryError") return <Alert severity="error">{row.message}</Alert>;
+    if (row.kind === "discoveryEmpty") return discoveryEmptyRow();
+    return null;
+  };
+
+  const renderRow = (row: RecipesPageRow) =>
+    row.kind.startsWith("discovery") || row.kind === "loadingDiscovery"
+      ? renderDiscoveryRow(row)
+      : renderOwnRow(row);
 
 
   // The photography-led lead (#852): the hero Thumbnail above

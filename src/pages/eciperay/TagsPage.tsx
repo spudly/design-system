@@ -178,19 +178,25 @@ export type TagsPageProps = {
    * admin nav (the pre-#1018 rendering).
    */
   adminNav?: AdminSectionNavData;
+  /** The existing tags to list, in display order; each renders as one tag row. */
   tags: TagsPageTag[];
+  /** Whether the host is still loading the tags; while true, the page renders its loading state. */
   loading?: boolean;
+  /** The controlled value of the create form's name field. */
   name: string;
   /** The form's color value: a tag color token name. */
   color: TagColorName;
   /** The selectable swatches, as tag color token names — host-supplied. */
   colorOptions: TagColorName[];
+  /** Reports each edit to the create form's name field so the host can update `name`. */
   onNameChange: (value: string) => void;
+  /** Reports the color picked for the new tag, as a tag color token name. */
   onColorChange: (value: TagColorName) => void;
   /** Creates the tag; returning `false` (or rejecting) reports failure (#374). */
   onCreate: () => TagsPageOperationResult;
   /** Deletes the tag; returning `false` (or rejecting) reports failure (#374). */
   onDelete: (id: string) => TagsPageOperationResult;
+  /** Whether tag creation is in flight; while true, the create action shows its pending state. */
   isCreating?: boolean;
   /** Id of the tag whose row is showing the inline edit form, if any. */
   editingTagId?: string | null;
@@ -203,14 +209,18 @@ export type TagsPageProps = {
    * edit draft from it. When omitted, rows offer no Edit action.
    */
   onStartEdit?: (tag: TagsPageTag) => void;
+  /** Reports each edit to the inline edit form's name draft. */
   onEditNameChange?: (value: string) => void;
+  /** Reports the color picked in the inline edit form, as a tag color token name. */
   onEditColorChange?: (value: TagColorName) => void;
   /**
    * Applies the edit draft to the tag named by `editingTagId`;
    * returning `false` (or rejecting) reports failure (#374).
    */
   onSaveEdit?: () => TagsPageOperationResult;
+  /** Cancels the inline edit, discarding the edit draft. */
   onCancelEdit?: () => void;
+  /** Whether saving the inline edit is in flight; while true, the edit form shows its pending state. */
   isUpdating?: boolean;
   /**
    * Seeds the page's failed-operation state (#374): the error
@@ -283,6 +293,131 @@ export function TagsPage({
     void runOperation("delete", () => onDelete(id));
   };
 
+  const renderLoadingTagRows = () => (
+    <LoadingScope active>
+      <Col gap="s">
+        {LOADING_TAG_KEYS.map((key) => (
+          <Card key={key} variant="compact">
+            <TrailingActionsRow leading={<BoxSkeleton width={96} height={24} />}>
+              {onStartEdit ? (
+                <Button ghost size="sm" accessibilityLabel="Edit tag" onPress={() => { /* noop */ }}>
+                  Edit
+                </Button>
+              ) : null}
+              <Button
+                ghost
+                size="sm"
+                variant="danger"
+                accessibilityLabel="Delete tag"
+                onPress={() => { /* noop */ }}
+              >
+                Delete
+              </Button>
+            </TrailingActionsRow>
+          </Card>
+        ))}
+      </Col>
+    </LoadingScope>
+  );
+
+  const renderEditTagButtons = () => (
+    <>
+      <Button
+        variant="secondary"
+        disabled={isUpdating}
+        onPress={() => {
+          onCancelEdit?.();
+        }}
+        accessibilityLabel="Cancel"
+      >
+        Cancel
+      </Button>
+      <Button
+        variant="primary"
+        disabled={!editName.trim() || isUpdating}
+        onPress={handleSaveEdit}
+        accessibilityLabel="Save"
+      >
+        Save
+      </Button>
+    </>
+  );
+
+  const renderEditTagActions = (tag: TagsPageTag) => (
+    <TrailingActionsRow
+      leading={
+        <ColorPickerField
+          colors={colorOptions}
+          value={editColor ?? tag.color}
+          onChange={(value) => {
+            onEditColorChange?.(value);
+          }}
+        />
+      }
+    >
+      {renderEditTagButtons()}
+    </TrailingActionsRow>
+  );
+
+  const renderEditTagRow = (tag: TagsPageTag) => (
+    <Card key={tag.id} variant="compact">
+      <Col gap="m">
+        <TextField
+          placeholder="Tag name"
+          value={editName}
+          onChangeText={(value) => {
+            onEditNameChange?.(value);
+          }}
+          accessibilityLabel={`Rename tag ${tag.name}`}
+        />
+        {renderEditTagActions(tag)}
+      </Col>
+    </Card>
+  );
+
+  const renderDisplayTagActions = (tag: TagsPageTag) => (
+    <>
+      {onStartEdit && tag.canEdit !== false ? (
+        <Button
+          ghost
+          size="sm"
+          accessibilityLabel={`Edit tag ${tag.name}`}
+          onPress={() => {
+            onStartEdit(tag);
+          }}
+        >
+          Edit
+        </Button>
+      ) : null}
+      {tag.canDelete === false ? null : (
+        <Button
+          ghost
+          size="sm"
+          variant="danger"
+          accessibilityLabel={`Delete tag ${tag.name}`}
+          onPress={() => {
+            handleDelete(tag.id);
+          }}
+        >
+          Delete
+        </Button>
+      )}
+    </>
+  );
+
+  const renderDisplayTagRow = (tag: TagsPageTag) => (
+    <Card key={tag.id} variant="compact">
+      <TrailingActionsRow leading={<Badge color={tag.color}>{tag.name}</Badge>}>
+        {renderDisplayTagActions(tag)}
+      </TrailingActionsRow>
+    </Card>
+  );
+
+  const renderTagRow = (tag: TagsPageTag) =>
+    editingTagId === tag.id && tag.canEdit !== false
+      ? renderEditTagRow(tag)
+      : renderDisplayTagRow(tag);
+
   return (
     <BigFooterShell footer={footer}>
       <ScreenContainer>
@@ -318,109 +453,9 @@ export function TagsPage({
             </TrailingActionsRow>
           </Col>
           {loading ? (
-            <LoadingScope active>
-              <Col gap="s">
-                {LOADING_TAG_KEYS.map((key) => (
-                  <Card key={key} variant="compact">
-                    <TrailingActionsRow leading={<BoxSkeleton width={96} height={24} />}>
-                      {onStartEdit ? (
-                        <Button ghost size="sm" accessibilityLabel="Edit tag" onPress={() => { /* noop */ }}>
-                          Edit
-                        </Button>
-                      ) : null}
-                      <Button
-                        ghost
-                        size="sm"
-                        variant="danger"
-                        accessibilityLabel="Delete tag"
-                        onPress={() => { /* noop */ }}
-                      >
-                        Delete
-                      </Button>
-                    </TrailingActionsRow>
-                  </Card>
-                ))}
-              </Col>
-            </LoadingScope>
+            renderLoadingTagRows()
           ) : (
-            <Col gap="s">
-              {tags.map((tag) =>
-                editingTagId === tag.id && tag.canEdit !== false ? (
-                  <Card key={tag.id} variant="compact">
-                    <Col gap="m">
-                      <TextField
-                        placeholder="Tag name"
-                        value={editName}
-                        onChangeText={(value) => {
-                          onEditNameChange?.(value);
-                        }}
-                        accessibilityLabel={`Rename tag ${tag.name}`}
-                      />
-                      <TrailingActionsRow
-                        leading={
-                          <ColorPickerField
-                            colors={colorOptions}
-                            value={editColor ?? tag.color}
-                            onChange={(value) => {
-                              onEditColorChange?.(value);
-                            }}
-                          />
-                        }
-                      >
-                        <Button
-                          variant="secondary"
-                          disabled={isUpdating}
-                          onPress={() => {
-                            onCancelEdit?.();
-                          }}
-                          accessibilityLabel="Cancel"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          variant="primary"
-                          disabled={!editName.trim() || isUpdating}
-                          onPress={handleSaveEdit}
-                          accessibilityLabel="Save"
-                        >
-                          Save
-                        </Button>
-                      </TrailingActionsRow>
-                    </Col>
-                  </Card>
-                ) : (
-                  <Card key={tag.id} variant="compact">
-                    <TrailingActionsRow leading={<Badge color={tag.color}>{tag.name}</Badge>}>
-                      {onStartEdit && tag.canEdit !== false ? (
-                        <Button
-                          ghost
-                          size="sm"
-                          accessibilityLabel={`Edit tag ${tag.name}`}
-                          onPress={() => {
-                            onStartEdit(tag);
-                          }}
-                        >
-                          Edit
-                        </Button>
-                      ) : null}
-                      {tag.canDelete === false ? null : (
-                        <Button
-                          ghost
-                          size="sm"
-                          variant="danger"
-                          accessibilityLabel={`Delete tag ${tag.name}`}
-                          onPress={() => {
-                            handleDelete(tag.id);
-                          }}
-                        >
-                          Delete
-                        </Button>
-                      )}
-                    </TrailingActionsRow>
-                  </Card>
-                ),
-              )}
-            </Col>
+            <Col gap="s">{tags.map(renderTagRow)}</Col>
           )}
         </Col>
       </ScreenContainer>
