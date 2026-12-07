@@ -1,4 +1,3 @@
-/* eslint-disable jsx-no-literals/no-literals -- story demo copy is not shipped UI, so it does not flow through the i18n voice system */
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { VerseText } from "./VerseText.js";
