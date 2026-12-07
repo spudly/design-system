@@ -7,16 +7,24 @@ import { useVoice } from "../../voice/index.js";
 
 /**
  * One ingredient row's view-model: the settled #124 row
- * contract. `key` is the host's stable row identity (its drag
+ * contract, extended in #1081 (eciperay #896 tranche 2).
+ * `key` is the host's stable row identity (its drag
  * containers key on it); quantity and unit cross as text —
  * the host parses numerics and folds nulls to "" on the way
  * in, the same text rule the recipe form's scalar fields use.
+ *
+ * `kind` discriminates the row: `"ingredient"` (default
+ * when absent, so flat lists render exactly as before) or
+ * `"heading"` — a group heading whose text rides in `name`,
+ * exactly like the eciperay model (heading rows: `name` =
+ * heading text, quantity/unit empty).
  */
 export type RecipeIngredientRow = {
   key: string;
   quantity: string;
   unit: string;
   name: string;
+  kind?: "ingredient" | "heading";
 };
 
 export type RecipeIngredientField = "quantity" | "unit" | "name";
@@ -41,7 +49,8 @@ export type RecipeIngredientRowViewProps = {
    */
   dragHandle?: ReactNode;
   /** Field-change intent: the row's key, the field, and the
-   * new text. The host folds it into its form state. */
+   * new text. A heading row reports its text through the
+   * "name" field, keyed exactly like an ingredient row. */
   onFieldChange?: (rowKey: string, field: RecipeIngredientField, value: string) => void;
   /** Remove intent: the row's key. Renders the remove action
    * only when provided. */
@@ -49,12 +58,14 @@ export type RecipeIngredientRowViewProps = {
 };
 
 /**
- * RecipeIngredientRowView (#130, tranche T4): one editable
- * ingredient row as a view — the quantity / unit / name
- * fields, the drag handle (the DS grip by default through
- * the list view, or host-bound), and the remove action,
- * composed from the DS fields so hosts no longer build the
- * row from raw inputs beside their drag containers.
+ * RecipeIngredientRowView (#130, tranche T4; #1081): one
+ * editable ingredient row as a view — for an ingredient row,
+ * the quantity / unit / name fields, the drag handle, and
+ * the remove action; for a heading row, a group-header row:
+ * one name field carrying the heading text, the drag handle,
+ * and the remove action. Composed from the DS fields so
+ * hosts no longer build the row from raw inputs beside
+ * their drag containers.
  *
  * The row is controlled and owns no state: values cross as
  * the #124 view-model, every edit reports the row's key with
@@ -74,6 +85,35 @@ export function RecipeIngredientRowView({
 }: RecipeIngredientRowViewProps) {
   const voice = useVoice();
   const position = index + 1;
+  if (row.kind === "heading") {
+    return (
+      <FieldRow>
+        {dragHandle ?? null}
+        <TextField
+          grow
+          accessibilityLabel={voice.recipeIngredientRowView.headingLabel(position)}
+          placeholder={voice.recipeIngredientRowView.headingPlaceholder}
+          readOnly={onFieldChange === undefined}
+          value={row.name}
+          onChangeText={(value) => {
+            onFieldChange?.(row.key, "name", value);
+          }}
+        />
+        {onRemove ? (
+          <Button
+            variant="danger"
+            size="sm"
+            accessibilityLabel={voice.recipeIngredientRowView.removeHeadingLabel(position)}
+            onPress={() => {
+              onRemove(row.key);
+            }}
+          >
+            {voice.recipeIngredientRowView.removeLabel}
+          </Button>
+        ) : null}
+      </FieldRow>
+    );
+  }
   return (
     <FieldRow>
       {dragHandle ?? null}

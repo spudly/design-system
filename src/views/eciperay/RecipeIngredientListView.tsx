@@ -10,8 +10,6 @@ import {
   type RecipeIngredientRow,
 } from "./RecipeIngredientRowView.js";
 
-
-
 export type RecipeIngredientListViewProps = {
   /** Section label. Defaults to the voice object's recipeIngredientListView label (#539). */
   label?: string;
@@ -26,6 +24,13 @@ export type RecipeIngredientListViewProps = {
    * in the label row, where the hosts put it — only when
    * provided. */
   onAdd?: () => void;
+  /** The add-heading action's label. Defaults to the voice object's recipeIngredientListView add-heading label (#1081). */
+  addHeadingLabel?: string;
+  /** Add-heading intent (#1081): the host appends its own
+   * heading row (kind "heading"). Renders the add-heading
+   * action beside the add action in the label row, only
+   * when provided. */
+  onAddHeading?: () => void;
   /** Field-change intent from a row: its key, the field, and
    * the new text. */
   onFieldChange?: (rowKey: string, field: RecipeIngredientField, value: string) => void;
@@ -53,11 +58,12 @@ export type RecipeIngredientListViewProps = {
 };
 
 /**
- * RecipeIngredientListView (#130, tranche T4): the recipe
- * form's ingredient list chrome as a view — the labeled
- * section, the add action in its label row, the empty state,
- * and the rows (RecipeIngredientRowView) in order — landing
- * the sortable-list build under Stephen's drag boundary as
+ * RecipeIngredientListView (#130, tranche T4; #1081): the
+ * recipe form's ingredient list chrome as a view — the
+ * labeled section, the add and optional add-heading actions
+ * in its label row, the empty state, and the rows
+ * (RecipeIngredientRowView) in order — landing the
+ * sortable-list build under Stephen's drag boundary as
  * revised 2026-11-26 on #878: the DS owns the row views, the
  * list chrome, and the drag-handle visual (DragHandleView,
  * rendered by default), emitting field-change / add / remove
@@ -78,6 +84,8 @@ export function RecipeIngredientListView({
   emptyMessage: emptyMessageProp,
   addLabel: addLabelProp,
   onAdd,
+  addHeadingLabel: addHeadingLabelProp,
+  onAddHeading,
   onFieldChange,
   onRemove,
   renderDragHandle,
@@ -86,21 +94,27 @@ export function RecipeIngredientListView({
   const label = labelProp ?? voice.recipeIngredientListView.label;
   const emptyMessage = emptyMessageProp ?? voice.recipeIngredientListView.emptyMessage;
   const addLabel = addLabelProp ?? voice.recipeIngredientListView.addLabel;
+  const addHeadingLabel = addHeadingLabelProp ?? voice.recipeIngredientListView.addHeadingLabel;
   return (
     <LabeledListSection
       label={label}
       addLabel={addLabel}
       addAccessibilityLabel={voice.recipeIngredientListView.addIngredientLabel}
+      secondaryAddLabel={addHeadingLabel}
+      secondaryAddAccessibilityLabel={voice.recipeIngredientListView.addHeadingAccessibilityLabel}
       emptyMessage={emptyMessage}
       isEmpty={rows.length === 0}
       {...(onAdd ? { onAdd } : {})}
+      {...(onAddHeading ? { onSecondaryAdd: onAddHeading } : {})}
     >
       {rows.map((row, index) => (
         <RecipeIngredientRowView
           key={row.key}
           row={row}
           index={index}
-          dragHandle={renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />}
+          dragHandle={
+            renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />
+          }
           {...(onFieldChange ? { onFieldChange } : {})}
           {...(onRemove ? { onRemove } : {})}
         />
@@ -109,4 +123,4 @@ export function RecipeIngredientListView({
   );
 }
 
-export {type RecipeIngredientField, type RecipeIngredientRow} from "./RecipeIngredientRowView.js";
+export { type RecipeIngredientField, type RecipeIngredientRow } from "./RecipeIngredientRowView.js";

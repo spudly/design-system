@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Col } from "../../widgets/layout/Col.js";
+import { Row } from "../../widgets/layout/Row.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { LabeledGroup } from "../../widgets/form/LabeledGroup.js";
 import { Text } from "../../widgets/data/Text.js";
@@ -16,6 +17,14 @@ export type LabeledListSectionProps = {
   /** Add intent: the host appends its own row. When provided, the
    * add action renders in the label row. */
   onAdd?: () => void;
+  /** Optional second add action in the label row (#1081): the
+   * add-heading intent's label (the caller resolves its default).
+   * Rendered only when `onSecondaryAdd` is provided. */
+  secondaryAddLabel?: string;
+  /** Accessibility label for the secondary add action. */
+  secondaryAddAccessibilityLabel?: string;
+  /** Secondary add intent: the host appends its own heading row. */
+  onSecondaryAdd?: () => void;
   /** Shown when the list is empty. */
   emptyMessage: string;
   /** Whether the list has no rows. */
@@ -32,24 +41,44 @@ export type LabeledListSectionProps = {
  * both list views carried an identical copy of this rendering.
  * Internal helper: not exported from the views barrel and has no
  * story of its own; it is exercised through the list views' stories.
+ * #1081 adds the optional secondary add action (add heading),
+ * rendered beside the primary add action in the same label row.
  */
 export function LabeledListSection({
   label,
   addLabel,
   addAccessibilityLabel,
   onAdd,
+  secondaryAddLabel,
+  secondaryAddAccessibilityLabel,
+  onSecondaryAdd,
   emptyMessage,
   isEmpty,
   children,
 }: LabeledListSectionProps) {
+  const hasActions = Boolean(onAdd) || Boolean(onSecondaryAdd);
   return (
     <LabeledGroup
       label={label}
       action={
-        onAdd ? (
-          <Button ghost size="sm" accessibilityLabel={addAccessibilityLabel} onPress={onAdd}>
-            {addLabel}
-          </Button>
+        hasActions ? (
+          <Row gap="s">
+            {onAdd ? (
+              <Button ghost size="sm" accessibilityLabel={addAccessibilityLabel} onPress={onAdd}>
+                {addLabel}
+              </Button>
+            ) : null}
+            {onSecondaryAdd && secondaryAddLabel ? (
+              <Button
+                ghost
+                size="sm"
+                accessibilityLabel={secondaryAddAccessibilityLabel ?? secondaryAddLabel}
+                onPress={onSecondaryAdd}
+              >
+                {secondaryAddLabel}
+              </Button>
+            ) : null}
+          </Row>
         ) : null
       }
     >

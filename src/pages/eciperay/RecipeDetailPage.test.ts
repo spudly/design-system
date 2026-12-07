@@ -526,7 +526,10 @@ void test("behavior: the hero overlay renders only the personal rating when both
   );
   assert.equal(countStars(html), 5, "only one five-star row renders over the hero");
   assert.ok(html.includes("Your rating"), "the rendered row carries the personal accessible name");
-  assert.ok(!html.includes("Community rating"), "the community row does not render beside a personal rating");
+  assert.ok(
+    !html.includes("Community rating"),
+    "the community row does not render beside a personal rating",
+  );
   assert.ok(!html.includes("No community ratings yet"), "no ratings-card copy renders");
   assert.ok(!html.includes("COMMUNITY RATING"), "no ratings-card heading renders");
 });
@@ -558,8 +561,15 @@ void test("behavior: no personal rating falls back to the community row; neither
       }),
     ),
   );
-  assert.equal(countStars(communityOnly), 5, "the community row renders when there is no personal rating");
-  assert.ok(communityOnly.includes("Community rating"), "the community row carries its accessible name");
+  assert.equal(
+    countStars(communityOnly),
+    5,
+    "the community row renders when there is no personal rating",
+  );
+  assert.ok(
+    communityOnly.includes("Community rating"),
+    "the community row carries its accessible name",
+  );
   const noOverlay = await renderToHtml(
     React.createElement(
       runtime.RecipeDetailPage,
@@ -617,8 +627,14 @@ void test("behavior: comments render only when the recipe has them, in both form
 
 void test("behavior: the built contract carries the #1067 ratings and drops the card contract", () => {
   const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
-  assert.ok(types.includes("onCommunityRatingPress"), "the community press intent is in the contract");
-  assert.ok(types.includes("onPersonalRatingPress"), "the personal press intent is in the contract");
+  assert.ok(
+    types.includes("onCommunityRatingPress"),
+    "the community press intent is in the contract",
+  );
+  assert.ok(
+    types.includes("onPersonalRatingPress"),
+    "the personal press intent is in the contract",
+  );
   assert.ok(!types.includes("onViewerRatingChange"), "the card's rating-change callback is gone");
   assert.ok(!types.includes("RecipeDetailPageViewerRating"), "the card's viewer type is gone");
 });
@@ -959,5 +975,50 @@ void test("behavior: no pending skeleton renders when the image is not pending a
   assert.ok(
     !html.replaceAll(/<style[\s\S]*?<\/style>/g, "").includes("aspect-ratio:"),
     "no aspect-shaped skeleton bone renders in the not-pending, no-image form",
+  );
+});
+
+void test("behavior: sectioned instructions render group headings, continuous numbers skipping headings, and step titles (#1081)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        ingredients: {
+          servings: 4,
+          onServingsChange: () => {
+            /* noop */
+          },
+          scaleValue: "1",
+          onScaleChange: () => {
+            /* noop */
+          },
+          ingredients: [
+            { id: "g1", kind: "heading", label: "For the sauce" },
+            { id: "i1", label: "1 cup heavy cream" },
+          ],
+        },
+        instructions: {
+          instructions: [
+            { id: "h1", stepNumber: 1, kind: "heading", body: "For the crust" },
+            { id: "s1", stepNumber: 2, title: "Mix the dough", body: "Whisk the flour and salt." },
+            { id: "s2", stepNumber: 3, body: "Chill the dough." },
+            { id: "h2", stepNumber: 4, kind: "heading", body: "For the filling" },
+            { id: "s3", stepNumber: 5, body: "Fill and bake until golden." },
+          ],
+        },
+      }),
+    ),
+  );
+  assert.ok(html.includes("For the crust"), "the first section heading renders");
+  assert.ok(html.includes("For the filling"), "the second section heading renders");
+  assert.ok(html.includes("For the sauce"), "the ingredient group heading renders");
+  assert.ok(html.includes("Mix the dough"), "the step title renders");
+  assert.ok(html.includes(">1<!-- -->."), "the first step number renders");
+  assert.ok(html.includes(">3<!-- -->."), "numbering is continuous across sections");
+  assert.ok(!html.includes(">4<!-- -->."), "headings never consume a step number");
+  assert.ok(
+    !html.includes(">5<!-- -->."),
+    "display numbering counts step rows only, not storage slots",
   );
 });

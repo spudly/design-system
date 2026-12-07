@@ -33,14 +33,24 @@ import { StepNavControls } from "../shared/StepNavControls.js";
  * prop, prev / next / done as bare callbacks; the screen keeps
  * the index and its clamping. Differences from the meal page,
  * both inherited from the recipe view this ports:
- * - The step label reads the step's own number ("Step 2 of
- *   5"): one recipe's steps never restart numbering, so there
- *   is no combined-sequence position to reconcile (the meal
- *   page's eciperay#324 concern does not arise).
+ * - The step label reads the step's position among step
+ *   rows ("Step 2 of 5"): one recipe's steps never restart
+ *   numbering, so there is no combined-sequence position to
+ *   reconcile (the meal page's eciperay#324 concern does not
+ *   arise). For flat recipes this equals the step's own
+ *   stepNumber; with heading rows (#1081) it counts step
+ *   rows only, so headings never consume a number.
  * - The scaled-ingredients panel renders between the step
  *   label and the body through StepOverlay's accessory slot:
  *   heading and lines cross pre-composed (the host scales and
  *   formats), rendered by ScaledIngredientsView.
+ * - Recipe sections (#1081, eciperay #896 tranche 2):
+ *   `steps` may carry heading rows (kind "heading", text in
+ *   `body`). Headings are never a stoppable step and never
+ *   count in progress: `stepIndex` indexes step rows only.
+ *   The current section's heading renders as a banner on
+ *   ALL steps of the section, and a step's `title` renders
+ *   as its step title.
  * - Per-step ingredients (#919): a step may carry its own
  *   panel, which wins over the page-level panel for that
  *   step — an explicit null on a step hides the panel for
@@ -91,9 +101,27 @@ import { StepNavControls } from "../shared/StepNavControls.js";
  */
 
 export type CookingModePageStep = {
-  /** The step's number within the recipe (1-based). */
+  /** The step's number within the recipe (1-based). For a
+   * heading row this is its slot in the raw list — it is
+   * never displayed and never counted (#1081). */
   stepNumber: number;
   body: string;
+  /** Row kind (#1081, eciperay #896 tranche 2): "step"
+   * (default when absent) or "heading" — a section heading
+   * row whose text rides in `body`. A heading is NEVER a
+   * stoppable step: it does not count in step progress, and
+   * `stepIndex` never points at one (it indexes step rows
+   * only). Its heading becomes the section banner shown on
+   * every following step until the next heading. */
+  kind?: "step" | "heading";
+  /** A step's optional title (#1081 — HowToStep.name):
+   * rendered as the step title above its body. */
+  title?: string | null;
+  /** Explicit section heading for this step (#1081): an
+   * alternative to carrying heading rows in `steps` — when
+   * present it wins over the section derived from heading
+   * rows. Rendered as the section banner on this step. */
+  sectionTitle?: string | null;
   /** This step's own scaled-ingredients panel (#919): when
    * the field is present on the active step it wins over
    * the page-level `ingredients` panel — pass a panel to
@@ -198,7 +226,6 @@ export function CookingModePage(props: CookingModePageProps) {
     );
   }
 
-
   // The cook-log form branch resolves before the step guard
   // (#871): the hosts open the form from Done on any step, so
   // its presence replaces the step view independent of the
@@ -229,10 +256,27 @@ export function CookingModePage(props: CookingModePageProps) {
     );
   }
 
-  const current = stepIndex >= 0 ? steps.at(stepIndex) : undefined;
-  if (current === undefined) {
+  // Sectioned steps (#1081): heading rows are not stoppable
+  // steps. `stepIndex` indexes STEP rows only, step progress
+  // counts step rows only, and each step's section is the
+  // last heading row before it (or its explicit
+  // `sectionTitle`, which wins) — shown as a banner on ALL
+  // steps of the section (Stephen's answer on eciperay #896,
+  // 2026-12-06), not just the section's first step.
+  const stepEntries: { step: CookingModePageStep; sectionTitle: string | null }[] = [];
+  let currentSection: string | null = null;
+  for (const entry of steps) {
+    if (entry.kind === "heading") {
+      currentSection = entry.body;
+    } else {
+      stepEntries.push({ step: entry, sectionTitle: entry.sectionTitle ?? currentSection });
+    }
+  }
+  const currentEntry = stepIndex >= 0 ? stepEntries.at(stepIndex) : undefined;
+  if (currentEntry === undefined) {
     return null;
   }
+  const current = currentEntry.step;
 
   // Per-step ingredients (#919): the active step's own
   // panel wins when the field is present — an explicit
@@ -245,17 +289,22 @@ export function CookingModePage(props: CookingModePageProps) {
       <SwipeShellView onResponderGrant={onResponderGrant} onResponderRelease={onResponderRelease}>
         <StepOverlay
           title={recipeTitle}
-          stepLabel={`Step ${current.stepNumber} of ${steps.length}`}
+          stepLabel={`Step ${stepIndex + 1} of ${stepEntries.length}`}
           body={current.body}
+          sectionLabel={currentEntry.sectionTitle}
+          stepTitle={current.title ?? null}
           onDone={onDone}
           accessory={
             activeIngredients ? (
-              <ScaledIngredientsView heading={activeIngredients.heading} lines={activeIngredients.lines} />
+              <ScaledIngredientsView
+                heading={activeIngredients.heading}
+                lines={activeIngredients.lines}
+              />
             ) : undefined
           }
         >
           <StepNavControls
-            count={steps.length}
+            count={stepEntries.length}
             activeIndex={stepIndex}
             onPrev={onPrev}
             onNext={onNext}

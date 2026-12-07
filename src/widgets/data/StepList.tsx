@@ -25,6 +25,9 @@ type StepListStep = {
    * supplied, falling back to the step's 1-based position.
    */
   number?: number;
+  /** The step's optional title (#1081 — HowToStep.name): in
+   * the numeral presentation, a strong line above the body. */
+  title?: string | null;
 };
 
 export type StepListProps = {
@@ -122,9 +125,17 @@ function NumeralStep(props: StepItemProps) {
         >
           {step.number ?? index + 1}.
         </Text>
-        <Text flex={1} fontSize={tokens.typography.fontSize.md}>
-          {step.body}
-        </Text>
+        <Col grow shrink gap="xs">
+          {step.title ? (
+            <Text
+              fontSize={tokens.typography.fontSize.md}
+              fontWeight={tokens.typography.fontWeight.semibold}
+            >
+              {step.title}
+            </Text>
+          ) : null}
+          <Text fontSize={tokens.typography.fontSize.md}>{step.body}</Text>
+        </Col>
       </Row>
       <Spacer y="m" />
     </Col>
@@ -203,7 +214,12 @@ export function StepList({ steps, presentation = "eyebrow", loading = false }: S
   return (
     <>
       {steps.map((step, i) => {
-        const itemProps = { step, index: i, isActive: i === activeIndex, onActivate: setActiveIndex };
+        const itemProps = {
+          step,
+          index: i,
+          isActive: i === activeIndex,
+          onActivate: setActiveIndex,
+        };
         return presentation === "numeral" ? (
           <NumeralStep key={step.id} {...itemProps} />
         ) : (

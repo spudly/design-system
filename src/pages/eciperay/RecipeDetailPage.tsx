@@ -481,7 +481,13 @@ export type RecipeDetailPageOverviewProps = {
 
 export type RecipeDetailPageIngredient = {
   id: string;
-  /** The full scaled line, app-formatted ("1 1/2 lb chicken"). */
+  /** Row kind (#1081, eciperay #896 tranche 2): "ingredient"
+   * (default when absent) or "heading" — an ingredient group
+   * heading whose text rides in `label`; it renders as a
+   * group heading in the list, never as a markable row. */
+  kind?: "ingredient" | "heading";
+  /** The full scaled line, app-formatted ("1 1/2 lb chicken").
+   * For a heading row, the heading text. */
   label: string;
   isOptional?: boolean;
   /** Marked missing by the viewer: the row's checkbox checks
@@ -518,6 +524,17 @@ export type RecipeDetailPageInstruction = {
   id: string;
   stepNumber: number;
   body: string;
+  /** Row kind (#1081, eciperay #896 tranche 2): "step"
+   * (default when absent) or "heading" — a section heading
+   * whose text rides in `body`. Headings render above each
+   * run of steps and NEVER consume a step number: display
+   * numbering counts step rows only and is continuous
+   * across sections. */
+  kind?: "step" | "heading";
+  /** A step's optional title (#1081 — HowToStep.name):
+   * renders as the step's title above its body, composing
+   * into its StepList label. */
+  title?: string | null;
 };
 
 export type RecipeDetailPageInstructionsProps = {
@@ -799,7 +816,6 @@ const COOK_LOG_EMPTY_MESSAGE =
 const MISSING_INGREDIENTS_HINT =
   "Tap an ingredient to mark it missing and see substitutions below.";
 
-
 // Error copy, verbatim from the web surface's error cards.
 const NOT_FOUND_TITLE = "Recipe not found";
 const NOT_FOUND_MESSAGE = "This recipe may be private or no longer available.";
@@ -906,7 +922,11 @@ function HeroRatingsOverlay({ ratings }: { ratings: RecipeDetailPageRatings }) {
   const hasPersonal = personalRating !== null && personalRating !== undefined && personalRating > 0;
   const hasCommunity =
     communityRating !== null && communityRating !== undefined && communityRating > 0;
-  const shownRating = hasPersonal ? personalRating : hasCommunity ? communityRating : personalRating;
+  const shownRating = hasPersonal
+    ? personalRating
+    : hasCommunity
+      ? communityRating
+      : personalRating;
   const shownSize: RatingStarsSize = hasPersonal || !hasCommunity ? "lg" : "sm";
   const onPress = onPersonalRatingPress ?? onCommunityRatingPress;
   const label = hasPersonal
@@ -1132,12 +1152,19 @@ function ScaleSelector({ view }: { view: RecipeDetailPageIngredientsProps }) {
   const factor = Number(view.scaleValue);
   const isPreset = PRESET_SCALE_FACTORS.some((preset) => Math.abs(factor - preset) < 0.0001);
   const [restingFactor, setRestingFactor] = useState(3);
-  if (!isPreset && Number.isFinite(factor) && factor > 0 && Math.abs(factor - restingFactor) > 0.0001) {
+  if (
+    !isPreset &&
+    Number.isFinite(factor) &&
+    factor > 0 &&
+    Math.abs(factor - restingFactor) > 0.0001
+  ) {
     setRestingFactor(factor);
   }
   const dynamicFactor = isPreset ? restingFactor : factor;
   const baseServings =
-    Number.isFinite(factor) && factor > 0 ? Math.max(1, Math.round(view.servings / factor)) : view.servings;
+    Number.isFinite(factor) && factor > 0
+      ? Math.max(1, Math.round(view.servings / factor))
+      : view.servings;
   return (
     <Col gap="xs">
       <Row middle gap="s">
@@ -1405,21 +1432,27 @@ function IngredientsSection({
   return (
     <Col gap="l">
       <Col>
-        {view.ingredients.map((ingredient) => (
-          <MarkableRow
-            key={ingredient.id}
-            label={ingredient.label}
-            isMarked={ingredient.isMissing ?? false}
-            {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
-            {...(view.onIngredientPress
-              ? {
-                  onPress: () => {
-                    view.onIngredientPress?.(ingredient.id);
-                  },
-                }
-              : {})}
-          />
-        ))}
+        {view.ingredients.map((ingredient) =>
+          ingredient.kind === "heading" ? (
+            <Text key={ingredient.id} variant="strong">
+              {ingredient.label}
+            </Text>
+          ) : (
+            <MarkableRow
+              key={ingredient.id}
+              label={ingredient.label}
+              isMarked={ingredient.isMissing ?? false}
+              {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
+              {...(view.onIngredientPress
+                ? {
+                    onPress: () => {
+                      view.onIngredientPress?.(ingredient.id);
+                    },
+                  }
+                : {})}
+            />
+          ),
+        )}
       </Col>
       {hasMissing ? <Text variant="hint">{MISSING_INGREDIENTS_HINT}</Text> : null}
       {withSubstitutions ? <SubstitutionsBlock view={view} /> : null}
@@ -1446,16 +1479,50 @@ function IngredientsSection({
  */
 function InstructionsSection({ instructions }: { instructions: RecipeDetailPageInstruction[] }) {
   const sorted = [...instructions].sort((a, b) => a.stepNumber - b.stepNumber);
+  // Grouped instructions (#1081): heading rows render as a
+  // section heading above each run of steps. Display
+  // numbering counts STEP rows only — a heading never
+  // consumes a number — and is continuous across sections
+  // (Stephen's answers on eciperay #896, 2026-12-06), so the
+  // host-supplied stepNumber (a storage slot that headings
+  // also occupy) is NOT the display number; the counter here
+  // is. A step's title composes into its StepList label and
+  // rides as the step's title.
+  const groups: {
+    heading: RecipeDetailPageInstruction | null;
+    steps: RecipeDetailPageInstruction[];
+  }[] = [];
+  for (const entry of sorted) {
+    if (entry.kind === "heading") {
+      groups.push({ heading: entry, steps: [] });
+    } else {
+      if (groups.length === 0) groups.push({ heading: null, steps: [] });
+      groups.at(-1)?.steps.push(entry);
+    }
+  }
+  let stepCounter = 0;
   return (
-    <StepList
-      presentation="numeral"
-      steps={sorted.map((step) => ({
-        id: step.id,
-        label: `Step ${step.stepNumber}`,
-        body: step.body,
-        number: step.stepNumber,
-      }))}
-    />
+    <Col gap="l">
+      {groups.map((group) => {
+        const steps = group.steps.map((step) => {
+          stepCounter += 1;
+          const displayNumber = stepCounter;
+          return {
+            id: step.id,
+            label: step.title ? `Step ${displayNumber}: ${step.title}` : `Step ${displayNumber}`,
+            body: step.body,
+            number: displayNumber,
+            title: step.title ?? null,
+          };
+        });
+        return (
+          <Col key={group.heading?.id ?? "ungrouped"} gap="s">
+            {group.heading ? <Text variant="strong">{group.heading.body}</Text> : null}
+            {steps.length > 0 ? <StepList presentation="numeral" steps={steps} /> : null}
+          </Col>
+        );
+      })}
+    </Col>
   );
 }
 
@@ -1491,7 +1558,9 @@ function VersionHistoryRows({
     <>
       {sorted.map((version) => {
         const detail = version.changeSummary ?? version.dateLabel ?? null;
-        const label = detail ? `v${version.versionNumber} — ${detail}` : `v${version.versionNumber}`;
+        const label = detail
+          ? `v${version.versionNumber} — ${detail}`
+          : `v${version.versionNumber}`;
         return (
           <Col key={version.id} gap="s">
             <Text variant="body">{label}</Text>
@@ -1544,7 +1613,9 @@ function HistoryPanel({
             loading
             {...(history.onDeleteCookLogPress
               ? {
-                  onDeletePress: () => { /* noop */ },
+                  onDeletePress: () => {
+                    /* noop */
+                  },
                   deleteAccessibilityLabel: `Delete cook log ${index + 1}`,
                 }
               : {})}
@@ -1580,13 +1651,14 @@ function HistoryPanel({
     <Col gap="l" p="l">
       <SectionHeading>History</SectionHeading>
       {versionHistory ? <VersionHistoryRows versionHistory={versionHistory} /> : null}
-      {form ?? (history.onLogCookPress ? (
-        <ButtonRow>
-          <Button variant="primary" size="sm" onPress={history.onLogCookPress}>
-            Log a cook
-          </Button>
-        </ButtonRow>
-      ) : null)}
+      {form ??
+        (history.onLogCookPress ? (
+          <ButtonRow>
+            <Button variant="primary" size="sm" onPress={history.onLogCookPress}>
+              Log a cook
+            </Button>
+          </ButtonRow>
+        ) : null)}
       {history.cookLogs.length === 0 ? (
         <Text variant="hint">{COOK_LOG_EMPTY_MESSAGE}</Text>
       ) : (
@@ -1850,9 +1922,7 @@ export function RecipeDetailPage(props: RecipeDetailPageProps) {
       {props.cookLogDeleteConfirmation ? (
         <ConfirmActionView {...props.cookLogDeleteConfirmation} />
       ) : null}
-      {props.restoreConfirmation ? (
-        <ConfirmActionView {...props.restoreConfirmation} />
-      ) : null}
+      {props.restoreConfirmation ? <ConfirmActionView {...props.restoreConfirmation} /> : null}
       {props.nutritionNotice ? <ConfirmActionView {...props.nutritionNotice} /> : null}
     </BigFooterShell>
   );

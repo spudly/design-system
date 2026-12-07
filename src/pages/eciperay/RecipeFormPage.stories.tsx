@@ -12,7 +12,9 @@ import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.
 
 import { RecipeFormPage, type RecipeFormPageProps } from "./RecipeFormPage.js";
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 /**
  * Stories for the real RecipeFormPage component (#124) — the
@@ -52,11 +54,36 @@ const instructionRows: RecipeInstructionRow[] = [
   { key: "simmer", body: "Pour in the cream and simmer gently until the sauce thickens." },
 ];
 
+const sectionedIngredientRows: RecipeIngredientRow[] = [
+  { key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" },
+  { key: "sauce-h", kind: "heading", quantity: "", unit: "", name: "For the sauce" },
+  { key: "cream", quantity: "1", unit: "cup", name: "Heavy cream" },
+  { key: "garlic", quantity: "4", unit: "", name: "Garlic cloves" },
+];
+
+const sectionedInstructionRows: RecipeInstructionRow[] = [
+  { key: "prep-h", kind: "heading", body: "Prep" },
+  {
+    key: "sear",
+    title: "Sear the chicken",
+    body: "Season the chicken and sear in a large skillet until golden.",
+  },
+  { key: "sauce-h", kind: "heading", body: "For the sauce" },
+  { key: "simmer", body: "Pour in the cream and simmer gently until the sauce thickens." },
+];
+
 /** The drag-handle stand-in the harness binds into each row:
  * in the apps this node is the drag container's activator. */
 function dragHandle(label: string, grip: ReactNode) {
   return (
-    <Button variant="secondary" size="sm" accessibilityLabel={label} onPress={() => { /* noop */ }}>
+    <Button
+      variant="secondary"
+      size="sm"
+      accessibilityLabel={label}
+      onPress={() => {
+        /* noop */
+      }}
+    >
       {grip}
     </Button>
   );
@@ -80,8 +107,9 @@ type FormOverrides = Partial<
 function FormHarness({
   submitLabel,
   empty = false,
+  sectioned = false,
   ...overrides
-}: { submitLabel: string; empty?: boolean } & FormOverrides) {
+}: { submitLabel: string; empty?: boolean; sectioned?: boolean } & FormOverrides) {
   const fixture = recipeFormFixture;
   const [title, setTitle] = useState(empty ? "" : fixture.title);
   const [description, setDescription] = useState(empty ? "" : fixture.description);
@@ -92,14 +120,14 @@ function FormHarness({
   const [tagIds, setTagIds] = useState<string[]>(empty ? [] : fixture.tagIds);
   const [imageUri, setImageUri] = useState<string | null>(empty ? null : storyImageWide);
   const [ingredients, setIngredients] = useState<RecipeIngredientRow[]>(
-    empty ? [] : ingredientRows,
+    empty ? [] : sectioned ? sectionedIngredientRows : ingredientRows,
   );
   // Monotonic key counters for added rows: deriving a key from the
   // current row count would reuse a removed row's key on a later add.
   const addedIngredientCount = useRef(0);
   const addedInstructionCount = useRef(0);
   const [instructions, setInstructions] = useState<RecipeInstructionRow[]>(
-    empty ? [] : instructionRows,
+    empty ? [] : sectioned ? sectionedInstructionRows : instructionRows,
   );
   return (
     <RecipeFormPage
@@ -152,12 +180,28 @@ function FormHarness({
             },
           ]);
         },
-        renderDragHandle: (_row, index, grip) => dragHandle(`Reorder ingredient ${index + 1}`, grip),
+        onAddHeading: () => {
+          setIngredients((prev) => [
+            ...prev,
+            {
+              key: `added-heading-${(addedIngredientCount.current += 1)}`,
+              kind: "heading" as const,
+              quantity: "",
+              unit: "",
+              name: "",
+            },
+          ]);
+        },
+        renderDragHandle: (_row, index, grip) =>
+          dragHandle(`Reorder ingredient ${index + 1}`, grip),
       }}
       instructions={{
         rows: instructions,
         onBodyChange: (key, value) => {
           setInstructions((prev) => prev.map((r) => (r.key === key ? { ...r, body: value } : r)));
+        },
+        onTitleChange: (key, value) => {
+          setInstructions((prev) => prev.map((r) => (r.key === key ? { ...r, title: value } : r)));
         },
         onRemove: (key) => {
           setInstructions((prev) => prev.filter((r) => r.key !== key));
@@ -166,6 +210,16 @@ function FormHarness({
           setInstructions((prev) => [
             ...prev,
             { key: `added-${(addedInstructionCount.current += 1)}`, body: "" },
+          ]);
+        },
+        onAddHeading: () => {
+          setInstructions((prev) => [
+            ...prev,
+            {
+              key: `added-heading-${(addedInstructionCount.current += 1)}`,
+              kind: "heading" as const,
+              body: "",
+            },
           ]);
         },
         renderDragHandle: (_row, index, grip) => dragHandle(`Reorder step ${index + 1}`, grip),
@@ -248,6 +302,16 @@ export const LoadingOverlay: Story = {
       >
         <FormHarness submitLabel="Create Recipe" loadingTags />
       </View>
+    </View>
+  ),
+};
+
+/** Sectioned form (#1081): heading rows in both lists, a step
+ * title field, and the add-heading actions beside add. */
+export const Sectioned: Story = {
+  render: () => (
+    <View width={430} height={844}>
+      <FormHarness submitLabel="Create Recipe" sectioned />
     </View>
   ),
 };

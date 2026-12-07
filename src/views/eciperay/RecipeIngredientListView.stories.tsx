@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
+import { StoryFrame } from "../shared/storyFrame.js";
+
 import { hostDragHandleProps, recipeListStories, useListStoryRows } from "./recipeListStory.js";
 import {
   RecipeIngredientListView,
@@ -43,6 +45,13 @@ function Harness({
       }}
       onRemove={onRemove}
       onAdd={onAdd((key) => ({ key, quantity: "", unit: "", name: "" }))}
+      onAddHeading={onAdd((key) => ({
+        key,
+        kind: "heading" as const,
+        quantity: "",
+        unit: "",
+        name: "",
+      }))}
       {...(hostDragHandle ? hostDragHandleProps((index) => `Reorder ingredient ${index + 1}`) : {})}
     />
   );

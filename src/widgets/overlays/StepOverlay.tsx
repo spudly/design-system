@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- single cohesive overlay component (step state and render in one definition); splitting it would scatter one component across files (#902 T4) */
 import { useContext, useEffect, useRef, useState } from "react";
-import type { ReactNode, Ref  } from "react";
+import type { ReactNode, Ref } from "react";
 import { ScrollView, isWeb } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
@@ -42,6 +42,14 @@ export type StepOverlayProps = {
   /** The step's body text, rendered at reading size. Required
    * in step mode; omitted in panel mode (see `panel`). */
   body?: string;
+  /** Optional section banner (#1081): the current section's
+   * heading, rendered as a distinct banner line above the step
+   * label in step mode. CookingModePage supplies it on EVERY
+   * step of a section, not just the section's first step. */
+  sectionLabel?: string | null;
+  /** Optional step title (#1081 — HowToStep.name): rendered as
+   * a strong heading above the body in step mode. */
+  stepTitle?: string | null;
   /** The Done pill's label ("Done"). */
   doneLabel?: string;
   /** The Done pill's callback: leaving the steps. The pill
@@ -172,9 +180,11 @@ function activeShellNode(
 }
 
 function shellTabbables(node: HTMLElement): HTMLElement[] {
-  return [...node.querySelectorAll<HTMLElement>(
+  return [
+    ...node.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
-    )].filter(
+    ),
+  ].filter(
     (element) =>
       element.tabIndex >= 0 &&
       (element.offsetParent !== null || element === document.activeElement),
@@ -196,9 +206,9 @@ function foreignModalCoversShell(node: HTMLElement, active: HTMLElement | null):
       : null;
   return Boolean(
     foreignModal &&
-      !foreignModal.contains(node) &&
-      !node.contains(foreignModal) &&
-      !registeredModalRoots().has(foreignModal),
+    !foreignModal.contains(node) &&
+    !node.contains(foreignModal) &&
+    !registeredModalRoots().has(foreignModal),
   );
 }
 
@@ -231,6 +241,8 @@ export function StepOverlay({
   title,
   stepLabel,
   body,
+  sectionLabel,
+  stepTitle,
   doneLabel,
   onDone,
   panel,
@@ -396,8 +408,8 @@ export function StepOverlay({
         backgroundColor={tokens.colors.gray.gray10}
         tabIndex={-1}
         onKeyDown={handleShellKeyDown}
-        {...(dialogRoleProps)}
-        {...(platformAccessibilityProps({ accessibilityLabel: title }))}
+        {...dialogRoleProps}
+        {...platformAccessibilityProps({ accessibilityLabel: title })}
       >
         <ScrollView
           flex={1}
@@ -432,6 +444,20 @@ export function StepOverlay({
                 </>
               ) : (
                 <>
+                  {sectionLabel ? (
+                    <>
+                      <Spacer y="s" />
+                      <Col>
+                        <Text
+                          fontSize={tokens.typography.fontSize.md}
+                          fontWeight={tokens.typography.fontWeight.semibold}
+                          color="$surface"
+                        >
+                          {sectionLabel}
+                        </Text>
+                      </Col>
+                    </>
+                  ) : null}
                   <Spacer y="s" />
                   <Col>
                     <Text
@@ -452,6 +478,18 @@ export function StepOverlay({
                     </>
                   ) : null}
                   <Col style={{ paddingBlockEnd: 32 }}>
+                    {stepTitle ? (
+                      <>
+                        <Text
+                          fontSize={tokens.typography.fontSize.xl}
+                          fontWeight={tokens.typography.fontWeight.semibold}
+                          color="$surface"
+                        >
+                          {stepTitle}
+                        </Text>
+                        <Spacer y="s" />
+                      </>
+                    ) : null}
                     <Text fontSize={tokens.typography.fontSize["2xl"]} color="$surface">
                       {body}
                     </Text>

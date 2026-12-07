@@ -14,13 +14,22 @@ const meta: Meta<typeof RecipeInstructionRowView> = {
 export default meta;
 type Story = StoryObj<typeof RecipeInstructionRowView>;
 
-const noop = () => { /* noop */ };
+const noop = () => {
+  /* noop */
+};
 
 /** The host-bound drag handle stand-in: in the apps this node
  * is the drag container's activator (dnd-kit / DraggableFlatList). */
 function DragHandle() {
   return (
-    <Button variant="secondary" size="sm" accessibilityLabel="Reorder step 1" onPress={() => { /* noop */ }}>
+    <Button
+      variant="secondary"
+      size="sm"
+      accessibilityLabel="Reorder step 1"
+      onPress={() => {
+        /* noop */
+      }}
+    >
       Drag
     </Button>
   );
@@ -65,6 +74,43 @@ export const Empty: Story = {
         index={2}
         dragHandle={<DragHandle />}
         onBodyChange={noop}
+        onRemove={noop}
+      />
+    </StoryFrame>
+  ),
+};
+
+/** A heading row (#1081): the section-header form — heading
+ * text field, drag handle, remove — with no step number. */
+export const HeadingRow: Story = {
+  render: () => (
+    <StoryFrame variant="panel">
+      <RecipeInstructionRowView
+        row={{ key: "crust", kind: "heading", body: "For the crust" }}
+        index={0}
+        dragHandle={<DragHandle />}
+        onBodyChange={noop}
+        onRemove={noop}
+      />
+    </StoryFrame>
+  ),
+};
+
+/** A step with a title (#1081): the title field renders above
+ * the body, and the step keeps its number. */
+export const StepWithTitle: Story = {
+  render: () => (
+    <StoryFrame variant="panel">
+      <RecipeInstructionRowView
+        row={{
+          key: "sear",
+          kind: "step",
+          title: "Sear the chicken",
+          body: "Sear in a hot skillet until golden on both sides.",
+        }}
+        index={0}
+        onBodyChange={noop}
+        onTitleChange={noop}
         onRemove={noop}
       />
     </StoryFrame>
