@@ -11,7 +11,7 @@ run_when:
   - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
   - "src/widgets/content/MessageCard.tsx, its stories, RecipeDetailPage's notFound and unavailable states, or a changeset naming MessageCard."
   - "src/widgets/layout/ScrollShell.tsx, its stories, RecipeDetailPage's guest mode, or a changeset naming ScrollShell."
-  - "src/widgets/data/RatingsCard.tsx, its stories, RecipeDetailPage's engagement blocks, or a changeset naming RatingsCard."
+  - "src/widgets/form/RatingStars.tsx, its stories, RecipeDetailPage's hero ratings overlay, or a changeset naming RatingStars."
 ---
 
 # RecipeDetailPage — manual test steps
@@ -57,9 +57,33 @@ VersionsHistoryReadOnly.
 6. SharingAndComments: the Sharing card renders in the overview
    after the lifecycle section (visibility radio group with the
    Unlisted option selected, share-link row with Rotate and Copy
-   buttons), and the Comments card renders under the ratings
-   card — two comments (the stale one carrying its warning
-   marker) over an empty composer with a disabled Post button.
+   buttons), and the Comments card renders in the details stack —
+   two comments (the stale one carrying its warning marker) and
+   NO composer (#1067: comments render only when the recipe has
+   them, and writing one happens in the host's log-a-cook flow).
+7. Ratings overlay (#1067): ONE bare star row sits INSIDE the
+   hero image's top-right corner, close to the corner and fully
+   contained with clear space from the top and right edges —
+   the personal row (4 stars, dark-outlined so it reads over
+   the photo); the community average (4.6) renders only when
+   there is no personal rating. No pane and no text; there is
+   no ratings card anywhere in the scroll. Pressing the row
+   opens the cook-log form (the story's host wiring).
+8. Servings badge + sheet (#1067): the Ingredients heading carries
+   a "4 servings" badge (the pressable Badge form) at its right
+   and NO in-flow stepper or
+   scale row renders anywhere. Pressing the badge opens the
+   "Servings & scale" bottom sheet: Feather circled −/+ icons
+   around an editable servings input — bold, with no background
+   or border (type 84 and commit — the
+   ingredient quantities update), and the scale row below:
+   ½×/1×/2× presets, a dynamic button (resting at 3×, selected
+   whenever the factor is not exactly a preset — set servings
+   to 32 on the 4-serving recipe and it shows "4×" selected),
+   and a circled + button that increments servings by the base
+   amount (the dynamic button then shows "5×"). There is no
+   Custom option and no Done button: tapping the scrimmed
+   overlay dismisses the sheet and returns focus to the badge.
 
 **Run when:** `src/pages/eciperay/RecipeDetailPage.tsx`, its stories, or a
 changeset naming RecipeDetailPage.
@@ -71,16 +95,17 @@ CommentsAsData, SignedOutMinimal, SignedOutIngredients,
 NotFound, Unavailable.
 
 1. One scroll, no tab bar: overview, Ingredients, Instructions,
-   and the engagement block (ratings card above the comments
-   section) are all reachable by scrolling the SignedOut story —
-   nothing is hidden behind a tab.
+   and the comments section (when the recipe has comments) are
+   all reachable by scrolling the SignedOut story — nothing is
+   hidden behind a tab.
 2. No CTA card anywhere (#974): neither SignedOut nor
    SignedInNonOwner shows a sign-up / save-a-copy / get-the-app
    card — the guest composition is overview, Ingredients,
-   Instructions, tags, ratings, comments, and the cooking-tip
-   lines last. The ratings card shows the community rating
-   only — no "Your rating" star input — when signed out;
-   SignedInNonOwner shows the star input.
+   Instructions, tags, comments, and the cooking-tip lines
+   last. The hero carries the ratings overlay (#1067): one
+   row only — the small community row when signed out (no
+   personal rating) and the viewer's 4 stars in
+   SignedInNonOwner. There is no ratings card.
 3. NotFound shows the card "Recipe not found" / "This recipe may
    be private or no longer available.", centered horizontally
    and vertically on the surface; Unavailable shows "Recipe
@@ -97,20 +122,22 @@ NotFound, Unavailable.
    and the substitutions panel shows below the list. Tapping
    the row clears the missing mark (the dim and the panel
    disappear); tapping it again restores them. The servings
-   stepper and the Scale preset buttons fit the story width
-   without wrapping the Scale row; the selected scale is
-   primary-filled, and the Custom button turns into a number
-   input when pressed; entering a value does not apply it
-   immediately — press Enter or move focus outside the selector,
-   and only then it shows the applied value selected (e.g.
-   "4×").
+   badge at the Ingredients heading opens the "Servings & scale"
+   bottom sheet (#1067): the Feather circled −/+ icons and the
+   bold, backgroundless, borderless editable servings input, and the Scale row below —
+   the selected scale is primary-filled; the dynamic button
+   shows the current factor (a precomposed fraction glyph when
+   one exists, else a nearest-tenth decimal, "~"-prefixed when
+   inexact) and is selected whenever the factor is not exactly
+   ½×, 1×, or 2×; the circled + button increments servings by
+   the base amount.
 6. Instructions: steps render as flat numeral rows (an orange
    numeral and period beside the body — the #721 presentation,
    no card highlight), in step-number order.
 7. CommentsAsData: the comments section renders from the
-   `comments` data prop under the ratings card — a Comments
-   card listing the two fixture comments, with no composer
-   (signed out, the host passes no `onPost`).
+   `comments` data prop — a Comments card listing the two
+   fixture comments, with no composer (#1067). A recipe with
+   no comments renders no comments section at all.
 
 **Run when:** `src/pages/eciperay/RecipeDetailPage.tsx` in its
 guest mode, its guest stories, the recipe panels the guest mode
@@ -191,23 +218,21 @@ Open in `Widgets/ScrollShell`: Default.
 **Run when:** `src/widgets/layout/ScrollShell.tsx`, its stories,
 RecipeDetailPage's guest mode, or a changeset naming ScrollShell.
 
-## RatingsCard
+## RatingStars
 
-Open in `Widgets/RatingsCard`: Default, Stale, No Ratings Yet.
+Open in `Widgets/Form/RatingStars`: Rated, Unrated, Pressable.
 
-1. Default: the community average shows ("4.6 (9)"); "Your
-   rating" shows the viewer's stars — pressing the currently
-   selected star clears the rating, and pressing another star
-   changes it.
-2. Stale: the stale-ratings hint shows under the community
-   average and under "Your rating". No Ratings Yet shows "No
-   community ratings yet" with no "Your rating" block.
-   RecipeDetailPage's SignedOut story also exercises the
-   signed-out form.
+1. Rated shows four filled stars then one gray for the 4 rating.
+   RecipeDetailPage's hero overlay (#1067) composes ONE row:
+   the personal rating at the large step when present, the
+   community average at the small step otherwise, collapsing
+   to a single large gray star when neither exists; the hero
+   row's stars carry the dark outline so they read over the
+   photo.
 
-**Run when:** `src/widgets/data/RatingsCard.tsx`, its stories,
-RecipeDetailPage's engagement blocks, or a changeset naming
-RatingsCard.
+**Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
+RecipeDetailPage's hero ratings overlay, or a changeset naming
+RatingStars.
 
 ## RecipeOverviewPanel
 

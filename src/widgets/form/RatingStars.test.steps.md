@@ -24,6 +24,15 @@ item in the pressable form renders a single gray star button.
 2. Unrated shows five gray stars in the display form.
 3. Pressable is a keyboard focus stop that activates on
    Enter/Space without navigating.
+4. The `size` steps render the same rows at three glyph sizes:
+   `sm` and `lg` flank the default `md` reading size (the
+   recipe hero's small community row over its large personal
+   row, #1067); the pressable form's single unrated star takes
+   the row's size too.
+5. With `collapseWhenUnrated`, the display form's unrated value
+   also renders the single gray star at the row's size (the
+   hero's personal row); without it, step 2's five gray stars
+   stand.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
 the pages that compose RatingStars (RecipesPage and HomePage through recipeRow), or a

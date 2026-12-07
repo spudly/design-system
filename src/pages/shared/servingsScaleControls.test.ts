@@ -25,11 +25,12 @@
  *    non-preset value renders the Custom slot showing the
  *    formatted applied value (the page's formatCustomValue
  *    appends the multiplier sign).
- * 4. Both recipe panels use both controls on the same handlers:
- *    the owner form's details panel and the guest form's shared
- *    ingredients panel render the inline Servings stepper and
- *    the Scale selector with the DS-owned preset set
- *    (½× / 1× / 2× / 3× plus Custom).
+ * 4. Both recipe forms use both controls on the same handlers:
+ *    since #1067 the controls live in the "Servings & scale"
+ *    bottom sheet both forms open from the servings pill at the
+ *    Ingredients heading (the DS-owned preset set is unchanged:
+ *    ½× / 1× / 2× / 3× plus Custom) — the page flow itself
+ *    renders only the pill, never the stepper or the selector.
  *
  * Converted from source scans to runtime checks in #981: the
  * controls and both page forms are SSR-rendered from the built
@@ -158,24 +159,18 @@ void test("a non-preset scale renders the Custom slot showing the formatted appl
   assert.ok(html.includes("4×"), "the selected custom button shows the applied value (e.g. 4×)");
 });
 
-void test("the owner form renders the inline editable Servings stepper and the Scale selector", async () => {
+void test("the owner form renders only the servings pill in flow — the controls live in the sheet (#1067)", async () => {
   const runtime = await loadRuntime();
   const html = await renderElement(runtime.RecipeDetailPage, ownerProps());
-  assert.ok(html.includes("Servings"), "the servings stepper renders in the details panel");
-  assert.ok(html.includes("Decrease Servings"), "the stepper's buttons are named from its label");
-  assert.ok(html.includes("<input"), "the page's servings stepper is directly editable");
-  assert.ok(html.includes("Scale"), "the scale selector renders beside its label");
-  for (const label of ["½×", "1×", "2×", "3×", "Custom"]) {
-    assert.ok(html.includes(label), `the page's scale preset set includes ${label}`);
-  }
+  assert.ok(html.includes("4 servings"), "the pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the page flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the page flow");
 });
 
-void test("the guest form renders the same controls through the shared ingredients panel", async () => {
+void test("the guest form renders the same pill and no in-flow controls (#1067)", async () => {
   const runtime = await loadRuntime();
   const html = await renderElement(runtime.RecipeDetailPage, recipeDetailGuestProps());
-  assert.ok(html.includes("Servings"), "the guest servings stepper renders");
-  assert.ok(html.includes("Scale"), "the guest scale selector renders");
-  for (const label of ["½×", "1×", "2×", "3×", "Custom"]) {
-    assert.ok(html.includes(label), `the guest scale preset set includes ${label}`);
-  }
+  assert.ok(html.includes("4 servings"), "the guest pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the guest flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the guest flow");
 });

@@ -8,16 +8,15 @@
  * control presented as non-interactive.
  *
  * The #119 tranche rebuilds (#308, #314) deleted both page-local
- * copies: the pages now render the shared RatingsCard, whose
- * adapter (fixed for the same defect class in #316 / PR #325)
- * passes readOnly={onChange === undefined} and
- * disabled={isPending} to StarRatingInput, so the semantics
- * reach the star controls themselves. The card- and input-level
- * behavior is pinned in RatingsCard.test.ts and
- * StarRatingInput.test.ts (including the SSR pins: no focusable
- * controls when read-only, unfocusable + announced disabled +
- * dimmed exactly once while pending). These pins hold the page
- * surface so the defect cannot return page-locally.
+ * copies in favor of the shared RatingsCard. #1067 then removed
+ * the rating INPUT from the page altogether: the hero overlay's
+ * personal row is a RatingStars press target (one button for
+ * the whole row, keyboard-operable by that component's own
+ * contract) that asks the host to open log-a-cook — there is no
+ * star input on the page for the #330 defect class to return
+ * through. These pins hold the page surface: no page-local
+ * input, no direct StarRatingInput, no pointerEvents wrapper,
+ * and the overlay's two host press intents in the contract.
  *
  * Source scans (comments stripped first, like the other contract
  * tests here, so prose cannot satisfy or trip the patterns).
@@ -44,14 +43,10 @@ for (const [name, rel] of pages) {
     assert.ok(!code.includes("pointerEvents"), "no pointerEvents wrapper fakes non-interactivity");
   });
 
-  void test(`${name} routes the viewer rating through the shared RatingsCard (#330)`, () => {
-    // RatingsCard's adapter owns the readOnly/disabled semantics
-    // (pinned in RatingsCard.test.ts); the page only threads its
-    // view-model and change handler through.
-    assert.match(
-      code,
-      /<RatingsCard ratings=\{ratings\} onViewerRatingChange=\{onViewerRatingChange\} \/>/,
-    );
-    assert.match(code, /onViewerRatingChange\?: \(stars: number \| null\) => void;/);
+  void test(`${name} routes ratings through the hero overlay's press intents (#1067)`, () => {
+    assert.ok(code.includes("HeroRatingsOverlay"), "the page renders its hero ratings overlay");
+    assert.match(code, /onCommunityRatingPress\?: \(\) => void;/);
+    assert.match(code, /onPersonalRatingPress\?: \(\) => void;/);
+    assert.ok(!code.includes("onViewerRatingChange"), "the ratings-card change handler is gone");
   });
 }

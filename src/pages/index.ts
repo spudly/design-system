@@ -37,8 +37,6 @@ export {
   type RecipeDetailPageTag,
   type RecipeDetailPageLifecycle,
   type RecipeDetailPageRatings,
-  type RecipeDetailPageCommunityRating,
-  type RecipeDetailPageViewerRating,
   type RecipeDetailPageOverviewProps,
   type RecipeDetailPageAttribution,
   type RecipeDetailPageWarnings,
