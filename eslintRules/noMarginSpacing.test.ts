@@ -193,7 +193,7 @@ void test("the rule only applies where the config scopes it (components and page
   }
 });
 
-void test("eslint.config.ts wires the rule at error for components and pages, off for stories", async () => {
+void test("eslint.config.ts wires the rule at error for components and pages, including stories (#1036)", async () => {
   const jiti = createJiti(import.meta.url);
   const config = await jiti.import<Linter.Config[]>(join(repoRoot, "eslint.config.ts"));
   const componentsBlock = config.find(
@@ -212,13 +212,16 @@ void test("eslint.config.ts wires the rule at error for components and pages, of
   assert.ok(pagesBlock, "a config block must target src/pages/**/*.tsx");
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
   assert.equal(pagesBlock.rules!["design-system/no-margin-spacing"], "error");
+  // #1036 removed the stories exemptions: story files match the
+  // parent globs above (src/pages/**/*.tsx, src/widgets/**/*.tsx),
+  // so they inherit "error"; no block may turn the rule off for them.
   for (const storiesGlob of ["src/pages/**/*.stories.tsx", "src/widgets/**/*.stories.tsx"]) {
-    const storiesBlock = config.find(
-      (block) => block.files?.includes(storiesGlob) && block.rules,
+    const offBlock = config.find(
+      (block) =>
+        block.files?.includes(storiesGlob) &&
+        block.rules?.["design-system/no-margin-spacing"] === "off",
     );
-    assert.ok(storiesBlock, `a config block must target ${storiesGlob}`);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- assert.ok above guarantees this config block and its rules exist
-    assert.equal(storiesBlock.rules!["design-system/no-margin-spacing"], "off");
+    assert.equal(offBlock, undefined, `no config block may exempt ${storiesGlob} from the rule`);
   }
 });
 
