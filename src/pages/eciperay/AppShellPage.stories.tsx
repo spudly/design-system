@@ -64,6 +64,17 @@ const eciperayNav: AppShellPageNavItem[] = [
 
 const labelOnlyNav: AppShellPageNavItem[] = eciperayNav.map(({ kind: _kind, ...item }) => item);
 
+const signOutActions: NonNullable<AppShellPageProps["actions"]> = [
+  {
+    id: "sign-out",
+    label: "Sign out",
+    icon: "signOut" as const,
+    onPress: () => {
+      /* noop */
+    },
+  },
+];
+
 /**
  * Shared shell rendering for the stories (#979 tranche 2):
  * every story renders the same brand/nav/footer chrome; only
@@ -272,6 +283,56 @@ function ContextualHeaderDemo() {
 }
 
 export const ContextualHeader: Story = { render: () => <ContextualHeaderDemo /> };
+
+/**
+ * The contextual header with the standard header data also
+ * supplied (#1069): the host supplies both, unconditionally,
+ * and the DS decides which header renders by viewport — at
+ * desktop web width the standard brand/nav/actions header
+ * renders and the slim bar does not.
+ */
+function ContextualHeaderWithStandardDemo() {
+  const [isFavorite, setIsFavorite] = useState(false);
+  return (
+    <AppShellPage
+      brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
+      navItems={eciperayNav}
+      navLabel="Eciperay sections"
+      activeItemId="recipes"
+      actions={signOutActions}
+      contextualHeader={{
+        title: "Recipe",
+        back: { href: "/recipes" },
+        share: {
+          onPress: () => {
+            /* noop */
+          },
+        },
+        favorite: {
+          isFavorite,
+          onPress: () => {
+            setIsFavorite((value) => !value);
+          },
+        },
+      }}
+      footer={eciperayFooterFixture}
+    >
+      <RecipesContent />
+    </AppShellPage>
+  );
+}
+
+/** Contextual + standard data at desktop web width (#1069): the standard header renders. */
+export const ContextualHeaderDesktopWeb: Story = {
+  parameters: { dsViewport: "desktop" },
+  render: () => <ContextualHeaderWithStandardDemo />,
+};
+
+/** Contextual + standard data below the desktop breakpoint (#1069): the slim bar renders. */
+export const ContextualHeaderMobileWeb: Story = {
+  parameters: { dsViewport: "phone" },
+  render: () => <ContextualHeaderWithStandardDemo />,
+};
 
 /** The contextual header with the favorite already on (host state in). */
 export const ContextualHeaderFavorited: Story = {

@@ -159,11 +159,12 @@ export type AppShellPageProps = {
    */
   /**
    * The brand wordmark. Required for the standard header;
-   * omit it when `contextualHeader` selects the slim bar (the
-   * slim bar carries no brand).
+   * omit it only when `contextualHeader` is the page's sole
+   * header (with no brand supplied, the slim bar renders at
+   * every width — there is no standard header to switch to).
    */
   brand?: { label: string; href: string; mark?: BrandMarkName };
-  /** The routed nav items as data, in display order. Omit for the slim bar. */
+  /** The routed nav items as data, in display order. */
   navItems?: AppShellPageNavItem[];
   /** The nav list's accessible name (e.g. "Eciperay sections"). */
   navLabel?: string;
@@ -175,13 +176,18 @@ export type AppShellPageProps = {
   /**
    * The contextual header (#974): when supplied, the shell
    * renders the slim contextual bar (back link + page title +
-   * optional icon-only share / favorite actions) INSTEAD of
-   * the standard top bar — no brand wordmark, nav, search, or
-   * text actions render, whatever else is passed. For
-   * immersive / detail routes whose content must lead the
-   * first screen (recipe detail adopts it now). The favorite's
-   * state crosses as host data, wired through the header's
-   * `favorite` member.
+   * optional icon-only share / favorite actions) on native and
+   * on web below the desktop breakpoint, and the STANDARD top
+   * bar (brand, nav, search, actions) on web at desktop width
+   * (#1069 — the switch is the DS's viewport decision, never
+   * the host's: hosts supply this prop and their standard
+   * header data unconditionally and write no viewport code).
+   * For immersive / detail routes whose content must lead the
+   * first screen on small screens (recipe detail adopts it
+   * now). The favorite's state crosses as host data, wired
+   * through the header's `favorite` member. Omit the standard
+   * header data (brand above all) and the slim bar renders at
+   * every width, as before #1069.
    */
   contextualHeader?: AppShellPageContextualHeader | null;
   /**
@@ -304,7 +310,21 @@ export function AppShellPage({
       <ScreenContainer>
         {installBanner ? <InstallBannerView {...installBanner} pinning="flow" /> : null}
         {contextualHeader ? (
-          <ContextualTopBar header={contextualHeader} />
+          <ContextualTopBar
+            header={contextualHeader}
+            standard={
+              brand === undefined
+                ? null
+                : {
+                    brand,
+                    navItems: navItems ?? [],
+                    activeItemId: activeItemId ?? null,
+                    ...(navLabel === undefined ? null : { navLabel }),
+                    ...(search === undefined ? null : { search }),
+                    ...(actions === undefined ? null : { actions }),
+                  }
+            }
+          />
         ) : brand === undefined ? null : (
           <AppTopBar
             brand={brand}

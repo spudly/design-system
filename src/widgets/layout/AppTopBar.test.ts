@@ -184,3 +184,23 @@ void test("stories demonstrate the compact widths Stephen reviewed at 869px and 
 void test("the stories' profile item carries an avatar name for its Avatar link (#1066 review round 2)", () => {
   assert.match(stories, /avatarName: "Stephen Sorensen"/);
 });
+
+void test("the contextual bar renders the standard header on web at desktop width (#1069)", () => {
+  assert.match(topBar, /CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT = 640/);
+  assert.match(
+    topBar,
+    /const showStandard =\s+isWeb &&\s+standard !== undefined &&\s+standard !== null &&\s+!\(barWidth > 0 && barWidth <= CONTEXTUAL_HEADER_DESKTOP_BREAKPOINT\);/,
+  );
+  assert.match(topBar, /<AppTopBar \{\.\.\.standard\} \/>/);
+});
+
+void test("the contextual bar measures its own laid-out width, so native and narrow web keep the slim bar (#1069)", () => {
+  // The switch reads the bar's own onLayout width (the #1066
+  // precedent), never the window: isWeb false (native) makes
+  // showStandard false at any width, and a measured web width
+  // at or below the breakpoint does the same.
+  assert.match(
+    topBar,
+    /<Col\s+onLayout=\{\(event\) => \{\s+setBarWidth\(event\.nativeEvent\.layout\.width\);/,
+  );
+});
