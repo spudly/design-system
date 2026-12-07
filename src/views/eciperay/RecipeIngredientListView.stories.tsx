@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { StoryFrame } from "../shared/storyFrame.js";
-
 import { hostDragHandleProps, recipeListStories, useListStoryRows } from "./recipeListStory.js";
 import {
   RecipeIngredientListView,

@@ -11,6 +11,8 @@ import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 import { Text } from "./Text.js";
 
+const { fontSize, fontWeight } = tokens.typography;
+
 type StepListStep = {
   /** Stable key for the step. */
   id: string;
@@ -104,9 +106,7 @@ function stepPressableProps({ index, isActive, onActivate }: StepItemProps) {
       accessibilityRole: "button" as const,
       accessibilityState: { selected: isActive },
     }),
-    onPress: () => {
-      onActivate(index);
-    },
+    onPress: () => onActivate(index),
     tabIndex: 0,
     onKeyDown: handleKeyDown,
     cursor: "web:pointer" as const,
@@ -118,23 +118,16 @@ function NumeralStep(props: StepItemProps) {
   return (
     <Col {...stepPressableProps(props)}>
       <Row gap="m" top>
-        <Text
-          fontSize={tokens.typography.fontSize["2xl"]}
-          fontWeight={tokens.typography.fontWeight.bold}
-          color="$primary"
-        >
+        <Text fontSize={fontSize["2xl"]} fontWeight={fontWeight.bold} color="$primary">
           {step.number ?? index + 1}.
         </Text>
         <Col grow shrink gap="xs">
           {step.title ? (
-            <Text
-              fontSize={tokens.typography.fontSize.md}
-              fontWeight={tokens.typography.fontWeight.semibold}
-            >
+            <Text fontSize={fontSize.md} fontWeight={fontWeight.semibold}>
               {step.title}
             </Text>
           ) : null}
-          <Text fontSize={tokens.typography.fontSize.md}>{step.body}</Text>
+          <Text fontSize={fontSize.md}>{step.body}</Text>
         </Col>
       </Row>
       <Spacer y="m" />
@@ -144,6 +137,8 @@ function NumeralStep(props: StepItemProps) {
 
 function EyebrowStep(props: StepItemProps) {
   const { step, isActive } = props;
+  const labelColor = isActive ? "$primary" : "$textMuted";
+  const bodyProps = isActive ? { color: "$primaryEmphasis" as const } : {};
   return (
     <Col {...stepPressableProps(props)}>
       <Col>
@@ -155,19 +150,12 @@ function EyebrowStep(props: StepItemProps) {
           backgroundColor={isActive ? "$primarySubtle" : "$surface"}
         >
           <Col>
-            <Text
-              fontSize={tokens.typography.fontSize.xs}
-              fontWeight={tokens.typography.fontWeight.semibold}
-              color={isActive ? "$primary" : "$textMuted"}
-            >
+            <Text fontSize={fontSize.xs} fontWeight={fontWeight.semibold} color={labelColor}>
               {step.label}
             </Text>
             <Spacer y="xs" />
           </Col>
-          <Text
-            fontSize={tokens.typography.fontSize.md}
-            {...(isActive ? { color: "$primaryEmphasis" as const } : {})}
-          >
+          <Text fontSize={fontSize.md} {...bodyProps}>
             {step.body}
           </Text>
         </Col>
