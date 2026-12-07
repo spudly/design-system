@@ -24,21 +24,21 @@ export type PositionedOverlayProps = {
  * Col form's inset did not hold in the rendered page (the
  * hero star rows rendered flush to — and past — the image's
  * right edge on PR #1071, Stephen's review 2026-12-05). The
- * inset is spacing step 3 (12px) from both edges: deep
- * enough that every overlay row sits fully inside the
- * surface with clear space from the top/right sides, and
- * close enough to the corner to read as corner-anchored
- * (Stephen's PR #1071 review, 2026-12-06: step 8's 32px
- * floated the stars too far from the corner). The overlay
- * content renders as a sibling above the surface, never
- * inside it.
+ * inset is spacing step 1 (4px) from both edges: the
+ * smallest step on the scale, so the overlay sits tight
+ * to the corner and reads as anchored to it rather than
+ * floating in the surface (Stephen's PR #1071 review,
+ * 2026-12-06: step 8's 32px floated the stars too far
+ * from the corner; #1086: step 3's 12px still sat too
+ * far in). The overlay content renders as a sibling
+ * above the surface, never inside it.
  */
 export function PositionedOverlay({ children, overlay }: PositionedOverlayProps) {
   return (
     <Col position="relative">
       {children}
       {overlay ? (
-        <View position="absolute" top={tokens.spacing[3]} right={tokens.spacing[3]}>
+        <View position="absolute" top={tokens.spacing[1]} right={tokens.spacing[1]}>
           {overlay}
         </View>
       ) : null}
