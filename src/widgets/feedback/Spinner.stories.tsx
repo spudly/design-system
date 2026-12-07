@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack } from "tamagui";
+
+import { Row } from "../layout/Row.js";
 
 import { Spinner } from "./Spinner.js";
 
@@ -43,12 +44,12 @@ export const DeterminateLarge: Story = {
  * growing clockwise from the top, and the full ring at 100. */
 export const DeterminateStates: Story = {
   render: () => (
-    <XStack gap={16} alignItems="center">
+    <Row gap="l" middle>
       <Spinner value={0} label="Progress 0 percent" />
       <Spinner value={25} label="Progress 25 percent" />
       <Spinner value={50} label="Progress 50 percent" />
       <Spinner value={75} label="Progress 75 percent" />
       <Spinner value={100} label="Progress 100 percent" />
-    </XStack>
+    </Row>
   ),
 };

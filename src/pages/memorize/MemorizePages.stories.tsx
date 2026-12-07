@@ -1,7 +1,6 @@
 /* eslint-disable test-colocation/exact-base-name -- aggregate page-collection story (#44, docs/storybooks.md): composed overview demos spanning every Memorize page, so no single sibling page module is its subject; each page additionally has its own colocated stories, and this file's VR snapshots are named from it */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { BlankWord } from "../../widgets/data/BlankWord.js";
 import { Button } from "../../widgets/actions/Button.js";
@@ -14,11 +13,12 @@ import { MetadataBadge } from "../../widgets/data/MetadataBadge.js";
 import { StepDots } from "../../widgets/data/StepDots.js";
 import { Text } from "../../widgets/data/Text.js";
 import { VerseText } from "../../widgets/data/VerseText.js";
-import { tokens } from "../../tokens/index.js";
 import { PageFrame } from "../../widgets/layout/PageFrame.js";
 import { passageFixture } from "../shared/fixtures/passageFixture.js";
 import { progressFixtures } from "../shared/fixtures/progressFixtures.js";
 import { verseListFixtures } from "../shared/fixtures/verseListFixtures.js";
+import { Row } from "../../widgets/layout/Row.js";
+import { Col } from "../../widgets/layout/Col.js";
 
 /**
  * Full-page demo stories for Memorize's core screens (#44), composed
@@ -46,22 +46,22 @@ function HomeVerseSearchDemo() {
         onChangeText={setQuery}
       />
       <SectionCard title="Continue">
-        <YStack gap={tokens.spacing[2]}>
+        <Col gap="s">
           <Text variant="subheading">{passageFixture.reference}</Text>
           <Text variant="verse">{passageFixture.text}</Text>
           <Button>Resume session</Button>
-        </YStack>
+        </Col>
       </SectionCard>
-      <YStack gap={tokens.spacing[3]}>
+      <Col gap="m">
         {verseListFixtures.map((verse) => (
           <Card key={verse.reference}>
-            <YStack gap={tokens.spacing[1]}>
+            <Col gap="xs">
               <Text variant="subheading">{verse.reference}</Text>
               <Text variant="hint">{verse.hint}</Text>
-            </YStack>
+            </Col>
           </Card>
         ))}
-      </YStack>
+      </Col>
     </PageFrame>
   );
 }
@@ -101,10 +101,10 @@ function MemorizationSessionDemo() {
   return (
     <PageFrame>
       <Text variant="heading">{passageFixture.reference}</Text>
-      <XStack justifyContent="space-between" alignItems="center">
+      <Row between middle>
         <Text variant="hint">Session progress</Text>
         <StepDots count={3} activeIndex={1} label="Round 2 of 3" />
-      </XStack>
+      </Row>
       <ProgressBar value={40} accessibilityLabel="Memorization session progress" />
       <Text variant="verse">
         The LORD is my shepherd; I shall not{" "}
@@ -145,26 +145,26 @@ export const Progress: Story = {
   render: () => (
     <PageFrame>
       <Text variant="heading">Progress</Text>
-      <XStack gap={tokens.spacing[3]} flexWrap="wrap">
+      <Row gap="m" wrap>
         {progressFixtures.stats.map((stat) => (
           <MetadataBadge key={stat.label} parts={[`${stat.value} ${stat.label}`, stat.sublabel]} />
         ))}
-      </XStack>
+      </Row>
       <SectionCard title="Passages in progress">
-        <YStack gap={tokens.spacing[4]}>
+        <Col gap="l">
           {progressFixtures.passages.map((passage) => (
-            <YStack key={passage.reference} gap={tokens.spacing[2]}>
-              <XStack justifyContent="space-between" alignItems="center">
+            <Col key={passage.reference} gap="s">
+              <Row between middle>
                 <Text variant="body">{passage.reference}</Text>
                 <Text variant="hint">{passage.percent}%</Text>
-              </XStack>
+              </Row>
               <ProgressBar
                 value={passage.percent}
                 accessibilityLabel={`${passage.reference} progress`}
               />
-            </YStack>
+            </Col>
           ))}
-        </YStack>
+        </Col>
       </SectionCard>
     </PageFrame>
   ),

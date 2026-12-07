@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { EqualColumns } from "./EqualColumns.js";
 import { LabeledField } from "./LabeledField.js";
@@ -15,7 +16,7 @@ type Story = StoryObj<typeof EqualColumns>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <EqualColumns>
         <LabeledField label="Servings">
           <TextField
@@ -42,6 +43,6 @@ export const Default: Story = {
           />
         </LabeledField>
       </EqualColumns>
-    </YStack>
+    </Col>
   ),
 };

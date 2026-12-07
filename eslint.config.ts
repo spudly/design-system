@@ -194,30 +194,6 @@ export default [
     plugins: { "design-system": designSystem },
     rules: { "design-system/no-source-reads-in-tests": "error" },
   },
-  {
-    // Stories are Storybook scaffolding, not shipped page components:
-    // they frame pages in demo viewports and spread fixture objects
-    // onto them, which the page rule forbids for pages themselves.
-    // The margin rule is off for the same reason: stories lay out
-    // demo content, they are not shipped components or pages.
-    files: ["src/pages/**/*.stories.tsx", "src/views/**/*.stories.tsx"],
-    rules: {
-      "design-system/no-page-styling": "off",
-      "design-system/no-margin-spacing": "off",
-      "design-system/no-direct-stacks": "off",
-    },
-  },
-  {
-    files: [
-      "src/widgets/**/*.stories.tsx",
-      "src/views/**/*.stories.tsx",
-      "src/icons/**/*.stories.tsx",
-    ],
-    rules: {
-      "design-system/no-margin-spacing": "off",
-      "design-system/no-direct-stacks": "off",
-    },
-  },
   // Story files are excluded from jsx-no-literals by file pattern
   // (Stephen, 2026-12-07): the rule exists to force shipped UI copy
   // through internationalization, and story copy is demo content,

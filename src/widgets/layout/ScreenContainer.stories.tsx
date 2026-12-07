@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 
 import { ScreenContainer } from "./ScreenContainer.js";
 import { Card } from "./Card.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof ScreenContainer> = {
   title: "Widgets/Layout & Structure/ScreenContainer",
@@ -44,7 +44,7 @@ export const Scrollable: Story = {
     // collapses to content height. The content must actually overflow the
     // 400px frame for the story to demonstrate scrolling: 14 cards at
     // ~58px each plus the heading and 16px gaps total ~1100px.
-    <YStack height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
+    <Col height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
       <ScreenContainer {...args}>
         <Text variant="heading">My verses</Text>
         {verses.map((verse) => (
@@ -53,7 +53,7 @@ export const Scrollable: Story = {
           </Card>
         ))}
       </ScreenContainer>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -68,18 +68,18 @@ export const NotScrollable: Story = {
 
 export const Padded: Story = {
   render: (args) => (
-    <YStack height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
+    <Col height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
       <ScreenContainer {...args} variant="padded">
         <Text variant="heading">Creamy Tuscan Garlic Chicken</Text>
         <Text variant="hint">Wider horizontal padding and a larger top offset.</Text>
       </ScreenContainer>
-    </YStack>
+    </Col>
   ),
 };
 
 export const List: Story = {
   render: (args) => (
-    <YStack height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
+    <Col height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
       <ScreenContainer {...args} variant="list">
         <Text variant="body">Flush shell — the list manages its own padding.</Text>
         <Card>
@@ -89,17 +89,17 @@ export const List: Story = {
           <Text variant="body">Row two</Text>
         </Card>
       </ScreenContainer>
-    </YStack>
+    </Col>
   ),
 };
 
 export const Auth: Story = {
   render: (args) => (
-    <YStack height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
+    <Col height={400} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
       <ScreenContainer {...args} variant="auth">
         <Text variant="heading">Welcome back</Text>
         <Text variant="hint">Surface shell with the large auth top offset.</Text>
       </ScreenContainer>
-    </YStack>
+    </Col>
   ),
 };

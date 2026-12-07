@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { Text } from "./Text.js";
 
@@ -79,7 +80,7 @@ export const Verse: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <YStack gap={8}>
+    <Col gap="s">
       <Text variant="heading">Heading</Text>
       <Text variant="title">Title</Text>
       <Text variant="formTitle">Form title</Text>
@@ -91,6 +92,6 @@ export const AllVariants: Story = {
       <Text variant="error">Error text</Text>
       <Text variant="success">Success text</Text>
       <Text variant="verse">Verse text</Text>
-    </YStack>
+    </Col>
   ),
 };

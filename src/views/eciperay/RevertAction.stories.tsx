@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../../widgets/data/Text.js";
+import { Col } from "../../widgets/layout/Col.js";
 
 import { RevertAction } from "./RevertAction.js";
 
@@ -17,7 +17,7 @@ type Story = StoryObj<typeof RevertAction>;
 function RevertDemo() {
   const [count, setCount] = useState(0);
   return (
-    <YStack maxWidth={430} gap={8}>
+    <Col maxWidth={430} gap="s">
       <RevertAction
         label="Chicken, plain"
         onPress={() => {
@@ -25,7 +25,7 @@ function RevertDemo() {
         }}
       />
       <Text variant="hint">{`Reverted ${count} times`}</Text>
-    </YStack>
+    </Col>
   );
 }
 

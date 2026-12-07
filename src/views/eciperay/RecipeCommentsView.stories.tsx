@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { RecipeCommentsView } from "./RecipeCommentsView.js";
 
@@ -81,37 +81,30 @@ export const Loading: Story = {
 function LoadingOverlayStory() {
   return (
     <StoryFrame variant="panel">
-      <YStack position="relative">
-        <RecipeCommentsView
-          comments={comments}
-          staleHintLabel="Based on an older version"
-          draft=""
-          onDraftChange={() => { /* noop */ }}
-          onPost={() => { /* noop */ }}
-          onStartEdit={() => { /* noop */ }}
-          onDeleteComment={() => { /* noop */ }}
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <RecipeCommentsView
-            comments={comments}
-            loading
-            staleHintLabel="Based on an older version"
-            draft=""
-            onDraftChange={() => { /* noop */ }}
-            onPost={() => { /* noop */ }}
-            onStartEdit={() => { /* noop */ }}
-            onDeleteComment={() => { /* noop */ }}
-          />
-        </YStack>
-      </YStack>
+                      comments={comments}
+                      loading
+                      staleHintLabel="Based on an older version"
+                      draft=""
+                      onDraftChange={() => { /* noop */ }}
+                      onPost={() => { /* noop */ }}
+                      onStartEdit={() => { /* noop */ }}
+                      onDeleteComment={() => { /* noop */ }}
+                    />
+        }
+      >
+        <RecipeCommentsView
+                  comments={comments}
+                  staleHintLabel="Based on an older version"
+                  draft=""
+                  onDraftChange={() => { /* noop */ }}
+                  onPost={() => { /* noop */ }}
+                  onStartEdit={() => { /* noop */ }}
+                  onDeleteComment={() => { /* noop */ }}
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   );
 }

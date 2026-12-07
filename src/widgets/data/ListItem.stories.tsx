@@ -1,9 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { ListItem } from "./ListItem.js";
 import { Text } from "./Text.js";
+import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
 const meta: Meta<typeof ListItem> = {
   title: "Widgets/Data Display/ListItem",
@@ -21,7 +23,7 @@ type Story = StoryObj<typeof ListItem>;
 function PrefixedDemo() {
   const [presses, setPresses] = useState(0);
   return (
-    <YStack maxWidth={430} gap="$2">
+    <Col maxWidth={430} gap="s">
       <ListItem
         prefix="Meal · "
         title="Taco Tuesday"
@@ -29,7 +31,7 @@ function PrefixedDemo() {
         onPress={() => { setPresses((count) => count + 1); }}
       />
       <Text>Row presses: {presses}</Text>
-    </YStack>
+    </Col>
   );
 }
 
@@ -37,9 +39,9 @@ export const Prefixed: Story = { render: () => <PrefixedDemo /> };
 
 export const Plain: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <ListItem {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     title: "Garlic cream chicken",
@@ -49,9 +51,9 @@ export const Plain: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <ListItem {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     prefix: "Recipe · ",
@@ -65,9 +67,9 @@ export const Disabled: Story = {
 
 export const Loading: Story = {
   render: (args) => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <ListItem {...args} />
-    </YStack>
+    </Col>
   ),
   args: {
     prefix: "Meal · ",
@@ -81,30 +83,24 @@ export const Loading: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <ListItem
-        prefix="Meal · "
-        title="Taco Tuesday"
-        subtitle="Serves 4 · 2,150 cal"
-        onPress={() => { /* noop */ }}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <ListItem
-          prefix="Meal · "
-          title="Taco Tuesday"
-          subtitle="Serves 4 · 2,150 cal"
-          onPress={() => { /* noop */ }}
-          loading
-        />
-      </YStack>
-    </YStack>
+                  prefix="Meal · "
+                  title="Taco Tuesday"
+                  subtitle="Serves 4 · 2,150 cal"
+                  onPress={() => { /* noop */ }}
+                  loading
+                />
+      }
+    >
+      <ListItem
+              prefix="Meal · "
+              title="Taco Tuesday"
+              subtitle="Serves 4 · 2,150 cal"
+              onPress={() => { /* noop */ }}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

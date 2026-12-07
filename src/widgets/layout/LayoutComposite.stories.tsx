@@ -1,7 +1,6 @@
 /* eslint-disable test-colocation/exact-base-name -- composite story (#711 pattern): the layout widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 import { Spinner } from "../feedback/Spinner.js";
@@ -38,7 +37,7 @@ type Story = StoryObj;
  * surface where the two primitives must read identically. */
 function RowColMatrixStory() {
   return (
-    <YStack maxWidth={480} gap={20}>
+    <Col maxWidth={480} gap="xl">
       <Row gap="s">
         <Text>Gap S</Text>
         <Text>Second</Text>
@@ -82,7 +81,7 @@ function RowColMatrixStory() {
         <Text>Padded column block one</Text>
         <Text>Padded column block two</Text>
       </Col>
-    </YStack>
+    </Col>
   );
 }
 
@@ -95,7 +94,7 @@ export const RowColMatrix: Story = {
  * card treatment compares directly against its siblings. */
 function StacksAndCardsStory() {
   return (
-    <YStack maxWidth={480} gap={24}>
+    <Col maxWidth={480} gap="xl">
       <Col gap="m">
         <Text variant="subheading">Col gap m stretch</Text>
         <Text>First block of content.</Text>
@@ -141,16 +140,16 @@ function StacksAndCardsStory() {
         </Card>
       </Col>
       <Row gap="m">
-        <YStack flex={1}>
+        <Col grow>
           <CardRow
             title="Weeknight favorites"
             subtitle="4 entries · 12,400 cal"
             onPress={() => { /* noop */ }}
           />
-        </YStack>
-        <YStack flex={1}>
+        </Col>
+        <Col grow>
           <CardRow title="Slow Sundays" subtitle="3 entries · 9,850 cal" onPress={() => { /* noop */ }} />
-        </YStack>
+        </Col>
       </Row>
       <CardGrid>
         <Card>
@@ -166,7 +165,7 @@ function StacksAndCardsStory() {
           <Text color="$textMuted">Third grid cell.</Text>
         </Card>
       </CardGrid>
-    </YStack>
+    </Col>
   );
 }
 
@@ -179,7 +178,7 @@ export const StacksAndCards: Story = {
  * block beneath — the layout primitives composed as a page. */
 function ScreenShellStory() {
   return (
-    <YStack maxWidth={640} gap={20}>
+    <Col maxWidth={640} gap="xl">
       <AppTopBar
         brand={{ label: "Eciperay", href: "/", mark: "eciperay" }}
         navItems={[
@@ -191,7 +190,7 @@ function ScreenShellStory() {
         navLabel="Eciperay sections"
         activeItemId="recipes"
       />
-      <YStack height={300} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
+      <Col height={300} borderWidth={1} borderColor="#ccc" borderStyle="dashed">
         <ScreenContainer>
           <Text variant="heading">My recipes</Text>
           {[
@@ -207,13 +206,13 @@ function ScreenShellStory() {
             </Card>
           ))}
         </ScreenContainer>
-      </YStack>
-      <YStack height={160} borderWidth={1} borderColor="$borderColor">
+      </Col>
+      <Col height={160} borderWidth={1} borderColor="$borderColor">
         <Center fill>
           <Spinner label="Loading" />
         </Center>
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   );
 }
 

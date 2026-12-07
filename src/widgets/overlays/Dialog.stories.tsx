@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Dialog } from "./Dialog.js";
 
@@ -23,7 +23,7 @@ type Story = StoryObj<typeof Dialog>;
 function DialogDemo() {
   const [open, setOpen] = useState(false);
   return (
-    <YStack>
+    <Col>
       <Button onPress={() => { setOpen(true); }}>Delete recipe</Button>
       <Dialog
         open={open}
@@ -45,7 +45,7 @@ function DialogDemo() {
           “Creamy Tuscan Garlic Chicken” will be removed from your library.
         </Text>
       </Dialog>
-    </YStack>
+    </Col>
   );
 }
 
@@ -56,12 +56,12 @@ export const WithoutActions: Story = {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- Storybook mounts a story's render function as a component, so hooks here run under component rules; the rule cannot recognize anonymous render functions
     const [open, setOpen] = useState(false);
     return (
-      <YStack>
+      <Col>
         <Button onPress={() => { setOpen(true); }}>About</Button>
         <Dialog open={open} onOpenChange={setOpen} title="About this app">
           <Text variant="body">Version 1.0.0</Text>
         </Dialog>
-      </YStack>
+      </Col>
     );
   },
 };
@@ -77,7 +77,7 @@ function NestedDialogsDemo() {
   const [parentOpen, setParentOpen] = useState(true);
   const [childOpen, setChildOpen] = useState(true);
   return (
-    <YStack>
+    <Col>
       <Button
         onPress={() => {
           setParentOpen(true);
@@ -110,7 +110,7 @@ function NestedDialogsDemo() {
           <Text variant="body">Tab cycles between Keep draft and Discard.</Text>
         </Dialog>
       </Dialog>
-    </YStack>
+    </Col>
   );
 }
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Alert } from "./Alert.js";
 
@@ -64,7 +64,7 @@ function DismissDemo({
 }) {
   const [dismissals, setDismissals] = useState(0);
   return (
-    <YStack gap="$2">
+    <Col gap="s">
       <Alert
         message={message}
         severity={severity}
@@ -76,7 +76,7 @@ function DismissDemo({
           Dismiss activated ({dismissals}) — the host would hide the alert here.
         </Text>
       ) : null}
-    </YStack>
+    </Col>
   );
 }
 

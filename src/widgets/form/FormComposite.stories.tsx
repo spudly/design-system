@@ -2,7 +2,6 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import type { TagColorName } from "../../themes/tagColors.js";
 import { FormHeading } from "../content/FormHeading.js";
@@ -116,7 +115,7 @@ function FullForm({ mode }: { mode: CompositeMode }) {
     : [];
 
   return (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <Col gap="m">
         <FormHeading subtitle="Every form widget, one layout">Recipe details</FormHeading>
         <TextField
@@ -260,7 +259,7 @@ function FullForm({ mode }: { mode: CompositeMode }) {
           {...(errors ? { error: "Choose whether to pin this recipe." } : {})}
         />
       </Col>
-    </YStack>
+    </Col>
   );
 }
 

@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
 import { tagColorNameForHex } from "../../themes/tagColors.js";
 import { recipeDetailFixture } from "../shared/fixtures/recipeDetailFixture.js";
@@ -11,6 +10,7 @@ import {
   storyImagePortrait,
   storyImageRecipeHero,
 } from "../../storyFixtures.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import {
   RecipeDetailPage,
@@ -751,20 +751,14 @@ export const SharingAndComments: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative" height="100%">
-      <RecipeDetailPageDemo withCoverageSections />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      height="100%"
+      overlay={
         <RecipeDetailPage footer={eciperayFooterFixture} state="loading" />
-      </View>
-    </View>
+      }
+    >
+      <RecipeDetailPageDemo withCoverageSections />
+    </SkeletonOverlayFrame>
   ),
 };
 

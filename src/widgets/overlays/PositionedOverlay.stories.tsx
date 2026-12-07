@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { PositionedOverlay } from "./PositionedOverlay.js";
 
@@ -15,7 +15,7 @@ type Story = StoryObj<typeof PositionedOverlay>;
 
 export const Default: Story = {
   render: () => (
-    <YStack width={320} height={180} backgroundColor="$surfaceRaised" borderRadius="$radiusLg">
+    <Col width={320} height={180} backgroundColor="$surfaceRaised" borderRadius="$radiusLg">
       <PositionedOverlay
         overlay={
           <Text variant="strong" color="$primary">
@@ -23,18 +23,18 @@ export const Default: Story = {
           </Text>
         }
       >
-        <YStack height={180} />
+        <Col height={180} />
       </PositionedOverlay>
-    </YStack>
+    </Col>
   ),
 };
 
 export const NoOverlay: Story = {
   render: () => (
-    <YStack width={320} height={180} backgroundColor="$surfaceRaised" borderRadius="$radiusLg">
+    <Col width={320} height={180} backgroundColor="$surfaceRaised" borderRadius="$radiusLg">
       <PositionedOverlay>
-        <YStack height={180} />
+        <Col height={180} />
       </PositionedOverlay>
-    </YStack>
+    </Col>
   ),
 };

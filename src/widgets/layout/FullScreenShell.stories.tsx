@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
 
 import { FullScreenShell } from "./FullScreenShell.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof FullScreenShell> = {
   title: "Widgets/Layout & Structure/FullScreenShell",
@@ -23,17 +23,14 @@ type Story = StoryObj<typeof FullScreenShell>;
 export const FullScreen: Story = {
   render: () => (
     <FullScreenShell>
-      <YStack
+      <Col
         position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        alignItems="center"
-        justifyContent="center"
+        style={{ top: 0, left: 0, right: 0, bottom: 0 }}
+        center
+        middle
       >
         <Text>Full-screen content region</Text>
-      </YStack>
+      </Col>
     </FullScreenShell>
   ),
 };

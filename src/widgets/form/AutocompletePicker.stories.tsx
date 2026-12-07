@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import {
   AutocompletePicker,
@@ -57,7 +58,7 @@ function PickerDemo({
       ? LIBRARY.filter((item) => item.label.toLowerCase().includes(query))
       : [];
   return (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <AutocompletePicker
         searchText={searchText}
         onSearchTextChange={setSearchText}
@@ -78,7 +79,7 @@ function PickerDemo({
         placeholder="Search recipes…"
         searchAccessibilityLabel="Search recipes"
       />
-    </YStack>
+    </Col>
   );
 }
 

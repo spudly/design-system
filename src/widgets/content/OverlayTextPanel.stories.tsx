@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
+import { Col } from "../layout/Col.js";
 
 import { OverlayTextPanel } from "./OverlayTextPanel.js";
 
@@ -15,16 +15,16 @@ type Story = StoryObj<typeof OverlayTextPanel>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430} backgroundColor={tokens.colors.gray.gray9} padding="$4">
+    <Col maxWidth={430} backgroundColor={tokens.colors.gray.gray9} p="l">
       <OverlayTextPanel heading="Panel heading" lines={["First line", "Second line"]} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={430} backgroundColor={tokens.colors.gray.gray9} padding="$4">
+    <Col maxWidth={430} backgroundColor={tokens.colors.gray.gray9} p="l">
       <OverlayTextPanel heading="Panel heading" lines={["First line", "Second line"]} loading />
-    </YStack>
+    </Col>
   ),
 };

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { BulletList } from "./BulletList.js";
 
@@ -13,13 +14,13 @@ type Story = StoryObj<typeof BulletList>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={640}>
+    <Col maxWidth={640}>
       <BulletList
         items={[
           "Your email address, so we can sign you in.",
           "The recipes you save to your account.",
         ]}
       />
-    </YStack>
+    </Col>
   ),
 };

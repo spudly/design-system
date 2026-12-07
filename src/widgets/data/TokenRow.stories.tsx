@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
 
 import { TokenRow } from "./TokenRow.js";
+import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
 const meta: Meta<typeof TokenRow> = {
   title: "Widgets/Data Display/TokenRow",
@@ -52,30 +53,24 @@ export const Loading: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <TokenRow
-        name="Claude Desktop"
-        prefix="eci_pat_8f3k"
-        metaLabel="Created Oct 2, 2026 · Last used Oct 20, 2026"
-        onRevoke={() => { /* noop */ }}
-      />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <TokenRow
-          name="Claude Desktop"
-          prefix="eci_pat_8f3k"
-          metaLabel="Created Oct 2, 2026 · Last used Oct 20, 2026"
-          onRevoke={() => { /* noop */ }}
-          loading
-        />
-      </YStack>
-    </YStack>
+                  name="Claude Desktop"
+                  prefix="eci_pat_8f3k"
+                  metaLabel="Created Oct 2, 2026 · Last used Oct 20, 2026"
+                  onRevoke={() => { /* noop */ }}
+                  loading
+                />
+      }
+    >
+      <TokenRow
+              name="Claude Desktop"
+              prefix="eci_pat_8f3k"
+              metaLabel="Created Oct 2, 2026 · Last used Oct 20, 2026"
+              onRevoke={() => { /* noop */ }}
+            />
+    </SkeletonOverlayFrame>
   ),
 };

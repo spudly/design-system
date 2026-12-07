@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../../widgets/layout/Col.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import {
   RecipeIngredientsPanel,
@@ -78,9 +80,9 @@ const PANEL_VIEW: Omit<
 
 export const Default: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <IngredientsDemo initial={PANEL_VIEW} />
-    </YStack>
+    </Col>
   ),
 };
 
@@ -94,35 +96,30 @@ const LOADING_VIEW: RecipeIngredientsPanelView = {
 
 export const Loading: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <RecipeIngredientsPanel ingredients={LOADING_VIEW} loading />
-    </YStack>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" width={640} maxWidth="100%">
-      <RecipeIngredientsPanel ingredients={LOADING_VIEW} />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      width={640}
+      maxWidth="100%"
+      overlay={
         <RecipeIngredientsPanel ingredients={LOADING_VIEW} loading />
-      </YStack>
-    </YStack>
+      }
+    >
+      <RecipeIngredientsPanel ingredients={LOADING_VIEW} />
+    </SkeletonOverlayFrame>
   ),
 };
 
 export const Plain: Story = {
   render: () => (
-    <YStack width={640} maxWidth="100%">
+    <Col width={640} maxWidth="100%">
       <IngredientsDemo
         initial={{
           ingredients: [
@@ -131,6 +128,6 @@ export const Plain: Story = {
           ],
         }}
       />
-    </YStack>
+    </Col>
   ),
 };

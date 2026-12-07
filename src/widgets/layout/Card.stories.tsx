@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Badge } from "../data/Badge.js";
 import { ListItem } from "../data/ListItem.js";
 import { Text } from "../data/Text.js";
+import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 
 import { Card } from "./Card.js";
 
@@ -93,23 +93,17 @@ export const Loading: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <Card style={{ maxWidth: 430 }}>
-        <ListItem title="Weeknight favorites" subtitle="4 entries" onPress={() => { /* noop */ }} />
-      </Card>
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <Card loading style={{ maxWidth: 430 }}>
-          <ListItem title="Weeknight favorites" subtitle="4 entries" onPress={() => { /* noop */ }} />
-        </Card>
-      </YStack>
-    </YStack>
+                  <ListItem title="Weeknight favorites" subtitle="4 entries" onPress={() => { /* noop */ }} />
+                </Card>
+      }
+    >
+      <Card style={{ maxWidth: 430 }}>
+              <ListItem title="Weeknight favorites" subtitle="4 entries" onPress={() => { /* noop */ }} />
+            </Card>
+    </SkeletonOverlayFrame>
   ),
 };

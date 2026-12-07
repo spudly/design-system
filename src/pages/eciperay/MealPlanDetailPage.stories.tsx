@@ -1,8 +1,10 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import type { Meta, StoryObj } from "@storybook/react";
-import { View } from "tamagui";
 
+import { Row } from "../../widgets/layout/Row.js";
+import { Col } from "../../widgets/layout/Col.js";
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import {
   MealPlanDetailPage,
@@ -511,24 +513,18 @@ export const NoGoals: Story = {
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <View position="relative" height="100%">
-      <MealPlanDetailPage
-        footer={eciperayFooterFixture}
-        {...weekPlanProps}
-        entries={detailEntries}
-      />
-      <View
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      height="100%"
+      overlay={
         <MealPlanDetailPage footer={eciperayFooterFixture} state="loading" />
-      </View>
-    </View>
+      }
+    >
+      <MealPlanDetailPage
+              footer={eciperayFooterFixture}
+              {...weekPlanProps}
+              entries={detailEntries}
+            />
+    </SkeletonOverlayFrame>
   ),
 };
 
@@ -787,23 +783,16 @@ function DragAndDropStory() {
             ),
           })),
         }}
-        renderEntryDragHandle={(_entry, grip) => <View>{grip}</View>}
-        renderMemberDragHandle={(_entry, _member, grip) => <View>{grip}</View>}
+        renderEntryDragHandle={(_entry, grip) => <Col>{grip}</Col>}
+        renderMemberDragHandle={(_entry, _member, grip) => <Col>{grip}</Col>}
         renderDayDropTarget={(_day, children) => (
           // The wrapper takes the column's equal share of the
           // grid row (the column's own flex lives inside it).
-          <View
-            flex={1}
-            flexBasis={0}
-            minWidth={0}
-            display="flex"
-            flexDirection="row"
-            alignSelf="stretch"
-          >
+          <Row grow flexBasis={0} minWidth={0} alignSelf="stretch">
             {children}
-          </View>
+          </Row>
         )}
-        renderEntryDropTarget={(_entry, children) => <View>{children}</View>}
+        renderEntryDropTarget={(_entry, children) => <Col>{children}</Col>}
       />
     </>
   );

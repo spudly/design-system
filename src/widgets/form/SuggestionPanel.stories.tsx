@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { SuggestionPanel } from "./SuggestionPanel.js";
 
@@ -13,7 +14,7 @@ type Story = StoryObj<typeof SuggestionPanel>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430} padding="$4">
+    <Col maxWidth={430} p="l">
       <SuggestionPanel
         title="Substitutions"
         entries={[
@@ -25,6 +26,6 @@ export const Default: Story = {
           { id: "spinach", label: "spinach", detail: "kale, stems removed, or frozen spinach" },
         ]}
       />
-    </YStack>
+    </Col>
   ),
 };

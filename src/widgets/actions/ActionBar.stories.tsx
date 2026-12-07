@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { View, XStack } from "tamagui";
+import { View } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Row } from "../layout/Row.js";
 
 import { ActionBar } from "./ActionBar.js";
 import { Button } from "./Button.js";
@@ -45,10 +46,10 @@ export const Bottom: Story = {
   render: (args) => (
     <ScreenFrame>
       <ActionBar {...args} placement="bottom">
-        <XStack gap={12} justifyContent="flex-end">
+        <Row gap="m" right>
           <Button variant="secondary">Cancel</Button>
           <Button variant="primary">Save changes</Button>
-        </XStack>
+        </Row>
       </ActionBar>
     </ScreenFrame>
   ),
@@ -58,14 +59,14 @@ export const Top: Story = {
   render: (args) => (
     <ScreenFrame>
       <ActionBar {...args} placement="top">
-        <XStack gap={12} justifyContent="flex-end">
+        <Row gap="m" right>
           <Button ghost size="sm">
             Dismiss
           </Button>
           <Button variant="primary" size="sm">
             Accept
           </Button>
-        </XStack>
+        </Row>
       </ActionBar>
     </ScreenFrame>
   ),
@@ -76,10 +77,10 @@ export const WithMessage: Story = {
     <ScreenFrame>
       <ActionBar {...args} placement="bottom">
         <Text variant="body">We use cookies to improve Eciperay.</Text>
-        <XStack gap={12} justifyContent="flex-end">
+        <Row gap="m" right>
           <Button variant="secondary">Decline</Button>
           <Button variant="primary">Accept</Button>
-        </XStack>
+        </Row>
       </ActionBar>
     </ScreenFrame>
   ),

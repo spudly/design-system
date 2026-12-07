@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { DetailRow } from "../../views/eciperay/DetailRow.js";
 import { Col } from "../layout/Col.js";
@@ -69,12 +68,12 @@ function EmptyDayColumn({
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={860}>
+    <Col maxWidth={860}>
       <WeekDayColumns>
         <EntryDayColumn />
         <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" />
       </WeekDayColumns>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -84,7 +83,7 @@ export const FullWeek: Story = {
   // The fixed 7-column grid (#941): all seven days share one
   // no-wrap row at equal widths.
   render: () => (
-    <YStack maxWidth={1200}>
+    <Col maxWidth={1200}>
       <WeekDayColumns>
         {WEEK_LABELS.map((label, index) => (
           <WeekDayColumn key={label} label={label} dateLabel={`2026-10-${19 + index}`}>
@@ -93,7 +92,7 @@ export const FullWeek: Story = {
           </WeekDayColumn>
         ))}
       </WeekDayColumns>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -101,12 +100,12 @@ export const OverLimit: Story = {
   // A day over the DS-fixed entry limit (#941): the column
   // renders its visible entries plus the "+N more" line.
   render: () => (
-    <YStack maxWidth={860}>
+    <Col maxWidth={860}>
       <WeekDayColumns>
         <EntryDayColumn moreCount={3} satiety={false} />
         <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" />
       </WeekDayColumns>
-    </YStack>
+    </Col>
   ),
 };
 
@@ -114,12 +113,12 @@ export const DropTarget: Story = {
   // Droppable slots (#941): Tuesday is a drop target (dashed
   // outline) and Wednesday is the active target (highlighted).
   render: () => (
-    <YStack maxWidth={860}>
+    <Col maxWidth={860}>
       <WeekDayColumns>
         <EmptyDayColumn label="Monday" dateLabel="2026-10-19" />
         <EmptyDayColumn label="Tuesday" dateLabel="2026-10-20" isDropTarget />
         <EmptyDayColumn label="Wednesday" dateLabel="2026-10-21" isDropTarget isDropActive />
       </WeekDayColumns>
-    </YStack>
+    </Col>
   ),
 };

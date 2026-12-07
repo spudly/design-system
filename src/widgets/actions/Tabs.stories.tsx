@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { Text } from "../data/Text.js";
+import { Col } from "../layout/Col.js";
 
 import { Tabs } from "./Tabs.js";
 
@@ -30,12 +30,10 @@ const studyTabs = [
 function TabsDemo({ tabs }: { tabs: { value: string; label: string }[] }) {
   const [value, setValue] = useState(tabs[0]?.value ?? "");
   return (
-    <YStack>
+    <Col gap="l">
       <Tabs tabs={tabs} value={value} onValueChange={setValue} />
-      <YStack paddingTop={16}>
-        <Text variant="hint">Selected: {value}</Text>
-      </YStack>
-    </YStack>
+      <Text variant="hint">Selected: {value}</Text>
+    </Col>
   );
 }
 
@@ -52,11 +50,9 @@ const studyLinkTabs = [
 
 export const LinkNavigation: Story = {
   render: () => (
-    <YStack>
+    <Col gap="l">
       <Tabs variant="link" tabs={studyLinkTabs} value="search" />
-      <YStack paddingTop={16}>
-        <Text variant="hint">Current page: Search</Text>
-      </YStack>
-    </YStack>
+      <Text variant="hint">Current page: Search</Text>
+    </Col>
   ),
 };

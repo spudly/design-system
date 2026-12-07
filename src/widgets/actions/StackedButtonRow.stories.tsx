@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 import { StackedButtonRow } from "./StackedButtonRow.js";
@@ -14,7 +15,7 @@ type Story = StoryObj<typeof StackedButtonRow>;
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={640}>
+    <Col maxWidth={640}>
       <StackedButtonRow>
         <Button href="/discover" variant="primary">
           Discover recipes
@@ -26,6 +27,6 @@ export const Default: Story = {
           Get the app
         </Button>
       </StackedButtonRow>
-    </YStack>
+    </Col>
   ),
 };

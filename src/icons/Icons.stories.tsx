@@ -1,8 +1,9 @@
 /* eslint-disable test-colocation/exact-base-name -- aggregate gallery story: it renders the whole icon set together as one showcase, so no single sibling icon module is its subject; the per-icon companions live beside each icon */
 import type { Meta, StoryObj } from "@storybook/react";
-import { XStack, YStack } from "tamagui";
 
 import { Text } from "../widgets/data/Text.js";
+import { Row } from "../widgets/layout/Row.js";
+import { Col } from "../widgets/layout/Col.js";
 
 import { AddIcon } from "./AddIcon.js";
 import { BackIcon } from "./BackIcon.js";
@@ -74,29 +75,29 @@ const galleryIcons = [
 /** Every icon component in the module, at Feather's native 24px. */
 export const AllIcons: Story = {
   render: () => (
-    <XStack flexWrap="wrap" gap={16} maxWidth={520}>
+    <Row wrap gap="l" maxWidth={520}>
       {galleryIcons.map(({ name, Icon: Glyph }) => (
-        <YStack key={name} alignItems="center" gap={4} width={110}>
+        <Col key={name} center gap="xs" width={110}>
           <Glyph size={24} color="#333333" />
           <Text variant="hint">{name}</Text>
-        </YStack>
+        </Col>
       ))}
-    </XStack>
+    </Row>
   ),
 };
 
 /** CollapsibleIcon in both states: one chevron pointing right while collapsed, rotated down while expanded (#455). */
 export const Collapsible: Story = {
   render: () => (
-    <XStack gap={16}>
-      <YStack alignItems="center" gap={4} width={110}>
+    <Row gap="l">
+      <Col center gap="xs" width={110}>
         <CollapsibleIcon isOpen={false} size={24} color="#333333" />
         <Text variant="hint">Collapsed</Text>
-      </YStack>
-      <YStack alignItems="center" gap={4} width={110}>
+      </Col>
+      <Col center gap="xs" width={110}>
         <CollapsibleIcon isOpen={true} size={24} color="#333333" />
         <Text variant="hint">Expanded</Text>
-      </YStack>
-    </XStack>
+      </Col>
+    </Row>
   ),
 };

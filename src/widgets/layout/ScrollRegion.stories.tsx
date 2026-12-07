@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack, isWeb } from "tamagui";
+import { isWeb } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
 import { Text } from "../data/Text.js";
 
 import { ScrollRegion } from "./ScrollRegion.js";
+import { Col } from "./Col.js";
 
 const meta: Meta<typeof ScrollRegion> = {
   title: "Widgets/Layout & Structure/ScrollRegion",
@@ -29,18 +29,18 @@ export const Default: Story = {
     // the 480px frame. On web the region renders no scroller —
     // the whole composition flows in the document — so the frame
     // grows with the content instead of bounding it.
-    <YStack maxWidth={430} height={isWeb ? undefined : 480} backgroundColor="$surface">
-      <YStack padding={tokens.spacing[4]}>
+    <Col maxWidth={430} height={isWeb ? undefined : 480} backgroundColor="$surface">
+      <Col p="l">
         <Text variant="subheading">Pinned header</Text>
-      </YStack>
+      </Col>
       <ScrollRegion>
-        <YStack padding={tokens.spacing[4]} gap={tokens.spacing[3]}>
+        <Col p="l" gap="m">
           {paragraphs}
-        </YStack>
+        </Col>
       </ScrollRegion>
-      <YStack padding={tokens.spacing[4]}>
+      <Col p="l">
         <Text variant="hint">Pinned footer</Text>
-      </YStack>
-    </YStack>
+      </Col>
+    </Col>
   ),
 };

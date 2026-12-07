@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
+
+import { Col } from "../layout/Col.js";
 
 import { TagList } from "./TagList.js";
+import { SkeletonOverlayFrame } from "./skeletonOverlay.js";
 
 const meta: Meta<typeof TagList> = {
   title: "Widgets/Data Display/TagList",
@@ -20,36 +22,30 @@ const TAGS = [
 
 export const Default: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TagList tags={[...TAGS]} />
-    </YStack>
+    </Col>
   ),
 };
 
 export const Loading: Story = {
   render: () => (
-    <YStack maxWidth={430}>
+    <Col maxWidth={430}>
       <TagList tags={[...TAGS]} loading />
-    </YStack>
+    </Col>
   ),
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (
-    <YStack position="relative" maxWidth={430}>
-      <TagList tags={[...TAGS]} />
-      <YStack
-        position="absolute"
-        top={0}
-        left={0}
-        right={0}
-        bottom={0}
-        opacity={0.45}
-        pointerEvents="none"
-      >
+    <SkeletonOverlayFrame
+      maxWidth={430}
+      overlay={
         <TagList tags={[...TAGS]} loading />
-      </YStack>
-    </YStack>
+      }
+    >
+      <TagList tags={[...TAGS]} />
+    </SkeletonOverlayFrame>
   ),
 };

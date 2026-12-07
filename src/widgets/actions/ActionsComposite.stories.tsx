@@ -2,12 +2,13 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { View, XStack, YStack } from "tamagui";
+import { View } from "tamagui";
 
 import { Badge } from "../data/Badge.js";
 import { Text } from "../data/Text.js";
 import { Card } from "../layout/Card.js";
 import { Col } from "../layout/Col.js";
+import { Row } from "../layout/Row.js";
 
 import { ActionBar } from "./ActionBar.js";
 import { BackLink } from "./BackLink.js";
@@ -69,17 +70,17 @@ function ScreenChromeStory() {
       borderStyle="dashed"
       overflow="hidden"
     >
-      <YStack padding={16} gap={16}>
-        <XStack justifyContent="space-between" alignItems="center">
+      <Col p="l" gap="l">
+        <Row between middle>
           <BrandLink label="Eciperay" href="/" mark="eciperay" />
           <Button ghost size="sm" onPress={noop}>
             Sign out
           </Button>
-        </XStack>
+        </Row>
         <BackLink label="Back to recipes" href="/recipes" />
         <Tabs tabs={RECIPE_TABS} value={tab} onValueChange={setTab} />
         <Card>
-          <YStack gap={12}>
+          <Col gap="m">
             <Text variant="body">
               Tender chicken, garlic cream sauce with spinach and sun-dried tomatoes.
             </Text>
@@ -97,7 +98,7 @@ function ScreenChromeStory() {
                 Cook now
               </Button>
             </ButtonRow>
-          </YStack>
+          </Col>
         </Card>
         <Text variant="body">
           Adapted from <TextLink href="https://example.com/source">the original recipe</TextLink>{" "}
@@ -109,16 +110,16 @@ function ScreenChromeStory() {
           backLabel="Previous step"
           nextLabel="Start cooking"
         />
-      </YStack>
+      </Col>
       <ActionBar placement="bottom">
-        <XStack gap={12} justifyContent="flex-end">
+        <Row gap="m" right>
           <Button variant="secondary" onPress={noop}>
             Cancel
           </Button>
           <Button variant="primary" onPress={noop}>
             Save changes
           </Button>
-        </XStack>
+        </Row>
       </ActionBar>
     </View>
   );
@@ -133,8 +134,8 @@ export const ScreenChrome: Story = {
  * surface where height or padding drift between forms shows. */
 function AllButtonsStory() {
   return (
-    <YStack maxWidth={430} gap={20}>
-      <XStack gap={12} alignItems="center" flexWrap="wrap">
+    <Col maxWidth={430} gap="xl">
+      <Row gap="m" middle wrap>
         <Button variant="primary" onPress={noop}>
           Primary
         </Button>
@@ -144,8 +145,8 @@ function AllButtonsStory() {
         <Button variant="danger" onPress={noop}>
           Danger
         </Button>
-      </XStack>
-      <XStack gap={12} alignItems="center" flexWrap="wrap">
+      </Row>
+      <Row gap="m" middle wrap>
         <Button ghost onPress={noop}>
           Ghost primary
         </Button>
@@ -155,8 +156,8 @@ function AllButtonsStory() {
         <Button ghost variant="danger" onPress={noop}>
           Ghost danger
         </Button>
-      </XStack>
-      <XStack gap={12} alignItems="center" flexWrap="wrap">
+      </Row>
+      <Row gap="m" middle wrap>
         <Button size="sm" onPress={noop}>
           Small
         </Button>
@@ -166,7 +167,7 @@ function AllButtonsStory() {
         <Button size="lg" onPress={noop}>
           Large
         </Button>
-      </XStack>
+      </Row>
       <ButtonRow equal>
         <Button variant="primary" onPress={noop}>
           Get started
@@ -195,7 +196,7 @@ function AllButtonsStory() {
         </Button>
       </StackedButtonRow>
       <VersionToolbar />
-    </YStack>
+    </Col>
   );
 }
 
@@ -207,7 +208,7 @@ export const AllButtons: Story = {
  * step navigation in its enabled and one-sided states. */
 export const Navigation: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={20}>
+    <Col maxWidth={430} gap="xl">
       <Tabs variant="link" tabs={LINK_TABS} value="plans" />
       <Col gap="s">
         <TextLink href="https://example.com/about">About</TextLink>
@@ -217,15 +218,15 @@ export const Navigation: Story = {
       <PrevNextNav onBack={noop} onNext={noop} />
       <PrevNextNav onNext={noop} nextLabel="Continue" />
       <PrevNextNav onBack={noop} onNext={noop} nextDisabled />
-    </YStack>
+    </Col>
   ),
 };
 
 /** Disabled treatment across the button variants and step nav. */
 export const Disabled: Story = {
   render: () => (
-    <YStack maxWidth={430} gap={20}>
-      <XStack gap={12} alignItems="center" flexWrap="wrap">
+    <Col maxWidth={430} gap="xl">
+      <Row gap="m" middle wrap>
         <Button variant="primary" disabled onPress={noop}>
           Primary
         </Button>
@@ -238,7 +239,7 @@ export const Disabled: Story = {
         <Button ghost disabled onPress={noop}>
           Ghost
         </Button>
-      </XStack>
+      </Row>
       <ButtonRow equal>
         <Button variant="primary" disabled onPress={noop}>
           Get started
@@ -248,6 +249,6 @@ export const Disabled: Story = {
         </Button>
       </ButtonRow>
       <PrevNextNav onBack={noop} onNext={noop} backDisabled nextDisabled />
-    </YStack>
+    </Col>
   ),
 };

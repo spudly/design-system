@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { YStack } from "tamagui";
 
 import { StoryFrame } from "../shared/storyFrame.js";
+import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import { RecipeSharingView } from "./RecipeSharingView.js";
 
@@ -87,33 +87,26 @@ export const Loading: Story = {
 function LoadingOverlayStory() {
   return (
     <StoryFrame variant="panel">
-      <YStack position="relative">
-        <RecipeSharingView
-          options={options}
-          value="private"
-          onValueChange={() => { /* noop */ }}
-          onSave={() => { /* noop */ }}
-          onRotateShareLink={() => { /* noop */ }}
-        />
-        <YStack
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
-          opacity={0.45}
-          pointerEvents="none"
-        >
+      <SkeletonOverlayFrame
+        overlay={
           <RecipeSharingView
-            options={options}
-            value="private"
-            onValueChange={() => { /* noop */ }}
-            onSave={() => { /* noop */ }}
-            onRotateShareLink={() => { /* noop */ }}
-            loading
-          />
-        </YStack>
-      </YStack>
+                      options={options}
+                      value="private"
+                      onValueChange={() => { /* noop */ }}
+                      onSave={() => { /* noop */ }}
+                      onRotateShareLink={() => { /* noop */ }}
+                      loading
+                    />
+        }
+      >
+        <RecipeSharingView
+                  options={options}
+                  value="private"
+                  onValueChange={() => { /* noop */ }}
+                  onSave={() => { /* noop */ }}
+                  onRotateShareLink={() => { /* noop */ }}
+                />
+      </SkeletonOverlayFrame>
     </StoryFrame>
   );
 }
