@@ -34,3 +34,16 @@ function BottomSheetDemo() {
 }
 
 export const Default: Story = { render: () => <BottomSheetDemo /> };
+
+function BottomSheetOpenDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <YStack>
+      <BottomSheet open={open} onOpenChange={setOpen} title="Servings & scale">
+        <Text variant="body">The sheet&apos;s controls render here, stacked.</Text>
+      </BottomSheet>
+    </YStack>
+  );
+}
+
+export const Open: Story = { render: () => <BottomSheetOpenDemo /> };
