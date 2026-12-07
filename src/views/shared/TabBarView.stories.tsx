@@ -15,17 +15,18 @@ type Story = StoryObj<typeof TabBarView>;
 /**
  * Stories for TabBarView (#933): the DS-owned bottom tab bar
  * AppShellPage renders from its `tabBar` data prop. The tab
- * set is Eciperay's app tab set (the ids the shared #880 map
- * knows), so every tab renders its DS-picked glyph; the
- * UnknownTab story pins the #880 default — an id the map
- * does not know renders label-only.
+ * set is Eciperay's app tab set, each tab carrying its
+ * nav-item `type` (#1079 — the host contract), so every tab
+ * renders the DS web icon for its type; the UnknownTab story
+ * pins the default — a tab with no type and an id the legacy
+ * #880 map does not know renders label-only.
  */
 const appTabs: TabBarViewTab[] = [
-  { id: "home", label: "Home" },
-  { id: "recipes", label: "Recipes" },
-  { id: "meals", label: "Meals" },
-  { id: "add", label: "Add" },
-  { id: "profile", label: "Profile" },
+  { id: "home", type: "home", label: "Home" },
+  { id: "recipes", type: "recipes", label: "Recipes" },
+  { id: "meals", type: "meals", label: "Meals" },
+  { id: "add", type: "add", label: "Add" },
+  { id: "profile", type: "profile", label: "Profile" },
 ];
 
 export const Default: Story = {
@@ -67,14 +68,36 @@ export const UnknownTab: Story = {
   ),
 };
 
+/**
+ * Typed tabs whose ids are host route names, not type names
+ * (#1079): the icon follows `type`, never `id` — this is the
+ * migration shape for eciperay's Android shell (eciperay #887).
+ */
+export const TypedTabsWithRouteIds: Story = {
+  render: () => (
+    <StoryFrame variant="banner">
+      <TabBarView
+        tabs={[
+          { id: "tabs/home", type: "home", label: "Home" },
+          { id: "tabs/meal-plans", type: "meals", label: "Meal plans" },
+          { id: "tabs/account", type: "profile", label: "Profile" },
+        ]}
+        activeTabId="tabs/meal-plans"
+        onTabSelect={() => { /* noop */ }}
+        label="Eciperay sections"
+      />
+    </StoryFrame>
+  ),
+};
+
 export const LongLabels: Story = {
   render: () => (
     <StoryFrame variant="banner">
       <TabBarView
         tabs={[
           { id: "home", label: "Home" },
-          { id: "shared", label: "Shared with me" },
-          { id: "recipes", label: "My recipe collection" },
+          { id: "shared", type: "shared", label: "Shared with me" },
+          { id: "recipes", type: "recipes", label: "My recipe collection" },
           { id: "profile", label: "Profile" },
         ]}
         activeTabId="shared"
