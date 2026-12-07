@@ -131,8 +131,11 @@ export type CookingModePageCookLogForm = {
 };
 
 export type CookingModePageProps = {
+  /** The title of the recipe being cooked, rendered as the page's heading. */
   recipeTitle: string;
+  /** The recipe's steps, in cooking order; the page renders one step at a time from this list. */
   steps: CookingModePageStep[];
+  /** The index into `steps` of the step currently shown; the host moves it through `onPrev` and `onNext`. */
   stepIndex: number;
   /** Loading state (#874): the page renders its skeleton
    * (see the header's loading note) and no step content;
@@ -162,9 +165,13 @@ export type CookingModePageProps = {
    * gone. Omit both for button-only navigation: the shell
    * then claims no responder. */
   onResponderGrant?: (event: GestureResponderEvent) => void;
+  /** The host's swipe responder-release handler, forwarded to the page's swipe shell (see `onResponderGrant`). */
   onResponderRelease?: (event: GestureResponderEvent) => void;
+  /** Moves cooking mode back to the previous step. */
   onPrev: () => void;
+  /** Moves cooking mode forward to the next step. */
   onNext: () => void;
+  /** Reports that the user finished the last step, leaving cooking mode. */
   onDone: () => void;
 };
 

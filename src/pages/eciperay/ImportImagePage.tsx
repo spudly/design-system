@@ -30,9 +30,13 @@ import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 export type ImportImagePageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** Whether an import is in flight; while true, the page shows its loading skeleton and the pick actions are disabled. */
   loading?: boolean;
+  /** A host-reported failure message, rendered as the page's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Opens the camera so the user can photograph a recipe to import; when omitted, no camera action renders. */
   onPickCamera?: () => void;
+  /** Opens the photo library so the user can pick a recipe image to import; when omitted, no library action renders. */
   onPickLibrary?: () => void;
   /**
    * The duplicate-override intent (#438 Part 3): when the

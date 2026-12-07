@@ -41,6 +41,11 @@ export type AdminSectionNavData = {
   current: string;
 };
 
-export function AdminSectionNav({ nav }: { nav: AdminSectionNavData }) {
+export function AdminSectionNav({
+  nav,
+}: {
+  /** The admin section navigation data: the section items to render as tabs, with the rendering page's section marked as `current`. */
+  nav: AdminSectionNavData;
+}) {
   return <Tabs variant="link" tabs={nav.items} value={nav.current} label="Admin sections" />;
 }

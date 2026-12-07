@@ -232,7 +232,9 @@ export type AdminDataQualityPageProps = {
    * admin nav (the pre-#1018 rendering).
    */
   adminNav?: AdminSectionNavData;
+  /** The data-quality rows to render, one per flagged record the host's check produced. */
   rows: AdminDataQualityRow[];
+  /** Whether the host is still loading the rows; while true, the page renders its loading state instead of the table. */
   loading?: boolean;
   /** Generates the recipe's image; returning `false` (or rejecting) reports failure. */
   onGenerateImage: (recipeId: string) => AdminDataQualityOperationResult;

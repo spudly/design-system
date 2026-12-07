@@ -506,6 +506,7 @@ const VoiceContext = createContext<Voice | null>(null);
 export type VoiceProviderProps = {
   /** The app's complete voice object. No defaults are supplied by the DS. */
   voice: Voice;
+  /** The app content that consumes the voice through the provider's context; rendered inside the provider. */
   children?: ReactNode;
 };
 

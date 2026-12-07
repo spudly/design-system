@@ -52,17 +52,27 @@ export type FeedbackPageProps = {
   footer?: BigFooterData;
   /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
   header?: BigFooterShellHeader;
+  /** The controlled value of the feedback message field. */
   message: string;
+  /** Reports each edit to the message field so the host can update `message`. */
   onMessageChange: (value: string) => void;
+  /** The controlled value of the reply-email field — the address the user wants any response sent to. */
   replyEmail: string;
+  /** Reports each edit to the reply-email field so the host can update `replyEmail`. */
   onReplyEmailChange: (value: string) => void;
+  /** Whether the user has marked this feedback as a bug report. */
   isBug: boolean;
+  /** Reports toggling the bug-report marker, with its new checked state. */
   onIsBugChange: (checked: boolean) => void;
+  /** A host-reported failure message, rendered as the form's error alert; null or absent when there is no error. */
   error?: string | null;
+  /** Whether the feedback submission is in flight; while true, the submit action shows its pending state. */
   submitting?: boolean;
+  /** Whether the feedback has been submitted successfully; while true, the page renders its thanks state instead of the form. */
   submitted?: boolean;
   /** The host's validation result: submit is disabled while true. */
   submitDisabled?: boolean;
+  /** Submits the feedback with the current field values. */
   onSubmit: () => void;
   /**
    * Optional cancel intent (#877): when supplied, a secondary
