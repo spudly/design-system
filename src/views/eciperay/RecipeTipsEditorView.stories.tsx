@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { StoryFrame } from "../shared/storyFrame.js";
 
+import { recipeTipStoryRows, useListStoryRows } from "./recipeListStory.js";
 import { RecipeTipsEditorView, type RecipeTipRow } from "./RecipeTipsEditorView.js";
 
 const meta: Meta<typeof RecipeTipsEditorView> = {
@@ -14,37 +14,26 @@ const meta: Meta<typeof RecipeTipsEditorView> = {
 export default meta;
 type Story = StoryObj<typeof RecipeTipsEditorView>;
 
-const seedRows: RecipeTipRow[] = [
-  { key: "rest", text: "Let the chicken rest 5 minutes before slicing." },
-  { key: "cream", text: "Warm the cream before adding it so the sauce stays silky." },
-  { key: "plates", text: "Warm the plates before serving." },
-];
-
 /**
  * Stateful harness: the editor is controlled, so the harness
  * plays the host's part — form state, row keys, and the
- * add / remove wiring the host folds intents into. Reordering
- * is the host's drag container's part: the editor renders the
- * DS grip per row (or the host's activator-wrapped grip
- * through `renderDragHandle`) and a drag crosses back as a
- * new rows array.
+ * add / remove wiring the host folds intents into, through
+ * the shared list-story rows hook. Reordering is the host's
+ * drag container's part: the editor renders the DS grip per
+ * row (or the host's activator-wrapped grip through
+ * `renderDragHandle`) and a drag crosses back as a new rows
+ * array.
  */
 function Harness({ initial }: { initial: RecipeTipRow[] }) {
-  const [rows, setRows] = useState(initial);
-  const nextKey = useRef(0);
+  const { rows, onRemove, onAdd, patchRow } = useListStoryRows(initial);
   return (
     <RecipeTipsEditorView
       rows={rows}
       onTextChange={(key, value) => {
-        setRows((prev) => prev.map((r) => (r.key === key ? { ...r, text: value } : r)));
+        patchRow(key, { text: value });
       }}
-      onRemove={(key) => {
-        setRows((prev) => prev.filter((r) => r.key !== key));
-      }}
-      onAdd={() => {
-        nextKey.current += 1;
-        setRows((prev) => [...prev, { key: `added-${nextKey.current}`, text: "" }]);
-      }}
+      onRemove={onRemove}
+      onAdd={onAdd((key) => ({ key, text: "" }))}
     />
   );
 }
@@ -56,7 +45,7 @@ function Harness({ initial }: { initial: RecipeTipRow[] }) {
 export const Default: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <Harness initial={seedRows} />
+      <Harness initial={recipeTipStoryRows} />
     </StoryFrame>
   ),
 };
@@ -75,7 +64,7 @@ export const Empty: Story = {
 export const SingleTip: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <Harness initial={seedRows.slice(0, 1)} />
+      <Harness initial={recipeTipStoryRows.slice(0, 1)} />
     </StoryFrame>
   ),
 };
@@ -85,7 +74,7 @@ export const SingleTip: Story = {
 export const WithoutIntents: Story = {
   render: () => (
     <StoryFrame variant="panel">
-      <RecipeTipsEditorView rows={seedRows} />
+      <RecipeTipsEditorView rows={recipeTipStoryRows} />
     </StoryFrame>
   ),
 };

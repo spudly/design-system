@@ -28,6 +28,18 @@ const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
 
+/** The intent props both tips props blocks share: text changes
+ * and removals report the row key, and neither block carries a
+ * move intent — reordering is by drag only. */
+function assertSharedIntentProps(props: string) {
+  assert.ok(
+    props.includes("onTextChange?: (rowKey: string, value: string) => void;"),
+    "text changes report the row key and the new text",
+  );
+  assert.ok(!props.includes("onMove"), "no move intent — reordering is by drag only");
+  assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
+}
+
 /** Semantic props only: no styling-shaped prop, required or
  * optional, may appear in a props block. */
 function assertNoStylingProps(props: string) {
@@ -52,12 +64,7 @@ void test("the editor props are rows, labels, and intents — nothing styling-sh
   assert.ok(props.includes("emptyMessage?: string;"), "the empty message is overridable");
   assert.ok(props.includes("addLabel?: string;"), "the add label is overridable");
   assert.ok(props.includes("onAdd?: () => void;"), "the add intent is a bare callback");
-  assert.ok(
-    props.includes("onTextChange?: (rowKey: string, value: string) => void;"),
-    "text changes report the row key and the new text",
-  );
-  assert.ok(!props.includes("onMove"), "no move intent — reordering is by drag only");
-  assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
+  assertSharedIntentProps(props);
   assertNoStylingProps(props);
 });
 
@@ -68,12 +75,7 @@ void test("the row props are the row, its position, its drag handle, and intents
   assert.ok(props.includes("dragHandle?: ReactNode;"), "the drag handle crosses as a node");
   assert.ok(!props.includes("canMoveUp"), "no move-up boundary — there are no move buttons");
   assert.ok(!props.includes("canMoveDown"), "no move-down boundary — there are no move buttons");
-  assert.ok(
-    props.includes("onTextChange?: (rowKey: string, value: string) => void;"),
-    "text changes report the row key and the new text",
-  );
-  assert.ok(!props.includes("onMove"), "no move intent — reordering is by drag only");
-  assert.ok(props.includes("onRemove?: (rowKey: string) => void;"), "removals report the row key");
+  assertSharedIntentProps(props);
   assertNoStylingProps(props);
 });
 

@@ -5,6 +5,7 @@ import { View } from "tamagui";
 
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
+import { recipeTipStoryRows } from "../../views/eciperay/recipeListStory.js";
 import type { RecipeTipRow } from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
@@ -46,12 +47,6 @@ const ingredientRows: RecipeIngredientRow[] = [
   { key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" },
   { key: "garlic", quantity: "4", unit: "", name: "Garlic cloves" },
   { key: "cream", quantity: "1", unit: "cup", name: "Heavy cream" },
-];
-
-const tipRows: RecipeTipRow[] = [
-  { key: "rest", text: "Let the chicken rest 5 minutes before slicing." },
-  { key: "cream", text: "Warm the cream before adding it so the sauce stays silky." },
-  { key: "plates", text: "Warm the plates before serving." },
 ];
 
 const instructionRows: RecipeInstructionRow[] = [
@@ -106,7 +101,7 @@ function FormHarness({
   const addedIngredientCount = useRef(0);
   const addedInstructionCount = useRef(0);
   const addedTipCount = useRef(0);
-  const [tips, setTips] = useState<RecipeTipRow[]>(empty ? [] : tipRows);
+  const [tips, setTips] = useState<RecipeTipRow[]>(empty ? [] : recipeTipStoryRows);
   const [instructions, setInstructions] = useState<RecipeInstructionRow[]>(
     empty ? [] : instructionRows,
   );
