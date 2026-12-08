@@ -62,10 +62,7 @@ type ProfilePageAccessTokens = AccessTokensPanelProps;
 
 /** One Legal-section link (#686): the label renders as the
  * link's text, the href is its destination (#248). */
-export type ProfilePageLegalLink = {
-  label: string;
-  href: string;
-};
+export type ProfilePageLegalLink = { label: string; href: string };
 
 /**
  * ProfilePage (#126, B3c): the profile view — the split view
@@ -263,9 +260,7 @@ export function ProfilePage({
         <LegalSection title="Legal">
           <Col gap="s">
             {(legalLinks ?? []).map((link) => (
-              <TextLink key={link.href} href={link.href}>
-                {link.label}
-              </TextLink>
+              <TextLink key={link.href} href={link.href}>{link.label}</TextLink>
             ))}
           </Col>
         </LegalSection>
