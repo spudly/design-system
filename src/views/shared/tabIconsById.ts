@@ -10,6 +10,9 @@ import type { IconName } from "../../icons/iconRegistry.js";
  * from the existing web nav items (Home, Recipes, Meals,
  * Shared, Add, Tags, Profile, Feedback). Note the meal-plans
  * section is `meals`, the name the web nav already uses.
+ * `admin` joined the set in #1110: eciperay's top nav carries
+ * an Admin item for admin users, which previously rendered
+ * label-only for want of a type.
  *
  * The DS — not the host — selects the icon each type renders
  * with: `navItemIconsByType` maps every type to the same DS
@@ -20,6 +23,7 @@ import type { IconName } from "../../icons/iconRegistry.js";
  */
 export type NavItemType =
   | "add"
+  | "admin"
   | "feedback"
   | "home"
   | "meals"
@@ -31,6 +35,7 @@ export type NavItemType =
 /** The DS web icon each nav-item type renders with, on web and native alike (#1079). */
 export const navItemIconsByType: Record<NavItemType, IconName> = {
   add: "add",
+  admin: "admin",
   feedback: "feedback",
   home: "home",
   meals: "meals",
