@@ -56,16 +56,6 @@ export const dist = await loadInternalDist();
 // The Props type check reads the built dist type surface (a
 // built artifact, not JS/TS source).
 export const readDistTypes = (rel: string) => readFileSync(join(here, "..", rel), "utf8");
-const COMPONENTS = [
-  "FieldLabel",
-  "LabeledField",
-  "LabeledGroup",
-  "RevertAction",
-  "ChangedListBanner",
-  "EqualColumns",
-  "FormHeading",
-];
-
 // RevertAction is a view since #470; ChangedListBanner was a
 // view from #470 until #698 tranche 4 moved it to src/widgets
 // (it owns its styling); the rest of the set is in src/widgets.
