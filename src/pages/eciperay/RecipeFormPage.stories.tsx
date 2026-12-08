@@ -6,6 +6,10 @@ import { Col } from "../../widgets/layout/Col.js";
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
 import { recipeTipStoryRows } from "../../views/eciperay/recipeListStory.js";
+import {
+  useCropStoryProps,
+  useLinkingWalkthroughProps,
+} from "../../views/shared/recipeFormStoryHosts.js";
 import type { RecipeTipRow } from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
@@ -104,6 +108,10 @@ type FormOverrides = Partial<
     | "isSubmitting"
     | "submitError"
     | "loadingTags"
+    | "pendingImage"
+    | "imageCrop"
+    | "ingredientLinks"
+    | "ingredientLinking"
   >
 >;
 
@@ -329,4 +337,70 @@ export const Sectioned: Story = {
       <FormHarness submitLabel="Create Recipe" sectioned />
     </Col>
   ),
+};
+
+/** A picked image waiting for its decision (#1056): the page
+ * renders the pending-image dialog — preview, Use image,
+ * Crop image, Discard — over the form. */
+export const PendingImage: Story = {
+  render: () => (
+    <FormHarness
+      submitLabel="Create Recipe"
+      pendingImage={{
+        imageUri: storyImageWide,
+        onUse: noop,
+        onCrop: noop,
+        onDiscard: noop,
+      }}
+    />
+  ),
+};
+
+/** The crop flow open on the pending image (#1056): the page
+ * renders the crop dialog — the frame at the image's aspect
+ * ratio, the crop box in frame percentages, and the move /
+ * resize buttons. The shared crop host plays the host's
+ * part: its crop state and its nudge math. */
+function ImageCropStory() {
+  const imageCrop = useCropStoryProps();
+  return <FormHarness submitLabel="Create Recipe" imageCrop={imageCrop} />;
+}
+
+export const ImageCrop: Story = {
+  render: () => <ImageCropStory />,
+};
+
+/** The ingredient-links section in the form (#1056): per-step
+ * summaries, an unreferenced ingredient warning, and the
+ * link / suggest actions after the tips section. */
+export const IngredientLinks: Story = {
+  render: () => (
+    <FormHarness
+      submitLabel="Create Recipe"
+      ingredientLinks={{
+        steps: [
+          { key: "step-1", linkedIngredientNames: ["Chicken thighs", "Olive oil"] },
+          { key: "step-2", linkedIngredientNames: [] },
+          { key: "step-3", linkedIngredientNames: ["Smoked paprika"] },
+        ],
+        unreferencedIngredientNames: ["Tomato sauce"],
+        canLink: true,
+        onLinkIngredients: noop,
+        onSuggestLinks: noop,
+      }}
+    />
+  ),
+};
+
+/** The linking walk-through open over the form (#1056): the
+ * shared walk-through host plays the host's part — its walk
+ * position and its per-step link sets — so the checks toggle
+ * and the steps advance. */
+function IngredientLinkingStory() {
+  const ingredientLinking = useLinkingWalkthroughProps();
+  return <FormHarness submitLabel="Create Recipe" ingredientLinking={ingredientLinking} />;
+}
+
+export const IngredientLinking: Story = {
+  render: () => <IngredientLinkingStory />,
 };

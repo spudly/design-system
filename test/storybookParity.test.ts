@@ -379,10 +379,15 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // shared story harness the auth form/page stories compose,
   // #979 final tranche), not a view component — no story
   // of its own.
+  // recipeFormStoryHosts.tsx is likewise an internal helper
+  // (the shared story hosts — crop state, walk-through state —
+  // the recipe form slot stories compose, #1056), not a view
+  // component — no story of its own.
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
     "index.js",
     "storyFrame.js",
+    "recipeFormStoryHosts.js",
     "tabIconsById.js",
     "useImeCompositionGuard.js",
     "useFieldA11y.js",

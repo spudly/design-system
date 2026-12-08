@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract tests for the B3a recipe-form pages (design-system
  * #124): RecipeFormPage and its three shells — EditRecipePage,
@@ -273,6 +274,124 @@ void test("the image and list sections render from their data props; the lock re
     textOf(locked).includes("Ingredients and instructions are locked on the active version"),
     "the lock notice renders in the lists' place",
   );
+});
+
+void test("the pending-image dialog renders from its data prop and only while a selection is pending (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const PendingImage = runtime.RecipePendingImageView;
+  const pending = findBehaviorElements(
+    Form(
+      formProps({
+        pendingImage: {
+          imageUri: "https://example.com/picked.jpg",
+          onUse: () => {},
+          onDiscard: () => {},
+        },
+      }),
+    ),
+  );
+  const pendingView = pending.find((element) => element.type === PendingImage);
+  assert.ok(pendingView, "the pending-image view renders from the pendingImage data prop");
+  assert.equal(
+    pendingView.props.imageUri,
+    "https://example.com/picked.jpg",
+    "the pending asset's URI crosses unchanged",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(
+    hasType(plain, PendingImage),
+    false,
+    "no pending-image dialog renders without a pending selection",
+  );
+});
+
+void test("the image-crop dialog renders from its data prop and only while the crop flow is open (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const CropView = runtime.RecipeImageCropView;
+  const cropping = findBehaviorElements(
+    Form(
+      formProps({
+        imageCrop: {
+          imageUri: "https://example.com/picked.jpg",
+          imageWidth: 1200,
+          imageHeight: 800,
+          cropRect: { x: 240, y: 160, width: 720, height: 480 },
+          onApply: () => {},
+          onCancel: () => {},
+        },
+      }),
+    ),
+  );
+  const cropView = cropping.find((element) => element.type === CropView);
+  assert.ok(cropView, "the crop view renders from the imageCrop data prop");
+  assert.deepEqual(
+    cropView.props.cropRect,
+    { x: 240, y: 160, width: 720, height: 480 },
+    "the crop rectangle crosses unchanged, in image pixels",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, CropView), false, "no crop dialog renders while no crop is open");
+});
+
+void test("the ingredient-links section renders from its data prop while the content is editable (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const LinksView = runtime.RecipeIngredientLinksView;
+  const steps = [
+    { key: "step-1", linkedIngredientNames: ["Chicken thighs"] },
+    { key: "step-2", linkedIngredientNames: [] },
+  ];
+  const editing = findBehaviorElements(
+    Form(
+      formProps({
+        ingredientLinks: { steps, canLink: true, onLinkIngredients: () => {} },
+      }),
+    ),
+  );
+  const section = editing.find((element) => element.type === LinksView);
+  assert.ok(section, "the links section renders from the ingredientLinks data prop");
+  assert.deepEqual(section.props.steps, steps, "the step summaries cross unchanged");
+  const locked = findBehaviorElements(
+    Form(
+      formProps({
+        contentLocked: true,
+        ingredientLinks: { steps, canLink: true, onLinkIngredients: () => {} },
+      }),
+    ),
+  );
+  assert.equal(
+    hasType(locked, LinksView),
+    false,
+    "the links section does not render while the content is locked",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, LinksView), false, "no links section renders without the data prop");
+});
+
+void test("the linking walk-through renders from its data prop and only while open (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const LinkingView = runtime.RecipeIngredientLinkingView;
+  const walking = findBehaviorElements(
+    Form(
+      formProps({
+        ingredientLinking: {
+          stepIndex: 0,
+          stepCount: 3,
+          stepBody: "Season the chicken.",
+          ingredients: [{ id: "ing-1", name: "Chicken thighs", checked: true }],
+          onDone: () => {},
+        },
+      }),
+    ),
+  );
+  const walkthrough = walking.find((element) => element.type === LinkingView);
+  assert.ok(walkthrough, "the walk-through renders from the ingredientLinking data prop");
+  assert.equal(walkthrough.props.stepIndex, 0, "the walk position crosses unchanged");
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, LinkingView), false, "no walk-through renders while it is closed");
 });
 
 void test("the diff wash crosses as the fields' semantic `changed` prop", async () => {
