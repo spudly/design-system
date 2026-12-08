@@ -33,11 +33,9 @@ import { test } from "node:test";
 
 import { legalDocumentChrome } from "../../../test/pageFixtures.js";
 import { readCode } from "../../../test/sourceRead.js";
-import {
-  loadLegalDocumentRuntime,
-  renderLegalDocumentToHtml,
-} from "../../../test/legalDocumentSsr.js";
-import { renderedHeadings } from "../../../test/ssrRuntime.js";
+import { loadLegalDocumentRuntime, renderLegalDocumentToHtml } from "../../../test/legalDocumentSsr.js";
+import { renderedHeadings, renderWithVoice, sentinelVoice } from "../../../test/ssrRuntime.js";
+import * as standalonePagesVoice from "../../../test/standalonePagesVoiceShared.js";
 
 const code = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
 // The document's prose model and renderer live in the page
@@ -325,5 +323,29 @@ void test("SSR: content and frame links render as anchors with their hrefs (#170
   assert.ok(
     html.indexOf('href="/privacy"') > html.indexOf("Information we collect"),
     "the footer renders after the document sections",
+  );
+});
+
+void test("LegalDocumentPage renders its last-updated line from the voice object", async () => {
+  const { loadRuntime } = standalonePagesVoice;
+  const { h, LegalDocumentPage, fixtureVoice } = await loadRuntime();
+  const voice = sentinelVoice(fixtureVoice, "legalDocumentPage", {
+    lastUpdatedLabel: (date: string) => `SENT updated ${date}`,
+  });
+  const html = await renderWithVoice(
+    h(LegalDocumentPage, {
+      title: "Terms",
+      lastUpdated: "Jan 1, 2027",
+      sections: [],
+      brandLabel: "Brand",
+      brandHref: "/",
+      signInLabel: "Sign in",
+      signInHref: "/sign-in",
+    }),
+    voice,
+  );
+  assert.ok(
+    html.includes("SENT updated Jan 1, 2027"),
+    "the last-updated line renders through the voice formatter",
   );
 });

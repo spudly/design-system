@@ -72,10 +72,27 @@
  * stripped before scanning so prose cannot satisfy — or, for the
  * pinned absences, accidentally trip — the patterns.
  */
+import "../../../test/registerSvgStub.js";
+import "../../../test/registerReactNativeWideStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { ReactNode } from "react";
+
+import {
+  loadMealPlanDetailPageRuntime as loadRuntime,
+  mealPlanDetailBaseProps,
+  mealPlanDetailBaseProps as baseProps,
+  mealPlanDetailDayFixture as dayFixture,
+  mealPlanMealEntry as mealEntry,
+  mealPlanRecipeEntry,
+  mealPlanRecipeEntry as recipeEntry,
+  renderMealPlanDetailPageToHtml as renderToHtml,
+  type MealPlanEntryFixture as EntryFixture,
+  type MealPlanMemberFixture as MemberFixture,
+} from "../../../test/mealPlanDetailPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
+import * as pageRuntime from "../../../test/mealPlanDetailPageRuntime.js";
 
 const source = readRepoFile("src/pages/eciperay/MealPlanDetailPage.tsx");
 const stories = readRepoFile("src/pages/eciperay/MealPlanDetailPage.stories.tsx");
@@ -649,3 +666,291 @@ void test("month cells carry the droppable-slot state and route day selection to
   );
   assert.match(stories, /onMonthChange=\{noop\}/);
 });
+
+// --- Folded from MealPlanDetailPageDrag.test.tsx (#1103) ---
+  // The shared loader, render helper, and page fixtures live in
+  // test/mealPlanDetailPageRuntime.ts (shared with
+  // MealPlanDetailPageSnackbar.test.tsx).
+
+  void test("render props run per entry and member with the DS grip node (#965)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const { createElement: h } = (await import("react")) as {
+      createElement: (
+        type: unknown,
+        props: Record<string, unknown> | null,
+        ...children: unknown[]
+      ) => ReactNode;
+    };
+    const entryCalls: { entry: EntryFixture; grip: ReactNode }[] = [];
+    const memberCalls: { entry: EntryFixture; member: MemberFixture; grip: ReactNode }[] = [];
+    const html = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        renderEntryDragHandle={(entry: EntryFixture, grip: ReactNode) => {
+          entryCalls.push({ entry, grip });
+          return h("span", null, `ENTRY-HANDLE:${entry.id}:`, grip as never);
+        }}
+        renderMemberDragHandle={(entry: EntryFixture, member: MemberFixture, grip: ReactNode) => {
+          memberCalls.push({ entry, member, grip });
+          return h("span", null, `MEMBER-HANDLE:${member.id}:`, grip as never);
+        }}
+      />,
+    );
+    assert.deepEqual(
+      entryCalls.map((call) => call.entry.id),
+      ["entry-dinner", "entry-soup"],
+      "the entry handle callback runs once per entry, in order",
+    );
+    assert.deepEqual(
+      memberCalls.map((call) => call.member.id),
+      ["recipe:recipe-roast", "recipe:recipe-salad"],
+      "the member handle callback runs once per meal member",
+    );
+    assert.ok(
+      memberCalls.every((call) => call.entry.id === "entry-dinner"),
+      "member calls carry their owning entry",
+    );
+    assert.ok(
+      [...entryCalls, ...memberCalls].every((call) => call.grip !== null && call.grip !== undefined),
+      "every handle call receives the DS grip node",
+    );
+    assert.ok(html.includes("ENTRY-HANDLE:entry-dinner"), "the entry wrapper renders");
+    assert.ok(html.includes("MEMBER-HANDLE:recipe:recipe-roast"), "the member wrapper renders");
+    assert.ok(
+      html.includes('aria-label="Drag to reorder"'),
+      "the DS grip renders inside the host wrappers",
+    );
+  });
+
+  void test("drop-target render props wrap each day and entry in the week grid (#965)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const { createElement: h } = (await import("react")) as {
+      createElement: (
+        type: unknown,
+        props: Record<string, unknown> | null,
+        ...children: unknown[]
+      ) => ReactNode;
+    };
+    const dayCalls: string[] = [];
+    const entryCalls: string[] = [];
+    const html = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        weekView={{ days: [dayFixture] }}
+        renderDayDropTarget={(day: { id: string }, children: ReactNode) => {
+          dayCalls.push(day.id);
+          return h("span", null, `DAY-DROP:${day.id}:`, children as never);
+        }}
+        renderEntryDropTarget={(entry: EntryFixture, children: ReactNode) => {
+          entryCalls.push(entry.id);
+          return h("span", null, `ENTRY-DROP:${entry.id}:`, children as never);
+        }}
+      />,
+    );
+    assert.deepEqual(dayCalls, ["day-monday"], "the day drop callback runs once per day");
+    assert.deepEqual(
+      entryCalls,
+      ["entry-dinner", "entry-soup"],
+      "the entry drop callback runs once per rendered entry",
+    );
+    assert.ok(html.includes("DAY-DROP:day-monday"), "the day wrapper renders");
+    assert.ok(html.includes("ENTRY-DROP:entry-soup"), "the entry wrapper renders");
+    assert.ok(html.includes("Monday"), "the wrapped day column still renders");
+    assert.ok(html.includes("Tomato Soup"), "the wrapped entry still renders");
+  });
+
+  void test("omitted render props render today's structure — no grip, no wrapper (#965)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(<MealPlanDetailPage {...baseProps} />);
+    assert.ok(html.includes("Sunday Dinner"), "the meal entry renders");
+    assert.ok(html.includes("Herb Roast Chicken"), "the meal member renders");
+    assert.ok(html.includes("Tomato Soup"), "the recipe entry renders");
+    assert.ok(
+      !html.includes('aria-label="Drag to reorder"'),
+      "no drag grip renders when the handle props are omitted",
+    );
+    assert.ok(!html.includes("HANDLE"), "no host handle renders");
+    assert.ok(!html.includes("DROP:"), "no host drop wrapper renders");
+  });
+
+  void test("entry drop-state fields drive the entry's drop highlight (#965)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const plain = await renderToHtml(<MealPlanDetailPage {...baseProps} />);
+    const targeted = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        entries={[mealEntry, { ...recipeEntry, isDropTarget: true }]}
+      />,
+    );
+    const active = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        entries={[mealEntry, { ...recipeEntry, isDropTarget: true, isDropActive: true }]}
+      />,
+    );
+    assert.notEqual(
+      targeted,
+      plain,
+      "isDropTarget changes the entry's rendered treatment (the dashed outline)",
+    );
+    assert.notEqual(
+      active,
+      targeted,
+      "isDropActive changes the entry's rendered treatment again (the highlight)",
+    );
+    assert.ok(active.includes("Tomato Soup"), "the highlighted entry still renders its row");
+  });
+
+
+// --- Folded from MealPlanDetailPagePicker.test.tsx (#1103) ---
+{
+  const {
+    loadMealPlanDetailPageRuntime: loadRuntime,
+    mealPlanDetailBaseProps,
+    mealPlanRecipeEntry,
+    renderMealPlanDetailPageToHtml: renderToHtml,
+  } = pageRuntime;
+
+  const baseProps = { ...mealPlanDetailBaseProps, entries: [mealPlanRecipeEntry] };
+
+  const entryPicker = {
+    title: "Add a recipe to Friday",
+    searchText: "chicken",
+    onSearchChange: () => "search",
+    searchPlaceholder: "Search recipes…",
+    searchAccessibilityLabel: "Search recipes to add",
+    options: [
+      {
+        id: "recipe:1",
+        prefix: "Recipe · ",
+        label: "Grilled chicken",
+        accessibilityLabel: "Add Grilled chicken",
+      },
+    ],
+    onSelect: () => "select",
+    onClose: () => "close",
+    closeAccessibilityLabel: "Cancel adding",
+  };
+
+  const movePicker = {
+    title: "Move “Grilled chicken” to…",
+    options: [
+      { id: "day:Tuesday", label: "Tuesday", suffix: " (current day)", disabled: true },
+      { id: "day:Friday", label: "Friday", accessibilityLabel: "Move Grilled chicken to Friday" },
+    ],
+    selectedValue: "day:Friday",
+    onSelect: () => "select",
+    onClose: () => "close",
+    closeAccessibilityLabel: "Cancel moving",
+  };
+
+  void test("a supplied entry picker renders its panel with search, options, and close (#1062)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(<MealPlanDetailPage {...baseProps} entryPicker={entryPicker} />);
+    assert.ok(html.includes("Add a recipe to Friday"), "the picker title must render");
+    assert.ok(html.includes('aria-label="Search recipes to add"'), "the search field must render");
+    assert.ok(html.includes('aria-label="Add Grilled chicken"'), "the option must render");
+    assert.ok(html.includes('aria-label="Cancel adding"'), "the close control must render");
+    assert.ok(!/accessibilitylabel/i.test(html), "accessibilitylabel must not leak to the DOM");
+  });
+
+  void test("a supplied move picker renders its days with the current day disabled (#1062)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(<MealPlanDetailPage {...baseProps} movePicker={movePicker} />);
+    assert.ok(html.includes("Move “Grilled chicken” to…"), "the picker title must render");
+    assert.ok(html.includes("(current day)"), "the current day's suffix must render");
+    assert.ok(html.includes('aria-label="Move Grilled chicken to Friday"'));
+    assert.ok(html.includes('aria-selected="true"'), "the selected day must report selected");
+    assert.ok(html.includes('aria-label="Cancel moving"'), "the close control must render");
+  });
+
+  void test("a supplied move trigger renders the Move to day… control (#1062)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(
+      <MealPlanDetailPage {...baseProps} moveTrigger={{ onPress: () => "open" }} />,
+    );
+    assert.ok(html.includes("Move to day…"), "the trigger label must render");
+    assert.ok(
+      html.includes('aria-label="Move an entry to another day"'),
+      "the trigger must carry its default accessible name",
+    );
+  });
+
+  void test("no picker props — the page renders no panel and no trigger (#1062)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    for (const pickerProps of [{}, { entryPicker: null, movePicker: null, moveTrigger: null }]) {
+      const html = await renderToHtml(<MealPlanDetailPage {...baseProps} {...pickerProps} />);
+      assert.ok(!html.includes("Move to day…"), "no trigger — no move control");
+      assert.ok(!html.includes("Add a recipe to Friday"), "no entry picker — no panel");
+      assert.ok(!html.includes("Cancel moving"), "no move picker — no panel");
+      assert.ok(html.includes("Tomato Soup"), "the page itself still renders its entries");
+    }
+  });
+
+}
+
+// --- Folded from MealPlanDetailPageSnackbar.test.tsx (#1103) ---
+{
+  // The shared loader, render helper, and page fixtures live in
+  // test/mealPlanDetailPageRuntime.ts (shared with
+  // MealPlanDetailPageDrag.test.tsx).
+
+  const baseProps = { ...mealPlanDetailBaseProps, entries: [mealPlanRecipeEntry] };
+
+  const undoNotice = {
+    message: "Deleted “Tomato Soup”",
+    actionLabel: "Undo",
+    actionAccessibilityLabel: "Undo the last meal plan edit",
+    dismissLabel: "Dismiss",
+    dismissAccessibilityLabel: "Dismiss the undo message",
+  };
+
+  void test("a supplied undo notice renders the snackbar with its message and named controls (#1016)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        undoNotice={undoNotice}
+        onUndo={() => "undo"}
+        onDismiss={() => "dismiss"}
+      />,
+    );
+    assert.ok(
+      html.includes('role="status"'),
+      `expected the snackbar live region in: ${html.slice(0, 600)}`,
+    );
+    assert.ok(html.includes("Deleted “Tomato Soup”"), "the notice message must render");
+    assert.ok(
+      html.includes('aria-label="Undo the last meal plan edit"'),
+      "the undo control must carry its host-supplied accessible name",
+    );
+    assert.ok(
+      html.includes('aria-label="Dismiss the undo message"'),
+      "the dismiss control must carry its host-supplied accessible name",
+    );
+    assert.ok(!/accessibilitylabel/i.test(html), "accessibilitylabel must not leak to the DOM");
+  });
+
+  void test("no undo notice — the page renders no snackbar (#1016)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    for (const noticeProps of [{}, { undoNotice: null }]) {
+      const html = await renderToHtml(<MealPlanDetailPage {...baseProps} {...noticeProps} />);
+      assert.ok(!html.includes('role="status"'), "no notice — no snackbar live region");
+      assert.ok(!html.includes("Deleted"), "no notice — no snackbar message");
+      assert.ok(html.includes("Tomato Soup"), "the page itself still renders its entries");
+    }
+  });
+
+  void test("a notice without callbacks still renders its message; the dismiss label defaults (#1016)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const html = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        undoNotice={{ message: "Meal moved to Friday dinner.", actionLabel: "Undo" }}
+      />,
+    );
+    assert.ok(html.includes("Meal moved to Friday dinner."));
+    assert.ok(html.includes('role="status"'));
+  });
+
+}

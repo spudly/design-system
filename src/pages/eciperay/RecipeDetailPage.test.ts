@@ -35,11 +35,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import {
-  loadRecipeDetailPageRuntime as loadBehaviorRuntime,
-  recipeDetailOwnerProps as behaviorOwnerProps,
-} from "../../../test/recipeDetailFixtures.js";
+import { loadRecipeDetailPageRuntime as loadBehaviorRuntime, recipeDetailOwnerProps as behaviorOwnerProps, loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps, recipeDetailOwnerProps as ownerProps } from "../../../test/recipeDetailFixtures.js";
 import { findBehaviorElements, type BehaviorElement } from "../../../test/elementTree.js";
+import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
 
 // ---------------------------------------------------------------------------
 // Versions-history behavior tests (#936): rendered-output and
@@ -1021,4 +1019,22 @@ void test("behavior: sectioned instructions render group headings, continuous nu
     !html.includes(">5<!-- -->."),
     "display numbering counts step rows only, not storage slots",
   );
+});
+
+void test("the owner form renders only the servings pill in flow — the controls live in the sheet (#1067)", async () => {
+  const { renderElement } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, ownerProps());
+  assert.ok(html.includes("4 servings"), "the pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the page flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the page flow");
+});
+
+void test("the guest form renders the same pill and no in-flow controls (#1067)", async () => {
+  const { renderElement } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, recipeDetailGuestProps());
+  assert.ok(html.includes("4 servings"), "the guest pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the guest flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the guest flow");
 });

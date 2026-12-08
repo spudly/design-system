@@ -19,6 +19,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { loadRecipeDetailPageRuntime as loadRuntime } from "../../../test/recipeDetailFixtures.js";
+import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
 
 const code = readCode("src/widgets/form/PresetValueSelector.tsx");
 
@@ -82,4 +84,41 @@ void test("PresetValueSelector has a Disabled story (#801)", () => {
   const stories = readRepoFile("src/widgets/form/PresetValueSelector.stories.tsx");
   assert.match(stories, /export const Disabled/);
   assert.match(stories, /disabled/);
+});
+
+void test("PresetValueSelector renders the presets and the Custom slot, the preset selected", async () => {
+  const { renderElement, scaleOptions } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.PresetValueSelector, {
+    label: "Scale",
+    options: scaleOptions,
+    value: "1",
+    onChange: () => {
+      /* noop */
+    },
+    customLabel: "Custom",
+    customAccessibilityLabel: "Custom scale",
+    formatCustomValue: (custom: string) => `${custom}×`,
+  });
+  for (const label of ["Scale", "½×", "1×", "2×", "3×", "Custom"]) {
+    assert.ok(html.includes(label), `the selector renders ${label}`);
+  }
+  assert.ok(html.includes("Custom scale"), "the custom slot carries its accessible name");
+});
+
+void test("a non-preset scale renders the Custom slot showing the formatted applied value", async () => {
+  const { renderElement, scaleOptions } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.PresetValueSelector, {
+    label: "Scale",
+    options: scaleOptions,
+    value: "4",
+    onChange: () => {
+      /* noop */
+    },
+    customLabel: "Custom",
+    customAccessibilityLabel: "Custom scale",
+    formatCustomValue: (custom: string) => `${custom}×`,
+  });
+  assert.ok(html.includes("4×"), "the selected custom button shows the applied value (e.g. 4×)");
 });
