@@ -15,7 +15,7 @@ release's changed components. The full index lives in
 ## RecipeFormPage, MealFormPage & MealPlanFormPage
 
 Open in `Pages/Eciperay/RecipeFormPage`: Default, Empty,
-ContentLocked, VersionDiff, PendingImage. Open in `Pages/Eciperay/MealFormPage`:
+ContentLocked, VersionDiff, PendingImage, ImageCrop. Open in `Pages/Eciperay/MealFormPage`:
 Default, NoSelection, SaveError. Open in
 `Pages/Eciperay/MealPlanFormPage`: Default, NoSelection.
 
@@ -46,6 +46,11 @@ Default, NoSelection, SaveError. Open in
    form with the picked image's preview and its Use image,
    Crop image, and Discard actions; each action reports its
    intent, and dismissing the dialog discards the selection.
+   ImageCrop: the "Crop image" dialog renders over the form
+   with the image in its aspect frame, the crop box over it
+   with its corner handle, and the move / resize buttons;
+   the buttons step the box, and Apply crop / Cancel crop
+   report their intents.
 4. MealFormPage Default: the meal-title heading, fields, the
    recipe search autocomplete (#383) — the search field (opened
    mid-search, "peppers") with the matching recipe as a result

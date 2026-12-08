@@ -305,6 +305,35 @@ void test("the pending-image dialog renders from its data prop and only while a 
   );
 });
 
+void test("the image-crop dialog renders from its data prop and only while the crop flow is open (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const CropView = runtime.RecipeImageCropView;
+  const cropping = findBehaviorElements(
+    Form(
+      formProps({
+        imageCrop: {
+          imageUri: "https://example.com/picked.jpg",
+          imageWidth: 1200,
+          imageHeight: 800,
+          cropRect: { x: 240, y: 160, width: 720, height: 480 },
+          onApply: () => {},
+          onCancel: () => {},
+        },
+      }),
+    ),
+  );
+  const cropView = cropping.find((element) => element.type === CropView);
+  assert.ok(cropView, "the crop view renders from the imageCrop data prop");
+  assert.deepEqual(
+    cropView.props.cropRect,
+    { x: 240, y: 160, width: 720, height: 480 },
+    "the crop rectangle crosses unchanged, in image pixels",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, CropView), false, "no crop dialog renders while no crop is open");
+});
+
 void test("the diff wash crosses as the fields' semantic `changed` prop", async () => {
   const runtime = await loadRuntime();
   const Form = runtime.RecipeFormPage as PageFn;

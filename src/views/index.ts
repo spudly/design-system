@@ -77,6 +77,12 @@ export {
   type RecipePendingImageViewProps,
 } from "./eciperay/RecipePendingImageView.js";
 export {
+  RecipeImageCropView,
+  type RecipeImageCropViewProps,
+  type RecipeCropRect,
+  type RecipeCropNudgeDirection,
+} from "./eciperay/RecipeImageCropView.js";
+export {
   RecipeIngredientListView,
   type RecipeIngredientField,
   type RecipeIngredientListViewProps,

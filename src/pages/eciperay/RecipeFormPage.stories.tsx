@@ -347,3 +347,56 @@ export const PendingImage: Story = {
     />
   ),
 };
+
+/** The crop flow open on the pending image (#1056): the page
+ * renders the crop dialog — the frame at the image's aspect
+ * ratio, the crop box in frame percentages, and the move /
+ * resize buttons. The wrapper plays the host's part: its
+ * crop state and its nudge math (a 5% step, clamped). */
+function ImageCropStory() {
+  const [cropRect, setCropRect] = useState({ x: 240, y: 160, width: 720, height: 480 });
+  const clamp = (rect: { x: number; y: number; width: number; height: number }) => {
+    const width = Math.min(Math.max(rect.width, 40), 1200);
+    const height = Math.min(Math.max(rect.height, 40), 800);
+    return {
+      width,
+      height,
+      x: Math.min(Math.max(rect.x, 0), 1200 - width),
+      y: Math.min(Math.max(rect.y, 0), 800 - height),
+    };
+  };
+  return (
+    <FormHarness
+      submitLabel="Create Recipe"
+      imageCrop={{
+        imageUri: storyImageWide,
+        imageWidth: 1200,
+        imageHeight: 800,
+        cropRect,
+        onNudge: (direction) => {
+          setCropRect((rect) =>
+            clamp({
+              ...rect,
+              x: rect.x + (direction === "left" ? -60 : direction === "right" ? 60 : 0),
+              y: rect.y + (direction === "up" ? -40 : direction === "down" ? 40 : 0),
+            }),
+          );
+        },
+        onGrow: () => {
+          setCropRect((rect) => clamp({ ...rect, width: rect.width + 60, height: rect.height + 40 }));
+        },
+        onShrink: () => {
+          setCropRect((rect) =>
+            clamp({ ...rect, width: rect.width - 60, height: rect.height - 40 }),
+          );
+        },
+        onApply: noop,
+        onCancel: noop,
+      }}
+    />
+  );
+}
+
+export const ImageCrop: Story = {
+  render: () => <ImageCropStory />,
+};

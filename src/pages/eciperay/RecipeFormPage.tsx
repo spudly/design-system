@@ -18,6 +18,10 @@ import {
   type RecipeInstructionListViewProps,
 } from "../../views/eciperay/RecipeInstructionListView.js";
 import {
+  RecipeImageCropView,
+  type RecipeImageCropViewProps,
+} from "../../views/eciperay/RecipeImageCropView.js";
+import {
   RecipePendingImageView,
   type RecipePendingImageViewProps,
 } from "../../views/eciperay/RecipePendingImageView.js";
@@ -86,6 +90,15 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   RecipePendingImageView from it while a selection is
  *   pending. The host keeps the picker flow and the pending
  *   state; the page renders the decision dialog itself.
+ * - The image-crop dialog renders from props the same way
+ *   (#1056): the `imageCrop` data prop carries the crop
+ *   view's contract (the image, its natural dimensions, the
+ *   crop rectangle in image pixels, the host's responder
+ *   handler bags, and the nudge / apply / cancel intents),
+ *   and the page renders RecipeImageCropView from it while
+ *   the crop flow is open. The host keeps the crop state and
+ *   the gesture interpretation; the page renders the frame,
+ *   the crop box, and the buttons itself.
  * - The tips editor renders from props the same way (#1056):
  *   the `tips` data prop carries the editor view's contract
  *   (keyed tip rows plus text-change / remove / add
@@ -162,6 +175,11 @@ type RecipeFormPageTips = RecipeTipsEditorViewProps;
 // (#1056); the page's contract name is an alias, the same
 // precedent as the image section above.
 type RecipeFormPagePendingImage = RecipePendingImageViewProps;
+
+// The image-crop dialog's view-model lives with its view
+// (#1056); the page's contract name is an alias, the same
+// precedent as the image section above.
+type RecipeFormPageImageCrop = RecipeImageCropViewProps;
 
 export type RecipeFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
@@ -265,6 +283,15 @@ export type RecipeFormPageProps = {
    * is the open state — the host passes null (or omits it)
    * when no selection is pending. */
   pendingImage?: RecipeFormPagePendingImage | null;
+  /** The image-crop dialog's data (#1056): while the host's
+   * crop flow is open on a pending selection, the host
+   * passes the crop view's contract here — the image, its
+   * natural dimensions, the crop rectangle in image pixels,
+   * its responder handler bags, and the nudge / apply /
+   * cancel intents — and the page renders
+   * RecipeImageCropView from it. Presence is the open
+   * state. */
+  imageCrop?: RecipeFormPageImageCrop | null;
 
   /** Submit row: a bare intent out; the label is the host's
    * ("Create Recipe" / "Save Changes" / "Save Draft"). */
@@ -316,6 +343,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
     instructions,
     tips,
     pendingImage,
+    imageCrop,
     submitLabel,
     isSubmitting = false,
     submittingLabel = "Saving…",
@@ -514,6 +542,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
         </Col>
       </ScrollRegion>
       {pendingImage ? <RecipePendingImageView {...pendingImage} /> : null}
+      {imageCrop ? <RecipeImageCropView {...imageCrop} /> : null}
     </BigFooterShell>
   );
 }
