@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- multi-widget voice test: it pins the voice slots of the remaining widget literals across this directory's widgets together, so no single sibling widget module is its subject; colocated in src/widgets with the widgets it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/* eslint-disable spudly/exact-base-name -- multi-widget voice test: it pins the voice slots of the remaining widget literals across this directory's widgets together, so no single sibling widget module is its subject; colocated in src/widgets with the widgets it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Voice-slot contract for the remaining widget literals
  * (#539 tranche 1f; #733 tranche 4b).

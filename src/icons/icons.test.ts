@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- whole-set contract test: it pins the design system's one icon set — the base Icon renderer plus every icon module in this directory — together, so no single sibling icon module is its subject; colocated in src/icons with the icon set it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/* eslint-disable spudly/exact-base-name -- whole-set contract test: it pins the design system's one icon set — the base Icon renderer plus every icon module in this directory — together, so no single sibling icon module is its subject; colocated in src/icons with the icon set it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for the icons module (spudly/eciperay#246).
  *

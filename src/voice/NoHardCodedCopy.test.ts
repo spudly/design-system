@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- cross-surface guardrail test: it renders representative voice-driven surfaces from src/pages, src/views and src/widgets and checks the hardCodedCopyBaseline.json kept beside it here, so no single sibling module is its subject; colocated in src/voice with the voice system it guards per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/* eslint-disable spudly/exact-base-name -- cross-surface guardrail test: it renders representative voice-driven surfaces from src/pages, src/views and src/widgets and checks the hardCodedCopyBaseline.json kept beside it here, so no single sibling module is its subject; colocated in src/voice with the voice system it guards per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * No-new-hard-coded-copy guardrail (#539 tranche 4; #733
  * tranche 4b).

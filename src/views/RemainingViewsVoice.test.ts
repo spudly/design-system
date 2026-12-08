@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- multi-view voice test: it pins the voice slots of the remaining recipe and form views in this directory together, so no single sibling view module is its subject; colocated in src/views with the views it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/* eslint-disable spudly/exact-base-name -- multi-view voice test: it pins the voice slots of the remaining recipe and form views in this directory together, so no single sibling view module is its subject; colocated in src/views with the views it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Voice-slot pins for the remaining recipe and form views
  * (#539 tranche 2d): RecipeCommentsView's and

@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/themes, so the test-colocation rule's companion scan reports the aggregate theme contract tests colocated in this directory (displayFont, fieldBackground, masteryAccent, themeBackgrounds, themeFonts, verseFont) against it; each is a deliberate multi-theme test carrying its own reasoned disable in its header */
+/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/themes, so the test-colocation rule's companion scan reports the aggregate theme contract tests colocated in this directory (displayFont, fieldBackground, masteryAccent, themeBackgrounds, themeFonts, verseFont) against it; each is a deliberate multi-theme test carrying its own reasoned disable in its header */
 import { tokens, type Tokens } from "../tokens/index.js";
 
 import { warmHarvestTagColors, warmHarvestTagColorShades } from "./tagColors.js";

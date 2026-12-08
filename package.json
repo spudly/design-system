@@ -4,7 +4,7 @@
     "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.3.0",
     "@spudly/commitlint-config": "^0.2.0",
-    "@spudly/eslint-config": "^0.10.0",
+    "@spudly/eslint-config": "^1.0.1",
     "@spudly/tooling": "^0.2.0",
     "@storybook/react-native": "10.7.3",
     "@storybook/react-vite": "^10.6.9",

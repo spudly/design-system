@@ -1,4 +1,4 @@
-/* eslint-disable test-colocation/exact-base-name -- this file is the alphabetically first source in src/views, so the test-colocation rule's companion scan reports the aggregate view tests colocated in this directory (AccountViewsVoice, AuthFormsVoice, RecipeEditorViewsVoice, RemainingViewsVoice, TitledBannerViewsVoice, catalogComponents, formComponents) against it; each is a deliberate multi-view test carrying its own reasoned disable in its header */
+/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/views, so the test-colocation rule's companion scan reports the aggregate view tests colocated in this directory (AccountViewsVoice, AuthFormsVoice, RecipeEditorViewsVoice, RemainingViewsVoice, TitledBannerViewsVoice, catalogComponents, formComponents) against it; each is a deliberate multi-view test carrying its own reasoned disable in its header */
 /**
  * Views (#438 Part 2): page fragments shared between pages —
  * forms included. Like pages, views apply no styling of their
