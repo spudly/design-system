@@ -36,7 +36,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, renderSsr, buttonAttrs} from "../../../test/ssrRuntime.js";
+import { loadSsrCore, renderSsr, buttonAttrs } from "../../../test/ssrRuntime.js";
+import * as recipeEditorViewsVoice from "../../../test/recipeEditorViewsVoiceShared.js";
 
 void test("the view ships in the built views barrel and stays off the built package root", async () => {
   const distRuntime = await loadInternalDist();
@@ -135,4 +136,42 @@ void test("error: the alert renders and the preview stays", async () => {
   });
   assert.ok(html.includes("That image could not be uploaded."), "the error alert renders");
   assert.ok(html.includes("Remove image"), "the preview and its actions stay");
+});
+
+void test("RecipeImageView renders its defaults and chrome from the voice object", async () => {
+  const { loadRuntime, render, noop } = recipeEditorViewsVoice;
+  const { h, RecipeImageView, fixtureVoice } = await loadRuntime();
+  const v = fixtureVoice.recipeImageView;
+  const base = {
+    onPickImageRequest: noop,
+    onTakePhotoRequest: noop,
+    onGenerateImageRequest: noop,
+    onRemoveImage: noop,
+  };
+  const html = await render(h(RecipeImageView, base));
+  for (const slot of [
+    "label",
+    "emptyMessage",
+    "browseLabel",
+    "takePhotoLabel",
+    "generateLabel",
+    "generateAccessibilityLabel",
+  ]) {
+    assert.ok(html.includes(v[slot]), `slot ${slot} renders from the voice object`);
+  }
+  const withPreview = await render(
+    h(RecipeImageView, { ...base, imagePreviewUri: "https://example.com/r.jpg" }),
+  );
+  assert.ok(withPreview.includes(v.previewLabel), "the preview label renders");
+  assert.ok(withPreview.includes(v.removeLabel), "the remove label renders");
+  const busy = await render(
+    h(RecipeImageView, {
+      ...base,
+      imagePreviewUri: "https://example.com/r.jpg",
+      isUploading: true,
+      isGenerating: true,
+    }),
+  );
+  assert.ok(busy.includes(v.uploadingLabel), "the uploading label renders");
+  assert.ok(busy.includes(v.generatingLabel), "the generating label renders");
 });

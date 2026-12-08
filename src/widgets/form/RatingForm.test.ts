@@ -39,7 +39,8 @@ import type { ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr, renderWithVoice  } from "../../../test/ssrRuntime.js";
+import * as remainingViewsVoice from "../../../test/remainingViewsVoiceShared.js";
 
 type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
@@ -150,4 +151,16 @@ void test("SSR: the stars render through the DS StarRatingInput", async () => {
 void test("SSR: isPending marks the Save action disabled; the secondary action stays live", async () => {
   const html = await renderForm({ isPending: true });
   assert.ok(html.includes('aria-disabled="true"'), "the pending Save reports aria-disabled");
+});
+
+void test("RatingForm renders its defaults and save action from the voice object", async () => {
+  const { loadRuntime, noop } = remainingViewsVoice;
+  const { h, RatingForm, fixtureVoice } = await loadRuntime();
+  const v = fixtureVoice.ratingForm;
+  const html = await renderWithVoice(
+    h(RatingForm, { onSubmit: noop, onSkip: noop, isPending: false }),
+  );
+  for (const slot of ["title", "notesPlaceholder", "secondaryLabel", "saveLabel"]) {
+    assert.ok(html.includes(v[slot]), `slot ${slot} renders from the voice object`);
+  }
 });
