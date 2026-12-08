@@ -47,9 +47,13 @@ export function CircledStepButton({
   accessibilityLabel,
   onPress,
 }: {
+  /** Which step this button performs: "decrease" renders the minus-circle glyph, "increase" the plus-circle glyph. */
   direction: "decrease" | "increase";
+  /** Whether the step is unavailable (a disabled stepper, or the value already at the bound this direction steps toward): the button dims, leaves the tab order, and never activates. */
   disabled: boolean;
+  /** The button's accessible name, announced by assistive technology in place of the glyph, which carries no text of its own. */
   accessibilityLabel: string;
+  /** Called when the button is pressed or activated with Enter/Space; never called while `disabled`. */
   onPress: () => void;
 }) {
   const handlePress = (event: { preventDefault: () => void }) => {
