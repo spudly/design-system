@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/widgets/feedback, so the test-colocation rule's companion scan reports the FeedbackComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in FeedbackComposite.stories.tsx */
 /* eslint-disable max-lines -- single cohesive alert component (props, styles, render in one definition); splitting it would scatter one component across files (#902 T4) */
 import type { ReactNode } from "react";
 import { isWeb, useTheme } from "tamagui";

@@ -34,12 +34,10 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readRepoFile } from "../../../test/sourceRead.js";
-import {
-  loadRecipeDetailPageRuntime as loadBehaviorRuntime,
-  recipeDetailOwnerProps as behaviorOwnerProps,
-} from "../../../test/recipeDetailFixtures.js";
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { loadRecipeDetailPageRuntime as loadBehaviorRuntime, recipeDetailOwnerProps as behaviorOwnerProps, loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps, recipeDetailOwnerProps as ownerProps } from "../../../test/recipeDetailFixtures.js";
 import { findBehaviorElements, type BehaviorElement } from "../../../test/elementTree.js";
+import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
 
 // ---------------------------------------------------------------------------
 // Versions-history behavior tests (#936): rendered-output and
@@ -1022,3 +1020,48 @@ void test("behavior: sectioned instructions render group headings, continuous nu
     "display numbering counts step rows only, not storage slots",
   );
 });
+
+void test("the owner form renders only the servings pill in flow — the controls live in the sheet (#1067)", async () => {
+  const { renderElement } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, ownerProps());
+  assert.ok(html.includes("4 servings"), "the pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the page flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the page flow");
+});
+
+void test("the guest form renders the same pill and no in-flow controls (#1067)", async () => {
+  const { renderElement } = servingsScaleControls;
+  const runtime = await loadRuntime();
+  const html = await renderElement(runtime.RecipeDetailPage, recipeDetailGuestProps());
+  assert.ok(html.includes("4 servings"), "the guest pill shows the current servings count");
+  assert.ok(!html.includes("Decrease Servings"), "no stepper renders in the guest flow");
+  assert.ok(!html.includes("Custom scale"), "no scale selector renders in the guest flow");
+});
+
+// Folded from viewerRatingInput.test.ts (#1103): the regression
+// pins the RecipeDetailPage surface directly.
+const pages = [["RecipeDetailPage", "src/pages/eciperay/RecipeDetailPage.tsx"]];
+
+for (const [name, rel] of pages) {
+  const code = readCode(rel);
+
+  void test(`${name} carries no page-local viewer rating input (#330)`, () => {
+    assert.ok(
+      !code.includes("ViewerRatingInput"),
+      "the page-local ViewerRatingInput copy stays deleted",
+    );
+    assert.ok(
+      !code.includes("StarRatingInput"),
+      "the page does not render StarRatingInput directly",
+    );
+    assert.ok(!code.includes("pointerEvents"), "no pointerEvents wrapper fakes non-interactivity");
+  });
+
+  void test(`${name} routes ratings through the hero overlay's press intents (#1067)`, () => {
+    assert.ok(code.includes("HeroRatingsOverlay"), "the page renders its hero ratings overlay");
+    assert.match(code, /onCommunityRatingPress\?: \(\) => void;/);
+    assert.match(code, /onPersonalRatingPress\?: \(\) => void;/);
+    assert.ok(!code.includes("onViewerRatingChange"), "the ratings-card change handler is gone");
+  });
+}

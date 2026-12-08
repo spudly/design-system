@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
+import * as titledBannerViewsVoice from "../../../test/titledBannerViewsVoiceShared.js";
 
 const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
 const stories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
@@ -203,4 +204,11 @@ void test("the contextual bar measures its own laid-out width, so native and nar
     topBar,
     /<Col\s+onLayout=\{\(event\) => \{\s+setBarWidth\(event\.nativeEvent\.layout\.width\);/,
   );
+});
+
+void test("AppTopBar reads no voice slots — its brand, nav, and actions are caller-supplied", async () => {
+  const { loadRuntime, render } = titledBannerViewsVoice;
+  const { h, AppTopBar } = await loadRuntime();
+  const html = await render(h(AppTopBar, { brand: { label: "Eciperay" } }), false);
+  assert.ok(html.includes("Eciperay"), "the caller brand renders with no provider");
 });

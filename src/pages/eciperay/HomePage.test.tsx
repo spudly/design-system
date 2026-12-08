@@ -27,6 +27,7 @@ import { test } from "node:test";
 
 import { loadElementPageRuntime, type ElementPageRuntime } from "../../../test/ssrRuntime.js";
 import { findAllByType } from "../../../test/elementTree.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const onLogCookPress = () => {
   /* noop */
@@ -303,4 +304,26 @@ void test("SSR: the cook-log form renders under the open row only (#930)", async
     },
   });
   assert.match(html, /How did it go\?/, "the rating form's title renders for the open row");
+});
+
+void test("T4 SSR: the union pages' loading states render their skeleton compositions", async () => {
+  const { loadRuntime, renderToHtml, hiddenBones, loadPages } = skeletonLoading;
+  await loadRuntime();
+  const { MealPlanDetailPage, RecipeDetailPage } = await loadPages();
+  const plan = await renderToHtml(<MealPlanDetailPage state="loading" />);
+  assert.equal(
+    hiddenBones(plan),
+    15,
+    "title (1) + meta (3) + goals card (title 1 + 3 lines) + entries card (title 1 + 3 rows x 2)",
+  );
+  assert.match(plan, /aria-busy/, "a loading MealPlanDetailPage marks its regions busy");
+  assert.ok(plan.includes("Shopping list"), "the action row stays, as skeleton Buttons");
+  const detail = await renderToHtml(<RecipeDetailPage state="loading" />);
+  assert.equal(
+    hiddenBones(detail),
+    20,
+    "skeleton toolbar (badge 1 + picker 1) + overview (hero 1 + title 1 + description 3 + metadata pill 1) + ingredients (4) + instructions (2) + cook history (3) + nutrition (3)",
+  );
+  assert.ok(detail.includes("History"), "the section headings stay rendered while loading");
+  assert.ok(detail.includes("Nutrition"), "the section headings stay rendered while loading");
 });

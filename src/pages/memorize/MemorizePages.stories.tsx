@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- aggregate page-collection story (#44, docs/storybooks.md): composed overview demos spanning every Memorize page, so no single sibling page module is its subject; each page additionally has its own colocated stories, and this file's VR snapshots are named from it */
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 

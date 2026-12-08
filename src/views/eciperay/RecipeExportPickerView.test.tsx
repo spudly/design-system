@@ -28,6 +28,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { buttonAttrs } from "../../../test/ssrRuntime.js";
+import * as titledBannerViewsVoice from "../../../test/titledBannerViewsVoiceShared.js";
 
 type CreateElementFn = (
   type: unknown,
@@ -106,4 +107,26 @@ void test("no error: Select all is enabled and the items render", async () => {
   });
   assert.ok(html.includes("Recipe A"), "the items render");
   assert.match(buttonAttrs(html, "Select all"), /aria-disabled="false"/, "Select all is enabled");
+});
+
+void test("RecipeExportPickerView renders its defaults from the voice object", async () => {
+  const { loadRuntime, render, noop } = titledBannerViewsVoice;
+  const { h, RecipeExportPickerView, fixtureVoice } = await loadRuntime();
+  const v = fixtureVoice.recipeExportPickerView;
+  const base = {
+    search: "",
+    onSearchChange: noop,
+    items: [],
+    selectedIds: [],
+    onToggle: noop,
+    onSelectAll: noop,
+    onClearSelection: noop,
+    onExport: noop,
+    exportLabel: "Export selected",
+  };
+  const html = await render(h(RecipeExportPickerView, base));
+  assert.ok(html.includes(v.searchPlaceholder), "the search placeholder renders");
+  assert.ok(html.includes(v.emptyMessage), "the empty message renders");
+  const exporting = await render(h(RecipeExportPickerView, { ...base, exporting: true }));
+  assert.ok(exporting.includes(v.exportPendingLabel), "the export pending label renders");
 });

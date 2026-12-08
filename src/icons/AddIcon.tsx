@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/icons, so the test-colocation rule's companion scan reports the icons aggregate gallery story and the icons.test.ts whole-set contract test against it; the story is a deliberate multi-module showcase carrying its own reasoned disable in Icons.stories.tsx, and the test is a deliberate whole-set test carrying its own reasoned disable in its header */
 import { Icon, type IconComponentProps, type IconElement } from "./Icon.js";
 
 /**

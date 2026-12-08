@@ -15,11 +15,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  loadSsrCore,
-  loadVoiceRuntime,
-  type ElementPageRuntime,
-} from "../../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, type ElementPageRuntime, sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
+import * as utilityPagesVoice from "../../../test/utilityPagesVoiceShared.js";
 
 type TestElement = {
   type: unknown;
@@ -163,4 +160,45 @@ void test("SSR: without an action, no action button renders — rendering is unc
   assert.doesNotMatch(html, /Try again/, "no action label renders");
   assert.doesNotMatch(html, /<button/, "no button renders without an action");
   assert.match(html, /href="\//, "the home link still renders");
+});
+
+void test("RouteErrorPage renders its defaults from the voice object", async () => {
+  const { loadRuntime, routeErrorSentinels } = utilityPagesVoice;
+  const { h, RouteErrorPage, fixtureVoice } = await loadRuntime();
+  const voice = sentinelVoice(fixtureVoice, "routeErrorPage", routeErrorSentinels);
+  const notFound = await renderWithVoice(h(RouteErrorPage, { variant: "notFound" }), voice);
+  assert.ok(
+    notFound.includes(routeErrorSentinels.notFoundTitle),
+    "the not-found title renders from the voice object",
+  );
+  assert.ok(
+    notFound.includes(routeErrorSentinels.notFoundMessage),
+    "the not-found message renders from the voice object",
+  );
+  assert.ok(
+    notFound.includes(routeErrorSentinels.homeLabel),
+    "the home-link label renders from the voice object",
+  );
+  const error = await renderWithVoice(h(RouteErrorPage, { variant: "error" }), voice);
+  assert.ok(
+    error.includes(routeErrorSentinels.errorTitle),
+    "the error title renders from the voice object",
+  );
+  assert.ok(
+    error.includes(routeErrorSentinels.errorMessage),
+    "the error message renders from the voice object",
+  );
+  const caller = await renderWithVoice(
+    h(RouteErrorPage, {
+      variant: "error",
+      title: "Caller title",
+      message: "Caller message",
+      homeLabel: "Caller home",
+    }),
+    voice,
+  );
+  assert.ok(caller.includes("Caller title"), "a caller title wins over the voice default");
+  assert.ok(caller.includes("Caller message"), "a caller message wins over the voice default");
+  assert.ok(caller.includes("Caller home"), "a caller home label wins over the voice default");
+  assert.ok(!caller.includes(routeErrorSentinels.errorTitle), "the voice title is not used");
 });

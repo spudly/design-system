@@ -42,12 +42,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  makeRenderList,
-  registerDragHandleTests,
-  registerEmptyAndIntentsTests,
-  testListViewsShipInBuiltSurface,
-} from "../../../test/listViewTests.js";
+import { makeRenderList, registerDragHandleTests, registerEmptyAndIntentsTests, testListViewsShipInBuiltSurface } from "../../../test/listViewTests.js";
+import * as recipeEditorViewsVoice from "../../../test/recipeEditorViewsVoiceShared.js";
 
 testListViewsShipInBuiltSurface("RecipeIngredientListView", "RecipeIngredientRowView");
 const rows = [
@@ -128,4 +124,33 @@ void test("grouped list (#1081): heading rows render as group headers and the ad
     "the heading remove action is named as a heading",
   );
   assert.ok(html.includes("+ Add heading"), "the add-heading action renders beside add");
+});
+
+void test("RecipeIngredientListView and its rows render their names from the voice object", async () => {
+  const { loadRuntime, render, noop } = recipeEditorViewsVoice;
+  const { h, RecipeIngredientListView, fixtureVoice } = await loadRuntime();
+  const v = fixtureVoice.recipeIngredientListView;
+  const rowVoice = fixtureVoice.recipeIngredientRowView;
+  const rows = [{ key: "chicken", quantity: "1", unit: "lb", name: "Chicken" }];
+  const html = await render(
+    h(RecipeIngredientListView, { rows, onAdd: noop, onFieldChange: noop, onRemove: noop }),
+  );
+  assert.ok(html.includes(v.label), "the list label renders");
+  assert.ok(html.includes(v.addLabel), "the add label renders");
+  assert.ok(html.includes(v.addIngredientLabel), "the add action's accessible name renders");
+  assert.ok(html.includes(rowVoice.quantityPlaceholder), "the quantity placeholder renders");
+  assert.ok(html.includes(rowVoice.unitPlaceholder), "the unit placeholder renders");
+  assert.ok(html.includes(rowVoice.namePlaceholder), "the name placeholder renders");
+  assert.ok(html.includes(rowVoice.quantityLabel(1)), "the quantity formatter names the first row");
+  assert.ok(html.includes(rowVoice.unitLabel(1)), "the unit formatter names the first row");
+  assert.ok(html.includes(rowVoice.nameLabel(1)), "the name formatter names the first row");
+  assert.ok(html.includes(rowVoice.removeLabel), "the remove label renders");
+  assert.ok(
+    html.includes(rowVoice.removeIngredientLabel(1)),
+    "the remove formatter names the first row",
+  );
+  const empty = await render(
+    h(RecipeIngredientListView, { rows: [], onAdd: noop, onFieldChange: noop, onRemove: noop }),
+  );
+  assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });

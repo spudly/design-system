@@ -8,6 +8,9 @@ import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "../../../test/ssrRuntime.js";
 import { mealFormSsrProps, mealPlanFormSsrProps } from "../../../test/mealFormFixtures.js";
+import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
+import * as widgetFallbacksVoice from "../../../test/widgetFallbacksVoiceShared.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 /**
  * The status region's own markup: from its role="status" tag
@@ -597,4 +600,97 @@ void describe("autocompletePickerReview", () => {
       "the enabled clear control must not report aria-disabled",
     );
   });
+});
+
+void test("AutocompletePicker renders its search defaults and announcements from the voice object", async () => {
+  const { loadRuntime, pickerSentinels, pickerBase } = widgetFallbacksVoice;
+  const { h, AutocompletePicker, fixtureVoice } = await loadRuntime();
+  const voice = sentinelVoice(fixtureVoice, "autocompletePicker", pickerSentinels);
+  const idle = await renderWithVoice(
+    h(AutocompletePicker, {
+      ...pickerBase,
+      searchText: "",
+      searchResults: [],
+      selectedItems: [{ id: "beans", label: "Beans" }],
+    }),
+    voice,
+  );
+  assert.ok(
+    idle.includes(pickerSentinels.searchPlaceholder),
+    "the search placeholder renders from the voice object",
+  );
+  assert.ok(
+    idle.includes(pickerSentinels.searchLabel),
+    "the search accessible name renders from the voice object",
+  );
+  assert.ok(
+    idle.includes("×"),
+    "the selected item renders as a removable chip whose × is the remove control (#805 — the removeLabel text no longer renders; the accessible name below carries the voice string)",
+  );
+  assert.ok(
+    idle.includes(pickerSentinels.removeItemLabel("Beans")),
+    "the remove-item accessible name renders through the voice formatter",
+  );
+  const searching = await renderWithVoice(
+    h(AutocompletePicker, {
+      ...pickerBase,
+      searchText: "bea",
+      searchResults: [],
+      selectedItems: [],
+      isSearching: true,
+    }),
+    voice,
+  );
+  assert.ok(
+    searching.includes(pickerSentinels.searchingLabel),
+    "the searching announcement renders from the voice object",
+  );
+  const noResults = await renderWithVoice(
+    h(AutocompletePicker, {
+      ...pickerBase,
+      searchText: "zzz",
+      searchResults: [],
+      selectedItems: [],
+    }),
+    voice,
+  );
+  assert.ok(
+    noResults.includes(pickerSentinels.noResultsMessage),
+    "the no-results message renders from the voice object",
+  );
+  const results = await renderWithVoice(
+    h(AutocompletePicker, {
+      ...pickerBase,
+      searchText: "bea",
+      searchResults: [{ id: "beans", label: "Beans" }],
+      selectedItems: [],
+    }),
+    voice,
+  );
+  assert.ok(
+    results.includes(pickerSentinels.resultsAvailableLabel(1)),
+    "the results-available announcement renders through the voice formatter",
+  );
+});
+
+void test("SSR: AutocompletePicker's validation error renders through an Alert (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { AutocompletePicker } = await loadRuntime();
+  const html = await renderToHtml(
+    <AutocompletePicker
+      id="picker"
+      searchText=""
+      onSearchTextChange={() => null}
+      searchResults={[]}
+      onSelectResult={() => null}
+      selectedItems={[]}
+      onRemoveSelectedItem={() => null}
+      error="Pick at least one recipe."
+    />,
+  );
+  assertAlertError(html, "Pick at least one recipe.", "AutocompletePicker");
+  assert.ok(
+    html.includes('aria-describedby="picker-error"'),
+    "AutocompletePicker: the search input describes itself by the error id",
+  );
 });

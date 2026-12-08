@@ -17,6 +17,7 @@ import { test } from "node:test";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
 import { loadVoiceComponentRuntime, type VoiceComponentRuntime, renderVoiceSsr } from "../../../test/ssrRuntime.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const code = readCode("src/widgets/data/RatingsCard.tsx");
 void test("RatingsCard is exported from the built internal components barrel", async () => {
@@ -135,4 +136,91 @@ void test("stale ratings and the empty community state render their copy", () =>
     "the empty community copy comes from the voice object (#539)",
   );
   assert.match(code, /<Card variant="muted">/, "the card renders in the muted card treatment");
+});
+
+void test("T2 SSR: loading RatingsCard and TagList render skeletons, no real content", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { RatingsCard, TagList } = await loadRuntime();
+  const ratings = await renderToHtml(
+    <RatingsCard
+      ratings={{
+        community: {
+          stars: "★★★★☆",
+          label: "4.6 (9)",
+        },
+        viewer: {
+          value: 4,
+        },
+      }}
+      onViewerRatingChange={noop}
+      loading={true}
+    />,
+  );
+  assert.equal(
+    hiddenBones(ratings),
+    9,
+    "a loading RatingsCard renders eyebrow + star-line + label + eyebrow + 5 star bones",
+  );
+  assert.ok(!ratings.includes("4.6 (9)"), "a loading RatingsCard shows no community label");
+  assert.ok(!ratings.includes("★"), "a loading RatingsCard shows no real stars");
+  assert.ok(
+    !ratings.includes('aria-label="Rate'),
+    "a loading RatingsCard renders no live star controls",
+  );
+  assert.match(ratings, /aria-busy/, "a loading RatingsCard marks its region busy");
+  const idleRatings = await renderToHtml(
+    <RatingsCard
+      ratings={{
+        community: {
+          stars: "★★★★☆",
+          label: "4.6 (9)",
+        },
+        viewer: {
+          value: 4,
+        },
+      }}
+      onViewerRatingChange={noop}
+    />,
+  );
+  assert.equal(hiddenBones(idleRatings), 0, "a non-loading RatingsCard renders no bones");
+  assert.ok(idleRatings.includes("4.6 (9)"), "a non-loading RatingsCard renders its label");
+  const tags = await renderToHtml(
+    <TagList
+      tags={[
+        {
+          id: "t1",
+          name: "SecretTagOne",
+          color: "red",
+        },
+        {
+          id: "t2",
+          name: "SecretTagTwo",
+          color: "blue",
+        },
+      ]}
+      loading={true}
+    />,
+  );
+  assert.equal(hiddenBones(tags), 2, "a loading TagList renders one pill bone per tag");
+  assert.ok(!tags.includes("SecretTagOne"), "a loading TagList shows no real tag names");
+  assert.match(tags, /aria-busy/, "a loading TagList marks its region busy");
+  const emptyTags = await renderToHtml(<TagList tags={[]} loading={true} />);
+  assert.equal(
+    hiddenBones(emptyTags),
+    3,
+    "a tag-less loading TagList renders exactly 3 dummy pills",
+  );
+  const idleTags = await renderToHtml(
+    <TagList
+      tags={[
+        {
+          id: "t1",
+          name: "VisibleTag",
+          color: "red",
+        },
+      ]}
+    />,
+  );
+  assert.equal(hiddenBones(idleTags), 0, "a non-loading TagList renders no bones");
+  assert.ok(idleTags.includes("VisibleTag"), "a non-loading TagList renders its tags");
 });

@@ -42,12 +42,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  makeRenderList,
-  registerDragHandleTests,
-  registerEmptyAndIntentsTests,
-  testListViewsShipInBuiltSurface,
-} from "../../../test/listViewTests.js";
+import { makeRenderList, registerDragHandleTests, registerEmptyAndIntentsTests, testListViewsShipInBuiltSurface } from "../../../test/listViewTests.js";
+import * as recipeEditorViewsVoice from "../../../test/recipeEditorViewsVoiceShared.js";
 
 testListViewsShipInBuiltSurface("RecipeInstructionListView", "RecipeInstructionRowView");
 const rows = [
@@ -141,4 +137,25 @@ void test("sectioned list (#1081): heading rows render as headers, step numbers 
 void test("no add-heading intent (#1081): no add-heading action renders", async () => {
   const html = await renderList({ ...baseProps });
   assert.ok(!html.includes("+ Add heading"), "no add-heading action without its intent");
+});
+
+void test("RecipeInstructionListView and its rows render their names from the voice object", async () => {
+  const { loadRuntime, render, noop } = recipeEditorViewsVoice;
+  const { h, RecipeInstructionListView, fixtureVoice } = await loadRuntime();
+  const v = fixtureVoice.recipeInstructionListView;
+  const rowVoice = fixtureVoice.recipeInstructionRowView;
+  const rows = [{ key: "sear", body: "Sear the chicken." }];
+  const html = await render(
+    h(RecipeInstructionListView, { rows, onAdd: noop, onBodyChange: noop, onRemove: noop }),
+  );
+  assert.ok(html.includes(v.label), "the list label renders");
+  assert.ok(html.includes(v.addLabel), "the add label renders");
+  assert.ok(html.includes(v.addInstructionLabel), "the add action's accessible name renders");
+  assert.ok(html.includes(rowVoice.stepLabel(1)), "the step formatter names the first row");
+  assert.ok(html.includes(rowVoice.removeStepLabel(1)), "the remove formatter names the first row");
+  assert.ok(html.includes(rowVoice.removeLabel), "the remove label renders");
+  const empty = await render(
+    h(RecipeInstructionListView, { rows: [], onAdd: noop, onBodyChange: noop, onRemove: noop }),
+  );
+  assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });

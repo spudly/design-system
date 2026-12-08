@@ -26,6 +26,8 @@ import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode as codeOf } from "../../../test/sourceRead.js";
+import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
+import * as widgetFallbacksVoice from "../../../test/widgetFallbacksVoiceShared.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -233,4 +235,69 @@ void test("SSR: disabled and error states reach the native <select> (#991)", asy
   assert.match(html, /<select[^>]*aria-invalid="true"/);
   assert.match(html, /<select[^>]*aria-describedby="status-field-error"/);
   assert.ok(html.includes("Please choose a status."), "the error renders through FieldError");
+});
+
+void test("form-field fallbacks render from the voice object", async () => {
+  const { loadRuntime, noop } = widgetFallbacksVoice;
+  const {
+    h,
+    CheckboxSelectList,
+    SelectField,
+    ColorPickerField,
+    StarRatingInput,
+    fixtureVoice,
+  } = await loadRuntime();
+
+  const listVoice = sentinelVoice(fixtureVoice, "checkboxSelectList", {
+    emptyMessage: "SENT empty message",
+  });
+  const list = await renderWithVoice(
+    h(CheckboxSelectList, { items: [], selectedIds: [], onToggle: noop }),
+    listVoice,
+  );
+  assert.ok(list.includes("SENT empty message"), "the empty message renders from the voice object");
+
+  const selectVoice = sentinelVoice(fixtureVoice, "selectField", {
+    placeholder: "SENT select placeholder",
+  });
+  const select = await renderWithVoice(
+    h(SelectField, { options: [{ value: "a", label: "Option A" }] }),
+    selectVoice,
+  );
+  assert.ok(
+    select.includes("SENT select placeholder"),
+    "the select placeholder renders from the voice object",
+  );
+
+  const colorVoice = sentinelVoice(fixtureVoice, "colorPickerField", {
+    chooseColorLabel: "SENT choose a color",
+    selectColorLabel: (color: string) => `SENT pick ${color}`,
+  });
+  const color = await renderWithVoice(
+    h(ColorPickerField, { colors: ["orange", "gray"] }),
+    colorVoice,
+  );
+  assert.ok(
+    color.includes("SENT choose a color"),
+    "the choose-color name renders from the voice object",
+  );
+  assert.ok(
+    color.includes("SENT pick orange"),
+    "the per-color name renders through the voice formatter",
+  );
+
+  const starVoice = sentinelVoice(fixtureVoice, "starRatingInput", {
+    label: "SENT star rating",
+    ratedLabel: (value: number) => `SENT rated ${value}`,
+    rateLabel: (star: number) => `SENT rate ${star}`,
+  });
+  const rated = await renderWithVoice(
+    h(StarRatingInput, { value: 3, onChange: noop, readOnly: true }),
+    starVoice,
+  );
+  assert.ok(rated.includes("SENT rated 3"), "the rated name renders through the voice formatter");
+  const stars = await renderWithVoice(h(StarRatingInput, { value: 0, onChange: noop }), starVoice);
+  assert.ok(stars.includes("SENT star rating"), "the group name renders from the voice object");
+  assert.ok(stars.includes("SENT rate 4"), "the per-star name renders through the voice formatter");
+
 });
