@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode } from "../../../test/sourceRead.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const code = readCode("src/widgets/data/CandidateList.tsx");
 
@@ -45,4 +46,60 @@ void test("each Activate button carries its candidate's name as its accessible n
     /accessibilityLabel=\{`Activate \$\{candidate\.label\}`\}/,
     "a list of identical 'Activate' names would be ambiguous to a screen reader",
   );
+});
+
+void test("T3 SSR: loading CandidateList and NutritionGoalsForm render skeletons", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { CandidateList, NutritionGoalsForm } = await loadRuntime();
+  const candidates = await renderToHtml(
+    <CandidateList
+      title="Ready to activate"
+      candidates={[
+        {
+          id: "v2",
+          label: "Secret version two",
+        },
+        {
+          id: "v3",
+          label: "Secret version three",
+        },
+      ]}
+      onActivatePress={noop}
+      loading={true}
+    />,
+  );
+  assert.ok(hiddenBones(candidates) > 0, "a loading CandidateList renders bones");
+  assert.ok(
+    !candidates.includes("Secret version two"),
+    "a loading CandidateList shows no real labels",
+  );
+  assert.match(candidates, /aria-busy/, "a loading CandidateList marks its region busy");
+  const goals = await renderToHtml(
+    <NutritionGoalsForm
+      goals={{
+        caloriesMin: 1800,
+        caloriesMax: 2000,
+        proteinGMin: 110,
+        proteinGMax: 120,
+        carbsGMin: null,
+        carbsGMax: null,
+        fatGMin: null,
+        fatGMax: null,
+        satietyScoreMin: null,
+        satietyScoreMax: null,
+      }}
+      onChange={noop}
+      onSave={noop}
+      loading={true}
+    />,
+  );
+  assert.ok(hiddenBones(goals) > 0, "a loading NutritionGoalsForm renders bones");
+  // Standalone-token match: the raw substring "2000" also occurs inside
+  // Tamagui's generated class hashes in the SSR CSS (e.g. _b-2023200006,
+  // the hash for the #799 indigo tag shade #4338ca), which is not a goal value.
+  assert.ok(
+    !/(?<![-\d])2000(?!\d)/.test(goals),
+    "a loading NutritionGoalsForm shows no real goal values",
+  );
+  assert.match(goals, /aria-busy/, "a loading NutritionGoalsForm marks its region busy");
 });

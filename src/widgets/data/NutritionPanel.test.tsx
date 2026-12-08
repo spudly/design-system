@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode } from "../../../test/sourceRead.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const code = readCode("src/widgets/data/NutritionPanel.tsx");
 
@@ -171,4 +172,94 @@ void test("the panel passes no styling props into Button (#480)", () => {
   assert.doesNotMatch(code, /backgroundColor=\{tokens\.colors\.gray/);
   assert.doesNotMatch(code, /color=\{tokens\.colors\.gray\.gray[19]\}/);
   assert.match(code, /variant="primary"/);
+});
+
+void test("T2 SSR: loading NutritionPanel renders the ready layout's skeleton, no real values", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { NutritionPanel } = await loadRuntime();
+
+  // The view-model's own loading state: header bone + the label
+  // skeleton (title + serving + calories bones, exactly 3 dummy
+  // rows x label/value bones, footnote bone) + disclaimer bone.
+  const loading = await renderToHtml(
+    <NutritionPanel
+      nutrition={{
+        state: "loading",
+      }}
+    />,
+  );
+  assert.equal(
+    hiddenBones(loading),
+    13,
+    "a loading NutritionPanel renders header + label (title/serving/calories + %DV header + 3x2 rows + footnote) + disclaimer bones",
+  );
+  assert.ok(!loading.includes("Estimating nutrition"), "the plain loading line is gone");
+  assert.match(loading, /aria-busy/, "a loading NutritionPanel marks its region busy");
+
+  // The explicit prop over ready data mirrors the ready
+  // nutrients' own count, and its Refresh action stays as a skeleton.
+  const readyLoading = await renderToHtml(
+    <NutritionPanel
+      nutrition={{
+        state: "ready",
+        facts: {
+          servingSizeLabel: "1 cup (240g)",
+          caloriesLabel: "520",
+          nutrients: [
+            {
+              kind: "totalFat",
+              amountLabel: "16g",
+              dailyValueLabel: "21%",
+            },
+            {
+              kind: "protein",
+              amountLabel: "42g",
+              dailyValueLabel: "84%",
+            },
+          ],
+        },
+        disclaimer: "SecretDisclaimer",
+        onRefreshPress: noop,
+      }}
+      loading={true}
+    />,
+  );
+  assert.equal(
+    hiddenBones(readyLoading),
+    11,
+    "a ready-but-loading NutritionPanel renders header + label (title/serving/calories + %DV header + 2x2 rows + footnote) + disclaimer bones",
+  );
+  assert.ok(
+    !readyLoading.includes("16g") && !readyLoading.includes("42g"),
+    "a loading NutritionPanel shows no real values",
+  );
+  assert.ok(
+    !readyLoading.includes("SecretDisclaimer"),
+    "a loading NutritionPanel shows no disclaimer",
+  );
+  assert.ok(
+    readyLoading.includes("Refresh"),
+    "a loading NutritionPanel keeps its Refresh action, as an inert rectangle skeleton",
+  );
+  const idle = await renderToHtml(
+    <NutritionPanel
+      nutrition={{
+        state: "ready",
+        facts: {
+          servingSizeLabel: "1 cup (240g)",
+          caloriesLabel: "520",
+          nutrients: [
+            {
+              kind: "totalFat",
+              amountLabel: "16g",
+              dailyValueLabel: "21%",
+            },
+          ],
+        },
+        disclaimer: "Estimates vary.",
+      }}
+    />,
+  );
+  assert.equal(hiddenBones(idle), 0, "a non-loading NutritionPanel renders no bones");
+  assert.ok(idle.includes("520"), "a non-loading NutritionPanel renders its label values");
 });

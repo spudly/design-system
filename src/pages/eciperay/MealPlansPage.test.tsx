@@ -52,6 +52,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const source = readRepoFile("src/pages/eciperay/MealPlansPage.tsx");
 const stories = readRepoFile("src/pages/eciperay/MealPlansPage.stories.tsx");
@@ -201,4 +202,72 @@ void test("the page carries no styling of its own (#119)", () => {
     /LOADING_PLAN_KEYS\.map/,
     "the loading block must render its dummy skeleton rows from the frozen key constant (#278 tranche 4)",
   );
+});
+
+void test("T4 SSR: loading MealPlansPage and HomePage render skeleton rows, frames intact", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones, loadPages } = skeletonLoading;
+  await loadRuntime();
+  const { MealPlansPage, HomePage } = await loadPages();
+  const plans = await renderToHtml(
+    <MealPlansPage
+      plans={[
+        {
+          id: "p1",
+          href: "/plans/secret",
+          title: "Secret Plan",
+          subtitle: "Secret meta",
+        },
+      ]}
+      loading={true}
+      createHref="/plans/new"
+      onPlanDelete={noop}
+    />,
+  );
+  assert.equal(hiddenBones(plans), 9, "3 dummy CardRows x (title + 2-line subtitle) bones");
+  assert.ok(!plans.includes("Secret Plan"), "a loading MealPlansPage shows no real plan titles");
+  assert.ok(plans.includes("Meal plans"), "the page heading stays rendered while loading");
+  assert.ok(plans.includes("New meal plan"), "the create action stays rendered while loading");
+  assert.match(plans, /aria-busy/, "a loading MealPlansPage marks its list busy");
+  const plansIdle = await renderToHtml(
+    <MealPlansPage
+      plans={[
+        {
+          id: "p1",
+          href: "/plans/secret",
+          title: "Secret Plan",
+          subtitle: "Secret meta",
+        },
+      ]}
+      loading={false}
+      createHref="/plans/new"
+      onPlanDelete={noop}
+    />,
+  );
+  assert.equal(hiddenBones(plansIdle), 0, "a non-loading MealPlansPage renders no bones");
+  assert.ok(plansIdle.includes("Secret Plan"), "a non-loading MealPlansPage renders its plans");
+  const home = await renderToHtml(
+    <HomePage
+      title="Home"
+      subtitle="Welcome back"
+      browseLabel="Browse recipes"
+      addLabel="Add a recipe"
+      sharedWithMeLabel="Shared with me"
+      recipesTitle="Recently viewed"
+      emptyMessage="Nothing here yet"
+      recipes={[
+        {
+          id: "r1",
+          href: "/recipes/r1",
+          title: "Recipe One",
+        },
+      ]}
+      loading={true}
+      browseHref="/recipes"
+      addHref="/recipes/new"
+      sharedWithMeHref="/shared-with-me"
+    />,
+  );
+  assert.equal(hiddenBones(home), 6, "3 dummy rows x (title + subtitle) bones");
+  assert.ok(home.includes("Browse recipes"), "the frame actions stay rendered while loading");
+  assert.ok(home.includes("Recently viewed"), "the section heading stays rendered while loading");
 });

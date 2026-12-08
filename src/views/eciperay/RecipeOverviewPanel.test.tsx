@@ -48,6 +48,7 @@ import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps } from "../../../test/recipeDetailFixtures.js";
 import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
 import * as recipePanelsVoice from "../../../test/recipePanelsVoiceShared.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 
 const fullProps: Record<string, unknown> = {
@@ -208,4 +209,30 @@ void test("RecipeOverviewPanel renders its stat labels from the voice object", a
   for (const slot of ["servingsLabel", "prepLabel", "cookLabel"] as const) {
     assert.ok(html.includes(sentinels[slot]), `slot ${slot} renders from the voice object`);
   }
+});
+
+void test("T2 SSR: loading RecipeOverviewPanel mirrors its blocks; no real content", async () => {
+  const { loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { RecipeOverviewPanel } = await loadRuntime();
+  const overviewProps = {
+    imageUrl: "https://example.com/hero.jpg",
+    title: "Secret Recipe Title",
+    description: "A secret description.",
+    statusTone: "success",
+    statusLabel: "Perfected",
+    servingsLabel: "4",
+    prepTimeLabel: "15m",
+    cookTimeLabel: "30m",
+  };
+  const loading = await renderToHtml(<RecipeOverviewPanel {...overviewProps} loading={true} />);
+  assert.equal(
+    hiddenBones(loading),
+    6,
+    "hero + title + badge + 2 description + 1 metadata pill (no tag row since #974)",
+  );
+  assert.ok(!loading.includes("Secret Recipe Title"), "a loading overview shows no title");
+  assert.match(loading, /aria-busy/, "a loading overview marks its region busy");
+  const idle = await renderToHtml(<RecipeOverviewPanel {...overviewProps} />);
+  assert.equal(hiddenBones(idle), 0, "a non-loading overview renders no bones");
+  assert.ok(idle.includes("Secret Recipe Title"), "a non-loading overview renders its title");
 });

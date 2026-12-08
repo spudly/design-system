@@ -53,6 +53,7 @@ import "../../../test/registerSvgStub.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 
 const noop = () => null;
@@ -297,4 +298,92 @@ void test("TextAction is deleted: no export on the built module or its type surf
   // different component whose name contains this substring.
   assert.ok(!/\bTextAction\b/.test(types), "the built type surface must not export TextAction");
   assert.ok(!/\bTextActionProps\b/.test(types), "TextActionProps must not be exported");
+});
+
+void test("T1: a Button inside a LoadingScope renders the rectangle-skeleton treatment", async () => {
+  const { noop, loadRuntime, renderToHtml } = skeletonLoading;
+  const { Button, LoadingScope } = await loadRuntime();
+  const scoped = await renderToHtml(
+    <LoadingScope active={true}>
+      <Button onPress={noop}>ScopedAction</Button>
+    </LoadingScope>,
+  );
+  assert.ok(scoped.includes("ScopedAction"), "the skeleton button keeps its label (its size)");
+  assert.match(scoped, /aria-hidden="true"/, "the skeleton button is hidden from assistive tech");
+  assert.match(scoped, /aria-disabled="true"/, "the skeleton button renders disabled");
+  const scopedLink = await renderToHtml(
+    <LoadingScope active={true}>
+      <Button href="/secret-destination">ScopedLink</Button>
+    </LoadingScope>,
+  );
+  assert.ok(scopedLink.includes("ScopedLink"), "the skeleton link keeps its label");
+  assert.ok(
+    !scopedLink.includes("/secret-destination"),
+    "the skeleton link's href is withheld — it cannot be followed",
+  );
+  const plain = await renderToHtml(<Button onPress={noop}>PlainAction</Button>);
+  assert.ok(plain.includes("PlainAction"), "a Button outside any scope renders its label");
+  assert.ok(
+    !plain.includes('aria-disabled="true"'),
+    "a Button outside any scope is not disabled by the scope",
+  );
+  const plainLink = await renderToHtml(<Button href="/visible-destination">PlainLink</Button>);
+  assert.ok(
+    plainLink.includes('href="/visible-destination"'),
+    "a link Button outside any scope keeps its href",
+  );
+});
+
+void test("T1: a ghost Button inside a LoadingScope renders a text bone, no filled box", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { Button, LoadingScope } = await loadRuntime();
+  const scopedGhost = await renderToHtml(
+    <LoadingScope active={true}>
+      <Button ghost={true} size="sm" onPress={noop}>
+        GhostAction
+      </Button>
+    </LoadingScope>,
+  );
+  assert.equal(hiddenBones(scopedGhost), 1, "a scoped ghost Button renders exactly 1 text bone");
+  assert.ok(
+    !scopedGhost.includes(">GhostAction<"),
+    "the ghost skeleton shows no label text — the bone replaces it",
+  );
+  assert.match(
+    scopedGhost,
+    /aria-hidden="true"/,
+    "the ghost skeleton is hidden from assistive tech",
+  );
+  const scopedGhostLink = await renderToHtml(
+    <LoadingScope active={true}>
+      <Button ghost={true} href="/ghost-destination">
+        GhostLink
+      </Button>
+    </LoadingScope>,
+  );
+  assert.equal(hiddenBones(scopedGhostLink), 1, "a scoped ghost link renders exactly 1 text bone");
+  assert.ok(
+    !scopedGhostLink.includes("/ghost-destination"),
+    "the ghost skeleton link's href is withheld",
+  );
+
+  // The deprecated variant spelling skeletonizes the same way.
+  const scopedVariant = await renderToHtml(
+    <LoadingScope active={true}>
+      <Button variant="ghost" onPress={noop}>
+        VariantGhost
+      </Button>
+    </LoadingScope>,
+  );
+  assert.equal(hiddenBones(scopedVariant), 1, "a scoped variant=ghost Button renders 1 text bone");
+  assert.ok(!scopedVariant.includes(">VariantGhost<"), "the variant ghost shows no label text");
+
+  // Outside a scope a ghost Button is unchanged: label, no bone.
+  const plainGhost = await renderToHtml(
+    <Button ghost={true} onPress={noop}>
+      PlainGhost
+    </Button>,
+  );
+  assert.equal(hiddenBones(plainGhost), 0, "an unscoped ghost Button renders no bones");
+  assert.ok(plainGhost.includes("PlainGhost"), "an unscoped ghost Button renders its label");
 });

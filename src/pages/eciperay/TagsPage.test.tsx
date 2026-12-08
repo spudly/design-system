@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import { runTagsPageTscCompatCase } from "../../../test/tagsPageTscCompat.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 void describe("tagsPageCreateForm", () => {
   const tagsPage = readRepoFile("src/pages/eciperay/TagsPage.tsx");
@@ -311,4 +312,38 @@ void describe("tagsPageAdminNav", () => {
   void test("the stories pass the admin nav fixture (#1018)", () => {
     assert.match(stories, /adminNav=\{adminTagsNavFixture\}/);
   });
+});
+
+void test("T4 SSR: loading TagsPage renders skeleton rows, the create form stays live", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones, loadPages } = skeletonLoading;
+  await loadRuntime();
+  const { TagsPage } = await loadPages();
+  const tags = await renderToHtml(
+    <TagsPage
+      tags={[
+        {
+          id: "t1",
+          name: "SecretTag",
+          color: "red",
+        },
+      ]}
+      loading={true}
+      name=""
+      color="red"
+      colorOptions={["red", "green"]}
+      onNameChange={noop}
+      onColorChange={noop}
+      onCreate={noop}
+      onDelete={noop}
+      onStartEdit={noop}
+    />,
+  );
+  assert.equal(
+    hiddenBones(tags),
+    9,
+    "3 dummy rows x (badge pill bone + Edit and Delete ghost text bones)",
+  );
+  assert.ok(!tags.includes("SecretTag"), "a loading TagsPage shows no real tag names");
+  assert.ok(tags.includes("Tag name"), "the create form stays rendered while loading");
+  assert.ok(tags.includes("Tags"), "the page title stays rendered while loading");
 });

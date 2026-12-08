@@ -27,6 +27,7 @@ import { test } from "node:test";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
 import * as recipePanelsVoice from "../../../test/recipePanelsVoiceShared.js";
+import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 
 const panelSource = readRepoFile("src/views/eciperay/RecipeIngredientsPanel.tsx");
 
@@ -152,5 +153,83 @@ void test("RecipeIngredientsPanel renders its substitutions status from the voic
   assert.ok(
     html.includes(ingredientsSentinels.findingSubstitutionsLabel),
     "the finding-substitutions status renders from the voice object",
+  );
+});
+
+void test("T2 SSR: loading RecipeIngredientsPanel skeletonizes controls and rows", async () => {
+  const { noop, loadRuntime, renderToHtml, hiddenBones } = skeletonLoading;
+  const { RecipeIngredientsPanel } = await loadRuntime();
+  const view = {
+    servings: 4,
+    onServingsChange: noop,
+    scaleValue: "1",
+    onScaleChange: noop,
+    ingredients: [
+      {
+        id: "a",
+        label: "Secret chicken",
+      },
+      {
+        id: "b",
+        label: "Secret cream",
+        isOptional: true,
+        isMissing: true,
+      },
+    ],
+    onIngredientPress: noop,
+    substitutions: [
+      {
+        ingredient: "Secret cream",
+        suggestions: "Secret substitute",
+      },
+    ],
+  };
+  const loading = await renderToHtml(<RecipeIngredientsPanel ingredients={view} loading={true} />);
+  assert.equal(
+    hiddenBones(loading),
+    10,
+    "servings label/value + scale label + 2 rows (one with its optional-note bone) + hint + substitutions title/entry bones",
+  );
+  assert.ok(!loading.includes("Secret chicken"), "a loading panel shows no ingredient labels");
+  assert.ok(!loading.includes("Secret substitute"), "a loading panel shows no substitution text");
+  assert.ok(
+    loading.includes("Custom"),
+    "the scale selector's Custom action stays, as an inert rectangle skeleton",
+  );
+  assert.match(loading, /aria-busy/, "a loading RecipeIngredientsPanel marks its region busy");
+  const idle = await renderToHtml(<RecipeIngredientsPanel ingredients={view} />);
+  assert.equal(hiddenBones(idle), 0, "a non-loading RecipeIngredientsPanel renders no bones");
+  assert.ok(idle.includes("Secret chicken"), "a non-loading panel renders its ingredients");
+  assert.ok(idle.includes("Substitutions"), "a non-loading panel renders its substitutions");
+
+  // The substitutions fetch state is a skeleton panel now, not a
+  // plain "Finding substitutions…" line.
+  const fetching = await renderToHtml(
+    <RecipeIngredientsPanel
+      ingredients={{
+        ...view,
+        substitutions: undefined,
+        loadingSubstitutions: true,
+      }}
+    />,
+  );
+  assert.equal(
+    hiddenBones(fetching),
+    3,
+    "the substitutions fetch renders the skeleton panel (title + one entry's bones)",
+  );
+  assert.ok(
+    fetching.includes("Finding substitutions"),
+    "the substitutions fetch announces a screen-reader progress status",
+  );
+  assert.match(fetching, /aria-busy/, "the fetching substitutions region is marked busy");
+  assert.match(
+    fetching,
+    /role="status"/,
+    "the substitutions status is a polite live region, not a visible line",
+  );
+  assert.ok(
+    fetching.indexOf('role="status"') < fetching.indexOf("aria-busy"),
+    "the substitutions status renders outside (before) the busy region so it is not deferred by aria-busy",
   );
 });
