@@ -22,6 +22,14 @@ import {
   type RecipeImageCropViewProps,
 } from "../../views/eciperay/RecipeImageCropView.js";
 import {
+  RecipeIngredientLinksView,
+  type RecipeIngredientLinksViewProps,
+} from "../../views/eciperay/RecipeIngredientLinksView.js";
+import {
+  RecipeIngredientLinkingView,
+  type RecipeIngredientLinkingViewProps,
+} from "../../views/eciperay/RecipeIngredientLinkingView.js";
+import {
   RecipePendingImageView,
   type RecipePendingImageViewProps,
 } from "../../views/eciperay/RecipePendingImageView.js";
@@ -99,6 +107,18 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   the crop flow is open. The host keeps the crop state and
  *   the gesture interpretation; the page renders the frame,
  *   the crop box, and the buttons itself.
+ * - The ingredient linking renders from props the same way
+ *   (#1056): the `ingredientLinks` data prop carries the
+ *   section view's contract (one link summary per step, the
+ *   unreferenced names, the suggestion error, and the link /
+ *   suggest intents), rendered after the tips section while
+ *   the content is editable, and the `ingredientLinking`
+ *   data prop carries the walk-through view's contract (the
+ *   current step, its check rows, and the toggle /
+ *   navigation / done intents) while the walk-through is
+ *   open. The host keeps the link data and the walk state;
+ *   the page renders the section and the walk-through
+ *   itself.
  * - The tips editor renders from props the same way (#1056):
  *   the `tips` data prop carries the editor view's contract
  *   (keyed tip rows plus text-change / remove / add
@@ -180,6 +200,16 @@ type RecipeFormPagePendingImage = RecipePendingImageViewProps;
 // (#1056); the page's contract name is an alias, the same
 // precedent as the image section above.
 type RecipeFormPageImageCrop = RecipeImageCropViewProps;
+
+// The ingredient-links section's view-model lives with its
+// view (#1056); the page's contract name is an alias, the
+// same precedent as the tips slot above.
+type RecipeFormPageIngredientLinks = RecipeIngredientLinksViewProps;
+
+// The linking walk-through's view-model lives with its view
+// (#1056); the page's contract name is an alias, the same
+// precedent as the tips slot above.
+type RecipeFormPageIngredientLinking = RecipeIngredientLinkingViewProps;
 
 export type RecipeFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
@@ -292,6 +322,23 @@ export type RecipeFormPageProps = {
    * RecipeImageCropView from it. Presence is the open
    * state. */
   imageCrop?: RecipeFormPageImageCrop | null;
+  /** The ingredient-links section's data (#1056): the host
+   * passes the section view's contract here — one link
+   * summary per instruction step, the unreferenced
+   * ingredient names, the suggestion error, and the link /
+   * suggest intents — and the page renders
+   * RecipeIngredientLinksView from it after the tips
+   * section while the content is editable. Omitting it
+   * renders no section. */
+  ingredientLinks?: RecipeFormPageIngredientLinks | null;
+  /** The linking walk-through's data (#1056): while the
+   * host's walk-through is open, the host passes the
+   * walk-through view's contract here — the current step's
+   * position, total, and body, its check rows, and the
+   * toggle / navigation / done intents — and the page
+   * renders RecipeIngredientLinkingView from it. Presence
+   * is the open state. */
+  ingredientLinking?: RecipeFormPageIngredientLinking | null;
 
   /** Submit row: a bare intent out; the label is the host's
    * ("Create Recipe" / "Save Changes" / "Save Draft"). */
@@ -344,6 +391,8 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
     tips,
     pendingImage,
     imageCrop,
+    ingredientLinks,
+    ingredientLinking,
     submitLabel,
     isSubmitting = false,
     submittingLabel = "Saving…",
@@ -534,6 +583,9 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
           ) : null}
 
           {contentLocked ? null : tips ? <RecipeTipsEditorView {...tips} /> : null}
+          {contentLocked ? null : ingredientLinks ? (
+            <RecipeIngredientLinksView {...ingredientLinks} />
+          ) : null}
 
           {submitError ? <Alert severity="error" message={submitError} /> : null}
           <Button disabled={isSubmitting} onPress={onSubmit}>
@@ -543,6 +595,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
       </ScrollRegion>
       {pendingImage ? <RecipePendingImageView {...pendingImage} /> : null}
       {imageCrop ? <RecipeImageCropView {...imageCrop} /> : null}
+      {ingredientLinking ? <RecipeIngredientLinkingView {...ingredientLinking} /> : null}
     </BigFooterShell>
   );
 }

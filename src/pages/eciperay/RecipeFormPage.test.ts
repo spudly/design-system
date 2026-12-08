@@ -334,6 +334,65 @@ void test("the image-crop dialog renders from its data prop and only while the c
   assert.equal(hasType(plain, CropView), false, "no crop dialog renders while no crop is open");
 });
 
+void test("the ingredient-links section renders from its data prop while the content is editable (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const LinksView = runtime.RecipeIngredientLinksView;
+  const steps = [
+    { key: "step-1", linkedIngredientNames: ["Chicken thighs"] },
+    { key: "step-2", linkedIngredientNames: [] },
+  ];
+  const editing = findBehaviorElements(
+    Form(
+      formProps({
+        ingredientLinks: { steps, canLink: true, onLinkIngredients: () => {} },
+      }),
+    ),
+  );
+  const section = editing.find((element) => element.type === LinksView);
+  assert.ok(section, "the links section renders from the ingredientLinks data prop");
+  assert.deepEqual(section.props.steps, steps, "the step summaries cross unchanged");
+  const locked = findBehaviorElements(
+    Form(
+      formProps({
+        contentLocked: true,
+        ingredientLinks: { steps, canLink: true, onLinkIngredients: () => {} },
+      }),
+    ),
+  );
+  assert.equal(
+    hasType(locked, LinksView),
+    false,
+    "the links section does not render while the content is locked",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, LinksView), false, "no links section renders without the data prop");
+});
+
+void test("the linking walk-through renders from its data prop and only while open (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const LinkingView = runtime.RecipeIngredientLinkingView;
+  const walking = findBehaviorElements(
+    Form(
+      formProps({
+        ingredientLinking: {
+          stepIndex: 0,
+          stepCount: 3,
+          stepBody: "Season the chicken.",
+          ingredients: [{ id: "ing-1", name: "Chicken thighs", checked: true }],
+          onDone: () => {},
+        },
+      }),
+    ),
+  );
+  const walkthrough = walking.find((element) => element.type === LinkingView);
+  assert.ok(walkthrough, "the walk-through renders from the ingredientLinking data prop");
+  assert.equal(walkthrough.props.stepIndex, 0, "the walk position crosses unchanged");
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(hasType(plain, LinkingView), false, "no walk-through renders while it is closed");
+});
+
 void test("the diff wash crosses as the fields' semantic `changed` prop", async () => {
   const runtime = await loadRuntime();
   const Form = runtime.RecipeFormPage as PageFn;

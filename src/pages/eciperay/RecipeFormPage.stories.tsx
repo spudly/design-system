@@ -400,3 +400,84 @@ function ImageCropStory() {
 export const ImageCrop: Story = {
   render: () => <ImageCropStory />,
 };
+
+/** The ingredient-links section in the form (#1056): per-step
+ * summaries, an unreferenced ingredient warning, and the
+ * link / suggest actions after the tips section. */
+export const IngredientLinks: Story = {
+  render: () => (
+    <FormHarness
+      submitLabel="Create Recipe"
+      ingredientLinks={{
+        steps: [
+          { key: "step-1", linkedIngredientNames: ["Chicken thighs", "Olive oil"] },
+          { key: "step-2", linkedIngredientNames: [] },
+          { key: "step-3", linkedIngredientNames: ["Smoked paprika"] },
+        ],
+        unreferencedIngredientNames: ["Tomato sauce"],
+        canLink: true,
+        onLinkIngredients: noop,
+        onSuggestLinks: noop,
+      }}
+    />
+  ),
+};
+
+const linkingStepBodies = [
+  "Season the chicken with salt and smoked paprika.",
+  "Sear in the olive oil until golden, about 6 minutes.",
+  "Stir in the tomato sauce and simmer.",
+];
+
+const linkingIngredientNames = ["Chicken thighs", "Olive oil", "Tomato sauce", "Smoked paprika"];
+
+/** The linking walk-through open over the form (#1056): the
+ * wrapper plays the host's part — its walk position and its
+ * per-step link sets — so the checks toggle and the steps
+ * advance. */
+function IngredientLinkingStory() {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [links, setLinks] = useState<Record<number, string[]>>({
+    0: ["ing-1", "ing-4"],
+    1: ["ing-2"],
+    2: [],
+  });
+  const checkedIds = links[stepIndex] ?? [];
+  return (
+    <FormHarness
+      submitLabel="Create Recipe"
+      ingredientLinking={{
+        stepIndex,
+        stepCount: linkingStepBodies.length,
+        stepBody: linkingStepBodies[stepIndex] ?? "",
+        ingredients: linkingIngredientNames.map((name, index) => ({
+          id: `ing-${index + 1}`,
+          name,
+          checked: checkedIds.includes(`ing-${index + 1}`),
+        })),
+        onToggleIngredient: (id) => {
+          setLinks((current) => {
+            const stepLinks = current[stepIndex] ?? [];
+            return {
+              ...current,
+              [stepIndex]: stepLinks.includes(id)
+                ? stepLinks.filter((link) => link !== id)
+                : [...stepLinks, id],
+            };
+          });
+        },
+        onPreviousStep: () => {
+          setStepIndex((index) => Math.max(0, index - 1));
+        },
+        onNextStep: () => {
+          setStepIndex((index) => Math.min(linkingStepBodies.length - 1, index + 1));
+        },
+        onDone: noop,
+      }}
+    />
+  );
+}
+
+export const IngredientLinking: Story = {
+  render: () => <IngredientLinkingStory />,
+};

@@ -83,6 +83,16 @@ export {
   type RecipeCropNudgeDirection,
 } from "./eciperay/RecipeImageCropView.js";
 export {
+  RecipeIngredientLinksView,
+  type RecipeIngredientLinksViewProps,
+  type RecipeIngredientLinkStep,
+} from "./eciperay/RecipeIngredientLinksView.js";
+export {
+  RecipeIngredientLinkingView,
+  type RecipeIngredientLinkingViewProps,
+  type RecipeIngredientLinkOption,
+} from "./eciperay/RecipeIngredientLinkingView.js";
+export {
   RecipeIngredientListView,
   type RecipeIngredientField,
   type RecipeIngredientListViewProps,
