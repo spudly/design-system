@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- multi-module contract test: it pins the progressTrack color role across the theme tokens and the ProgressBar widget together, so no single sibling module is its subject; colocated in src/widgets with the widget it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Contract test for spudly/design-system#94: in Quiet Dawn LIGHT the
  * ProgressBar's second color (the unfilled track) is a light gray,
@@ -34,15 +33,15 @@
  * ProgressBar's own runtime surface is pinned by the SSR test
  * below.
  */
-import "../../test/registerSvgStub.js";
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ReactNode } from "react";
 
-import { loadInternalDist } from "../../test/internalDist.js";
-import { contrast, rgb } from "../../test/colorContrast.js";
-import { loadSsrCore, renderSsr } from "../../test/ssrRuntime.js";
+import { loadInternalDist } from "../../../test/internalDist.js";
+import { contrast, rgb } from "../../../test/colorContrast.js";
+import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
 
 type SemanticTheme = {
   semantic: { progressTrack: string; primarySubtle: string };

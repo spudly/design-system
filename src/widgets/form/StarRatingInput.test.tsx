@@ -22,12 +22,8 @@ import { test } from "node:test";
 import type { ReactNode } from "react";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
-import {
-  loadSsrCore,
-  loadVoiceRuntime,
-  renderSsr,
-  type TypedSsrRuntime,
-} from "../../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 const code = codeOf("src/widgets/form/StarRatingInput.tsx");
 void test("StarRatingInput declares tone, allowClear, readOnly and disabled props (#159)", () => {
@@ -158,4 +154,17 @@ void test("SSR: readOnly renders no focusable star controls (#316)", async () =>
   assert.equal(starTags(html).length, 0, "no radio star controls in the static display");
   assert.ok(html.includes('aria-label="Rated 3 out of 5 stars"'), "the static display is named");
   assert.ok(!html.includes('tabindex="-1"'), "no disabled-star treatment in the read-only display");
+});
+
+void test("SSR: StarRatingInput gains the same Alert error treatment (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { StarRatingInput } = await loadRuntime();
+  const html = await renderToHtml(
+    <StarRatingInput id="rating" label="Rating" value={0} onChange={() => null} error="Rate it." />,
+  );
+  assertAlertError(html, "Rate it.", "StarRatingInput");
+  assert.ok(
+    html.includes('aria-describedby="rating-error"'),
+    "StarRatingInput: the radiogroup describes itself by the error id",
+  );
 });

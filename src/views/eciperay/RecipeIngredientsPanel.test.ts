@@ -25,6 +25,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
+import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
+import * as recipePanelsVoice from "../../../test/recipePanelsVoiceShared.js";
 
 const panelSource = readRepoFile("src/views/eciperay/RecipeIngredientsPanel.tsx");
 
@@ -110,4 +112,45 @@ void test("rows and substitutions keep their conditional rendering", () => {
     "a root-graph component must not import react-native",
   );
   assert.ok(!panelCode.includes("lineHeight"), "the panel must not set lineHeight");
+});
+
+void test("RecipeIngredientsPanel renders its labels from the voice object", async () => {
+  const { loadRuntime, ingredientsSentinels, ingredientsView } = recipePanelsVoice;
+  const { h, RecipeIngredientsPanel, fixtureVoice } = await loadRuntime();
+  const voice = sentinelVoice(fixtureVoice, "recipeIngredientsPanel", ingredientsSentinels);
+  const html = await renderWithVoice(
+    h(RecipeIngredientsPanel, { ingredients: ingredientsView }),
+    voice,
+  );
+  for (const slot of [
+    "servingsLabel",
+    "scaleLabel",
+    "customScaleLabel",
+    "customScaleAccessibilityLabel",
+    "decreaseServingsLabel",
+    "increaseServingsLabel",
+    "missingIngredientsHint",
+    "substitutionsTitle",
+  ] as const) {
+    assert.ok(
+      html.includes(ingredientsSentinels[slot]),
+      `slot ${slot} renders from the voice object`,
+    );
+  }
+});
+
+void test("RecipeIngredientsPanel renders its substitutions status from the voice object", async () => {
+  const { loadRuntime, ingredientsSentinels, ingredientsView } = recipePanelsVoice;
+  const { h, RecipeIngredientsPanel, fixtureVoice } = await loadRuntime();
+  const voice = sentinelVoice(fixtureVoice, "recipeIngredientsPanel", ingredientsSentinels);
+  const html = await renderWithVoice(
+    h(RecipeIngredientsPanel, {
+      ingredients: { ...ingredientsView, substitutions: undefined, loadingSubstitutions: true },
+    }),
+    voice,
+  );
+  assert.ok(
+    html.includes(ingredientsSentinels.findingSubstitutionsLabel),
+    "the finding-substitutions status renders from the voice object",
+  );
 });

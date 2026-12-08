@@ -30,6 +30,7 @@ import type { ReactNode } from "react";
 
 import { readCode } from "../../../test/sourceRead.js";
 import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 const textField = readCode("src/widgets/form/TextField.tsx");
 void test("TextField destructures secureTextEntry and type out of rest (#262)", () => {
@@ -89,4 +90,38 @@ void test("SSR: a caller-supplied type wins over the secure translation (#262)",
   const html = await renderToHtml(<TextField label="Code" secureTextEntry={true} type="text" />);
   assert.ok(html.includes('type="text"'), `expected caller type="text" in: ${html}`);
   assert.ok(!html.includes('type="password"'), "caller type must win over the translation");
+});
+
+void test("SSR: TextField renders its error through an Alert wired by describedby (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { TextField } = await loadRuntime();
+  const html = await renderToHtml(
+    <TextField
+      id="name"
+      label="Name"
+      value=""
+      onChangeText={() => null}
+      error="Name is required."
+    />,
+  );
+  assertAlertError(html, "Name is required.", "TextField");
+  assert.ok(html.includes('aria-invalid="true"'), "TextField: the input reports the error state");
+  assert.ok(
+    html.includes('aria-describedby="name-error"'),
+    "TextField: the input describes itself by the error id",
+  );
+  assert.ok(html.includes('id="name-error"'), "TextField: the Alert carries the error id");
+});
+
+void test("SSR: no error UI renders when error is unset (#804)", async () => {
+  const { loadRuntime, renderToHtml } = formControlsError;
+  const { SearchField, Switch } = await loadRuntime();
+  const html = await renderToHtml(
+    <>
+      <SearchField label="Search" value="" onChangeText={() => null} />
+      <Switch label="Notify me" checked={false} onCheckedChange={() => null} />
+    </>,
+  );
+  assert.ok(!html.includes('role="alert"'), "no Alert renders without an error");
+  assert.ok(!html.includes("aria-invalid"), "no invalid state is reported without an error");
 });

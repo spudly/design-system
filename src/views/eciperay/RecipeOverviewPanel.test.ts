@@ -46,6 +46,8 @@ import { test } from "node:test";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps } from "../../../test/recipeDetailFixtures.js";
+import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
+import * as recipePanelsVoice from "../../../test/recipePanelsVoiceShared.js";
 
 
 const fullProps: Record<string, unknown> = {
@@ -182,4 +184,28 @@ void test("the status badge renders the caller-resolved tone and label, only wit
     !withoutStatus.includes("Family favorite"),
     "no badge renders when the caller supplies no status label (#735)",
   );
+});
+
+void test("RecipeOverviewPanel renders its stat labels from the voice object", async () => {
+  const { loadRuntime } = recipePanelsVoice;
+  const { h, RecipeOverviewPanel, fixtureVoice } = await loadRuntime();
+  const sentinels = {
+    servingsLabel: "SENT servings label",
+    prepLabel: "SENT prep label",
+    cookLabel: "SENT cook label",
+  };
+  const voice = sentinelVoice(fixtureVoice, "recipeOverviewPanel", sentinels);
+  const html = await renderWithVoice(
+    h(RecipeOverviewPanel, {
+      title: "Caller recipe title",
+      servingsLabel: "4",
+      prepTimeLabel: "10 min",
+      cookTimeLabel: "20 min",
+      tags: [],
+    }),
+    voice,
+  );
+  for (const slot of ["servingsLabel", "prepLabel", "cookLabel"] as const) {
+    assert.ok(html.includes(sentinels[slot]), `slot ${slot} renders from the voice object`);
+  }
 });

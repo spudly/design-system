@@ -97,3 +97,24 @@ void test("editable NumberStepper renders a numeric text input, never a number i
   // for the numeric keyboard.
   assert.ok(html.includes('inputMode="numeric"'), "the field asks for the numeric keyboard");
 });
+
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
+
+void test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { NumberStepper } = await loadRuntime();
+  const html = await renderToHtml(
+    <NumberStepper
+      id="servings"
+      label="Servings"
+      value={0}
+      onChange={() => null}
+      error="At least 1."
+    />,
+  );
+  assertAlertError(html, "At least 1.", "NumberStepper");
+  assert.ok(
+    html.includes('aria-describedby="servings-error"'),
+    "NumberStepper: the group describes itself by the error id",
+  );
+});

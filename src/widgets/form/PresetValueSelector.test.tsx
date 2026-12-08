@@ -21,6 +21,7 @@ import { test } from "node:test";
 import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import { loadRecipeDetailPageRuntime as loadRuntime } from "../../../test/recipeDetailFixtures.js";
 import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 const code = readCode("src/widgets/form/PresetValueSelector.tsx");
 
@@ -121,4 +122,26 @@ void test("a non-preset scale renders the Custom slot showing the formatted appl
     formatCustomValue: (custom: string) => `${custom}×`,
   });
   assert.ok(html.includes("4×"), "the selected custom button shows the applied value (e.g. 4×)");
+});
+
+void test("SSR: PresetValueSelector gains the same Alert error treatment (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { PresetValueSelector } = await loadRuntime();
+  const html = await renderToHtml(
+    <PresetValueSelector
+      id="scale"
+      label="Scale"
+      options={[{ value: "1", label: "1×" }]}
+      value="1"
+      onChange={() => null}
+      customLabel="Custom"
+      customAccessibilityLabel="Custom scale"
+      error="Choose a scale."
+    />,
+  );
+  assertAlertError(html, "Choose a scale.", "PresetValueSelector");
+  assert.ok(
+    html.includes('aria-describedby="scale-error"'),
+    "PresetValueSelector: the group describes itself by the error id",
+  );
 });

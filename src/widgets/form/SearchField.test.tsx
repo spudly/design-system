@@ -30,6 +30,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode } from "../../../test/sourceRead.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 const searchField = readCode("src/widgets/form/SearchField.tsx");
 // The guard itself lives in the shared hook since the #587
@@ -133,5 +134,25 @@ void test("SearchField passes its callbacks to the shared guard hook and binds t
     fieldShell,
     /const guard = useImeCompositionGuard\(\{\s*onCompositionStart,\s*onCompositionEnd,\s*onSubmitEditing,\s*\}\);/,
     "the shell passes the callbacks to the hook and the guarded prop spreads come back out",
+  );
+});
+
+void test("SSR: SearchField gains the same Alert error treatment (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { SearchField } = await loadRuntime();
+  const html = await renderToHtml(
+    <SearchField
+      id="search"
+      label="Search"
+      value=""
+      onChangeText={() => null}
+      error="Enter a term."
+    />,
+  );
+  assertAlertError(html, "Enter a term.", "SearchField");
+  assert.ok(html.includes('aria-invalid="true"'), "SearchField: the input reports the error state");
+  assert.ok(
+    html.includes('aria-describedby="search-error"'),
+    "SearchField: the input describes itself by the error id",
   );
 });

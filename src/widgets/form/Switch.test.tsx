@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 function thumbClass(html: string, prefix: string): string {
   const thumb = /name="SwitchThumb"[^>]*class="([^"]*)"/.exec(html);
@@ -189,4 +190,24 @@ void describe("switchDisabled (#801)", () => {
     assert.match(stories, /export const Disabled/);
     assert.match(stories, /disabled/);
   });
+});
+
+void test("SSR: Switch gains the same Alert error treatment (#804)", async () => {
+  const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;
+  const { Switch } = await loadRuntime();
+  const html = await renderToHtml(
+    <Switch
+      id="notify"
+      label="Notify me"
+      checked={false}
+      onCheckedChange={() => null}
+      error="Choose one."
+    />,
+  );
+  assertAlertError(html, "Choose one.", "Switch");
+  assert.ok(html.includes('aria-invalid="true"'), "Switch: the switch reports the error state");
+  assert.ok(
+    html.includes('aria-describedby="notify-error"'),
+    "Switch: the switch describes itself by the error id",
+  );
 });

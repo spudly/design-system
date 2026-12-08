@@ -43,6 +43,9 @@
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
@@ -50,6 +53,7 @@ import "../../../test/registerSvgStub.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
+
 
 const noop = () => null;
 
@@ -271,4 +275,26 @@ void describe("buttonWebAria", () => {
     assert.ok(html.includes('aria-label="Revealed: faith"'));
     assert.ok(!/accessibilitylabel/i.test(html));
   });
+});
+
+// Folded from textAction.test.ts (#1103): the TextAction removal
+// contract is carried by Button, which inherited its treatment.
+void test("TextAction is deleted: no export on the built module or its type surface (#464)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  assert.equal(dist.TextAction, undefined, "TextAction must not survive as a built export");
+  assert.ok(
+    dist.Button !== null &&
+      dist.Button !== undefined &&
+      ["function", "object"].includes(typeof dist.Button),
+    "Button — the component that inherited the #229 contract — must be exported",
+  );
+  // The built declaration surface (a dist artifact, not source).
+  const types = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "index.d.ts"),
+    "utf8",
+  );
+  // Word-boundary pins: TextActionCardRow is a surviving,
+  // different component whose name contains this substring.
+  assert.ok(!/\bTextAction\b/.test(types), "the built type surface must not export TextAction");
+  assert.ok(!/\bTextActionProps\b/.test(types), "TextActionProps must not be exported");
 });

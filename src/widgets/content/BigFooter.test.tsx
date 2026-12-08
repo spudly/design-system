@@ -32,9 +32,10 @@ import { describe, test } from "node:test";
 import type { ComponentType, ReactNode } from "react";
 
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { bigFooterTestData as footerData } from "../../../test/bigFooterFixtures.js";
+import { bigFooterTestData, bigFooterTestData as footerData } from "../../../test/bigFooterFixtures.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, loadVoiceRuntime } from "../../../test/ssrRuntime.js";
+import * as publicFrameComponents from "../../../test/publicFrameComponentsShared.js";
 
 type TestComponent = ComponentType<Record<string, unknown>>;
 type TestRuntime = {
@@ -302,4 +303,78 @@ void describe("bigFooterStoreBadges", () => {
     assert.ok(!html.includes("Download on the App Store"), "no App Store badge renders");
     assert.ok(!html.includes("Get it on Google Play"), "no Google Play badge renders");
   });
+});
+
+void test("stories pin the marked Eciperay brand and the wordmark-only Memorize brand (#726)", () => {
+  const brandLinkStories = readRepoFile("src/widgets/actions/BrandLink.stories.tsx");
+  assert.match(brandLinkStories, /export const WithMark/);
+  assert.match(brandLinkStories, /mark: "eciperay"/);
+  assert.match(
+    brandLinkStories,
+    /export const WithMemorizeMark/,
+    "the Memorize story exists (#861)",
+  );
+  assert.match(brandLinkStories, /mark: "memorize"/);
+  const topBarStories = readRepoFile("src/widgets/layout/AppTopBar.stories.tsx");
+  assert.match(topBarStories, /export const WordmarkOnlyBrand/);
+  assert.match(topBarStories, /brand: \{ label: "Memorize", href: "\/" \}/);
+});
+
+void test("BigFooter is the public pages' footer (#410)", () => {
+  const { footer } = publicFrameComponents;
+  // BigFooter covers every page-frame use (every page renders it
+  // through BigFooterShell), and it stays unexported from the
+  // package root.
+  assert.match(
+    footer,
+    /backgroundColor="\$footerBackground"/,
+    "the footer band (#465, #857 token)",
+  );
+  assert.match(footer, /<Row wrap/, "the columns wrap — the mobile collapse");
+  assert.match(footer, /export type BigFooterData = \{/);
+  assert.match(footer, /columns: BigFooterColumn\[\];/);
+  assert.match(footer, /storeLinks: BigFooterStoreLink\[\];/);
+  assert.match(footer, /socialLinks: BigFooterSocialLink\[\];/);
+  assert.match(footer, /column\.links\.map\(\(link\) =>/, "column links render from caller data");
+  assert.ok(
+    !footer.includes("onPrivacyPress"),
+    "no press callbacks survive on links (Stephen's ruling)",
+  );
+});
+
+void test("SSR: BigFooter renders exactly the caller's links, in order", async () => {
+  const { loadRuntime, renderToHtml } = publicFrameComponents;
+  const { BigFooter } = await loadRuntime();
+  const html = await renderToHtml(
+    <BigFooter
+      footer={{
+        ...bigFooterTestData,
+        columns: [
+          {
+            title: "Legal",
+            links: [
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Terms of Service", href: "/terms" },
+              { label: "Cookies", href: "/cookies" },
+            ],
+          },
+        ],
+        storeLinks: [],
+        socialLinks: [],
+      }}
+    />,
+  );
+  for (const [label, href] of [
+    ["Privacy Policy", "/privacy"],
+    ["Terms of Service", "/terms"],
+    ["Cookies", "/cookies"],
+  ]) {
+    assert.ok(html.includes(label), `the caller's ${label} link renders`);
+    assert.ok(new RegExp(`<a [^>]*href="${href}"`).test(html), `${label} is an anchor to ${href}`);
+  }
+  assert.ok(
+    html.indexOf("Privacy Policy") < html.indexOf("Terms of Service") &&
+      html.indexOf("Terms of Service") < html.indexOf("Cookies"),
+    "the links render in the caller's order",
+  );
 });

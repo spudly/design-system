@@ -1,4 +1,12 @@
-/* eslint-disable spudly/exact-base-name -- cross-surface guardrail test: it renders representative voice-driven surfaces from src/pages, src/views and src/widgets and checks the hardCodedCopyBaseline.json kept beside it here, so no single sibling module is its subject; colocated in src/voice with the voice system it guards per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
+/** Shared harness for the per-module tests split from NoHardCodedCopy.test.ts (#1103). */
+import "./registerSvgStub.js";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import type { ComponentType, ReactNode } from "react";
+
+import { loadSsrCore, loadVoiceRuntime, renderSsr } from "./ssrRuntime.js";
+
 /**
  * No-new-hard-coded-copy guardrail (#539 tranche 4; #733
  * tranche 4b).
@@ -41,29 +49,21 @@
  * Runtime assertions run against the built output: `npm run
  * build` first (the `test` script does both).
  */
-import "../../test/registerSvgStub.js";
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import type { ComponentType, ReactNode } from "react";
 
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../test/ssrRuntime.js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const baselinePath = join(here, "hardCodedCopyBaseline.json");
+export const here = dirname(fileURLToPath(import.meta.url));
+export const baselinePath = join(here, "..", "src", "voice", "hardCodedCopyBaseline.json");
 
 /** The fixture-voice slots this test reads or overrides. */
-type FixtureVoice = {
+export type FixtureVoice = {
   signInPage: { heading: string };
   feedbackPage: { title: string } & Record<string, unknown>;
   alert: { dismissLabel: string };
 } & Record<string, unknown>;
 
 /** The built-output surface this test renders. */
-type Runtime = {
+export type Runtime = {
   h: typeof import("react").createElement;
   renderToString: (element: ReactNode) => string;
   TamaguiProvider: ComponentType<{
@@ -99,14 +99,14 @@ type Runtime = {
   }>;
 };
 
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
+export let runtimePromise: Promise<Runtime> | undefined;
+export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
     const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     const pages: Record<string, unknown> = {};
     for (const name of ["SignInPage", "FeedbackPage"]) {
-      Object.assign(pages, await import(`../../dist/pages/eciperay/${name}.js`));
+      Object.assign(pages, await import(`../dist/pages/eciperay/${name}.js`));
     }
     return {
       h,
@@ -124,60 +124,11 @@ function loadRuntime(): Promise<Runtime> {
   return runtimePromise;
 }
 
-async function renderWithVoice(element: ReactNode, voice: FixtureVoice): Promise<string> {
+export async function renderWithVoice(element: ReactNode, voice: FixtureVoice): Promise<string> {
   return renderSsr(element, { voiceValue: voice, unescapeApostrophes: true });
 }
 
-const noop = () => {
+export const noop = () => {
   /* noop */
 };
 
-void test("rendered surfaces carry the supplied voice's copy, not hard-coded copy", async () => {
-  const { h, SignInPage, FeedbackPage, Alert, fixtureVoice } = await loadRuntime();
-  const voice = {
-    ...fixtureVoice,
-    signInPage: { heading: "SENT sign-in heading" },
-    feedbackPage: { ...fixtureVoice.feedbackPage, title: "SENT feedback title" },
-    alert: { dismissLabel: "SENT alert dismiss" },
-  };
-  const signIn = await renderWithVoice(
-    h(SignInPage, {
-      email: "",
-      password: "",
-      onEmailChange: noop,
-      onPasswordChange: noop,
-      onSubmit: noop,
-    }),
-    voice,
-  );
-  assert.ok(signIn.includes("SENT sign-in heading"), "the sign-in heading is the supplied copy");
-  assert.ok(
-    !signIn.includes(fixtureVoice.signInPage.heading),
-    "no hard-coded sign-in heading renders",
-  );
-  const feedback = await renderWithVoice(
-    h(FeedbackPage, {
-      message: "",
-      onMessageChange: noop,
-      replyEmail: "",
-      onReplyEmailChange: noop,
-      isBug: false,
-      onIsBugChange: noop,
-      onSubmit: noop,
-    }),
-    voice,
-  );
-  assert.ok(feedback.includes("SENT feedback title"), "the feedback title is the supplied copy");
-  assert.ok(!feedback.includes(`>${fixtureVoice.feedbackPage.title}<`), "no hard-coded title");
-  const alert = await renderWithVoice(
-    h(Alert, { severity: "info", message: "Caller message", dismissible: true, onDismiss: noop }),
-    voice,
-  );
-  assert.ok(alert.includes("SENT alert dismiss"), "the alert dismiss name is the supplied copy");
-  assert.ok(!alert.includes(fixtureVoice.alert.dismissLabel), "no hard-coded dismiss name renders");
-});
-
-void test("the baseline inventory is sorted and duplicate-free (keeps diffs reviewable)", () => {
-  const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as string[];
-  assert.deepEqual(baseline, [...new Set(baseline)].sort());
-});

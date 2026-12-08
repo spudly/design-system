@@ -31,7 +31,8 @@ import { createElement } from "react";
 import type { ReactNode } from "react";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
-import { loadSsrCore, loadVoiceRuntime, renderSsr } from "../../../test/ssrRuntime.js";
+import { loadSsrCore, loadVoiceRuntime, renderSsr, sentinelVoice, renderWithVoice  } from "../../../test/ssrRuntime.js";
+import * as widgetFallbacksVoice from "../../../test/widgetFallbacksVoiceShared.js";
 
 type TestComponent = (props: Record<string, unknown>, children?: ReactNode) => ReactNode;
 
@@ -102,4 +103,26 @@ void test("SSR: content takes children over message, and actions render as butto
   });
   assert.ok(withActions.includes("Retry now"), "the action label renders");
   assert.ok(withActions.includes("<button"), "actions render as buttons");
+});
+
+void test("Alert and FixedActionBanner render their dismiss labels from the voice object", async () => {
+  const { loadRuntime, noop } = widgetFallbacksVoice;
+  const { h, Alert, FixedActionBanner, fixtureVoice } = await loadRuntime();
+  const alertVoice = sentinelVoice(fixtureVoice, "alert", { dismissLabel: "SENT alert dismiss" });
+  const alert = await renderWithVoice(
+    h(Alert, { severity: "info", message: "Caller message", dismissible: true, onDismiss: noop }),
+    alertVoice,
+  );
+  assert.ok(alert.includes("SENT alert dismiss"), "the alert dismiss name renders from the voice");
+  const bannerVoice = sentinelVoice(fixtureVoice, "fixedActionBanner", {
+    dismissLabel: "SENT banner dismiss",
+  });
+  const banner = await renderWithVoice(
+    h(FixedActionBanner, { message: "Caller message", onDismiss: noop }),
+    bannerVoice,
+  );
+  assert.ok(
+    banner.includes("SENT banner dismiss"),
+    "the banner dismiss label renders from the voice object",
+  );
 });

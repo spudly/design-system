@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- multi-module runtime test: it pins the Row / Col / Spacer layout primitives in this directory together, so no single sibling module is its subject; colocated in src/widgets with the primitives it covers per Stephen's 2026-12-05 ruling on PR #1059 — aggregate tests live beside the subjects they cover, not in a shared test/ bucket */
 /**
  * Runtime tests for the Row / Col / Spacer layout primitives
  * (spudly/design-system#746, tranche 1).
