@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { StoryFrame } from "../../storybook/StoryFrame.js";
+import { StoryFrame } from "../shared/storyFrame.js";
 import { RecipeIngredientLinksView } from "./RecipeIngredientLinksView.js";
 
 const meta = {
@@ -7,7 +7,7 @@ const meta = {
   component: RecipeIngredientLinksView,
   decorators: [
     (Story) => (
-      <StoryFrame variant="page">
+      <StoryFrame variant="panel">
         <Story />
       </StoryFrame>
     ),

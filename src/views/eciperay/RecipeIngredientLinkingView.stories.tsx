@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { StoryFrame } from "../../storybook/StoryFrame.js";
+import { StoryFrame } from "../shared/storyFrame.js";
 import { RecipeIngredientLinkingView } from "./RecipeIngredientLinkingView.js";
 
 const meta = {
