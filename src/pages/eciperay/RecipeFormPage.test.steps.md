@@ -15,7 +15,7 @@ release's changed components. The full index lives in
 ## RecipeFormPage, MealFormPage & MealPlanFormPage
 
 Open in `Pages/Eciperay/RecipeFormPage`: Default, Empty,
-ContentLocked, VersionDiff. Open in `Pages/Eciperay/MealFormPage`:
+ContentLocked, VersionDiff, PendingImage. Open in `Pages/Eciperay/MealFormPage`:
 Default, NoSelection, SaveError. Open in
 `Pages/Eciperay/MealPlanFormPage`: Default, NoSelection.
 
@@ -42,6 +42,10 @@ Default, NoSelection, SaveError. Open in
 3. VersionDiff: the ingredients and instructions changed-list
    banners render above their slots with Revert actions, and
    changed fields carry their revert actions beside the labels.
+   PendingImage: the "Recipe image" dialog renders over the
+   form with the picked image's preview and its Use image,
+   Crop image, and Discard actions; each action reports its
+   intent, and dismissing the dialog discards the selection.
 4. MealFormPage Default: the meal-title heading, fields, the
    recipe search autocomplete (#383) — the search field (opened
    mid-search, "peppers") with the matching recipe as a result

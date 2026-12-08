@@ -181,6 +181,61 @@ export type Voice = {
     addLabel: string;
     addTipLabel: string;
   };
+  /** RecipePendingImageView (#1056): the pending-image dialog's title, the preview's accessible name, and its use / crop / discard actions. */
+  recipePendingImageView: {
+    title: string;
+    previewLabel: string;
+    useLabel: string;
+    cropLabel: string;
+    discardLabel: string;
+    discardAccessibilityLabel: string;
+  };
+  /** RecipeImageCropView (#1056): the crop dialog's chrome — instructions, the frame/box/handle accessible names, the nudge and resize actions, and the apply / cancel actions. */
+  recipeImageCropView: {
+    title: string;
+    instructions: string;
+    imageLabel: string;
+    cropAreaLabel: string;
+    resizeHandleLabel: string;
+    moveLeftLabel: string;
+    moveLeftAccessibilityLabel: string;
+    moveRightLabel: string;
+    moveRightAccessibilityLabel: string;
+    moveUpLabel: string;
+    moveUpAccessibilityLabel: string;
+    moveDownLabel: string;
+    moveDownAccessibilityLabel: string;
+    growLabel: string;
+    growAccessibilityLabel: string;
+    shrinkLabel: string;
+    shrinkAccessibilityLabel: string;
+    applyLabel: string;
+    applyingLabel: string;
+    cancelLabel: string;
+  };
+  /** RecipeIngredientLinksView (#1056): the links section's heading, intro, per-step summary lines, unreferenced warning, and its link / suggest actions. */
+  recipeIngredientLinksView: {
+    heading: string;
+    intro: string;
+    /** Formatter: builds a step's summary line from its position and its linked ingredient names (already joined, or the none wording). */
+    stepSummary: VoiceFormatter<[position: number, names: string]>;
+    stepNoneLabel: string;
+    /** Formatter: builds the unreferenced-ingredients warning from the joined names. */
+    unreferencedWarning: VoiceFormatter<[names: string]>;
+    linkLabel: string;
+    suggestLabel: string;
+    suggestingLabel: string;
+  };
+  /** RecipeIngredientLinkingView (#1056): the linking walk-through dialog's heading, empty-step wording, prompt, and step navigation actions. */
+  recipeIngredientLinkingView: {
+    /** Formatter: builds the walk-through heading from the current step and the step total. */
+    heading: VoiceFormatter<[step: number, total: number]>;
+    noTextMessage: string;
+    prompt: string;
+    previousLabel: string;
+    nextLabel: string;
+    doneLabel: string;
+  };
   /** RecipeTipRowView (#1056): the tip field's placeholder and accessible name and the remove action, built from the row's position. */
   recipeTipRowView: {
     placeholder: string;

@@ -275,6 +275,36 @@ void test("the image and list sections render from their data props; the lock re
   );
 });
 
+void test("the pending-image dialog renders from its data prop and only while a selection is pending (#1056)", async () => {
+  const runtime = await loadRuntime();
+  const Form = runtime.RecipeFormPage as PageFn;
+  const PendingImage = runtime.RecipePendingImageView;
+  const pending = findBehaviorElements(
+    Form(
+      formProps({
+        pendingImage: {
+          imageUri: "https://example.com/picked.jpg",
+          onUse: () => {},
+          onDiscard: () => {},
+        },
+      }),
+    ),
+  );
+  const pendingView = pending.find((element) => element.type === PendingImage);
+  assert.ok(pendingView, "the pending-image view renders from the pendingImage data prop");
+  assert.equal(
+    pendingView.props.imageUri,
+    "https://example.com/picked.jpg",
+    "the pending asset's URI crosses unchanged",
+  );
+  const plain = findBehaviorElements(Form(formProps()));
+  assert.equal(
+    hasType(plain, PendingImage),
+    false,
+    "no pending-image dialog renders without a pending selection",
+  );
+});
+
 void test("the diff wash crosses as the fields' semantic `changed` prop", async () => {
   const runtime = await loadRuntime();
   const Form = runtime.RecipeFormPage as PageFn;

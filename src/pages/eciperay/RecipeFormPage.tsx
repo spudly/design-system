@@ -18,6 +18,10 @@ import {
   type RecipeInstructionListViewProps,
 } from "../../views/eciperay/RecipeInstructionListView.js";
 import {
+  RecipePendingImageView,
+  type RecipePendingImageViewProps,
+} from "../../views/eciperay/RecipePendingImageView.js";
+import {
   RecipeTipsEditorView,
   type RecipeTipsEditorViewProps,
 } from "../../views/eciperay/RecipeTipsEditorView.js";
@@ -75,6 +79,13 @@ import { Badge } from "../../widgets/data/Badge.js";
  *   affordance as its header action. (The section's former
  *   render slot was removed in #683 — the data prop is the
  *   only path.)
+ * - The pending-image dialog renders from props the same
+ *   way (#1056): the `pendingImage` data prop carries the
+ *   pending view's contract (the picked asset's URI plus
+ *   use / crop / discard intents), and the page renders
+ *   RecipePendingImageView from it while a selection is
+ *   pending. The host keeps the picker flow and the pending
+ *   state; the page renders the decision dialog itself.
  * - The tips editor renders from props the same way (#1056):
  *   the `tips` data prop carries the editor view's contract
  *   (keyed tip rows plus text-change / remove / add
@@ -146,6 +157,11 @@ type RecipeFormPageInstructions = RecipeInstructionListViewProps;
 // the page's contract name is an alias, the same precedent
 // as the lists above.
 type RecipeFormPageTips = RecipeTipsEditorViewProps;
+
+// The pending-image dialog's view-model lives with its view
+// (#1056); the page's contract name is an alias, the same
+// precedent as the image section above.
+type RecipeFormPagePendingImage = RecipePendingImageViewProps;
 
 export type RecipeFormPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
@@ -242,6 +258,13 @@ export type RecipeFormPageProps = {
    * lists' pattern. Like the lists, the editor does not
    * render while `contentLocked` is set. */
   tips?: RecipeFormPageTips | null;
+  /** The pending-image dialog's data (#1056): while a picked
+   * image waits for its use / crop / discard decision, the
+   * host passes the pending view's contract here and the
+   * page renders RecipePendingImageView from it. Presence
+   * is the open state — the host passes null (or omits it)
+   * when no selection is pending. */
+  pendingImage?: RecipeFormPagePendingImage | null;
 
   /** Submit row: a bare intent out; the label is the host's
    * ("Create Recipe" / "Save Changes" / "Save Draft"). */
@@ -292,6 +315,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
     ingredients,
     instructions,
     tips,
+    pendingImage,
     submitLabel,
     isSubmitting = false,
     submittingLabel = "Saving…",
@@ -489,6 +513,7 @@ export function RecipeFormPage(props: RecipeFormPageProps) {
           </Button>
         </Col>
       </ScrollRegion>
+      {pendingImage ? <RecipePendingImageView {...pendingImage} /> : null}
     </BigFooterShell>
   );
 }

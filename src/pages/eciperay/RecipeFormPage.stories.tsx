@@ -330,3 +330,20 @@ export const Sectioned: Story = {
     </Col>
   ),
 };
+
+/** A picked image waiting for its decision (#1056): the page
+ * renders the pending-image dialog — preview, Use image,
+ * Crop image, Discard — over the form. */
+export const PendingImage: Story = {
+  render: () => (
+    <FormHarness
+      submitLabel="Create Recipe"
+      pendingImage={{
+        imageUri: storyImageWide,
+        onUse: noop,
+        onCrop: noop,
+        onDiscard: noop,
+      }}
+    />
+  ),
+};

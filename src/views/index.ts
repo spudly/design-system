@@ -73,6 +73,10 @@ export {
 } from "./eciperay/RecipeExportPickerView.js";
 export { RecipeImageView, type RecipeImageViewProps } from "./eciperay/RecipeImageView.js";
 export {
+  RecipePendingImageView,
+  type RecipePendingImageViewProps,
+} from "./eciperay/RecipePendingImageView.js";
+export {
   RecipeIngredientListView,
   type RecipeIngredientField,
   type RecipeIngredientListViewProps,
