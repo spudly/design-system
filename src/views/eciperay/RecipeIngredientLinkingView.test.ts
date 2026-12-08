@@ -1,20 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  readCode,
-  readTypes,
-  typeBlock,
-} from "../../test/sourceRead.js";
 
-const viewPath = new URL("./RecipeIngredientLinkingView.tsx", import.meta.url);
-const pagePath = new URL(
-  "../../pages/eciperay/RecipeFormPage.tsx",
-  import.meta.url,
-);
-const view = readCode(viewPath);
-const page = readCode(pagePath);
-const viewsIndex = readFileSync(new URL("../index.ts", import.meta.url), "utf8");
+import { readCode, typeBlock } from "../../../test/sourceRead.js";
+
+const view = readCode("src/views/eciperay/RecipeIngredientLinkingView.tsx");
+const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
+const viewsBarrel = readCode("src/views/index.ts");
 
 void test("the walk-through renders in the DS dialog with voice copy", () => {
   assert.ok(view.includes("Dialog"), "the walk-through renders in the DS dialog");
@@ -47,10 +38,7 @@ void test("the navigation follows the host's emphasis rules", () => {
     view.includes('variant={isLastStep ? "primary" : "secondary"}'),
     "done carries the primary treatment on the last step",
   );
-  const props = typeBlock(
-    readTypes(viewPath),
-    "export type RecipeIngredientLinkingViewProps = ",
-  );
+  const props = typeBlock(view, "RecipeIngredientLinkingViewProps");
   for (const prop of [
     "stepIndex: number",
     "stepCount: number",
@@ -64,7 +52,7 @@ void test("the navigation follows the host's emphasis rules", () => {
 });
 
 void test("the walk-through stays internal and RecipeFormPage renders it from its data prop", () => {
-  assert.ok(viewsIndex.includes("RecipeIngredientLinkingView"), "the views barrel exports the walk-through view");
+  assert.ok(viewsBarrel.includes("RecipeIngredientLinkingView"), "the views barrel exports the walk-through view");
   assert.ok(page.includes("RecipeIngredientLinkingView"), "the form page renders the walk-through view");
   assert.ok(page.includes("ingredientLinking?:"), "the page takes the ingredientLinking data prop");
 });

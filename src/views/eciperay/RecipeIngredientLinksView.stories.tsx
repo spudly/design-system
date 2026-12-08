@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+
 import { StoryFrame } from "../shared/storyFrame.js";
-import { RecipeIngredientLinksView } from "./RecipeIngredientLinksView.js";
+
+import {
+  RecipeIngredientLinksView,
+  type RecipeIngredientLinkStep,
+} from "./RecipeIngredientLinksView.js";
 
 const meta = {
   title: "Views/Eciperay/RecipeIngredientLinksView",
@@ -17,13 +22,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const steps = [
+const steps: RecipeIngredientLinkStep[] = [
   { key: "step-1", linkedIngredientNames: ["Chicken thighs", "Olive oil"] },
   { key: "step-2", linkedIngredientNames: [] },
   { key: "step-3", linkedIngredientNames: ["Smoked paprika"] },
 ];
 
-const noop = () => undefined;
+const noop = () => {
+  /* story intents go nowhere */
+};
 
 /** Every step linked, nothing unreferenced: summaries, the
  * link action, and the suggest action. */

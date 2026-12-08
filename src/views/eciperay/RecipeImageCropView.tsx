@@ -1,4 +1,6 @@
+/* eslint-disable max-lines -- single cohesive view component (frame geometry, responder forwarding, and render in one definition); splitting it would scatter one component across files (#902 T4) */
 import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
+// eslint-disable-next-line design-system/no-page-styling -- the crop frame is a widget-grade surface with no DS primitive: the styled full-bleed image and the percentage-positioned box/handle render on tamagui's View, whose inset props are real insets (the DS Col's are alignment props); all other composition uses DS widgets
 import { Image, styled, View } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";

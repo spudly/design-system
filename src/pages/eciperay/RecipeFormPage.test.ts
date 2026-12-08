@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract tests for the B3a recipe-form pages (design-system
  * #124): RecipeFormPage and its three shells — EditRecipePage,

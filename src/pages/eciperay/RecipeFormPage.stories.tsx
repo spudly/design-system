@@ -6,6 +6,10 @@ import { Col } from "../../widgets/layout/Col.js";
 import type { RecipeIngredientRow } from "../../views/eciperay/RecipeIngredientListView.js";
 import type { RecipeInstructionRow } from "../../views/eciperay/RecipeInstructionListView.js";
 import { recipeTipStoryRows } from "../../views/eciperay/recipeListStory.js";
+import {
+  useCropStoryProps,
+  useLinkingWalkthroughProps,
+} from "../../views/shared/recipeFormStoryHosts.js";
 import type { RecipeTipRow } from "../../views/eciperay/RecipeTipsEditorView.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { storyImageWide } from "../../storyFixtures.js";
@@ -104,6 +108,10 @@ type FormOverrides = Partial<
     | "isSubmitting"
     | "submitError"
     | "loadingTags"
+    | "pendingImage"
+    | "imageCrop"
+    | "ingredientLinks"
+    | "ingredientLinking"
   >
 >;
 
@@ -351,50 +359,11 @@ export const PendingImage: Story = {
 /** The crop flow open on the pending image (#1056): the page
  * renders the crop dialog — the frame at the image's aspect
  * ratio, the crop box in frame percentages, and the move /
- * resize buttons. The wrapper plays the host's part: its
- * crop state and its nudge math (a 5% step, clamped). */
+ * resize buttons. The shared crop host plays the host's
+ * part: its crop state and its nudge math. */
 function ImageCropStory() {
-  const [cropRect, setCropRect] = useState({ x: 240, y: 160, width: 720, height: 480 });
-  const clamp = (rect: { x: number; y: number; width: number; height: number }) => {
-    const width = Math.min(Math.max(rect.width, 40), 1200);
-    const height = Math.min(Math.max(rect.height, 40), 800);
-    return {
-      width,
-      height,
-      x: Math.min(Math.max(rect.x, 0), 1200 - width),
-      y: Math.min(Math.max(rect.y, 0), 800 - height),
-    };
-  };
-  return (
-    <FormHarness
-      submitLabel="Create Recipe"
-      imageCrop={{
-        imageUri: storyImageWide,
-        imageWidth: 1200,
-        imageHeight: 800,
-        cropRect,
-        onNudge: (direction) => {
-          setCropRect((rect) =>
-            clamp({
-              ...rect,
-              x: rect.x + (direction === "left" ? -60 : direction === "right" ? 60 : 0),
-              y: rect.y + (direction === "up" ? -40 : direction === "down" ? 40 : 0),
-            }),
-          );
-        },
-        onGrow: () => {
-          setCropRect((rect) => clamp({ ...rect, width: rect.width + 60, height: rect.height + 40 }));
-        },
-        onShrink: () => {
-          setCropRect((rect) =>
-            clamp({ ...rect, width: rect.width - 60, height: rect.height - 40 }),
-          );
-        },
-        onApply: noop,
-        onCancel: noop,
-      }}
-    />
-  );
+  const imageCrop = useCropStoryProps();
+  return <FormHarness submitLabel="Create Recipe" imageCrop={imageCrop} />;
 }
 
 export const ImageCrop: Story = {
@@ -423,59 +392,13 @@ export const IngredientLinks: Story = {
   ),
 };
 
-const linkingStepBodies = [
-  "Season the chicken with salt and smoked paprika.",
-  "Sear in the olive oil until golden, about 6 minutes.",
-  "Stir in the tomato sauce and simmer.",
-];
-
-const linkingIngredientNames = ["Chicken thighs", "Olive oil", "Tomato sauce", "Smoked paprika"];
-
 /** The linking walk-through open over the form (#1056): the
- * wrapper plays the host's part — its walk position and its
- * per-step link sets — so the checks toggle and the steps
- * advance. */
+ * shared walk-through host plays the host's part — its walk
+ * position and its per-step link sets — so the checks toggle
+ * and the steps advance. */
 function IngredientLinkingStory() {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [links, setLinks] = useState<Record<number, string[]>>({
-    0: ["ing-1", "ing-4"],
-    1: ["ing-2"],
-    2: [],
-  });
-  const checkedIds = links[stepIndex] ?? [];
-  return (
-    <FormHarness
-      submitLabel="Create Recipe"
-      ingredientLinking={{
-        stepIndex,
-        stepCount: linkingStepBodies.length,
-        stepBody: linkingStepBodies[stepIndex] ?? "",
-        ingredients: linkingIngredientNames.map((name, index) => ({
-          id: `ing-${index + 1}`,
-          name,
-          checked: checkedIds.includes(`ing-${index + 1}`),
-        })),
-        onToggleIngredient: (id) => {
-          setLinks((current) => {
-            const stepLinks = current[stepIndex] ?? [];
-            return {
-              ...current,
-              [stepIndex]: stepLinks.includes(id)
-                ? stepLinks.filter((link) => link !== id)
-                : [...stepLinks, id],
-            };
-          });
-        },
-        onPreviousStep: () => {
-          setStepIndex((index) => Math.max(0, index - 1));
-        },
-        onNextStep: () => {
-          setStepIndex((index) => Math.min(linkingStepBodies.length - 1, index + 1));
-        },
-        onDone: noop,
-      }}
-    />
-  );
+  const ingredientLinking = useLinkingWalkthroughProps();
+  return <FormHarness submitLabel="Create Recipe" ingredientLinking={ingredientLinking} />;
 }
 
 export const IngredientLinking: Story = {

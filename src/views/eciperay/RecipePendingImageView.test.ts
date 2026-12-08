@@ -18,7 +18,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCode, typeBlock } from "../../../test/sourceRead.js";
+import { assertNoStylingProps, readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/eciperay/RecipePendingImageView.tsx");
 const stories = readCode("src/views/eciperay/RecipePendingImageView.stories.tsx");
@@ -27,22 +27,6 @@ const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
 
-/** Semantic props only: no styling-shaped prop, required or
- * optional, may appear in a props block. */
-function assertNoStylingProps(props: string) {
-  for (const stylingProp of [
-    "style",
-    "className",
-    "backgroundColor",
-    "color",
-    "fontSize",
-    "padding",
-    "margin",
-  ]) {
-    assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
-    assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
-  }
-}
 
 void test("the pending-image props are the asset URI, a title override, and intents — nothing styling-shaped (#1056)", () => {
   const props = typeBlock(view, "RecipePendingImageViewProps");

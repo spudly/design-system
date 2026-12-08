@@ -22,7 +22,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCode, typeBlock } from "../../../test/sourceRead.js";
+import { assertNoStylingProps, readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/eciperay/RecipeImageCropView.tsx");
 const stories = readCode("src/views/eciperay/RecipeImageCropView.stories.tsx");
@@ -31,22 +31,6 @@ const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
 
-/** Semantic props only: no styling-shaped prop, required or
- * optional, may appear in a props block. */
-function assertNoStylingProps(props: string) {
-  for (const stylingProp of [
-    "style",
-    "className",
-    "backgroundColor",
-    "color",
-    "fontSize",
-    "padding",
-    "margin",
-  ]) {
-    assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
-    assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
-  }
-}
 
 void test("the crop props are geometry as data, responder forwarding, and intents — nothing styling-shaped (#1056)", () => {
   const props = typeBlock(view, "RecipeImageCropViewProps");
@@ -88,15 +72,15 @@ void test("the crop rectangle is image-space pixels and the view derives the per
     "the frame's aspect ratio derives from the image's dimensions, with the 4:3 fallback",
   );
   assert.ok(
-    view.includes("left={`${cropRect.x * percentX}%`}"),
+    view.includes(`left={\`\${cropRect.x * percentX}%\`}`),
     "the box's left is the rectangle's x as a percentage of the image width",
   );
   assert.ok(
-    view.includes("width={`${cropRect.width * percentX}%`}"),
+    view.includes(`width={\`\${cropRect.width * percentX}%\`}`),
     "the box's width is the rectangle's width as a percentage of the image width",
   );
   assert.ok(
-    view.includes("height={`${cropRect.height * percentY}%`}"),
+    view.includes(`height={\`\${cropRect.height * percentY}%\`}`),
     "the box's height is the rectangle's height as a percentage of the image height",
   );
 });

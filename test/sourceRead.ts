@@ -86,3 +86,24 @@ export function isParitySkippable(name: string, exceptions: Set<string>): boolea
     name.endsWith(".d.ts.map")
   );
 }
+
+/**
+ * Semantic props only: no styling-shaped prop, required or
+ * optional, may appear in a props block — the assertion the
+ * view contract tests each re-declared against their own
+ * props type before it moved here.
+ */
+export function assertNoStylingProps(props: string): void {
+  for (const stylingProp of [
+    "style",
+    "className",
+    "backgroundColor",
+    "color",
+    "fontSize",
+    "padding",
+    "margin",
+  ]) {
+    assert.ok(!props.includes(`${stylingProp}:`), `no ${stylingProp} prop — semantic props only`);
+    assert.ok(!props.includes(`${stylingProp}?:`), `no optional ${stylingProp} prop either`);
+  }
+}
