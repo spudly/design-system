@@ -22,6 +22,11 @@ export {
   type ShowLessEntry,
   type ShowLessViewProps,
 } from "./eciperay/ShowLessView.js";
+export {
+  HiddenRecipesView,
+  type HiddenRecipeEntry,
+  type HiddenRecipesViewProps,
+} from "./eciperay/HiddenRecipesView.js";
 export { AccountDataView, type AccountDataViewProps } from "./eciperay/AccountDataView.js";
 export { BulkSelectToolbar, type BulkSelectToolbarProps } from "./eciperay/BulkSelectToolbar.js";
 export { CatalogHeader, type CatalogHeaderProps } from "./eciperay/CatalogHeader.js";

@@ -170,6 +170,13 @@ export const WithCoverageSections: Story = {
           ],
           onUndo: () => { /* noop */ },
         }}
+        hiddenRecipes={{
+          entries: [
+            { recipeId: "recipe-3", title: "Mushroom Risotto" },
+            { recipeId: "recipe-4", title: "Anchovy Pizza" },
+          ],
+          onUnhide: () => { /* noop */ },
+        }}
         authorDisplay={authorDisplaySection}
         familySharing={familySharingSection}
         feedbackPreferenceSection={feedbackPreferenceSectionFixture}

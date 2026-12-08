@@ -40,6 +40,10 @@ type ShowLessVoice = StringVoiceSection & {
   undoLabelFor: (recipeTitle: string) => string;
 };
 
+type HiddenRecipesVoice = StringVoiceSection & {
+  unhideLabelFor: (recipeTitle: string) => string;
+};
+
 type FixtureVoice = {
   accessTokensPanel: StringVoiceSection;
   accountDataView: StringVoiceSection;
@@ -47,15 +51,16 @@ type FixtureVoice = {
   authorDisplayView: StringVoiceSection;
   familySharingView: FamilySharingVoice;
   showLessView: ShowLessVoice;
+  hiddenRecipesView: HiddenRecipesVoice;
   subscriptionView: StringVoiceSection;
   transferRecipesView: StringVoiceSection;
 };
 
-type TestRuntime = VoiceDistRuntime<{ AccessTokensPanel: TestComponent; AccountDataView: TestComponent; FeedbackPreferenceView: TestComponent; AuthorDisplayView: TestComponent; FamilySharingView: TestComponent; ShowLessView: TestComponent; SubscriptionView: TestComponent; TransferRecipesView: TestComponent }, FixtureVoice>;
+type TestRuntime = VoiceDistRuntime<{ AccessTokensPanel: TestComponent; AccountDataView: TestComponent; FeedbackPreferenceView: TestComponent; AuthorDisplayView: TestComponent; FamilySharingView: TestComponent; ShowLessView: TestComponent; HiddenRecipesView: TestComponent; SubscriptionView: TestComponent; TransferRecipesView: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= loadVoiceDistRuntime(["AccessTokensPanel", "AccountDataView", "FeedbackPreferenceView", "AuthorDisplayView", "FamilySharingView", "ShowLessView", "SubscriptionView", "TransferRecipesView"]);
+  runtimePromise ??= loadVoiceDistRuntime(["AccessTokensPanel", "AccountDataView", "FeedbackPreferenceView", "AuthorDisplayView", "FamilySharingView", "ShowLessView", "HiddenRecipesView", "SubscriptionView", "TransferRecipesView"]);
   return runtimePromise;
 }
 
