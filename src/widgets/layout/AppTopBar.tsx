@@ -361,6 +361,7 @@ export function ContextualTopBar({
 }: {
   /** The contextual header data — page title, back control, and any share/favorite actions — that this bar renders. */
   header: AppTopBarContextualHeader;
+  /** The standard header's props, forwarded to AppTopBar when this bar renders the standard header instead of the slim contextual one (web at desktop width); unset or null leaves the slim bar at every width. */
   standard?: AppTopBarProps | null;
 }) {
   const [barWidth, setBarWidth] = useState(0);

@@ -39,10 +39,13 @@ const StyledSheetContainer = styled(Sheet.Container, {
 });
 
 export type BottomSheetProps = {
+  /** Whether the sheet is shown. Controlled — the host owns it and updates it from `onOpenChange`. */
   open: boolean;
+  /** Called when the sheet asks to open or close — an overlay tap or a swipe down asks to close — so the host can update `open`. */
   onOpenChange: (open: boolean) => void;
   /** The sheet's heading, doubling as its accessible name. */
   title: string;
+  /** The sheet's content, rendered below the title in order; the host supplies its own close control here if it needs one. */
   children: ReactNode;
 };
 
