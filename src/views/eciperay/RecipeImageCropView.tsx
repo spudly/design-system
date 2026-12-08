@@ -206,7 +206,7 @@ export function RecipeImageCropView({
             height={`${cropRect.height * percentY}%`}
             borderWidth={2}
             borderColor={tokens.colors.primary.primary7}
-            accessibilityLabel={copy.cropAreaLabel}
+            {...platformAccessibilityProps({ accessibilityLabel: copy.cropAreaLabel })}
             {...(movePanHandlers ?? {})}
           >
             <View
@@ -217,7 +217,7 @@ export function RecipeImageCropView({
               height={24}
               borderRadius={6}
               backgroundColor={tokens.colors.primary.primary7}
-              accessibilityLabel={copy.resizeHandleLabel}
+              {...platformAccessibilityProps({ accessibilityLabel: copy.resizeHandleLabel })}
               {...(resizePanHandlers ?? {})}
             />
           </View>

@@ -133,12 +133,12 @@ void test("labels and accessible names come from the voice object (#1056)", () =
     "the image's accessible name comes from the voice",
   );
   assert.ok(
-    view.includes("accessibilityLabel={copy.cropAreaLabel}"),
-    "the crop box's accessible name comes from the voice",
+    view.includes("platformAccessibilityProps({ accessibilityLabel: copy.cropAreaLabel })"),
+    "the crop box's accessible name comes from the voice, routed through platformAccessibilityProps (#237)",
   );
   assert.ok(
-    view.includes("accessibilityLabel={copy.resizeHandleLabel}"),
-    "the handle's accessible name comes from the voice",
+    view.includes("platformAccessibilityProps({ accessibilityLabel: copy.resizeHandleLabel })"),
+    "the handle's accessible name comes from the voice, routed through platformAccessibilityProps (#237)",
   );
 });
 
