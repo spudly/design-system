@@ -1,6 +1,5 @@
 /** Per-module tests split from TitledBannerViewsVoice.test.ts (#1103). */
 import "../../../test/registerSvgStub.js";
-import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import * as titledBannerViewsVoice from "../../../test/titledBannerViewsVoiceShared.js";

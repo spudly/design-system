@@ -15,6 +15,7 @@ import { test } from "node:test";
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 import { loadRecipeDetailPageRuntime as loadRuntime } from "../../../test/recipeDetailFixtures.js";
 import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
+import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 const code = codeOf("src/widgets/form/NumberStepper.tsx");
 const stories = codeOf("src/widgets/form/NumberStepper.stories.tsx");
@@ -98,7 +99,6 @@ void test("editable NumberStepper renders a numeric text input, never a number i
   assert.ok(html.includes('inputMode="numeric"'), "the field asks for the numeric keyboard");
 });
 
-import * as formControlsError from "../../../test/formControlsErrorShared.js";
 
 void test("SSR: NumberStepper gains the same Alert error treatment (#804)", async () => {
   const { loadRuntime, renderToHtml, assertAlertError } = formControlsError;

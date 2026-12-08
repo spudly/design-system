@@ -25,13 +25,13 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime } from "./ssrRuntime.js";
  */
 
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-export type FixtureVoice = Record<string, Record<string, string>>;
+type FixtureVoice = Record<string, Record<string, string>>;
 
-export type Runtime = VoiceDistRuntime<{ RecipeCommentsView: TestComponent; RecipeSharingView: TestComponent; NutritionGoalsForm: TestComponent; RatingForm: TestComponent }, FixtureVoice>;
+type Runtime = VoiceDistRuntime<{ RecipeCommentsView: TestComponent; RecipeSharingView: TestComponent; NutritionGoalsForm: TestComponent; RatingForm: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoiceDistRuntime(["RecipeCommentsView", "RecipeSharingView", "NutritionGoalsForm", "RatingForm"]);
   return runtimePromise;

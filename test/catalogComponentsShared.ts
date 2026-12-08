@@ -44,7 +44,7 @@ export type TamaguiProviderType = ComponentType<{
   defaultTheme?: string;
   children?: ReactNode;
 }>;
-export type CatalogHeaderType = ComponentType<{ title: string; children?: ReactNode }>;
+type CatalogHeaderType = ComponentType<{ title: string; children?: ReactNode }>;
 export type CreateElement = (
   type: unknown,
   props: Record<string, unknown> | null,
@@ -52,7 +52,7 @@ export type CreateElement = (
 ) => ReactNode;
 export type RenderToString = (element: ReactNode) => string;
 
-export type DistRuntime = {
+type DistRuntime = {
   createTamaguiConfig: (theme: unknown) => unknown;
   baseTheme: unknown;
   CatalogHeader: CatalogHeaderType;

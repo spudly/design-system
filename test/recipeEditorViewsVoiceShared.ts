@@ -32,11 +32,11 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime,  } from "./ssrRuntime.js";
 
 
 
-export type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-export type StringVoiceSection = Record<string, string>;
+type StringVoiceSection = Record<string, string>;
 
-export type IngredientRowVoice = {
+type IngredientRowVoice = {
   quantityPlaceholder: string;
   unitPlaceholder: string;
   namePlaceholder: string;
@@ -47,13 +47,13 @@ export type IngredientRowVoice = {
   removeIngredientLabel: (position: number) => string;
 };
 
-export type InstructionRowVoice = {
+type InstructionRowVoice = {
   removeLabel: string;
   stepLabel: (position: number) => string;
   removeStepLabel: (position: number) => string;
 };
 
-export type FixtureVoice = {
+type FixtureVoice = {
   recipeImageView: StringVoiceSection;
   recipeIngredientListView: StringVoiceSection;
   recipeIngredientRowView: IngredientRowVoice;
@@ -61,9 +61,9 @@ export type FixtureVoice = {
   recipeInstructionRowView: InstructionRowVoice;
 };
 
-export type TestRuntime = VoiceDistRuntime<{ RecipeImageView: TestComponent; RecipeIngredientListView: TestComponent; RecipeInstructionListView: TestComponent; ScaledIngredientsView: TestComponent }, FixtureVoice>;
+type TestRuntime = VoiceDistRuntime<{ RecipeImageView: TestComponent; RecipeIngredientListView: TestComponent; RecipeInstructionListView: TestComponent; ScaledIngredientsView: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadVoiceDistRuntime(["RecipeImageView", "RecipeIngredientListView", "RecipeInstructionListView", "ScaledIngredientsView"]);
   return runtimePromise;

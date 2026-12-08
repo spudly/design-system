@@ -31,7 +31,7 @@ import { loadInternalDist } from "./internalDist.js";
  */
 
 
-export type FontFamily = {
+type FontFamily = {
   verse: string;
   verseNative: string;
   verseNativeAndroid: string;
@@ -39,9 +39,9 @@ export type FontFamily = {
   sansNative: string;
 };
 
-export type ThemeSurface = { tokens: { typography: { fontFamily: FontFamily } } };
+type ThemeSurface = { tokens: { typography: { fontFamily: FontFamily } } };
 
-export type DistSurface = {
+type DistSurface = {
   tokens: { typography: { fontFamily: FontFamily } };
   baseTheme: ThemeSurface;
   eciperayTheme: ThemeSurface;

@@ -52,18 +52,18 @@ import { loadSsrCore, loadVoiceRuntime, renderSsr } from "./ssrRuntime.js";
 
 
 
-export const here = dirname(fileURLToPath(import.meta.url));
+const here = dirname(fileURLToPath(import.meta.url));
 export const baselinePath = join(here, "..", "src", "voice", "hardCodedCopyBaseline.json");
 
 /** The fixture-voice slots this test reads or overrides. */
-export type FixtureVoice = {
+type FixtureVoice = {
   signInPage: { heading: string };
   feedbackPage: { title: string } & Record<string, unknown>;
   alert: { dismissLabel: string };
 } & Record<string, unknown>;
 
 /** The built-output surface this test renders. */
-export type Runtime = {
+type Runtime = {
   h: typeof import("react").createElement;
   renderToString: (element: ReactNode) => string;
   TamaguiProvider: ComponentType<{
@@ -99,7 +99,7 @@ export type Runtime = {
   }>;
 };
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();

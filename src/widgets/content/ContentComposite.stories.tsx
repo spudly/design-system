@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- composite story (#711 pattern): the content widgets rendered together in realistic composition, so no single sibling module is its subject; each widget additionally has its own colocated stories */
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { tokens } from "../../tokens/index.js";

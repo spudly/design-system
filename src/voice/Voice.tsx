@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/voice, so the test-colocation rule's companion scan reports the NoHardCodedCopy guardrail test and the PseudoLocale acceptance test against it; each is a deliberate cross-surface test colocated here with the voice system it exercises, carrying its own reasoned disable in its header */
 /* eslint-disable max-lines -- single cohesive voice catalog module (every page's copy constants in one registry); splitting it would fragment the voice registry (#902 T4) */
 import { createContext, useContext, type ReactNode } from "react";
 

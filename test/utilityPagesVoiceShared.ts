@@ -1,6 +1,6 @@
 /** Shared harness for the per-module tests split from UtilityPagesVoice.test.ts (#1103). */
 import "./registerSvgStub.js";
-import { sentinelVoice, renderWithVoice, loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
+import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
 
 /**
  * Voice-slot contract for the utility pages (#539 tranche 3b;
@@ -37,13 +37,13 @@ import { sentinelVoice, renderWithVoice, loadVoicePagesRuntime, type VoicePagesR
  */
 
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-export type FixtureVoice = Record<string, Record<string, unknown>>;
+type FixtureVoice = Record<string, Record<string, unknown>>;
 
-export type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; ConsentPreferencesPage: TestComponent; RouteErrorPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; ConsentPreferencesPage: TestComponent; RouteErrorPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoicePagesRuntime(["eciperay/FeedbackPage", "eciperay/ConsentPreferencesPage", "eciperay/RouteErrorPage", "eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
   return runtimePromise;

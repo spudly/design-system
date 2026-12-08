@@ -27,7 +27,7 @@ import { loadInternalDist } from "./internalDist.js";
  */
 
 
-export type BrandTheme = {
+type BrandTheme = {
   semantic: { background: string; surface: string; text: string; textMuted: string };
 };
 

@@ -29,7 +29,7 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 
 
-export type TestVoice = {
+type TestVoice = {
   ratingsCard: {
     communityRatingLabel: string;
     noCommunityRatingsLabel: string;
@@ -39,7 +39,7 @@ export type TestVoice = {
     lastUpdatedLabel: (lastUpdated: string) => string;
   };
 };
-export type TestRuntime = {
+type TestRuntime = {
   renderToString: (element: ReactNode) => string;
   TamaguiProvider: ComponentType<Record<string, unknown>>;
   createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
@@ -58,7 +58,7 @@ export type TestRuntime = {
   legalPrivacyFixture: Record<string, unknown> & { lastUpdated: string };
 };
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const { renderToString, TamaguiProvider, dist } = await loadSsrCore();

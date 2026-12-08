@@ -40,11 +40,11 @@ import { loadInternalDist } from "./internalDist.js";
 
 
 
-export type BrandTheme = {
+type BrandTheme = {
   semantic: { fieldBackground: string; surface: string };
 };
 
-export const dist = (await loadInternalDist()) as unknown as {
+const dist = (await loadInternalDist()) as unknown as {
   baseTheme: BrandTheme;
   eciperayTheme: BrandTheme;
   memorizeTheme: BrandTheme;
@@ -62,11 +62,11 @@ export const dist = (await loadInternalDist()) as unknown as {
 
 export const { baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } = dist;
 
-export type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-export const noop = () => null;
+const noop = () => null;
 
-export function fieldElement(name: string, Field: TestComponent): ReactNode {
+function fieldElement(name: string, Field: TestComponent): ReactNode {
   switch (name) {
     case "SearchField": {
       return <Field value="" onChangeText={noop} />;

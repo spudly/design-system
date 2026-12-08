@@ -27,19 +27,19 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime } from "./ssrRuntime.js";
  */
 
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-export type FixtureVoice = Record<string, Record<string, string>>;
+type FixtureVoice = Record<string, Record<string, string>>;
 
-export type Runtime = VoiceDistRuntime<{ RecipeOverviewPanel: TestComponent; RecipeIngredientsPanel: TestComponent }, FixtureVoice>;
+type Runtime = VoiceDistRuntime<{ RecipeOverviewPanel: TestComponent; RecipeIngredientsPanel: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoiceDistRuntime(["RecipeOverviewPanel", "RecipeIngredientsPanel"]);
   return runtimePromise;
 }
 
-export const noop = () => {
+const noop = () => {
   /* noop */
 };
 

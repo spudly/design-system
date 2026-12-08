@@ -74,9 +74,9 @@ export const root = fileURLToPath(new URL("..", import.meta.url));
 export const read = (path: string) => readFileSync(join(root, path), "utf8");
 // Runtime imports are lazy (inside the SSR tests), following
 // the pattern the file's runtime blocks have always used.
-export type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-export type TestRuntime = {
+type TestRuntime = {
   React: Record<string, unknown>;
   renderToString: (element: ReactNode) => string;
   TamaguiProvider: TestComponent;
@@ -118,7 +118,7 @@ export type TestRuntime = {
   TokenRow: TestComponent;
 };
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 type RuntimeBag = Record<string, unknown>;
 
 const RUNTIME_COMPONENTS = [
@@ -214,7 +214,7 @@ export const hiddenBones = (html: string) =>
 // never the pages barrel: the barrel also pulls the pages that
 // import react-native directly (BoundedList's FlatList), whose
 // Flow-typed sources this harness cannot parse.
-export let pagesPromise: Promise<Record<string, unknown>> | undefined;
+let pagesPromise: Promise<Record<string, unknown>> | undefined;
 export function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([

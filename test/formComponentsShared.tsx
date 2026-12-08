@@ -1,9 +1,7 @@
 /** Shared harness for the per-module tests split from formComponents.test.tsx (#1103). */
 import "./registerSvgStub.js";
-import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
@@ -53,12 +51,12 @@ import { loadVoiceComponentRuntime, renderSsr, type VoiceComponentRuntime } from
 
 
 
-export const here = dirname(fileURLToPath(import.meta.url));
+const here = dirname(fileURLToPath(import.meta.url));
 export const dist = await loadInternalDist();
 // The Props type check reads the built dist type surface (a
 // built artifact, not JS/TS source).
 export const readDistTypes = (rel: string) => readFileSync(join(here, "..", rel), "utf8");
-export const COMPONENTS = [
+const COMPONENTS = [
   "FieldLabel",
   "LabeledField",
   "LabeledGroup",
@@ -71,14 +69,14 @@ export const COMPONENTS = [
 // RevertAction is a view since #470; ChangedListBanner was a
 // view from #470 until #698 tranche 4 moved it to src/widgets
 // (it owns its styling); the rest of the set is in src/widgets.
-export const VIEWS = new Set(["RevertAction"]);
+const VIEWS = new Set(["RevertAction"]);
 export const homeOf = (name: string) => (VIEWS.has(name) ? "views" : "widgets");
 // Runtime imports are lazy (inside the SSR tests) so the
 // export tests above still run and report when the build
 // output is missing or broken, instead of the whole file
 // failing at import time.
-export type TestComponent = (props: Record<string, unknown>) => ReactNode;
-export type TestRuntime = VoiceComponentRuntime<{
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestRuntime = VoiceComponentRuntime<{
   LabeledField: TestComponent;
   TextField: TestComponent;
   FieldLabel: TestComponent;
@@ -91,7 +89,7 @@ export type TestRuntime = VoiceComponentRuntime<{
   EqualColumns: TestComponent;
 }>;
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadVoiceComponentRuntime((dist) => ({
     LabeledField: dist.LabeledField as TestComponent,

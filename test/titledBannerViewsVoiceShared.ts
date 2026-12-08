@@ -30,9 +30,9 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime,  } from "./ssrRuntime.js";
  */
 
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-export type FixtureVoice = {
+type FixtureVoice = {
   changedListBanner: { revertLabel: string };
   consentBannerView: { acceptLabel: string; declineLabel: string };
   installBannerView: { dismissLabel: string };
@@ -43,9 +43,9 @@ export type FixtureVoice = {
   };
 };
 
-export type Runtime = VoiceDistRuntime<{ ChangedListBanner: TestComponent; ConsentBannerView: TestComponent; InstallBannerView: TestComponent; RecipeExportPickerView: TestComponent; ConfirmActionView: TestComponent; LegalSection: TestComponent; CatalogHeader: TestComponent; AppTopBar: TestComponent }, FixtureVoice>;
+type Runtime = VoiceDistRuntime<{ ChangedListBanner: TestComponent; ConsentBannerView: TestComponent; InstallBannerView: TestComponent; RecipeExportPickerView: TestComponent; ConfirmActionView: TestComponent; LegalSection: TestComponent; CatalogHeader: TestComponent; AppTopBar: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoiceDistRuntime(["ChangedListBanner", "ConsentBannerView", "InstallBannerView", "RecipeExportPickerView", "ConfirmActionView", "LegalSection", "CatalogHeader", "AppTopBar"]);
   return runtimePromise;

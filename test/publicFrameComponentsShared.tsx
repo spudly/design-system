@@ -24,20 +24,20 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 export const brandLink = readCode("src/widgets/actions/BrandLink.tsx");
 export const footer = readCode("src/widgets/content/BigFooter.tsx");
-export type BrandLinkComponent = import("react").ComponentType<{ label: string; href: string }>;
-export type BigFooterDataLike = {
+type BrandLinkComponent = import("react").ComponentType<{ label: string; href: string }>;
+type BigFooterDataLike = {
   brand: { label: string; href: string };
   columns: { title: string; links: { label: string; href: string }[] }[];
   storeLinks: never[];
   socialLinks: never[];
 };
-export type BigFooterComponent = import("react").ComponentType<{ footer: BigFooterDataLike }>;
-export type ProviderComponent = import("react").ComponentType<{
+type BigFooterComponent = import("react").ComponentType<{ footer: BigFooterDataLike }>;
+type ProviderComponent = import("react").ComponentType<{
   config?: unknown;
   defaultTheme?: string;
   children?: ReactNode;
 }>;
-export type Runtime = {
+type Runtime = {
   React: (typeof import("react"))["default"];
   renderToString: (element: ReactNode) => string;
   TamaguiProvider: ProviderComponent;
@@ -46,7 +46,7 @@ export type Runtime = {
   BrandLink: BrandLinkComponent;
   BigFooter: BigFooterComponent;
 };
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();

@@ -31,8 +31,8 @@ import { loadInternalDist } from "./internalDist.js";
  */
 
 
-export type BrandTheme = { semantic: { accent: string; background: string } };
-export type TamaguiConfigShape = { themes: { light: { accent: { val: string } } } };
+type BrandTheme = { semantic: { accent: string; background: string } };
+type TamaguiConfigShape = { themes: { light: { accent: { val: string } } } };
 
 export const { eciperayTheme, memorizeTheme, createTamaguiConfig } =
   (await loadInternalDist()) as unknown as {

@@ -40,7 +40,7 @@ import { loadInternalDist } from "./internalDist.js";
  */
 
 
-export type FontFamilySurface = {
+type FontFamilySurface = {
   sans: string;
   sansNative: string;
   sansNativeAndroid: string;
@@ -49,11 +49,11 @@ export type FontFamilySurface = {
   sansNativeAndroidFaces: Record<string, string>;
 };
 
-export type TypographySurface = { fontFamily: FontFamilySurface };
+type TypographySurface = { fontFamily: FontFamilySurface };
 
 export type ThemeSurface = { tokens: { typography: TypographySurface } };
 
-export type DistSurface = {
+type DistSurface = {
   tokens: { typography: TypographySurface };
   baseTheme: ThemeSurface;
   eciperayTheme: ThemeSurface;

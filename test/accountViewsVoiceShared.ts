@@ -27,20 +27,20 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime } from "./ssrRuntime.js";
 
 
 
-export type TestComponent = (props: Record<string, unknown>) => ReactNode;
+type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
-export type StringVoiceSection = Record<string, string>;
+type StringVoiceSection = Record<string, string>;
 
-export type FamilySharingVoice = StringVoiceSection & {
+type FamilySharingVoice = StringVoiceSection & {
   addedLabel: (date: string) => string;
   removeLabelFor: (grantLabel: string) => string;
 };
 
-export type ShowLessVoice = StringVoiceSection & {
+type ShowLessVoice = StringVoiceSection & {
   undoLabelFor: (recipeTitle: string) => string;
 };
 
-export type FixtureVoice = {
+type FixtureVoice = {
   accessTokensPanel: StringVoiceSection;
   accountDataView: StringVoiceSection;
   feedbackPreferenceView: StringVoiceSection;
@@ -51,9 +51,9 @@ export type FixtureVoice = {
   transferRecipesView: StringVoiceSection;
 };
 
-export type TestRuntime = VoiceDistRuntime<{ AccessTokensPanel: TestComponent; AccountDataView: TestComponent; FeedbackPreferenceView: TestComponent; AuthorDisplayView: TestComponent; FamilySharingView: TestComponent; ShowLessView: TestComponent; SubscriptionView: TestComponent; TransferRecipesView: TestComponent }, FixtureVoice>;
+type TestRuntime = VoiceDistRuntime<{ AccessTokensPanel: TestComponent; AccountDataView: TestComponent; FeedbackPreferenceView: TestComponent; AuthorDisplayView: TestComponent; FamilySharingView: TestComponent; ShowLessView: TestComponent; SubscriptionView: TestComponent; TransferRecipesView: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadVoiceDistRuntime(["AccessTokensPanel", "AccountDataView", "FeedbackPreferenceView", "AuthorDisplayView", "FamilySharingView", "ShowLessView", "SubscriptionView", "TransferRecipesView"]);
   return runtimePromise;

@@ -41,7 +41,7 @@ import "./registerSvgStub.js";
 
 
 
-export type TestElement = {
+type TestElement = {
   type: unknown;
   props: Record<string, unknown>;
 };

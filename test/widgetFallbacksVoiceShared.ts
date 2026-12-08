@@ -34,13 +34,13 @@ import { loadVoiceDistRuntime, type VoiceDistRuntime } from "./ssrRuntime.js";
  */
 
 
-export type TestComponent = import("react").ComponentType<Record<string, unknown>>;
+type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-export type FixtureVoice = Record<string, Record<string, unknown>>;
+type FixtureVoice = Record<string, Record<string, unknown>>;
 
-export type Runtime = VoiceDistRuntime<{ AutocompletePicker: TestComponent; Alert: TestComponent; FixedActionBanner: TestComponent; BulkSelectToolbar: TestComponent; CheckboxSelectList: TestComponent; SelectField: TestComponent; ColorPickerField: TestComponent; StarRatingInput: TestComponent }, FixtureVoice>;
+type Runtime = VoiceDistRuntime<{ AutocompletePicker: TestComponent; Alert: TestComponent; FixedActionBanner: TestComponent; BulkSelectToolbar: TestComponent; CheckboxSelectList: TestComponent; SelectField: TestComponent; ColorPickerField: TestComponent; StarRatingInput: TestComponent }, FixtureVoice>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoiceDistRuntime(["AutocompletePicker", "Alert", "FixedActionBanner", "BulkSelectToolbar", "CheckboxSelectList", "SelectField", "ColorPickerField", "StarRatingInput"]);
   return runtimePromise;

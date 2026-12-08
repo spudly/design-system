@@ -74,9 +74,9 @@ export const ICONS: [string, string | null][] = [
   ["WarningIcon", "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94"],
 ];
 
-export type IconElementData = Record<string, string>;
+type IconElementData = Record<string, string>;
 
-export type ElementNode = {
+type ElementNode = {
   type: unknown;
   props: {
     elements?: IconElementData[];
@@ -90,9 +90,9 @@ export type ElementNode = {
   };
 };
 
-export type IconComponent = (props: { isOpen?: boolean; elements?: IconElementData[] }) => ElementNode;
+type IconComponent = (props: { isOpen?: boolean; elements?: IconElementData[] }) => ElementNode;
 
-export type IconModule = Record<string, IconComponent>;
+type IconModule = Record<string, IconComponent>;
 
 export async function loadIcon(name: string): Promise<IconModule> {
   return (await import(`../dist/icons/${name}.js`)) as IconModule;

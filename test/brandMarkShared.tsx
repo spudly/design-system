@@ -38,13 +38,13 @@ export const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
 export const shellPage = codeOf("src/pages/eciperay/AppShellPage.tsx");
 export const footer = codeOf("src/widgets/content/BigFooter.tsx");
 
-export type BrandLinkProps = { label: string; href: string; mark?: "eciperay" | "memorize" };
+type BrandLinkProps = { label: string; href: string; mark?: "eciperay" | "memorize" };
 
-export type Runtime = TypedSsrRuntime<{
+type Runtime = TypedSsrRuntime<{
   BrandLink: import("react").ComponentType<BrandLinkProps>;
 }>;
 
-export let runtimePromise: Promise<Runtime> | undefined;
+let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadDistSsrRuntime((dist) => ({
     BrandLink: dist.BrandLink as Runtime["BrandLink"],

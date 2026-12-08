@@ -207,6 +207,20 @@ export default [
   // literals to constants — keeps every story file covered.
   { files: ["src/**/*.stories.tsx"], rules: { "spudly/no-literals": "off" } },
   {
+    // Aggregate stories are exempt from spudly/exact-base-name by
+    // file pattern (#1103): composite/gallery/page-collection
+    // stories showcase many modules together, so no single sibling
+    // source shares their base name. They are allowed only in
+    // addition to per-component stories (each showcased module
+    // keeps its own colocated story), never instead of them.
+    files: [
+      "src/**/*Composite.stories.tsx",
+      "src/**/*Pages.stories.tsx",
+      "src/icons/Icons.stories.tsx",
+    ],
+    rules: { "spudly/exact-base-name": "off" },
+  },
+  {
     // The storybook host app's Babel/Metro configs are CommonJS in
     // .js files. The shared base's CommonJS overrides only cover
     // *.cjs, so the same treatment is attached here for these files:

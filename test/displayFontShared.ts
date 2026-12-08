@@ -44,20 +44,20 @@ import { loadInternalDist } from "./internalDist.js";
  */
 
 
-export type TestFontFamily = {
+type TestFontFamily = {
   display: string; sans: string; serif: string; verse: string; displayNative: string; sansNative: string;
   displayNativeAndroid: string; sansNativeAndroid: string; displayNativeFaces: string[] | undefined;
   sansNativeFaces: string[] | undefined; displayNativeAndroidFaces: string[] | undefined; sansNativeAndroidFaces: string[] | undefined;
 };
-export type TestTypography = { fontFamily: TestFontFamily; fontWeight: Record<string, number>; displayFontWeight: Record<string, number> };
-export type TestTheme = { tokens: { typography: TestTypography } };
-export type TestFont = { family: string; weight: Record<string, { val: string } | string> };
-export type TestDist = {
+type TestTypography = { fontFamily: TestFontFamily; fontWeight: Record<string, number>; displayFontWeight: Record<string, number> };
+type TestTheme = { tokens: { typography: TestTypography } };
+type TestFont = { family: string; weight: Record<string, { val: string } | string> };
+type TestDist = {
   tokens: { typography: TestTypography }; baseTheme: TestTheme; eciperayTheme: TestTheme; memorizeTheme: TestTheme;
   createTamaguiConfig: (theme: TestTheme) => { fonts: { display: TestFont; heading: TestFont; body: TestFont } };
 };
 
-export const dist: TestDist = (await loadInternalDist()) as unknown as TestDist;
+const dist: TestDist = (await loadInternalDist()) as unknown as TestDist;
 export const { tokens, baseTheme, eciperayTheme, memorizeTheme, createTamaguiConfig } = dist;
 
 export function weightStep(font: unknown, key: string): string {

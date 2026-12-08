@@ -25,8 +25,8 @@ import { loadVoiceComponentRuntime, renderSsr, type VoiceComponentRuntime } from
 
 
 
-export type TestComponent = ComponentType<Record<string, unknown>>;
-export type TestRuntime = VoiceComponentRuntime<{
+type TestComponent = ComponentType<Record<string, unknown>>;
+type TestRuntime = VoiceComponentRuntime<{
   TextField: TestComponent;
   SearchField: TestComponent;
   Switch: TestComponent;
@@ -37,7 +37,7 @@ export type TestRuntime = VoiceComponentRuntime<{
   AutocompletePicker: TestComponent;
 }>;
 
-export let runtimePromise: Promise<TestRuntime> | undefined;
+let runtimePromise: Promise<TestRuntime> | undefined;
 export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadVoiceComponentRuntime((dist) => ({
     TextField: dist.TextField as TestComponent,

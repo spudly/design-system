@@ -1,4 +1,3 @@
-/* eslint-disable spudly/exact-base-name -- this file is the alphabetically first source in src/widgets/actions, so the test-colocation rule's companion scan reports the ActionsComposite aggregate story against it; that story is a deliberate multi-module showcase carrying its own reasoned disable in ActionsComposite.stories.tsx */
 import { Col } from "../layout/Col.js";
 import type { ColProps } from "../layout/Col.js";
 import { tokens } from "../../tokens/index.js";
