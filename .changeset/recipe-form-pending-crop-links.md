@@ -1,5 +1,0 @@
----
-"@spudly/ui": minor
----
-
-RecipeFormPage now renders the recipe form's three remaining host-built flows itself (#1056). A new `pendingImage` data prop carries a picked image's preview URI plus use / crop / discard intents, and the page renders the pending-selection dialog from it. A new `imageCrop` data prop carries the crop frame's image, its natural dimensions, and the crop rectangle in image pixels, plus responder forwarding for the host's drag gestures, nudge / grow / shrink intents, and apply / cancel intents; the page renders the crop overlay dialog from it, positioning the crop box in percentages of the frame. New `ingredientLinks` and `ingredientLinking` data props carry the per-step link summaries, the unreferenced-ingredients warning, and the walk-through's current step with its ingredient check rows and prev / next / done intents; the page renders the links section and the linking walk-through dialog from them. Hosts keep only the picker and crop state, the link data, and the callbacks — no new package-root exports are added.
