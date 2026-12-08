@@ -207,6 +207,11 @@ export {
   type AdminDataQualityRow,
   type AdminDataQualityWarning,
 } from "./eciperay/AdminDataQualityPage.js";
+export {
+  AdminPage,
+  type AdminPageProps,
+  type AdminPageSection,
+} from "./eciperay/AdminPage.js";
 export { FeedbackPage, type FeedbackPageProps } from "./eciperay/FeedbackPage.js";
 export {
   AddRecipeMenuPage,
