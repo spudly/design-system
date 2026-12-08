@@ -28,6 +28,12 @@ import { Thumbnail } from "../../widgets/data/Thumbnail.js";
  * the five action endpoints to this composition; the DS owns
  * the rendering, following the TagsPage (#374) pattern:
  *
+ * - While an operation runs for a row (#1112), that row's
+ *   action shows its in-flight label and every action on the
+ *   row is disabled, so operations never stack on one row.
+ *   A successful operation renders a dismissible success
+ *   `Alert` naming it (following the failure alert's pattern),
+ *   because its effect is not always obvious from the row.
  * - Mutating handlers report failure by returning `false`
  *   (synchronously or from a promise) or by rejecting; any
  *   other result is success. A failure renders the page-level
@@ -154,6 +160,28 @@ const failureMessages: Record<AdminDataQualityFailedOperation, string> = {
   makePublic: "Couldn't make the recipe public. Please try again.",
 };
 
+const inFlightLabels: Record<AdminDataQualityFailedOperation, string> = {
+  generateImage: "Generating…",
+  runLinking: "Linking…",
+  setProvenance: "Saving…",
+  reword: "Rewording…",
+  makePublic: "Making public…",
+};
+
+const successMessages: Record<AdminDataQualityFailedOperation, string> = {
+  generateImage: "Image generated.",
+  runLinking: "Linking pass completed.",
+  setProvenance: "Provenance saved.",
+  reword: "Recipe reworded.",
+  makePublic: "Recipe made public.",
+};
+
+/** The operation currently running for a row, if any (#1112). */
+export type AdminDataQualityPendingOperation = {
+  recipeId: string;
+  operation: AdminDataQualityFailedOperation;
+};
+
 export const adminDataQualityIssueKindLabels: Record<AdminDataQualityIssueKind, string> = {
   "no-image": "No image",
   "no-provenance": "No provenance",
@@ -257,6 +285,17 @@ export type AdminDataQualityPageProps = {
    */
   initialFailedOperation?: AdminDataQualityFailedOperation | null;
   /**
+   * Seeds the succeeded-operation state: the success alert for
+   * the named operation renders from the first frame (for static
+   * captures, following the `initialFailedOperation` pattern).
+   */
+  initialSucceededOperation?: AdminDataQualityFailedOperation | null;
+  /**
+   * Seeds the in-flight state for a row (for static captures of
+   * the busy state); hosts normally leave this unset.
+   */
+  initialPendingOperation?: AdminDataQualityPendingOperation | null;
+  /**
    * Seeds the provenance editor open on the named row (for
    * static captures); hosts normally leave this unset.
    */
@@ -272,12 +311,18 @@ export function AdminDataQualityPage({
   onReword,
   onMakePublic,
   initialFailedOperation = null,
+  initialSucceededOperation = null,
+  initialPendingOperation = null,
   initialEditingProvenanceRecipeId = null,
   footer,
   adminNav,
 }: AdminDataQualityPageProps) {
   const [failedOperation, setFailedOperation] =
     useState<AdminDataQualityFailedOperation | null>(initialFailedOperation);
+  const [succeededOperation, setSucceededOperation] =
+    useState<AdminDataQualityFailedOperation | null>(initialSucceededOperation);
+  const [pendingOperation, setPendingOperation] =
+    useState<AdminDataQualityPendingOperation | null>(initialPendingOperation);
   const [filter, setFilter] = useState<string>("all");
   const [editingRecipeId, setEditingRecipeId] = useState<string | null>(
     initialEditingProvenanceRecipeId,
@@ -288,17 +333,31 @@ export function AdminDataQualityPage({
 
   const runOperation = async (
     operation: AdminDataQualityFailedOperation,
+    recipeId: string,
     action: () => AdminDataQualityOperationResult,
   ): Promise<boolean> => {
+    setPendingOperation({ recipeId, operation });
+    setSucceededOperation(null);
     try {
       const result = await action();
-      setFailedOperation(result === false ? operation : null);
+      if (result === false) {
+        setFailedOperation(operation);
+      } else {
+        setFailedOperation(null);
+        setSucceededOperation(operation);
+      }
       return result !== false;
     } catch {
       setFailedOperation(operation);
       return false;
+    } finally {
+      setPendingOperation(null);
     }
   };
+
+  const isRowPending = (row: AdminDataQualityRow) => pendingOperation?.recipeId === row.recipeId;
+  const isOperationPending = (row: AdminDataQualityRow, operation: AdminDataQualityFailedOperation) =>
+    pendingOperation?.recipeId === row.recipeId && pendingOperation.operation === operation;
 
   const startProvenanceEdit = (row: AdminDataQualityRow) => {
     setEditingRecipeId(row.recipeId);
@@ -314,7 +373,7 @@ export function AdminDataQualityPage({
     if (urlDetailInvalid) return;
     const detail =
       detailKind === "none" ? null : provenanceDetail.trim() === "" ? null : provenanceDetail.trim();
-    void runOperation("setProvenance", () =>
+    void runOperation("setProvenance", row.recipeId, () =>
       onSetProvenance(row.recipeId, { source: provenanceSource, detail }),
     ).then((ok) => {
       if (ok) setEditingRecipeId(null);
@@ -386,6 +445,7 @@ export function AdminDataQualityPage({
     <Row gap="s" wrap>
       <Button
         variant="secondary"
+        disabled={isRowPending(row)}
         onPress={() => {
           setEditingRecipeId(null);
         }}
@@ -395,13 +455,13 @@ export function AdminDataQualityPage({
       </Button>
       <Button
         variant="primary"
-        disabled={urlDetailInvalid}
+        disabled={urlDetailInvalid || isRowPending(row)}
         onPress={() => {
           handleSaveProvenance(row);
         }}
         accessibilityLabel={`Save provenance for ${row.title}`}
       >
-        Save provenance
+        {isOperationPending(row, "setProvenance") ? inFlightLabels.setProvenance : "Save provenance"}
       </Button>
     </Row>
   );
@@ -433,24 +493,26 @@ export function AdminDataQualityPage({
         <Button
           size="sm"
           variant="secondary"
+          disabled={isRowPending(row)}
           accessibilityLabel={`Generate image for ${row.title}`}
           onPress={() => {
-            void runOperation("generateImage", () => onGenerateImage(row.recipeId));
+            void runOperation("generateImage", row.recipeId, () => onGenerateImage(row.recipeId));
           }}
         >
-          Generate image
+          {isOperationPending(row, "generateImage") ? inFlightLabels.generateImage : "Generate image"}
         </Button>
       ) : null}
       {row.issues.includes("never-linked") ? (
         <Button
           size="sm"
           variant="secondary"
+          disabled={isRowPending(row)}
           accessibilityLabel={`Run linking for ${row.title}`}
           onPress={() => {
-            void runOperation("runLinking", () => onRunLinking(row.recipeId));
+            void runOperation("runLinking", row.recipeId, () => onRunLinking(row.recipeId));
           }}
         >
-          Run linking
+          {isOperationPending(row, "runLinking") ? inFlightLabels.runLinking : "Run linking"}
         </Button>
       ) : null}
     </>
@@ -460,6 +522,7 @@ export function AdminDataQualityPage({
     <Button
       size="sm"
       variant="secondary"
+      disabled={isRowPending(row)}
       accessibilityLabel={`Set provenance for ${row.title}`}
       onPress={() => {
         startProvenanceEdit(row);
@@ -475,25 +538,26 @@ export function AdminDataQualityPage({
         <Button
           size="sm"
           variant="secondary"
+          disabled={isRowPending(row)}
           accessibilityLabel={`Reword ${row.title}`}
           onPress={() => {
-            void runOperation("reword", () => onReword(row.recipeId));
+            void runOperation("reword", row.recipeId, () => onReword(row.recipeId));
           }}
         >
-          Reword
+          {isOperationPending(row, "reword") ? inFlightLabels.reword : "Reword"}
         </Button>
       ) : null}
       {row.visibility === "public" ? null : (
         <Button
           size="sm"
           variant="primary"
-          disabled={row.provenance === null}
+          disabled={row.provenance === null || isRowPending(row)}
           accessibilityLabel={`Make ${row.title} public`}
           onPress={() => {
-            void runOperation("makePublic", () => onMakePublic(row.recipeId));
+            void runOperation("makePublic", row.recipeId, () => onMakePublic(row.recipeId));
           }}
         >
-          Make public
+          {isOperationPending(row, "makePublic") ? inFlightLabels.makePublic : "Make public"}
         </Button>
       )}
     </>
@@ -539,6 +603,17 @@ export function AdminDataQualityPage({
               }}
             >
               {failureMessages[failedOperation]}
+            </Alert>
+          ) : null}
+          {succeededOperation ? (
+            <Alert
+              severity="success"
+              dismissible
+              onDismiss={() => {
+                setSucceededOperation(null);
+              }}
+            >
+              {successMessages[succeededOperation]}
             </Alert>
           ) : null}
           <SelectField
