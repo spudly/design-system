@@ -1,5 +1,5 @@
 import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
-import { Image, styled } from "tamagui";
+import { Image, styled, View } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
@@ -36,6 +36,12 @@ const StyledCropImage = styled(Image, {
   left: 0,
   right: 0,
   bottom: 0,
+  // The explicit fill size matters on web, where the image
+  // element otherwise renders at its natural size and
+  // overflows the frame (the Thumbnail styled images carry
+  // explicit dimensions for the same reason).
+  width: "100%",
+  height: "100%",
   objectFit: "cover",
 });
 
@@ -120,7 +126,11 @@ export type RecipeImageCropViewProps = {
  * handle, and the frame's measured size crosses back
  * through `onFrameLayout` for the host's scaling math. The
  * button intents are semantic directions and steps; the
- * step size (a fraction of the image) is the host's.
+ * step size (a fraction of the image) is the host's. The box
+ * and its handle render on Tamagui's View rather than the
+ * DS Col because Col's left / top / right / bottom props
+ * are alignment props, not insets — the Slider ticks
+ * position by percentage on View for the same reason.
  * Presence is the open state, the data-prop pattern, and
  * while a crop is applying, dismissal is locked (the
  * ConfirmActionView pending pattern) so the original cannot
@@ -186,7 +196,7 @@ export function RecipeImageCropView({
               accessibilityLabel: copy.imageLabel,
             })}
           />
-          <Col
+          <View
             position="absolute"
             left={`${cropRect.x * percentX}%`}
             top={`${cropRect.y * percentY}%`}
@@ -197,7 +207,7 @@ export function RecipeImageCropView({
             accessibilityLabel={copy.cropAreaLabel}
             {...(movePanHandlers ?? {})}
           >
-            <Col
+            <View
               position="absolute"
               right={-10}
               bottom={-10}
@@ -208,7 +218,7 @@ export function RecipeImageCropView({
               accessibilityLabel={copy.resizeHandleLabel}
               {...(resizePanHandlers ?? {})}
             />
-          </Col>
+          </View>
         </Col>
         {onNudge || onGrow || onShrink ? (
           <ButtonRow>

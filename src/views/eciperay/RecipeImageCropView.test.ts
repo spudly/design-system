@@ -109,7 +109,11 @@ void test("the view composes the DS Dialog and widgets and owns the frame geomet
   assert.ok(view.includes("<Dialog"), "the view renders through the Dialog");
   assert.ok(
     view.includes('import { Col } from "../../widgets/layout/Col.js";'),
-    "the frame and box are the DS Col",
+    "the frame and the dialog column are the DS Col",
+  );
+  assert.ok(
+    view.includes('import { Image, styled, View } from "tamagui";'),
+    "the box and handle render on Tamagui's View — Col's inset-named props are alignment props, not insets (the Slider tick precedent)",
   );
   assert.ok(!view.includes("style="), "no inline style channel — the adoption-time inline styles are gone");
   assert.ok(!view.includes("Modal"), "the host's raw Modal does not reappear");
