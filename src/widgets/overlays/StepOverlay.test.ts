@@ -14,14 +14,21 @@
  * uppercased 60%-opacity lines, and the body sets no
  * font-size-derived lineHeight (the #162 ban).
  *
- * #332 adds two contract pins: the body and the caller's
- * navigation sit in a bounded scroll region whose content
- * container grows to the region's height (so short bodies keep
- * the vertically centered treatment while long bodies scroll
- * instead of clipping, with the Done pill a fixed sibling
- * outside the region), and the shell manages focus — dialog
- * semantics through the platform split (dialogRoleProps) and a
- * web mount focus move into the shell.
+ * #332 adds two contract pins: the body sits in a bounded
+ * scroll region whose content container grows to the region's
+ * height (so short bodies keep the vertically centered
+ * treatment while long bodies scroll instead of clipping, with
+ * the Done pill a fixed sibling outside the region), and the
+ * shell manages focus — dialog semantics through the platform
+ * split (dialogRoleProps) and a web mount focus move into the
+ * shell.
+ *
+ * #1124 moves the caller's navigation OUT of the scroll
+ * region: it renders pinned to the bottom of the overlay as a
+ * sibling below the region, so the region reserves its space,
+ * it sits at the bottom edge at a consistent position
+ * regardless of body length, and it never overlaps the body
+ * text or scrolls off-screen on a long step.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -46,7 +53,7 @@ void test("the shell fills its positioned ancestor on the dark step-10 surface",
   assert.match(code, /backgroundColor=\{tokens\.colors\.gray\.gray10\}/);
 });
 
-void test("the body and navigation scroll in a bounded region; short bodies stay centered (#332)", () => {
+void test("the body scrolls in a bounded region; short bodies stay centered (#332)", () => {
   // The region is a ScrollView the shell bounds with flex, its
   // content container grows to the region's height, and the
   // column inside keeps the centered treatment and the shell's
@@ -79,6 +86,16 @@ void test("the body and navigation scroll in a bounded region; short bodies stay
     regionEnd !== -1 && pill > regionEnd,
     "the Done pill renders outside the scroll region",
   );
+  // The step navigation is NOT inside the scroll region
+  // (#1124): the children render after the region closes, in
+  // the pinned footer below it, gated on step mode (no panel)
+  // so panel mode renders no navigation. The footer keeps the
+  // reading measure and the scroll column's inset, with the
+  // shell's 48px bottom inset moved to the footer.
+  const nav = code.indexOf("{children}");
+  assert.ok(nav > regionEnd, "the step navigation renders outside the scroll region");
+  assert.match(code, /\{!panel && children \? \(/);
+  assert.match(code, /<Col px="xl" style=\{\{ paddingBlockStart: 16, paddingBlockEnd: 48 \}\}>/);
   // The pill's fill is opaque to content scrolling beneath it:
   // the pill paints the shell's own color as the base under
   // its layered 10% surface, so the composite over the shell
@@ -144,8 +161,8 @@ void test("panel mode renders the panel instead of the step content, with no Don
   assert.match(code, /onDone\?: \(\) => void;/);
   assert.match(code, /panel\?: ReactNode;/);
   // The column branches on the panel: the panel renders under
-  // the title eyebrow, and the step label/body/children path
-  // is the other branch.
+  // the title eyebrow, and the step label/body path is the
+  // other branch.
   const panelBranch = code.indexOf("panel ? (");
   assert.ok(panelBranch !== -1, "the scroll column must branch on the panel");
   assert.ok(
@@ -156,10 +173,10 @@ void test("panel mode renders the panel instead of the step content, with no Don
     code.indexOf("{stepLabel}", panelBranch) > panelBranch,
     "the step label renders only in the step branch",
   );
-  assert.ok(
-    code.indexOf("{children}", panelBranch) > panelBranch,
-    "children render only in the step branch",
-  );
+  // The navigation children render in the pinned footer
+  // (#1124), gated on the panel's absence, so panel mode
+  // renders no step navigation.
+  assert.match(code, /\{!panel && children \? \(/);
   // The Done pill renders only when onDone is provided.
   assert.match(code, /\{onDone \? \(\s*<Col\s+position="absolute"/);
 });

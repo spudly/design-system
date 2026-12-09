@@ -76,9 +76,14 @@ export type StepOverlayProps = {
    * caller's composition (a view, in the pages' usage).
    */
   accessory?: ReactNode;
-  /** The step navigation under the body — progress dots, a
-   * prev/next row — composed by the caller; the overlay owns
-   * the shell and the header treatment, not the controls. */
+  /** The step navigation — progress dots, a prev/next row —
+   * composed by the caller; the overlay owns the shell and
+   * the header treatment, not the controls. The navigation
+   * renders PINNED to the bottom of the overlay, outside the
+   * scroll region (#1124): the scroll region above it
+   * reserves its space, so it sits at the bottom edge at a
+   * consistent position regardless of body length and never
+   * overlaps the body text. */
   children?: ReactNode;
 };
 
@@ -103,19 +108,28 @@ const scrollContentContainerStyle = { flexGrow: 1, justifyContent: "center" } as
  * pinned to the top right, and the step's text in a centered
  * column — two eyebrow lines (the context, then the step) over
  * the body at reading size. The caller's step navigation
- * (progress dots, prev/next) composes below the body as
- * children.
+ * (progress dots, prev/next) composes as children, pinned to
+ * the bottom of the overlay (#1124, below).
  *
  * The column sits in a bounded scroll region (#332): a long
- * step body on a short viewport scrolls — body and navigation
- * together — instead of clipping at both ends of a centered
- * column with the navigation pushed off-screen. Short bodies
- * keep the vertically centered treatment, and the Done pill is
+ * step body on a short viewport scrolls instead of clipping at
+ * both ends of a centered column. Short bodies keep the
+ * vertically centered treatment — centered in the region
+ * ABOVE the pinned navigation (#1124) — and the Done pill is
  * a sibling of the region, not part of it, so it stays fixed
  * and reachable at any scroll position. The pill paints the
  * shell's own color as the base under its layered fill, so
  * the composite over the shell is unchanged but scrolled text
  * passing beneath the pill no longer shows through it.
+ *
+ * The step navigation pins to the bottom of the overlay
+ * (#1124): it renders outside the scroll flow, as a sibling
+ * below the flex-bounded scroll region, so the region
+ * reserves its space and it sits at the bottom edge at the
+ * same position on every step regardless of body length —
+ * previously it trailed the body inside the scroll column,
+ * floating mid-screen on short steps (with a dead band below
+ * it) and scrolling off-screen on long ones.
  *
  * The shell manages focus (#332): it carries dialog semantics
  * (dialogRoleProps — a modal dialog named for its title on
@@ -494,12 +508,27 @@ export function StepOverlay({
                       {body}
                     </Text>
                   </Col>
-                  {children}
                 </>
               )}
             </Col>
           </PageContentColumn>
         </ScrollView>
+        {/* The pinned step navigation (#1124): outside the
+            scroll flow, below the flex-bounded scroll region,
+            so the region reserves its space and the controls
+            sit at the bottom edge of the overlay at the same
+            position on every step. It keeps the scroll
+            column's measure and inset so the controls align
+            with the reading column. Panel mode has no step
+            navigation — the panel's own actions are its
+            exits — so the footer renders only in step mode. */}
+        {!panel && children ? (
+          <PageContentColumn>
+            <Col px="xl" style={{ paddingBlockStart: 16, paddingBlockEnd: 48 }}>
+              {children}
+            </Col>
+          </PageContentColumn>
+        ) : null}
         {onDone ? (
           <Col
             position="absolute"

@@ -143,10 +143,11 @@ export const LoadError: Story = {
 /**
  * The tall-body case (#332): a long step body in a short frame
  * (430px stands in for a short viewport). StepOverlay's bounded
- * scroll region holds the body and the navigation — the capture
- * shows the region's top with the Done pill pinned at the top
- * right; the dots and PrevNextNav sit below the body inside the
- * region, reachable by scrolling instead of pushed off-screen.
+ * scroll region holds the body — the capture shows the region's
+ * top with the Done pill pinned at the top right; the dots and
+ * PrevNextNav stay pinned to the bottom of the overlay below
+ * the region (#1124), reachable at every scroll position
+ * instead of pushed off-screen.
  */
 const LONG_BODY_STEPS = [
   {
