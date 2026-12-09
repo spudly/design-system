@@ -223,7 +223,10 @@ export type RecipesPageItem = RecipeRowItem;
 /** The browse modes the own section's switcher offers
  * (#1140): the switcher view's value set, re-exported here so
  * hosts type the page's browse-mode props from the page. */
-export type { RecipeBrowseModeValue, RecipeBrowseModeLabels };
+export type {
+  RecipeBrowseModeLabels,
+  RecipeBrowseModeValue,
+} from "../../views/eciperay/RecipeBrowseSwitcherView.js";
 
 /** One grouped own section (#1140): a host-computed group of
  * own recipes under its host-supplied heading (a category, a
@@ -1102,7 +1105,7 @@ export function RecipesPage(props: RecipesPageProps) {
     <Col>
       <RecipeBrowseSwitcherView
         browseMode={browseMode ?? "all"}
-        onBrowseModeChange={onBrowseModeChange ?? (() => undefined)}
+        onBrowseModeChange={onBrowseModeChange ?? (() => { /* no change callback supplied */ })}
         labels={resolvedBrowseModeLabels}
         label={browseModeLabel}
       />

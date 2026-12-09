@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
+import { StoryFrame } from "../shared/storyFrame.js";
 import {
   RecipeBrowseSwitcherView,
   type RecipeBrowseModeLabels,
   type RecipeBrowseModeValue,
 } from "./RecipeBrowseSwitcherView.js";
-import { StoryFrame } from "../shared/storyFrame.js";
 
 const meta: Meta<typeof RecipeBrowseSwitcherView> = {
   title: "Views/Eciperay/RecipeBrowseSwitcherView",
