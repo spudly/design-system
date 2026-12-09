@@ -90,17 +90,51 @@ function AdminUsersPagination({
 }
 
 export type AdminUsersListProps = {
+  /** All user-facing text for the list section, supplied by
+   * the host as one copy object; the section renders no
+   * hard-coded strings of its own. */
   copy: AdminUsersPageCopy;
+  /** The full user list the host loaded, before any search
+   * filtering: when it is empty the section renders its empty
+   * state, distinct from a filter that matches nothing. */
   users: AdminUsersUser[];
+  /** The users matching the host's current search/filter:
+   * when this is empty while `users` is not, the section
+   * renders its no-results state instead of rows. */
   filteredUsers: AdminUsersUser[];
+  /** The slice of `filteredUsers` on the current page;
+   * exactly these users render as rows. */
   pageUsers: AdminUsersUser[];
+  /** Whether the host is still loading the list: while true,
+   * the section renders skeleton rows instead of rows or
+   * empty states. */
   loading: boolean;
+  /** Whether the host's load failed: renders the load-failed
+   * empty state (with a retry action when `onRetry` is
+   * supplied) instead of the list. */
   loadFailed: boolean;
+  /** Called when the user presses Retry in the load-failed
+   * state; the host reloads the list and updates `loading` /
+   * `loadFailed`. Absent, the failed state shows no retry. */
   onRetry?: () => void;
+  /** Zero-based index of the page currently shown; drives
+   * the pagination status text and the previous/next
+   * controls' disabled states. */
   currentPage: number;
+  /** Total number of pages in `filteredUsers` at the host's
+   * page size; shown in the pagination status and bounds
+   * the next-page control. */
   pageCount: number;
+  /** Called with the zero-based page index when the user
+   * presses Previous or Next; the host stores it and passes
+   * back the new `currentPage` and `pageUsers`. */
   onPageChange: (pageIndex: number) => void;
+  /** Asks the host whether a role toggle for the given user
+   * and role is currently saving; that row's toggle renders
+   * pending while it returns true. */
   isTogglePending: (user: AdminUsersUser, role: AdminUsersRole) => boolean;
+  /** Called when a row's role toggle changes, with the user,
+   * role, and next value; the host runs the role mutation. */
   onToggle: AdminUsersRowToggleHandler;
 };
 

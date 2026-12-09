@@ -13,7 +13,14 @@ import { Row } from "../../widgets/layout/Row.js";
 import type { UnifiedLandingPageFeatureExample } from "./UnifiedLandingPageTypes.js";
 
 export type UnifiedLandingPageExamplesCarouselProps = {
+  /** The carousel's accessible name: it labels the carousel
+   * region and composes the previous/next controls' names
+   * ("Previous example: <label>"). The showcase passes its
+   * examples title, or the feature title when it has none. */
   label: string;
+  /** The examples to show, one slide per example in array
+   * order; the carousel auto-rotates through them and the
+   * first is the initially shown slide. */
   examples: UnifiedLandingPageFeatureExample[];
 };
 

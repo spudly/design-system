@@ -66,9 +66,21 @@ function AdminUsersRoleToggle({
 }
 
 type AdminUsersRowProps = {
+  /** The user this row renders: the identity shown in the
+   * row and the current admin/QA flags its toggles reflect,
+   * including the current-user marker that locks the row's
+   * own admin toggle. */
   user: AdminUsersUser;
+  /** All user-facing text for the row and its role toggles,
+   * supplied by the host as one copy object. */
   copy: AdminUsersPageCopy;
+  /** Asks the host whether a role toggle for this user and
+   * role is currently saving; the toggle renders pending
+   * and disabled while it returns true. */
   isTogglePending: (user: AdminUsersUser, role: AdminUsersRole) => boolean;
+  /** Called when one of the row's role toggles changes,
+   * with the user, role, and next value; the host runs the
+   * role mutation. */
   onToggle: AdminUsersRowToggleHandler;
 };
 
