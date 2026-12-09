@@ -31,6 +31,12 @@ export { AccountDataView, type AccountDataViewProps } from "./eciperay/AccountDa
 export { BulkSelectToolbar, type BulkSelectToolbarProps } from "./eciperay/BulkSelectToolbar.js";
 export { CatalogHeader, type CatalogHeaderProps } from "./eciperay/CatalogHeader.js";
 export {
+  RecipeBrowseSwitcherView,
+  type RecipeBrowseModeLabels,
+  type RecipeBrowseModeValue,
+  type RecipeBrowseSwitcherViewProps,
+} from "./eciperay/RecipeBrowseSwitcherView.js";
+export {
   ChunkErrorBoundary,
   type ChunkErrorBoundaryProps,
   type ChunkErrorBoundaryState,

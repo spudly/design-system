@@ -8,8 +8,10 @@ import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
 
 import {
   RecipesPage,
+  type RecipeBrowseModeValue,
   type RecipesPageDiscoveryItem,
   type RecipesPageItem,
+  type RecipesPageOwnSection,
 } from "./RecipesPage.js";
 
 /**
@@ -373,6 +375,117 @@ export const OwnLoadMoreWhileDiscoveryError: Story = {
       discoveryErrorMessage="We couldn't load public recipes. Check your connection and try again."
     />
   ),
+};
+
+// Grouped own sections (#1140): the host groups its own
+// recipes (here by course) and the page renders one heading
+// per group with its rows, in the host's order, instead of
+// the flat list under "Your recipes".
+const itemsById = (ids: string[]): RecipesPageItem[] =>
+  ids
+    .map((id) => recipeItems.find((item) => item.id === id))
+    .filter((item): item is RecipesPageItem => item !== undefined);
+
+const groupedSections: RecipesPageOwnSection[] = [
+  { title: "Mains", items: itemsById(["tuscan-chicken", "stuffed-peppers", "chicken-tikka"]) },
+  { title: "Desserts", items: itemsById(["fudgy-brownies"]) },
+  { title: "Slow cooker", items: itemsById(["beef-chili"]) },
+];
+
+const letterSections: RecipesPageOwnSection[] = [
+  { title: "A", items: itemsById(["arroz-con-pollo"]) },
+  { title: "B", items: itemsById(["beef-chili", "fudgy-brownies"]) },
+  { title: "C", items: itemsById(["tuscan-chicken", "chicken-tikka"]) },
+];
+
+const ingredientOptions = [
+  { id: "chicken", label: "Chicken" },
+  { id: "garlic", label: "Garlic" },
+  { id: "chocolate", label: "Chocolate" },
+];
+
+/**
+ * The browse-modes demo (#1140): the demo holds the mode the
+ * way the host holds it in its browse state, regroups its
+ * fixtures per mode (the host's grouping computation), and
+ * feeds the ingredient picker its options for the current
+ * search text — the page only renders and reports.
+ */
+function BrowseModesDemo({ initialMode = "categories" }: { initialMode?: RecipeBrowseModeValue }) {
+  const [search, setSearch] = useState("");
+  const [mode, setMode] = useState<RecipeBrowseModeValue>(initialMode);
+  const [ingredientSearch, setIngredientSearch] = useState("ch");
+  const [selectedIngredientId, setSelectedIngredientId] = useState<string | null>("chicken");
+  const selectedIngredient =
+    ingredientOptions.find((option) => option.id === selectedIngredientId) ?? null;
+
+  const ownSections =
+    mode === "categories" ? groupedSections : mode === "az" ? letterSections : undefined;
+  const visibleByIngredient =
+    selectedIngredientId === "chicken"
+      ? recipeItems.filter((item) => item.title.toLowerCase().includes("chicken"))
+      : recipeItems;
+
+  return (
+    <RecipesPage
+      footer={eciperayFooterFixture}
+      ownTitle="Your recipes"
+      {...(ownSections
+        ? { ownSections }
+        : { ownRecipes: mode === "ingredient" ? visibleByIngredient : recipeItems })}
+      browseMode={mode}
+      onBrowseModeChange={setMode}
+      ingredientPicker={{
+        searchText: ingredientSearch,
+        onSearchTextChange: setIngredientSearch,
+        options: ingredientOptions.filter((option) =>
+          option.label.toLowerCase().includes(ingredientSearch.toLowerCase()),
+        ),
+        selectedItem: selectedIngredient,
+        onSelectItem: setSelectedIngredientId,
+        onRemoveSelectedItem: () => {
+          setSelectedIngredientId(null);
+        },
+        placeholder: "Search ingredients",
+        searchAccessibilityLabel: "Ingredient",
+      }}
+      onLogCookPress={() => { /* noop */ }}
+      search={search}
+      onSearchChange={setSearch}
+    />
+  );
+}
+
+export const GroupedOwnSections: Story = {
+  // Grouped own sections (#1140): the own area renders the
+  // host's groups under their own headings instead of the
+  // flat list; discovery is omitted so the groups are the
+  // whole page.
+  render: () => (
+    <RecipesPage
+      footer={eciperayFooterFixture}
+      ownTitle="Your recipes"
+      ownSections={groupedSections}
+      onLogCookPress={() => { /* noop */ }}
+      search=""
+      onSearchChange={() => { /* noop */ }}
+    />
+  ),
+};
+
+export const BrowseModes: Story = {
+  // The browse-mode switcher (#1140): the DS-owned switcher
+  // sits above the own section with the host's mode labels;
+  // switching modes regroups the own area (Categories here
+  // on open).
+  render: () => <BrowseModesDemo />,
+};
+
+export const IngredientMode: Story = {
+  // Ingredient mode (#1140): the picker slot renders under
+  // the switcher — the host's options for the current search
+  // text, with the selected ingredient applied as a chip.
+  render: () => <BrowseModesDemo initialMode="ingredient" />,
 };
 
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).

@@ -40,7 +40,8 @@ a changeset naming the list loading or error states.
 
 Open in `Pages/Eciperay/RecipesPage`: Default, Filtered, Empty,
 Loading, LoadingMore, ExpandedAccessory, OwnOnly,
-DiscoveryOnly, DiscoveryError, WithPageTitle.
+DiscoveryOnly, DiscoveryError, WithPageTitle,
+GroupedOwnSections, BrowseModes, IngredientMode.
 
 Since #415 this is the unified "Recipes" browse: the user's own
 material (created + shared-with-me) first under its heading,
@@ -58,6 +59,14 @@ qualifiers.
    the DS page heading (the same CatalogHeader heading the
    public variant renders, a level-1 heading); stories
    without a title render no page heading.
+1b. Browse modes (#1140): GroupedOwnSections renders the
+   host's groups under their own headings (Mains / Desserts /
+   Slow cooker) instead of the flat list. BrowseModes renders
+   the DS switcher above the own section with the four mode
+   labels; switching regroups the own area. IngredientMode
+   renders the ingredient picker under the switcher — its
+   options for the current search text, the selected
+   ingredient as a removable chip.
 2. Filtered ("chicken") narrows BOTH sections with the one
    search state the header drives: the own section lists its
    matching rows and the discovery section lists its matching
