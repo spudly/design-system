@@ -101,7 +101,8 @@ export type AdminDataQualityIssueKind =
   | "never-linked"
   | "unmentioned-ingredient"
   | "missing-ingredient"
-  | "collective-mention";
+  | "collective-mention"
+  | "needs-reword";
 
 /** Every provenance source the host's model carries (eciperay #609 + the #831 `unknown`). */
 export type AdminDataQualityProvenanceSource =
@@ -189,6 +190,7 @@ export const adminDataQualityIssueKindLabels: Record<AdminDataQualityIssueKind, 
   "unmentioned-ingredient": "Unmentioned ingredient",
   "missing-ingredient": "Missing ingredient",
   "collective-mention": "Collective mention",
+  "needs-reword": "Needs reword",
 };
 
 const ISSUE_KINDS = Object.keys(
