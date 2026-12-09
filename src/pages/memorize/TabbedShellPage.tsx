@@ -240,7 +240,12 @@ export type TabbedShellPageProps = TabbedShellPageBaseProps &
          * navigation rule.
          */
         variant?: "button";
+        /** The tabs to render in the tab bar, in array
+         * order; each carries its id, label, and content. */
         tabs: TabbedShellPageTab[];
+        /** Called with a tab's id when the user selects it;
+         * the host stores it and passes it back as
+         * `activeTabId`. */
         onTabSelect: (tabId: string) => void;
         /**
          * The override surface (the drill case): when provided it
@@ -257,7 +262,13 @@ export type TabbedShellPageProps = TabbedShellPageBaseProps &
          * callback, because navigation itself is the activation.
          */
         variant: "link";
+        /** The tabs to render in the tab bar, in array
+         * order; each carries its label and the href it
+         * navigates to. */
         tabs: TabbedShellPageLinkTab[];
+        /** Never supplied in the link form: navigation itself
+         * is the activation, so there is no selection
+         * callback (see the variant comment above). */
         onTabSelect?: never;
         /** The current page's surface, rendered through the lazy slot. */
         children: ReactNode;

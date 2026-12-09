@@ -147,6 +147,9 @@ export type MemorizationSessionPageReadyProps = {
   footer?: BigFooterData;
   /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
   header?: BigFooterShellHeader;
+  /** Discriminator naming the ready state: with it, the
+   * host passes the session data below and the page
+   * renders the full memorization session. */
   state: "ready";
   /** The verse's reference, rendered as the heading. */
   reference: string;
@@ -181,7 +184,19 @@ export type MemorizationSessionPageReadyProps = {
 };
 
 export type MemorizationSessionPageProps =
-  | { state: "not-found"; onBack: () => void; footer?: BigFooterData; header?: BigFooterShellHeader }
+  | {
+      /** Discriminator naming the not-found state: the
+       * verse does not exist and the page renders its
+       * not-found treatment. */
+      state: "not-found";
+      /** Called when the user presses Back in the not-found
+       * treatment; the host navigates away. */
+      onBack: () => void;
+      /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
+      footer?: BigFooterData;
+      /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
+      header?: BigFooterShellHeader;
+    }
   | MemorizationSessionPageReadyProps;
 
 /**

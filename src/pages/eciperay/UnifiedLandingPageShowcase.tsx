@@ -16,6 +16,9 @@ import type {
 } from "./UnifiedLandingPageTypes.js";
 
 export type UnifiedLandingPageShowcaseProps = {
+  /** The feature this section pitches: its copy, photo,
+   * entry-point href, and optional examples/comparison —
+   * the showcase renders exactly this one feature. */
   feature: UnifiedLandingPageFeature;
   /** The side the section assigned this showcase's image
    * (alternating down the page); the feature's own

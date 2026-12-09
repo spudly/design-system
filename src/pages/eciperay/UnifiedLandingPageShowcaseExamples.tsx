@@ -6,8 +6,15 @@ import { UnifiedLandingPageExamplesCarousel } from "./UnifiedLandingPageExamples
 import type { UnifiedLandingPageFeatureExample } from "./UnifiedLandingPageTypes.js";
 
 export type UnifiedLandingPageShowcaseExamplesProps = {
+  /** Heading rendered above the examples carousel; absent,
+   * no heading renders and `featureTitle` names the
+   * carousel instead. */
   title?: string;
+  /** The owning feature's title: the carousel's fallback
+   * accessible name when `title` is absent. */
   featureTitle: string;
+  /** The examples to show in the carousel, one slide per
+   * example; an empty list renders nothing at all. */
   examples: UnifiedLandingPageFeatureExample[];
 };
 

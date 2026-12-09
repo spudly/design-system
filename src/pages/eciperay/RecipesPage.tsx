@@ -336,7 +336,14 @@ export type RecipesPageCookLogForm = {
  * on the page contract because the host's one search state
  * lives here. */
 export type RecipesPageSearchProps = {
+  /** The host's single search string for the catalog,
+   * driven by the header search (see the type comment
+   * above): the catalog is filtered through this query,
+   * including its syntax qualifiers. */
   search: string;
+  /** Called with the new string each time the header search
+   * changes; the host stores it and passes it back as
+   * `search`. */
   onSearchChange: (value: string) => void;
 };
 

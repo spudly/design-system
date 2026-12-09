@@ -7,6 +7,9 @@ import { Switch } from "../../widgets/form/Switch.js";
 import type { UnifiedLandingPageFeatureComparison } from "./UnifiedLandingPageTypes.js";
 
 export type UnifiedLandingPageShowcaseComparisonProps = {
+  /** The before/after material to render: the switch's
+   * label plus the before and after label/text pairs the
+   * switch toggles between. */
   comparison: UnifiedLandingPageFeatureComparison;
 };
 

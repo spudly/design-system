@@ -126,15 +126,31 @@ export type MealCookingModePageReadyProps = {
    * passing the flat ready props keep working unchanged —
    * only the error member must name its state. */
   state?: "ready";
+  /** The meal's title, rendered as the cooking session's
+   * heading above the current step. */
   mealTitle: string;
+  /** The cook plan's steps in order; the page renders the
+   * step at `stepIndex` and derives its progress from this
+   * list's length. */
   steps: MealCookingModePageStep[];
+  /** Zero-based index of the step currently shown; the host
+   * moves it in response to `onPrev` / `onNext`. */
   stepIndex: number;
+  /** Called when the user presses Back; the host moves
+   * `stepIndex` to the previous step. */
   onPrev: () => void;
+  /** Called when the user presses Next; the host moves
+   * `stepIndex` to the following step. */
   onNext: () => void;
+  /** Called when the user finishes or exits cooking mode;
+   * the host ends the session and navigates away. */
   onDone: () => void;
 };
 
 export type MealCookingModePageErrorProps = {
+  /** Discriminator naming the error state: the host passes
+   * it when the cook plan failed to load, and the page
+   * renders the error composition instead of steps. */
   state: "error";
   /** The meal's title, when the host has it (its meal query
    * may have succeeded while the cook plan failed); the

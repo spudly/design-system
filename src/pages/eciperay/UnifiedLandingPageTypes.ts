@@ -132,26 +132,51 @@ export type UnifiedLandingPageInstallBanner = InstallBannerViewProps;
 export type UnifiedLandingPageProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** The consent banner as data (#879): when supplied, the
+   * page renders the consent banner with these props;
+   * absent or null renders no banner. */
   consentBanner?: UnifiedLandingPageConsentBanner | null;
+  /** The install banner as data (#879): when supplied, the
+   * page renders the install banner with these props;
+   * absent or null renders no banner. */
   installBanner?: UnifiedLandingPageInstallBanner | null;
   /** Which lead the page renders: "guest" (hero + sign-in /
    * sign-up CTAs) or "signed-in" (personalized lead). The
    * shared rail and feature sections render in both. */
   variant: "guest" | "signed-in";
   // Guest lead (the LandingPage hero content).
+  /** Guest lead only: the hero's headline text. */
   heroTitle?: string;
+  /** Guest lead only: the supporting line under the hero
+   * headline. */
   heroSubtitle?: string;
+  /** Guest lead only: the sign-in call to action — its
+   * label and destination href. */
   signInCta?: UnifiedLandingPageCta;
+  /** Guest lead only: the sign-up call to action — its
+   * label and destination href. */
   signUpCta?: UnifiedLandingPageCta;
   // Signed-in lead (the HomePage lead, extended with today's meal plan).
+  /** Signed-in lead only: the personalized lead's heading
+   * (the host composes it, e.g. with the user's name). */
   title?: string;
+  /** Signed-in lead only: the supporting line under the
+   * lead heading. */
   subtitle?: string;
   /** Section heading above today's meal plan entries. */
   todaysMealPlanTitle?: string;
+  /** Signed-in lead only: today's meal plan as data — its
+   * title and the day's entries; absent or null renders no
+   * meal-plan section. */
   todaysMealPlan?: UnifiedLandingPageMealPlan | null;
   /** Section heading above the recent recipes. */
   recentTitle?: string;
+  /** Signed-in lead only: the user's recent recipes,
+   * rendered as rows in the recent section in array
+   * order. */
   recentRecipes?: HomePageRecipe[];
+  /** Signed-in lead only: the message shown in the recent
+   * section when the user has no recent recipes. */
   recentEmptyMessage?: string;
   /** Log-cook callback with the HomePage semantics: pressing a
    * recent row's stars fires it with the recipe's id; absent,
@@ -161,15 +186,32 @@ export type UnifiedLandingPageProps = {
    * reused from HomePage): while a form is open for a row, the
    * page renders the DS RatingForm as that row's accessory. */
   cookLogForm?: HomePageCookLogForm | null;
+  /** Signed-in lead only: whether the recent recipes are
+   * still loading; while true, the recent section renders
+   * its loading treatment instead of rows. */
   loadingRecent?: boolean;
   // Shared: the public recipe rail.
+  /** Heading above the public recipe rail, shown in both
+   * lead variants. */
   recipeRailTitle: string;
+  /** The public recipes in the rail, in the host's order
+   * (rating-first, recency tiebreak — see the item type);
+   * each renders as a discovery card linking to its
+   * permalink. */
   recipeRail: UnifiedLandingPageRecipeRailItem[];
+  /** Message shown in the rail when it has no recipes. */
   recipeRailEmptyMessage?: string;
+  /** Whether the rail's recipes are still loading; while
+   * true, the rail renders its loading treatment instead
+   * of cards. */
   loadingRecipeRail?: boolean;
   // Shared: the feature showcases, as ONE array rendered in
   // array order (Stephen's 2026-12-04 review of #1006 — no
   // per-feature props, no enumerated slots).
+  /** Heading above the feature showcases, shown in both
+   * lead variants. */
   featuresTitle: string;
+  /** The features to pitch, one showcase section per
+   * feature, rendered in array order. */
   features: UnifiedLandingPageFeature[];
 };

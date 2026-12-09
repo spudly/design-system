@@ -277,7 +277,15 @@ export type RecipeDetailPageVersionHistoryEntry = {
  * the callback itself never restores unconfirmed.
  */
 export type RecipeDetailPageVersionHistoryProps = {
+  /** The version rows to render, one per saved version of
+   * the recipe, in the order supplied; each entry carries
+   * its own label and current-version marker. */
   versions: RecipeDetailPageVersionHistoryEntry[];
+  /** Called with a version's id when the user presses that
+   * row's Restore action; the host records the version and
+   * opens the restore confirmation rather than restoring
+   * immediately. Absent, rows render without Restore
+   * actions (the read-only form). */
   onRestoreVersionPress?: (versionId: string) => void;
   /** Restore mutation in flight: Restore buttons disable. */
   isRestorePending?: boolean;
@@ -374,6 +382,9 @@ export type RecipeDetailPageAttribution = {
 };
 
 export type RecipeDetailPageOverviewProps = {
+  /** The hero image's URL, rendered at the top of the
+   * overview; absent or null renders no image (the pending
+   * skeleton shows instead while `isImagePending` is set). */
   imageUrl?: string | null;
   /** Hero image still being produced by the host (#1068 — e.g.
    * an auto-generated image for a recipe imported without
@@ -395,14 +406,22 @@ export type RecipeDetailPageOverviewProps = {
    * frame's existing fallback shape, and an arrived image
    * keeps Thumbnail's measured-ratio behavior (#721). */
   imageAspectRatio?: number;
+  /** The recipe's title, rendered as the overview heading. */
   title: string;
+  /** The recipe's description, rendered under the title;
+   * absent or null renders no description line. */
   description?: string | null;
   /** Source attribution (#945): a small line under the
    * description. Omit (or pass null) for no attribution line. */
   attribution?: RecipeDetailPageAttribution | null;
   /** Overview metadata values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
+  /** App-formatted prep time ("15m"): the overview
+   * metadata joins whichever parts are present, so an
+   * absent label simply contributes nothing. */
   prepTimeLabel?: string;
+  /** App-formatted cook time ("30m"): same overview-
+   * metadata contract as `prepTimeLabel`. */
   cookTimeLabel?: string;
   /** The recipe's category, app-formatted ("Herb & Garlic"):
    * the first part of the metadata pill under the hero (#721).
@@ -429,12 +448,18 @@ export type RecipeDetailPageOverviewProps = {
    * can-edit/can-edit-draft conditions and passes the callback
    * only when the action applies). */
   onPrintPress?: () => void;
+  /** Called when the user presses the Share chip; the chip
+   * renders only when this callback is provided (see the
+   * row-action note on `onPrintPress` above). */
   onSharePress?: () => void;
   /** The edit destinations (#248): each chip renders only when
    * its href is provided (the app computes the
    * can-edit/can-edit-draft conditions and passes the href only
    * when the action applies). */
   editHref?: string;
+  /** The existing draft's edit destination: the "Edit
+   * draft" chip renders only when this href is provided
+   * (see the edit-destinations note above). */
   editDraftHref?: string;
   /** Create-a-draft action (#357): the draft action for a recipe
    * with NO existing draft — the host creates a draft version via
@@ -450,16 +475,29 @@ export type RecipeDetailPageOverviewProps = {
    * visibility — it passes this callback only when the displayed
    * version allows a draft to be created. */
   onCreateDraftPress?: () => void;
+  /** Called when the user presses Delete; the chip renders
+   * only when provided, and the host opens the delete
+   * confirmation (see `recipeDeleteConfirmation` on the
+   * owner ready props) rather than deleting immediately. */
   onDeletePress?: () => void;
   /** Lifecycle section; renders only when editable, exactly
    * as the app's OverviewActions returns null otherwise.
    * Omit (or pass null) to hide the section. */
   lifecycle?: RecipeDetailPageLifecycle | null;
+  /** Called when the user chooses to tweak the recipe
+   * manually; the host creates a new version and opens it
+   * in the editor — mutation-then-navigate, so this is a
+   * press callback rather than an href (the precedent the
+   * `onCreateDraftPress` note above cites). The control
+   * renders only when this callback is provided. */
   onTweakManuallyPress?: () => void;
   /** The tweak destination (#248: navigation crosses as
    * an href); the control renders only when the href is
    * provided. */
   tweakAiHref?: string;
+  /** The recipe's tags, rendered as tag chips in the
+   * overview in array order; an empty list renders no
+   * chips. */
   tags: RecipeDetailPageTag[];
   /** Hero ratings overlay (#1067): the star rows over the hero
    * image; omit (or pass null) for no overlay. */
@@ -504,7 +542,13 @@ export type RecipeDetailPageSubstitution = {
 };
 
 export type RecipeDetailPageIngredientsProps = {
+  /** The serving count the servings control currently
+   * shows; the host scales the ingredient quantities to
+   * it and passes the scaled lines in `ingredients`. */
   servings: number;
+  /** Called with the new count when the user adjusts the
+   * servings control; the host recomputes the scaled
+   * quantities and passes them back. */
   onServingsChange: (servings: number) => void;
   /** Selected scale multiplier as a plain string: one of the
    * presets ("0.5" | "1" | "2") or any other positive number
@@ -512,11 +556,24 @@ export type RecipeDetailPageIngredientsProps = {
    * the value back to servings — the servings computation
    * stays app-side. */
   scaleValue: string;
+  /** Called with the new scale string when the user picks
+   * a scale preset or the dynamic scale value; the host
+   * maps it back to servings (see `scaleValue` above). */
   onScaleChange: (value: string) => void;
+  /** The ingredient rows to render, in order — ingredient
+   * lines and group headings, already scaled and formatted
+   * by the host. */
   ingredients: RecipeDetailPageIngredient[];
+  /** Called with an ingredient's id when its row is
+   * pressed; the host toggles that ingredient's missing
+   * state, which the substitutions flow keys off. Absent,
+   * rows are not pressable. */
   onIngredientPress?: (ingredientId: string) => void;
   /** Substitutions lookup in flight ("Finding substitutions…"). */
   loadingSubstitutions?: boolean;
+  /** Substitution suggestions for the marked-missing
+   * ingredients, rendered under the list; absent or empty
+   * renders no suggestions section. */
   substitutions?: RecipeDetailPageSubstitution[];
 };
 
@@ -555,6 +612,9 @@ export type RecipeDetailPageHistoryProps = {
    * cook-log cards (#278, tranche 4), as the app's tab returns
    * early on loading. */
   loading?: boolean;
+  /** The cook-log entries to render in the history panel,
+   * in the order supplied; an empty list renders the
+   * panel's empty treatment. */
   cookLogs: RecipeDetailPageCookLog[];
   /** Renders the "Log a cook" button; hidden while the form slot
    * renders content. */
@@ -620,6 +680,9 @@ export type RecipeDetailPageWarnings = {
 export type RecipeDetailPageOwnerReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** Discriminator naming the ready state: with it, the
+   * host passes the full section data below and the page
+   * renders the complete owner composition. */
   state: "ready";
   /** Recipe-owner warnings (#948): rendered as a warning
    * Alert above the overview when present with a non-empty
@@ -638,10 +701,20 @@ export type RecipeDetailPageOwnerReadyProps = {
    * Restore intent when the host supplies the callback. Omit
    * (or pass null) to hide the version rows. */
   versionHistory?: RecipeDetailPageVersionHistoryProps | null;
+  /** The overview section's data — hero, metadata, and
+   * action chips — rendered at the top of the page. */
   overview: RecipeDetailPageOverviewProps;
+  /** The ingredients section's data: servings/scale
+   * controls and the scaled ingredient rows. */
   ingredients: RecipeDetailPageIngredientsProps;
+  /** The instructions section's data: the numbered steps
+   * rendered below the ingredients. */
   instructions: RecipeDetailPageInstructionsProps;
+  /** The history section's data: the recipe's cook logs
+   * and its log-a-cook surface. */
   history: RecipeDetailPageHistoryProps;
+  /** The nutrition section's data, rendered through the
+   * nutrition panel. */
   nutrition: RecipeDetailPageNutritionProps;
   /**
    * The recipe-delete confirmation (#438 Part 3): renders
@@ -687,6 +760,10 @@ export type RecipeDetailPageOwnerReadyProps = {
 // ---------------------------------------------------------------------------
 
 export type RecipeDetailPageGuestOverviewProps = {
+  /** The hero image's URL, rendered at the top of the
+   * guest overview; absent or null renders no image (the
+   * pending skeleton shows instead while `isImagePending`
+   * is set). */
   imageUrl?: string | null;
   /** Hero image pending (#1068): same contract as the owner
    * overview's `isImagePending` — while true and no `imageUrl`
@@ -695,14 +772,23 @@ export type RecipeDetailPageGuestOverviewProps = {
   /** The hero image's host-supplied aspect ratio (#1068): same
    * contract as the owner overview's `imageAspectRatio`. */
   imageAspectRatio?: number;
+  /** The recipe's title, rendered as the guest overview
+   * heading. */
   title: string;
+  /** The recipe's description, rendered under the title;
+   * absent or null renders no description line. */
   description?: string | null;
   /** Provenance attribution (#945): passed through to the
    * shared overview section; absent/null renders nothing. */
   attribution?: RecipeDetailPageAttribution | null;
   /** Overview stat band values, app-formatted ("4", "15m", "30m"). */
   servingsLabel: string;
+  /** App-formatted prep time ("15m"): the overview
+   * metadata joins whichever parts are present, so an
+   * absent label simply contributes nothing. */
   prepTimeLabel?: string;
+  /** App-formatted cook time ("30m"): same overview-
+   * metadata contract as `prepTimeLabel`. */
   cookTimeLabel?: string;
   /** Short cooking hints, app-supplied ("Tip: Let it rest for
    * juicier meat"): each entry renders as its own italic line
@@ -711,6 +797,9 @@ export type RecipeDetailPageGuestOverviewProps = {
    * cookingTipLabels, #918; placement moved to the end in
    * #974). Omit or pass an empty list for no lines. */
   cookingTipLabels?: string[];
+  /** The recipe's tags, rendered as tag chips in the guest
+   * overview in array order; an empty list renders no
+   * chips. */
   tags: RecipeDetailPageTag[];
 };
 
@@ -724,12 +813,21 @@ export type RecipeDetailPageGuestOverviewProps = {
 export type RecipeDetailPageGuestReadyProps = {
   /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
   footer?: BigFooterData;
+  /** Discriminator naming the ready state: with it, the
+   * host passes the guest section data below and the page
+   * renders the complete guest composition. */
   state: "ready";
   /** The guest form's viewer: a signed-in non-owner, or a
    * signed-out visitor. */
   viewer: "signedIn" | "signedOut";
+  /** The guest overview section's data — hero, metadata,
+   * and tags — rendered at the top of the page. */
   overview: RecipeDetailPageGuestOverviewProps;
+  /** The ingredients section's data, shared with the owner
+   * form: servings/scale controls and the scaled rows. */
   ingredients: RecipeDetailPageIngredientsProps;
+  /** The instructions section's data, shared with the
+   * owner form: the numbered steps. */
   instructions: RecipeDetailPageInstructionsProps;
   /** Hero ratings overlay (#1067); omit (or pass null) to hide it. */
   ratings?: RecipeDetailPageRatings | null;
@@ -747,9 +845,31 @@ export type RecipeDetailPageReadyProps =
   RecipeDetailPageOwnerReadyProps | RecipeDetailPageGuestReadyProps;
 
 export type RecipeDetailPageProps =
-  | { state: "loading"; footer?: BigFooterData }
-  | { state: "notFound"; footer?: BigFooterData }
-  | { state: "unavailable"; footer?: BigFooterData }
+  | {
+      /** Discriminator naming the loading state: the host
+       * is still fetching the recipe and the page renders
+       * the skeleton shell. */
+      state: "loading";
+      /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
+      footer?: BigFooterData;
+    }
+  | {
+      /** Discriminator naming the not-found state: the
+       * recipe does not exist (or is not visible to the
+       * viewer) and the page renders its not-found
+       * treatment. */
+      state: "notFound";
+      /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
+      footer?: BigFooterData;
+    }
+  | {
+      /** Discriminator naming the unavailable state: the
+       * recipe could not be loaded and the page renders
+       * its unavailable treatment. */
+      state: "unavailable";
+      /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
+      footer?: BigFooterData;
+    }
   | RecipeDetailPageReadyProps;
 
 // ---------------------------------------------------------------------------
