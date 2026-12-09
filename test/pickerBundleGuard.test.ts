@@ -28,9 +28,8 @@
  *   guard.
  * - The bundle-check job's presence and non-release gating stay a
  *   scan of the workflow YAML: GitHub's job semantics cannot be
- *   reproduced by a local runner (same rationale as
- *   test/androidStorybookWorkflow.test.ts). The bundle build
- *   itself is exercised by the job, not here.
+ *   reproduced by a local runner. The bundle build itself is
+ *   exercised by the job, not here.
  */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

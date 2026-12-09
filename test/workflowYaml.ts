@@ -2,8 +2,7 @@
  * Shared GitHub-workflow YAML helpers for the workflow contract
  * tests (#1023 fix round).
  *
- * test/androidStorybookWorkflow.test.ts and
- * test/pickerBundleGuard.test.ts each carried an identical copy
+ * The workflow contract tests each carried an identical copy
  * of the jobBlock slicer below — a jscpd clone family in the
  * stories/tests run — so the slicer lives here once, the same way
  * test/sourceRead.ts (#979) ended the per-file read scaffolding

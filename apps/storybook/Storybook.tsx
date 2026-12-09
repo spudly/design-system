@@ -2,9 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { view } from "./.rnstorybook/storybook.requires";
 
-// Browse mode: the full on-device Storybook UI (story list, on-device
-// addons). Capture mode lives in App.tsx and drives the same `view`
-// with onDeviceUI disabled.
+// The full on-device Storybook UI (story list, on-device addons),
+// driven by the same `view` App.tsx mounts.
 //
 // Chromatic's React Native visual testing drives Storybook over
 // WebSockets (design-system #302): the Chromatic CLI sets the
