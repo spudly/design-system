@@ -40,7 +40,16 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(page, /onReword: \(recipeId: string\) => AdminDataQualityOperationResult;/);
     assert.match(page, /onMakePublic: \(recipeId: string\) => AdminDataQualityOperationResult;/);
     assert.match(page, /setToastOperation\(operation\);/);
-    assert.match(page, /severity="error"/);
+    assert.match(page, /setFailedOperation\(operation\);/);
+  });
+
+  void test("a failed operation shows an in-page toast, not a page-level error alert (#1118 review)", () => {
+    assert.match(page, /title=\{failureMessages\[failedOperation\]\}/);
+    assert.match(page, /<Toast title=\{failureMessages\[failedOperation\]\} anchored \/>/);
+    assert.doesNotMatch(page, /<Alert/);
+    assert.doesNotMatch(page, /severity="error"/);
+    assert.match(stories, /export const FailingActions/);
+    assert.match(stories, /initialFailedOperation="generateImage"/);
   });
 
   void test("reword is private-only and make-public requires provenance (#831 answers)", () => {

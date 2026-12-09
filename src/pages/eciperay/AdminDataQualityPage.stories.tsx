@@ -112,7 +112,7 @@ export const EditingProvenance: Story = {
   ),
 };
 
-/** Every handler reports failure; the generate-image failure is seeded so the alert renders from the first frame. */
+/** Every handler reports failure; the generate-image failure is seeded so the failure toast renders from the first frame, with no error alert at the top of the page. */
 export const FailingActions: Story = {
   render: () => (
     <AdminDataQualityPage

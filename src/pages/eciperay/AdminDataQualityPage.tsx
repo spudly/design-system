@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { AdminSectionNav, type AdminSectionNavData } from "../shared/AdminSectionNav.js";
-import { Alert } from "../../widgets/feedback/Alert.js";
 import { Badge } from "../../widgets/data/Badge.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";
 import { Toast } from "../../widgets/feedback/Toast.js";
@@ -41,9 +40,12 @@ import { Thumbnail } from "../../widgets/data/Thumbnail.js";
  *   screen.
  * - Mutating handlers report failure by returning `false`
  *   (synchronously or from a promise) or by rejecting; any
- *   other result is success. A failure renders the page-level
- *   dismissible error `Alert` naming the failed operation —
- *   there is no error-string prop; the copy is the page's own.
+ *   other result is success. A failure renders an in-page
+ *   `Toast` naming the failed operation, exactly like the
+ *   success toast — there is no page-level error alert and
+ *   no error-string prop; the copy is the page's own. On
+ *   failure the row's warnings stay and its data is
+ *   unchanged.
  * - While `loading`, the list renders exactly 3 skeleton rows
  *   and no real content; the title and filter stay rendered.
  * - An empty queue renders the DS EmptyState; a filter that
@@ -275,10 +277,10 @@ export type AdminDataQualityPageProps = {
   /** Makes the recipe public; returning `false` (or rejecting) reports failure. */
   onMakePublic: (recipeId: string) => AdminDataQualityOperationResult;
   /**
-   * Seeds the failed-operation state: the error alert for the
-   * named operation renders from the first frame (for static
-   * captures, which never press a control — the TagsPage
-   * `initialFailedOperation` pattern).
+   * Seeds the failed-operation state: the failure toast for
+   * the named operation renders from the first frame (for
+   * static captures, which never press a control — the
+   * TagsPage `initialFailedOperation` pattern).
    */
   initialFailedOperation?: AdminDataQualityFailedOperation | null;
   /**
@@ -334,6 +336,7 @@ export function AdminDataQualityPage({
     action: () => AdminDataQualityOperationResult,
   ): Promise<boolean> => {
     setPendingOperation({ recipeId, operation });
+    setFailedOperation(null);
     setToastOperation(null);
     try {
       const result = await action();
@@ -596,17 +599,6 @@ export function AdminDataQualityPage({
         <Col gap="xxl">
           <Text variant="title">Data quality</Text>
           {adminNav ? <AdminSectionNav nav={adminNav} /> : null}
-          {failedOperation ? (
-            <Alert
-              severity="error"
-              dismissible
-              onDismiss={() => {
-                setFailedOperation(null);
-              }}
-            >
-              {failureMessages[failedOperation]}
-            </Alert>
-          ) : null}
           <SelectField
             label="Filter by issue"
             options={[
@@ -654,7 +646,9 @@ export function AdminDataQualityPage({
             ))
           )}
         </Col>
-        {toastOperation ? (
+        {failedOperation ? (
+          <Toast title={failureMessages[failedOperation]} anchored />
+        ) : toastOperation ? (
           <Toast title={successMessages[toastOperation]} anchored />
         ) : null}
       </ScreenContainer>
