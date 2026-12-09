@@ -4,6 +4,11 @@ import { Alert } from "../../widgets/feedback/Alert.js";
 import { isWeb } from "../../widgets/platform.js";
 
 export type ChunkErrorBoundaryProps = {
+  /**
+   * The lazily loaded content the boundary protects; it renders
+   * unchanged until a chunk load fails, when the error fallback
+   * replaces it until the recovery action runs.
+   */
   children: ReactNode;
   /**
    * Recovery action override. The default reloads the page on web
