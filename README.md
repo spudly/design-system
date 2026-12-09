@@ -169,19 +169,19 @@ One-time setup:
    if a Dependabot PR that changes visual files is labeled `visual-check`.)
    Fork PRs are skipped entirely — they never receive secrets, by design.
 
-## React Native storybook (Android visual regression)
+## React Native storybook
 
 The same stories also run on Android in the react-native storybook:
 the Expo host app in `apps/storybook` mounts them via
-@storybook/react-native, and the "React Native storybook VR"
-workflow screenshot-compares the page stories on an emulator
-against baselines committed beside their story files in
-`src/**/__snapshots__/` — the on-device counterpart to Chromatic,
-covering the native-only
-rendering bugs web snapshots cannot see (e.g. eciperay#162). Local
-runs, the baseline-update workflow, and the #162 sanity check are
-documented in
-[docs/android-visual-regression.md](docs/android-visual-regression.md).
+@storybook/react-native, and Chromatic's React Native project
+(`.github/workflows/chromatic-rn.yml`) is the visual-regression
+service of record for the native rendering — the on-device
+counterpart to the web Chromatic project, covering the native-only
+rendering bugs web snapshots cannot see (e.g. eciperay#162). The
+hand-rolled DSVR capture/compare pipeline that previously
+screenshot-compared page stories against committed baselines was
+removed in #1142; its baselines (`src/**/__snapshots__/`) are gone
+and no in-repo capture workflow remains.
 
 ### Full-page demo stories (Pages)
 

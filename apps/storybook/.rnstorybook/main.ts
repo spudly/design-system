@@ -4,8 +4,7 @@ const main: StorybookConfig = {
   // The react-native storybook (one of the repo's two storybooks,
   // #122): the same CSF files the react storybook renders (../../src),
   // so the on-device suite can never drift from the web suite. Stories
-  // are platform-neutral (Tamagui views only — see
-  // docs/android-visual-regression.md).
+  // are platform-neutral (Tamagui views only).
   stories: ["../../../src/**/*.stories.@(ts|tsx)"],
   // Required by Storybook Core when it loads this config server-side:
   // Chromatic's RN publish step generates the story manifest via Core's

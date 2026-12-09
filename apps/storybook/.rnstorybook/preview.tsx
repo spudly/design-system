@@ -5,8 +5,6 @@ import { TamaguiProvider, View, YStack } from "tamagui";
 import { createOnDeviceStorybookTamaguiConfig } from "../../../src/tamagui.config.js";
 import { fixtureVoice } from "../../../src/voice/fixtures.js";
 import { VoiceProvider } from "../../../src/voice/index.js";
-import { SkeletonClock } from "../../../src/widgets/feedback/SkeletonClock.js";
-import { getCaptureThemeOverride, isCaptureModeActive } from "../captureTheme";
 
 // On-device mirror of the web .storybook/preview.tsx: same decorator
 // shape and the same theme global, but the config comes from the
@@ -23,13 +21,7 @@ type DecoratorContextLike = {
 };
 
 function resolveThemeName(context: DecoratorContextLike): string {
-  // Capture mode (visual regression) overrides the theme global:
-  // page stories pin `light_<brand>` in their story globals, and
-  // Storybook spreads story globals over user globals, so the
-  // driver's UPDATE_GLOBALS cannot switch them to dark — the
-  // deep link's theme arrives via captureTheme.ts instead (see
-  // that module). Null outside capture mode.
-  return getCaptureThemeOverride() ?? (context.globals.theme as string | undefined) ?? "light";
+  return (context.globals.theme as string | undefined) ?? "light";
 }
 
 function resolveFrame(context: DecoratorContextLike): { viewport: string; frameHeight: number } {
@@ -54,30 +46,16 @@ function frameWidthFor(viewport: string): number | "100%" {
   return 430;
 }
 
-function renderCaptureWrapped(captureMode: boolean, children: ReactNode) {
-  // Capture mode freezes the skeleton pulse (#648) so
-  // loading-state captures are reproducible between the shard
-  // capture and the merge-verify re-capture: provider-less
-  // bones are frozen via the shared default clock (App.tsx),
-  // and this frozen provider covers any provider-scoped
-  // subtree. Browse mode never freezes.
-  if (captureMode) {
-    return <SkeletonClock frozen>{children}</SkeletonClock>;
-  }
-  return <>{children}</>;
-}
-
 function renderStoryFrame(frame: {
   isPage: boolean;
   viewport: string;
   frameHeight: number;
-  captureMode: boolean;
   children: ReactNode;
 }) {
-  const { isPage, viewport, frameHeight, captureMode, children } = frame;
+  const { isPage, viewport, frameHeight, children } = frame;
   if (isPage) {
     // Page stories (#668): the same bounded frame as the web
-    // preview, no padded wrapper — native captures keep
+    // preview, no padded wrapper — native renders keep
     // their previous dimensions (430×844 phone, 1024×844
     // AppShellPage, 1024×900 PublicRecipePage).
     return (
@@ -88,14 +66,14 @@ function renderStoryFrame(frame: {
           height={frameHeight}
           position="relative"
         >
-          {renderCaptureWrapped(captureMode, children)}
+          {children}
         </View>
       </YStack>
     );
   }
   return (
     <YStack flex={1} backgroundColor="$background" padding={24}>
-      {renderCaptureWrapped(captureMode, children)}
+      {children}
     </YStack>
   );
 }
@@ -117,7 +95,6 @@ const preview: Preview = {
   decorators: [
     (Story, context) => {
       const themeName = resolveThemeName(context);
-      const captureMode = isCaptureModeActive();
       const { viewport, frameHeight } = resolveFrame(context);
       return (
         <TamaguiProvider key={themeName} config={config} defaultTheme={themeName}>
@@ -126,7 +103,6 @@ const preview: Preview = {
               isPage: context.title.startsWith("Pages/"),
               viewport,
               frameHeight,
-              captureMode,
               children: <Story />,
             })}
           </VoiceProvider>

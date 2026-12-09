@@ -4,7 +4,7 @@ The design system has exactly two storybooks — a **react storybook**
 (web) and a **react-native storybook** — over one shared set of CSF
 story files in `src/`. Neither is the "main" one: the react storybook
 is the web rendering surface (Chromatic), the react-native storybook
-is the native rendering surface (Android visual regression), and a
+is the native rendering surface (Chromatic React Native), and a
 component or page is only covered when it appears in both. This
 structure is B1 of the design-system completion program (#121,
 #122).
@@ -19,8 +19,8 @@ structure is B1 of the design-system completion program (#121,
 | Inclusion mechanism | Storybook indexer over the glob                                                                                                                               | Generated `.rnstorybook/storybook.requires.ts` (Metro `require.context` over the same glob)                                                                                                                                       |
 | Dev command         | `npm run storybook:react` (repo root)                                                                                                                         | `npm run storybook:react-native` (repo root or in `apps/storybook`)                                                                                                                                                               |
 | Build command       | `npm run build-storybook:react`                                                                                                                               | The host app build (Expo); registry refresh: `npm run generate` in `apps/storybook`                                                                                                                                               |
-| CI                  | `.github/workflows/chromatic.yml` — publishes to Chromatic                                                                                                    | `.github/workflows/android-storybook.yml` — emulator captures vs baselines; `.github/workflows/chromatic-rn.yml` — publishes to the Chromatic React Native project (#302)                                                         |
-| Publish trigger     | No push trigger; PRs only via the `visual-check` label, in practice the release PR at finalization (see [README](../README.md#react-storybook-web-chromatic)) | Android VR: path-filtered PR runs + `workflow_dispatch`; Chromatic RN: no push trigger, release PRs only via the `visual-check-rn` label + `workflow_dispatch` (see [android-visual-regression.md](android-visual-regression.md)) |
+| CI                  | `.github/workflows/chromatic.yml` — publishes to Chromatic                                                                                                    | `.github/workflows/chromatic-rn.yml` — publishes to the Chromatic React Native project (#302); `.github/workflows/android-storybook.yml` — RN bundle-check job only (#1023)                                                         |
+| Publish trigger     | No push trigger; PRs only via the `visual-check` label, in practice the release PR at finalization (see [README](../README.md#react-storybook-web-chromatic)) | Chromatic RN: no push trigger, release PRs only via the `visual-check-rn` label + `workflow_dispatch` |
 
 The legacy script names `storybook` and `build-storybook` still work
 as aliases for the react storybook commands — Chromatic's action
@@ -108,23 +108,19 @@ one-sided story file, which the shared glob makes impossible anyway.
 - **React storybook** — Chromatic snapshots the web rendering
   (TurboSnap-scoped, label-gated on PRs per the #52 cost model). A
   story that fails to load on web fails the Chromatic build.
-- **React Native storybook** — the Android VR workflow builds the
-  host app, reads the app's runtime story index, and captures every
-  **page** story (plus the narrow RecipesPage variant) against
-  committed baselines. Widget stories are bundled into the host app
-  (a story that fails to load breaks the app build) and browsable on
-  device, but are not screenshot-compared — page-level VR is the
-  agreed native gate (#121 rule 4).
+- **React Native storybook** — the bundle-check job in
+  `.github/workflows/android-storybook.yml` builds the host app's
+  JS bundle (Metro + codegen over the whole story graph), so a
+  story that fails to load on native breaks that build; the stories
+  themselves are browsable on device. (The hand-rolled DSVR
+  capture/compare pipeline was removed in #1142.)
 - **React Native storybook (Chromatic, #302)** — since #302 the RN
   storybook also publishes to a separate Chromatic React Native
   project, which captures the full story set on Chromatic's hosted
   Android Emulator (the host app is Android-only) and diffs against baselines accepted in
-  Chromatic's UI. It runs **in parallel** with the Android VR above:
-  the in-repo pipeline remains the authoritative native gate during
-  the parallel period, and decommissioning it (if ever) is a separate
-  later decision. TurboSnap is not supported for React Native, so
+  Chromatic's UI. Since #1142 removed the hand-rolled DSVR pipeline,
+  it is the authoritative native visual gate. TurboSnap is not supported for React Native, so
   each Chromatic RN build snapshots the full story set — runs are
   therefore gated to the release PR behind the one-shot
   `visual-check-rn` label, plus manual `workflow_dispatch`; main
-  pushes never run it (Stephen's directive, 2026-11-12 — see
-  [android-visual-regression.md](android-visual-regression.md)).
+  pushes never run it (Stephen's directive, 2026-11-12).

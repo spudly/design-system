@@ -501,9 +501,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   for (const host of ["eciperay", "memorize", "shared"]) {
     const hostDir = join(dir, host);
     for (const entry of readdirSync(hostDir, { withFileTypes: true })) {
-      // The colocated Android VR baselines (#530), pinned by
-      // test/visualRegressionScope.test.ts.
-      if (entry.name === "__snapshots__") continue;
       // The fixtures directory (#1045) holds the per-fixture data
       // modules — data, not page components with stories.
       if (host === "shared" && entry.name === "fixtures") continue;
