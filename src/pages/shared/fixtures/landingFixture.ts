@@ -26,3 +26,19 @@ export const landingFixture = {
     description: "Keep recipes private, share unlisted links, or publish to the community.",
   },
 };
+
+/**
+ * The four-card landing fixture (#1126): the landing fixture
+ * plus the optional fourth feature — the meal cook-mode
+ * unified timeline card the eciperay host highlights as its
+ * fourth feature (eciperay #964 supplies the host's real copy;
+ * this stand-in keeps the fixture's shape and voice).
+ */
+export const landingFourFeatureFixture = {
+  ...landingFixture,
+  featureFour: {
+    title: "Every meal, one timeline",
+    description:
+      "Cook mode merges every dish's steps into one timeline, so the whole meal lands on the table together.",
+  },
+};

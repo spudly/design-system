@@ -14,7 +14,8 @@ release's changed components. The full index lives in
 ## LandingPage
 
 Open in `Pages/Eciperay/LandingPage`: Default, Wide,
-WithConsentBanner, WithBanners.
+WithFourFeatures, WithFourFeaturesWide, WithConsentBanner,
+WithBanners.
 
 1. The headline renders centered as the level-1 heading, with
    the muted subtitle centered under it and breathing room
@@ -31,6 +32,13 @@ WithConsentBanner, WithBanners.
    description under it; in Default (the 430px phone viewport)
    they wrap onto further rows at their 260px basis instead
    of squeezing — three-across cannot fit there.
+   Fourth card (#1126): in WithFourFeaturesWide the four
+   cards share one row where the row has room for four 260px
+   bases, each card the same width, the fourth card's title
+   a level-2 heading after the third; at narrower widths
+   they wrap two-by-two or stack (WithFourFeatures) instead
+   of squeezing. Without `featureFour` the page renders the
+   original three cards unchanged.
 4. Banners (#879): WithConsentBanner — the consent banner
    pins to the bottom of the viewport with its message, its
    privacy-policy link (a real link), and Decline / Accept

@@ -56,10 +56,16 @@ import {
  * and was deleted — the CTAs render through <Button href>
  * (ButtonLink) with the primary/secondary variants.
  *
- * The features are three FIXED slots (Stephen's decision on
- * #171, against the array lean): the page's structure is fixed,
- * and adding a fourth feature later is a deliberate contract
- * change, not a longer array from the host.
+ * The features are FIXED slots (Stephen's decision on #171,
+ * against the array lean): the page's structure is fixed, and
+ * adding a feature slot is a deliberate contract change, not a
+ * longer array from the host. #1126 made that deliberate
+ * change: a fourth slot, `featureFour`, joined the original
+ * three — OPTIONAL, so existing three-card hosts render
+ * unchanged until they adopt it in their own time. The cards
+ * sit in the CardGrid arrangement: four across where the row
+ * has room for four 260px bases, wrapping to two-by-two or
+ * stacked at narrower widths, never squeezed.
  *
  * The page composes DS components only (#119): the sections'
  * geometry now lives in the named widgets (tranche 2) — the
@@ -146,6 +152,12 @@ export type LandingPageProps = {
   featureTwo: LandingPageFeature;
   /** The third feature card's content as data, rendered in the third feature position. */
   featureThree: LandingPageFeature;
+  /**
+   * The optional fourth feature card's content as data (#1126),
+   * rendered in the fourth feature position when present. Omit
+   * it and the page renders the original three cards unchanged.
+   */
+  featureFour?: LandingPageFeature;
 };
 
 export function LandingPage({
@@ -157,6 +169,7 @@ export function LandingPage({
   featureOne,
   featureTwo,
   featureThree,
+  featureFour,
   footer,
   consentBanner,
   installBanner,
@@ -185,7 +198,12 @@ export function LandingPage({
           </Button>
         </StackedButtonRow>
         <CardGrid>
-          {[featureOne, featureTwo, featureThree].map((feature) => (
+          {[
+            featureOne,
+            featureTwo,
+            featureThree,
+            ...(featureFour ? [featureFour] : []),
+          ].map((feature) => (
             <Card key={feature.title}>
               <Text variant="subheading">{feature.title}</Text>
               <Text color="$textMuted">{feature.description}</Text>

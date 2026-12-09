@@ -10,9 +10,11 @@
  *    control that navigates is a link with an href), applied as
  *    the deliberate exception for public web surfaces. There are
  *    no CTA press callbacks in the contract.
- * 2. The features are three FIXED slots (featureOne /
- *    featureTwo / featureThree), not a list: the page's
- *    structure is fixed, and the slots render in slot order.
+ * 2. The features are FIXED slots (featureOne / featureTwo /
+ *    featureThree, plus the OPTIONAL featureFour added by
+ *    #1126), not a list: the page's structure is fixed, and
+ *    the slots render in slot order. Omitting featureFour
+ *    renders the original three cards unchanged.
  * 3. Frame structure: the view renders inside the standard page
  *    shell (ScreenContainer) with its sections in order — hero,
  *    CTA row, feature grid — the hero title is the page's single
@@ -290,6 +292,55 @@ void test("SSR: sections render in frame order — hero, CTAs, then the feature 
   ]) {
     assert.ok(html.includes(description), `feature description "${description}" must render`);
   }
+});
+
+void test("SSR: featureFour (#1126) renders as a fourth level-2 card in slot order when supplied", async () => {
+  const { LandingPage } = await loadRuntime();
+  const html = await renderToHtml(
+    <LandingPage
+      {...sentinelProps}
+      featureFour={{
+        title: "Feature Four Sentinel",
+        description: "Fourth feature sentinel.",
+      }}
+    />,
+  );
+  const headings = renderedHeadings(html);
+  assert.deepEqual(
+    headings.filter((h) => h.level === 2).map((h) => h.text),
+    [
+      "Feature One Sentinel",
+      "Feature Two Sentinel",
+      "Feature Three Sentinel",
+      "Feature Four Sentinel",
+    ],
+    "the fourth feature title must render as a level-2 heading after the original three, in slot order",
+  );
+  assert.ok(
+    html.includes("Fourth feature sentinel."),
+    "the fourth feature's description must render",
+  );
+  const positions = [
+    "Feature One Sentinel",
+    "Feature Two Sentinel",
+    "Feature Three Sentinel",
+    "Feature Four Sentinel",
+  ].map((marker) => html.indexOf(marker));
+  assert.deepEqual(
+    positions,
+    [...positions].sort((a, b) => a - b),
+    "the four feature slots must render in slot order",
+  );
+});
+
+void test("SSR: omitting featureFour (#1126) renders exactly the original three cards", async () => {
+  const html = await renderLanding();
+  const headings = renderedHeadings(html);
+  assert.equal(
+    headings.filter((h) => h.level === 2).length,
+    3,
+    "without featureFour, exactly three feature cards render — existing consumers are unchanged",
+  );
 });
 
 void test("banners (#879): absent by default; when present the page renders the banner views with the host data forwarded", async () => {
