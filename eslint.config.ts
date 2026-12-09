@@ -79,7 +79,7 @@ export default [
     },
   },
   {
-    // Node tooling (the visual-regression runner and helpers): these
+    // Node tooling (the tools/ runners and helpers): these
     // run under Node, not in the library runtime, so Node globals
     // apply and console is their interface — the shared base's
     // app-code no-console / no-undef stance does not fit them.
