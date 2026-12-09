@@ -154,23 +154,31 @@ naming either page.
 ## Month view
 
 Open in `Pages/Eciperay/MealPlanDetailPage`: MonthView,
-MonthViewSparse, MonthViewOverflow, MonthViewDropTarget.
+MonthViewSparse, MonthViewOverflow, MonthViewDropTarget,
+MonthViewDraggable.
 
 1. MonthView: the Entries card shows the month label
    ("October 2026") and the Previous month / Next month
    buttons above a grid of five week rows, seven day cells
-   per row; each populated cell shows its entry titles and
-   each cell carries a "View day" button.
+   per row; each populated cell shows its entries as bordered
+   title entries and each cell carries a "View day" button.
 2. MonthViewSparse: empty days show the "No entries" line in
-   their cells; only the handful of populated days show a
-   title.
+   their cells; only the handful of populated days show an
+   entry.
 3. MonthViewOverflow: the day with six entries shows four
-   titles and a "+2 more" line — the same truncation as the
+   entries and a "+2 more" line — the same truncation as the
    week grid.
 4. MonthViewDropTarget: the active drop-target cell renders
    highlighted and the other drop-target cell renders with a
    dashed outline, matching the week columns' treatments.
-5. In an interactive Storybook, pressing a cell's "View day"
+5. MonthViewDraggable: every entry in every populated cell
+   carries a solid resting border and a drag grip to the
+   left of its title, on the same row — no bare titles —
+   matching the week view's DragAndDrop story, where every
+   full entry (and every meal member with a handle) is
+   likewise bordered at rest with its grip to the left of
+   its title.
+6. In an interactive Storybook, pressing a cell's "View day"
    button lands in the day view for that day, whose
    Previous/Next day navigation walks the month's days.
 

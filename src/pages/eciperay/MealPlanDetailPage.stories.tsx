@@ -631,6 +631,21 @@ export const DayView: Story = {
   ),
 };
 
+export const EditableFlatList: Story = {
+  // The flat list in its editable form (#1122): no week view,
+  // so the Entries section renders the editable entries as the
+  // flat list — the meal entry with its two member recipes and
+  // their servings steppers, and the recipe entry with its
+  // quantity and servings steppers. This is the "All days"
+  // presentation Stephen's #1122 screenshot showed stacked in
+  // one skinny column.
+  render: () => (
+    <>
+      <MealPlanDetailPage {...weekShellProps} entries={editableEntries} {...editableHandlers} />
+    </>
+  ),
+};
+
 export const EditableError: Story = {
   // An inline edit that failed (e.g. a save conflict the host
   // could not rebase) surfaces above the Entries section; the
@@ -766,6 +781,35 @@ export const MonthViewOverflow: Story = {
   ),
 };
 
+export const MonthViewLongTitles: Story = {
+  // One day carries very long entry titles (#1119): its titles
+  // truncate to a single line inside the cell, the cell keeps
+  // exactly the same width as an empty day, and every week row
+  // stays aligned — content never moves the grid.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        {...monthPlanProps}
+        monthView={{
+          label: "October 2026",
+          weeks: buildMonthWeeks((dayIndex) =>
+            dayIndex === 10
+              ? detailEntries.map((entry) => ({
+                  ...entry,
+                  title: `${entry.title} — an exceptionally long entry title that would widen its column if the cell let it`,
+                }))
+              : dayIndex % 4 === 3
+                ? []
+                : detailEntries.slice(0, (dayIndex % 3) + 1),
+          ),
+        }}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
 function DragAndDropStory() {
   return (
     <>
@@ -809,6 +853,32 @@ export const DragAndDrop: Story = {
   // entry drop target. The wrappers here are inert: no drag
   // library enters the DS.
   render: () => <DragAndDropStory />,
+};
+
+function MonthViewDraggableStory() {
+  return (
+    <>
+      <MealPlanDetailPage
+        {...monthPlanProps}
+        monthView={populatedMonthView}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+        renderEntryDragHandle={(_entry, grip) => <Col>{grip}</Col>}
+        renderEntryDropTarget={(_entry, children) => <Col>{children}</Col>}
+      />
+    </>
+  );
+}
+
+export const MonthViewDraggable: Story = {
+  // Draggable month entries (#1121): every month entry is a
+  // bordered entry carrying its drag handle through the
+  // host's renderEntryDragHandle wrapper (inert here, as in
+  // DragAndDrop) and wrapped in the host's droppable wrapper,
+  // so entries can be dragged between days in the calendar
+  // view itself — not bare titles, as the month view rendered
+  // before #1121.
+  render: () => <MonthViewDraggableStory />,
 };
 
 export const MonthViewDropTarget: Story = {
