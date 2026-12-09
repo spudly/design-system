@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { eciperayFooterFixture } from "../shared/fixtures/eciperayFooterFixture.js";
+import {
+  adminUsersNoopHandlers,
+  adminUsersSampleUsers,
+} from "../shared/fixtures/adminUsersFixture.js";
 import { adminUsersNavFixture } from "../shared/fixtures/adminUsersNavFixture.js";
 
 import { AdminUsersPage, type AdminUsersUser } from "./AdminUsersPage.js";
@@ -14,44 +18,6 @@ const meta: Meta<typeof AdminUsersPage> = {
 export default meta;
 type Story = StoryObj<typeof AdminUsersPage>;
 
-const sampleUsers: AdminUsersUser[] = [
-  {
-    id: "user-1",
-    email: "stephen@example.com",
-    displayName: "Stephen Sorensen",
-    isAdmin: true,
-    isQa: true,
-    isCurrentUser: true,
-  },
-  {
-    id: "user-2",
-    email: "melody@example.com",
-    displayName: "Melody Sorensen",
-    isAdmin: false,
-    isQa: true,
-  },
-  {
-    id: "user-3",
-    email: "baker@example.com",
-    displayName: null,
-    isAdmin: false,
-    isQa: false,
-  },
-  {
-    id: "user-4",
-    email: "qa-friend@example.com",
-    displayName: "Quinn Tester",
-    isAdmin: true,
-    isQa: false,
-  },
-];
-
-const noopHandlers = {
-  onToggleRole: () => {
-    /* noop */
-  },
-};
-
 /**
  * The populated list: role badges render for the roles each
  * user holds (Admin + QA on the first row, QA only on the
@@ -63,8 +29,8 @@ export const WithUsers: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
-      {...noopHandlers}
+      users={adminUsersSampleUsers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -75,9 +41,9 @@ export const SearchFiltered: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
+      users={adminUsersSampleUsers}
       initialSearchQuery="melody"
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -88,9 +54,9 @@ export const SearchNoResults: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
+      users={adminUsersSampleUsers}
       initialSearchQuery="nobody-matches-this"
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -101,9 +67,9 @@ export const ToggleInFlight: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
+      users={adminUsersSampleUsers}
       initialPendingToggle={{ userId: "user-2", role: "admin", next: true }}
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -114,9 +80,9 @@ export const ToggleSucceeded: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
+      users={adminUsersSampleUsers}
       initialSucceededToggle={{ userId: "user-2", role: "admin", next: true }}
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -127,7 +93,7 @@ export const ToggleFailed: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={sampleUsers}
+      users={adminUsersSampleUsers}
       initialFailedToggle={{ userId: "user-2", role: "admin", next: true }}
       onToggleRole={() => false}
     />
@@ -140,8 +106,8 @@ export const OwnAdminToggleDisabled: Story = {
     <AdminUsersPage
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
-      users={[sampleUsers[0] as AdminUsersUser]}
-      {...noopHandlers}
+      users={[adminUsersSampleUsers[0] as AdminUsersUser]}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -153,7 +119,7 @@ export const Loading: Story = {
       adminNav={adminUsersNavFixture}
       users={[]}
       loading
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -168,7 +134,7 @@ export const LoadFailed: Story = {
       onRetry={() => {
         /* noop */
       }}
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };
@@ -179,7 +145,7 @@ export const Empty: Story = {
       footer={eciperayFooterFixture}
       adminNav={adminUsersNavFixture}
       users={[]}
-      {...noopHandlers}
+      {...adminUsersNoopHandlers}
     />
   ),
 };

@@ -4,7 +4,15 @@ import { describe, test } from "node:test";
 import { readCode } from "../../../test/sourceRead.js";
 
 void describe("adminUsersPageContract", () => {
-  const page = readCode("src/pages/eciperay/AdminUsersPage.tsx");
+  // The page is split across per-section modules (max-lines);
+  // the contract assertions run over their combined source.
+  const page = [
+    readCode("src/pages/eciperay/AdminUsersPage.tsx"),
+    readCode("src/pages/eciperay/AdminUsersTypes.ts"),
+    readCode("src/pages/eciperay/AdminUsersCopy.ts"),
+    readCode("src/pages/eciperay/AdminUsersRow.tsx"),
+    readCode("src/pages/eciperay/AdminUsersList.tsx"),
+  ].join("\n");
   const stories = readCode("src/pages/eciperay/AdminUsersPage.stories.tsx");
   const barrel = readCode("src/pages/index.ts");
 
