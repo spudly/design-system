@@ -155,6 +155,47 @@ export const Succeeded: Story = {
   ),
 };
 
+const longProvenanceRows: AdminDataQualityRow[] = [
+  {
+    recipeId: "recipe-long-url",
+    versionId: "version-long-url",
+    title: "Black Pepper Beef",
+    ownerEmail: "cook@example.com",
+    visibility: "private",
+    imageUrl: "https://example.com/beef.jpg",
+    provenance: {
+      source: "import_url",
+      detail:
+        "https://www.nytimes.com/2026/01/15/dining/black-pepper-beef-recipe.html?unlocked_article_code=1.abc.DEFGHIJKLmnop&qrstuv=wxyz1234567890&smid=url-share&tracking_parameter=very-long-unbroken-string-that-must-not-overflow-the-card",
+    },
+    warnings: [],
+    issues: ["no-image"],
+  },
+  {
+    recipeId: "recipe-short-url",
+    versionId: "version-short-url",
+    title: "Garden Salad",
+    ownerEmail: "cook@example.com",
+    visibility: "private",
+    imageUrl: "https://example.com/salad.jpg",
+    provenance: { source: "import_url", detail: "https://example.com/salad" },
+    warnings: [],
+    issues: ["no-image"],
+  },
+];
+
+/** A row whose provenance is a long imported URL beside a short-provenance row: both headers must keep the same layout, with the long provenance line truncated to one line (#1127). */
+export const LongProvenanceUrl: Story = {
+  render: () => (
+    <AdminDataQualityPage
+      footer={eciperayFooterFixture}
+      adminNav={adminDataQualityNavFixture}
+      rows={longProvenanceRows}
+      {...noopHandlers}
+    />
+  ),
+};
+
 export const Loading: Story = {
   render: () => (
     <AdminDataQualityPage footer={eciperayFooterFixture} adminNav={adminDataQualityNavFixture} rows={[]} loading {...noopHandlers} />

@@ -66,6 +66,15 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(page, /disabled=\{urlDetailInvalid\}/);
   });
 
+  void test("row header text truncates to one line and the text column can shrink (#1127)", () => {
+    assert.match(page, /<Col gap="xs" grow shrink flexBasis=\{0\} minWidth=\{0\}>/);
+    assert.match(page, /<Text variant="strong" numberOfLines=\{1\} ellipsizeMode="tail">/);
+    assert.match(page, /<Text variant="hint" numberOfLines=\{1\} ellipsizeMode="tail">\s*\{row\.ownerEmail\}/);
+    assert.match(page, /<Text variant="hint" numberOfLines=\{1\} ellipsizeMode="tail">/);
+    assert.match(stories, /export const LongProvenanceUrl/);
+    assert.match(stories, /nytimes\.com/);
+  });
+
   void test("editorial warnings render as host-supplied editor deep links", () => {
     assert.match(page, /editorHref\?: string/);
     assert.match(page, /<TextLink key=\{warningLabel\(warning\)\} href=\{warning\.editorHref\}>/);
