@@ -95,6 +95,14 @@
  *   `adminNav` prop), exercised through both admin pages' stories.
  *   Same rule as BoundedList: export of the component means a story
  *   decision is required.
+ * - src/pages/eciperay/MealsHubPlansSection.tsx — internal page
+ *   scaffolding (#1145): the plans-tab list MealsHubPage composes,
+ *   split out of that page for the max-lines limit when the
+ *   standalone MealPlansPage was removed; the component itself is
+ *   NOT exported from src/pages/index.ts (only its
+ *   MealPlansPageItem data type is, via MealsHubPage), exercised
+ *   through the MealsHubPage stories. Same rule as BoundedList:
+ *   export of the component means a story decision is required.
  * - src/pages/shared/fixtures/ — static story fixtures, not components.
  */
 import "./registerSvgStub.js";
@@ -459,6 +467,12 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "mealFormStory.js",
     "AdminSectionNav.js",
     "useCatalogPagination.js",
+    // MealsHubPlansSection.js (#1145) is likewise internal
+    // scaffolding — the plans-tab list MealsHubPage composes;
+    // only its MealPlansPageItem type is exported from the pages
+    // barrel (via MealsHubPage), and it is exercised through the
+    // MealsHubPage stories.
+    "MealsHubPlansSection.js",
     // UnifiedLandingPage's page-local modules (#1002): its type
     // module and the one-component-per-module lead/section/
     // showcase scaffolding it composes — exercised through the

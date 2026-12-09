@@ -164,8 +164,13 @@ void test("MealsHubPage's title takes the title variant and its plans heading si
     0,
     "MealsHubPage must not keep a subheading usage",
   );
+  // The plans list lives in MealsHubPlansSection (#1145: split
+  // out of MealsHubPage for the max-lines limit at the
+  // MealPlansPage removal), so its heading is read from that
+  // module — the composed screen's heading structure is unchanged.
+  const sectionCode = readCode("src/pages/eciperay/MealsHubPlansSection.tsx");
   assert.match(
-    hubCode,
+    sectionCode,
     /<Text variant="heading" aria-level=\{2\}>/,
     "the inlined plans list's title must render at heading level 2 under the hub title",
   );

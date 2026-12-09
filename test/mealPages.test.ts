@@ -99,6 +99,7 @@ type Runtime = {
   fixtures: Record<string, Record<string, unknown>>;
   pages: Record<string, PageFn>;
   StepNavControls: PageFn;
+  MealsHubPlansSection: PageFn;
 };
 
 let runtimePromise: Promise<Runtime> | undefined;
@@ -135,7 +136,16 @@ function loadRuntime(): Promise<Runtime> {
       string,
       unknown
     >;
-    return { dist, fixtures, pages, StepNavControls: stepNav.StepNavControls as PageFn };
+    const plansSection = (await import(
+      "../dist/pages/eciperay/MealsHubPlansSection.js"
+    )) as Record<string, unknown>;
+    return {
+      dist,
+      fixtures,
+      pages,
+      StepNavControls: stepNav.StepNavControls as PageFn,
+      MealsHubPlansSection: plansSection.MealsHubPlansSection as PageFn,
+    };
   })();
   return runtimePromise;
 }
@@ -821,7 +831,7 @@ void test("MealDetailPage direct ingredients render as plain rows in their own s
 });
 
 void test("MealsHubPage renders the plans list for the plans tab and reports the tab intent", async () => {
-  const { dist, fixtures, pages } = await loadRuntime();
+  const { dist, fixtures, pages, MealsHubPlansSection } = await loadRuntime();
   const fixture = fixtures.mealsHubFixture;
   const deletedPlans: string[] = [];
   const base = {
@@ -834,7 +844,15 @@ void test("MealsHubPage renders the plans list for the plans tab and reports the
     onDeletePlan: (planId: string) => deletedPlans.push(planId),
     onSelectTab: noop,
   };
-  const plansTree = pages.MealsHubPage({ ...base, activeTab: "plans" });
+  const hubPlansTree = pages.MealsHubPage({ ...base, activeTab: "plans" });
+  // The plans list is composed through MealsHubPlansSection
+  // (#1145: split out of MealsHubPage for the max-lines limit),
+  // which a bare page call leaves as an unexpanded element —
+  // expand it with the props the hub handed it so the list's own
+  // element tree is what gets inspected.
+  const sectionElements = findAllByType(hubPlansTree, MealsHubPlansSection);
+  assert.equal(sectionElements.length, 1, "the plans tab composes the plans section (#1145)");
+  const plansTree = MealsHubPlansSection(sectionElements[0].props);
   const planRows = findAllByType(plansTree, dist.CardRow);
   assert.equal(planRows.length, 2, "the plans tab renders one CardRow per plan (#1145)");
   assert.deepEqual(
