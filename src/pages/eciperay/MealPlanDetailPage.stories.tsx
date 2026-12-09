@@ -766,6 +766,35 @@ export const MonthViewOverflow: Story = {
   ),
 };
 
+export const MonthViewLongTitles: Story = {
+  // One day carries very long entry titles (#1119): its titles
+  // truncate to a single line inside the cell, the cell keeps
+  // exactly the same width as an empty day, and every week row
+  // stays aligned — content never moves the grid.
+  render: () => (
+    <>
+      <MealPlanDetailPage
+        {...monthPlanProps}
+        monthView={{
+          label: "October 2026",
+          weeks: buildMonthWeeks((dayIndex) =>
+            dayIndex === 10
+              ? detailEntries.map((entry) => ({
+                  ...entry,
+                  title: `${entry.title} — an exceptionally long entry title that would widen its column if the cell let it`,
+                }))
+              : dayIndex % 4 === 3
+                ? []
+                : detailEntries.slice(0, (dayIndex % 3) + 1),
+          ),
+        }}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+      />
+    </>
+  ),
+};
+
 function DragAndDropStory() {
   return (
     <>
