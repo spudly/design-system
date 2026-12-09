@@ -845,6 +845,28 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // host passes the member handlers. Member edits go to the
   // shared meal — the entry's `sharedMealNote` labels that
   // above the member list (rendered by renderEntry below).
+  const renderMemberTitle = (member: MealPlanDetailPageEntryMember) =>
+    member.href ? (
+      <ListItem
+        prefix="Recipe · "
+        title={member.title}
+        {...(member.subtitle ? { subtitle: member.subtitle } : {})}
+        {...(member.isUnavailable
+          ? { isDisabled: true, titleSuffix: " (unavailable)" }
+          : {})}
+        href={member.href}
+      />
+    ) : (
+      <>
+        <Text>
+          {"Recipe · "}
+          {member.title}
+          {member.isUnavailable ? " (unavailable)" : ""}
+        </Text>
+        {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
+      </>
+    );
+
   const renderMemberRow = (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
@@ -854,26 +876,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         ? renderMemberDragHandle(entry, member, <DragHandleView />)
         : null}
       <Col grow shrink minWidth={0}>
-        {member.href ? (
-          <ListItem
-            prefix="Recipe · "
-            title={member.title}
-            {...(member.subtitle ? { subtitle: member.subtitle } : {})}
-            {...(member.isUnavailable
-              ? { isDisabled: true, titleSuffix: " (unavailable)" }
-              : {})}
-            href={member.href}
-          />
-        ) : (
-          <>
-            <Text>
-              {"Recipe · "}
-              {member.title}
-              {member.isUnavailable ? " (unavailable)" : ""}
-            </Text>
-            {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
-          </>
-        )}
+        {renderMemberTitle(member)}
       </Col>
     </Row>
   );
