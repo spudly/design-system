@@ -172,10 +172,12 @@ MonthViewDraggable.
    highlighted and the other drop-target cell renders with a
    dashed outline, matching the week columns' treatments.
 5. MonthViewDraggable: every entry in every populated cell
-   carries a solid resting border and a drag grip above its
-   title — no bare titles — matching the week view's
-   DragAndDrop story, where every full entry (and every meal
-   member with a handle) is likewise bordered at rest.
+   carries a solid resting border and a drag grip to the
+   left of its title, on the same row — no bare titles —
+   matching the week view's DragAndDrop story, where every
+   full entry (and every meal member with a handle) is
+   likewise bordered at rest with its grip to the left of
+   its title.
 6. In an interactive Storybook, pressing a cell's "View day"
    button lands in the day view for that day, whose
    Previous/Next day navigation walks the month's days.

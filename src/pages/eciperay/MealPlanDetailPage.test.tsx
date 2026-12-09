@@ -558,6 +558,24 @@ void test("entries carry a resting-state border, distinct from the drop treatmen
   );
 });
 
+void test("drag handles sit to the left of the title, on the same row, not above it (#1125 review)", () => {
+  assert.match(
+    code,
+    /<Row gap="s" top>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*\{renderEntryRow\(entry\)\}/,
+    "a full entry's drag handle must render in a Row to the left of its title row",
+  );
+  assert.match(
+    code,
+    /<Row gap="s" top>\s*\{renderMemberDragHandle\s*\? renderMemberDragHandle\(entry, member, <DragHandleView \/>\)\s*: null\}\s*<Col grow shrink minWidth=\{0\}>/,
+    "a meal member's drag handle must render in a Row to the left of its title row",
+  );
+  assert.match(
+    code,
+    /<Row gap="xs" top>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*<Text variant="hint" numberOfLines=\{1\}/,
+    "a month entry's drag handle must render in a Row to the left of its title",
+  );
+});
+
 void test("month entries are real bordered entries with drag handles, not bare titles (#1121)", () => {
   assert.match(code, /const renderMonthEntry = \(entry: MealPlanDetailPageEntry\) => \{/);
   assert.match(

@@ -10,6 +10,7 @@ import { ListItem } from "../../widgets/data/ListItem.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { Col } from "../../widgets/layout/Col.js";
+import { Row } from "../../widgets/layout/Row.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
@@ -684,15 +685,17 @@ type MealPlanDetailPageReadyProps = {
    * activators. No drag library enters the DS. */
   /** Wrap the DS-rendered drag grip for one entry in the
    * host's drag activator. The callback receives the entry
-   * and the DS grip element; its result renders above the
-   * entry's row in every layout that renders the entry in
-   * full (flat list, week grid, day view) and above the
-   * entry's title in the month grid's cells (#1121). */
+   * and the DS grip element; its result renders to the left
+   * of the entry's row, on the same row as its title, in
+   * every layout that renders the entry in full (flat list,
+   * week grid, day view) and to the left of the entry's
+   * title in the month grid's cells (#1121). */
   renderEntryDragHandle?: (entry: MealPlanDetailPageEntry, grip: ReactNode) => ReactNode;
   /** Wrap the DS-rendered drag grip for one meal member in
    * the host's drag activator. The callback receives the
    * entry, the member, and the DS grip element; its result
-   * renders above the member's row. */
+   * renders to the left of the member's row, on the same
+   * row as its title. */
   renderMemberDragHandle?: (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
@@ -846,31 +849,33 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) => (
-    <>
+    <Row gap="s" top>
       {renderMemberDragHandle
         ? renderMemberDragHandle(entry, member, <DragHandleView />)
         : null}
-      {member.href ? (
-        <ListItem
-          prefix="Recipe · "
-          title={member.title}
-          {...(member.subtitle ? { subtitle: member.subtitle } : {})}
-          {...(member.isUnavailable
-            ? { isDisabled: true, titleSuffix: " (unavailable)" }
-            : {})}
-          href={member.href}
-        />
-      ) : (
-        <>
-          <Text>
-            {"Recipe · "}
-            {member.title}
-            {member.isUnavailable ? " (unavailable)" : ""}
-          </Text>
-          {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
-        </>
-      )}
-    </>
+      <Col grow shrink minWidth={0}>
+        {member.href ? (
+          <ListItem
+            prefix="Recipe · "
+            title={member.title}
+            {...(member.subtitle ? { subtitle: member.subtitle } : {})}
+            {...(member.isUnavailable
+              ? { isDisabled: true, titleSuffix: " (unavailable)" }
+              : {})}
+            href={member.href}
+          />
+        ) : (
+          <>
+            <Text>
+              {"Recipe · "}
+              {member.title}
+              {member.isUnavailable ? " (unavailable)" : ""}
+            </Text>
+            {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
+          </>
+        )}
+      </Col>
+    </Row>
   );
 
   const renderMemberCookStepper = (
@@ -1070,8 +1075,12 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
       {...(entry.isDropActive ? { backgroundColor: "$primarySubtle" } : {})}
     >
-      {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
-      {renderEntryRow(entry)}
+      <Row gap="s" top>
+        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+        <Col grow shrink minWidth={0}>
+          {renderEntryRow(entry)}
+        </Col>
+      </Row>
       {renderEntryQuantityStepper(entry)}
       {renderEntryServingsSteppers(entry)}
       {renderEntryMembers(entry)}
@@ -1242,11 +1251,15 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
         {...(entry.isDropActive ? { backgroundColor: "$primarySubtle" } : {})}
       >
-        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
-        <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
-          {entry.title}
-          {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
-        </Text>
+        <Row gap="xs" top>
+          {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+          <Col grow shrink minWidth={0}>
+            <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
+              {entry.title}
+              {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
+            </Text>
+          </Col>
+        </Row>
       </Col>
     );
     return renderEntryDropTarget ? (
