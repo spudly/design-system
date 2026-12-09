@@ -190,6 +190,23 @@ void describe("buttonIcon", () => {
       assert.ok(!html.includes(">Print recipe<"), "no visible label text is rendered");
     }
   });
+  void test("SSR: a loading Button is disabled and shows its spinner with the label unchanged (#1118)", async () => {
+    const { Button } = await loadRuntime();
+    const html = await renderToHtml(
+      <Button loading={true} variant="secondary" onPress={noop}>
+        Generate image
+      </Button>,
+    );
+    assert.ok(html.includes("Generate image"), "the label text is unchanged while loading");
+    assert.ok(html.includes('aria-label="Loading"'), "the spinner renders in the icon slot");
+    assert.ok(html.includes('aria-disabled="true"'), "a loading button is disabled");
+    const resting = await renderToHtml(
+      <Button variant="secondary" onPress={noop}>
+        Generate image
+      </Button>,
+    );
+    assert.ok(!resting.includes('aria-label="Loading"'), "no spinner when not loading");
+  });
   void test("SSR: a disabled icon-only Button reports aria-disabled; a plain Button renders no glyph (#178)", async () => {
     const { Button } = await loadRuntime();
     const disabled = await renderToHtml(

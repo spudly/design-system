@@ -170,6 +170,8 @@ function ProgressRing({
  * - inline search-in-flight, where the field and the current results
  *   stay live while a refresh runs (AutocompletePicker's dropdown,
  *   VerseSearchPage's result region);
+ * - Button's `loading` state (#1118), where the spinner occupies
+ *   the button's icon slot while that button's action is in flight;
  * - PayPage's external secure-payment window opening — a wait with
  *   no page content shape to skeletonize.
  *
