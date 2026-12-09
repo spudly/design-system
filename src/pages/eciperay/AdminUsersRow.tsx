@@ -38,7 +38,7 @@ type AdminUsersRoleToggleProps = {
   onToggle: AdminUsersRowToggleHandler;
 };
 
-export function AdminUsersRoleToggle({
+function AdminUsersRoleToggle({
   user,
   role,
   copy,

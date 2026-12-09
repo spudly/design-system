@@ -458,6 +458,15 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "recipeFormStory.js",
     "mealFormStory.js",
     "AdminSectionNav.js",
+    // AdminUsersPage's split modules (#1136): its types, copy
+    // defaults, row, and list sections — internal scaffolding
+    // exercised through the AdminUsersPage stories, not exported
+    // from the pages barrel as standalone modules (the public
+    // types surface through AdminUsersPage.js).
+    "AdminUsersCopy.js",
+    "AdminUsersList.js",
+    "AdminUsersRow.js",
+    "AdminUsersTypes.js",
     "useCatalogPagination.js",
     // UnifiedLandingPage's page-local modules (#1002): its type
     // module and the one-component-per-module lead/section/

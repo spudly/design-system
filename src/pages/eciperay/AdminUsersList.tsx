@@ -61,9 +61,9 @@ function AdminUsersPagination({
   return (
     <Row gap="m" middle>
       <Button
+        accessibilityLabel="Previous page of users"
         variant="secondary"
         disabled={currentPage === 0}
-        accessibilityLabel="Previous page of users"
         onPress={() => {
           onPageChange(currentPage - 1);
         }}
@@ -76,9 +76,9 @@ function AdminUsersPagination({
           .replace("{total}", String(pageCount))}
       </Text>
       <Button
+        accessibilityLabel="Next page of users"
         variant="secondary"
         disabled={currentPage >= pageCount - 1}
-        accessibilityLabel="Next page of users"
         onPress={() => {
           onPageChange(currentPage + 1);
         }}
