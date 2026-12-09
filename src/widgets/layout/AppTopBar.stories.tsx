@@ -30,6 +30,7 @@ const eciperayNav = [
   { id: "shared", label: "Shared with me", href: "/shared", kind: "shared" as const },
   { id: "add", label: "Add", href: "/add", kind: "add" as const },
   { id: "tags", label: "Tags", href: "/tags", kind: "tags" as const },
+  { id: "admin", label: "Admin", href: "/admin", kind: "admin" as const },
   { id: "profile", label: "Profile", href: "/profile", kind: "profile" as const, avatarName: "Stephen Sorensen" },
 ];
 

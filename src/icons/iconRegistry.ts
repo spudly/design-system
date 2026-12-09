@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { AddIcon } from "./AddIcon.js";
+import { AdminIcon } from "./AdminIcon.js";
 import { ErrorIcon } from "./ErrorIcon.js";
 import { FavoriteIcon } from "./FavoriteIcon.js";
 import { FeedbackIcon } from "./FeedbackIcon.js";
@@ -56,11 +57,13 @@ import { WarningIcon } from "./WarningIcon.js";
  * plus "favorite" for the AppShellPage contextual header's
  * favorite action (#974), plus "search" for AppTopBar's
  * collapsed mobile search trigger (#1066), plus "signOut"
- * for the header sign-out action (#1066 review round).
+ * for the header sign-out action (#1066 review round), plus
+ * "admin" for the Admin nav item's glyph (#1110).
  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export const iconNames = [
   "add",
+  "admin",
   "error",
   "favorite",
   "feedback",
@@ -88,6 +91,7 @@ export type IconName = (typeof iconNames)[number];
 /** The glyph component each icon name resolves to. Internal: slot owners resolve through this record; callers only ever pass the name. */
 export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = {
   add: AddIcon,
+  admin: AdminIcon,
   error: ErrorIcon,
   favorite: FavoriteIcon,
   feedback: FeedbackIcon,

@@ -51,6 +51,7 @@ export const ICONS: [string, string | null][] = [
   // AddIcon (two bare lines) and ShareIcon (circles and lines) have
   // no path literal; their data is pinned by dedicated tests below.
   ["AddIcon", null],
+  ["AdminIcon", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"],
   ["BackIcon", "12 19 5 12 12 5"],
   ["CloseIcon", null],
   ["CollapsedIcon", "6 9 12 15 18 9"],
