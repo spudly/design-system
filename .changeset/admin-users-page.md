@@ -1,5 +1,0 @@
----
-"@spudly/ui": patch
----
-
-Add `AdminUsersPage`, the admin user-management page for Eciperay (#1136): you see the Users title, the shared admin section tab navigation when the host supplies `adminNav`, and a searchable, paginated list of user accounts showing each user's email, display name, and Admin/QA role badges. Each row carries an Admin toggle and a QA (internal test) toggle that report changes to the host through `onToggleRole` — while a change is in flight that toggle disables with a spinner beside it, a success toast names the change ("Admin role added to <user>."), and a failure toast reports it with the row left on its last confirmed state; there are no page-level alerts. The signed-in admin's own Admin toggle renders disabled with the reason "You can't remove your own Admin role." All copy is overridable via the `copy` prop with voice defaults, and the page renders loading skeletons and a load-failed state (with retry when the host supplies `onRetry`) consistent with the other admin pages.
