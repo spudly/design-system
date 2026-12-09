@@ -26,36 +26,17 @@ const StyledSheetHandle = styled(Sheet.Handle, {
 const StyledSheetContainer = styled(Sheet.Container, {
   name: "BottomSheetContainer",
 
-  // Layout only — the panel's visible surface lives on
-  // StyledSheetBackground below, not on this container. No
-  // padding here either: the content column below carries
-  // the panel's inset.
+  // Layout only: the panel surface lives on StyledSheetBackground.
 });
 
 const StyledSheetBackground = styled(Sheet.Background, {
   name: "BottomSheetBackground",
 
-  // The sheet's panel surface (#1116): $surface fill, a
-  // border, and the large radius on the corners that meet
-  // the screen edge — carried by Sheet.Background, the
-  // Tamagui v3 part whose job is exactly this surface. A
-  // Background fills its container AND extends one frame
-  // height past the container's bottom edge (its default
-  // bottom-overflow extension; `disableHideBottomOverflow`
-  // stays off). That extension is the Android fix: in
-  // fit mode Tamagui positions the frame against a
-  // screenSize measured from the portal host's layout
-  // height (capped at the native screen height), and on
-  // Android that measured height can rest short of the
-  // physical bottom edge — the frame stopped ~9–10% short
-  // in the Eciperay app, leaving dimmed page content
-  // visible below a surface that ended with the frame.
-  // With the surface on the Background, the panel paint
-  // continues past wherever the frame rests to (and past)
-  // the physical edge, so the sheet reads flush with the
-  // bottom of the screen on every platform; where the
-  // frame already rests flush (iOS, web) the extension
-  // sits off-screen and nothing changes.
+  // The panel surface (#1116). A Background paints past the
+  // frame's bottom edge — on web by the largest viewport
+  // height — so the panel stays flush with the visual bottom
+  // edge when mobile Chrome's URL bar hides on scroll and
+  // the fit-mode frame rests short of it.
   backgroundColor: "$surface",
   borderWidth: 1,
   borderColor: "$borderColor",
@@ -88,9 +69,8 @@ export type BottomSheetProps = {
  * its top edge (#1088); it stays a Sheet.Handle, so the
  * sheet's drag-to-dismiss gesture still binds to it.
  * The panel surface renders on a Sheet.Background inside
- * the container (#1116), whose bottom-overflow extension
- * keeps the panel flush with the screen's bottom edge on
- * Android, where the fit-mode frame can rest short of it.
+ * the container (#1116), whose bottom overflow keeps the
+ * panel flush with the visual bottom edge on mobile web.
  * Controlled via `open` /
  * `onOpenChange`; the host renders its own trigger and flips
  * `open`. The title renders as the panel's level-2 heading.

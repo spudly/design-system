@@ -24,11 +24,11 @@ Open in `Widgets/Overlays & Disclosure/BottomSheet`: Default.
 2. The sheet dismisses by tapping the dimmed overlay or
    swiping the panel down — each returns focus to the trigger.
    There is no Done button.
-2a. Android (#1116): open the sheet in the Android app (or an
-   Android emulator) and confirm the panel surface is flush
-   with the physical bottom edge of the screen — no dimmed
-   page content visible below the panel. Web/Storybook
-   rendering is not evidence for this step.
+2a. Mobile web (#1116): on a phone browser (Chrome), scroll
+   the page down so the URL bar hides, then open the sheet
+   and confirm the panel surface is flush with the bottom
+   edge of the screen — no dimmed page content visible below
+   the panel. Repeat with the URL bar visible.
 3. Keyboard: Tab order inside the sheet follows the children's
    order; Escape dismisses.
 
