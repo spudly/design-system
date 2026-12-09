@@ -540,6 +540,40 @@ void test("the month grid renders one week-row per supplied week with truncated 
   assert.match(stories, /monthView=\{populatedMonthView\}/);
 });
 
+void test("entries carry a resting-state border, distinct from the drop treatments (#1121)", () => {
+  assert.match(
+    code,
+    /borderColor=\{entry\.isDropActive \? "\$primary" : "\$borderColor"\}/,
+    "every full entry must carry the resting border token, switching to primary only when drop-active",
+  );
+  assert.match(
+    code,
+    /borderStyle=\{entry\.isDropTarget && !entry\.isDropActive \? "dashed" : "solid"\}/,
+    "the resting border must be solid, switching to dashed only for a drop target",
+  );
+  assert.match(
+    code,
+    /renderMemberDragHandle\s*\? \{ borderWidth: 1, borderColor: "\$borderColor", p: "s" as const \}/,
+    "a meal member that carries a drag handle must carry the resting border too",
+  );
+});
+
+void test("month entries are real bordered entries with drag handles, not bare titles (#1121)", () => {
+  assert.match(code, /const renderMonthEntry = \(entry: MealPlanDetailPageEntry\) => \{/);
+  assert.match(
+    code,
+    /renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}[\s\S]*?renderMonthEntry/,
+    "month entries must render their drag grip through the host's entry drag-handle render prop",
+  );
+  assert.match(
+    code,
+    /visibleEntries\.map\(\(entry\) => renderMonthEntry\(entry\)\)/,
+    "month cells must render each visible entry through the bordered month-entry rendering",
+  );
+  assert.match(stories, /export const MonthViewDraggable/);
+  assert.match(stories, /renderEntryDragHandle=\{\(_entry, grip\) => <Col>\{grip\}<\/Col>\}/);
+});
+
 void test("the undo snackbar is an optional notice prop rendered through the internal Snackbar (#1016)", () => {
   assert.match(
     code,
@@ -757,6 +791,46 @@ void test("month cells carry the droppable-slot state and route day selection to
     assert.ok(html.includes("ENTRY-DROP:entry-soup"), "the entry wrapper renders");
     assert.ok(html.includes("Monday"), "the wrapped day column still renders");
     assert.ok(html.includes("Tomato Soup"), "the wrapped entry still renders");
+  });
+
+  void test("month entries run the drag-handle and drop-target render props (#1121)", async () => {
+    const { MealPlanDetailPage } = await loadRuntime();
+    const { createElement: h } = (await import("react")) as {
+      createElement: (
+        type: unknown,
+        props: Record<string, unknown> | null,
+        ...children: unknown[]
+      ) => ReactNode;
+    };
+    const handleCalls: string[] = [];
+    const dropCalls: string[] = [];
+    const html = await renderToHtml(
+      <MealPlanDetailPage
+        {...baseProps}
+        monthView={{ label: "October 2026", weeks: [[dayFixture]] }}
+        renderEntryDragHandle={(entry: EntryFixture, grip: ReactNode) => {
+          handleCalls.push(entry.id);
+          return h("span", null, `MONTH-HANDLE:${entry.id}:`, grip as never);
+        }}
+        renderEntryDropTarget={(entry: EntryFixture, children: ReactNode) => {
+          dropCalls.push(entry.id);
+          return h("span", null, `MONTH-DROP:${entry.id}:`, children as never);
+        }}
+      />,
+    );
+    assert.deepEqual(
+      handleCalls,
+      ["entry-dinner", "entry-soup"],
+      "the entry handle callback runs once per month entry, in order",
+    );
+    assert.deepEqual(
+      dropCalls,
+      ["entry-dinner", "entry-soup"],
+      "the entry drop callback runs once per month entry, in order",
+    );
+    assert.ok(html.includes("MONTH-HANDLE:entry-soup"), "the month handle wrapper renders");
+    assert.ok(html.includes("MONTH-DROP:entry-dinner"), "the month drop wrapper renders");
+    assert.ok(html.includes("Tomato Soup"), "the month entry still renders its title");
   });
 
   void test("omitted render props render today's structure — no grip, no wrapper (#965)", async () => {

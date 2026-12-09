@@ -1,0 +1,5 @@
+---
+"@spudly/ui": patch
+---
+
+Meal plan entries now read as draggable (#1121): every meal and recipe entry on `MealPlanDetailPage` — in the flat list, the week grid, and the day view — renders with a solid resting border, so a draggable entry looks like a thing you can pick up before any drag starts, and a meal's member recipes that carry a drag handle are bordered the same way. In the month view, entries are no longer bare titles: each one renders as a bordered entry with its drag handle (through the host's existing `renderEntryDragHandle`) and can be wrapped as a drop target (through `renderEntryDropTarget`), so entries can be dragged between days in the calendar view itself once the host wires its drag behavior. Drop-target entries still show a dashed border and the entry a drag is over still highlights, both distinct from the resting border. You can verify it in the DragAndDrop and MonthViewDraggable stories: every entry is bordered at rest and shows its grip, including in month cells.

@@ -247,6 +247,23 @@ import {
  * render props, rendering is exactly as before — no grip
  * renders by default on this page.
  *
+ * Draggable-entry treatment (#1121): every entry the page
+ * renders in full (flat list, week grid, day view) carries a
+ * resting-state border in the DS border token, card-like, so
+ * a draggable meal or recipe reads as a thing you can pick
+ * up at rest; a meal member that carries a drag handle gets
+ * the same bordered treatment. The drop-target (dashed) and
+ * drop-active (primary over the highlight) treatments stay
+ * visually distinct from that resting border. Month-view
+ * cells render real entries instead of bare titles: each
+ * month entry carries the same resting border, renders its
+ * drag grip through `renderEntryDragHandle` when the host
+ * supplies it, and is wrapped through
+ * `renderEntryDropTarget` when the host supplies it, so
+ * entries can be dragged between days in the calendar view
+ * itself (the host wiring that makes the drag move an entry
+ * lives in the companion eciperay issue).
+ *
  * De-styled for #119: the page renders no layout primitives and
  * sets no styling props. The loading state is the skeleton
  * composition described above, the entry rows are the generic
@@ -669,7 +686,8 @@ type MealPlanDetailPageReadyProps = {
    * host's drag activator. The callback receives the entry
    * and the DS grip element; its result renders above the
    * entry's row in every layout that renders the entry in
-   * full (flat list, week grid, day view). */
+   * full (flat list, week grid, day view) and above the
+   * entry's title in the month grid's cells (#1121). */
   renderEntryDragHandle?: (entry: MealPlanDetailPageEntry, grip: ReactNode) => ReactNode;
   /** Wrap the DS-rendered drag grip for one meal member in
    * the host's drag activator. The callback receives the
@@ -691,7 +709,8 @@ type MealPlanDetailPageReadyProps = {
   /** Wrap one entry's rendered content in the host's
    * droppable activator. The callback receives the entry and
    * its rendered content in every layout that renders the
-   * entry in full (flat list, week grid, day view). The
+   * entry in full (flat list, week grid, day view) and for
+   * each entry in the month grid's cells (#1121). The
    * entry's own `isDropTarget` / `isDropActive`
    * outline/highlight still renders inside the wrapper. */
   renderEntryDropTarget?: (entry: MealPlanDetailPageEntry, children: ReactNode) => ReactNode;
@@ -923,7 +942,12 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) => (
-    <Col key={member.id}>
+    <Col
+      key={member.id}
+      {...(renderMemberDragHandle
+        ? { borderWidth: 1, borderColor: "$borderColor", p: "s" as const }
+        : {})}
+    >
       {renderMemberRow(entry, member)}
       {renderMemberSteppers(entry, member)}
       {renderMemberDelete(entry, member)}
@@ -1029,17 +1053,22 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     ) : null;
 
   const renderEntry = (entry: MealPlanDetailPageEntry) => {
-    // Entry drop highlight (#965): the entry's own
-    // isDropTarget / isDropActive fields render the same
-    // outline/highlight treatment as a day column's fields.
+    // Entry treatment (#1121 + #965): every entry carries a
+    // resting-state border in the DS border token, card-like,
+    // so a draggable entry reads as a thing you can pick up
+    // at rest — not only while a drag is over it. The entry's
+    // own isDropTarget / isDropActive fields stay visually
+    // distinct from that resting border: a drop target
+    // switches the border to dashed, and the active target
+    // switches it to the primary token over the highlight.
     const content = (
     <Col
       key={entry.id}
-      {...(entry.isDropActive
-        ? { backgroundColor: "$primarySubtle", borderWidth: 1, borderColor: "$primary" }
-        : entry.isDropTarget
-          ? { borderWidth: 1, borderColor: "$borderColor", borderStyle: "dashed" }
-          : {})}
+      p="s"
+      borderWidth={1}
+      borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
+      borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
+      {...(entry.isDropActive ? { backgroundColor: "$primarySubtle" } : {})}
     >
       {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
       {renderEntryRow(entry)}
@@ -1179,27 +1208,58 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   const focusDays = weekDays ?? monthDays;
 
   // One month cell's rendering (#954): the week column's
-  // treatment at overview density — the day's entry TITLES
-  // only (no steppers, members, or totals; the day view owns
-  // those), truncated at the same DS-fixed limit as the week
-  // grid with the column's "+N more" line for the rest — and
-  // each title itself truncates to a single line inside its
-  // cell (#1119), so a long title can neither widen the cell
-  // nor overflow it — and
+  // treatment at overview density — the day's entries as
+  // bordered title entries (no steppers, members, or totals;
+  // the day view owns those), truncated at the same DS-fixed
+  // limit as the week grid with the column's "+N more" line
+  // for the rest — and each title itself truncates to a
+  // single line inside its entry (#1119), so a long title can
+  // neither widen the cell nor overflow it — and
   // the same droppable-slot state passthrough as week columns
   // so tranche-4 drag-and-drop works against month cells.
   // Selecting the day routes through the focused-day handler
   // (the host's when supplied, else the internal day) and
   // lands in the existing day view.
+  // One month entry (#1121): a real bordered entry, not a
+  // bare title — the same resting-state border as a full
+  // entry (dashed when it is a drop target, primary over the
+  // highlight when a drag is over it), the DS drag grip
+  // through the host's `renderEntryDragHandle` when supplied,
+  // and the host's droppable wrapper through
+  // `renderEntryDropTarget` when supplied, so an entry can
+  // be dragged between days in the calendar view itself.
+  // The title still truncates to a single line inside its
+  // entry, so a long title can neither widen the entry nor
+  // its cell (#1119).
+  const renderMonthEntry = (entry: MealPlanDetailPageEntry) => {
+    const content = (
+      <Col
+        key={entry.id}
+        minWidth={0}
+        p="xs"
+        borderWidth={1}
+        borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
+        borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
+        {...(entry.isDropActive ? { backgroundColor: "$primarySubtle" } : {})}
+      >
+        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+        <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
+          {entry.title}
+          {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
+        </Text>
+      </Col>
+    );
+    return renderEntryDropTarget ? (
+      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
+    ) : (
+      content
+    );
+  };
+
   const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
     visibleEntries.length > 0 ? (
-      <Col minWidth={0}>
-        {visibleEntries.map((entry) => (
-          <Text key={entry.id} variant="hint" numberOfLines={1} ellipsizeMode="tail">
-            {entry.title}
-            {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
-          </Text>
-        ))}
+      <Col minWidth={0} gap="xs">
+        {visibleEntries.map((entry) => renderMonthEntry(entry))}
       </Col>
     ) : (
       <Text variant="hint">No entries</Text>
