@@ -112,7 +112,7 @@ export const EditingProvenance: Story = {
   ),
 };
 
-/** Every handler reports failure; the generate-image failure is seeded so the alert renders from the first frame. */
+/** Every handler reports failure; the generate-image failure is seeded so the failure toast renders from the first frame, with no error alert at the top of the page. */
 export const FailingActions: Story = {
   render: () => (
     <AdminDataQualityPage
@@ -129,7 +129,7 @@ export const FailingActions: Story = {
   ),
 };
 
-/** A generate-image operation in flight on the first row: its button reads "Generating…", is disabled, and the row's other actions are disabled too (#1112). */
+/** A generate-image operation in flight on the first row: its button is disabled and shows a spinner in its icon slot, left of the unchanged "Generate image" label; every other action is unaffected (#1118). */
 export const InFlight: Story = {
   render: () => (
     <AdminDataQualityPage
@@ -142,14 +142,14 @@ export const InFlight: Story = {
   ),
 };
 
-/** A completed operation: the dismissible success alert naming it renders from the first frame (#1112). */
+/** A completed operation: the in-page toast naming it renders from the first frame, with no success alert at the top of the page (#1118). */
 export const Succeeded: Story = {
   render: () => (
     <AdminDataQualityPage
       footer={eciperayFooterFixture}
       adminNav={adminDataQualityNavFixture}
       rows={sampleRows}
-      initialSucceededOperation="generateImage"
+      initialToastOperation="generateImage"
       {...noopHandlers}
     />
   ),

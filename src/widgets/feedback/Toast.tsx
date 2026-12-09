@@ -43,7 +43,32 @@ export type ToastProps = ColProps & {
   title?: string;
   /** The toast's body content under the title — the detail of what happened. */
   description?: ReactNode;
+  /**
+   * Anchors the toast to the viewport bottom (#1118): fixed on
+   * web, absolute on native, inset one spacing step from the
+   * left, right, and bottom edges (the Snackbar placement).
+   * The insets ride the `style` channel inside this widget —
+   * the layout primitives omit the position-inset props, and
+   * pages must not set the inline `style` prop themselves.
+   */
+  anchored?: boolean;
 };
+
+/** The placement props for an anchored toast; empty otherwise. */
+function anchoredToastProps(anchored: boolean): Partial<ColProps> {
+  if (!anchored) return {};
+  return {
+    position: { default: "absolute", web: "fixed" },
+    zIndex: 10,
+    style: [
+      {
+        left: tokens.spacing[4],
+        right: tokens.spacing[4],
+        bottom: tokens.spacing[4],
+      },
+    ],
+  };
+}
 
 /**
  * Toast notification card in design-system tokens. This same card is what
@@ -53,9 +78,9 @@ export type ToastProps = ColProps & {
  * via `politeLiveRegionProps` (`status` is not a valid React Native
  * `accessibilityRole` and crashes Android — spudly/eciperay#156).
  */
-export function Toast({ title, description, ...rest }: ToastProps) {
+export function Toast({ title, description, anchored = false, ...rest }: ToastProps) {
   return (
-    <ToastCard {...politeLiveRegionProps} {...rest}>
+    <ToastCard {...politeLiveRegionProps} {...rest} {...anchoredToastProps(anchored)}>
       {title ? (
         <Text
           style={{

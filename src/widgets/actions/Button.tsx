@@ -9,6 +9,7 @@ import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { useLoadingScope } from "../../contexts/LoadingScope.js";
 import { SkeletonBone } from "../feedback/SkeletonClock.js";
+import { Spinner } from "../feedback/Spinner.js";
 import { LINE_BOXES } from "../feedback/TextSkeleton.js";
 import { useVariantGlyphInk } from "../useVariantGlyphInk.js";
 
@@ -276,6 +277,15 @@ type ButtonOwnProps = Omit<
    * text, or `accessibilityLabel` when icon-only).
    */
   icon?: IconName;
+  /**
+   * The loading state (#1118): while true, the button is disabled
+   * and a `Spinner` renders in the icon slot — to the left of the
+   * label, at the size's standard glyph size — replacing any icon.
+   * The label stays unchanged, so the button keeps its geometry
+   * and its accessible name while the operation is in flight.
+   * Button owns the spinner's styling, like the icon slot's.
+   */
+  loading?: boolean;
 };
 
 /** The button form's label/icon shapes (activation by callback). */
@@ -384,6 +394,7 @@ type ButtonRenderProps = ButtonOwnProps & {
    * ButtonProps — see ButtonInternal below. */
   internalInk?: string;
   icon?: IconName;
+  loading?: boolean;
   children?: ReactNode;
   accessibilityLabel?: string;
   selected?: boolean;
@@ -536,6 +547,11 @@ function buttonFrameTreatment({
  * retired chip components (#119 dedupe — chips are removed from
  * the design system entirely; a selectable pill is a button).
  *
+ * Loading state (#1118): pass `loading` and the button disables
+ * itself and renders a Spinner in the icon slot, to the left of
+ * the unchanged label (replacing any icon) while the caller's
+ * operation is in flight.
+ *
  * Icon slot: pass an icon NAME as `icon` (#438 Part 4) and the glyph renders to
  * the left of the label, in the variant's label color; pass no label
  * and the button is icon-only — a square target (44/48/56px) that
@@ -578,6 +594,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     grow = false,
     selected,
     icon,
+    loading = false,
     children,
     tone,
     internalInk,
@@ -618,7 +635,12 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   // A skeleton button never activates: it renders disabled (which
   // also withholds the link form's href below) and drops its
   // press handler at the render sites.
-  const effectiveDisabled = disabled || scopedLoading;
+  const effectiveDisabled = disabled || scopedLoading || loading;
+  // The loading spinner (#1118) occupies the icon slot: it renders
+  // where a glyph would, at the glyph's size, and replaces any icon
+  // while the operation is in flight. Inside a LoadingScope the
+  // skeleton treatment wins (the button skeletonizes as a whole).
+  const showSpinner = loading && !scopedLoading;
   // The ghost exception (Stephen on #551): a ghost button — the
   // `ghost` prop, or the deprecated `ghost` variant spelling —
   // has no background or border, so a filled rectangle would
@@ -689,6 +711,27 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     dangerToneApplies,
   );
   const glyphInk = scopedLoading ? skeletonFill : variantGlyphInk;
+  // The loading spinner's ink (#1118): Tamagui's Spinner resolves
+  // its color as a THEME KEY (see Spinner.tsx), so the spinner
+  // takes a key name, never the label color's concrete value —
+  // the on-primary key on filled variants, the text key on the
+  // light secondary frame, and the variant's own role key under
+  // the ghost treatment.
+  const spinnerColor = selected
+    ? "onPrimary"
+    : dangerToneApplies
+      ? "danger"
+      : ghostInkApplies
+        ? variant === "secondary"
+          ? "color"
+          : variant === "danger"
+            ? "danger"
+            : variant === "accent"
+              ? "accent"
+              : "primary"
+        : variant === "secondary"
+          ? "color"
+          : "onPrimary";
   const isLink = href !== undefined;
   const a11yProps = platformAccessibilityProps({
     accessible,
@@ -705,7 +748,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     accessibilityLabelledBy,
     accessibilityLiveRegion,
     accessibilityRole: accessibilityRole ?? (isLink ? "link" : "button"),
-    accessibilityState: { disabled, ...accessibilityState },
+    accessibilityState: { disabled: effectiveDisabled, ...accessibilityState },
     accessibilityValue,
   });
   if (isLink) {
@@ -825,7 +868,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
   // number, an element — is a real label. With an icon and no
   // renderable label, the button is icon-only.
   const hasLabel = Children.toArray(children).some((child) => child !== "");
-  const iconOnly = IconGlyph !== undefined && !hasLabel;
+  const iconOnly = (IconGlyph !== undefined || showSpinner) && !hasLabel;
   const glyphSize = glyphSizes[size as keyof typeof glyphSizes];
   const iconOnlyBox = iconOnlyBoxes[size as keyof typeof iconOnlyBoxes];
   return (
@@ -873,7 +916,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
       // (flexShrink 0, so a tight row cannot compress the target).
       // Instance props on Button's own styled frame, not caller
       // styling; a caller-passed value in `rest` still wins.
-      {...(IconGlyph ? { gap: tokens.spacing[2] } : null)}
+      {...(IconGlyph || showSpinner ? { gap: tokens.spacing[2] } : null)}
       {...(iconOnly
         ? {
             width: iconOnlyBox,
@@ -897,7 +940,11 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
         : null)}
       {...rest}
     >
-      {IconGlyph ? <IconGlyph size={glyphSize} color={glyphInk} /> : null}
+      {showSpinner ? (
+        <Spinner size="small" label="Loading" color={spinnerColor} />
+      ) : IconGlyph ? (
+        <IconGlyph size={glyphSize} color={glyphInk} />
+      ) : null}
       {/* The ghost skeleton swaps the label for its text bone;
           every other form renders the label after the glyph. The
           label must stay a DIRECT child of the frame: Tamagui

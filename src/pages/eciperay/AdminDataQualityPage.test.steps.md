@@ -26,14 +26,18 @@ Open in `Pages/Eciperay/AdminDataQualityPage`: WithRows, EditingProvenance, Fail
    field and Save stays disabled until a valid http(s) URL is
    entered; "Imported from a cookbook photo" reveals a
    free-text Cookbook field.
-3. FailingActions: the "Couldn't generate the image" error
-   alert is showing from the first frame (seeded); dismissing
-   it and pressing another action shows the alert naming that
-   failed operation.
-4. InFlight: the first row's Generate image button reads
-   "Generating…", is disabled, and the row's other actions are
-   disabled too. Succeeded: the dismissible "Image generated."
-   success alert is showing from the first frame (seeded).
+3. FailingActions: the "Couldn't generate the image" failure
+   toast is showing from the first frame (seeded), anchored at
+   the bottom of the viewport, and there is no error alert at
+   the top of the page; pressing another action shows the
+   toast naming that failed operation, and the row's warnings
+   and data are unchanged.
+4. InFlight: the first row's Generate image button is
+   disabled and shows a spinner in its icon slot, left of the
+   unchanged "Generate image" label; the row's other actions
+   stay enabled. Succeeded: the in-page "Image generated."
+   toast is showing from the first frame (seeded), and there
+   is no success alert at the top of the page.
 5. Loading shows skeleton rows and no real recipe names;
    Empty shows the "No recipes need attention." state.
 

@@ -39,13 +39,22 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(page, /onRunLinking: \(recipeId: string\) => AdminDataQualityOperationResult;/);
     assert.match(page, /onReword: \(recipeId: string\) => AdminDataQualityOperationResult;/);
     assert.match(page, /onMakePublic: \(recipeId: string\) => AdminDataQualityOperationResult;/);
-    assert.match(page, /setSucceededOperation\(operation\);/);
-    assert.match(page, /severity="error"/);
+    assert.match(page, /setToastOperation\(operation\);/);
+    assert.match(page, /setFailedOperation\(operation\);/);
+  });
+
+  void test("a failed operation shows an in-page toast, not a page-level error alert (#1118 review)", () => {
+    assert.match(page, /title=\{failureMessages\[failedOperation\]\}/);
+    assert.match(page, /<Toast title=\{failureMessages\[failedOperation\]\} anchored \/>/);
+    assert.doesNotMatch(page, /<Alert/);
+    assert.doesNotMatch(page, /severity="error"/);
+    assert.match(stories, /export const FailingActions/);
+    assert.match(stories, /initialFailedOperation="generateImage"/);
   });
 
   void test("reword is private-only and make-public requires provenance (#831 answers)", () => {
     assert.match(page, /row\.visibility === "private" \? \(/);
-    assert.match(page, /disabled=\{row\.provenance === null \|\| isRowPending\(row\)\}/);
+    assert.match(page, /disabled=\{row\.provenance === null\}/);
     assert.match(page, /Set provenance first/);
   });
 
@@ -54,7 +63,7 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(page, /"unknown"/);
     assert.match(page, /"import_url"/);
     assert.match(page, /parsed\.protocol === "http:" \|\| parsed\.protocol === "https:"/);
-    assert.match(page, /disabled=\{urlDetailInvalid \|\| isRowPending\(row\)\}/);
+    assert.match(page, /disabled=\{urlDetailInvalid\}/);
   });
 
   void test("editorial warnings render as host-supplied editor deep links", () => {
@@ -62,26 +71,30 @@ void describe("adminDataQualityPageContract", () => {
     assert.match(page, /<TextLink key=\{warningLabel\(warning\)\} href=\{warning\.editorHref\}>/);
   });
 
-  void test("row actions show per-row in-flight state and disable the row (#1112)", () => {
+  void test("a row action in flight disables exactly its button, with a spinner in its icon slot (#1118)", () => {
     assert.match(page, /pendingOperation/);
     assert.match(page, /setPendingOperation\(\{ recipeId, operation \}\);/);
-    assert.match(page, /isRowPending/);
-    assert.match(page, /disabled=\{isRowPending\(row\)\}/);
-    assert.match(page, /"Generating…"/);
-    assert.match(page, /"Linking…"/);
-    assert.match(page, /inFlightLabels\.generateImage/);
-    assert.match(page, /inFlightLabels\.runLinking/);
+    assert.match(page, /isOperationPending/);
+    assert.match(page, /loading=\{isOperationPending\(row, "generateImage"\)\}/);
+    assert.match(page, /loading=\{isOperationPending\(row, "runLinking"\)\}/);
+    assert.match(page, /loading=\{isOperationPending\(row, "setProvenance"\)\}/);
+    assert.match(page, /loading=\{isOperationPending\(row, "reword"\)\}/);
+    assert.match(page, /loading=\{isOperationPending\(row, "makePublic"\)\}/);
+    assert.doesNotMatch(page, /inFlightLabels/);
+    assert.doesNotMatch(page, /isRowPending/);
     assert.match(stories, /export const InFlight/);
     assert.match(stories, /initialPendingOperation=\{\{ recipeId: "recipe-1", operation: "generateImage" \}\}/);
   });
 
-  void test("a successful operation shows a dismissible success alert (#1112)", () => {
-    assert.match(page, /succeededOperation/);
-    assert.match(page, /severity="success"/);
-    assert.match(page, /successMessages\[succeededOperation\]/);
-    assert.match(page, /setSucceededOperation\(null\);/);
+  void test("a successful operation shows an in-page toast, not a success alert (#1118)", () => {
+    assert.match(page, /toastOperation/);
+    assert.match(page, /<Toast/);
+    assert.match(page, /title=\{successMessages\[toastOperation\]\}/);
+    assert.match(page, /setToastOperation\(null\);/);
+    assert.doesNotMatch(page, /succeededOperation/);
+    assert.doesNotMatch(page, /severity="success"/);
     assert.match(stories, /export const Succeeded/);
-    assert.match(stories, /initialSucceededOperation="generateImage"/);
+    assert.match(stories, /initialToastOperation="generateImage"/);
   });
 
   void test("filter/group, skeleton, and empty states are present", () => {
