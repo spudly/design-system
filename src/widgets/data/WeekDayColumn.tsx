@@ -1,3 +1,4 @@
+import { Children } from "react";
 import type { ReactNode } from "react";
 
 import { Row } from "../layout/Row.js";
@@ -26,10 +27,26 @@ export type WeekDayColumnsProps = {
  * breakpoint instead. Call sites pass only the columns: the gap
  * and grid treatment live here, and the component accepts no
  * styling props — it owns its treatment completely (#119).
+ *
+ * The equal shares are enforced as a CSS grid on web (#1119):
+ * the row renders `repeat(<column count>, minmax(0, 1fr))`
+ * tracks, so the tracks are fixed by the container and no day's
+ * content — and no host drop-target wrapper standing in for a
+ * column as the row's direct child — can widen its column or
+ * shift its neighbours. On native there is no CSS grid, so the
+ * row stays the flex row it has always been and the columns'
+ * own flex contract (grow/shrink, zero basis, no width floor)
+ * carries the equal shares there.
  */
 export function WeekDayColumns({ children }: WeekDayColumnsProps) {
+  const columnCount = Math.max(Children.count(children), 1);
   return (
-    <Row gap="m" top>
+    <Row
+      gap="m"
+      top
+      display={{ web: "grid" }}
+      gridTemplateColumns={{ web: `repeat(${columnCount}, minmax(0, 1fr))` }}
+    >
       {children}
     </Row>
   );
@@ -87,6 +104,15 @@ export type WeekDayColumnProps = {
  * and the droppable-slot outline/highlight are the column's own
  * treatments; call sites pass only content and state — no
  * styling props, by design (#119).
+ *
+ * Every column carries a resting-state cell treatment (#1119):
+ * a solid 1px border in the DS border token with small uniform
+ * padding, so the week and month grids read as calendars — each
+ * day delineated — instead of loose columns of text. The
+ * droppable-slot states stay visually distinct from that resting
+ * border: a drop target switches the border to dashed, and the
+ * active target switches it to the primary token over the
+ * highlighted background.
  */
 export function WeekDayColumn({
   label,
@@ -104,11 +130,11 @@ export function WeekDayColumn({
       shrink
       flexBasis={0}
       minWidth={0}
-      {...(isDropActive
-        ? { backgroundColor: "$primarySubtle", borderWidth: 1, borderColor: "$primary" }
-        : isDropTarget
-          ? { borderWidth: 1, borderColor: "$borderColor", borderStyle: "dashed" }
-          : {})}
+      p="s"
+      borderWidth={1}
+      borderColor={isDropActive ? "$primary" : "$borderColor"}
+      borderStyle={isDropTarget && !isDropActive ? "dashed" : "solid"}
+      {...(isDropActive ? { backgroundColor: "$primarySubtle" } : {})}
     >
       <Text variant="subheading">{label}</Text>
       {dateLabel ? <Text variant="hint">{dateLabel}</Text> : null}

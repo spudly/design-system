@@ -86,6 +86,12 @@ import { Thumbnail } from "../../widgets/data/Thumbnail.js";
  * warning's `editorHref`; without one the warning renders as
  * plain text — the page never invents a destination.
  *
+ * Row headers (#1127): the title, owner email, and provenance
+ * lines each truncate to one line with an ellipsis, and the
+ * header text column can shrink (min-width 0) — a long
+ * imported-URL provenance must never overflow the card or
+ * push the title below the thumbnail.
+ *
  * Admin section navigation (#1018): when the host supplies
  * `adminNav`, the page renders the shared AdminSectionNav
  * under its title — the admin sections (Tags, Data Quality)
@@ -392,10 +398,10 @@ export function AdminDataQualityPage({
         {row.imageUrl ? (
           <Thumbnail variant="row" src={row.imageUrl} accessibilityLabel={row.title} />
         ) : null}
-        <Col gap="xs">
-          <Text variant="strong">{row.title}</Text>
-          <Text variant="hint">{row.ownerEmail}</Text>
-          <Text variant="hint">
+        <Col gap="xs" grow shrink flexBasis={0} minWidth={0}>
+          <Text variant="strong" numberOfLines={1} ellipsizeMode="tail">{row.title}</Text>
+          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">{row.ownerEmail}</Text>
+          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
             {row.visibility}
             {" · "}
             {row.provenance

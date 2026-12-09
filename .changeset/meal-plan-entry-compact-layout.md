@@ -1,0 +1,5 @@
+---
+"@spudly/ui": patch
+---
+
+Meal plan entries on `MealPlanDetailPage` now render as one compact unit (#1122). The editing controls compose horizontally instead of stacking down a narrow column: the quantity stepper (recipes only) sits in its inline layout with a short "Qty" label and full accessible names, and an entry's Add recipe and Delete actions share one row. Servings are treated exactly as on the recipe details page (Stephen's review, 2026-12-09): they render as a pressable pill ("4 cook · 4 eat") that opens a bottom sheet holding the "Servings to cook" and "Servings to eat" fields — for a standalone recipe entry and for a meal's member recipes alike — and servings never appear as plain subtitle text, so each number is stated once, on the pill and in its sheet. The drag handle keeps sitting beside the entry's title on the same row, inside the entry's resting border. You can verify it in the DayView and new EditableFlatList stories: a meal entry with two member recipes reads as one bordered unit whose members each carry the servings pill, with no duplicated servings line.
