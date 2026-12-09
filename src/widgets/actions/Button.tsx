@@ -941,7 +941,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
       {...rest}
     >
       {showSpinner ? (
-        <Spinner size={glyphSize} label="Loading" color={spinnerColor} />
+        <Spinner size="small" label="Loading" color={spinnerColor} />
       ) : IconGlyph ? (
         <IconGlyph size={glyphSize} color={glyphInk} />
       ) : null}
