@@ -13,7 +13,7 @@ release's changed components. The full index lives in
 
 ## AdminDataQualityPage
 
-Open in `Pages/Eciperay/AdminDataQualityPage`: WithRows, EditingProvenance, FailingActions, Loading, Empty.
+Open in `Pages/Eciperay/AdminDataQualityPage`: WithRows, EditingProvenance, FailingActions, InFlight, Succeeded, Loading, Empty.
 
 1. WithRows: rows are grouped under issue-kind headings; the
    private row with no provenance shows Generate image and
@@ -30,7 +30,11 @@ Open in `Pages/Eciperay/AdminDataQualityPage`: WithRows, EditingProvenance, Fail
    alert is showing from the first frame (seeded); dismissing
    it and pressing another action shows the alert naming that
    failed operation.
-4. Loading shows skeleton rows and no real recipe names;
+4. InFlight: the first row's Generate image button reads
+   "Generating…", is disabled, and the row's other actions are
+   disabled too. Succeeded: the dismissible "Image generated."
+   success alert is showing from the first frame (seeded).
+5. Loading shows skeleton rows and no real recipe names;
    Empty shows the "No recipes need attention." state.
 
 **Run when:** `src/pages/eciperay/AdminDataQualityPage.tsx`, its stories, or a changeset

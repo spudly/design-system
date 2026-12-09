@@ -203,6 +203,7 @@ export {
   type AdminDataQualityIssueKind,
   type AdminDataQualityOperationResult,
   type AdminDataQualityPageProps,
+  type AdminDataQualityPendingOperation,
   type AdminDataQualityProvenance,
   type AdminDataQualityProvenanceSource,
   type AdminDataQualityRow,
