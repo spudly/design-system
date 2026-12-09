@@ -735,6 +735,93 @@ void test("the picker widgets stay internal — no package-root export (#1062)",
   );
 });
 
+void test("entry steppers are compact: inline layout, short visible labels, full accessible names (#1122)", () => {
+  assert.match(code, /layout="inline"/, "the entry/member steppers must use the inline layout");
+  assert.match(code, /label="Qty"/, "the quantity stepper's visible label must be the short form");
+  assert.match(code, /label="Cook"/, "the cook stepper's visible label must be the short form");
+  assert.match(code, /label="Eat"/, "the eat stepper's visible label must be the short form");
+  assert.match(
+    code,
+    /decreaseAccessibilityLabel=\{`Decrease Servings to cook · \$\{entry\.title\}`\}/,
+    "the cook stepper's buttons must keep the full accessible names",
+  );
+  assert.match(
+    code,
+    /increaseAccessibilityLabel=\{`Increase Servings to eat · \$\{member\.title\}`\}/,
+    "the member eat stepper's buttons must keep the full accessible names",
+  );
+  assert.match(
+    code,
+    /<Row wrap gap="m">/,
+    "an entry's steppers must share one wrapping row (cook/eat side by side where width allows)",
+  );
+});
+
+void test("servings are stated once: subtitles drop their servings segments when steppers render (#1122)", () => {
+  assert.match(code, /function subtitleWithoutServings/);
+  assert.match(code, /segment\.startsWith\("Servings to cook:"\)/);
+  assert.match(code, /segment\.startsWith\("Servings to eat:"\)/);
+  assert.match(code, /subtitleWithoutServings\(entry\.subtitle\)/);
+  assert.match(code, /subtitleWithoutServings\(member\.subtitle\)/);
+  assert.match(stories, /export const EditableFlatList/);
+});
+
+void test("editable entries render compact steppers with no duplicated servings text (#1122)", async () => {
+  const { MealPlanDetailPage } = await loadRuntime();
+  const editableMeal = {
+    ...mealEntry,
+    quantity: 1,
+    members: [
+      {
+        id: "recipe:recipe-roast",
+        targetId: "recipe-roast",
+        href: "/recipes/recipe-roast",
+        title: "Herb Roast Chicken",
+        subtitle: "Servings to cook: 4 · Servings to eat: 4",
+        servingsToCook: 4,
+        servingsToEat: 4,
+      },
+    ],
+  };
+  const editableRecipe = {
+    ...recipeEntry,
+    quantity: 1,
+    subtitle: "Qty 1 · Servings to cook: 4 · Servings to eat: 4",
+    servingsToCook: 4,
+    servingsToEat: 4,
+  };
+  const html = await renderToHtml(
+    <MealPlanDetailPage
+      {...baseProps}
+      entries={[editableMeal, editableRecipe]}
+      onEntryQuantityChange={() => "qty"}
+      onEntryServingsChange={() => "servings"}
+      onMemberServingsChange={() => "member-servings"}
+    />,
+  );
+  assert.ok(
+    !html.includes("Servings to cook: 4"),
+    "the subtitle must not spell out the cook servings the stepper already shows",
+  );
+  assert.ok(
+    !html.includes("Servings to eat: 4"),
+    "the subtitle must not spell out the eat servings the stepper already shows",
+  );
+  assert.ok(html.includes("Qty 1"), "the recipe subtitle keeps its non-servings segments");
+  assert.ok(
+    html.includes('aria-label="Decrease Servings to cook · Herb Roast Chicken"'),
+    "the member cook stepper keeps its full accessible name",
+  );
+  assert.ok(
+    html.includes('aria-label="Increase Servings to eat · Tomato Soup"'),
+    "the entry eat stepper keeps its full accessible name",
+  );
+  assert.ok(
+    html.includes('aria-label="Decrease Quantity · Tomato Soup"'),
+    "the quantity stepper keeps its full accessible name",
+  );
+});
+
 void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
   assert.match(
     stories,

@@ -1,0 +1,5 @@
+---
+"@spudly/ui": patch
+---
+
+Meal plan entries on `MealPlanDetailPage` now render as one compact unit (#1122). My entries' editing controls compose horizontally instead of stacking down a narrow column: the quantity, cook, and eat steppers share one wrapping row — cook and eat side by side where the width allows — each stepper in its inline layout with a short visible label (Qty / Cook / Eat) while its buttons keep their full accessible names, and an entry's Add recipe and Delete actions share one row. Servings are no longer stated twice: when the servings steppers render for an entry or a meal member, the servings segments come out of its subtitle, so each number appears once, as the stepper's value with its control. The drag handle keeps sitting beside the entry's title on the same row, inside the entry's resting border. You can verify it in the DayView and new EditableFlatList stories: a meal entry with two member recipes reads as one bordered unit whose members show compact Cook/Eat stepper rows, with no duplicated servings line.
