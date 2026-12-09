@@ -218,6 +218,16 @@ export {
   type AdminPageProps,
   type AdminPageSection,
 } from "./eciperay/AdminPage.js";
+export {
+  AdminUsersPage,
+  adminUsersPageCopyDefaults,
+  type AdminUsersOperationResult,
+  type AdminUsersPageCopy,
+  type AdminUsersPageProps,
+  type AdminUsersPendingToggle,
+  type AdminUsersRole,
+  type AdminUsersUser,
+} from "./eciperay/AdminUsersPage.js";
 export { FeedbackPage, type FeedbackPageProps } from "./eciperay/FeedbackPage.js";
 export {
   AddRecipeMenuPage,
