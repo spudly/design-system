@@ -25,14 +25,13 @@
  * 3. HomePage is the pinned exception that proves the sweep is
  *    title-only: its page title was already `heading`, and its
  *    section title correctly stays `subheading` (level 2).
- * 4. Composition: MealsHubPage renders MealPlansPage inside its
- *    plans tab, under the hub's own title — the one page-in-page
- *    composition in the DS. MealPlansPage therefore takes a
- *    `titleLevel` prop: standalone it defaults to level 1, and
- *    MealsHubPage passes 2 for the nested render, so each hub tab
- *    still exposes exactly one level-1 heading. The SSR tests below
- *    count rendered headings per tab (a source-level count cannot
- *    see the nested heading).
+ * 4. Composition: MealsHubPage's plans tab renders the plan
+ *    list (the former MealPlansPage, inlined at its #1145
+ *    removal) under the hub's own title — the plans list's
+ *    "Meal plans" heading renders at level 2, so each hub tab
+ *    still exposes exactly one level-1 heading. The SSR tests
+ *    below count rendered headings per tab (a source-level
+ *    count cannot see the nested heading).
  * 5. Section headings sit UNDER the page title (#317): the
  *    shared SectionHeading component states its heading level
  *    explicitly — the header role at level 2 on its subheading
@@ -69,7 +68,7 @@ import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
-const TITLE_VARIANT_PAGES = ["MealDetailPage", "MealsHubPage", "ShoppingListPage", "TagsPage"];
+const TITLE_VARIANT_PAGES = ["MealDetailPage", "ShoppingListPage", "TagsPage"];
 function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
 }
@@ -153,23 +152,27 @@ void test("HomePage stays the exception: heading title, subheading section title
     "HomePage's section title must stay subheading (a genuine level-2 usage)",
   );
 });
-void test("the MealsHub composition demotes the nested MealPlansPage title (#263)", () => {
-  const plansCode = readCode("src/pages/eciperay/MealPlansPage.tsx");
-  assert.match(
-    plansCode,
-    /titleLevel\?:\s*1 \| 2/,
-    "MealPlansPage must accept an optional titleLevel prop",
-  );
-  assert.match(
-    plansCode,
-    /<Text variant="heading" aria-level=\{titleLevel\}>/,
-    "MealPlansPage's title must forward titleLevel as the heading level",
-  );
+void test("MealsHubPage's title takes the title variant and its plans heading sits at level 2 (#263, #1145)", () => {
   const hubCode = readCode("src/pages/eciperay/MealsHubPage.tsx");
+  assert.equal(
+    countOccurrences(hubCode, 'variant="title"'),
+    1,
+    "MealsHubPage must render exactly one title-variant Text (its title)",
+  );
+  assert.equal(
+    countOccurrences(hubCode, 'variant="subheading"'),
+    0,
+    "MealsHubPage must not keep a subheading usage",
+  );
+  // The plans list lives in MealsHubPlansSection (#1145: split
+  // out of MealsHubPage for the max-lines limit at the
+  // MealPlansPage removal), so its heading is read from that
+  // module — the composed screen's heading structure is unchanged.
+  const sectionCode = readCode("src/pages/eciperay/MealsHubPlansSection.tsx");
   assert.match(
-    hubCode,
-    /<MealPlansPage[\s\S]*?titleLevel=\{2\}/,
-    "MealsHubPage must render its nested MealPlansPage with titleLevel 2",
+    sectionCode,
+    /<Text variant="heading" aria-level=\{2\}>/,
+    "the inlined plans list's title must render at heading level 2 under the hub title",
   );
 });
 
@@ -177,7 +180,6 @@ void test("the MealsHub composition demotes the nested MealPlansPage title (#263
 // tests above still run and report when the build output is missing
 // or broken, instead of the whole file failing at import time.
 type Runtime = TypedSsrRuntime<{
-  MealPlansPage: import("react").ComponentType<Record<string, unknown>>;
   MealsHubPage: import("react").ComponentType<Record<string, unknown>>;
 }>;
 
@@ -186,12 +188,8 @@ function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     // The pages barrel is not Node-importable (some pages import
-    // react-native), so the two pages under test are loaded from
-    // their own modules — both are plain component compositions.
-    const plansModule = (await import("../dist/pages/eciperay/MealPlansPage.js")) as Record<
-      string,
-      unknown
-    >;
+    // react-native), so the page under test is loaded from its
+    // own module — a plain component composition.
     const hubModule = (await import("../dist/pages/eciperay/MealsHubPage.js")) as Record<
       string,
       unknown
@@ -202,7 +200,6 @@ function loadRuntime(): Promise<Runtime> {
       TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      MealPlansPage: plansModule.MealPlansPage as Runtime["MealPlansPage"],
       MealsHubPage: hubModule.MealsHubPage as Runtime["MealsHubPage"],
     };
   })();
@@ -267,20 +264,6 @@ void test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)
       level: 2,
       text: "Meal plans",
     },
-    "the nested MealPlansPage title must render at level 2 in the plans tab",
-  );
-});
-void test("SSR: standalone MealPlansPage keeps its title at level 1 (#263)", async () => {
-  const { MealPlansPage } = await loadRuntime();
-  const html = await renderToHtml(
-    <MealPlansPage plans={[hubPlan]} loading={false} onPlanPress={noop} onCreatePlan={noop} />,
-  );
-  assert.deepEqual(
-    renderedHeadings(html).find((h) => h.text === "Meal plans"),
-    {
-      level: 1,
-      text: "Meal plans",
-    },
-    "the standalone MealPlansPage title must render at level 1",
+    "the plans list title must render at level 2 in the plans tab",
   );
 });

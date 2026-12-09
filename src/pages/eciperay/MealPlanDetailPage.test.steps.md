@@ -6,7 +6,7 @@ run_when:
   - "the pages whose rows compose in a plain Col (MealPlanDetailPage, MealDetailPage), or a changeset naming the row list composition."
   - "src/widgets/DetailRow.tsx, its stories, MealPlanDetailPage (the nutrition-goal rows), or a changeset naming DetailRow."
   - "src/widgets/ListRow.tsx, its stories, MealPlanDetailPage's entries, or a changeset naming ListRow."
-  - "src/pages/eciperay/MealPlansPage.tsx, src/pages/eciperay/MealPlanDetailPage.tsx, their stories, or a changeset naming either page."
+  - "src/pages/eciperay/MealPlanDetailPage.tsx, its stories, or a changeset naming MealPlanDetailPage."
 ---
 
 # MealPlanDetailPage — manual test steps
@@ -119,37 +119,28 @@ Open in `Widgets/ListItem`: Prefixed, Plain, Disabled.
 **Run when:** `src/widgets/data/ListItem.tsx`, its stories,
 MealPlanDetailPage's entries, or a changeset naming ListItem.
 
-## MealPlansPage & MealPlanDetailPage
+## MealPlanDetailPage
 
-Open in `Pages/Eciperay/MealPlansPage`: Default, Empty, Loading,
-NoActions. Open in `Pages/Eciperay/MealPlanDetailPage`: Default,
+Open in `Pages/Eciperay/MealPlanDetailPage`: Default,
 Empty, Loading, NoGoals, NutritionUnavailable.
 
-1. MealPlansPage Default: the "Meal plans" heading, the full-width
-   "New meal plan" button under it, then the plan cards stacked
-   at an even rhythm — each title over its meta line; NoActions
-   drops the create button and the row Delete buttons.
-2. MealPlansPage Loading: the spinner sits centered horizontally
-   in place of the list — loading replaces the content, and the
-   Loading story renders no create button to measure from;
-   Empty shows "No meal plans yet."
-3. MealPlanDetailPage Default: the plan title (xl bold, heading
+1. MealPlanDetailPage Default: the plan title (xl bold, heading
    level 1) and its muted meta lines separated by the page's
    uniform 32px section gap, the Nutrition goals card (plan
    total, then label/value rows over hairlines at the card's
    even content rhythm), the Shopping list / Edit buttons side
    by side with a 12px gap, then the Entries card with
    kind-prefixed entry rows as one continuous ruled list.
-4. MealPlanDetailPage Loading shows only the centered loading
+2. MealPlanDetailPage Loading shows only the centered loading
    gate; NoGoals (a nutrition summary is present but no goals
    are set) shows the goals card with the plan total, the
    set-goals hint, and the "Set nutrition goals" link;
    NutritionUnavailable forces the same card via the visibility
    control when no summary exists.
 
-**Run when:** `src/pages/eciperay/MealPlansPage.tsx`,
-`src/pages/eciperay/MealPlanDetailPage.tsx`, their stories, or a changeset
-naming either page.
+**Run when:** `src/pages/eciperay/MealPlanDetailPage.tsx`,
+its stories, or a changeset
+naming MealPlanDetailPage.
 
 ## Month view
 

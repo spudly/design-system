@@ -165,7 +165,7 @@ void test("no raw RN accessibility JSX prop lands on a Tamagui element anywhere 
 });
 
 // Compact split form (the SANCTIONED_TAGS pattern above): this
-// file sits at the max-lines cap. MealPlansPage,
+// file sits at the max-lines cap.
 // Every page that once routed stack pressables through the
 // translator has been de-styled off this list by the #119
 // tranches: ShoppingListPage (its row is CheckboxField's list shape),
@@ -222,7 +222,7 @@ void test("the de-styled pages have no stack pressable left to translate (#237, 
   // primitives / LinkOverlay are the sanctioned exceptions,
   // stripped via the shared TAGS before RAW is applied).
   const PAGES =
-    "MealPlansPage,MealPlanDetailPage,AiSessionPage,RecipeFormPage,ShoppingListPage,MealDetailPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
+    "MealPlanDetailPage,AiSessionPage,RecipeFormPage,ShoppingListPage,MealDetailPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
       ",",
     );
   for (const rel of PAGES.map((page) => `src/pages/eciperay/${page}.tsx`)) {

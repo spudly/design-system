@@ -12,7 +12,7 @@ import { MealsHubPage, type MealsHubPageTab } from "./MealsHubPage.js";
  * Stories for the real MealsHubPage (#125): the active tab
  * is held by the story, as the app screen holds it. The
  * plans-tab story renders the hub's pinned chrome over the
- * real MealPlansPage, the composition the app screen
+ * plans list, the composition the app screen
  * renders. Theme pinned to Warm Harvest.
  */
 const meta: Meta<typeof MealsHubPage> = {

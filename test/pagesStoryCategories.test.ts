@@ -36,7 +36,6 @@ const pagesDist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "p
 const categorized = [
   ["RecipesPage.stories.js", "Pages/Eciperay/RecipesPage"],
   ["RecipeDetailPage.stories.js", "Pages/Eciperay/RecipeDetailPage"],
-  ["MealPlansPage.stories.js", "Pages/Eciperay/MealPlansPage"],
   ["MealPlanDetailPage.stories.js", "Pages/Eciperay/MealPlanDetailPage"],
   ["RecipeFormPage.stories.js", "Pages/Eciperay/RecipeFormPage"],
   ["EditRecipePage.stories.js", "Pages/Eciperay/EditRecipePage"],
