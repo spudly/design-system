@@ -32,6 +32,8 @@ type ElementProps = {
   borderWidth?: number;
   borderColor?: string;
   borderStyle?: string;
+  display?: unknown;
+  gridTemplateColumns?: unknown;
   backgroundColor?: string;
   variant?: string;
   children?: ReactNode;
@@ -85,6 +87,22 @@ void describe("WeekDayColumn week grid (#941)", () => {
     assert.equal(row.props.children, "columns", "the columns render untouched");
   });
 
+  void test("the columns row is a CSS grid with equal tracks on web (#1119)", () => {
+    const row = WeekDayColumns({ children: ["a", "b", "c", "d", "e", "f", "g"] });
+    assert.deepEqual(row.props.display, { web: "grid" }, "the row renders as a grid on web");
+    assert.deepEqual(
+      row.props.gridTemplateColumns,
+      { web: "repeat(7, minmax(0, 1fr))" },
+      "seven equal minmax(0, 1fr) tracks: content can never widen a column",
+    );
+    const single = WeekDayColumns({ children: "only" });
+    assert.deepEqual(
+      single.props.gridTemplateColumns,
+      { web: "repeat(1, minmax(0, 1fr))" },
+      "the track count follows the column count (the day view renders one column)",
+    );
+  });
+
   void test("a column takes an equal share with no width floor", () => {
     const column = WeekDayColumn({ label: "Monday", children: "entries" });
     assert.equal(column.props.flexBasis, 0, "columns share the row equally via a zero basis");
@@ -115,12 +133,19 @@ void describe("WeekDayColumn week grid (#941)", () => {
     assert.deepEqual(undatedTexts, ["Monday"], "no date line renders when omitted");
   });
 
-  void test("droppable-slot state props render the outline and the highlight", () => {
+  void test("a plain column carries the resting-state cell border (#1119)", () => {
     const plain = WeekDayColumn({ label: "Monday", children: "entries" });
-    assert.equal(plain.props.borderStyle, undefined, "a plain column carries no outline");
+    assert.equal(plain.props.borderWidth, 1, "every day cell is delineated at rest");
+    assert.equal(plain.props.borderColor, "$borderColor", "the resting border uses the border token");
+    assert.equal(plain.props.borderStyle, "solid", "the resting border is solid");
+    assert.equal(plain.props.backgroundColor, undefined, "a plain column carries no highlight");
+  });
+
+  void test("droppable-slot state props render the outline and the highlight", () => {
     const target = WeekDayColumn({ label: "Monday", isDropTarget: true, children: "entries" });
     assert.equal(target.props.borderStyle, "dashed", "a drop target renders a dashed outline");
     assert.equal(target.props.borderWidth, 1);
+    assert.equal(target.props.borderColor, "$borderColor");
     const active = WeekDayColumn({
       label: "Monday",
       isDropTarget: true,
@@ -132,7 +157,12 @@ void describe("WeekDayColumn week grid (#941)", () => {
       "$primarySubtle",
       "the active target renders highlighted",
     );
-    assert.equal(active.props.borderStyle, undefined, "the active treatment replaces the outline");
+    assert.equal(active.props.borderStyle, "solid", "the active treatment replaces the dashed outline");
+    assert.equal(
+      active.props.borderColor,
+      "$primary",
+      "the active border uses the primary token, distinct from the resting border",
+    );
   });
 
   void test("a renderWrapper receives the column and its result renders instead (#965)", () => {

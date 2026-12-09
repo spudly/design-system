@@ -1182,7 +1182,10 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // treatment at overview density — the day's entry TITLES
   // only (no steppers, members, or totals; the day view owns
   // those), truncated at the same DS-fixed limit as the week
-  // grid with the column's "+N more" line for the rest, and
+  // grid with the column's "+N more" line for the rest — and
+  // each title itself truncates to a single line inside its
+  // cell (#1119), so a long title can neither widen the cell
+  // nor overflow it — and
   // the same droppable-slot state passthrough as week columns
   // so tranche-4 drag-and-drop works against month cells.
   // Selecting the day routes through the focused-day handler
@@ -1190,9 +1193,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // lands in the existing day view.
   const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
     visibleEntries.length > 0 ? (
-      <Col>
+      <Col minWidth={0}>
         {visibleEntries.map((entry) => (
-          <Text key={entry.id} variant="hint">
+          <Text key={entry.id} variant="hint" numberOfLines={1} ellipsizeMode="tail">
             {entry.title}
             {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
           </Text>
