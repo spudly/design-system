@@ -631,6 +631,21 @@ export const DayView: Story = {
   ),
 };
 
+export const EditableFlatList: Story = {
+  // The flat list in its editable form (#1122): no week view,
+  // so the Entries section renders the editable entries as the
+  // flat list — the meal entry with its two member recipes and
+  // their servings steppers, and the recipe entry with its
+  // quantity and servings steppers. This is the "All days"
+  // presentation Stephen's #1122 screenshot showed stacked in
+  // one skinny column.
+  render: () => (
+    <>
+      <MealPlanDetailPage {...weekShellProps} entries={editableEntries} {...editableHandlers} />
+    </>
+  ),
+};
+
 export const EditableError: Story = {
   // An inline edit that failed (e.g. a save conflict the host
   // could not rebase) surfaces above the Entries section; the

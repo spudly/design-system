@@ -7,6 +7,8 @@ import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFoo
 import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
 import { DetailRow } from "../../views/eciperay/DetailRow.js";
+import { Badge } from "../../widgets/data/Badge.js";
+import { BottomSheet } from "../../widgets/overlays/BottomSheet.js";
 import { ListItem } from "../../widgets/data/ListItem.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
@@ -248,6 +250,24 @@ import {
  * render on its column. When the host supplies none of the
  * render props, rendering is exactly as before — no grip
  * renders by default on this page.
+ *
+ * Compact entry layout (#1122): an entry renders as one
+ * compact bordered unit. Its drag handle sits inline at the
+ * left of its title row (the #1121 row composition above),
+ * and its editing controls compose horizontally instead of
+ * stacking: the quantity stepper (recipes only, inline
+ * layout, short "Qty" label, full accessible names) shares
+ * one wrapping row with the servings pill. Servings follow
+ * the RecipeDetailPage pattern (Stephen's #1133 review,
+ * 2026-12-09 — superseding this tranche's original inline
+ * cook/eat steppers): a pressable pill that opens a bottom
+ * sheet holding the servings fields, implemented once in
+ * `MealPlanServingsPill` below for entries and members
+ * alike. Servings segments never appear in a subtitle —
+ * the host composes subtitles that spell out "Servings to
+ * cook: N · Servings to eat: N", and the #1125 subtitle
+ * filter removes them, so each number appears once, on
+ * the pill and in its sheet, never as plain text.
  *
  * Draggable-entry treatment (#1121): every entry the page
  * renders in full (flat list, week grid, day view) carries a
@@ -781,6 +801,66 @@ function subtitleWithoutQuantityOrServings(subtitle: string | undefined): string
   return kept.length > 0 ? kept.join(" · ") : undefined;
 }
 
+/**
+ * The servings pill and its bottom sheet (Stephen's #1133
+ * review, 2026-12-09 — the RecipeDetailPage #1067 pattern,
+ * followed exactly): servings render as a pressable Badge
+ * pill ("4 cook · 4 eat"); pressing it opens a BottomSheet
+ * holding the servings fields — the "Servings to cook" and
+ * "Servings to eat" NumberSteppers stacked vertically, as
+ * in the recipe page's servings sheet. The sheet's open
+ * state is ephemeral view state held here; the servings
+ * values stay host-owned through `onServingsChange`. The
+ * sheet carries no Done button: the scrim, a swipe down,
+ * or Escape dismisses it. On this layer servings ARE shown
+ * — as this interactive pill, never as plain subtitle text
+ * (the #1125 subtitle filter stands).
+ */
+function MealPlanServingsPill(props: {
+  title: string;
+  servingsToCook: number;
+  servingsToEat: number;
+  onServingsChange: (servings: { servingsToCook: number; servingsToEat: number }) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const { title, servingsToCook, servingsToEat, onServingsChange } = props;
+  return (
+    <>
+      <Badge
+        tone="info"
+        accessibilityLabel={`Servings for ${title}, currently ${servingsToCook} to cook and ${servingsToEat} to eat`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      >
+        {`${servingsToCook} cook · ${servingsToEat} eat`}
+      </Badge>
+      <BottomSheet open={open} onOpenChange={setOpen} title={`Servings · ${title}`}>
+        <NumberStepper
+          label="Servings to cook"
+          decreaseAccessibilityLabel={`Decrease Servings to cook · ${title}`}
+          increaseAccessibilityLabel={`Increase Servings to cook · ${title}`}
+          value={servingsToCook}
+          min={0}
+          onChange={(value) => {
+            onServingsChange({ servingsToCook: value, servingsToEat });
+          }}
+        />
+        <NumberStepper
+          label="Servings to eat"
+          decreaseAccessibilityLabel={`Decrease Servings to eat · ${title}`}
+          increaseAccessibilityLabel={`Increase Servings to eat · ${title}`}
+          value={servingsToEat}
+          min={0}
+          onChange={(value) => {
+            onServingsChange({ servingsToCook, servingsToEat: value });
+          }}
+        />
+      </BottomSheet>
+    </>
+  );
+}
+
 export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // Internal day-view state (#941, decision B): below the
   // tablet breakpoint the page switches to the day view on its
@@ -876,6 +956,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // One entry row's rendering, shared verbatim by the flat list
   // and the week view's day columns (#660) so navigation and
   // accessibility behaviour are identical in both.
+  const entryServingsEditable = (entry: MealPlanDetailPageEntry) =>
+    entry.kind === "recipe" && onEntryServingsChange !== undefined && entry.servingsToCook !== undefined;
+
   // The entry's subtitle line, rendered BELOW the title row
   // (not inside it): the drag grip centers on the title line
   // alone, so the subtitle must not pull its row taller
@@ -902,6 +985,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // host passes the member handlers. Member edits go to the
   // shared meal — the entry's `sharedMealNote` labels that
   // above the member list (rendered by renderEntry below).
+  const memberServingsEditable = (member: MealPlanDetailPageEntryMember) =>
+    onMemberServingsChange !== undefined && member.servingsToCook !== undefined;
+
   const renderMemberSubtitle = (member: MealPlanDetailPageEntryMember) => {
     const subtitle = subtitleWithoutQuantityOrServings(member.subtitle);
     return subtitle ? <Text variant="hint">{subtitle}</Text> : null;
@@ -938,49 +1024,22 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     </Row>
   );
 
-  const renderMemberCookStepper = (
-    entry: MealPlanDetailPageEntry,
-    member: MealPlanDetailPageEntryMember,
-  ) => (
-    <NumberStepper
-      label={`Servings to cook · ${member.title}`}
-      value={member.servingsToCook ?? 0}
-      min={0}
-      onChange={(value) => {
-        onMemberServingsChange?.(entry, member, {
-          servingsToCook: value,
-          servingsToEat: member.servingsToEat ?? member.servingsToCook ?? value,
-        });
-      }}
-    />
-  );
-
-  const renderMemberEatStepper = (
-    entry: MealPlanDetailPageEntry,
-    member: MealPlanDetailPageEntryMember,
-  ) => (
-    <NumberStepper
-      label={`Servings to eat · ${member.title}`}
-      value={member.servingsToEat ?? member.servingsToCook ?? 0}
-      min={0}
-      onChange={(value) => {
-        onMemberServingsChange?.(entry, member, {
-          servingsToCook: member.servingsToCook ?? value,
-          servingsToEat: value,
-        });
-      }}
-    />
-  );
-
-  const renderMemberSteppers = (
+  // Servings are the pill + sheet (Stephen's #1133 review):
+  // the member's servings render as the MealPlanServingsPill,
+  // whose bottom sheet holds the servings fields.
+  const renderMemberServings = (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) =>
-    onMemberServingsChange && member.servingsToCook !== undefined ? (
-      <>
-        {renderMemberCookStepper(entry, member)}
-        {renderMemberEatStepper(entry, member)}
-      </>
+    memberServingsEditable(member) ? (
+      <MealPlanServingsPill
+        title={member.title}
+        servingsToCook={member.servingsToCook ?? 0}
+        servingsToEat={member.servingsToEat ?? member.servingsToCook ?? 0}
+        onServingsChange={(servings) => {
+          onMemberServingsChange?.(entry, member, servings);
+        }}
+      />
     ) : null;
 
   const renderMemberDelete = (
@@ -1022,7 +1081,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     >
       {renderMemberRow(entry, member)}
       {renderMemberSubtitle(member)}
-      {renderMemberSteppers(entry, member)}
+      {renderMemberServings(entry, member)}
       {renderMemberDelete(entry, member)}
     </Col>
   );
@@ -1035,7 +1094,10 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   const renderEntryQuantityStepper = (entry: MealPlanDetailPageEntry) =>
     entry.kind === "recipe" && onEntryQuantityChange && entry.quantity !== undefined ? (
       <NumberStepper
-        label={`Quantity · ${entry.title}`}
+        layout="inline"
+        label="Qty"
+        decreaseAccessibilityLabel={`Decrease Quantity · ${entry.title}`}
+        increaseAccessibilityLabel={`Increase Quantity · ${entry.title}`}
         value={entry.quantity}
         min={1}
         onChange={(value) => {
@@ -1044,41 +1106,35 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       />
     ) : null;
 
-  const renderEntryCookStepper = (entry: MealPlanDetailPageEntry) => (
-    <NumberStepper
-      label={`Servings to cook · ${entry.title}`}
-      value={entry.servingsToCook ?? 0}
-      min={0}
-      onChange={(value) => {
-        onEntryServingsChange?.(entry, {
-          servingsToCook: value,
-          servingsToEat: entry.servingsToEat ?? entry.servingsToCook ?? value,
-        });
-      }}
-    />
-  );
-
-  const renderEntryEatStepper = (entry: MealPlanDetailPageEntry) => (
-    <NumberStepper
-      label={`Servings to eat · ${entry.title}`}
-      value={entry.servingsToEat ?? entry.servingsToCook ?? 0}
-      min={0}
-      onChange={(value) => {
-        onEntryServingsChange?.(entry, {
-          servingsToCook: entry.servingsToCook ?? value,
-          servingsToEat: value,
-        });
-      }}
-    />
-  );
-
-  const renderEntryServingsSteppers = (entry: MealPlanDetailPageEntry) =>
-    entry.kind === "recipe" && onEntryServingsChange && entry.servingsToCook !== undefined ? (
-      <>
-        {renderEntryCookStepper(entry)}
-        {renderEntryEatStepper(entry)}
-      </>
-    ) : null;
+  // #1122 as amended by Stephen's #1133 review: an entry's
+  // controls share one wrapping row — the quantity stepper
+  // (recipes only) beside the servings pill, whose bottom
+  // sheet holds the servings fields (the RecipeDetailPage
+  // pattern). Servings never render as inline steppers or
+  // subtitle text on this page.
+  const renderEntryControls = (entry: MealPlanDetailPageEntry) => {
+    const hasQuantity =
+      entry.kind === "recipe" && onEntryQuantityChange !== undefined && entry.quantity !== undefined;
+    const hasServings = entryServingsEditable(entry);
+    if (!hasQuantity && !hasServings) {
+      return null;
+    }
+    return (
+      <Row wrap gap="m" middle>
+        {hasQuantity ? renderEntryQuantityStepper(entry) : null}
+        {hasServings ? (
+          <MealPlanServingsPill
+            title={entry.title}
+            servingsToCook={entry.servingsToCook ?? 0}
+            servingsToEat={entry.servingsToEat ?? entry.servingsToCook ?? 0}
+            onServingsChange={(servings) => {
+              onEntryServingsChange?.(entry, servings);
+            }}
+          />
+        ) : null}
+      </Row>
+    );
+  };
 
   const renderEntryMembers = (entry: MealPlanDetailPageEntry) =>
     entry.kind === "meal" && entry.members && entry.members.length > 0 ? (
@@ -1092,36 +1148,42 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
 
   const renderEntryAddRecipeButton = (entry: MealPlanDetailPageEntry) =>
     entry.kind === "meal" && onAddRecipeToMeal ? (
-      <ButtonRow>
-        <Button
-          variant="secondary"
-          size="sm"
-          accessibilityLabel={`Add recipe to ${entry.title}`}
-          onPress={() => {
-            onAddRecipeToMeal(entry);
-          }}
-        >
-          Add recipe
-        </Button>
-      </ButtonRow>
+      <Button
+        variant="secondary"
+        size="sm"
+        accessibilityLabel={`Add recipe to ${entry.title}`}
+        onPress={() => {
+          onAddRecipeToMeal(entry);
+        }}
+      >
+        Add recipe
+      </Button>
     ) : null;
 
   const renderEntryDeleteButton = (entry: MealPlanDetailPageEntry) =>
     onDeleteEntry ? (
+      <Button
+        variant="secondary"
+        tone="danger"
+        size="sm"
+        accessibilityLabel={
+          entry.kind === "meal" ? `Delete meal ${entry.title}` : `Delete recipe ${entry.title}`
+        }
+        onPress={() => {
+          onDeleteEntry(entry);
+        }}
+      >
+        {entry.kind === "meal" ? "Delete meal" : "Delete recipe"}
+      </Button>
+    ) : null;
+
+  // #1122: the entry's actions share one row instead of each
+  // stacking on its own line.
+  const renderEntryActions = (entry: MealPlanDetailPageEntry) =>
+    (entry.kind === "meal" && onAddRecipeToMeal) || onDeleteEntry ? (
       <ButtonRow>
-        <Button
-          variant="secondary"
-          tone="danger"
-          size="sm"
-          accessibilityLabel={
-            entry.kind === "meal" ? `Delete meal ${entry.title}` : `Delete recipe ${entry.title}`
-          }
-          onPress={() => {
-            onDeleteEntry(entry);
-          }}
-        >
-          {entry.kind === "meal" ? "Delete meal" : "Delete recipe"}
-        </Button>
+        {renderEntryAddRecipeButton(entry)}
+        {renderEntryDeleteButton(entry)}
       </ButtonRow>
     ) : null;
 
@@ -1162,11 +1224,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         </Col>
       </Row>
       {renderEntrySubtitle(entry)}
-      {renderEntryQuantityStepper(entry)}
-      {renderEntryServingsSteppers(entry)}
+      {renderEntryControls(entry)}
       {renderEntryMembers(entry)}
-      {renderEntryAddRecipeButton(entry)}
-      {renderEntryDeleteButton(entry)}
+      {renderEntryActions(entry)}
     </Col>
   );
 

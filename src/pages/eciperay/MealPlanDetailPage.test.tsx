@@ -735,6 +735,114 @@ void test("the picker widgets stay internal — no package-root export (#1062)",
   );
 });
 
+void test("entry controls are compact: inline quantity stepper beside the servings pill (#1122, as amended by Stephen's #1133 review)", () => {
+  assert.match(code, /layout="inline"/, "the quantity stepper must use the inline layout");
+  assert.match(code, /label="Qty"/, "the quantity stepper's visible label must be the short form");
+  assert.match(
+    code,
+    /function MealPlanServingsPill/,
+    "servings must render through the one shared pill + sheet implementation (entries and members alike)",
+  );
+  assert.match(
+    code,
+    /<Badge[\s\S]*?onPress=\{\(\) => \{\s*setOpen\(true\);/,
+    "the servings pill must be the pressable Badge form, as on RecipeDetailPage",
+  );
+  assert.match(
+    code,
+    /<BottomSheet open=\{open\} onOpenChange=\{setOpen\} title=\{`Servings · \$\{title\}`\}/,
+    "pressing the pill must open the BottomSheet holding the servings fields",
+  );
+  assert.match(code, /label="Servings to cook"/, "the sheet must hold the cook servings field");
+  assert.match(code, /label="Servings to eat"/, "the sheet must hold the eat servings field");
+  assert.match(
+    code,
+    /decreaseAccessibilityLabel=\{`Decrease Servings to cook · \$\{title\}`\}/,
+    "the sheet steppers' buttons must keep the full accessible names",
+  );
+  assert.doesNotMatch(
+    code,
+    /label="Cook"|label="Eat"/,
+    "servings must not render as inline Cook/Eat steppers anymore (Stephen's #1133 review supersedes them)",
+  );
+  assert.match(
+    code,
+    /<Row wrap gap="m" middle>/,
+    "an entry's controls (quantity stepper + servings pill) must share one wrapping, vertically centered row (the pill is shorter than the stepper)",
+  );
+});
+
+void test("servings are stated once: subtitles drop their servings segments; servings live on the pill (#1122/#1125)", () => {
+  assert.match(code, /function subtitleWithoutQuantityOrServings/);
+  assert.match(code, /segment\.toLowerCase\(\)\.includes\("serving"\)/);
+  assert.match(code, /subtitleWithoutQuantityOrServings\(entry\.subtitle\)/);
+  assert.match(code, /subtitleWithoutQuantityOrServings\(member\.subtitle\)/);
+  assert.match(stories, /export const EditableFlatList/);
+});
+
+void test("editable entries render the servings pill with no duplicated servings text (#1122, #1133 review)", async () => {
+  const { MealPlanDetailPage } = await loadRuntime();
+  const editableMeal = {
+    ...mealEntry,
+    quantity: 1,
+    members: [
+      {
+        id: "recipe:recipe-roast",
+        targetId: "recipe-roast",
+        href: "/recipes/recipe-roast",
+        title: "Herb Roast Chicken",
+        subtitle: "Servings to cook: 4 · Servings to eat: 4",
+        servingsToCook: 4,
+        servingsToEat: 4,
+      },
+    ],
+  };
+  const editableRecipe = {
+    ...recipeEntry,
+    quantity: 1,
+    subtitle: "Qty 1 · Servings to cook: 4 · Servings to eat: 4",
+    servingsToCook: 4,
+    servingsToEat: 4,
+  };
+  const html = await renderToHtml(
+    <MealPlanDetailPage
+      {...baseProps}
+      entries={[editableMeal, editableRecipe]}
+      onEntryQuantityChange={() => "qty"}
+      onEntryServingsChange={() => "servings"}
+      onMemberServingsChange={() => "member-servings"}
+    />,
+  );
+  assert.ok(
+    !html.includes("Servings to cook: 4"),
+    "the subtitle must not spell out the cook servings the pill already shows",
+  );
+  assert.ok(
+    !html.includes("Servings to eat: 4"),
+    "the subtitle must not spell out the eat servings the pill already shows",
+  );
+  assert.ok(
+    html.includes("4 cook · 4 eat"),
+    "the servings pill must show the cook/eat servings (the RecipeDetailPage pill treatment)",
+  );
+  assert.ok(
+    html.includes('aria-label="Servings for Tomato Soup, currently 4 to cook and 4 to eat"'),
+    "the entry servings pill must carry its composed accessible name",
+  );
+  assert.ok(
+    html.includes('aria-label="Servings for Herb Roast Chicken, currently 4 to cook and 4 to eat"'),
+    "the member servings pill must carry its composed accessible name",
+  );
+  assert.ok(
+    html.includes('aria-label="Decrease Quantity · Tomato Soup"'),
+    "the quantity stepper keeps its full accessible name",
+  );
+  assert.ok(
+    !html.includes('aria-label="Decrease Quantity · Sunday Dinner"'),
+    "a meal renders no quantity stepper (Stephen's #1125 review)",
+  );
+});
+
 void test("month cells carry the droppable-slot state and route day selection to the day view (#954)", () => {
   assert.match(
     stories,
