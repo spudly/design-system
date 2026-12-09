@@ -397,12 +397,8 @@ export function AdminDataQualityPage({
           <Thumbnail variant="row" src={row.imageUrl} accessibilityLabel={row.title} />
         ) : null}
         <Col gap="xs" grow shrink flexBasis={0} minWidth={0}>
-          <Text variant="strong" numberOfLines={1} ellipsizeMode="tail">
-            {row.title}
-          </Text>
-          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
-            {row.ownerEmail}
-          </Text>
+          <Text variant="strong" numberOfLines={1} ellipsizeMode="tail">{row.title}</Text>
+          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">{row.ownerEmail}</Text>
           <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
             {row.visibility}
             {" · "}
