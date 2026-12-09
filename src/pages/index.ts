@@ -146,6 +146,7 @@ export {
   type ProfilePageAuthorDisplay,
   type ProfilePageFamilySharing,
   type ProfilePageShowLess,
+  type ProfilePageHiddenRecipes,
   type ProfilePageLegalLink,
 } from "./eciperay/ProfilePage.js";
 export { ImportTextPage, type ImportTextPageProps } from "./eciperay/ImportTextPage.js";

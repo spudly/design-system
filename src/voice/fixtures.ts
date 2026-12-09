@@ -231,6 +231,17 @@ export const fixtureVoice: Voice = {
     loadFailedMessage: "Could not load your show-less list. Try again later.",
     undoLabelFor: (recipeTitle: string) => `Undo show less for ${recipeTitle}`,
   },
+  hiddenRecipesView: {
+    title: "Hidden recipes",
+    description:
+      "Recipes you hid with \u201CNot interested\u201D \u2014 a hard hide that removes them from your recommendations entirely. Unhide an entry to bring it back.",
+    loadingLabel: "Loading\u2026",
+    emptyMessage:
+      "You haven\u2019t hidden any recipes yet. When you choose \u201CNot interested\u201D on a recipe, it will appear here.",
+    unhideLabel: "Unhide",
+    loadFailedMessage: "Could not load your hidden recipes. Try again later.",
+    unhideLabelFor: (recipeTitle: string) => `Unhide ${recipeTitle}`,
+  },
   subscriptionView: {
     title: "Subscription",
     manageLabel: "Manage subscription",

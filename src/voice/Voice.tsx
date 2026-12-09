@@ -314,6 +314,17 @@ export type Voice = {
     /** Formatter: builds an entry's Undo accessible name from its recipe title. */
     undoLabelFor: VoiceFormatter<[recipeTitle: string]>;
   };
+  /** HiddenRecipesView (#1108): defaults when title / description / state / action label props are not passed, plus the Unhide accessible name. */
+  hiddenRecipesView: {
+    title: string;
+    description: string;
+    loadingLabel: string;
+    emptyMessage: string;
+    unhideLabel: string;
+    loadFailedMessage: string;
+    /** Formatter: builds an entry's Unhide accessible name from its recipe title. */
+    unhideLabelFor: VoiceFormatter<[recipeTitle: string]>;
+  };
   /** SubscriptionView (tranche 2b): defaults when title / manage / refresh / portal label props are not passed. */
   subscriptionView: {
     title: string;

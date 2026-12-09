@@ -21,6 +21,13 @@ const legalLinksFixture = [
   { label: "Privacy Policy", href: "/privacy" },
 ];
 
+const baseProps = {
+  footer: eciperayFooterFixture,
+  email: "cook@example.com",
+  onSignOut: () => { /* noop */ },
+  legalLinks: legalLinksFixture,
+};
+
 const nutritionGoalsSection = {
   goals: nutritionGoalsFixture,
   onChange: () => { /* noop */ },
@@ -80,6 +87,27 @@ const accountDataSection = {
   onDeleteAccount: () => { /* noop */ },
 };
 
+const showLessSection = {
+  entries: [
+    { sourceRecipeId: "recipe-1", title: "Spicy Tuna Casserole" },
+    { sourceRecipeId: "recipe-2", title: "Liver and Onions" },
+  ],
+  onUndo: () => { /* noop */ },
+};
+
+const hiddenRecipesSection = {
+  entries: [
+    { recipeId: "recipe-3", title: "Mushroom Risotto" },
+    { recipeId: "recipe-4", title: "Anchovy Pizza" },
+  ],
+  onUnhide: () => { /* noop */ },
+};
+
+const transferSection = {
+  exportPicker: exportPickerFixture,
+  onImportPress: () => { /* noop */ },
+};
+
 
 type Story = StoryObj<typeof ProfilePage>;
 
@@ -91,18 +119,13 @@ type Story = StoryObj<typeof ProfilePage>;
  */
 export const WithSections: Story = {
   render: () => (
-    <>
-      <ProfilePage
-        footer={eciperayFooterFixture}
-        email="cook@example.com"
-        onSignOut={() => { /* noop */ }}
-        tagsHref="/profile/tags"
-        nutritionGoals={nutritionGoalsSection}
-        accessTokens={accessTokensSection}
-        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
-        legalLinks={legalLinksFixture}
-      />
-    </>
+    <ProfilePage
+      {...baseProps}
+      tagsHref="/profile/tags"
+      nutritionGoals={nutritionGoalsSection}
+      accessTokens={accessTokensSection}
+      feedbackPreferenceSection={feedbackPreferenceSectionFixture}
+    />
   ),
 };
 
@@ -111,22 +134,17 @@ export const Loading: Story = {
   // section renders its skeleton and the email line is a
   // bone; no section data renders.
   render: () => (
-    <>
-      <ProfilePage
-        footer={eciperayFooterFixture}
-        email="cook@example.com"
-        onSignOut={() => { /* noop */ }}
-        loading
-        subscription={subscriptionSection}
-        authorDisplay={authorDisplaySection}
-        familySharing={familySharingSection}
-        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
-        accountData={accountDataSection}
-        nutritionGoals={nutritionGoalsSection}
-        accessTokens={accessTokensSection}
-        legalLinks={legalLinksFixture}
-      />
-    </>
+    <ProfilePage
+      {...baseProps}
+      loading
+      subscription={subscriptionSection}
+      authorDisplay={authorDisplaySection}
+      familySharing={familySharingSection}
+      feedbackPreferenceSection={feedbackPreferenceSectionFixture}
+      accountData={accountDataSection}
+      nutritionGoals={nutritionGoalsSection}
+      accessTokens={accessTokensSection}
+    />
   ),
 };
 
@@ -136,52 +154,33 @@ export const LoadError: Story = {
   // renders in place of the sections, and the static chrome
   // (title, Legal links, Sign Out) still renders.
   render: () => (
-    <>
-      <ProfilePage
-        footer={eciperayFooterFixture}
-        onSignOut={() => { /* noop */ }}
-        errorMessage="Couldn't load your profile. Please try again."
-        onRetry={() => { /* noop */ }}
-        legalLinks={legalLinksFixture}
-      />
-    </>
+    <ProfilePage
+      footer={eciperayFooterFixture}
+      onSignOut={() => { /* noop */ }}
+      errorMessage="Couldn't load your profile. Please try again."
+      onRetry={() => { /* noop */ }}
+      legalLinks={legalLinksFixture}
+    />
   ),
 };
 
 export const WithCoverageSections: Story = {
-  // The #438 Part 3 typed sections: subscription,
-  // feedback-preference, transfer, and account-data render from
-  // their data props (the migrated form of the slot sections
-  // WithSections exercises with stand-ins). The nutrition-goals
-  // and access-tokens sections (#511) render from their data
-  // props here too, in the same before-feedback position
-  // WithSections composes them in the slot.
+  // The #438 Part 3 typed sections (subscription, feedback-preference,
+  // transfer, account-data) plus the #511 nutrition-goals and
+  // access-tokens sections, all rendered from their data props.
   render: () => (
-    <>
-      <ProfilePage
-        footer={eciperayFooterFixture}
-        email="cook@example.com"
-        onSignOut={() => { /* noop */ }}
-        subscription={subscriptionSection}
-        showLess={{
-          entries: [
-            { sourceRecipeId: "recipe-1", title: "Spicy Tuna Casserole" },
-            { sourceRecipeId: "recipe-2", title: "Liver and Onions" },
-          ],
-          onUndo: () => { /* noop */ },
-        }}
-        authorDisplay={authorDisplaySection}
-        familySharing={familySharingSection}
-        feedbackPreferenceSection={feedbackPreferenceSectionFixture}
-        transfer={{
-          exportPicker: exportPickerFixture,
-          onImportPress: () => { /* noop */ },
-        }}
-        accountData={accountDataSection}
-        nutritionGoals={nutritionGoalsSection}
-        accessTokens={accessTokensSection}
-        legalLinks={legalLinksFixture}
-      />
-    </>
+    <ProfilePage
+      {...baseProps}
+      subscription={subscriptionSection}
+      showLess={showLessSection}
+      hiddenRecipes={hiddenRecipesSection}
+      authorDisplay={authorDisplaySection}
+      familySharing={familySharingSection}
+      feedbackPreferenceSection={feedbackPreferenceSectionFixture}
+      transfer={transferSection}
+      accountData={accountDataSection}
+      nutritionGoals={nutritionGoalsSection}
+      accessTokens={accessTokensSection}
+    />
   ),
 };

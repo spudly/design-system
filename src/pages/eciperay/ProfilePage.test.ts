@@ -51,7 +51,13 @@ function loadRuntime(): Promise<Record<string, unknown>> {
     >;
     const subscriptionView =
       (await import("../../../dist/views/eciperay/SubscriptionView.js")) as Record<string, unknown>;
-    return { ProfilePage: page.ProfilePage, SubscriptionView: subscriptionView.SubscriptionView };
+    const hiddenRecipesView =
+      (await import("../../../dist/views/eciperay/HiddenRecipesView.js")) as Record<string, unknown>;
+    return {
+      ProfilePage: page.ProfilePage,
+      SubscriptionView: subscriptionView.SubscriptionView,
+      HiddenRecipesView: hiddenRecipesView.HiddenRecipesView,
+    };
   });
 }
 
@@ -144,6 +150,44 @@ void test("the error state replaces the sections but keeps the static chrome (#9
   assert.ok(
     errorElements.some((element) => element.props.href === "/privacy"),
     "the Legal links (static chrome) still render",
+  );
+});
+
+void test("the hiddenRecipes prop renders the HiddenRecipesView section, suppressed in the error state (#1108)", async () => {
+  const runtime = await loadRuntime();
+  const Page = runtime.ProfilePage as ProfilePageFn;
+  const base = {
+    onSignOut: () => {
+      /* noop */
+    },
+    hiddenRecipes: {
+      entries: [{ recipeId: "recipe-1", title: "Spicy Tuna Casserole" }],
+      onUnhide: () => {
+        /* noop */
+      },
+    },
+  };
+  const loaded = findBehaviorElements(Page(base));
+  const section = loaded.find((element) => element.type === runtime.HiddenRecipesView);
+  assert.ok(section, "the hiddenRecipes data prop renders the HiddenRecipesView section");
+  assert.deepEqual(
+    (section.props.entries as { recipeId: string }[]).map((entry) => entry.recipeId),
+    ["recipe-1"],
+    "the section receives the host's hidden entries",
+  );
+  const errorTree = Page({ ...base, errorMessage: failureMessage });
+  assert.ok(
+    !findBehaviorElements(errorTree).some((element) => element.type === runtime.HiddenRecipesView),
+    "a failed load renders no hidden-recipes section",
+  );
+  const noProp = Page({
+    onSignOut: () => {
+      /* noop */
+    },
+  });
+  assert.ok(
+    !findBehaviorElements(noProp).some((element) => element.type === runtime.HiddenRecipesView),
+    "no hiddenRecipes prop renders no section",
   );
 });
 
