@@ -464,6 +464,98 @@ void test("the ingredient picker slot renders only in ingredient mode, from the 
   assert.ok(!otherMode.includes("Search ingredients"), "the picker slot does not render outside ingredient mode");
 });
 
+const masonryDiscoveryItems = [
+  ...discoveryItems,
+  {
+    id: "public-salmon",
+    title: "Public Salmon",
+    subtitle: "By B. Cook · 4 · Satiety 70",
+    href: "/recipe/public-salmon/salmon",
+    actions: [{ id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } }],
+  },
+  {
+    id: "public-soup",
+    title: "Public Soup",
+    subtitle: "By C. Cook · 3.5 · Satiety 45",
+    href: "/recipe/public-soup/soup",
+  },
+];
+
+void test("web discovery renders through masonry: every signed-in discovery item is a linked card with its actions, in ranked order (#1148)", async () => {
+  const html = await renderPage(baseProps({ discoveryRecipes: masonryDiscoveryItems }));
+  for (const item of masonryDiscoveryItems) {
+    assert.ok(html.includes(item.title), `the masonry renders ${item.title}`);
+    assert.ok(html.includes(`href="${item.href}"`), `${item.title} stays a real anchor in masonry`);
+  }
+  const order = masonryDiscoveryItems.map((item) => html.indexOf(item.title));
+  assert.ok(
+    order.every((at, index) => index === 0 || at > (order[index - 1] ?? -1)),
+    "the ranked order the host supplied is the reading order (no re-sort or chunking)",
+  );
+  assert.ok(
+    html.includes("Actions for Public Salmon"),
+    "per-card actions (#791) render inside the masonry cards",
+  );
+  assert.ok(html.includes("Creamy Tuscan Garlic Chicken"), "the own section still renders as list rows");
+  assert.ok(
+    html.includes("catalog-scroll-sentinel"),
+    "the web scroll sentinel still renders after the masonry content, so load-more keeps firing",
+  );
+});
+
+void test("web discovery loading reads as masonry: the grid's skeleton replaces the list-shaped cards (#1148)", async () => {
+  const html = await renderPage(baseProps({ loadingDiscovery: true }));
+  assert.ok(!html.includes("Public Quiche"), "no discovery rows render while the section loads");
+  // The MasonryGrid skeleton's dummy bones carry its varied
+  // heights (240 / 260px appear only in that dummy set); the
+  // old loading state was 3 DiscoveryCards at the card's 64px
+  // thumbnail geometry.
+  assert.ok(html.includes("240px"), "the masonry skeleton's varied-height bones render");
+  assert.ok(html.includes("260px"), "the masonry skeleton spans its full dummy set");
+  assert.ok(html.includes("Creamy Tuscan Garlic Chicken"), "discovery loading leaves the own section mounted");
+});
+
+void test("public variant on web renders its catalog through masonry, with the masonry loading skeleton (#1148)", async () => {
+  const pub = await renderPage({
+    search: "",
+    onSearchChange: () => { /* noop */ },
+    variant: "public",
+    title: "Public recipes",
+    recipes: masonryDiscoveryItems,
+  });
+  for (const item of masonryDiscoveryItems) {
+    assert.ok(pub.includes(`href="${item.href}"`), `the public masonry card for ${item.title} is a real anchor`);
+  }
+  assert.ok(pub.includes("catalog-scroll-sentinel"), "the public web sentinel still renders after the masonry");
+  const loading = await renderPage({
+    search: "",
+    onSearchChange: () => { /* noop */ },
+    variant: "public",
+    title: "Public recipes",
+    recipes: masonryDiscoveryItems,
+    loading: true,
+  });
+  assert.ok(loading.includes("240px"), "the public loading state is the grid's masonry skeleton");
+  assert.ok(!loading.includes("Public Quiche"), "no public rows render while the catalog loads");
+});
+
+void test("native keeps the list rendering: the platform branches stay split in the built page (#1148)", () => {
+  // Native rendering is not SSR-observable (SSR takes the web
+  // branch), so this pins the built page's branch structure:
+  // masonry exists only behind the web paths, and the native
+  // BoundedList paths still render discovery items as list
+  // rows / direct cards, exactly as before #1148.
+  const built = readRepoFile("dist/pages/eciperay/RecipesPage.js");
+  assert.match(built, /MasonryGrid/, "the built page composes MasonryGrid for web discovery");
+  assert.match(built, /discoveryMasonry/, "the signed-in web branch builds the masonry row");
+  assert.match(built, /BoundedList/, "the native list shell remains in the built page");
+  assert.match(
+    built,
+    /LoadingDiscoveryRows/,
+    "the native discovery loading rows remain for the native branch",
+  );
+});
+
 void test("the browse-mode types ship on the built pages barrel (#1140)", () => {
   const types = readRepoFile("dist/pages/index.d.ts");
   assert.match(types, /RecipeBrowseModeValue/);

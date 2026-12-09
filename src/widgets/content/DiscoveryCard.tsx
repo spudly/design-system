@@ -236,10 +236,20 @@ export function DiscoveryCard({
       </Card>
     );
   }
+  // With actions, the overflow menu overlays the card's
+  // trailing edge (see below): the text block reserves the
+  // menu's width on its right so a long title wraps clear of
+  // the menu instead of running under it — visible once the
+  // card renders at masonry-column widths (#1148), where the
+  // overlay otherwise covered the title's last characters.
+  const hasActions = actions !== undefined && actions.length > 0;
   const card = (
     <Card variant="elevated" flexDirection="row" flexWrap="wrap" alignItems="center" gap="m">
       <CardThumbnail imageUrl={imageUrl} />
-      <Col style={textBlockStyle} gap="xs">
+      <Col
+        style={hasActions ? { ...textBlockStyle, paddingRight: 60 } : textBlockStyle}
+        gap="xs"
+      >
         <Text fontWeight={tokens.typography.fontWeight.semibold}>{title}</Text>
         {subtitle ? <Text variant="hint">{subtitle}</Text> : null}
       </Col>
@@ -263,7 +273,7 @@ export function DiscoveryCard({
       {card}
     </View>
   );
-  if (actions === undefined || actions.length === 0) {
+  if (!hasActions) {
     return linked;
   }
   // With actions (#791): the overflow menu is a SIBLING of the
