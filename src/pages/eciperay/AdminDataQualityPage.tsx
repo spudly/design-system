@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- single cohesive page component (queue list, filter/grouping, provenance editor, and action state in one definition); splitting it would scatter one page across files (#902 T4) */
 import { useState } from "react";
 
-import { tokens } from "../../tokens/index.js";
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { AdminSectionNav, type AdminSectionNavData } from "../shared/AdminSectionNav.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
@@ -528,35 +527,41 @@ export function AdminDataQualityPage({
     </Button>
   );
 
+  const renderRewordButton = (row: AdminDataQualityRow) =>
+    row.visibility === "private" ? (
+      <Button
+        size="sm"
+        variant="secondary"
+        loading={isOperationPending(row, "reword")}
+        accessibilityLabel={`Reword ${row.title}`}
+        onPress={() => {
+          void runOperation("reword", row.recipeId, () => onReword(row.recipeId));
+        }}
+      >
+        Reword
+      </Button>
+    ) : null;
+
+  const renderMakePublicButton = (row: AdminDataQualityRow) =>
+    row.visibility === "public" ? null : (
+      <Button
+        size="sm"
+        variant="primary"
+        disabled={row.provenance === null}
+        loading={isOperationPending(row, "makePublic")}
+        accessibilityLabel={`Make ${row.title} public`}
+        onPress={() => {
+          void runOperation("makePublic", row.recipeId, () => onMakePublic(row.recipeId));
+        }}
+      >
+        Make public
+      </Button>
+    );
+
   const renderRewordAndPublicActions = (row: AdminDataQualityRow) => (
     <>
-      {row.visibility === "private" ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          loading={isOperationPending(row, "reword")}
-          accessibilityLabel={`Reword ${row.title}`}
-          onPress={() => {
-            void runOperation("reword", row.recipeId, () => onReword(row.recipeId));
-          }}
-        >
-          Reword
-        </Button>
-      ) : null}
-      {row.visibility === "public" ? null : (
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={row.provenance === null}
-          loading={isOperationPending(row, "makePublic")}
-          accessibilityLabel={`Make ${row.title} public`}
-          onPress={() => {
-            void runOperation("makePublic", row.recipeId, () => onMakePublic(row.recipeId));
-          }}
-        >
-          Make public
-        </Button>
-      )}
+      {renderRewordButton(row)}
+      {renderMakePublicButton(row)}
     </>
   );
 
@@ -650,18 +655,7 @@ export function AdminDataQualityPage({
           )}
         </Col>
         {toastOperation ? (
-          <Toast
-            title={successMessages[toastOperation]}
-            position={{ default: "absolute", web: "fixed" }}
-            zIndex={10}
-            style={[
-              {
-                left: tokens.spacing[4],
-                right: tokens.spacing[4],
-                bottom: tokens.spacing[4],
-              },
-            ]}
-          />
+          <Toast title={successMessages[toastOperation]} anchored />
         ) : null}
       </ScreenContainer>
     </BigFooterShell>
