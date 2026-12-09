@@ -111,7 +111,7 @@ void test("MealPlanDetailPage source is readable and non-trivial", () => {
 void test("the props are a loading | ready union, with no not-found member", () => {
   assert.match(
     code,
-    /export type MealPlanDetailPageProps =\s+\{ state: "loading"; footer\?: BigFooterData \} \| MealPlanDetailPageReadyProps;/,
+    /export type MealPlanDetailPageProps =\s+\|\s+\{\s+state: "loading";\s+footer\?: BigFooterData;\s+\}\s+\| MealPlanDetailPageReadyProps;/,
   );
   assert.match(
     code,
