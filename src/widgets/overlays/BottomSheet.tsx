@@ -26,11 +26,17 @@ const StyledSheetHandle = styled(Sheet.Handle, {
 const StyledSheetContainer = styled(Sheet.Container, {
   name: "BottomSheetContainer",
 
-  // The sheet's panel surface (the SearchHelpPopover sheet
-  // treatment, #995): in Tamagui v3 the sheet's panel IS this
-  // container — $surface fill, a border, and the large radius
-  // on the corners that meet the screen edge. No padding here:
-  // the content column below carries the panel's inset.
+  // Layout only: the panel surface lives on StyledSheetBackground.
+});
+
+const StyledSheetBackground = styled(Sheet.Background, {
+  name: "BottomSheetBackground",
+
+  // The panel surface (#1116). A Background paints past the
+  // frame's bottom edge — on web by the largest viewport
+  // height — so the panel stays flush with the visual bottom
+  // edge when mobile Chrome's URL bar hides on scroll and
+  // the fit-mode frame rests short of it.
   backgroundColor: "$surface",
   borderWidth: 1,
   borderColor: "$borderColor",
@@ -62,6 +68,9 @@ export type BottomSheetProps = {
  * the sheet's own top surface rather than floating above
  * its top edge (#1088); it stays a Sheet.Handle, so the
  * sheet's drag-to-dismiss gesture still binds to it.
+ * The panel surface renders on a Sheet.Background inside
+ * the container (#1116), whose bottom overflow keeps the
+ * panel flush with the visual bottom edge on mobile web.
  * Controlled via `open` /
  * `onOpenChange`; the host renders its own trigger and flips
  * `open`. The title renders as the panel's level-2 heading.
@@ -79,6 +88,7 @@ export function BottomSheet({ open, onOpenChange, title, children }: BottomSheet
     >
       <StyledSheetOverlay />
       <StyledSheetContainer>
+        <StyledSheetBackground />
         <StyledSheetHandle />
         <Sheet.ScrollView>
           <Col gap="l" p="l">
