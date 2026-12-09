@@ -15,6 +15,16 @@ import { LoadingMediaRow } from "../../widgets/feedback/LoadingMediaRow.js";
 import { ScrollSentinel } from "../../widgets/layout/ScrollSentinel.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { RatingForm } from "../../widgets/form/RatingForm.js";
+import {
+  AutocompletePicker,
+  type AutocompletePickerResult,
+  type AutocompletePickerSelectedItem,
+} from "../../widgets/form/AutocompletePicker.js";
+import {
+  RecipeBrowseSwitcherView,
+  type RecipeBrowseModeLabels,
+  type RecipeBrowseModeValue,
+} from "../../views/eciperay/RecipeBrowseSwitcherView.js";
 import { BoundedList } from "../shared/BoundedList.js";
 import { RecipeRow, type RecipeRowItem } from "../shared/recipeRow.js";
 import { useCatalogPagination } from "../shared/useCatalogPagination.js";
@@ -74,6 +84,19 @@ import { Col } from "../../widgets/layout/Col.js";
  * section collapses to its empty state rather than disappearing,
  * so the layout stays stable (Stephen's plan ruling, #415).
  * Section titles and empty-state copy are caller-supplied.
+ *
+ * Own-library browse modes (#1140, for eciperay #794 tranche
+ * 3): the host may group the own area (`ownSections` — one
+ * heading per host-computed group instead of the flat list)
+ * and drive a DS-owned browse-mode switcher (`browseMode` /
+ * `onBrowseModeChange` / `browseModeLabels`, rendered above
+ * the own section by RecipeBrowseSwitcherView). In the
+ * ingredient mode the page renders the host's ingredient
+ * picker slot (`ingredientPicker` — an AutocompletePicker-
+ * shaped contract) under the switcher. Mode state,
+ * persistence, grouping, and the ingredient filter itself all
+ * stay host-side; the page renders data and reports
+ * selections only, like every other contract here.
  *
  * Page title (#984): the signed-in variant takes the same
  * `title` prop the public variant always had, rendered as
@@ -196,6 +219,55 @@ import { Col } from "../../widgets/layout/Col.js";
  * recipe-row item (see recipeRow.tsx, #657) — aliased here so
  * the two pages' rows cannot drift. */
 export type RecipesPageItem = RecipeRowItem;
+
+/** The browse modes the own section's switcher offers
+ * (#1140): the switcher view's value set, re-exported here so
+ * hosts type the page's browse-mode props from the page. */
+export type {
+  RecipeBrowseModeLabels,
+  RecipeBrowseModeValue,
+} from "../../views/eciperay/RecipeBrowseSwitcherView.js";
+
+/** One grouped own section (#1140): a host-computed group of
+ * own recipes under its host-supplied heading (a category, a
+ * first letter, …). The host groups and orders; the page only
+ * renders the groups in the order supplied. */
+export type RecipesPageOwnSection = {
+  title: string;
+  items: RecipesPageItem[];
+};
+
+/**
+ * The ingredient-mode picker slot's contract (#1140):
+ * AutocompletePicker-shaped (options in, selected value +
+ * onChange out), mirroring the picker's own result/selection
+ * view-models. The host runs its ingredient search itself and
+ * feeds `options` back in; the selection crosses out through
+ * `onSelectItem` / `onRemoveSelectedItem`, and the host applies
+ * it through its existing `ingredient` list filter. The page
+ * renders the DS AutocompletePicker from this data when the
+ * browse mode is the ingredient mode — no fetching or filter
+ * logic lives in the DS.
+ */
+export type RecipesPageIngredientPicker = {
+  /** The picker's search text, controlled by the host. */
+  searchText: string;
+  onSearchTextChange: (text: string) => void;
+  /** Options for the current search text, in the host's order. */
+  options: AutocompletePickerResult[];
+  /** An ingredient search is in flight. */
+  isSearching?: boolean;
+  /** The selected ingredient, or null when none is applied. */
+  selectedItem: AutocompletePickerSelectedItem | null;
+  /** Called with the id of the option the user picked. */
+  onSelectItem: (id: string) => void;
+  /** Called when the selected ingredient's Remove action is pressed. */
+  onRemoveSelectedItem: (id: string) => void;
+  placeholder?: string;
+  searchAccessibilityLabel?: string;
+  noResultsMessage?: string;
+  searchError?: string | null;
+};
 
 /** One discovery-section recipe row's view-model (the public
  * catalog's shape — formerly DiscoverPage's item, owned here
@@ -330,6 +402,47 @@ export type RecipesPageProps = RecipesPageSearchProps & {
    * pass the shared-with-me screen's second sentence here
    * (#185's copy survives as caller data). */
   ownEmptyBody?: string;
+  /**
+   * Grouped own sections (#1140, for eciperay #794 tranche 3):
+   * when supplied, the own area renders one section heading
+   * per group with its rows, in the caller's order, INSTEAD of
+   * the flat `ownRecipes` list under `ownTitle` (the `ownTitle`
+   * heading still opens the own area). Grouping is the host's
+   * computation — the page renders the groups as given. The
+   * own section's loading / error states stay section-wide
+   * (they replace every group, as they replace the flat list);
+   * a group with no items renders the own empty state under
+   * its heading, and when every group is empty the own area
+   * collapses to the single own empty state, exactly as the
+   * flat list does. Own pagination counts the groups' items.
+   */
+  ownSections?: RecipesPageOwnSection[];
+  /**
+   * The own section's browse mode (#1140): when supplied (with
+   * `onBrowseModeChange`), the page renders the DS-owned
+   * browse-mode switcher (RecipeBrowseSwitcherView) above the
+   * own section. Mode state, persistence, and grouping stay
+   * host-side — the page only renders the active mode and
+   * reports selections. Absent, no switcher renders.
+   */
+  browseMode?: RecipeBrowseModeValue;
+  /** Reports the browse mode the user selected in the switcher. */
+  onBrowseModeChange?: (mode: RecipeBrowseModeValue) => void;
+  /**
+   * The switcher's mode labels as copy props (#1140): any mode
+   * the host omits falls back to the English defaults
+   * ("All" / "Categories" / "A–Z" / "By ingredient").
+   */
+  browseModeLabels?: Partial<RecipeBrowseModeLabels>;
+  /** The switcher's accessible name. Defaults to "Browse mode". */
+  browseModeLabel?: string;
+  /**
+   * The ingredient-mode picker slot (#1140): rendered by the
+   * page (the DS AutocompletePicker) under the switcher only
+   * while `browseMode` is "ingredient". See
+   * RecipesPageIngredientPicker for the contract.
+   */
+  ingredientPicker?: RecipesPageIngredientPicker;
 
   /** The discovery section's title — caller-supplied copy
    * (e.g. "Discover"), rendered as the section's heading above
@@ -459,8 +572,11 @@ export type RecipesPageProps = RecipesPageSearchProps & {
  * its own rows, never the other section's.
  */
 type RecipesPageRow =
+  | { kind: "browseSwitcher" }
+  | { kind: "ingredientPicker" }
   | { kind: "ownHeading" }
-  | { kind: "ownRecipe"; item: RecipesPageItem }
+  | { kind: "ownSectionHeading"; title: string; sectionIndex: number }
+  | { kind: "ownRecipe"; item: RecipesPageItem; groupKey: string }
   | { kind: "loadingOwn" }
   | { kind: "ownError"; message: string }
   | { kind: "ownEmpty" }
@@ -474,6 +590,8 @@ type RecipesPageRow =
   | { kind: "discoveryEmpty" };
 
 const recipesPageStaticRowKeys = {
+  browseSwitcher: "browse-switcher",
+  ingredientPicker: "ingredient-picker",
   ownHeading: "own-heading",
   loadingOwn: "own-loading",
   ownError: "own-error",
@@ -488,7 +606,8 @@ const recipesPageStaticRowKeys = {
 } as const;
 
 function recipesPageRowKey(row: RecipesPageRow): string {
-  if (row.kind === "ownRecipe") return `own-recipe-${row.item.id}`;
+  if (row.kind === "ownRecipe") return `own-recipe-${row.groupKey}-${row.item.id}`;
+  if (row.kind === "ownSectionHeading") return `own-section-heading-${row.sectionIndex}`;
   if (row.kind === "discoveryRecipe") return `discovery-recipe-${row.item.id}`;
   return recipesPageStaticRowKeys[row.kind];
 }
@@ -745,6 +864,12 @@ export function RecipesPage(props: RecipesPageProps) {
     ownErrorMessage = null,
     ownEmptyTitle = "No recipes found.",
     ownEmptyBody,
+    ownSections,
+    browseMode,
+    onBrowseModeChange,
+    browseModeLabels,
+    browseModeLabel = "Browse mode",
+    ingredientPicker,
     discoveryTitle,
     discoveryRecipes,
     loadingDiscovery = false,
@@ -795,6 +920,24 @@ export function RecipesPage(props: RecipesPageProps) {
       hasDiscovery && !loadingDiscovery && !discoveryErrorMessage && !discoveryLoadMoreErrorMessage,
   });
 
+  // The own section's item count (#1140): the flat list's
+  // length, or the grouped sections' total when the host
+  // supplies `ownSections` — pagination gates on what the own
+  // area actually renders.
+  const ownItemCount =
+    ownSections === undefined
+      ? ownRecipes.length
+      : ownSections.reduce((total, section) => total + section.items.length, 0);
+
+  // The switcher's labels (#1140): host copy per mode, with
+  // the English defaults filling any mode the host omits.
+  const resolvedBrowseModeLabels: RecipeBrowseModeLabels = {
+    all: browseModeLabels?.all ?? "All",
+    categories: browseModeLabels?.categories ?? "Categories",
+    az: browseModeLabels?.az ?? "A–Z",
+    ingredient: browseModeLabels?.ingredient ?? "By ingredient",
+  };
+
   // The own section's pagination instance (#559): its own
   // continuation (`onOwnLoadMore`), its own fetch signal
   // (`isFetchingNextOwnPage`), and its own count and gate —
@@ -805,7 +948,7 @@ export function RecipesPage(props: RecipesPageProps) {
   const ownPagination = useCatalogPagination({
     onLoadMore: onOwnLoadMore,
     isFetchingNextPage: isFetchingNextOwnPage,
-    itemCount: ownRecipes.length,
+    itemCount: ownItemCount,
     canPaginate: !loadingOwn && !ownErrorMessage && !ownLoadMoreErrorMessage,
   });
 
@@ -851,16 +994,54 @@ export function RecipesPage(props: RecipesPageProps) {
   // heading plus exactly one of — its loading row, its error
   // row, its empty row, or its recipe rows — so the sections'
   // states are independent by construction.
-  const rows: RecipesPageRow[] = [{ kind: "ownHeading" }];
+  const rows: RecipesPageRow[] = [];
+  // The browse-mode switcher and the ingredient picker slot
+  // (#1140) sit above the own section: the switcher whenever
+  // the host drives a browse mode, the picker only while the
+  // ingredient mode is active and the host supplies the slot's
+  // contract.
+  if (browseMode !== undefined) {
+    rows.push({ kind: "browseSwitcher" });
+  }
+  if (browseMode === "ingredient" && ingredientPicker !== undefined) {
+    rows.push({ kind: "ingredientPicker" });
+  }
+  rows.push({ kind: "ownHeading" });
   if (loadingOwn) {
     rows.push({ kind: "loadingOwn" });
   } else if (ownErrorMessage) {
     rows.push({ kind: "ownError", message: ownErrorMessage });
+  } else if (ownSections !== undefined) {
+    // Grouped own sections (#1140): one heading per group with
+    // its rows, in the caller's order, instead of the flat
+    // list. A group with no items renders the own empty state
+    // under its heading; when every group is empty the own
+    // area collapses to the single own empty state, as the
+    // flat list does.
+    if (ownItemCount === 0) {
+      rows.push({ kind: "ownEmpty" });
+    } else {
+      for (const [sectionIndex, section] of ownSections.entries()) {
+        rows.push({ kind: "ownSectionHeading", title: section.title, sectionIndex });
+        if (section.items.length === 0) {
+          rows.push({ kind: "ownEmpty" });
+        } else {
+          for (const item of section.items) {
+            rows.push({ kind: "ownRecipe", item, groupKey: `section-${sectionIndex}` });
+          }
+        }
+      }
+      if (ownLoadMoreErrorMessage) {
+        rows.push({ kind: "ownLoadMoreError", message: ownLoadMoreErrorMessage });
+      } else if (isFetchingNextOwnPage) {
+        rows.push({ kind: "loadingOwnMore" });
+      }
+    }
   } else if (ownRecipes.length === 0) {
     rows.push({ kind: "ownEmpty" });
   } else {
     for (const item of ownRecipes) {
-      rows.push({ kind: "ownRecipe", item });
+      rows.push({ kind: "ownRecipe", item, groupKey: "own" });
     }
     // The own section's load-more state (#438 Part 3): the
     // failure row wins over the loading row, as a section's
@@ -920,6 +1101,52 @@ export function RecipesPage(props: RecipesPageProps) {
     </Col>
   );
 
+  const browseSwitcherRow = () => (
+    <Col>
+      <RecipeBrowseSwitcherView
+        browseMode={browseMode ?? "all"}
+        onBrowseModeChange={onBrowseModeChange ?? (() => { /* no change callback supplied */ })}
+        labels={resolvedBrowseModeLabels}
+        label={browseModeLabel}
+      />
+      <Spacer y="m" />
+    </Col>
+  );
+
+  const ingredientPickerRow = () => {
+    if (!ingredientPicker) return null;
+    const picker = ingredientPicker;
+    return (
+      <Col>
+        <AutocompletePicker
+          searchText={picker.searchText}
+          onSearchTextChange={picker.onSearchTextChange}
+          searchResults={picker.options}
+          {...(picker.isSearching === undefined ? null : { isSearching: picker.isSearching })}
+          onSelectResult={picker.onSelectItem}
+          selectedItems={picker.selectedItem ? [picker.selectedItem] : []}
+          onRemoveSelectedItem={picker.onRemoveSelectedItem}
+          {...(picker.placeholder === undefined ? null : { placeholder: picker.placeholder })}
+          {...(picker.searchAccessibilityLabel === undefined
+            ? null
+            : { searchAccessibilityLabel: picker.searchAccessibilityLabel })}
+          {...(picker.noResultsMessage === undefined
+            ? null
+            : { noResultsMessage: picker.noResultsMessage })}
+          {...(picker.searchError === undefined ? null : { searchError: picker.searchError })}
+        />
+        <Spacer y="m" />
+      </Col>
+    );
+  };
+
+  const ownSectionHeadingRow = (row: Extract<RecipesPageRow, { kind: "ownSectionHeading" }>) => (
+    <Col>
+      <SectionHeading>{row.title}</SectionHeading>
+      <Spacer y="m" />
+    </Col>
+  );
+
   const ownEmptyRow = () => (
     <EmptyState title={ownEmptyTitle} {...(ownEmptyBody ? { body: ownEmptyBody } : {})} />
   );
@@ -937,7 +1164,10 @@ export function RecipesPage(props: RecipesPageProps) {
   );
 
   const renderOwnRow = (row: RecipesPageRow) => {
+    if (row.kind === "browseSwitcher") return browseSwitcherRow();
+    if (row.kind === "ingredientPicker") return ingredientPickerRow();
     if (row.kind === "ownHeading") return ownHeadingRow();
+    if (row.kind === "ownSectionHeading") return ownSectionHeadingRow(row);
     if (row.kind === "ownRecipe") return ownRecipeRow(row);
     if (row.kind === "loadingOwn") return <LoadingOwnRows />;
     if (row.kind === "ownError") return <Alert severity="error">{row.message}</Alert>;

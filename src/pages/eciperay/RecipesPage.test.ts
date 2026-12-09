@@ -372,3 +372,101 @@ void test("signed-in variant: the caller-supplied page title renders as the page
     "no page heading renders when the caller supplies no title",
   );
 });
+
+void test("grouped own sections render one heading per group with its rows, in caller order (#1140)", async () => {
+  const html = await renderPage(
+    baseProps({
+      ownSections: [
+        { title: "Mains", items: [ownItems[0], ownItems[2]] },
+        { title: "Desserts", items: [ownItems[1]] },
+      ],
+      discoveryTitle: undefined,
+      discoveryRecipes: undefined,
+    }),
+  );
+  const sequence = ["Your recipes", "Mains", "Creamy Tuscan Garlic Chicken", "Beef Chili", "Desserts", "Arroz con Pollo"];
+  let lastAt = -1;
+  for (const marker of sequence) {
+    const at = html.indexOf(marker);
+    assert.ok(at > lastAt, `${marker} renders after the previous marker in the grouped own area`);
+    lastAt = at;
+  }
+  const flat = await renderPage(baseProps());
+  assert.ok(!flat.includes("Mains"), "no group headings render without ownSections");
+});
+
+void test("grouped own sections: every group empty collapses to the single own empty state (#1140)", async () => {
+  const html = await renderPage(
+    baseProps({
+      ownSections: [
+        { title: "Mains", items: [] },
+        { title: "Desserts", items: [] },
+      ],
+    }),
+  );
+  assert.ok(html.includes("No recipes found."), "the own empty state renders when all groups are empty");
+  assert.ok(!html.includes("Mains"), "empty groups render no headings over a lone empty state");
+});
+
+void test("the browse-mode switcher renders each host mode label above the own section (#1140)", async () => {
+  const html = await renderPage(
+    baseProps({
+      browseMode: "categories",
+      onBrowseModeChange: () => {
+        /* noop */
+      },
+    }),
+  );
+  for (const label of ["All", "Categories", "A–Z", "By ingredient"]) {
+    assert.ok(html.includes(label), `the switcher renders the host's "${label}" mode label`);
+  }
+  assert.ok(
+    html.indexOf("Categories") < html.indexOf("Your recipes"),
+    "the switcher renders above the own section",
+  );
+  const noSwitcher = await renderPage(baseProps());
+  assert.ok(!noSwitcher.includes("By ingredient"), "no switcher renders without a browse mode");
+  const custom = await renderPage(
+    baseProps({
+      browseMode: "all",
+      onBrowseModeChange: () => {
+        /* noop */
+      },
+      browseModeLabels: { all: "Everything", az: "Alphabetical" },
+    }),
+  );
+  assert.ok(custom.includes("Everything"), "a host label overrides its mode's default");
+  assert.ok(custom.includes("Alphabetical"), "a host label overrides the A–Z default");
+  assert.ok(custom.includes("Categories"), "an omitted mode keeps its default label");
+});
+
+void test("the ingredient picker slot renders only in ingredient mode, from the host's contract (#1140)", async () => {
+  const picker = {
+    searchText: "ch",
+    onSearchTextChange: () => {
+      /* noop */
+    },
+    options: [{ id: "chicken", label: "Chicken" }],
+    selectedItem: { id: "garlic", label: "Garlic" },
+    onSelectItem: () => {
+      /* noop */
+    },
+    onRemoveSelectedItem: () => {
+      /* noop */
+    },
+    placeholder: "Search ingredients",
+  };
+  const html = await renderPage(baseProps({ browseMode: "ingredient", onBrowseModeChange: () => { /* noop */ }, ingredientPicker: picker }));
+  assert.ok(html.includes("Search ingredients"), "the picker's search field renders with the host's placeholder");
+  assert.ok(html.includes("Garlic"), "the selected ingredient renders as the picker's chip");
+  assert.ok(html.includes("Chicken"), "the host's options render as picker results for the search text");
+  const otherMode = await renderPage(baseProps({ browseMode: "all", onBrowseModeChange: () => { /* noop */ }, ingredientPicker: picker }));
+  assert.ok(!otherMode.includes("Search ingredients"), "the picker slot does not render outside ingredient mode");
+});
+
+void test("the browse-mode types ship on the built pages barrel (#1140)", () => {
+  const types = readRepoFile("dist/pages/index.d.ts");
+  assert.match(types, /RecipeBrowseModeValue/);
+  assert.match(types, /RecipesPageOwnSection/);
+  assert.match(types, /RecipesPageIngredientPicker/);
+});
