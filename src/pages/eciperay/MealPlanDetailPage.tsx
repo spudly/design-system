@@ -2,6 +2,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { useWindowDimensions } from "react-native";
 
+import { tokens } from "../../tokens/index.js";
 import { BigFooterShell, type BigFooterData } from "../../widgets/content/BigFooter.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
@@ -10,6 +11,7 @@ import { ListItem } from "../../widgets/data/ListItem.js";
 import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { Col } from "../../widgets/layout/Col.js";
+import { Row } from "../../widgets/layout/Row.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
@@ -247,10 +249,48 @@ import {
  * render props, rendering is exactly as before — no grip
  * renders by default on this page.
  *
+ * Draggable-entry treatment (#1121): every entry the page
+ * renders in full (flat list, week grid, day view) carries a
+ * resting-state border in the DS border token, card-like, so
+ * a draggable meal or recipe reads as a thing you can pick
+ * up at rest; a meal member that carries a drag handle gets
+ * the same bordered treatment. The drop-target (dashed) and
+ * drop-active (primary over the highlight) treatments stay
+ * visually distinct from that resting border. Month-view
+ * cells render real entries instead of bare titles: each
+ * month entry carries the same resting border, renders its
+ * drag grip through `renderEntryDragHandle` when the host
+ * supplies it, and is wrapped through
+ * `renderEntryDropTarget` when the host supplies it, so
+ * entries can be dragged between days in the calendar view
+ * itself (the host wiring that makes the drag move an entry
+ * lives in the companion eciperay issue).
+ *
+ * Entry shapes (Stephen's #1125 review, 2026-12-09): a
+ * recipe entry renders as a draggable PILL — a bordered
+ * row at the xl radius, pill-shaped at its single-line
+ * resting height (a full radius on a taller, stepper-
+ * bearing box would render as a giant capsule, so the
+ * pill radius is the xl step, and month entries — always
+ * single-line — keep the full radius) — and a meal entry renders as a similar
+ * container in a different resting background (the primary
+ * subtle tint) with a card radius, holding its member
+ * recipes as pills stacked vertically inside it. Entry and
+ * member titles carry NO kind prefix ("Meal · " / "Recipe
+ * · "): the shape and container say the kind, the title is
+ * the title alone, truncated to a single line. The drag
+ * grip sits in a vertically centered row with the title, so
+ * the handle aligns with the title line for meals and
+ * recipes alike. Subtitles lose the segments Stephen struck:
+ * a meal shows neither its quantity nor its recipe count,
+ * and a recipe shows no servings segment — the remaining
+ * segments (nutrition) still render. A meal renders no
+ * quantity stepper either; quantity editing is recipe-only.
+ *
  * De-styled for #119: the page renders no layout primitives and
  * sets no styling props. The loading state is the skeleton
  * composition described above, the entry rows are the generic
- * ListItem widget in its link form (the page supplies the kind prefix, the entry's
+ * ListItem widget in its link form (the page supplies the entry's
  * href, the unavailable suffix, and the disabled flag as
  * content), the goal rows are DetailRow views, the plan title
  * takes Text's `title` variant, the meta lines take its `hint`
@@ -284,7 +324,8 @@ export type MealPlanDetailPageEntry = {
   /** The entry's quantity in the plan (eciperay #646, tranche
    * 1): a number (not part of the pre-composed subtitle)
    * because the quantity stepper edits it when the host passes
-   * the quantity handler. */
+   * the quantity handler. Recipe entries only in the rendering:
+   * a meal renders no quantity (Stephen's #1125 review). */
   quantity?: number;
   /** Recipe entries only: servings cooked for this plan entry;
    * the servings steppers render when these and the servings
@@ -667,14 +708,17 @@ type MealPlanDetailPageReadyProps = {
    * activators. No drag library enters the DS. */
   /** Wrap the DS-rendered drag grip for one entry in the
    * host's drag activator. The callback receives the entry
-   * and the DS grip element; its result renders above the
-   * entry's row in every layout that renders the entry in
-   * full (flat list, week grid, day view). */
+   * and the DS grip element; its result renders to the left
+   * of the entry's row, on the same row as its title, in
+   * every layout that renders the entry in full (flat list,
+   * week grid, day view) and to the left of the entry's
+   * title in the month grid's cells (#1121). */
   renderEntryDragHandle?: (entry: MealPlanDetailPageEntry, grip: ReactNode) => ReactNode;
   /** Wrap the DS-rendered drag grip for one meal member in
    * the host's drag activator. The callback receives the
    * entry, the member, and the DS grip element; its result
-   * renders above the member's row. */
+   * renders to the left of the member's row, on the same
+   * row as its title. */
   renderMemberDragHandle?: (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
@@ -691,7 +735,8 @@ type MealPlanDetailPageReadyProps = {
   /** Wrap one entry's rendered content in the host's
    * droppable activator. The callback receives the entry and
    * its rendered content in every layout that renders the
-   * entry in full (flat list, week grid, day view). The
+   * entry in full (flat list, week grid, day view) and for
+   * each entry in the month grid's cells (#1121). The
    * entry's own `isDropTarget` / `isDropActive`
    * outline/highlight still renders inside the wrapper. */
   renderEntryDropTarget?: (entry: MealPlanDetailPageEntry, children: ReactNode) => ReactNode;
@@ -710,6 +755,31 @@ export type MealPlanDetailPageProps =
 // exactly 3, from a frozen module-level constant — never
 // generated per render (the CheckboxSelectList convention).
 const LOADING_ENTRY_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
+
+/**
+ * The subtitle with the segments Stephen struck removed
+ * (his #1125 review, 2026-12-09): host subtitles compose
+ * "Qty 1 · 3 recipes" for a meal and "Qty 1 · 4 servings ·
+ * 520 cal" for a recipe — a meal shows neither its quantity
+ * nor its recipe count, and a recipe shows no servings, so
+ * those segments drop out here and only the remaining
+ * segments (nutrition) render. Returns undefined when
+ * nothing else remains, so the row renders no subtitle line.
+ */
+function subtitleWithoutQuantityOrServings(subtitle: string | undefined): string | undefined {
+  if (!subtitle) {
+    return undefined;
+  }
+  const kept = subtitle
+    .split(" · ")
+    .filter(
+      (segment) =>
+        !segment.startsWith("Qty ") &&
+        !/^\d+ recipes?$/.test(segment) &&
+        !segment.toLowerCase().includes("serving"),
+    );
+  return kept.length > 0 ? kept.join(" · ") : undefined;
+}
 
 export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // Internal day-view state (#941, decision B): below the
@@ -806,11 +876,20 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // One entry row's rendering, shared verbatim by the flat list
   // and the week view's day columns (#660) so navigation and
   // accessibility behaviour are identical in both.
+  // The entry's subtitle line, rendered BELOW the title row
+  // (not inside it): the drag grip centers on the title line
+  // alone, so the subtitle must not pull its row taller
+  // (Stephen's #1125 review — the handle must align
+  // vertically with the title).
+  const renderEntrySubtitle = (entry: MealPlanDetailPageEntry) => {
+    const subtitle = subtitleWithoutQuantityOrServings(entry.subtitle);
+    return subtitle ? <Text variant="hint">{subtitle}</Text> : null;
+  };
+
   const renderEntryRow = (entry: MealPlanDetailPageEntry) => (
     <ListItem
-      prefix={entry.kind === "meal" ? "Meal · " : "Recipe · "}
       title={entry.title}
-      {...(entry.subtitle ? { subtitle: entry.subtitle } : {})}
+      titleNumberOfLines={1}
       {...(entry.kind === "recipe" && entry.isUnavailable
         ? { isDisabled: true, titleSuffix: " (unavailable)" }
         : {})}
@@ -823,35 +902,40 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // host passes the member handlers. Member edits go to the
   // shared meal — the entry's `sharedMealNote` labels that
   // above the member list (rendered by renderEntry below).
+  const renderMemberSubtitle = (member: MealPlanDetailPageEntryMember) => {
+    const subtitle = subtitleWithoutQuantityOrServings(member.subtitle);
+    return subtitle ? <Text variant="hint">{subtitle}</Text> : null;
+  };
+
+  const renderMemberTitle = (member: MealPlanDetailPageEntryMember) =>
+    member.href ? (
+      <ListItem
+        title={member.title}
+        titleNumberOfLines={1}
+        {...(member.isUnavailable
+          ? { isDisabled: true, titleSuffix: " (unavailable)" }
+          : {})}
+        href={member.href}
+      />
+    ) : (
+      <Text numberOfLines={1} ellipsizeMode="tail">
+        {member.title}
+        {member.isUnavailable ? " (unavailable)" : ""}
+      </Text>
+    );
+
   const renderMemberRow = (
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) => (
-    <>
+    <Row gap="s" middle>
       {renderMemberDragHandle
         ? renderMemberDragHandle(entry, member, <DragHandleView />)
         : null}
-      {member.href ? (
-        <ListItem
-          prefix="Recipe · "
-          title={member.title}
-          {...(member.subtitle ? { subtitle: member.subtitle } : {})}
-          {...(member.isUnavailable
-            ? { isDisabled: true, titleSuffix: " (unavailable)" }
-            : {})}
-          href={member.href}
-        />
-      ) : (
-        <>
-          <Text>
-            {"Recipe · "}
-            {member.title}
-            {member.isUnavailable ? " (unavailable)" : ""}
-          </Text>
-          {member.subtitle ? <Text variant="hint">{member.subtitle}</Text> : null}
-        </>
-      )}
-    </>
+      <Col grow shrink minWidth={0}>
+        {renderMemberTitle(member)}
+      </Col>
+    </Row>
   );
 
   const renderMemberCookStepper = (
@@ -923,8 +1007,21 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     entry: MealPlanDetailPageEntry,
     member: MealPlanDetailPageEntryMember,
   ) => (
-    <Col key={member.id}>
+    // A meal's members are recipe pills stacked vertically
+    // inside the meal container (Stephen's #1125 review):
+    // every member carries the pill treatment — full radius,
+    // resting border, surface background against the meal's
+    // tint — whether or not it carries a drag handle.
+    <Col
+      key={member.id}
+      borderWidth={1}
+      borderColor="$borderColor"
+      borderRadius={tokens.radii.xl}
+      {...{ backgroundColor: "$surface" }}
+      p="s"
+    >
       {renderMemberRow(entry, member)}
+      {renderMemberSubtitle(member)}
       {renderMemberSteppers(entry, member)}
       {renderMemberDelete(entry, member)}
     </Col>
@@ -936,7 +1033,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // add/delete actions. With no editing handlers this is
   // exactly the read-only row above.
   const renderEntryQuantityStepper = (entry: MealPlanDetailPageEntry) =>
-    onEntryQuantityChange && entry.quantity !== undefined ? (
+    entry.kind === "recipe" && onEntryQuantityChange && entry.quantity !== undefined ? (
       <NumberStepper
         label={`Quantity · ${entry.title}`}
         value={entry.quantity}
@@ -989,7 +1086,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
         {(onMemberServingsChange || onDeleteMember) && entry.sharedMealNote ? (
           <Text variant="hint">{entry.sharedMealNote}</Text>
         ) : null}
-        {entry.members.map((member) => renderMember(entry, member))}
+        <Col gap="s">{entry.members.map((member) => renderMember(entry, member))}</Col>
       </>
     ) : null;
 
@@ -1028,37 +1125,53 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       </ButtonRow>
     ) : null;
 
-  const renderEntry = (entry: MealPlanDetailPageEntry) => {
-    // Entry drop highlight (#965): the entry's own
-    // isDropTarget / isDropActive fields render the same
-    // outline/highlight treatment as a day column's fields.
-    const content = (
+  // The host's wrapper element carries no key of its own, so
+  // the wrapped entry is returned in a keyed fragment — the
+  // entry keeps its list identity in every layout.
+  const wrapEntryDropTarget = (entry: MealPlanDetailPageEntry, content: ReactNode) =>
+    renderEntryDropTarget ? (
+      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
+    ) : (
+      content
+    );
+
+  // Entry treatment (#1121 + #965): every entry carries a
+  // resting-state border in the DS border token, card-like,
+  // so a draggable entry reads as a thing you can pick up
+  // at rest — not only while a drag is over it. The entry's
+  // own isDropTarget / isDropActive fields stay visually
+  // distinct from that resting border: a drop target
+  // switches the border to dashed, and the active target
+  // switches it to the primary token over the highlight.
+  const renderEntryCard = (entry: MealPlanDetailPageEntry) => (
     <Col
       key={entry.id}
-      {...(entry.isDropActive
-        ? { backgroundColor: "$primarySubtle", borderWidth: 1, borderColor: "$primary" }
-        : entry.isDropTarget
-          ? { borderWidth: 1, borderColor: "$borderColor", borderStyle: "dashed" }
-          : {})}
+      p="s"
+      borderWidth={1}
+      borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
+      borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
+      borderRadius={entry.kind === "meal" ? tokens.radii.lg : tokens.radii.xl}
+      {...(entry.kind === "meal" || entry.isDropActive
+        ? { backgroundColor: "$primarySubtle" }
+        : {})}
     >
-      {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
-      {renderEntryRow(entry)}
+      <Row gap="s" middle>
+        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+        <Col grow shrink minWidth={0}>
+          {renderEntryRow(entry)}
+        </Col>
+      </Row>
+      {renderEntrySubtitle(entry)}
       {renderEntryQuantityStepper(entry)}
       {renderEntryServingsSteppers(entry)}
       {renderEntryMembers(entry)}
       {renderEntryAddRecipeButton(entry)}
       {renderEntryDeleteButton(entry)}
     </Col>
-    );
-    // The host's wrapper element carries no key of its own, so
-    // the wrapped entry is returned in a keyed fragment — the
-    // entry keeps its list identity in every layout.
-    return renderEntryDropTarget ? (
-      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
-    ) : (
-      content
-    );
-  };
+  );
+
+  const renderEntry = (entry: MealPlanDetailPageEntry) =>
+    wrapEntryDropTarget(entry, renderEntryCard(entry));
 
   // The week view (#660) renders only when the host supplies at
   // least one day; omitted/null/empty renders the flat list.
@@ -1179,27 +1292,62 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   const focusDays = weekDays ?? monthDays;
 
   // One month cell's rendering (#954): the week column's
-  // treatment at overview density — the day's entry TITLES
-  // only (no steppers, members, or totals; the day view owns
-  // those), truncated at the same DS-fixed limit as the week
-  // grid with the column's "+N more" line for the rest — and
-  // each title itself truncates to a single line inside its
-  // cell (#1119), so a long title can neither widen the cell
-  // nor overflow it — and
+  // treatment at overview density — the day's entries as
+  // bordered title entries (no steppers, members, or totals;
+  // the day view owns those), truncated at the same DS-fixed
+  // limit as the week grid with the column's "+N more" line
+  // for the rest — and each title itself truncates to a
+  // single line inside its entry (#1119), so a long title can
+  // neither widen the cell nor overflow it — and
   // the same droppable-slot state passthrough as week columns
   // so tranche-4 drag-and-drop works against month cells.
   // Selecting the day routes through the focused-day handler
   // (the host's when supplied, else the internal day) and
   // lands in the existing day view.
-  const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
-    visibleEntries.length > 0 ? (
-      <Col minWidth={0}>
-        {visibleEntries.map((entry) => (
-          <Text key={entry.id} variant="hint" numberOfLines={1} ellipsizeMode="tail">
+  // One month entry (#1121): a real bordered entry, not a
+  // bare title — the same resting-state border as a full
+  // entry (dashed when it is a drop target, primary over the
+  // highlight when a drag is over it), the DS drag grip
+  // through the host's `renderEntryDragHandle` when supplied,
+  // and the host's droppable wrapper through
+  // `renderEntryDropTarget` when supplied, so an entry can
+  // be dragged between days in the calendar view itself.
+  // The title still truncates to a single line inside its
+  // entry, so a long title can neither widen the entry nor
+  // its cell (#1119).
+  const renderMonthEntryCard = (entry: MealPlanDetailPageEntry) => (
+    <Col
+      key={entry.id}
+      minWidth={0}
+      p="xs"
+      borderWidth={1}
+      borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
+      borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
+      borderRadius={entry.kind === "meal" ? tokens.radii.md : tokens.radii.full}
+      {...(entry.kind === "meal" || entry.isDropActive
+        ? { backgroundColor: "$primarySubtle" }
+        : {})}
+    >
+      <Row gap="xs" middle>
+        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+        <Col grow shrink minWidth={0}>
+          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
             {entry.title}
             {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
           </Text>
-        ))}
+        </Col>
+      </Row>
+    </Col>
+  );
+
+  const renderMonthEntry = (entry: MealPlanDetailPageEntry) => {
+    return wrapEntryDropTarget(entry, renderMonthEntryCard(entry));
+  };
+
+  const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
+    visibleEntries.length > 0 ? (
+      <Col minWidth={0} gap="xs">
+        {visibleEntries.map((entry) => renderMonthEntry(entry))}
       </Col>
     ) : (
       <Text variant="hint">No entries</Text>

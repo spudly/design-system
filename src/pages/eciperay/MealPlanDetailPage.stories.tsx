@@ -840,6 +840,32 @@ export const DragAndDrop: Story = {
   render: () => <DragAndDropStory />,
 };
 
+function MonthViewDraggableStory() {
+  return (
+    <>
+      <MealPlanDetailPage
+        {...monthPlanProps}
+        monthView={populatedMonthView}
+        onMonthChange={noop}
+        onFocusedDayChange={noop}
+        renderEntryDragHandle={(_entry, grip) => <Col>{grip}</Col>}
+        renderEntryDropTarget={(_entry, children) => <Col>{children}</Col>}
+      />
+    </>
+  );
+}
+
+export const MonthViewDraggable: Story = {
+  // Draggable month entries (#1121): every month entry is a
+  // bordered entry carrying its drag handle through the
+  // host's renderEntryDragHandle wrapper (inert here, as in
+  // DragAndDrop) and wrapped in the host's droppable wrapper,
+  // so entries can be dragged between days in the calendar
+  // view itself — not bare titles, as the month view rendered
+  // before #1121.
+  render: () => <MonthViewDraggableStory />,
+};
+
 export const MonthViewDropTarget: Story = {
   // The droppable-slot state on month cells (tranche-4
   // drag-and-drop): one day is the active drop target
