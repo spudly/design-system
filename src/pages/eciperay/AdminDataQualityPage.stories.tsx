@@ -129,6 +129,32 @@ export const FailingActions: Story = {
   ),
 };
 
+/** A generate-image operation in flight on the first row: its button reads "Generating…", is disabled, and the row's other actions are disabled too (#1112). */
+export const InFlight: Story = {
+  render: () => (
+    <AdminDataQualityPage
+      footer={eciperayFooterFixture}
+      adminNav={adminDataQualityNavFixture}
+      rows={sampleRows}
+      initialPendingOperation={{ recipeId: "recipe-1", operation: "generateImage" }}
+      {...noopHandlers}
+    />
+  ),
+};
+
+/** A completed operation: the dismissible success alert naming it renders from the first frame (#1112). */
+export const Succeeded: Story = {
+  render: () => (
+    <AdminDataQualityPage
+      footer={eciperayFooterFixture}
+      adminNav={adminDataQualityNavFixture}
+      rows={sampleRows}
+      initialSucceededOperation="generateImage"
+      {...noopHandlers}
+    />
+  ),
+};
+
 export const Loading: Story = {
   render: () => (
     <AdminDataQualityPage footer={eciperayFooterFixture} adminNav={adminDataQualityNavFixture} rows={[]} loading {...noopHandlers} />

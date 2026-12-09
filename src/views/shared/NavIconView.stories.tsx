@@ -26,6 +26,7 @@ const kinds: { kind: AppTopBarNavItemKind; label: string }[] = [
   { kind: "profile", label: "Profile" },
   { kind: "shared", label: "Shared" },
   { kind: "tags", label: "Tags" },
+  { kind: "admin", label: "Admin" },
 ];
 
 /**

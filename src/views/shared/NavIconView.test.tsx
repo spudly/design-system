@@ -34,6 +34,7 @@ type TestElement = {
 
 const kinds = [
   "add",
+  "admin",
   "feedback",
   "home",
   "meals",

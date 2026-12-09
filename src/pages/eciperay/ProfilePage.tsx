@@ -40,6 +40,10 @@ import {
   type FamilySharingViewProps,
 } from "../../views/eciperay/FamilySharingView.js";
 import { ShowLessView, type ShowLessViewProps } from "../../views/eciperay/ShowLessView.js";
+import {
+  HiddenRecipesView,
+  type HiddenRecipesViewProps,
+} from "../../views/eciperay/HiddenRecipesView.js";
 
 // The section view-models live with the views (#438 Part 3);
 // the page's contract names are aliases, so consumers of the
@@ -52,15 +56,13 @@ export type ProfilePageFeedbackPreference = FeedbackPreferenceViewProps;
 export type ProfilePageAuthorDisplay = AuthorDisplayViewProps;
 export type ProfilePageFamilySharing = FamilySharingViewProps;
 export type ProfilePageShowLess = ShowLessViewProps;
+export type ProfilePageHiddenRecipes = HiddenRecipesViewProps;
 type ProfilePageNutritionGoals = NutritionGoalsFormProps;
 type ProfilePageAccessTokens = AccessTokensPanelProps;
 
 /** One Legal-section link (#686): the label renders as the
  * link's text, the href is its destination (#248). */
-export type ProfilePageLegalLink = {
-  label: string;
-  href: string;
-};
+export type ProfilePageLegalLink = { label: string; href: string };
 
 /**
  * ProfilePage (#126, B3c): the profile view — the split view
@@ -74,7 +76,10 @@ export type ProfilePageLegalLink = {
  * from data props (#685). The author-display, family-sharing,
  * and show-less sections — the last three hosts rendered
  * themselves — are covered by the `authorDisplay` /
- * `familySharing` / `showLess` data props (#873).
+ * `familySharing` / `showLess` data props (#873). The
+ * hidden-recipes section — the sole reversal path for a
+ * hard hide ("Not interested") — is covered by the
+ * `hiddenRecipes` data prop (#1108), mirroring `showLess`.
  *
  * No render slots remain: the feedback position is served by
  * the `feedbackPreferenceSection` data prop (#680), the generic
@@ -165,6 +170,10 @@ export type ProfilePageProps = {
    *
    * `nutritionGoals` and `accessTokens` (#511) render at the
    * before-feedback position, in that order.
+   *
+   * `hiddenRecipes` (#1108) renders at the before-feedback
+   * position directly after `showLess`, next to the
+   * show-less section.
    */
   subscription?: ProfilePageSubscription;
   /**
@@ -180,6 +189,8 @@ export type ProfilePageProps = {
   familySharing?: ProfilePageFamilySharing;
   /** The show-less section as data (#438): when supplied, the page renders that section itself at the before-feedback position. */
   showLess?: ProfilePageShowLess;
+  /** The hidden-recipes section as data (#1108): when supplied, the page renders that section itself at the before-feedback position, directly next to the show-less section. */
+  hiddenRecipes?: ProfilePageHiddenRecipes;
   /** The feedback-preference section as data (#438): when supplied, the page renders that section itself at the feedback position. */
   feedbackPreferenceSection?: ProfilePageFeedbackPreference;
   /** The transfer-recipes section as data (#438): when supplied, the page renders that section itself after the feedback position. */
@@ -205,6 +216,7 @@ export function ProfilePage({
   authorDisplay,
   familySharing,
   showLess,
+  hiddenRecipes,
   feedbackPreferenceSection,
   transfer,
   accountData,
@@ -239,6 +251,7 @@ export function ProfilePage({
           </Button>
         ) : null}
         {!hasLoadError && showLess ? <ShowLessView {...showLess} loading={!!(loading || showLess.loading)} /> : null}
+        {!hasLoadError && hiddenRecipes ? <HiddenRecipesView {...hiddenRecipes} loading={!!(loading || hiddenRecipes.loading)} /> : null}
         {!hasLoadError && authorDisplay ? <AuthorDisplayView {...authorDisplay} loading={!!(loading || authorDisplay.loading)} /> : null}
         {!hasLoadError && familySharing ? <FamilySharingView {...familySharing} loading={!!(loading || familySharing.loading)} /> : null}
         {!hasLoadError && feedbackPreferenceSection ? <FeedbackPreferenceView {...feedbackPreferenceSection} loading={!!(loading || feedbackPreferenceSection.loading)} /> : null}
@@ -247,9 +260,7 @@ export function ProfilePage({
         <LegalSection title="Legal">
           <Col gap="s">
             {(legalLinks ?? []).map((link) => (
-              <TextLink key={link.href} href={link.href}>
-                {link.label}
-              </TextLink>
+              <TextLink key={link.href} href={link.href}>{link.label}</TextLink>
             ))}
           </Col>
         </LegalSection>

@@ -146,6 +146,7 @@ export {
   type ProfilePageAuthorDisplay,
   type ProfilePageFamilySharing,
   type ProfilePageShowLess,
+  type ProfilePageHiddenRecipes,
   type ProfilePageLegalLink,
 } from "./eciperay/ProfilePage.js";
 export { ImportTextPage, type ImportTextPageProps } from "./eciperay/ImportTextPage.js";
@@ -202,6 +203,7 @@ export {
   type AdminDataQualityIssueKind,
   type AdminDataQualityOperationResult,
   type AdminDataQualityPageProps,
+  type AdminDataQualityPendingOperation,
   type AdminDataQualityProvenance,
   type AdminDataQualityProvenanceSource,
   type AdminDataQualityRow,

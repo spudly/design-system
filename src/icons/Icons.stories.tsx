@@ -5,6 +5,7 @@ import { Row } from "../widgets/layout/Row.js";
 import { Col } from "../widgets/layout/Col.js";
 
 import { AddIcon } from "./AddIcon.js";
+import { AdminIcon } from "./AdminIcon.js";
 import { BackIcon } from "./BackIcon.js";
 import { CollapsedIcon } from "./CollapsedIcon.js";
 import { CollapsibleIcon } from "./CollapsibleIcon.js";
@@ -54,6 +55,7 @@ export const Large: Story = {
 
 const galleryIcons = [
   { name: "AddIcon", Icon: AddIcon },
+  { name: "AdminIcon", Icon: AdminIcon },
   { name: "BackIcon", Icon: BackIcon },
   { name: "CollapsedIcon", Icon: CollapsedIcon },
   { name: "ExpandedIcon", Icon: ExpandedIcon },

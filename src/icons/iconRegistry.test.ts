@@ -19,7 +19,8 @@
  *    "more" for DiscoveryCard's overflow-menu trigger (#791)
  *    plus "search" for AppTopBar's collapsed mobile search
  *    trigger (#1066), plus "signOut" for the header sign-out
- *    action (#1066 review round) — no more, no fewer.
+ *    action (#1066 review round), plus "admin" for the Admin
+ *    nav item's glyph (#1110) — no more, no fewer.
  * 2. Every name resolves to the per-icon component of the same
  *    semantic name (add -> AddIcon, …): resolution is identity,
  *    not a look-alike.
@@ -44,6 +45,7 @@ import { test } from "node:test";
 /** Icon name -> the per-icon component module it must resolve to. */
 const NAMES: [string, string][] = [
   ["add", "AddIcon"],
+  ["admin", "AdminIcon"],
   ["error", "ErrorIcon"],
   ["favorite", "FavoriteIcon"],
   ["feedback", "FeedbackIcon"],
@@ -65,12 +67,12 @@ const NAMES: [string, string][] = [
   ["warning", "WarningIcon"],
 ];
 
-void test("runtime: the registry's name set is exactly the dispositioned twenty, in order", async () => {
+void test("runtime: the registry's name set is exactly the dispositioned twenty-one, in order", async () => {
   const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   assert.deepEqual(
     [...loaded.iconNames],
     NAMES.map(([name]) => name),
-    "the name set is exactly the dispositioned twenty, in order",
+    "the name set is exactly the dispositioned twenty-one, in order",
   );
   assert.deepEqual(
     Object.keys(loaded.iconsByName).sort(),
