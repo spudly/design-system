@@ -92,12 +92,23 @@
  * this repo's own Storybook apps and tests reach by relative path;
  * they are not part of the published package surface.
  *
+ * #1150 (2026-12-09, Stephen's #1137 direction) supersedes the
+ * #298 pages-only freeze for the widget layer only: the root
+ * entry now also re-exports the widgets barrel, so hosts
+ * migrating pages in can import the widgets those pages compose
+ * directly from the package root. This is additive — the page
+ * exports above are unchanged. Icons and views remain internal
+ * (except the existing named exceptions above, such as
+ * `NavIconView`), and the Storybook factories remain internal
+ * as well.
+ *
  * Note the superseded invariant: the root entry used to stay
  * importable in plain Node, which is why pages used to live
  * behind a subpath. Under the pages-only contract the root IS
  * the pages entry, and page components may import react-native.
  */
 export * from "./pages/index.js";
+export * from "./widgets/index.js";
 export { tokens } from "./tokens/index.js";
 export { baseTheme, eciperayTheme, memorizeTheme } from "./themes/index.js";
 export {

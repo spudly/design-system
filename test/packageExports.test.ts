@@ -1,7 +1,8 @@
 /**
  * Export-surface contract test for spudly/design-system#298 as
  * amended by spudly/design-system#411 and #438 Part 1 (Stephen's amendments,
- * 2026-11-03): the package exports page components, plus the
+ * 2026-11-03) and #1150 (2026-12-09): the package exports page
+ * components and — since #1150 — all widget components, plus the
  * minimal theme/config surface the consumer apps build on.
  *
  * The contract:
@@ -25,13 +26,19 @@
  *    view exception, `FeedbackBubbleView` (#876): the shell
  *    page renders the bubble itself, so the view is internal
  *    too and the pages-only surface has zero exceptions.)
- * 3. Nothing else is on the public surface: no other widget
- *    components, no icons, no composite (form) components, and
- *    no Storybook config factories or other
- *    Tamagui config helpers — those modules stay in the repo as
- *    internal building blocks, reachable by relative path from
- *    this repo's own pages, Storybook apps, and tests, but they
- *    are not exported from the package anywhere.
+ *    (#1150, 2026-12-09, Stephen's #1137 direction, supersedes
+ *    the #298 pages-only freeze for the widget layer only: the
+ *    root entry also re-exports the widgets barrel, so hosts
+ *    migrating pages in can import the widgets those pages
+ *    compose directly from the package root.)
+ * 3. Nothing else beyond pages, widgets, and the additions above
+ *    is on the public surface: no icons, no views (except the
+ *    #1093 NavIconView exception), and no Storybook config
+ *    factories or other Tamagui config helpers — those modules
+ *    stay in the repo as internal building blocks, reachable by
+ *    relative path from this repo's own pages, Storybook apps,
+ *    and tests, but they are not exported from the package
+ *    anywhere.
  *
  * The runtime root entry is not Node-importable (page components
  * may import react-native — the old root-Node-importability rule
@@ -150,10 +157,11 @@ const restoredByModule: [string, string[]][] = [
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
 
-const publicNames = new Set([...pagesNames, ...restoredNames]);
+const widgetsNames = exportNames(readBuiltCode("dist/widgets/index.d.ts"));
+
+const publicNames = new Set([...pagesNames, ...widgetsNames, ...restoredNames]);
 
 const internalBarrels: [string, string][] = [
-  ["widgets", "dist/widgets/index.d.ts"],
   ["views", "dist/views/index.d.ts"],
   ["icons", "dist/icons/index.d.ts"],
   ["tokens", "dist/tokens/index.d.ts"],
@@ -170,24 +178,29 @@ void test("package.json exports the root only — no subpaths (#298)", () => {
   assert.equal(pkg.types, "./dist/index.d.ts");
 });
 
-void test("the root entry re-exports the pages barrel and exactly the #411 additions plus the #539 voice surface", () => {
+void test("the root entry re-exports the pages and widgets barrels and exactly the #411 additions plus the #539 voice surface", () => {
   for (const rel of ["dist/index.js", "dist/index.d.ts"]) {
     const code = readBuiltCode(rel);
     assert.ok(
       code.includes('export * from "./pages/index.js";'),
       `${rel} must re-export the pages barrel`,
     );
+    assert.ok(
+      code.includes('export * from "./widgets/index.js";'),
+      `${rel} must re-export the widgets barrel (#1150)`,
+    );
     assert.deepEqual(
       exportSpecifiers(code),
       new Set([
         "./pages/index.js",
+        "./widgets/index.js",
         "./tokens/index.js",
         "./themes/index.js",
         "./tamagui.config.js",
         "./voice/index.js",
         "./views/shared/NavIconView.js",
       ]),
-      `${rel} must re-export from exactly the pages barrel, the #411 source modules, the #539 voice module, and the #1093 nav-icon module`,
+      `${rel} must re-export from exactly the pages barrel, the widgets barrel (#1150), the #411 source modules, the #539 voice module, and the #1093 nav-icon module`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -228,8 +241,9 @@ void test("the pages barrel has no wildcard re-exports (#298)", () => {
   );
 });
 
-void test("the public surface is exactly the pages barrel's names plus the #411 additions and the #539 voice surface", () => {
+void test("the public surface is exactly the pages and widgets barrels' names plus the #411 additions and the #539 voice surface", () => {
   assert.ok(pagesNames.size > 0, "the pages barrel exports names");
+  assert.ok(widgetsNames.size > 0, "the widgets barrel exports names");
   // Every restored name really exists in the built module the
   // root re-exports it from — the root cannot invent a surface
   // the internal modules do not have. The built declarations
@@ -243,7 +257,7 @@ void test("the public surface is exactly the pages barrel's names plus the #411 
   }
 });
 
-void test("no other widget, icon, token, theme, or config name is on the public surface (#298/#411)", () => {
+void test("no other icon, view, token, theme, or config name is on the public surface (#298/#411, widgets added by #1150)", () => {
   for (const [label, rel] of internalBarrels) {
     const internalNames = exportNames(readBuiltCode(rel));
     assert.ok(internalNames.size > 0, `${label} barrel exports names (scan sanity)`);
@@ -251,7 +265,7 @@ void test("no other widget, icon, token, theme, or config name is on the public 
       if (restoredNames.has(name)) continue;
       assert.ok(
         !publicNames.has(name),
-        `${name} (${label}) must not be exported from the package — pages plus the #411 additions only`,
+        `${name} (${label}) must not be exported from the package — pages, widgets, plus the #411 additions only`,
       );
     }
   }
@@ -278,9 +292,6 @@ void test("no other widget, icon, token, theme, or config name is on the public 
     "DragActivatorView",
     "DragActivatorViewProps",
     "DragActivatorHostProps",
-    "Button",
-    "Alert",
-    "Dialog",
     "SignInForm",
     "Icon",
     "PrintIcon",
