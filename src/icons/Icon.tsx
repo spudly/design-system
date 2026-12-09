@@ -43,11 +43,56 @@ import { Circle, Line, Path, Polyline, Rect, Svg } from "react-native-svg";
 
 /** One SVG child element of an icon, in Feather's own terms. */
 export type IconElement =
-  | { kind: "path"; d: string }
-  | { kind: "polyline"; points: string }
-  | { kind: "line"; x1: string; y1: string; x2: string; y2: string }
-  | { kind: "circle"; cx: string; cy: string; r: string }
-  | { kind: "rect"; x: string; y: string; width: string; height: string; rx?: string; ry?: string };
+  | {
+      /** Selects the path rendering branch: this element is drawn as a single SVG path. */
+      kind: "path";
+      /** The SVG path data (the `d` attribute's command sequence) tracing this part of the glyph. */
+      d: string;
+    }
+  | {
+      /** Selects the polyline rendering branch: this element is drawn as connected straight segments. */
+      kind: "polyline";
+      /** The vertices to join in order, as space-separated `x,y` pairs in the 24x24 viewBox. */
+      points: string;
+    }
+  | {
+      /** Selects the line rendering branch: this element is drawn as one straight segment. */
+      kind: "line";
+      /** Horizontal coordinate of the segment's starting point in the 24x24 viewBox. */
+      x1: string;
+      /** Vertical coordinate of the segment's starting point in the 24x24 viewBox. */
+      y1: string;
+      /** Horizontal coordinate of the segment's ending point in the 24x24 viewBox. */
+      x2: string;
+      /** Vertical coordinate of the segment's ending point in the 24x24 viewBox. */
+      y2: string;
+    }
+  | {
+      /** Selects the circle rendering branch: this element is drawn as a stroked circle. */
+      kind: "circle";
+      /** Horizontal coordinate of the circle's centre in the 24x24 viewBox. */
+      cx: string;
+      /** Vertical coordinate of the circle's centre in the 24x24 viewBox. */
+      cy: string;
+      /** The circle's radius in viewBox units; the stroke is centred on this circumference. */
+      r: string;
+    }
+  | {
+      /** Selects the rect rendering branch: this element is drawn as a stroked rectangle. */
+      kind: "rect";
+      /** Horizontal coordinate of the rectangle's top-left corner in the 24x24 viewBox. */
+      x: string;
+      /** Vertical coordinate of the rectangle's top-left corner in the 24x24 viewBox. */
+      y: string;
+      /** The rectangle's horizontal extent in viewBox units, measured from `x`. */
+      width: string;
+      /** The rectangle's vertical extent in viewBox units, measured from `y`. */
+      height: string;
+      /** Horizontal corner radius for rounded corners; omit for square corners. */
+      rx?: string;
+      /** Vertical corner radius for rounded corners; omit to follow `rx` / square corners. */
+      ry?: string;
+    };
 
 function renderElement(element: IconElement, index: number) {
   switch (element.kind) {
