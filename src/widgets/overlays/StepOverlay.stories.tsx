@@ -108,10 +108,11 @@ export const Default: Story = { render: () => <Demo steps={STEPS} initialStep={1
 
 /**
  * The tall-body case (#332): a long step body in a short frame.
- * The body and the caller's navigation scroll together inside
- * the shell's bounded region — scroll to reach the dots and the
- * Back / Next row — while the Done pill stays pinned at the top
- * right. On open, keyboard focus lands on the overlay itself
+ * The body scrolls inside the shell's bounded region while the
+ * caller's navigation stays pinned to the bottom of the overlay
+ * (#1124) — the dots and the Back / Next row stay reachable at
+ * every scroll position — and the Done pill stays pinned at the
+ * top right. On open, keyboard focus lands on the overlay itself
  * (the shell manages focus: it is a modal dialog named for its
  * title), and Tab moves through the controls inside it.
  */

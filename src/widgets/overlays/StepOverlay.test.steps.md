@@ -22,11 +22,12 @@ Open in `Widgets/StepOverlay`: Default, LongBody.
    top right (focusable on web; Enter/Space activate it —
    each activation adds to the "Done activated" line under
    the frame).
-2. The story's dots and Back / Next row render below the
-   body, composed by the caller, and walk the demo's three
-   steps (Back disables on the first step, Next on the
-   last) — the controls are the caller's; the shell owns
-   only the gap above them (its 32px body bottom padding).
+2. The story's dots and Back / Next row render pinned to
+   the bottom of the overlay (#1124), composed by the
+   caller, and walk the demo's three steps (Back disables
+   on the first step, Next on the last) — the controls are
+   the caller's; the shell owns their pinned placement
+   outside the scroll region and the insets around them.
 3. On open (web), keyboard focus lands on the overlay
    itself: it announces as a modal dialog named for its
    title, and Tab moves through the controls inside it —
@@ -34,10 +35,13 @@ Open in `Widgets/StepOverlay`: Default, LongBody.
    Shift+Tab wraps the other way, so focus never reaches
    content behind it.
 4. LongBody: the long step body fills the short frame and
-   the region scrolls — scroll to the bottom to reach the
-   dots and the Back / Next row; the Done pill stays
-   pinned at the top right at every scroll position,
-   and the short Default body stays vertically centered.
+   the region above the pinned navigation scrolls — the
+   dots and the Back / Next row stay pinned at the bottom
+   and reachable at every scroll position, never
+   overlapping the body text; the Done pill stays pinned
+   at the top right at every scroll position, and the
+   short Default body stays vertically centered in the
+   region above the navigation.
 5. Close and reopen (web): press Done — the overlay
    closes. Focus the "Reopen the overlay" button under
    the frame and activate it: the overlay reopens with
