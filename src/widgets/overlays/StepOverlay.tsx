@@ -120,7 +120,12 @@ const scrollContentContainerStyle = { flexGrow: 1, justifyContent: "center" } as
  * and reachable at any scroll position. The pill paints the
  * shell's own color as the base under its layered fill, so
  * the composite over the shell is unchanged but scrolled text
- * passing beneath the pill no longer shows through it.
+ * passing beneath the pill no longer shows through it. The
+ * layered fill's backdrop is decorative and press-transparent
+ * (#1138): it renders with pointerEvents="none" inside its
+ * own positioned wrapper in the pill, so it can neither
+ * escape the pill to blanket the overlay nor swallow presses
+ * meant for the step content and navigation beneath it.
  *
  * The step navigation pins to the bottom of the overlay
  * (#1124): it renders outside the scroll flow, as a sibling
@@ -545,20 +550,32 @@ export function StepOverlay({
             onKeyDown={handleDoneKeyDown}
             cursor="web:pointer"
           >
-            <Col
-              position="absolute"
-              style={{ top: 0, left: 0, right: 0, bottom: 0 }}
-              backgroundColor="$surface"
-              opacity={0.1}
-            />
-            <Text
-              fontSize={tokens.typography.fontSize.sm}
-              color="$surface"
-              paddingHorizontal="$4"
-              paddingVertical="$2"
-            >
-              {resolvedDoneLabel}
-            </Text>
+            {/* The pill's layered fill (#1138): the tint backdrop
+                and the label sit in their own positioned wrapper
+                inside the pill, so the backdrop's offset parent is
+                this wrapper — a plain positioned Col — and never
+                the overlay shell. The backdrop is decorative only:
+                pointerEvents="none" (the RatingForm DarkTintOverlay
+                pattern), so even if its layout ever escaped the
+                pill it could not swallow presses meant for the step
+                content or the caller's navigation beneath it. */}
+            <Col position="relative">
+              <Col
+                position="absolute"
+                pointerEvents="none"
+                style={{ top: 0, left: 0, right: 0, bottom: 0 }}
+                backgroundColor="$surface"
+                opacity={0.1}
+              />
+              <Text
+                fontSize={tokens.typography.fontSize.sm}
+                color="$surface"
+                paddingHorizontal="$4"
+                paddingVertical="$2"
+              >
+                {resolvedDoneLabel}
+              </Text>
+            </Col>
           </Col>
         ) : null}
       </ShellCol>
