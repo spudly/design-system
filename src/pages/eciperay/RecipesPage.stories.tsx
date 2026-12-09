@@ -488,6 +488,70 @@ export const IngredientMode: Story = {
   render: () => <BrowseModesDemo initialMode="ingredient" />,
 };
 
+export const DiscoveryMasonry: Story = {
+  // Web discovery masonry (#1148): on web the discovery
+  // section renders through MasonryGrid with DiscoveryCard
+  // per item (this story, like every Storybook story, is the
+  // web rendering); on native the same props keep the list
+  // rendering — native parity is covered by the page tests,
+  // since Storybook here is web-only.
+  render: () => <RecipesPageDemo />,
+};
+
+// The public variant's catalog (#1148): the signed-out
+// catalog gets the same web masonry treatment as the
+// signed-in discovery section.
+function PublicCatalogDemo({
+  recipes = discoveryItems,
+  loading = false,
+  errorMessage = null,
+  emptyMessage,
+}: {
+  recipes?: RecipesPageDiscoveryItem[];
+  loading?: boolean;
+  errorMessage?: string | null;
+  emptyMessage?: string;
+}) {
+  const [search, setSearch] = useState("");
+  return (
+    <RecipesPage
+      footer={eciperayFooterFixture}
+      variant="public"
+      title="Public recipes"
+      recipes={recipes}
+      loading={loading}
+      errorMessage={errorMessage}
+      {...(emptyMessage ? { emptyMessage } : {})}
+      search={search}
+      onSearchChange={setSearch}
+    />
+  );
+}
+
+export const PublicCatalog: Story = {
+  // Public catalog, populated: the guest catalog renders
+  // through MasonryGrid on web, cards as real anchors.
+  render: () => <PublicCatalogDemo />,
+};
+
+export const PublicCatalogLoading: Story = {
+  // Public catalog loading: the grid's masonry skeleton.
+  render: () => <PublicCatalogDemo loading recipes={[]} />,
+};
+
+export const PublicCatalogEmpty: Story = {
+  render: () => <PublicCatalogDemo recipes={[]} emptyMessage="No public recipes yet." />,
+};
+
+export const PublicCatalogError: Story = {
+  render: () => (
+    <PublicCatalogDemo
+      recipes={[]}
+      errorMessage="We couldn't load public recipes. Check your connection and try again."
+    />
+  ),
+};
+
 // The overlay verifies the skeleton reproduces the original's shape/size (#278).
 export const LoadingOverlay: Story = {
   render: () => (

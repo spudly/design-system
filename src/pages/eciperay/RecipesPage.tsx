@@ -12,6 +12,7 @@ import { Spacer } from "../../widgets/layout/Spacer.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SectionHeading } from "../../widgets/content/SectionHeading.js";
 import { LoadingMediaRow } from "../../widgets/feedback/LoadingMediaRow.js";
+import { MasonryGrid } from "../../widgets/layout/MasonryGrid.js";
 import { ScrollSentinel } from "../../widgets/layout/ScrollSentinel.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { RatingForm } from "../../widgets/form/RatingForm.js";
@@ -84,6 +85,17 @@ import { Col } from "../../widgets/layout/Col.js";
  * section collapses to its empty state rather than disappearing,
  * so the layout stays stable (Stephen's plan ruling, #415).
  * Section titles and empty-state copy are caller-supplied.
+ *
+ * Web discovery masonry (#1148, for eciperay #794 tranche
+ * 4): on web, both variants render their discovery items
+ * through the MasonryGrid widget with DiscoveryCard as the
+ * rendered item, keyed by recipe id and in the host's ranked
+ * order (the grid distributes round-robin — the page never
+ * re-sorts or chunks). The discovery section's first-load
+ * state on web is the grid's built-in skeleton, so loading
+ * reads as masonry instead of list-shaped cards. On native,
+ * both variants keep the list rendering below exactly. The
+ * own section is untouched by this tranche.
  *
  * Own-library browse modes (#1140, for eciperay #794 tranche
  * 3): the host may group the own area (`ownSections` — one
@@ -584,6 +596,7 @@ type RecipesPageRow =
   | { kind: "ownLoadMoreError"; message: string }
   | { kind: "discoveryHeading"; title: string }
   | { kind: "discoveryRecipe"; item: RecipesPageDiscoveryItem }
+  | { kind: "discoveryMasonry"; items: RecipesPageDiscoveryItem[] }
   | { kind: "discoveryLoadMoreError"; message: string }
   | { kind: "loadingDiscovery" }
   | { kind: "discoveryError"; message: string }
@@ -599,6 +612,7 @@ const recipesPageStaticRowKeys = {
   loadingOwnMore: "own-loading-more",
   ownLoadMoreError: "own-load-more-error",
   discoveryHeading: "discovery-heading",
+  discoveryMasonry: "discovery-masonry",
   discoveryLoadMoreError: "discovery-load-more-error",
   loadingDiscovery: "discovery-loading",
   discoveryError: "discovery-error",
@@ -1062,6 +1076,16 @@ export function RecipesPage(props: RecipesPageProps) {
       rows.push({ kind: "discoveryError", message: discoveryErrorMessage });
     } else if (discoveryRecipes.length === 0) {
       rows.push({ kind: "discoveryEmpty" });
+    } else if (isWeb) {
+      // Web discovery masonry (#1148): the whole section is
+      // ONE row — a MasonryGrid of every discovery item, in
+      // the host's ranked order — so the grid, not the list,
+      // owns the section's layout. Native keeps the per-item
+      // list rows in the branch below, exactly as before.
+      rows.push({ kind: "discoveryMasonry", items: discoveryRecipes });
+      if (discoveryLoadMoreErrorMessage) {
+        rows.push({ kind: "discoveryLoadMoreError", message: discoveryLoadMoreErrorMessage });
+      }
     } else {
       for (const item of discoveryRecipes) {
         rows.push({ kind: "discoveryRecipe", item });
@@ -1184,21 +1208,50 @@ export function RecipesPage(props: RecipesPageProps) {
     </Col>
   );
 
-  const discoveryRecipeRow = (row: Extract<RecipesPageRow, { kind: "discoveryRecipe" }>) => {
-    const item = row.item;
-    return (
-      <Col>
-        <DiscoveryCard
-          title={item.title}
-          {...(item.subtitle ? { subtitle: item.subtitle } : {})}
-          imageUrl={item.imageUrl}
-          href={item.href}
-          {...(item.actions ? { actions: item.actions } : {})}
-        />
-        <Spacer y="m" />
-      </Col>
-    );
-  };
+  const discoveryCard = (item: RecipesPageDiscoveryItem) => (
+    <DiscoveryCard
+      title={item.title}
+      {...(item.subtitle ? { subtitle: item.subtitle } : {})}
+      imageUrl={item.imageUrl}
+      href={item.href}
+      {...(item.actions ? { actions: item.actions } : {})}
+    />
+  );
+
+  const discoveryRecipeRow = (row: Extract<RecipesPageRow, { kind: "discoveryRecipe" }>) => (
+    <Col>
+      {discoveryCard(row.item)}
+      <Spacer y="m" />
+    </Col>
+  );
+
+  // Web discovery masonry (#1148): the section's items through
+  // MasonryGrid, DiscoveryCard per item, keyed by recipe id.
+  // The grid owns the gaps between cards, so no per-card
+  // Spacer rides along (the list rows above own theirs).
+  const discoveryMasonryRow = (row: Extract<RecipesPageRow, { kind: "discoveryMasonry" }>) => (
+    <Col>
+      <MasonryGrid
+        items={row.items}
+        keyExtractor={(item) => item.id}
+        renderItem={(item) => discoveryCard(item)}
+      />
+      <Spacer y="m" />
+    </Col>
+  );
+
+  // Web discovery loading (#1148): the grid's own skeleton —
+  // its dummy items laid out through the same column
+  // distribution — so the loading section reads as masonry,
+  // not as list-shaped skeleton cards.
+  const discoveryMasonryLoading = (items: RecipesPageDiscoveryItem[]) => (
+    <MasonryGrid
+      items={items}
+      loading
+      keyExtractor={(item) => item.id}
+      renderItem={(item) => discoveryCard(item)}
+    />
+  );
 
   const discoveryLoadMoreErrorRow = (
     row: Extract<RecipesPageRow, { kind: "discoveryLoadMoreError" }>,
@@ -1226,8 +1279,14 @@ export function RecipesPage(props: RecipesPageProps) {
   const renderDiscoveryRow = (row: RecipesPageRow) => {
     if (row.kind === "discoveryHeading") return discoveryHeadingRow(row);
     if (row.kind === "discoveryRecipe") return discoveryRecipeRow(row);
+    if (row.kind === "discoveryMasonry") return discoveryMasonryRow(row);
     if (row.kind === "discoveryLoadMoreError") return discoveryLoadMoreErrorRow(row);
-    if (row.kind === "loadingDiscovery") return <LoadingDiscoveryRows variant="section" />;
+    if (row.kind === "loadingDiscovery")
+      return isWeb ? (
+        discoveryMasonryLoading(discoveryRecipes ?? [])
+      ) : (
+        <LoadingDiscoveryRows variant="section" />
+      );
     if (row.kind === "discoveryError") return <Alert severity="error">{row.message}</Alert>;
     if (row.kind === "discoveryEmpty") return discoveryEmptyRow();
     return null;
@@ -1287,22 +1346,17 @@ export function RecipesPage(props: RecipesPageProps) {
               {leadImage}
               <CatalogHeader title={title ?? ""} />
               {publicLoading ? (
-                <LoadingDiscoveryRows />
+                discoveryMasonryLoading(publicItems)
               ) : publicErrorMessage ? (
                 <Alert severity="error">{publicErrorMessage}</Alert>
               ) : publicItems.length === 0 ? (
                 <EmptyState title={publicEmptyMessage} />
               ) : (
-                publicItems.map((item) => (
-                  <DiscoveryCard
-                    key={item.id}
-                    title={item.title}
-                    {...(item.subtitle ? { subtitle: item.subtitle } : {})}
-                    imageUrl={item.imageUrl}
-                    href={item.href}
-                    {...(item.actions ? { actions: item.actions } : {})}
-                  />
-                ))
+                <MasonryGrid
+                  items={publicItems}
+                  keyExtractor={(item) => item.id}
+                  renderItem={(item) => discoveryCard(item)}
+                />
               )}
               {isFetchingNextPage ? <LoadingDiscoveryRows /> : null}
               <WebScrollSentinel

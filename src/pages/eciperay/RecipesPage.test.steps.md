@@ -114,6 +114,19 @@ qualifiers.
    (unrated), both badged "Shared with you" — which stay
    link-only, with no star button to check.
 
+9. Web discovery masonry (#1148): on web, Default /
+   DiscoveryMasonry shows the discovery section as a
+   MasonryGrid of DiscoveryCards (ranked order across each
+   row, cards are real anchors, per-card action menus on
+   DiscoveryWithActions still open), and PublicCatalog shows
+   the same masonry for the guest catalog. Loading /
+   PublicCatalogLoading show the grid's varied-height
+   skeleton, not list-shaped cards. DiscoveryLoadMoreError
+   keeps its error row + retry below the masonry, and
+   scrolling to the bottom still loads more (the scroll
+   sentinel fires with masonry content). On native, both
+   variants keep the list rendering exactly.
+
 **Run when:** `src/pages/eciperay/RecipesPage.tsx` (including its
 page-local row and log-cook control compositions), its
 stories, or a changeset naming RecipesPage or the
