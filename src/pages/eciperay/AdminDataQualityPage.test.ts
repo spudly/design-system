@@ -28,6 +28,7 @@ void describe("adminDataQualityPageContract", () => {
       "unmentioned-ingredient",
       "missing-ingredient",
       "collective-mention",
+      "needs-reword",
     ]) {
       assert.match(page, new RegExp(`"${kind}"`));
     }
