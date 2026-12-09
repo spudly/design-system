@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+
+import { readCode } from "../../../test/sourceRead.js";
+
+void describe("adminUsersPageContract", () => {
+  const page = readCode("src/pages/eciperay/AdminUsersPage.tsx");
+  const stories = readCode("src/pages/eciperay/AdminUsersPage.stories.tsx");
+  const barrel = readCode("src/pages/index.ts");
+
+  void test("the user contract carries the host's fields (#1136)", () => {
+    assert.match(page, /id: string;/);
+    assert.match(page, /email: string;/);
+    assert.match(page, /displayName: string \| null;/);
+    assert.match(page, /isAdmin: boolean;/);
+    assert.match(page, /isQa: boolean;/);
+    assert.match(page, /isCurrentUser\?: boolean;/);
+    assert.match(barrel, /AdminUsersPage/);
+  });
+
+  void test("the host supplies the admin nav as one data object (#1018)", () => {
+    assert.match(page, /adminNav\?: AdminSectionNavData;/);
+    assert.match(page, /\{adminNav \? <AdminSectionNav nav=\{adminNav\} \/> : null\}/);
+    assert.match(stories, /adminNav=\{adminUsersNavFixture\}/);
+  });
+
+  void test("role badges render for the roles a user holds", () => {
+    assert.match(page, /user\.isAdmin \? <Badge tone="info">\{copy\.adminRoleLabel\}<\/Badge> : null/);
+    assert.match(page, /user\.isQa \? <Badge tone="accent">\{copy\.qaRoleLabel\}<\/Badge> : null/);
+    assert.match(stories, /export const WithUsers/);
+  });
+
+  void test("search filters by email and display name and resets pagination", () => {
+    assert.match(page, /user\.email\.toLowerCase\(\)\.includes\(normalizedQuery\)/);
+    assert.match(page, /user\.displayName\?\.toLowerCase\(\)\.includes\(normalizedQuery\)/);
+    assert.match(page, /setSearchQuery\(text\);/);
+    assert.match(page, /setPageIndex\(0\);/);
+    assert.match(page, /title=\{copy\.noResultsTitle\}/);
+    assert.match(stories, /export const SearchFiltered/);
+    assert.match(stories, /export const SearchNoResults/);
+  });
+
+  void test("the list paginates over the host-supplied users", () => {
+    assert.match(page, /pageSize = DEFAULT_PAGE_SIZE/);
+    assert.match(page, /filteredUsers\.slice\(currentPage \* pageSize/);
+    assert.match(page, /accessibilityLabel="Previous page of users"/);
+    assert.match(page, /accessibilityLabel="Next page of users"/);
+  });
+
+  void test("toggles are controlled and report through the callback (no local flip)", () => {
+    assert.match(page, /export type AdminUsersOperationResult = unknown;/);
+    assert.match(
+      page,
+      /onToggleRole: \(userId: string, role: AdminUsersRole, next: boolean\) => AdminUsersOperationResult;/,
+    );
+    assert.match(page, /checked=\{isAdminRole \? user\.isAdmin : user\.isQa\}/);
+    assert.match(page, /await onToggleRole\(user\.id, role, next\)/);
+    assert.match(page, /outcome: result === false \? "failure" : "success"/);
+  });
+
+  void test("an in-flight toggle disables with a spinner; other rows unaffected (#1118)", () => {
+    assert.match(page, /pendingToggle/);
+    assert.match(page, /disabled=\{pending \|\| ownAdminLocked\}/);
+    assert.match(page, /pending \? <Spinner size="small" label="Saving" \/> : null/);
+    assert.match(stories, /export const ToggleInFlight/);
+    assert.match(stories, /initialPendingToggle=\{\{ userId: "user-2", role: "admin", next: true \}\}/);
+  });
+
+  void test("success and failure render toasts naming the change, never a page-level alert (#1118)", () => {
+    assert.match(page, /<Toast title=\{toastTitle\} anchored \/>/);
+    assert.match(page, /adminAddedToast: "Admin role added to \{user\}\."/);
+    assert.match(page, /adminAddFailedToast: "Couldn't add the Admin role to \{user\}\. Please try again\."/);
+    assert.doesNotMatch(page, /<Alert/);
+    assert.match(stories, /export const ToggleSucceeded/);
+    assert.match(stories, /initialSucceededToggle=\{\{ userId: "user-2", role: "admin", next: true \}\}/);
+    assert.match(stories, /export const ToggleFailed/);
+    assert.match(stories, /initialFailedToggle=\{\{ userId: "user-2", role: "admin", next: true \}\}/);
+  });
+
+  void test("the own-account Admin toggle is disabled with its reason; the QA toggle is not", () => {
+    assert.match(page, /const ownAdminLocked = isAdminRole && user\.isCurrentUser === true;/);
+    assert.match(page, /ownAdminToggleHint: "You can't remove your own Admin role\."/);
+    assert.match(page, /ownAdminLocked \? <Text variant="hint">\{copy\.ownAdminToggleHint\}<\/Text> : null/);
+    assert.match(stories, /export const OwnAdminToggleDisabled/);
+  });
+
+  void test("copy is overridable via props with voice defaults", () => {
+    assert.match(page, /copy\?: Partial<AdminUsersPageCopy>;/);
+    assert.match(page, /\{ \.\.\.adminUsersPageCopyDefaults, \.\.\.copyOverrides \}/);
+    assert.match(page, /searchPlaceholder: "Search by email or name"/);
+  });
+
+  void test("loading and load-failed states follow the other admin pages", () => {
+    assert.match(page, /LOADING_ROW_KEYS/);
+    assert.match(page, /<LoadingScope active>/);
+    assert.match(page, /loadFailed\?: boolean;/);
+    assert.match(page, /title=\{copy\.loadFailedTitle\}/);
+    assert.match(stories, /export const Loading/);
+    assert.match(stories, /export const LoadFailed/);
+    assert.match(stories, /export const Empty/);
+  });
+});
