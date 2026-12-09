@@ -9,7 +9,11 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextActionCardRow } from "../../widgets/content/TextActionCardRow.js";
-import { CardRow } from "../../widgets/layout/CardRow.js";
+
+import { MealsHubPlansSection } from "./MealsHubPlansSection.js";
+import type { MealPlansPageItem } from "./MealsHubPlansSection.js";
+
+export type { MealPlansPageItem } from "./MealsHubPlansSection.js";
 
 /**
  * MealsHubPage (#125, B3b): the meals hub — the split view
@@ -34,9 +38,11 @@ import { CardRow } from "../../widgets/layout/CardRow.js";
  * The plans list was the standalone MealPlansPage until
  * #1145 removed that page as genuinely unused (no host
  * imported the component; hosts reach the plans only
- * through this hub). Its rendering is inlined in the plans
- * branch below, unchanged, and its item type survives here
- * as MealPlansPageItem.
+ * through this hub). Its rendering lives in
+ * MealsHubPlansSection, composed in the plans branch
+ * below, unchanged, and its item type survives as
+ * MealPlansPageItem (defined with that section and
+ * re-exported here).
  *
  * The boundary is pre-composed strings throughout (the
  * sibling pages' precedent): each meal row's `subtitle`
@@ -84,21 +90,6 @@ import { CardRow } from "../../widgets/layout/CardRow.js";
 
 export type MealsHubPageTab = "meals" | "plans";
 
-/** One meal plan row's view-model on the plans tab. The app
- * formats `subtitle` (its meta line — entry count · date
- * range · nutrition); the view only renders it. This was
- * MealPlansPage's item type until #1145 removed that page;
- * it lives here now, beside its only consumer. */
-export type MealPlansPageItem = {
-  id: string;
-  /** The plan's destination (#248's navigation rule: the row
-   * navigates, so it is a link): the host composes it from the
-   * plan id. The row renders as a link carrying this href. */
-  href: string;
-  title: string;
-  subtitle?: string;
-};
-
 export type MealsHubPageMeal = {
   id: string;
   /** The meal's destination (#248's navigation rule: the row
@@ -139,11 +130,6 @@ export type MealsHubPageProps = {
 // exactly 3, from a frozen module-level constant — never
 // generated per render (the CheckboxSelectList convention).
 const LOADING_MEAL_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
-
-// The dummy skeleton rows for the loading plans list (#278):
-// exactly 3, from a frozen module-level constant — never
-// generated per render (the CheckboxSelectList convention).
-const LOADING_PLAN_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
 export function MealsHubPage({
   activeTab,
@@ -198,63 +184,18 @@ export function MealsHubPage({
     // region). Two default shells here rendered two nested
     // ScrollViews on native.
     //
-    // The plan list below is the former MealPlansPage's
-    // rendering, inlined at its removal (#1145): the "Meal
-    // plans" heading at level 2 (the hub's "Meals" title is
-    // the composed screen's one level-1 heading, #263), the
-    // create action, and the CardRow list — loading
-    // skeletonizes the list region with exactly 3 dummy
-    // CardRows (#278), and an empty list renders the
-    // EmptyState.
+    // The plan list is the former MealPlansPage's rendering,
+    // composed here through MealsHubPlansSection (see that
+    // module for the list's own contract).
     return (
       <BigFooterShell footer={footer} scrollMode="content">
         <PinnedHeaderShell header={<Col gap="xxl">{hubChrome}</Col>}>
-          <BigFooterShell>
-            <ScreenContainer>
-              <Text variant="heading" aria-level={2}>
-                Meal plans
-              </Text>
-              <Button href={createPlanHref}>New meal plan</Button>
-              {loading ? (
-                <Col gap="s">
-                  {LOADING_PLAN_KEYS.map((key) => (
-                    <CardRow
-                      key={key}
-                      title="Meal plan"
-                      subtitle="Meal plan details"
-                      onPress={() => {
-                        /* noop */
-                      }}
-                      loading
-                      actionLabel="Delete"
-                      actionTone="danger"
-                      onActionPress={() => {
-                        /* noop */
-                      }}
-                    />
-                  ))}
-                </Col>
-              ) : plans.length === 0 ? (
-                <EmptyState title="No meal plans yet." />
-              ) : (
-                <Col gap="s">
-                  {plans.map((plan) => (
-                    <CardRow
-                      key={plan.id}
-                      title={plan.title}
-                      {...(plan.subtitle ? { subtitle: plan.subtitle } : {})}
-                      href={plan.href}
-                      actionLabel="Delete"
-                      actionTone="danger"
-                      onActionPress={() => {
-                        onDeletePlan(plan.id);
-                      }}
-                    />
-                  ))}
-                </Col>
-              )}
-            </ScreenContainer>
-          </BigFooterShell>
+          <MealsHubPlansSection
+            plans={plans}
+            loading={loading}
+            createPlanHref={createPlanHref}
+            onDeletePlan={onDeletePlan}
+          />
         </PinnedHeaderShell>
       </BigFooterShell>
     );
