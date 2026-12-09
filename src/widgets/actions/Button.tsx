@@ -711,6 +711,27 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
     dangerToneApplies,
   );
   const glyphInk = scopedLoading ? skeletonFill : variantGlyphInk;
+  // The loading spinner's ink (#1118): Tamagui's Spinner resolves
+  // its color as a THEME KEY (see Spinner.tsx), so the spinner
+  // takes a key name, never the label color's concrete value —
+  // the on-primary key on filled variants, the text key on the
+  // light secondary frame, and the variant's own role key under
+  // the ghost treatment.
+  const spinnerColor = selected
+    ? "onPrimary"
+    : dangerToneApplies
+      ? "danger"
+      : ghostInkApplies
+        ? variant === "secondary"
+          ? "color"
+          : variant === "danger"
+            ? "danger"
+            : variant === "accent"
+              ? "accent"
+              : "primary"
+        : variant === "secondary"
+          ? "color"
+          : "onPrimary";
   const isLink = href !== undefined;
   const a11yProps = platformAccessibilityProps({
     accessible,
@@ -920,7 +941,7 @@ function ButtonImpl(props: ButtonRenderProps, ref: Ref<TamaguiElement>) {
       {...rest}
     >
       {showSpinner ? (
-        <Spinner size={glyphSize} label="Loading" color={labelColor} />
+        <Spinner size={glyphSize} label="Loading" color={spinnerColor} />
       ) : IconGlyph ? (
         <IconGlyph size={glyphSize} color={glyphInk} />
       ) : null}

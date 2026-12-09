@@ -652,7 +652,7 @@ export function AdminDataQualityPage({
         {toastOperation ? (
           <Toast
             title={successMessages[toastOperation]}
-            position="absolute"
+            position={{ default: "absolute", web: "fixed" }}
             zIndex={10}
             style={[
               {
