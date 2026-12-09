@@ -767,8 +767,8 @@ void test("entry controls are compact: inline quantity stepper beside the servin
   );
   assert.match(
     code,
-    /<Row wrap gap="m">/,
-    "an entry's controls (quantity stepper + servings pill) must share one wrapping row",
+    /<Row wrap gap="m" middle>/,
+    "an entry's controls (quantity stepper + servings pill) must share one wrapping, vertically centered row (the pill is shorter than the stepper)",
   );
 });
 
