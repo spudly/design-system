@@ -47,7 +47,7 @@ function parseHtml(html: string): HtmlElement {
   while ((match = tokenPattern.exec(html)) !== null) {
     const [, closing, tag, attrText, selfClosing, text] = match;
     if (text !== undefined) {
-      const current = stack[stack.length - 1];
+      const current = stack.at(-1);
       if (current) current.text += text;
       continue;
     }
@@ -71,7 +71,7 @@ function parseHtml(html: string): HtmlElement {
       const [, attrName, attrValue] = attrMatch;
       if (attrName) attrs[attrName] = attrValue ?? "";
     }
-    const parent = stack[stack.length - 1] ?? root;
+    const parent = stack.at(-1) ?? root;
     const element: HtmlElement = { tag: name, attrs, parent, children: [], text: "" };
     parent.children.push(element);
     if (!selfClosing && name !== "link" && name !== "meta" && name !== "br" && name !== "img") {
@@ -117,7 +117,7 @@ async function renderOverlay() {
   const { StepOverlay } = (await import(
     "../../../dist/widgets/overlays/StepOverlay.js"
   )) as Record<string, unknown>;
-  const React = core.React as typeof import("react");
+  const React = core.React;
   const element = React.createElement(
     "div",
     { style: { position: "relative", height: 520, width: 430 } },
