@@ -558,7 +558,7 @@ void test("entries carry a resting-state border, distinct from the drop treatmen
   );
   assert.match(
     code,
-    /borderRadius=\{tokens\.radii\.xl\}[\s\S]*?backgroundColor="\$surface"/,
+    /borderRadius=\{tokens\.radii\.xl\}[\s\S]*?backgroundColor: "\$surface"/,
     "a meal member renders as a recipe pill — xl radius, resting border, surface background against the meal's tint",
   );
 });

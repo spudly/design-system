@@ -1017,7 +1017,7 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       borderWidth={1}
       borderColor="$borderColor"
       borderRadius={tokens.radii.xl}
-      backgroundColor="$surface"
+      {...{ backgroundColor: "$surface" }}
       p="s"
     >
       {renderMemberRow(entry, member)}
@@ -1340,8 +1340,9 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
     </Col>
   );
 
-  const renderMonthEntry = (entry: MealPlanDetailPageEntry) =>
-    wrapEntryDropTarget(entry, renderMonthEntryCard(entry));
+  const renderMonthEntry = (entry: MealPlanDetailPageEntry) => {
+    return wrapEntryDropTarget(entry, renderMonthEntryCard(entry));
+  };
 
   const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
     visibleEntries.length > 0 ? (
