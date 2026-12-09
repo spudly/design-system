@@ -34,5 +34,3 @@ const StorybookUIRoot = view.getStorybookUI({
 
 
 export default StorybookUIRoot;
-
-export {view} from "./.rnstorybook/storybook.requires";

@@ -88,4 +88,3 @@ jobs:
           --entry-file index.ts
           --bundle-output "$RUNNER_TEMP/rn-bundle/index.android.bundle"
           --assets-dest "$RUNNER_TEMP/rn-bundle/assets"
-
