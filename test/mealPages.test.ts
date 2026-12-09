@@ -50,7 +50,8 @@
  *    header numbers steps by their combined position, not
  *    the per-recipe stepNumber (eciperay#324).
  * 6. MealDetailPage and MealsHubPage take pre-composed
- *    subtitles; the hub composes MealPlansPage for its
+ *    subtitles; the hub renders the plans list (the former
+ *    MealPlansPage, inlined at its #1145 removal) for its
  *    plans tab and reports the tab switch as an intent.
  * 7. MealDetailPage's direct ingredients render as plain
  *    MarkableRows in their own section — no href, no press
@@ -126,7 +127,6 @@ function loadRuntime(): Promise<Runtime> {
       "MealCookingModePage",
       "MealDetailPage",
       "MealsHubPage",
-      "MealPlansPage",
     ]) {
       const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
       pages[name] = module[name] as PageFn;
@@ -820,9 +820,10 @@ void test("MealDetailPage direct ingredients render as plain rows in their own s
   );
 });
 
-void test("MealsHubPage composes MealPlansPage for the plans tab and reports the tab intent", async () => {
+void test("MealsHubPage renders the plans list for the plans tab and reports the tab intent", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealsHubFixture;
+  const deletedPlans: string[] = [];
   const base = {
     meals: fixture.meals,
     plans: fixture.plans,
@@ -830,23 +831,28 @@ void test("MealsHubPage composes MealPlansPage for the plans tab and reports the
     createMealHref: "/meals/new",
     createPlanHref: "/meal-plans/new",
     onDeleteMeal: noop,
-    onDeletePlan: noop,
+    onDeletePlan: (planId: string) => deletedPlans.push(planId),
     onSelectTab: noop,
   };
   const plansTree = pages.MealsHubPage({ ...base, activeTab: "plans" });
-  const plansPages = findAllByType(plansTree, pages.MealPlansPage);
-  assert.equal(plansPages.length, 1, "the plans tab hosts the DS MealPlansPage");
+  const planRows = findAllByType(plansTree, dist.CardRow);
+  assert.equal(planRows.length, 2, "the plans tab renders one CardRow per plan (#1145)");
   assert.deepEqual(
-    (plansPages[0].props.plans as { id: string }[]).map((item) => item.id),
-    ["week-of-oct-19", "week-of-oct-26"],
-    "the plans cross as MealPlansPage items",
+    planRows.map((row) => row.props.title),
+    ["Week of October 19", "Week of October 26"],
+    "the plans cross as MealPlansPageItem rows",
   );
-  assert.equal(
-    plansPages[0].props.onPlanDelete,
-    noop,
-    "plan deletes stay callbacks, forwarded to the plans page",
+  assert.deepEqual(
+    planRows.map((row) => row.props.href),
+    ["/meal-plans/week-of-oct-19", "/meal-plans/week-of-oct-26"],
+    "plan rows navigate by href (#248)",
   );
-  assert.equal(plansPages[0].props.createHref, "/meal-plans/new", "the create href crosses");
+  const createPlan = findAllByType(plansTree, dist.Button).find(
+    (button) => button.props.href === "/meal-plans/new",
+  );
+  assert.ok(createPlan, "the create-plan action crosses as an href (#248)");
+  (planRows[0].props.onActionPress as () => void)();
+  assert.deepEqual(deletedPlans, ["week-of-oct-19"], "plan deletes stay callbacks");
 
   const tabSwitches: string[] = [];
   const mealsTree = pages.MealsHubPage({

@@ -1,7 +1,7 @@
 ---
 component: Center
 run_when:
-  - "src/widgets/layout/Center.tsx, its stories, the pages that compose Center (MealPlansPage), or a changeset naming Center."
+  - "src/widgets/layout/Center.tsx, its stories, the pages that compose Center, or a changeset naming Center."
 ---
 
 # Center — manual test steps
@@ -30,9 +30,9 @@ spinner centers in the shell's content area.
    centered horizontally (it does not move to the left
    edge), still centered vertically.
 2. HorizontalOnly: the notice sits at the top of its block,
-   centered horizontally (MealPlansPage's loading block is the
-   live page case — the spinner centered under the heading).
+   centered horizontally (a page loading block is the
+   live case — the spinner centered under the heading).
 
 **Run when:** `src/widgets/layout/Center.tsx`, its stories, the
-pages that compose Center (MealPlansPage), or a changeset
+pages that compose Center, or a changeset
 naming Center.

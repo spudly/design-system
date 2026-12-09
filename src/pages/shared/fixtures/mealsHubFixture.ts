@@ -1,7 +1,7 @@
 /**
  * Meals hub fixture (#125): meal rows carry pre-composed
  * subtitles (member count plus nutrition summary), and the plans
- * are MealPlansPage items, as the app host composes both.
+ * are MealPlansPageItem rows, as the app host composes both.
  */
 export const mealsHubFixture = {
   meals: [

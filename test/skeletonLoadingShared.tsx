@@ -219,7 +219,6 @@ export function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([
       import("../dist/pages/eciperay/HomePage.js"),
-      import("../dist/pages/eciperay/MealPlansPage.js"),
       import("../dist/pages/eciperay/MealsHubPage.js"),
       import("../dist/pages/eciperay/MealPlanDetailPage.js"),
       import("../dist/pages/eciperay/ShoppingListPage.js"),

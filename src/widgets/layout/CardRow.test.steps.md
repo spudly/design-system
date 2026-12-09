@@ -1,7 +1,7 @@
 ---
 component: CardRow
 run_when:
-  - "src/widgets/layout/CardRow.tsx, its stories, MealPlansPage's list, or a changeset naming CardRow."
+  - "src/widgets/layout/CardRow.tsx, its stories, MealsHubPage's plans list, or a changeset naming CardRow."
   - "src/widgets/form/PresetValueSelector.tsx, its stories, the recipe pages' scale rows, or a changeset naming PresetValueSelector."
 ---
 
@@ -32,7 +32,7 @@ Open in `Widgets/CardRow`: Default, WithAction, TitleOnly.
    empty gap where it would sit.
 
 **Run when:** `src/widgets/layout/CardRow.tsx`, its stories,
-MealPlansPage's list, or a changeset naming CardRow.
+MealsHubPage's plans list, or a changeset naming CardRow.
 
 ## PresetValueSelector
 

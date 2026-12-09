@@ -25,11 +25,6 @@ export {
   type RecipesPageOwnSection,
 } from "./eciperay/RecipesPage.js";
 export {
-  MealPlansPage,
-  type MealPlansPageItem,
-  type MealPlansPageProps,
-} from "./eciperay/MealPlansPage.js";
-export {
   RecipeDetailPage,
   type RecipeDetailPageProps,
   type RecipeDetailPageReadyProps,
@@ -283,6 +278,7 @@ export {
 } from "./eciperay/MealDetailPage.js";
 export {
   MealsHubPage,
+  type MealPlansPageItem,
   type MealsHubPageProps,
   type MealsHubPageMeal,
   type MealsHubPageTab,

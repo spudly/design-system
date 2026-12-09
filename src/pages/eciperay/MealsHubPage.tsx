@@ -9,8 +9,7 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextActionCardRow } from "../../widgets/content/TextActionCardRow.js";
-
-import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
+import { CardRow } from "../../widgets/layout/CardRow.js";
 
 /**
  * MealsHubPage (#125, B3b): the meals hub — the split view
@@ -23,7 +22,7 @@ import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
  * The composition is the app view's, unchanged — including
  * its documented constraint: the hub chrome (the "Meals"
  * heading and the tab bar) is pinned above both tabs, and
- * the plans tab hosts MealPlansPage as its root under that
+ * the plans tab renders its plan list as its root under that
  * chrome, never nested inside a scrolling container (a
  * same-direction ScrollView inside the hub's scroll content
  * would capture the list region's gestures on Android
@@ -32,10 +31,17 @@ import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
  * ScreenContainer with the chrome inside, as the app view
  * renders it.
  *
+ * The plans list was the standalone MealPlansPage until
+ * #1145 removed that page as genuinely unused (no host
+ * imported the component; hosts reach the plans only
+ * through this hub). Its rendering is inlined in the plans
+ * branch below, unchanged, and its item type survives here
+ * as MealPlansPageItem.
+ *
  * The boundary is pre-composed strings throughout (the
  * sibling pages' precedent): each meal row's `subtitle`
  * (member count with its pluralization plus the nutrition
- * summary) and each plan's MealPlansPage subtitle (entry
+ * summary) and each plan's subtitle (entry
  * count, date range, nutrition) are composed app-side from
  * the app's formatters; the view only renders them. The tab
  * switch is reported as an intent (`onSelectTab`) — the
@@ -49,18 +55,17 @@ import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
  * elevated card, Delete kept as an inert ghost skeleton
  * Button — a ghost Button skeletonizes as a text bone inside
  * the loading scope), and an empty meals list renders the DS
- * EmptyState with the app's message. The plans tab's states
- * are MealPlansPage's own (its loading state skeletonizes the
- * same way).
+ * EmptyState with the app's message. The plans tab's list
+ * skeletonizes the same way (exactly 3 dummy CardRows).
  *
  * Footer ownership (#410, adjusted on PR #413 review): the
  * hub owns the footer on BOTH tabs. On the plans tab the
  * BigFooterShell encloses the PinnedHeaderShell (header plus
- * MealPlansPage) so the shell's viewport minimum spans the
- * full pinned layout, and MealPlansPage is rendered without a
- * footer prop. On web its list grows in document flow inside
- * the hub's shell (#705); on native it keeps its bounded
- * scroll region inside the hub's shell.
+ * the plans list) so the shell's viewport minimum spans the
+ * full pinned layout, and the plans list's own footer-less
+ * BigFooterShell renders inside it. On web its list grows in
+ * document flow inside the hub's shell (#705); on native it
+ * keeps its bounded scroll region inside the hub's shell.
  *
  * De-styled for #119: the page composes DS components only.
  * The chrome is a Col at gap xxl (the "Meals" title in Text's
@@ -72,12 +77,27 @@ import { MealPlansPage, type MealPlansPageItem } from "./MealPlansPage.js";
  * a Col at gap s, so row separation is the stack's 8px card rhythm
  * (the plans tab's own rhythm) instead of a per-row bottom
  * padding. On the plans tab the pinned chrome and the
- * self-scrolling MealPlansPage compose through
+ * self-scrolling plans list compose through
  * PinnedHeaderShell, which owns the shell's background and
  * header inset.
  */
 
 export type MealsHubPageTab = "meals" | "plans";
+
+/** One meal plan row's view-model on the plans tab. The app
+ * formats `subtitle` (its meta line — entry count · date
+ * range · nutrition); the view only renders it. This was
+ * MealPlansPage's item type until #1145 removed that page;
+ * it lives here now, beside its only consumer. */
+export type MealPlansPageItem = {
+  id: string;
+  /** The plan's destination (#248's navigation rule: the row
+   * navigates, so it is a link): the host composes it from the
+   * plan id. The row renders as a link carrying this href. */
+  href: string;
+  title: string;
+  subtitle?: string;
+};
 
 export type MealsHubPageMeal = {
   id: string;
@@ -120,6 +140,11 @@ export type MealsHubPageProps = {
 // generated per render (the CheckboxSelectList convention).
 const LOADING_MEAL_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
+// The dummy skeleton rows for the loading plans list (#278):
+// exactly 3, from a frozen module-level constant — never
+// generated per render (the CheckboxSelectList convention).
+const LOADING_PLAN_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
+
 export function MealsHubPage({
   activeTab,
   onSelectTab,
@@ -153,12 +178,12 @@ export function MealsHubPage({
     // (CodeRabbit review, PR #413): the footer shell encloses
     // BOTH the pinned header and the plans content, so its
     // viewport-height minimum is measured against the full
-    // pinned layout. When MealPlansPage owned the shell inside
-    // PinnedHeaderShell instead, the shell started below the
-    // header and its 100dvh minimum pushed the footer's bottom
+    // pinned layout. When the plans list owned a footer shell
+    // inside PinnedHeaderShell instead, the shell started below
+    // the header and its 100dvh minimum pushed the footer's bottom
     // edge about one header height below the viewport bottom
-    // on a short plan list. MealPlansPage therefore receives
-    // NO footer here: with no footer data its own shell is just
+    // on a short plan list. The plans list therefore receives
+    // NO footer here: its own footer-less shell is just
     // the growing column — on web its content grows in document
     // flow under the header inside the hub's shell (#705: the
     // PinnedHeaderShell root is a growing column on web, so the
@@ -167,21 +192,69 @@ export function MealsHubPage({
     // header — exactly one footer renders on this tab. Native
     // scroll ownership (PR #556 review): the hub shell is in
     // "content" mode — a bounded frame with NO ScrollView — so
-    // MealPlansPage's own shell ScrollView is the plans tab's
+    // the plans list's own shell ScrollView is the plans tab's
     // single native scroller and the pinned header stays
     // outside it (PinnedHeaderShell holds it above the content
     // region). Two default shells here rendered two nested
     // ScrollViews on native.
+    //
+    // The plan list below is the former MealPlansPage's
+    // rendering, inlined at its removal (#1145): the "Meal
+    // plans" heading at level 2 (the hub's "Meals" title is
+    // the composed screen's one level-1 heading, #263), the
+    // create action, and the CardRow list — loading
+    // skeletonizes the list region with exactly 3 dummy
+    // CardRows (#278), and an empty list renders the
+    // EmptyState.
     return (
       <BigFooterShell footer={footer} scrollMode="content">
         <PinnedHeaderShell header={<Col gap="xxl">{hubChrome}</Col>}>
-          <MealPlansPage
-            plans={plans}
-            loading={loading}
-            createHref={createPlanHref}
-            onPlanDelete={onDeletePlan}
-            titleLevel={2}
-          />
+          <BigFooterShell>
+            <ScreenContainer>
+              <Text variant="heading" aria-level={2}>
+                Meal plans
+              </Text>
+              <Button href={createPlanHref}>New meal plan</Button>
+              {loading ? (
+                <Col gap="s">
+                  {LOADING_PLAN_KEYS.map((key) => (
+                    <CardRow
+                      key={key}
+                      title="Meal plan"
+                      subtitle="Meal plan details"
+                      onPress={() => {
+                        /* noop */
+                      }}
+                      loading
+                      actionLabel="Delete"
+                      actionTone="danger"
+                      onActionPress={() => {
+                        /* noop */
+                      }}
+                    />
+                  ))}
+                </Col>
+              ) : plans.length === 0 ? (
+                <EmptyState title="No meal plans yet." />
+              ) : (
+                <Col gap="s">
+                  {plans.map((plan) => (
+                    <CardRow
+                      key={plan.id}
+                      title={plan.title}
+                      {...(plan.subtitle ? { subtitle: plan.subtitle } : {})}
+                      href={plan.href}
+                      actionLabel="Delete"
+                      actionTone="danger"
+                      onActionPress={() => {
+                        onDeletePlan(plan.id);
+                      }}
+                    />
+                  ))}
+                </Col>
+              )}
+            </ScreenContainer>
+          </BigFooterShell>
         </PinnedHeaderShell>
       </BigFooterShell>
     );
