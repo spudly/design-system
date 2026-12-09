@@ -1125,16 +1125,25 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       </ButtonRow>
     ) : null;
 
-  const renderEntry = (entry: MealPlanDetailPageEntry) => {
-    // Entry treatment (#1121 + #965): every entry carries a
-    // resting-state border in the DS border token, card-like,
-    // so a draggable entry reads as a thing you can pick up
-    // at rest — not only while a drag is over it. The entry's
-    // own isDropTarget / isDropActive fields stay visually
-    // distinct from that resting border: a drop target
-    // switches the border to dashed, and the active target
-    // switches it to the primary token over the highlight.
-    const content = (
+  // The host's wrapper element carries no key of its own, so
+  // the wrapped entry is returned in a keyed fragment — the
+  // entry keeps its list identity in every layout.
+  const wrapEntryDropTarget = (entry: MealPlanDetailPageEntry, content: ReactNode) =>
+    renderEntryDropTarget ? (
+      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
+    ) : (
+      content
+    );
+
+  // Entry treatment (#1121 + #965): every entry carries a
+  // resting-state border in the DS border token, card-like,
+  // so a draggable entry reads as a thing you can pick up
+  // at rest — not only while a drag is over it. The entry's
+  // own isDropTarget / isDropActive fields stay visually
+  // distinct from that resting border: a drop target
+  // switches the border to dashed, and the active target
+  // switches it to the primary token over the highlight.
+  const renderEntryCard = (entry: MealPlanDetailPageEntry) => (
     <Col
       key={entry.id}
       p="s"
@@ -1159,16 +1168,10 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
       {renderEntryAddRecipeButton(entry)}
       {renderEntryDeleteButton(entry)}
     </Col>
-    );
-    // The host's wrapper element carries no key of its own, so
-    // the wrapped entry is returned in a keyed fragment — the
-    // entry keeps its list identity in every layout.
-    return renderEntryDropTarget ? (
-      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
-    ) : (
-      content
-    );
-  };
+  );
+
+  const renderEntry = (entry: MealPlanDetailPageEntry) =>
+    wrapEntryDropTarget(entry, renderEntryCard(entry));
 
   // The week view (#660) renders only when the host supplies at
   // least one day; omitted/null/empty renders the flat list.
@@ -1312,37 +1315,33 @@ export function MealPlanDetailPage(props: MealPlanDetailPageProps) {
   // The title still truncates to a single line inside its
   // entry, so a long title can neither widen the entry nor
   // its cell (#1119).
-  const renderMonthEntry = (entry: MealPlanDetailPageEntry) => {
-    const content = (
-      <Col
-        key={entry.id}
-        minWidth={0}
-        p="xs"
-        borderWidth={1}
-        borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
-        borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
-        borderRadius={entry.kind === "meal" ? tokens.radii.md : tokens.radii.full}
-        {...(entry.kind === "meal" || entry.isDropActive
-          ? { backgroundColor: "$primarySubtle" }
-          : {})}
-      >
-        <Row gap="xs" middle>
-          {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
-          <Col grow shrink minWidth={0}>
-            <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
-              {entry.title}
-              {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
-            </Text>
-          </Col>
-        </Row>
-      </Col>
-    );
-    return renderEntryDropTarget ? (
-      <Fragment key={entry.id}>{renderEntryDropTarget(entry, content)}</Fragment>
-    ) : (
-      content
-    );
-  };
+  const renderMonthEntryCard = (entry: MealPlanDetailPageEntry) => (
+    <Col
+      key={entry.id}
+      minWidth={0}
+      p="xs"
+      borderWidth={1}
+      borderColor={entry.isDropActive ? "$primary" : "$borderColor"}
+      borderStyle={entry.isDropTarget && !entry.isDropActive ? "dashed" : "solid"}
+      borderRadius={entry.kind === "meal" ? tokens.radii.md : tokens.radii.full}
+      {...(entry.kind === "meal" || entry.isDropActive
+        ? { backgroundColor: "$primarySubtle" }
+        : {})}
+    >
+      <Row gap="xs" middle>
+        {renderEntryDragHandle ? renderEntryDragHandle(entry, <DragHandleView />) : null}
+        <Col grow shrink minWidth={0}>
+          <Text variant="hint" numberOfLines={1} ellipsizeMode="tail">
+            {entry.title}
+            {entry.kind === "recipe" && entry.isUnavailable ? " (unavailable)" : ""}
+          </Text>
+        </Col>
+      </Row>
+    </Col>
+  );
+
+  const renderMonthEntry = (entry: MealPlanDetailPageEntry) =>
+    wrapEntryDropTarget(entry, renderMonthEntryCard(entry));
 
   const renderMonthDayEntries = (visibleEntries: MealPlanDetailPageEntry[]) =>
     visibleEntries.length > 0 ? (

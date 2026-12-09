@@ -123,9 +123,9 @@ export function ListItem({
         importantForAccessibility={decorative ? "no-hide-descendants" : undefined}
         fontSize={tokens.typography.fontSize.md}
         fontWeight={tokens.typography.fontWeight.medium}
-        {...(titleNumberOfLines !== undefined
-          ? { numberOfLines: titleNumberOfLines, ellipsizeMode: "tail" as const }
-          : {})}
+        {...(titleNumberOfLines === undefined
+          ? {}
+          : { numberOfLines: titleNumberOfLines, ellipsizeMode: "tail" as const })}
       >
         {prefix}
         {title}
