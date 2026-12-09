@@ -44,6 +44,13 @@ Open in `Widgets/StepOverlay`: Default, LongBody.
    focus inside it. Press Done again: the overlay closes
    and keyboard focus returns to the "Reopen the overlay"
    button.
+6. Done pill backdrop (#1138): with the Done pill rendered,
+   the Back / Next row and the step dots receive clicks on
+   every step — including the first step, where Back is
+   disabled and only Next shows. In the element inspector,
+   no empty full-region View sits above the step content:
+   the pill's translucent backdrop is contained inside the
+   pill and carries pointer-events: none.
 
 **Run when:** `src/widgets/overlays/StepOverlay.tsx`, its
 stories, MealCookingModePage, or a changeset naming
