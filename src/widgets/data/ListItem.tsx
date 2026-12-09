@@ -22,6 +22,11 @@ type ListItemOwnProps = {
   /** The row's meta line, pre-composed by the caller; omit to
    * render the title line alone. */
   subtitle?: string;
+  /** Truncate the title line to this many lines (with a tail
+   * ellipsis); omit to let the title wrap. Callers whose row
+   * sits in a fixed-width cell (MealPlanDetailPage's entries)
+   * pass 1 so a long title can never widen its container. */
+  titleNumberOfLines?: number;
   /** A disabled row: it does not activate in either form, is
    * not focusable, and is marked disabled for assistive
    * technology. */
@@ -66,6 +71,7 @@ export function ListItem({
   title,
   titleSuffix,
   subtitle,
+  titleNumberOfLines,
   isDisabled = false,
   loading = false,
   onPress,
@@ -117,6 +123,9 @@ export function ListItem({
         importantForAccessibility={decorative ? "no-hide-descendants" : undefined}
         fontSize={tokens.typography.fontSize.md}
         fontWeight={tokens.typography.fontWeight.medium}
+        {...(titleNumberOfLines !== undefined
+          ? { numberOfLines: titleNumberOfLines, ellipsizeMode: "tail" as const }
+          : {})}
       >
         {prefix}
         {title}

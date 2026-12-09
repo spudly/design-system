@@ -57,13 +57,13 @@
  *    the loading state is a skeleton composition (#278 tranche 4), the entry
  *    rows are the generic ListItem widget (its pressable area,
  *    hairline, and disabled treatment live there — pinned in
- *    src/widgets/data/ListItem.test.ts; the page supplies the kind prefix,
+ *    src/widgets/data/ListItem.test.ts; the page supplies
  *    the unavailable suffix, and the disabled flag as content),
  *    the goal rows are DetailRow
  *    widgets, the plan title takes Text's `title` variant, the
  *    meta lines take its `hint` variant, and the section spacing
  *    rides the section Col. The page's only entry logic is the
- *    kind prefix it composes and the href it passes through.
+ *    href it passes through.
  *
  * This is a source scan, not a render test: the repo has no JS
  * renderer for these components (Chromatic screenshots in CI),
@@ -203,16 +203,16 @@ void test("entry rows are links carrying the entry href, by kind", () => {
   assert.match(code, /href: string;/, "entries must carry their pre-composed href");
 });
 
-void test("entries render through ListItem, with the kind prefix and availability as content", () => {
+void test("entries render through ListItem, with availability as content and no kind prefix", () => {
   assert.match(
     code,
     /<ListItem/,
     "entry rows must render through the ListItem widget — its disabled state and link wiring are pinned in src/widgets/data/ListItem.test.ts",
   );
-  assert.match(
+  assert.doesNotMatch(
     code,
-    /prefix=\{entry\.kind === "meal" \? "Meal · " : "Recipe · "\}/,
-    "the kind lead-in must cross as the row's caller-supplied prefix",
+    /"Meal · "|"Recipe · "/,
+    "entry and member titles carry no kind prefix (Stephen's #1125 review, 2026-12-09): the pill / meal-container shape says the kind",
   );
   assert.match(code, /" \(unavailable\)"/, "the access-lost suffix must render on the title line");
   assert.match(
@@ -221,6 +221,11 @@ void test("entries render through ListItem, with the kind prefix and availabilit
     "only a recipe entry can be unavailable — it passes the generic disabled flag and the suffix as content (a disabled ListItem renders no link, so the unavailable row is not a link)",
   );
   assert.match(code, /title=\{entry\.title\}/, "the row must receive the entry's title");
+  assert.match(
+    code,
+    /titleNumberOfLines=\{1\}/,
+    "entry and member titles must truncate to a single line (Stephen's #1125 review)",
+  );
 });
 
 void test("the goals section follows the app's visibility and hint rules", () => {
@@ -553,27 +558,57 @@ void test("entries carry a resting-state border, distinct from the drop treatmen
   );
   assert.match(
     code,
-    /renderMemberDragHandle\s*\? \{ borderWidth: 1, borderColor: "\$borderColor", p: "s" as const \}/,
-    "a meal member that carries a drag handle must carry the resting border too",
+    /borderRadius=\{tokens\.radii\.xl\}[\s\S]*?backgroundColor="\$surface"/,
+    "a meal member renders as a recipe pill — xl radius, resting border, surface background against the meal's tint",
   );
 });
 
-void test("drag handles sit to the left of the title, on the same row, not above it (#1125 review)", () => {
+void test("drag handles sit to the left of the title, vertically centered with it (#1125 review)", () => {
   assert.match(
     code,
-    /<Row gap="s" top>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*\{renderEntryRow\(entry\)\}/,
-    "a full entry's drag handle must render in a Row to the left of its title row",
+    /<Row gap="s" middle>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*\{renderEntryRow\(entry\)\}/,
+    "a full entry's drag handle must render in a vertically centered Row to the left of its title row — top-aligned handles did not line up with the title (Stephen, 2026-12-09)",
   );
   assert.match(
     code,
-    /<Row gap="s" top>\s*\{renderMemberDragHandle\s*\? renderMemberDragHandle\(entry, member, <DragHandleView \/>\)\s*: null\}\s*<Col grow shrink minWidth=\{0\}>/,
-    "a meal member's drag handle must render in a Row to the left of its title row",
+    /<Row gap="s" middle>\s*\{renderMemberDragHandle\s*\? renderMemberDragHandle\(entry, member, <DragHandleView \/>\)\s*: null\}\s*<Col grow shrink minWidth=\{0\}>/,
+    "a meal member's drag handle must render in a vertically centered Row to the left of its title row",
   );
   assert.match(
     code,
-    /<Row gap="xs" top>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*<Text variant="hint" numberOfLines=\{1\}/,
-    "a month entry's drag handle must render in a Row to the left of its title",
+    /<Row gap="xs" middle>\s*\{renderEntryDragHandle \? renderEntryDragHandle\(entry, <DragHandleView \/>\) : null\}\s*<Col grow shrink minWidth=\{0\}>\s*<Text variant="hint" numberOfLines=\{1\}/,
+    "a month entry's drag handle must render in a vertically centered Row to the left of its title",
   );
+});
+
+void test("recipes render as pills and meals as tinted containers; struck subtitle segments never render (Stephen's #1125 review, 2026-12-09)", async () => {
+  assert.match(
+    code,
+    /borderRadius=\{entry\.kind === "meal" \? tokens\.radii\.lg : tokens\.radii\.xl\}/,
+    "a recipe entry must render as a pill (xl radius — a full radius on a taller box renders as a giant capsule); a meal entry takes the card radius",
+  );
+  assert.match(
+    code,
+    /entry\.kind === "meal" \|\| entry\.isDropActive\s*\? \{ backgroundColor: "\$primarySubtle" \}/,
+    "a meal entry's resting background must differ from a recipe pill's (the primary subtle tint)",
+  );
+  assert.match(
+    code,
+    /function subtitleWithoutQuantityOrServings/,
+    "entry subtitles must pass through the filter that drops quantity, recipe-count, and servings segments",
+  );
+  assert.match(
+    code,
+    /entry\.kind === "recipe" && onEntryQuantityChange && entry\.quantity !== undefined/,
+    "a meal renders no quantity stepper — quantity editing is recipe-only",
+  );
+  const { MealPlanDetailPage } = await loadRuntime();
+  const html = await renderToHtml(<MealPlanDetailPage {...baseProps} />);
+  assert.ok(!html.includes("Qty 1"), "the struck quantity segment must not render");
+  assert.ok(!html.includes("2 recipes"), "a meal's recipe count must not render");
+  assert.ok(!html.includes("4 servings"), "a recipe's servings segment must not render");
+  assert.ok(!html.includes("Meal ·"), "no meal kind prefix renders");
+  assert.ok(!html.includes("Recipe ·"), "no recipe kind prefix renders");
 });
 
 void test("month entries are real bordered entries with drag handles, not bare titles (#1121)", () => {
