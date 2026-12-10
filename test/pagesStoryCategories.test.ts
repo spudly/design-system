@@ -53,7 +53,6 @@ const categorized = [
   ["ResetPasswordPage.stories.js", "Pages/Eciperay/ResetPasswordPage"],
   ["ProfilePage.stories.js", "Pages/Eciperay/ProfilePage"],
   ["PayPage.stories.js", "Pages/Eciperay/PayPage"],
-  ["ConsentPreferencesPage.stories.js", "Pages/Eciperay/ConsentPreferencesPage"],
   ["AuthConfirmationPage.stories.js", "Pages/Eciperay/AuthConfirmationPage"],
   ["RouteErrorPage.stories.js", "Pages/Eciperay/RouteErrorPage"],
   ["ImportTextPage.stories.js", "Pages/Eciperay/ImportTextPage"],
