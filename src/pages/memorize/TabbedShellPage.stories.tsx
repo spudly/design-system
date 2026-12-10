@@ -11,6 +11,12 @@ import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBanner
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage.js";
 
 /**
+ * @deprecated TabbedShellPage is deprecated since #1181 —
+ * AppShellPage is the one shell (its tabBar contract carries
+ * the immersive presentation). These stories remain only to
+ * document the legacy page for hosts that have not migrated
+ * yet; do not model new work on them.
+ *
  * Stories for TabbedShellPage (#438 Part 5) — the tabbed app
  * shell Memorize's hosts hand-rolled before the frame existed.
  * The tab set, labels, and list label are Memorize's real shell
@@ -76,13 +82,13 @@ function SettingsContent() {
 }
 
 const memorizeTabs: TabbedShellPageTab[] = [
-  { id: "verses", label: "My verses", content: <VersesContent /> },
-  { id: "search", label: "Search", content: <SearchContent /> },
-  { id: "review", label: "Review", content: <ReviewContent /> },
-  { id: "settings", label: "Settings", content: <SettingsContent /> },
+  { id: "verses", type: "verses", label: "My verses", content: <VersesContent /> },
+  { id: "search", type: "find", label: "Search", content: <SearchContent /> },
+  { id: "review", type: "review", label: "Review", content: <ReviewContent /> },
+  { id: "settings", type: "settings", label: "Settings", content: <SettingsContent /> },
 ];
 
-/** The Memorize shell as the app renders it: label-only tabs, tab state host-held. */
+/** The Memorize shell as the app renders it: typed tabs (#1181) with DS glyphs, tab state host-held. */
 function TabbedShellDemo() {
   const [activeTabId, setActiveTabId] = useState<string | null>("verses");
   return (

@@ -15,12 +15,15 @@ import { MoreIcon } from "./MoreIcon.js";
 import { PrintIcon } from "./PrintIcon.js";
 import { ProfileIcon } from "./ProfileIcon.js";
 import { RecipesIcon } from "./RecipesIcon.js";
+import { ReviewIcon } from "./ReviewIcon.js";
 import { SearchIcon } from "./SearchIcon.js";
+import { SettingsIcon } from "./SettingsIcon.js";
 import { ShareIcon } from "./ShareIcon.js";
 import { SignOutIcon } from "./SignOutIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { SuccessIcon } from "./SuccessIcon.js";
 import { TagsIcon } from "./TagsIcon.js";
+import { VersesIcon } from "./VersesIcon.js";
 import { WarningIcon } from "./WarningIcon.js";
 
 /**
@@ -58,7 +61,9 @@ import { WarningIcon } from "./WarningIcon.js";
  * favorite action (#974), plus "search" for AppTopBar's
  * collapsed mobile search trigger (#1066), plus "signOut"
  * for the header sign-out action (#1066 review round), plus
- * "admin" for the Admin nav item's glyph (#1110).
+ * "admin" for the Admin nav item's glyph (#1110), plus
+ * "verses", "review", and "settings" for the Emindray nav
+ * sections (#1181 — the find section reuses "search").
  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export const iconNames = [
@@ -76,12 +81,15 @@ export const iconNames = [
   "print",
   "profile",
   "recipes",
+  "review",
   "search",
+  "settings",
   "share",
   "shared",
   "signOut",
   "success",
   "tags",
+  "verses",
   "warning",
 ] as const;
 
@@ -104,11 +112,14 @@ export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = 
   print: PrintIcon,
   profile: ProfileIcon,
   recipes: RecipesIcon,
+  review: ReviewIcon,
   search: SearchIcon,
+  settings: SettingsIcon,
   share: ShareIcon,
   shared: SharedIcon,
   signOut: SignOutIcon,
   success: SuccessIcon,
   tags: TagsIcon,
+  verses: VersesIcon,
   warning: WarningIcon,
 };

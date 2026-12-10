@@ -224,6 +224,46 @@ export const WithTabBar: Story = {
     }),
 };
 
+/**
+ * Immersive presentation (#1181): activeTabId null plus an
+ * override surface — the tab bar is suppressed and the
+ * immersive content (here a memorization drill) replaces
+ * the regular content. No tab is selected; the surface
+ * exits through its own host callback.
+ */
+export const ImmersiveTabBar: Story = {
+  render: () =>
+    renderShell(
+      {
+        actions: undefined,
+        activeItemId: null,
+        tabBar: {
+          tabs: [
+            { id: "verses", type: "verses", label: "My verses" },
+            { id: "search", type: "find", label: "Search" },
+            { id: "review", type: "review", label: "Review" },
+            { id: "settings", type: "settings", label: "Settings" },
+          ],
+          activeTabId: null,
+          onTabSelect: () => {
+            /* noop */
+          },
+          label: "Emindray sections",
+          presentation: "immersive",
+          immersiveContent: (
+            <SectionCard title="Drill">
+              <Text variant="subheading">Alma 37:37</Text>
+              <Text variant="verse">
+                Counsel with the Lord in all thy doings, and he will direct thee for good.
+              </Text>
+            </SectionCard>
+          ),
+        },
+      },
+      <RecipesContent />,
+    ),
+};
+
 /** A child that fails the way a rejected lazy chunk import does. */
 function FailingContent(): never {
   throw new Error("Failed to fetch dynamically imported module");

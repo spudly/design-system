@@ -30,6 +30,7 @@ import {
 } from "../../views/shared/InstallBannerView.js";
 import {
   TabBarView,
+  type TabBarViewPresentation,
   type TabBarViewProps,
   type TabBarViewTab,
   type TabBarViewTabType,
@@ -43,9 +44,12 @@ import {
  * pages-only surface (#298) left host shell chrome with no DS
  * component. Stephen ruled (2026-11-06): the DS provides a
  * shell/top-bar, and it is used by every page. This frame is
- * that shell for routed hosts; TabbedShellPage is the same
- * chrome for same-page tab hosts — both render the one shared
- * top-bar view (AppTopBar), so the shells cannot drift.
+ * that shell for routed hosts; TabbedShellPage was the same
+ * chrome for same-page tab hosts. Since #1181 this page is
+ * the ONE shell for web and native hosts (its tabBar
+ * contract carries the immersive presentation
+ * TabbedShellPage's override modeled), and TabbedShellPage
+ * is deprecated — hosts migrate to this page.
  *
  * The frame owns the shell's design; the host owns the content
  * and the routing, per the ownership model (DS owns chrome:
@@ -153,6 +157,9 @@ export type AppShellPageTabBar = TabBarViewProps;
 
 /** One bottom-nav tab as data (#1079): identity (`id`) + label + its nav-item `type`. */
 export type AppShellPageTabBarTab = TabBarViewTab;
+
+/** The tab bar's presentation (#1181): "standard" (tabbed) or "immersive" (no tab selected, bar suppressed, override surface shown). */
+export type AppShellPageTabBarPresentation = TabBarViewPresentation;
 
 /**
  * The nav-item type a bottom-nav tab passes (#1079): the
@@ -268,6 +275,22 @@ export type AppShellPageProps = {
    * not navigator chrome, so hide-on-keyboard does not apply:
    * a host that wants it gone while the keyboard is up omits
    * the prop (keyboard state is host-owned data).
+   *
+   * Immersive presentation (#1181): pass
+   * `presentation: "immersive"` together with
+   * `activeTabId: null` and `immersiveContent` (the override
+   * surface) and the shell renders the immersive content
+   * through the lazy slot INSTEAD of `children`, with the
+   * tab bar suppressed — the full-screen deep flow (cook
+   * mode, memorization drill), generalized from
+   * TabbedShellPage's override. The surface exits through
+   * its own host callback; no tab is selected while it
+   * shows. This is distinct from the drill presentation (a
+   * pushed surface inside a section, via `contextualHeader`,
+   * with the tab bar still present), which is unchanged.
+   * An immersive presentation without an override surface,
+   * or with a tab still selected, is not immersive — the
+   * standard presentation renders.
    */
   tabBar?: AppShellPageTabBar | null;
   /**
@@ -326,6 +349,11 @@ export function AppShellPage({
   contentKey,
   children,
 }: AppShellPageProps) {
+  const immersiveContent =
+    tabBar?.presentation === "immersive" && tabBar.activeTabId === null
+      ? tabBar.immersiveContent
+      : undefined;
+  const isImmersive = immersiveContent !== undefined;
   return (
     <BigFooterShell footer={footer} scrollMode="content">
       <ScreenContainer>
@@ -365,13 +393,13 @@ export function AppShellPage({
           </Row>
         ) : null}
         <LazySlot
-          key={contentKey ?? activeItemId ?? "page"}
+          key={contentKey ?? (isImmersive ? "immersive" : (activeItemId ?? "page"))}
           {...(onReload === undefined ? null : { onReload })}
         >
-          {children}
+          {isImmersive ? immersiveContent : children}
         </LazySlot>
         {consentBanner ? <ConsentBannerView {...consentBanner} /> : null}
-        {tabBar ? <TabBarView {...tabBar} /> : null}
+        {isImmersive ? null : tabBar ? <TabBarView {...tabBar} /> : null}
         {feedbackBubble ? <FeedbackBubbleView {...feedbackBubble} /> : null}
       </ScreenContainer>
     </BigFooterShell>

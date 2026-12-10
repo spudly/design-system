@@ -1,7 +1,23 @@
+import type { ReactNode } from "react";
+
 import { ActionBar } from "../../widgets/actions/ActionBar.js";
 import { Tabs } from "../../widgets/actions/Tabs.js";
 
 import { navItemIconFor, type NavItemType } from "./tabIconsById.js";
+
+/**
+ * How the shell presents its surface (#1181): `standard` is
+ * the tabbed presentation (a tab selected, the tab bar
+ * rendered); `immersive` is a full-screen surface with NO
+ * tab selected and NO tab bar — cook mode and the
+ * memorization drill — entered and exited through host
+ * callbacks. This generalizes TabbedShellPage's override
+ * (`activeTabId: null` + override surface) into the
+ * AppShellPage tabBar contract. The drill presentation (a
+ * pushed surface inside a section, contextual header and
+ * tab bar still present) is unchanged and is not this.
+ */
+export type TabBarViewPresentation = "standard" | "immersive";
 
 /** The nav-item type a bottom-nav tab renders its DS icon for (#1079): the shared nav-item enum, aliased per the view-prop rule. */
 export type TabBarViewTabType = NavItemType;
@@ -33,12 +49,31 @@ export type TabBarViewTab = {
 export type TabBarViewProps = {
   /** The tabs as data, in display order. */
   tabs: TabBarViewTab[];
-  /** The active tab's id, or null when no tab is current. */
+  /** The active tab's id, or null when no tab is current. In the immersive presentation it must be null. */
   activeTabId: string | null;
   /** Selection callback — reports the pressed tab's id; the host owns the state. */
   onTabSelect: (tabId: string) => void;
   /** The tab list's accessible name (e.g. "Eciperay sections"). */
   label?: string;
+  /**
+   * The presentation (#1181): omit or pass "standard" for the
+   * tabbed presentation. Pass "immersive" — together with
+   * `activeTabId: null` and `immersiveContent` — for a
+   * full-screen surface: the tab bar is suppressed and the
+   * shell renders the immersive content instead of its
+   * regular content.
+   */
+  presentation?: TabBarViewPresentation;
+  /**
+   * The immersive (override) surface (#1181): the host's
+   * full-screen content for the immersive presentation,
+   * rendered by the shell through its lazy slot in place of
+   * the regular content. Its exit is a host callback inside
+   * the surface itself (selecting a tab is not available —
+   * the bar is suppressed). Ignored in the standard
+   * presentation.
+   */
+  immersiveContent?: ReactNode;
 };
 
 /**
@@ -76,7 +111,11 @@ export type TabBarViewProps = {
  * a tab's `type` is its only icon input, and the view picks
  * its glyph — the same DS web icon on web and native.
  */
-export function TabBarView({ tabs, activeTabId, onTabSelect, label }: TabBarViewProps) {
+export function TabBarView({ tabs, activeTabId, onTabSelect, label, presentation }: TabBarViewProps) {
+  // Immersive (#1181): no tab selected, no tab bar — the shell
+  // renders the immersive content itself, so the bar renders
+  // nothing even if it is mounted directly.
+  if (presentation === "immersive") return null;
   return (
     <ActionBar placement="bottom" pinning="flow">
       <Tabs

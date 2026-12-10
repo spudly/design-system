@@ -22,6 +22,16 @@ import {
 } from "../../views/shared/InstallBannerView.js";
 
 /**
+ * @deprecated Since #1181 — use AppShellPage instead. This
+ * page is retained for existing hosts only and receives no
+ * new capabilities: AppShellPage is now the one shell for
+ * web and native, its `tabBar` contract carries the
+ * immersive presentation (activeTabId null + override
+ * surface, tab bar suppressed) this page's override
+ * modeled, and the shared NavItemType enum covers the
+ * Emindray sections. Migrate hosts to AppShellPage; do not
+ * build new surfaces on this page.
+ *
  * TabbedShellPage (#438 Part 5): the tabbed app shell as a
  * design-system frame page — the chrome Memorize's web and native
  * hosts each hand-rolled from raw Tamagui primitives after #96
@@ -136,7 +146,9 @@ export type TabbedShellPageTab = {
    * leads to. The DS renders its own web icon for the type.
    * Omit it and the page falls back to the legacy #880 lookup
    * of `id` against the same enum; a tab with neither renders
-   * label-only (e.g. Memorize's verses / search / review tabs).
+   * label-only. (Before #1181 Memorize's verses / search /
+   * review tabs were that example; they are now first-class
+   * types — "verses", "find", "review", "settings".)
    */
   type?: TabbedShellPageTabType;
   /** The tab's visible label — also its accessible name. */
@@ -279,6 +291,8 @@ export type TabbedShellPageProps = TabbedShellPageBaseProps &
  * The tabbed app shell: app title, tab bar, and the active
  * surface slotted through the internal lazy boundary. Controlled —
  * see the file header for the contract and the ownership split.
+ *
+ * @deprecated Since #1181 — use AppShellPage (see the file header).
  */
 export function TabbedShellPage(props: TabbedShellPageProps) {
   const { title, tabsLabel, footer, activeTabId, onReload, contentKey, notice, consentBanner, installBanner } =

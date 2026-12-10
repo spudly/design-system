@@ -59,10 +59,56 @@ export const UnknownTab: Story = {
   render: () => (
     <StoryFrame variant="banner">
       <TabBarView
-        tabs={[...appTabs, { id: "settings", label: "Settings" }]}
-        activeTabId="settings"
+        tabs={[...appTabs, { id: "mystery", label: "Mystery" }]}
+        activeTabId="mystery"
         onTabSelect={() => { /* noop */ }}
         label="Eciperay sections"
+      />
+    </StoryFrame>
+  ),
+};
+
+/**
+ * The Emindray tab set (#1181): all four sections are typed,
+ * so every tab renders its DS glyph — verses (book), find
+ * (search glyph, under the non-colliding type name), review
+ * (repeat), and settings (gear).
+ */
+export const EmindrayTabs: Story = {
+  render: () => (
+    <StoryFrame variant="banner">
+      <TabBarView
+        tabs={[
+          { id: "verses", type: "verses", label: "My verses" },
+          { id: "search", type: "find", label: "Search" },
+          { id: "review", type: "review", label: "Review" },
+          { id: "settings", type: "settings", label: "Settings" },
+        ]}
+        activeTabId="verses"
+        onTabSelect={() => { /* noop */ }}
+        label="Emindray sections"
+      />
+    </StoryFrame>
+  ),
+};
+
+/**
+ * Immersive presentation (#1181): no tab selected and the
+ * bar suppressed — rendered through AppShellPage, which
+ * shows the immersive content instead (see the AppShellPage
+ * Immersive story); mounted directly, the bar renders
+ * nothing.
+ */
+export const Immersive: Story = {
+  render: () => (
+    <StoryFrame variant="banner">
+      <TabBarView
+        tabs={appTabs}
+        activeTabId={null}
+        onTabSelect={() => { /* noop */ }}
+        label="Eciperay sections"
+        presentation="immersive"
+        immersiveContent={<span>Immersive surface</span>}
       />
     </StoryFrame>
   ),

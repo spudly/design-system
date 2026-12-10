@@ -63,7 +63,7 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
     tabs: [
       { id: "home", label: "Home" },
       { id: "recipes", label: "Recipes", accessibilityLabel: "My recipes" },
-      { id: "settings", label: "Settings" },
+      { id: "mystery", label: "Mystery" },
     ],
     activeTabId: "recipes",
     onTabSelect,
@@ -77,7 +77,7 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
   assert.deepEqual(tabsEl.props.tabs, [
     { value: "home", label: "Home", icon: "home" },
     { value: "recipes", label: "Recipes", icon: "recipes", accessibilityLabel: "My recipes" },
-    { value: "settings", label: "Settings" },
+    { value: "mystery", label: "Mystery" },
   ]);
   assert.equal(tabsEl.props.value, "recipes");
   assert.equal(tabsEl.props.onValueChange, onTabSelect, "selection reports to the host verbatim");
@@ -104,6 +104,42 @@ void test("an explicit nav-item type renders its DS icon regardless of the tab i
     { value: "tabs/account", label: "Profile", icon: "profile" },
     { value: "home", label: "Recipes", icon: "recipes" },
   ]);
+});
+
+void test("the Emindray types render their DS glyphs (#1181)", async () => {
+  const dist = await loadInternalDist();
+  const TabBarView = dist.TabBarView as (props: Record<string, unknown>) => TestElement;
+  const tree = TabBarView({
+    tabs: [
+      { id: "verses", type: "verses", label: "My verses" },
+      { id: "search", type: "find", label: "Search" },
+      { id: "review", type: "review", label: "Review" },
+      { id: "settings", type: "settings", label: "Settings" },
+    ],
+    activeTabId: "verses",
+    onTabSelect: noopTabSelect,
+    label: "Emindray sections",
+  });
+  const tabsEl = tree.props.children as TestElement;
+  assert.deepEqual(tabsEl.props.tabs, [
+    { value: "verses", label: "My verses", icon: "verses" },
+    { value: "search", label: "Search", icon: "search" },
+    { value: "review", label: "Review", icon: "review" },
+    { value: "settings", label: "Settings", icon: "settings" },
+  ]);
+});
+
+void test("the immersive presentation renders no tab bar (#1181)", async () => {
+  const dist = await loadInternalDist();
+  const TabBarView = dist.TabBarView as (props: Record<string, unknown>) => unknown;
+  const tree = TabBarView({
+    tabs: [{ id: "verses", type: "verses", label: "My verses" }],
+    activeTabId: null,
+    onTabSelect: noopTabSelect,
+    presentation: "immersive",
+    immersiveContent: "DRILL SURFACE",
+  });
+  assert.equal(tree, null, "immersive suppresses the bar entirely");
 });
 
 void test("a null active tab forwards the empty value", async () => {

@@ -36,12 +36,16 @@ const kinds = [
   "add",
   "admin",
   "feedback",
+  "find",
   "home",
   "meals",
   "profile",
   "recipes",
+  "review",
+  "settings",
   "shared",
   "tags",
+  "verses",
 ] as const;
 
 void test("the view ships in the built views barrel and on the built package root (#1093 exception)", async () => {
