@@ -476,19 +476,6 @@ export type Voice = {
     submittedActionLabel: string;
     submitPendingLabel: string;
   };
-  /** ConsentPreferencesPage (tranche 3b): defaults when the description / hint props are not passed, plus the card title, the current-choice line's prefix and choice labels, and the action labels. */
-  consentPreferencesPage: {
-    title: string;
-    description: string;
-    hint: string;
-    currentChoiceLabel: string;
-    acceptedLabel: string;
-    declinedLabel: string;
-    notSetLabel: string;
-    acceptLabel: string;
-    declineLabel: string;
-    withdrawLabel: string;
-  };
   /** RouteErrorPage (tranche 3b): defaults when the title / message / homeLabel props are not passed, per variant. */
   routeErrorPage: {
     notFoundTitle: string;

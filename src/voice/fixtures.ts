@@ -372,19 +372,6 @@ export const fixtureVoice: Voice = {
     submitLabel: "Submit feedback",
     submitPendingLabel: "Submitting\u2026",
   },
-  consentPreferencesPage: {
-    title: "Privacy choices",
-    description:
-      "We use privacy-respecting analytics to understand which features are used and where the app can improve. You can accept or decline at any time, and change your mind whenever you like.",
-    hint: "Withdrawing consent removes your previous choice; you will be asked again the next time a feature needs it.",
-    currentChoiceLabel: "Your current choice: ",
-    acceptedLabel: "Accepted",
-    declinedLabel: "Declined",
-    notSetLabel: "Not set",
-    acceptLabel: "Accept",
-    declineLabel: "Decline",
-    withdrawLabel: "Withdraw",
-  },
   routeErrorPage: {
     notFoundTitle: "Page not found",
     notFoundMessage:
