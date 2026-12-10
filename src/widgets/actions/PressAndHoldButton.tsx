@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "tamagui";
 
-import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 import type { ButtonProps } from "./Button.js";
+import { pressAndHoldFillProps } from "./pressAndHoldFill.js";
 import {
   createPressAndHoldTracker,
   PRESS_AND_HOLD_DEFAULT_DURATION_MS,
@@ -201,24 +201,12 @@ export function PressAndHoldButton({
       >
         {/* The fill is a child of the button frame so it clips to
             the frame's rounded corners (overflow hidden above) and
-            sits behind the label, which Button renders after it. A
-            fixed dark shade at low opacity darkens whatever variant
-            fill it covers, so the filled fraction reads on every
-            variant the way the reference shows — the covered
-            portion darker than the remainder. */}
+            sits behind the label, which Button renders after it. */}
         <View
-          position="absolute"
-          top={0}
-          left={0}
-          bottom={0}
-          width={`${Math.round(progress * 100)}%`}
-          backgroundColor="rgba(0, 0, 0, 0.22)"
-          pointerEvents="none"
-          {...platformAccessibilityProps({
-            accessibilityLabel: progressAccessibilityLabel ?? `${children} hold progress`,
-            accessibilityRole: "progressbar",
-            accessibilityValue: { min: 0, max: 100, now: Math.round(progress * 100) },
-          })}
+          {...pressAndHoldFillProps(
+            progress,
+            progressAccessibilityLabel ?? `${children} hold progress`,
+          )}
         />
         {children}
       </Button>

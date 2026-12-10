@@ -44,20 +44,23 @@ void describe("pressAndHoldButtonComponent", () => {
   });
 
   void test("holding shows progress feedback with progressbar semantics and an accessible hint", () => {
-    assert.match(source, /accessibilityRole: "progressbar"/);
-    assert.match(source, /now: Math\.round\(progress \* 100\)/);
     assert.match(source, /progressAccessibilityLabel \?\? `\$\{children\} hold progress`/);
     assert.match(
       source,
       /accessibilityHint="Press and hold until the progress completes to activate\."/,
     );
+    const fill = readCode("src/widgets/actions/pressAndHoldFill.ts");
+    assert.match(fill, /accessibilityRole: "progressbar"/);
+    assert.match(fill, /now: percent/);
   });
 
   void test("the button itself is the progress bar: a fill behind the label fills it from the left", () => {
     assert.doesNotMatch(source, /<ProgressBar/);
-    assert.match(source, /width=\{`\$\{Math\.round\(progress \* 100\)\}\%`\}/);
+    assert.match(source, /<View\s+\{\.\.\.pressAndHoldFillProps\(/);
     assert.match(source, /overflow="hidden"/);
     assert.match(source, /pressAndHoldVisualState\(progress, completed\)/);
+    const fill = readCode("src/widgets/actions/pressAndHoldFill.ts");
+    assert.match(fill, /width: `\$\{percent\}[%]/);
   });
 
   void test("the status line transitions copy per state as a polite live region, success-styled on completion", () => {
