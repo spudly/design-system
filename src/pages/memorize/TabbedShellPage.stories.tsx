@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
+/* eslint-disable @typescript-eslint/no-deprecated -- TabbedShellPage is deprecated for hosts (#1181); its own stories still document and exercise the legacy page for hosts that have not migrated yet */
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
@@ -11,7 +12,7 @@ import { shellConsentBannerFixture } from "../shared/fixtures/shellConsentBanner
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage.js";
 
 /**
- * @deprecated TabbedShellPage is deprecated since #1181 —
+ * Deprecated: TabbedShellPage is deprecated since #1181 —
  * AppShellPage is the one shell (its tabBar contract carries
  * the immersive presentation). These stories remain only to
  * document the legacy page for hosts that have not migrated

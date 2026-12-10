@@ -73,6 +73,7 @@ export {
   type MealPlanDetailPageWeeklyTotalsRow,
 } from "./eciperay/MealPlanDetailPage.js";
 export {
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the barrel must still re-export TabbedShellPage for unmigrated hosts; it is deprecated for hosts since #1181, not removed
   TabbedShellPage,
   type TabbedShellPageConsentBanner,
   type TabbedShellPageInstallBanner,
