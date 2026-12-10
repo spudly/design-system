@@ -229,6 +229,7 @@ export {
 export {
   MealCookingModePage,
   type MealCookingModePageErrorProps,
+  type MealCookingModePageIngredients,
   type MealCookingModePageProps,
   type MealCookingModePageReadyProps,
   type MealCookingModePageStep,
