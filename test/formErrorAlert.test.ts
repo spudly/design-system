@@ -20,8 +20,8 @@
  *   the auth forms through their shared AuthFormSubmit tail), as
  *   does AccessTokensPanel for its panel-level operation error;
  * - every page-level error line of the same shape (an `error` /
- *   `submitError` prop) goes through Alert too, including both of
- *   AiSessionPage's branches and RecipeFormPage's submitError;
+ *   `submitError` prop) goes through Alert too, including
+ *   RecipeFormPage's submitError;
  * - field-level errors render through the shared FieldError (an
  *   Alert at error severity) keeping their errorId wiring (#472,
  *   generalized to all controls by #804): the control describes
@@ -175,33 +175,6 @@ for (const { name, props } of PAGE_CASES) {
     assertAlertError(html, "SENT page error", name);
   });
 }
-
-void test("AiSessionPage renders its error through Alert in both branches", async () => {
-  const fixtures = {
-    ...((await import("../dist/pages/shared/fixtures/aiSessionGenerateConfigFixture.js")) as Record<
-      string,
-      unknown
-    >),
-    ...((await import("../dist/pages/shared/fixtures/aiSessionPlanningFixture.js")) as Record<
-      string,
-      unknown
-    >),
-  };
-  const base: Record<string, unknown> = {
-    config: fixtures.aiSessionGenerateConfigFixture,
-    ...ERR_P,
-  };
-  Object.assign(base, { prompt: "", followUp: "", busy: false });
-  noops(base, ["onPromptChange", "onFollowUpChange", "onStart", "onSendMessage"]);
-  noops(base, ["onApprovePlan", "onFinalize", "onCancel", "onEmptyCancel"]);
-  const noSession = await renderPage("AiSessionPage", { ...base, session: null });
-  assertAlertError(noSession, "SENT page error", "AiSessionPage (no session)");
-  const active = await renderPage("AiSessionPage", {
-    ...base,
-    session: fixtures.aiSessionPlanningFixture,
-  });
-  assertAlertError(active, "SENT page error", "AiSessionPage (active session)");
-});
 
 void test("RecipeFormPage renders its submitError through Alert", async () => {
   const recipeProps = mkFormProps({ title: "Soup", description: "", servings: "4", prepTimeMin: "" });

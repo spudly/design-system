@@ -1,9 +1,4 @@
 [
-  "pages/eciperay/AiSessionPage.tsx|attr|Ask for changes to the plan\u2026",
-  "pages/eciperay/AiSessionPage.tsx|attr|Cancel session",
-  "pages/eciperay/AiSessionPage.tsx|jsx|Cancel",
-  "pages/eciperay/AiSessionPage.tsx|jsx|Cancel session",
-  "pages/eciperay/AiSessionPage.tsx|jsx|Refine plan",
   "pages/eciperay/EditRecipePage.tsx|jsx|Edit Recipe",
   "pages/eciperay/EditVersionPage.tsx|jsx|Back to recipe",
   "pages/eciperay/EditVersionPage.tsx|jsx|This version can no longer be edited.",
