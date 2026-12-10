@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { Text } from "../data/Text.js";
 import { ProgressBar } from "../feedback/ProgressBar.js";
 import { Col } from "../layout/Col.js";
 
@@ -21,16 +22,51 @@ import type { ButtonProps } from "./Button.js";
  * key release would otherwise fire can never activate the
  * button — `onPress` is deliberately a no-op here.
  *
- * Feedback: while holding, a ProgressBar under the button fills
- * with the elapsed fraction and exposes progressbar semantics
- * (aria-valuenow via ProgressBar); the button carries an
- * accessibility hint naming the hold requirement. The completed
- * hold calls `onHoldComplete` exactly once (a fired-guard ref
- * makes repeat ticks, key repeats, and extra release events
- * inert).
+ * Feedback (#1183 design pass): the ProgressBar under the button
+ * is ALWAYS rendered — its empty track at rest is the affordance
+ * that this button fills by holding rather than activating on a
+ * click, and keeping it mounted means the layout never shifts
+ * when a hold starts. While holding, the bar fills with the
+ * elapsed fraction and exposes progressbar semantics
+ * (aria-valuenow via ProgressBar). A status line under the bar
+ * carries the copy transitions — "Press and hold to activate" at
+ * rest, "Keep holding — N%" while holding, "Activated" on
+ * completion in the success treatment — as a polite live region,
+ * so the state changes are announced without the button's own
+ * label (and accessible name) ever changing mid-hold. On
+ * completion the bar stays full and the completed status stays
+ * visible for a short dwell (PRESS_AND_HOLD_COMPLETED_DWELL_MS)
+ * before resetting, so the completion signal can actually be
+ * seen; releasing early cancels and resets immediately. The
+ * button carries an accessibility hint naming the hold
+ * requirement. The completed hold calls `onHoldComplete` exactly
+ * once (a fired-guard ref makes repeat ticks, key repeats, and
+ * extra release events inert).
  */
 
 export const PRESS_AND_HOLD_DEFAULT_DURATION_MS = 1800;
+
+/** How long the completed state (full bar + "Activated" status) stays visible before the widget resets. */
+export const PRESS_AND_HOLD_COMPLETED_DWELL_MS = 1600;
+
+/** The widget's visual state: at rest, a hold in flight, or the completed signal during its dwell. */
+export type PressAndHoldVisualState = "resting" | "holding" | "completed";
+
+/** The visual state for a progress fraction and completed flag. */
+export function pressAndHoldVisualState(
+  progress: number,
+  completed: boolean,
+): PressAndHoldVisualState {
+  if (completed) return "completed";
+  return progress > 0 ? "holding" : "resting";
+}
+
+/** The status-line copy for a visual state; the holding copy carries the rounded percent so the remaining hold reads at a glance. */
+export function pressAndHoldStatusText(state: PressAndHoldVisualState, progress = 0): string {
+  if (state === "completed") return "Activated";
+  if (state === "holding") return `Keep holding — ${Math.round(progress * 100)}%`;
+  return "Press and hold to activate";
+}
 
 /** Elapsed fraction of a hold, clamped to 0–1. */
 export function holdProgressForElapsed(elapsedMs: number, durationMs: number): number {
@@ -89,6 +125,10 @@ export type PressAndHoldButtonProps = {
   accessibilityLabel?: string;
   /** The progress bar's accessible name while holding. Defaults to "<label> hold progress". */
   progressAccessibilityLabel?: string;
+  /** Story/test capture seed: the hold progress (0–1) the widget first renders with. Interactive use leaves it unset. */
+  initialProgress?: number;
+  /** Story/test capture seed: render the completed state (full bar, "Activated" status) first. Interactive use leaves it unset. */
+  initialCompleted?: boolean;
 };
 
 const HOLD_TICK_MS = 50;
@@ -106,10 +146,14 @@ export function PressAndHoldButton({
   size,
   accessibilityLabel,
   progressAccessibilityLabel,
+  initialProgress,
+  initialCompleted = false,
 }: PressAndHoldButtonProps) {
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(initialCompleted ? 1 : (initialProgress ?? 0));
+  const [completed, setCompleted] = useState(initialCompleted);
   const trackerRef = useRef<PressAndHoldTracker | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const dwellRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firedRef = useRef(false);
   const completeRef = useRef(onHoldComplete);
   completeRef.current = onHoldComplete;
@@ -126,10 +170,19 @@ export function PressAndHoldButton({
     }
   };
 
+  const stopDwell = () => {
+    if (dwellRef.current !== null) {
+      clearTimeout(dwellRef.current);
+      dwellRef.current = null;
+    }
+  };
+
   const cancelHold = () => {
     stopTimer();
+    stopDwell();
     tracker().cancel();
     setProgress(0);
+    setCompleted(false);
     // The release that ends a completed hold re-arms the button
     // for a future hold; the fired guard only spans one hold.
     firedRef.current = false;
@@ -140,8 +193,18 @@ export function PressAndHoldButton({
     firedRef.current = true;
     stopTimer();
     tracker().cancel();
-    setProgress(0);
+    // The completed signal dwells at full progress so it can be
+    // seen; the fired guard stays set until the release (or the
+    // dwell's reset followed by a release) re-arms the button.
+    setProgress(1);
+    setCompleted(true);
     completeRef.current();
+    stopDwell();
+    dwellRef.current = setTimeout(() => {
+      dwellRef.current = null;
+      setProgress(0);
+      setCompleted(false);
+    }, PRESS_AND_HOLD_COMPLETED_DWELL_MS);
   };
 
   const startHold = () => {
@@ -159,11 +222,19 @@ export function PressAndHoldButton({
 
   // A hold cannot outlive the component or survive the button
   // becoming disabled mid-hold.
-  useEffect(() => stopTimer, []);
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) clearInterval(timerRef.current);
+      if (dwellRef.current !== null) clearTimeout(dwellRef.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (disabled) cancelHold();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cancelHold is stable in effect; only the disabled transition matters.
   }, [disabled]);
+
+  const visualState = pressAndHoldVisualState(progress, completed);
 
   return (
     <Col gap="s">
@@ -191,12 +262,16 @@ export function PressAndHoldButton({
       >
         {children}
       </Button>
-      {progress > 0 ? (
-        <ProgressBar
-          value={Math.round(progress * 100)}
-          accessibilityLabel={progressAccessibilityLabel ?? `${children} hold progress`}
-        />
-      ) : null}
+      <ProgressBar
+        value={Math.round(progress * 100)}
+        accessibilityLabel={progressAccessibilityLabel ?? `${children} hold progress`}
+      />
+      <Text
+        variant={visualState === "completed" ? "success" : "hint"}
+        accessibilityLiveRegion="polite"
+      >
+        {pressAndHoldStatusText(visualState, progress)}
+      </Text>
     </Col>
   );
 }

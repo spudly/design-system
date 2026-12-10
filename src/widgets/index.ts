@@ -19,9 +19,13 @@ export {
   createPressAndHoldTracker,
   holdProgressForElapsed,
   isHoldComplete,
+  pressAndHoldStatusText,
+  pressAndHoldVisualState,
+  PRESS_AND_HOLD_COMPLETED_DWELL_MS,
   PRESS_AND_HOLD_DEFAULT_DURATION_MS,
   type PressAndHoldButtonProps,
   type PressAndHoldTracker,
+  type PressAndHoldVisualState,
 } from "./actions/PressAndHoldButton.js";
 export { Card, type CardProps } from "./layout/Card.js";
 export { CheckboxSelectList, type CheckboxSelectListProps } from "./form/CheckboxSelectList.js";

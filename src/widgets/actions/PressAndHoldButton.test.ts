@@ -6,7 +6,9 @@
  * tested directly against the built surface: an incomplete
  * hold never completes, a completed hold completes exactly at
  * its duration, and a release (cancel) resets progress to
- * zero. The component wiring — press-in starts, press-out
+ * zero. The #1183 visual-state helpers are unit tested the
+ * same way: resting/holding/completed derivation and the
+ * status copy for each state. The component wiring — press-in starts, press-out
  * cancels, keyboard hold, the fired-once guard, the no-op
  * ordinary press, and the progress feedback — is pinned by
  * source contract over the component, in the repo's contract
@@ -32,7 +34,10 @@ type Runtime = {
   createPressAndHoldTracker: (durationMs: number) => Tracker;
   holdProgressForElapsed: (elapsedMs: number, durationMs: number) => number;
   isHoldComplete: (elapsedMs: number, durationMs: number) => boolean;
+  pressAndHoldVisualState: (progress: number, completed: boolean) => string;
+  pressAndHoldStatusText: (state: string, progress?: number) => string;
   PRESS_AND_HOLD_DEFAULT_DURATION_MS: number;
+  PRESS_AND_HOLD_COMPLETED_DWELL_MS: number;
 };
 
 async function loadRuntime(): Promise<Runtime> {
@@ -75,6 +80,28 @@ void describe("pressAndHoldTracker", () => {
     assert.ok(PRESS_AND_HOLD_DEFAULT_DURATION_MS >= 1500);
     assert.ok(PRESS_AND_HOLD_DEFAULT_DURATION_MS <= 2000);
   });
+
+  void test("visual state: resting at zero, holding above zero, completed wins over progress", async () => {
+    const { pressAndHoldVisualState } = await loadRuntime();
+    assert.equal(pressAndHoldVisualState(0, false), "resting");
+    assert.equal(pressAndHoldVisualState(0.5, false), "holding");
+    assert.equal(pressAndHoldVisualState(1, true), "completed");
+    assert.equal(pressAndHoldVisualState(0, true), "completed");
+  });
+
+  void test("status copy transitions resting → holding (with percent) → completed", async () => {
+    const { pressAndHoldStatusText } = await loadRuntime();
+    assert.equal(pressAndHoldStatusText("resting"), "Press and hold to activate");
+    assert.equal(pressAndHoldStatusText("holding", 0.5), "Keep holding — 50%");
+    assert.equal(pressAndHoldStatusText("holding", 0.999), "Keep holding — 100%");
+    assert.equal(pressAndHoldStatusText("completed", 1), "Activated");
+  });
+
+  void test("the completed dwell is long enough to read but short", async () => {
+    const { PRESS_AND_HOLD_COMPLETED_DWELL_MS } = await loadRuntime();
+    assert.ok(PRESS_AND_HOLD_COMPLETED_DWELL_MS >= 1000);
+    assert.ok(PRESS_AND_HOLD_COMPLETED_DWELL_MS <= 3000);
+  });
 });
 
 void describe("pressAndHoldButtonComponent", () => {
@@ -111,6 +138,24 @@ void describe("pressAndHoldButtonComponent", () => {
     );
   });
 
+  void test("the progress bar is always rendered, so the resting state already reads as press-and-hold", () => {
+    assert.doesNotMatch(source, /progress > 0 \? \(/);
+    assert.match(source, /pressAndHoldVisualState\(progress, completed\)/);
+  });
+
+  void test("the status line transitions copy per state as a polite live region, success-styled on completion", () => {
+    assert.match(source, /pressAndHoldStatusText\(visualState, progress\)/);
+    assert.match(source, /accessibilityLiveRegion="polite"/);
+    assert.match(source, /visualState === "completed" \? "success" : "hint"/);
+  });
+
+  void test("completion dwells at full progress before resetting, instead of resetting instantly", () => {
+    assert.match(source, /setProgress\(1\)/);
+    assert.match(source, /setCompleted\(true\)/);
+    assert.match(source, /PRESS_AND_HOLD_COMPLETED_DWELL_MS/);
+    assert.match(source, /dwellRef\.current = setTimeout/);
+  });
+
   void test("a disabled button cannot start a hold", () => {
     assert.match(
       source,
@@ -139,5 +184,25 @@ void describe("pressAndHoldButtonComponent", () => {
     );
     assert.ok(html.includes("<button"), "renders a real button element");
     assert.ok(html.includes("Delete account"), "the label renders");
+    assert.ok(
+      html.includes("Press and hold to activate"),
+      "the resting status line renders, so the hold affordance is present before any interaction",
+    );
+  });
+
+  void test("SSR: a completed seed renders the full bar status as Activated", async () => {
+    const { React, dist } = await loadSsrCore();
+    const PressAndHoldButton = dist.PressAndHoldButton as (
+      props: Record<string, unknown>,
+    ) => ReactNode;
+    const html = await renderSsr(
+      React.createElement(
+        PressAndHoldButton,
+        { onHoldComplete: () => {}, initialCompleted: true },
+        "Delete account",
+      ),
+      { stripStyle: true },
+    );
+    assert.ok(html.includes("Activated"), "the completed status renders");
   });
 });
