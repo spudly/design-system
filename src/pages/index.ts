@@ -113,12 +113,6 @@ export {
   type MyVersesPageStatus,
 } from "./memorize/MyVersesPage.js";
 export {
-  MemorizationSessionPage,
-  type MemorizationSessionPageProps,
-  type MemorizationSessionPageReadyProps,
-  type MemorizationSessionPageWord,
-} from "./memorize/MemorizationSessionPage.js";
-export {
   MemorizeSettingsPage,
   type MemorizeSettingsPageProps,
 } from "./memorize/MemorizeSettingsPage.js";
