@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 import { BigFooterShell } from "../../widgets/content/BigFooter.js";
-import { ConfirmActionView } from "../../views/eciperay/ConfirmActionView.js";
 import { AdminSectionNav } from "../shared/AdminSectionNav.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
@@ -10,17 +9,16 @@ import { Text } from "../../widgets/data/Text.js";
 import { Toast } from "../../widgets/feedback/Toast.js";
 
 import {
-  adminUsersDeleteToastTitle,
-  adminUsersFillUserTemplate,
   adminUsersPageCopyDefaults,
   adminUsersToastTitle,
   type AdminUsersToastState,
 } from "./AdminUsersCopy.js";
+import { useAdminUsersDelete } from "./AdminUsersDelete.js";
+import { AdminUsersDeleteConfirmation } from "./AdminUsersDeleteConfirmation.js";
 import { AdminUsersList } from "./AdminUsersList.js";
 import type {
   AdminUsersPageCopy,
   AdminUsersPageProps,
-  AdminUsersPendingDelete,
   AdminUsersPendingToggle,
   AdminUsersRole,
   AdminUsersUser,
@@ -144,24 +142,15 @@ export function AdminUsersPage({
         ? { ...initialSucceededToggle, outcome: "success" }
         : null,
   );
-  const [deleteCandidateId, setDeleteCandidateId] = useState<string | null>(
+  const deletion = useAdminUsersDelete({
+    users,
+    copy,
+    ...(onDeleteUser ? { onDeleteUser } : {}),
     initialDeleteCandidateId,
-  );
-  const [pendingDelete, setPendingDelete] = useState<AdminUsersPendingDelete | null>(
     initialPendingDelete,
-  );
-  // The deletion toast carries a snapshot of the user, not
-  // just an id: after a successful deletion the host
-  // re-supplies `users` without that account (#1177).
-  const [deleteToast, setDeleteToast] = useState<{
-    user: AdminUsersUser;
-    outcome: "success" | "failure";
-  } | null>(() => {
-    const seed = initialFailedDelete ?? initialSucceededDelete;
-    const seedUser = seed ? users.find((user) => user.id === seed.userId) : undefined;
-    return seed && seedUser
-      ? { user: seedUser, outcome: initialFailedDelete ? "failure" : "success" }
-      : null;
+    initialSucceededDelete,
+    initialFailedDelete,
+    setToggleToast: setToast,
   });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -184,7 +173,6 @@ export function AdminUsersPage({
     const toggle: AdminUsersPendingToggle = { userId: user.id, role, next };
     setPendingToggle(toggle);
     setToast(null);
-    setDeleteToast(null);
     try {
       const result = await onToggleRole(user.id, role, next);
       setToast({ ...toggle, outcome: result === false ? "failure" : "success" });
@@ -195,34 +183,9 @@ export function AdminUsersPage({
     }
   };
 
-  const isDeletePending = (user: AdminUsersUser) => pendingDelete?.userId === user.id;
-
-  const deleteCandidate = deleteCandidateId
-    ? users.find((user) => user.id === deleteCandidateId)
-    : undefined;
-
-  const handleDelete = async (user: AdminUsersUser) => {
-    if (!onDeleteUser) return;
-    const deletion: AdminUsersPendingDelete = { userId: user.id };
-    setPendingDelete(deletion);
-    setToast(null);
-    setDeleteToast(null);
-    try {
-      const result = await onDeleteUser(user.id);
-      setDeleteToast({ user, outcome: result === false ? "failure" : "success" });
-    } catch {
-      setDeleteToast({ user, outcome: "failure" });
-    } finally {
-      setPendingDelete(null);
-      setDeleteCandidateId(null);
-    }
-  };
-
   const toastUser = toast ? users.find((user) => user.id === toast.userId) : undefined;
   const toggleToastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
-  const toastTitle = deleteToast
-    ? adminUsersDeleteToastTitle(copy, deleteToast.outcome, deleteToast.user)
-    : toggleToastTitle;
+  const toastTitle = deletion.deleteToastTitle ?? toggleToastTitle;
 
   return (
     <BigFooterShell footer={footer}>
@@ -255,32 +218,12 @@ export function AdminUsersPage({
             onToggle={(user, role, next) => {
               void handleToggle(user, role, next);
             }}
-            isDeletePending={isDeletePending}
-            {...(onDeleteUser
-              ? {
-                  onDeleteRequest: (user: AdminUsersUser) => {
-                    setDeleteCandidateId(user.id);
-                  },
-                }
-              : {})}
+            isDeletePending={deletion.isDeletePending}
+            {...(onDeleteUser ? { onDeleteRequest: deletion.openDeleteConfirmation } : {})}
           />
         </Col>
-        {deleteCandidate && onDeleteUser ? (
-          <ConfirmActionView
-            open
-            onOpenChange={(open) => {
-              if (!open) setDeleteCandidateId(null);
-            }}
-            title={adminUsersFillUserTemplate(copy.deleteConfirmTitle, deleteCandidate)}
-            description={adminUsersFillUserTemplate(copy.deleteConfirmBody, deleteCandidate)}
-            confirmLabel={copy.deleteConfirmLabel}
-            confirmPendingLabel={copy.deletePendingLabel}
-            pending={isDeletePending(deleteCandidate)}
-            cancelLabel={copy.deleteCancelLabel}
-            onConfirm={() => {
-              void handleDelete(deleteCandidate);
-            }}
-          />
+        {onDeleteUser ? (
+          <AdminUsersDeleteConfirmation copy={copy} deletion={deletion} />
         ) : null}
         {toastTitle ? <Toast title={toastTitle} anchored /> : null}
       </ScreenContainer>
