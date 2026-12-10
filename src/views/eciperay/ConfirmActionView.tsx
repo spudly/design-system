@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
+
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { Button } from "../../widgets/actions/Button.js";
+import { PressAndHoldButton } from "../../widgets/actions/PressAndHoldButton.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
 
 export type ConfirmActionViewProps = {
@@ -31,6 +34,16 @@ export type ConfirmActionViewProps = {
   cancelLabel?: string;
   /** Called when the dialog is cancelled, in addition to the open-state change; omit it when `onOpenChange` alone is enough. */
   onCancel?: () => void;
+  /** Optional body content rendered between the description and any error (e.g. a type-to-confirm field, #1177). */
+  children?: ReactNode;
+  /** Extra disable for the confirm button, beyond `pending` (e.g. a type-to-confirm gate not yet satisfied, #1177). */
+  confirmDisabled?: boolean;
+  /**
+   * When set, the confirm button is a PressAndHoldButton with
+   * this hold duration (#1177): an ordinary press never
+   * confirms — only a completed hold calls `onConfirm`.
+   */
+  confirmHoldDurationMs?: number;
 };
 
 /**
@@ -62,6 +75,9 @@ export function ConfirmActionView({
   confirmTone = "danger",
   cancelLabel,
   onCancel,
+  children,
+  confirmDisabled = false,
+  confirmHoldDurationMs,
 }: ConfirmActionViewProps) {
   const handleOpenChange = (next: boolean) => {
     if (!next && pending) {
@@ -92,12 +108,25 @@ export function ConfirmActionView({
               {cancelLabel}
             </Button>
           ) : null}
-          <Button variant={confirmTone} disabled={pending} onPress={onConfirm}>
-            {pending && confirmPendingLabel ? confirmPendingLabel : confirmLabel}
-          </Button>
+          {confirmHoldDurationMs ? (
+            <PressAndHoldButton
+              variant={confirmTone}
+              disabled={pending || confirmDisabled}
+              holdDurationMs={confirmHoldDurationMs}
+              onHoldComplete={onConfirm}
+              progressAccessibilityLabel={`${confirmLabel} hold progress`}
+            >
+              {pending && confirmPendingLabel ? confirmPendingLabel : confirmLabel}
+            </PressAndHoldButton>
+          ) : (
+            <Button variant={confirmTone} disabled={pending || confirmDisabled} onPress={onConfirm}>
+              {pending && confirmPendingLabel ? confirmPendingLabel : confirmLabel}
+            </Button>
+          )}
         </>
       }
     >
+      {children}
       {error ? <Alert severity="error" message={error} /> : null}
     </Dialog>
   );

@@ -8,25 +8,19 @@ import { SearchField } from "../../widgets/form/SearchField.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Toast } from "../../widgets/feedback/Toast.js";
 
-import {
-  adminUsersPageCopyDefaults,
-  adminUsersToastTitle,
-  type AdminUsersToastState,
-} from "./AdminUsersCopy.js";
+import { adminUsersPageCopyDefaults, adminUsersToastTitle } from "./AdminUsersCopy.js";
+import { useAdminUsersDelete } from "./AdminUsersDelete.js";
+import { AdminUsersDeleteConfirmation } from "./AdminUsersDeleteConfirmation.js";
 import { AdminUsersList } from "./AdminUsersList.js";
-import type {
-  AdminUsersPageCopy,
-  AdminUsersPageProps,
-  AdminUsersPendingToggle,
-  AdminUsersRole,
-  AdminUsersUser,
-} from "./AdminUsersTypes.js";
+import { useAdminUsersToggle } from "./AdminUsersToggle.js";
+import type { AdminUsersPageCopy, AdminUsersPageProps } from "./AdminUsersTypes.js";
 
 export { adminUsersPageCopyDefaults } from "./AdminUsersCopy.js";
 export type {
   AdminUsersOperationResult,
   AdminUsersPageCopy,
   AdminUsersPageProps,
+  AdminUsersPendingDelete,
   AdminUsersPendingToggle,
   AdminUsersRole,
   AdminUsersUser,
@@ -63,6 +57,26 @@ export type {
  * (the host enforces the rule server-side; the page renders
  * the disabled state). The own row's QA toggle stays live.
  *
+ * Delete account (#1177): when the host supplies
+ * `onDeleteUser`, each row renders a delete-account action
+ * (a user whose `canDelete` is false renders none — who may
+ * be deleted is the host/server's call, never the page's).
+ * The action never deletes directly: it opens a
+ * ConfirmActionView naming the account (display name, or
+ * email when unnamed), and only the dialog's confirm reports
+ * the deletion through `onDeleteUser`. Two speedbumps guard
+ * that confirm (Stephen, 2026-12-10): the admin must type the
+ * account's email address into the dialog's type-to-confirm
+ * field (exact match after trim + case folding) before the
+ * confirm can start, and the confirm is a press-and-hold
+ * button — an ordinary press never deletes, only a completed
+ * ~1.8s hold does. While a deletion is
+ * in flight the row's action disables with a spinner and
+ * the dialog's confirm shows its pending label with
+ * dismissal locked (ConfirmActionView's pattern); success
+ * and failure render as toasts naming the account, like the
+ * toggle outcomes. The page makes no API calls.
+ *
  * Search and pagination are the page's own view state over
  * the host-supplied list: search matches email and display
  * name (case-insensitive), resets to the first page, and a
@@ -84,10 +98,11 @@ export type {
  * `adminNav`, the page renders the shared AdminSectionNav
  * under its title, like the other admin pages.
  *
- * The page's contract types, copy defaults, row, and list
- * sections live in AdminUsersTypes.ts, AdminUsersCopy.ts,
- * AdminUsersRow.tsx, and AdminUsersList.tsx so each module
- * stays under the repo's max-lines cap.
+ * The page's contract types, copy defaults, row, list, and
+ * toggle-flow sections live in AdminUsersTypes.ts,
+ * AdminUsersCopy.ts, AdminUsersRow.tsx, AdminUsersList.tsx,
+ * and AdminUsersToggle.ts so each module stays under the
+ * repo's max-lines cap.
  */
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -98,28 +113,41 @@ export function AdminUsersPage({
   loadFailed = false,
   onRetry,
   onToggleRole,
+  onDeleteUser,
   pageSize = DEFAULT_PAGE_SIZE,
   copy: copyOverrides,
   initialSearchQuery = "",
   initialPendingToggle = null,
   initialSucceededToggle = null,
   initialFailedToggle = null,
+  initialDeleteCandidateId = null,
+  initialDeleteConfirmEmail = null,
+  initialPendingDelete = null,
+  initialSucceededDelete = null,
+  initialFailedDelete = null,
   footer,
   adminNav,
 }: AdminUsersPageProps) {
   const copy: AdminUsersPageCopy = { ...adminUsersPageCopyDefaults, ...copyOverrides };
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [pageIndex, setPageIndex] = useState(0);
-  const [pendingToggle, setPendingToggle] = useState<AdminUsersPendingToggle | null>(
+  const toggle = useAdminUsersToggle({
+    onToggleRole,
     initialPendingToggle,
-  );
-  const [toast, setToast] = useState<AdminUsersToastState | null>(
-    initialFailedToggle
-      ? { ...initialFailedToggle, outcome: "failure" }
-      : initialSucceededToggle
-        ? { ...initialSucceededToggle, outcome: "success" }
-        : null,
-  );
+    initialSucceededToggle,
+    initialFailedToggle,
+  });
+  const { toast } = toggle;
+  const deletion = useAdminUsersDelete({
+    users,
+    copy,
+    ...(onDeleteUser ? { onDeleteUser } : {}),
+    initialDeleteCandidateId,
+    initialPendingDelete,
+    initialSucceededDelete,
+    initialFailedDelete,
+    setToggleToast: toggle.setToast,
+  });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredUsers =
@@ -134,25 +162,9 @@ export function AdminUsersPage({
   const currentPage = Math.min(pageIndex, pageCount - 1);
   const pageUsers = filteredUsers.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
 
-  const isTogglePending = (user: AdminUsersUser, role: AdminUsersRole) =>
-    pendingToggle?.userId === user.id && pendingToggle.role === role;
-
-  const handleToggle = async (user: AdminUsersUser, role: AdminUsersRole, next: boolean) => {
-    const toggle: AdminUsersPendingToggle = { userId: user.id, role, next };
-    setPendingToggle(toggle);
-    setToast(null);
-    try {
-      const result = await onToggleRole(user.id, role, next);
-      setToast({ ...toggle, outcome: result === false ? "failure" : "success" });
-    } catch {
-      setToast({ ...toggle, outcome: "failure" });
-    } finally {
-      setPendingToggle(null);
-    }
-  };
-
   const toastUser = toast ? users.find((user) => user.id === toast.userId) : undefined;
-  const toastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
+  const toggleToastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
+  const toastTitle = deletion.deleteToastTitle ?? toggleToastTitle;
 
   return (
     <BigFooterShell footer={footer}>
@@ -181,12 +193,21 @@ export function AdminUsersPage({
             currentPage={currentPage}
             pageCount={pageCount}
             onPageChange={setPageIndex}
-            isTogglePending={isTogglePending}
+            isTogglePending={toggle.isTogglePending}
             onToggle={(user, role, next) => {
-              void handleToggle(user, role, next);
+              void toggle.handleToggle(user, role, next);
             }}
+            isDeletePending={deletion.isDeletePending}
+            {...(onDeleteUser ? { onDeleteRequest: deletion.openDeleteConfirmation } : {})}
           />
         </Col>
+        {onDeleteUser ? (
+          <AdminUsersDeleteConfirmation
+            copy={copy}
+            deletion={deletion}
+            initialEmail={initialDeleteConfirmEmail ?? ""}
+          />
+        ) : null}
         {toastTitle ? <Toast title={toastTitle} anchored /> : null}
       </ScreenContainer>
     </BigFooterShell>

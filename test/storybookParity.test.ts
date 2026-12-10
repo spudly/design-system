@@ -471,10 +471,16 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     // defaults, row, and list sections — internal scaffolding
     // exercised through the AdminUsersPage stories, not exported
     // from the pages barrel as standalone modules (the public
-    // types surface through AdminUsersPage.js).
+    // types surface through AdminUsersPage.js). The delete
+    // flow's hook and confirmation modules (#1177) and the
+    // toggle flow's hook are the same: internal scaffolding
+    // exercised through the AdminUsersPage stories.
     "AdminUsersCopy.js",
+    "AdminUsersDelete.js",
+    "AdminUsersDeleteConfirmation.js",
     "AdminUsersList.js",
     "AdminUsersRow.js",
+    "AdminUsersToggle.js",
     "AdminUsersTypes.js",
     "useCatalogPagination.js",
     // MealsHubPlansSection.js (#1145) is likewise internal

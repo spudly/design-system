@@ -14,6 +14,15 @@ export { BackLink, type BackLinkProps } from "./actions/BackLink.js";
 export { Badge, type BadgeProps } from "./data/Badge.js";
 export { BlankWord, type BlankWordProps } from "./data/BlankWord.js";
 export { Button, type ButtonProps } from "./actions/Button.js";
+export {
+  PressAndHoldButton,
+  createPressAndHoldTracker,
+  holdProgressForElapsed,
+  isHoldComplete,
+  PRESS_AND_HOLD_DEFAULT_DURATION_MS,
+  type PressAndHoldButtonProps,
+  type PressAndHoldTracker,
+} from "./actions/PressAndHoldButton.js";
 export { Card, type CardProps } from "./layout/Card.js";
 export { CheckboxSelectList, type CheckboxSelectListProps } from "./form/CheckboxSelectList.js";
 export { CheckboxField, type CheckboxFieldProps } from "./form/CheckboxField.js";
