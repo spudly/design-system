@@ -9,7 +9,7 @@
  *   carrying the profile sections, the recipe sharing /
  *   comments sections, the confirmation dialog, the two
  *   banners, and the cooking ingredients panel;
- * - 5 new pages (CookingModePage, PayPage,
+ * - 4 new pages (PayPage,
  *   ConsentPreferencesPage, AuthConfirmationPage,
  *   RouteErrorPage) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
@@ -39,8 +39,7 @@
  * - DELETED as not runtime-observable: the JSX-composition pins
  *   (which view element each page renders, in which spread
  *   form), ConfirmActionView's pending dismissal lock (an
- *   interaction handler — no SSR signal), CookingModePage's
- *   negative-step guard (internal control flow), PayPage's
+ *   interaction handler — no SSR signal), PayPage's
  *   home control element form (its `homeHref` prop — and the
  *   absence of `onHomePress` — ARE pinned on the built
  *   declarations below), RecipesPage's internal load-more row
@@ -87,7 +86,6 @@ const NEW_VIEWS = [
 const NEW_PAGES = [
   "AuthConfirmationPage",
   "ConsentPreferencesPage",
-  "CookingModePage",
   "PayPage",
   "RouteErrorPage",
 ] as const;

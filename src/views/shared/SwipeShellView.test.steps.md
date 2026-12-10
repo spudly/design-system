@@ -2,7 +2,6 @@
 component: SwipeShellView
 run_when:
   - "src/views/shared/SwipeShellView.tsx or its stories."
-  - "src/pages/eciperay/CookingModePage.tsx (its swipe/responder props render through SwipeShellView)."
 ---
 
 # SwipeShellView — manual test steps
