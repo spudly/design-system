@@ -225,11 +225,6 @@ export {
 } from "./eciperay/AdminUsersPage.js";
 export { FeedbackPage, type FeedbackPageProps } from "./eciperay/FeedbackPage.js";
 export {
-  AddRecipeMenuPage,
-  type AddRecipeMenuPageProps,
-  type AddRecipeMenuPageOption,
-} from "./eciperay/AddRecipeMenuPage.js";
-export {
   AiSessionPage,
   type AiSessionPageProps,
   type AiSessionPageConfig,

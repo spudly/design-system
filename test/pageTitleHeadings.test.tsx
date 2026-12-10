@@ -1,5 +1,5 @@
 /**
- * Contract test for spudly/design-system#263: eight DS pages rendered
+ * Contract test for spudly/design-system#263: seven DS pages rendered
  * their standalone page title with the `subheading` Text variant, so
  * after #261 gave heading variants real web heading semantics their
  * titles were exposed as level-2 headings and the pages had no
@@ -7,14 +7,12 @@
  * the page title as the page's top heading.
  *
  * The contract now:
- * 1. All eight pages (AddRecipeMenuPage, FeedbackPage,
+ * 1. All seven pages (FeedbackPage,
  *    MealDetailPage, MealPlanDetailPage, MealsHubPage, ProfilePage,
  *    ShoppingListPage, TagsPage) render their title with the
  *    `title` variant — exactly once, so no page gains a second
  *    level-1 heading — and no `subheading` usage remains in those
- *    files (their only subheading was the title). AddRecipeMenuPage
- *    was the last `heading` holdout; the #119 ai-import tranche
- *    moved it (items 6 and 7 give the move's history per page).
+ *    files (their only subheading was the title).
  * 2. While a page kept the heading form, its title kept its
  *    explicit `fontSize` xl / `fontWeight` bold overrides, so the
  *    visual rendering was unchanged (the `heading` variant's own
@@ -54,8 +52,6 @@
  *    FeedbackPage and ProfilePage joined it in the #119 auth
  *    tranche: same shape (heading + xl/bold overrides), same move
  *    to the `title` variant, pinned by their own test below.
- *    AddRecipeMenuPage joined it in the #119 ai-import tranche,
- *    on the same terms (its dedicated test below).
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -94,9 +90,6 @@ function assertTitleVariantForPages(pages: string[]) {
     assertTitleVariant(page, readCode(`src/pages/eciperay/${page}.tsx`));
   }
 }
-void test("AddRecipeMenuPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
-  assertTitleVariant("AddRecipeMenuPage", readCode("src/pages/eciperay/AddRecipeMenuPage.tsx"));
-});
 void test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   assertTitleVariantForPages(TITLE_VARIANT_PAGES);
 });
