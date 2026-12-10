@@ -66,12 +66,15 @@ export const ICONS: [string, string | null][] = [
   ["PrintIcon", "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"],
   ["ProfileIcon", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"],
   ["RecipesIcon", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"],
+  ["ReviewIcon", "M3 11V9a4 4 0 0 1 4-4h14"],
   ["SearchIcon", null],
+  ["SettingsIcon", "M19.4 15a1.65 1.65 0 0 0 .33 1.82"],
   ["ShareIcon", null],
   ["SharedIcon", "M23 21v-2a4 4 0 0 0-3-3.87"],
   ["SignOutIcon", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"],
   ["SuccessIcon", "M22 11.08V12a10 10 0 1 1-5.93-9.14"],
   ["TagsIcon", "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"],
+  ["VersesIcon", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
   ["WarningIcon", "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94"],
 ];
 

@@ -19,9 +19,12 @@ import { MealsIcon } from "./MealsIcon.js";
 import { PrintIcon } from "./PrintIcon.js";
 import { ProfileIcon } from "./ProfileIcon.js";
 import { RecipesIcon } from "./RecipesIcon.js";
+import { ReviewIcon } from "./ReviewIcon.js";
+import { SettingsIcon } from "./SettingsIcon.js";
 import { ShareIcon } from "./ShareIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { TagsIcon } from "./TagsIcon.js";
+import { VersesIcon } from "./VersesIcon.js";
 import { WarningIcon } from "./WarningIcon.js";
 
 const meta: Meta<typeof Icon> = {
@@ -67,6 +70,9 @@ const galleryIcons = [
   { name: "PrintIcon", Icon: PrintIcon },
   { name: "ProfileIcon", Icon: ProfileIcon },
   { name: "RecipesIcon", Icon: RecipesIcon },
+  { name: "ReviewIcon", Icon: ReviewIcon },
+  { name: "SettingsIcon", Icon: SettingsIcon },
+  { name: "VersesIcon", Icon: VersesIcon },
   { name: "ShareIcon", Icon: ShareIcon },
   { name: "SharedIcon", Icon: SharedIcon },
   { name: "TagsIcon", Icon: TagsIcon },

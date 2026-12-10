@@ -139,12 +139,13 @@ void test("the slot renders only the active tab's content, keyed by the active s
   });
   // The tab bar receives the tabs mapped to the Tabs contract:
   // id → value, and the page's own icon selection (#880) — the
-  // known "tags" id carries its glyph as data, the unknown
-  // "verses" id carries none.
+  // known "tags" id carries its glyph as data, and "verses"
+  // carries its own glyph since #1181 made it a first-class type.
   assert.deepEqual(tabBar.props.tabs, [
     {
       value: "verses",
       label: "My verses",
+      icon: "verses",
     },
     {
       value: "tags",

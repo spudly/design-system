@@ -144,6 +144,7 @@ export { SwipeShellView, type SwipeShellViewProps } from "./shared/SwipeShellVie
 export { SubscriptionView, type SubscriptionViewProps } from "./eciperay/SubscriptionView.js";
 export {
   TabBarView,
+  type TabBarViewPresentation,
   type TabBarViewProps,
   type TabBarViewTab,
   type TabBarViewTabType,

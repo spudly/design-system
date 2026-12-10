@@ -14,6 +14,13 @@ import type { IconName } from "../../icons/iconRegistry.js";
  * an Admin item for admin users, which previously rendered
  * label-only for want of a type.
  *
+ * The Emindray sections joined in #1181: `verses`, `find`,
+ * `review`, and `settings`, so both apps' tabs are typed.
+ * The search section is named `find`, not `search`: `search`
+ * already names the header search (its field, landmark, and
+ * trigger glyph), and a section kind of the same name would
+ * blur the two. Its glyph is still the search glyph.
+ *
  * The DS — not the host — selects the icon each type renders
  * with: `navItemIconsByType` maps every type to the same DS
  * web icon on web and native alike, so the platforms cannot
@@ -25,24 +32,32 @@ export type NavItemType =
   | "add"
   | "admin"
   | "feedback"
+  | "find"
   | "home"
   | "meals"
   | "profile"
   | "recipes"
+  | "review"
+  | "settings"
   | "shared"
-  | "tags";
+  | "tags"
+  | "verses";
 
 /** The DS web icon each nav-item type renders with, on web and native alike (#1079). */
 export const navItemIconsByType: Record<NavItemType, IconName> = {
   add: "add",
   admin: "admin",
   feedback: "feedback",
+  find: "search",
   home: "home",
   meals: "meals",
   profile: "profile",
   recipes: "recipes",
+  review: "review",
+  settings: "settings",
   shared: "shared",
   tags: "tags",
+  verses: "verses",
 };
 
 /**

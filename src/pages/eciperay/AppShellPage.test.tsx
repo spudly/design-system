@@ -719,3 +719,54 @@ void test("SSR: banners render their copy, the policy link, and the voice-defaul
   );
   assert.match(html, /PAGE SURFACE/, "the page content stays mounted under the banners");
 });
+void test("immersive tabBar (#1181): override surface replaces content, tab bar suppressed, no tab selected", async () => {
+  const { AppShellPage } = await loadRuntime();
+  const immersive = <span>DRILL SURFACE</span>;
+  const tabs = [
+    { id: "verses", type: "verses" as const, label: "My verses" },
+    { id: "search", type: "find" as const, label: "Search" },
+    { id: "review", type: "review" as const, label: "Review" },
+    { id: "settings", type: "settings" as const, label: "Settings" },
+  ];
+  const tree = AppShellPage({
+    brand: { label: "Emindray", href: "/" },
+    navItems: [],
+    activeItemId: null,
+    tabBar: {
+      tabs,
+      activeTabId: null,
+      onTabSelect: () => {
+        /* noop */
+      },
+      label: "Emindray sections",
+      presentation: "immersive",
+      immersiveContent: immersive,
+    },
+    children: <span>PAGE SURFACE</span>,
+  });
+  const children = screenChildren(tree);
+  const slot = children[3];
+  assert.equal(slot.props.children, immersive, "the override surface renders through the slot");
+  assert.equal(slot.key, "immersive", "the slot is keyed by the immersive surface");
+  assert.equal(children[5], null, "the tab bar is suppressed in the immersive presentation");
+  const standard = AppShellPage({
+    brand: { label: "Emindray", href: "/" },
+    navItems: [],
+    activeItemId: null,
+    tabBar: {
+      tabs,
+      activeTabId: null,
+      onTabSelect: () => {
+        /* noop */
+      },
+      label: "Emindray sections",
+      presentation: "immersive",
+    },
+    children: <span>PAGE SURFACE</span>,
+  });
+  assert.notEqual(
+    screenChildren(standard)[5],
+    null,
+    "immersive without an override surface is not immersive — the bar renders",
+  );
+});
