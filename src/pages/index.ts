@@ -195,6 +195,7 @@ export {
   type AdminUsersOperationResult,
   type AdminUsersPageCopy,
   type AdminUsersPageProps,
+  type AdminUsersPendingDelete,
   type AdminUsersPendingToggle,
   type AdminUsersRole,
   type AdminUsersUser,

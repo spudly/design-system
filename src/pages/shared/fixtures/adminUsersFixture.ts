@@ -9,6 +9,9 @@ export const adminUsersSampleUsers: AdminUsersUser[] = [
     isAdmin: true,
     isQa: true,
     isCurrentUser: true,
+    // The signed-in admin's own account: the host omits its
+    // delete action, since the server would refuse (#1177).
+    canDelete: false,
   },
   {
     id: "user-2",
@@ -35,6 +38,9 @@ export const adminUsersSampleUsers: AdminUsersUser[] = [
 
 export const adminUsersNoopHandlers = {
   onToggleRole: () => {
+    /* noop */
+  },
+  onDeleteUser: () => {
     /* noop */
   },
 };

@@ -1,4 +1,5 @@
 import { Badge } from "../../widgets/data/Badge.js";
+import { Button } from "../../widgets/actions/Button.js";
 import { Card } from "../../widgets/layout/Card.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Row } from "../../widgets/layout/Row.js";
@@ -6,6 +7,7 @@ import { Spinner } from "../../widgets/feedback/Spinner.js";
 import { Switch } from "../../widgets/form/Switch.js";
 import { Text } from "../../widgets/data/Text.js";
 
+import { adminUsersFillUserTemplate } from "./AdminUsersCopy.js";
 import type {
   AdminUsersPageCopy,
   AdminUsersRole,
@@ -29,6 +31,9 @@ export type AdminUsersRowToggleHandler = (
   role: AdminUsersRole,
   next: boolean,
 ) => void;
+
+/** Called when a row's delete-account action is pressed, with the row's user; the page opens the delete confirmation for that user (#1177). */
+export type AdminUsersRowDeleteHandler = (user: AdminUsersUser) => void;
 
 type AdminUsersRoleToggleProps = {
   user: AdminUsersUser;
@@ -82,9 +87,26 @@ type AdminUsersRowProps = {
    * with the user, role, and next value; the host runs the
    * role mutation. */
   onToggle: AdminUsersRowToggleHandler;
+  /** Asks the host whether a deletion for this user is
+   * currently in flight; the row's delete action renders
+   * pending and disabled while it returns true (#1177). */
+  isDeletePending: (user: AdminUsersUser) => boolean;
+  /** Called when the row's delete-account action is
+   * pressed, with the row's user; the page opens the delete
+   * confirmation. Absent, no delete action renders — and a
+   * user whose `canDelete` is false never renders one. */
+  onDeleteRequest?: AdminUsersRowDeleteHandler;
 };
 
-export function AdminUsersRow({ user, copy, isTogglePending, onToggle }: AdminUsersRowProps) {
+export function AdminUsersRow({
+  user,
+  copy,
+  isTogglePending,
+  onToggle,
+  isDeletePending,
+  onDeleteRequest,
+}: AdminUsersRowProps) {
+  const deletePending = isDeletePending(user);
   return (
     <Card variant="compact">
       <Col gap="m">
@@ -114,6 +136,23 @@ export function AdminUsersRow({ user, copy, isTogglePending, onToggle }: AdminUs
             onToggle={onToggle}
           />
         </Row>
+        {onDeleteRequest && user.canDelete !== false ? (
+          <Row gap="s" middle>
+            <Button
+              ghost
+              size="sm"
+              variant="danger"
+              accessibilityLabel={adminUsersFillUserTemplate(copy.deleteActionLabel, user)}
+              disabled={deletePending}
+              onPress={() => {
+                onDeleteRequest(user);
+              }}
+            >
+              {copy.deleteLabel}
+            </Button>
+            {deletePending ? <Spinner size="small" label="Deleting" /> : null}
+          </Row>
+        ) : null}
       </Col>
     </Card>
   );

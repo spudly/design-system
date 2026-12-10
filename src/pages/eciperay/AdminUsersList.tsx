@@ -7,7 +7,11 @@ import { LoadingScope } from "../../contexts/LoadingScope.js";
 import { Row } from "../../widgets/layout/Row.js";
 import { Text } from "../../widgets/data/Text.js";
 
-import { AdminUsersRow, type AdminUsersRowToggleHandler } from "./AdminUsersRow.js";
+import {
+  AdminUsersRow,
+  type AdminUsersRowDeleteHandler,
+  type AdminUsersRowToggleHandler,
+} from "./AdminUsersRow.js";
 import type {
   AdminUsersPageCopy,
   AdminUsersRole,
@@ -136,6 +140,14 @@ export type AdminUsersListProps = {
   /** Called when a row's role toggle changes, with the user,
    * role, and next value; the host runs the role mutation. */
   onToggle: AdminUsersRowToggleHandler;
+  /** Asks the host whether a deletion for the given user is
+   * currently in flight; that row's delete action renders
+   * pending while it returns true (#1177). */
+  isDeletePending: (user: AdminUsersUser) => boolean;
+  /** Called when a row's delete-account action is pressed,
+   * with the row's user; the page opens the delete
+   * confirmation. Absent, rows render no delete action. */
+  onDeleteRequest?: AdminUsersRowDeleteHandler;
 };
 
 export function AdminUsersList({
@@ -151,6 +163,8 @@ export function AdminUsersList({
   onPageChange,
   isTogglePending,
   onToggle,
+  isDeletePending,
+  onDeleteRequest,
 }: AdminUsersListProps) {
   if (loading) return <AdminUsersLoading />;
   if (loadFailed) {
@@ -177,6 +191,8 @@ export function AdminUsersList({
           copy={copy}
           isTogglePending={isTogglePending}
           onToggle={onToggle}
+          isDeletePending={isDeletePending}
+          {...(onDeleteRequest ? { onDeleteRequest } : {})}
         />
       ))}
       {pageCount > 1 ? (

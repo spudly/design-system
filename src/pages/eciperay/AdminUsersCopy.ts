@@ -38,6 +38,15 @@ export const adminUsersPageCopyDefaults: AdminUsersPageCopy = {
   adminRemoveFailedToast: "Couldn't remove the Admin role from {user}. Please try again.",
   qaAddFailedToast: "Couldn't add the QA role to {user}. Please try again.",
   qaRemoveFailedToast: "Couldn't remove the QA role from {user}. Please try again.",
+  deleteLabel: "Delete account",
+  deleteActionLabel: "Delete account for {user}",
+  deleteConfirmTitle: "Delete {user}'s account?",
+  deleteConfirmBody: "This permanently deletes {user}'s account and can't be undone.",
+  deleteConfirmLabel: "Delete account",
+  deletePendingLabel: "Deleting…",
+  deleteCancelLabel: "Cancel",
+  deletedToast: "Account deleted for {user}.",
+  deleteFailedToast: "Couldn't delete the account for {user}. Please try again.",
 };
 
 /** A finished toggle's toast state: the toggle plus its outcome. */
@@ -73,5 +82,28 @@ export function adminUsersToastTitle(
     toast.outcome === "success" ? successTemplate(copy, toast) : failureTemplate(copy, toast),
     toastUser,
     toast.role === "admin" ? copy.adminRoleLabel : copy.qaRoleLabel,
+  );
+}
+
+/** Fills a `{user}` template with the user's display name, or email when unnamed. */
+export function adminUsersFillUserTemplate(template: string, user: AdminUsersUser): string {
+  return fillTemplate(template, user, "");
+}
+
+/**
+ * The toast title for a finished deletion, naming the user
+ * whose account it touched (#1177). The caller passes the
+ * user snapshot it captured at confirm time: after a
+ * successful deletion the host re-supplies `users` without
+ * that account, so the name can no longer be looked up.
+ */
+export function adminUsersDeleteToastTitle(
+  copy: AdminUsersPageCopy,
+  outcome: "success" | "failure",
+  toastUser: AdminUsersUser,
+): string {
+  return adminUsersFillUserTemplate(
+    outcome === "success" ? copy.deletedToast : copy.deleteFailedToast,
+    toastUser,
   );
 }

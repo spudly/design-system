@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { BigFooterShell } from "../../widgets/content/BigFooter.js";
+import { ConfirmActionView } from "../../views/eciperay/ConfirmActionView.js";
 import { AdminSectionNav } from "../shared/AdminSectionNav.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
@@ -9,6 +10,8 @@ import { Text } from "../../widgets/data/Text.js";
 import { Toast } from "../../widgets/feedback/Toast.js";
 
 import {
+  adminUsersDeleteToastTitle,
+  adminUsersFillUserTemplate,
   adminUsersPageCopyDefaults,
   adminUsersToastTitle,
   type AdminUsersToastState,
@@ -17,6 +20,7 @@ import { AdminUsersList } from "./AdminUsersList.js";
 import type {
   AdminUsersPageCopy,
   AdminUsersPageProps,
+  AdminUsersPendingDelete,
   AdminUsersPendingToggle,
   AdminUsersRole,
   AdminUsersUser,
@@ -27,6 +31,7 @@ export type {
   AdminUsersOperationResult,
   AdminUsersPageCopy,
   AdminUsersPageProps,
+  AdminUsersPendingDelete,
   AdminUsersPendingToggle,
   AdminUsersRole,
   AdminUsersUser,
@@ -63,6 +68,20 @@ export type {
  * (the host enforces the rule server-side; the page renders
  * the disabled state). The own row's QA toggle stays live.
  *
+ * Delete account (#1177): when the host supplies
+ * `onDeleteUser`, each row renders a delete-account action
+ * (a user whose `canDelete` is false renders none — who may
+ * be deleted is the host/server's call, never the page's).
+ * The action never deletes directly: it opens a
+ * ConfirmActionView naming the account (display name, or
+ * email when unnamed), and only the dialog's confirm reports
+ * the deletion through `onDeleteUser`. While a deletion is
+ * in flight the row's action disables with a spinner and
+ * the dialog's confirm shows its pending label with
+ * dismissal locked (ConfirmActionView's pattern); success
+ * and failure render as toasts naming the account, like the
+ * toggle outcomes. The page makes no API calls.
+ *
  * Search and pagination are the page's own view state over
  * the host-supplied list: search matches email and display
  * name (case-insensitive), resets to the first page, and a
@@ -98,12 +117,17 @@ export function AdminUsersPage({
   loadFailed = false,
   onRetry,
   onToggleRole,
+  onDeleteUser,
   pageSize = DEFAULT_PAGE_SIZE,
   copy: copyOverrides,
   initialSearchQuery = "",
   initialPendingToggle = null,
   initialSucceededToggle = null,
   initialFailedToggle = null,
+  initialDeleteCandidateId = null,
+  initialPendingDelete = null,
+  initialSucceededDelete = null,
+  initialFailedDelete = null,
   footer,
   adminNav,
 }: AdminUsersPageProps) {
@@ -120,6 +144,25 @@ export function AdminUsersPage({
         ? { ...initialSucceededToggle, outcome: "success" }
         : null,
   );
+  const [deleteCandidateId, setDeleteCandidateId] = useState<string | null>(
+    initialDeleteCandidateId,
+  );
+  const [pendingDelete, setPendingDelete] = useState<AdminUsersPendingDelete | null>(
+    initialPendingDelete,
+  );
+  // The deletion toast carries a snapshot of the user, not
+  // just an id: after a successful deletion the host
+  // re-supplies `users` without that account (#1177).
+  const [deleteToast, setDeleteToast] = useState<{
+    user: AdminUsersUser;
+    outcome: "success" | "failure";
+  } | null>(() => {
+    const seed = initialFailedDelete ?? initialSucceededDelete;
+    const seedUser = seed ? users.find((user) => user.id === seed.userId) : undefined;
+    return seed && seedUser
+      ? { user: seedUser, outcome: initialFailedDelete ? "failure" : "success" }
+      : null;
+  });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredUsers =
@@ -141,6 +184,7 @@ export function AdminUsersPage({
     const toggle: AdminUsersPendingToggle = { userId: user.id, role, next };
     setPendingToggle(toggle);
     setToast(null);
+    setDeleteToast(null);
     try {
       const result = await onToggleRole(user.id, role, next);
       setToast({ ...toggle, outcome: result === false ? "failure" : "success" });
@@ -151,8 +195,34 @@ export function AdminUsersPage({
     }
   };
 
+  const isDeletePending = (user: AdminUsersUser) => pendingDelete?.userId === user.id;
+
+  const deleteCandidate = deleteCandidateId
+    ? users.find((user) => user.id === deleteCandidateId)
+    : undefined;
+
+  const handleDelete = async (user: AdminUsersUser) => {
+    if (!onDeleteUser) return;
+    const deletion: AdminUsersPendingDelete = { userId: user.id };
+    setPendingDelete(deletion);
+    setToast(null);
+    setDeleteToast(null);
+    try {
+      const result = await onDeleteUser(user.id);
+      setDeleteToast({ user, outcome: result === false ? "failure" : "success" });
+    } catch {
+      setDeleteToast({ user, outcome: "failure" });
+    } finally {
+      setPendingDelete(null);
+      setDeleteCandidateId(null);
+    }
+  };
+
   const toastUser = toast ? users.find((user) => user.id === toast.userId) : undefined;
-  const toastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
+  const toggleToastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
+  const toastTitle = deleteToast
+    ? adminUsersDeleteToastTitle(copy, deleteToast.outcome, deleteToast.user)
+    : toggleToastTitle;
 
   return (
     <BigFooterShell footer={footer}>
@@ -185,8 +255,33 @@ export function AdminUsersPage({
             onToggle={(user, role, next) => {
               void handleToggle(user, role, next);
             }}
+            isDeletePending={isDeletePending}
+            {...(onDeleteUser
+              ? {
+                  onDeleteRequest: (user: AdminUsersUser) => {
+                    setDeleteCandidateId(user.id);
+                  },
+                }
+              : {})}
           />
         </Col>
+        {deleteCandidate && onDeleteUser ? (
+          <ConfirmActionView
+            open
+            onOpenChange={(open) => {
+              if (!open) setDeleteCandidateId(null);
+            }}
+            title={adminUsersFillUserTemplate(copy.deleteConfirmTitle, deleteCandidate)}
+            description={adminUsersFillUserTemplate(copy.deleteConfirmBody, deleteCandidate)}
+            confirmLabel={copy.deleteConfirmLabel}
+            confirmPendingLabel={copy.deletePendingLabel}
+            pending={isDeletePending(deleteCandidate)}
+            cancelLabel={copy.deleteCancelLabel}
+            onConfirm={() => {
+              void handleDelete(deleteCandidate);
+            }}
+          />
+        ) : null}
         {toastTitle ? <Toast title={toastTitle} anchored /> : null}
       </ScreenContainer>
     </BigFooterShell>

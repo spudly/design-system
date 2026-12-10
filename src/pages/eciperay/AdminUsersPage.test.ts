@@ -92,6 +92,64 @@ void describe("adminUsersPageContract", () => {
     assert.match(stories, /export const OwnAdminToggleDisabled/);
   });
 
+  void test("each row renders a delete-account action unless the host omits it for that user (#1177)", () => {
+    assert.match(page, /canDelete\?: boolean;/);
+    assert.match(page, /onDeleteRequest && user\.canDelete !== false \? \(/);
+    assert.match(
+      page,
+      /accessibilityLabel=\{adminUsersFillUserTemplate\(copy\.deleteActionLabel, user\)\}/,
+    );
+    assert.match(page, /deleteActionLabel: "Delete account for \{user\}"/);
+    assert.match(page, /\{copy\.deleteLabel\}/);
+    assert.match(stories, /export const WithUsers/);
+  });
+
+  void test("the delete action only opens a confirmation naming the account; confirming reports through the callback (#1177)", () => {
+    assert.match(
+      page,
+      /onDeleteUser\?: \(userId: string\) => AdminUsersOperationResult;/,
+    );
+    assert.match(page, /<ConfirmActionView/);
+    assert.match(
+      page,
+      /title=\{adminUsersFillUserTemplate\(copy\.deleteConfirmTitle, deleteCandidate\)\}/,
+    );
+    assert.match(page, /deleteConfirmTitle: "Delete \{user\}'s account\?"/);
+    assert.match(
+      page,
+      /deleteConfirmBody: "This permanently deletes \{user\}'s account and can't be undone\."/,
+    );
+    assert.match(page, /await onDeleteUser\(user\.id\)/);
+    assert.match(page, /setDeleteCandidateId\(user\.id\)/);
+    assert.match(stories, /export const DeleteConfirmationOpen/);
+    assert.match(stories, /initialDeleteCandidateId="user-2"/);
+  });
+
+  void test("an in-flight deletion disables the row action with a spinner and locks the confirmation pending (#1177)", () => {
+    assert.match(page, /export type AdminUsersPendingDelete = \{/);
+    assert.match(page, /initialPendingDelete\?: AdminUsersPendingDelete \| null;/);
+    assert.match(page, /disabled=\{deletePending\}/);
+    assert.match(page, /deletePending \? <Spinner size="small" label="Deleting" \/> : null/);
+    assert.match(page, /pending=\{isDeletePending\(deleteCandidate\)\}/);
+    assert.match(page, /confirmPendingLabel=\{copy\.deletePendingLabel\}/);
+    assert.match(page, /deletePendingLabel: "Deleting…"/);
+    assert.match(stories, /export const DeleteInFlight/);
+    assert.match(stories, /initialPendingDelete=\{\{ userId: "user-2" \}\}/);
+  });
+
+  void test("delete success and failure render toasts naming the account, never a page-level alert (#1177)", () => {
+    assert.match(page, /deletedToast: "Account deleted for \{user\}\."/);
+    assert.match(
+      page,
+      /deleteFailedToast: "Couldn't delete the account for \{user\}\. Please try again\."/,
+    );
+    assert.match(page, /outcome: result === false \? "failure" : "success"/);
+    assert.match(stories, /export const DeleteSucceeded/);
+    assert.match(stories, /initialSucceededDelete=\{\{ userId: "user-2" \}\}/);
+    assert.match(stories, /export const DeleteFailed/);
+    assert.match(stories, /initialFailedDelete=\{\{ userId: "user-2" \}\}/);
+  });
+
   void test("copy is overridable via props with voice defaults", () => {
     assert.match(page, /copy\?: Partial<AdminUsersPageCopy>;/);
     assert.match(page, /\{ \.\.\.adminUsersPageCopyDefaults, \.\.\.copyOverrides \}/);

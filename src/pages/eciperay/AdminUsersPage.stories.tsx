@@ -22,7 +22,9 @@ type Story = StoryObj<typeof AdminUsersPage>;
  * The populated list: role badges render for the roles each
  * user holds (Admin + QA on the first row, QA only on the
  * second, none on the third, Admin only on the fourth), and
- * the first row is the signed-in admin's own account.
+ * the first row is the signed-in admin's own account. Every
+ * row but the own account's renders its delete-account
+ * action (#1177); the own row's `canDelete` is false.
  */
 export const WithUsers: Story = {
   render: () => (
@@ -96,6 +98,62 @@ export const ToggleFailed: Story = {
       users={adminUsersSampleUsers}
       initialFailedToggle={{ userId: "user-2", role: "admin", next: true }}
       onToggleRole={() => false}
+    />
+  ),
+};
+
+/** The delete confirmation open for the second row: the dialog names the account ("Delete Melody Sorensen's account?") and nothing is deleted until its Delete account confirm is pressed (#1177). */
+export const DeleteConfirmationOpen: Story = {
+  render: () => (
+    <AdminUsersPage
+      footer={eciperayFooterFixture}
+      adminNav={adminUsersNavFixture}
+      users={adminUsersSampleUsers}
+      initialDeleteCandidateId="user-2"
+      {...adminUsersNoopHandlers}
+    />
+  ),
+};
+
+/** A deletion in flight for the second row: the confirmation's confirm shows "Deleting…" and is disabled, dismissal is locked, and the row's delete action is disabled with a spinner beside it (#1177). */
+export const DeleteInFlight: Story = {
+  render: () => (
+    <AdminUsersPage
+      footer={eciperayFooterFixture}
+      adminNav={adminUsersNavFixture}
+      users={adminUsersSampleUsers}
+      initialDeleteCandidateId="user-2"
+      initialPendingDelete={{ userId: "user-2" }}
+      {...adminUsersNoopHandlers}
+    />
+  ),
+};
+
+/** A deletion that succeeded: the toast naming the deleted account renders from the first frame ("Account deleted for Melody Sorensen."). */
+export const DeleteSucceeded: Story = {
+  render: () => (
+    <AdminUsersPage
+      footer={eciperayFooterFixture}
+      adminNav={adminUsersNavFixture}
+      users={adminUsersSampleUsers}
+      initialSucceededDelete={{ userId: "user-2" }}
+      {...adminUsersNoopHandlers}
+    />
+  ),
+};
+
+/** A deletion that failed: the failure toast renders and the row is unchanged, with no page-level alert. */
+export const DeleteFailed: Story = {
+  render: () => (
+    <AdminUsersPage
+      footer={eciperayFooterFixture}
+      adminNav={adminUsersNavFixture}
+      users={adminUsersSampleUsers}
+      initialFailedDelete={{ userId: "user-2" }}
+      onToggleRole={() => {
+        /* noop */
+      }}
+      onDeleteUser={() => false}
     />
   ),
 };
