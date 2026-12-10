@@ -6,6 +6,7 @@
  * framework-free, so it is tested directly against the built
  * surface.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
