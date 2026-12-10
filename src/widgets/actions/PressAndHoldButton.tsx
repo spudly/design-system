@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { View } from "tamagui";
 
+import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
-import { ProgressBar } from "../feedback/ProgressBar.js";
 import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
@@ -32,26 +33,28 @@ import {
  * key release would otherwise fire can never activate the
  * button — `onPress` is deliberately a no-op here.
  *
- * Feedback (#1183 design pass): the ProgressBar under the button
- * is ALWAYS rendered — its empty track at rest is the affordance
- * that this button fills by holding rather than activating on a
- * click, and keeping it mounted means the layout never shifts
- * when a hold starts. While holding, the bar fills with the
- * elapsed fraction and exposes progressbar semantics
- * (aria-valuenow via ProgressBar). A status line under the bar
- * carries the copy transitions — "Press and hold to activate" at
- * rest, "Keep holding — N%" while holding, "Activated" on
- * completion in the success treatment — as a polite live region,
- * so the state changes are announced without the button's own
- * label (and accessible name) ever changing mid-hold. On
- * completion the bar stays full and the completed status stays
- * visible for a short dwell (PRESS_AND_HOLD_COMPLETED_DWELL_MS)
- * before resetting, so the completion signal can actually be
- * seen; releasing early cancels and resets immediately. The
- * button carries an accessibility hint naming the hold
- * requirement. The completed hold calls `onHoldComplete` exactly
- * once (a fired-guard ref makes repeat ticks, key repeats, and
- * extra release events inert).
+ * Feedback (#1183 design pass; in-button fill per the
+ * review of PR #1184): the button ITSELF is the
+ * progress bar — a slight dark overlay behind the label fills
+ * the button from the left with the elapsed fraction while
+ * holding, so the fill and the control are one surface and the
+ * layout never shifts when a hold starts. The fill carries
+ * progressbar semantics (aria-valuenow via the shared
+ * translator). At rest the fill sits at zero width; the status
+ * line under the button carries the copy transitions — "Press
+ * and hold to activate" at rest, "Keep holding — N%" while
+ * holding, "Activated" on completion in the success treatment —
+ * as a polite live region, so the state changes are announced
+ * without the button's own label (and accessible name) ever
+ * changing mid-hold. On completion the fill stays full and the
+ * completed status stays visible for a short dwell
+ * (PRESS_AND_HOLD_COMPLETED_DWELL_MS) before resetting, so the
+ * completion signal can actually be seen; releasing early
+ * cancels and resets immediately. The button carries an
+ * accessibility hint naming the hold requirement. The completed
+ * hold calls `onHoldComplete` exactly once (a fired-guard ref
+ * makes repeat ticks, key repeats, and extra release events
+ * inert).
  */
 
 type ButtonFormProps = Extract<ButtonProps, { href?: undefined }>;
@@ -71,11 +74,11 @@ export type PressAndHoldButtonProps = {
   size?: ButtonFormProps["size"];
   /** Overrides the button's accessible name. */
   accessibilityLabel?: string;
-  /** The progress bar's accessible name while holding. Defaults to "<label> hold progress". */
+  /** The in-button progress fill's accessible name while holding. Defaults to "<label> hold progress". */
   progressAccessibilityLabel?: string;
   /** Story/test capture seed: the hold progress (0–1) the widget first renders with. Interactive use leaves it unset. */
   initialProgress?: number;
-  /** Story/test capture seed: render the completed state (full bar, "Activated" status) first. Interactive use leaves it unset. */
+  /** Story/test capture seed: render the completed state (full fill, "Activated" status) first. Interactive use leaves it unset. */
   initialCompleted?: boolean;
 };
 
@@ -178,6 +181,8 @@ export function PressAndHoldButton({
         disabled={disabled}
         {...(accessibilityLabel ? { accessibilityLabel } : {})}
         accessibilityHint="Press and hold until the progress completes to activate."
+        position="relative"
+        overflow="hidden"
         onPress={() => {
           /* An ordinary press/click never activates a hold button. */
         }}
@@ -194,12 +199,29 @@ export function PressAndHoldButton({
           cancelHold();
         }}
       >
+        {/* The fill is a child of the button frame so it clips to
+            the frame's rounded corners (overflow hidden above) and
+            sits behind the label, which Button renders after it. A
+            fixed dark shade at low opacity darkens whatever variant
+            fill it covers, so the filled fraction reads on every
+            variant the way the reference shows — the covered
+            portion darker than the remainder. */}
+        <View
+          position="absolute"
+          top={0}
+          left={0}
+          bottom={0}
+          width={`${Math.round(progress * 100)}%`}
+          backgroundColor="rgba(0, 0, 0, 0.22)"
+          pointerEvents="none"
+          {...platformAccessibilityProps({
+            accessibilityLabel: progressAccessibilityLabel ?? `${children} hold progress`,
+            accessibilityRole: "progressbar",
+            accessibilityValue: { min: 0, max: 100, now: Math.round(progress * 100) },
+          })}
+        />
         {children}
       </Button>
-      <ProgressBar
-        value={Math.round(progress * 100)}
-        accessibilityLabel={progressAccessibilityLabel ?? `${children} hold progress`}
-      />
       {/* Completed ink is the theme's $successText role, not the
           Text success variant's fixed success8 step: success8 is
           ~2.2:1 on the dark background (barely legible in the

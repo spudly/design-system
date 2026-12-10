@@ -44,17 +44,19 @@ void describe("pressAndHoldButtonComponent", () => {
   });
 
   void test("holding shows progress feedback with progressbar semantics and an accessible hint", () => {
-    assert.match(source, /<ProgressBar/);
-    assert.match(source, /value=\{Math\.round\(progress \* 100\)\}/);
-    assert.match(source, /accessibilityLabel=\{progressAccessibilityLabel/);
+    assert.match(source, /accessibilityRole: "progressbar"/);
+    assert.match(source, /now: Math\.round\(progress \* 100\)/);
+    assert.match(source, /progressAccessibilityLabel \?\? `\$\{children\} hold progress`/);
     assert.match(
       source,
       /accessibilityHint="Press and hold until the progress completes to activate\."/,
     );
   });
 
-  void test("the progress bar is always rendered, so the resting state already reads as press-and-hold", () => {
-    assert.doesNotMatch(source, /progress > 0 \? \(/);
+  void test("the button itself is the progress bar: a fill behind the label fills it from the left", () => {
+    assert.doesNotMatch(source, /<ProgressBar/);
+    assert.match(source, /width=\{`\$\{Math\.round\(progress \* 100\)\}\%`\}/);
+    assert.match(source, /overflow="hidden"/);
     assert.match(source, /pressAndHoldVisualState\(progress, completed\)/);
   });
 
@@ -111,7 +113,7 @@ void describe("pressAndHoldButtonComponent", () => {
     );
   });
 
-  void test("SSR: a completed seed renders the full bar status as Activated", async () => {
+  void test("SSR: a completed seed renders the full fill status as Activated", async () => {
     const { React, dist } = await loadSsrCore();
     const PressAndHoldButton = dist.PressAndHoldButton as (
       props: Record<string, unknown>,
