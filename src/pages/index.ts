@@ -97,11 +97,6 @@ export {
   type AppShellPageTabBarTabType,
 } from "./eciperay/AppShellPage.js";
 export {
-  MemorizeReviewPage,
-  type MemorizeReviewPageProps,
-  type MemorizeReviewPageVerse,
-} from "./memorize/MemorizeReviewPage.js";
-export {
   VerseSearchPage,
   type VerseSearchPageItem,
   type VerseSearchPageProps,

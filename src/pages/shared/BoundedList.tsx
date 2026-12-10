@@ -52,7 +52,7 @@ import { tokens } from "../../tokens/index.js";
  * the shared list sits with its consumers as internal page
  * scaffolding — the PageFrame pattern: not exported from
  * src/pages/index.ts, exercised through the pages that render it
- * (VerseSearchPage, MemorizeReviewPage, MyVersesPage today;
+ * (VerseSearchPage, MyVersesPage today;
  * RecipesPage and DiscoverPage adopt the catalog slots in their
  * #119 tranches). The style props on the FlatList below are the
  * styling this component exists to own; the pages that use it stay

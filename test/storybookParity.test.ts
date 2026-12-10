@@ -74,7 +74,7 @@
  *   shared bounded FlatList the fixed-shell list pages render. It
  *   imports react-native, so it cannot be a root-exported component;
  *   NOT exported from src/pages/index.ts, exercised through the
- *   pages that use it (VerseSearchPage, MemorizeReviewPage,
+ *   pages that use it (VerseSearchPage,
  *   MyVersesPage). Same rule as PageFrame: export means a story
  *   decision is required.
  * - src/pages/shared/StepNavControls.tsx — internal page scaffolding

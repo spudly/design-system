@@ -8,7 +8,7 @@ run_when:
   - "src/views/eciperay/RecipeCommentsView.tsx, its stories, RecipeDetailPage, or a changeset naming RecipeCommentsView."
   - "src/views/eciperay/RecipeSharingView.tsx, its stories, RecipeDetailPage, or a changeset naming RecipeSharingView."
   - "src/views/eciperay/ConfirmActionView.tsx, its stories, RecipeDetailPage, or a changeset naming ConfirmActionView."
-  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
+  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
   - "src/widgets/content/MessageCard.tsx, its stories, RecipeDetailPage's notFound and unavailable states, or a changeset naming MessageCard."
   - "src/widgets/layout/ScrollShell.tsx, its stories, RecipeDetailPage's guest mode, or a changeset naming ScrollShell."
   - "src/widgets/form/RatingStars.tsx, its stories, RecipeDetailPage's hero ratings overlay, or a changeset naming RatingStars."
@@ -176,7 +176,7 @@ minimum width), so there are no sizing props to pass.
    composition RecipeDetailPage's guest mode adopts).
 
 **Run when:** `src/widgets/actions/ButtonRow.tsx`, its stories, the
-pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage,
+pages that compose ButtonRow (MyVersesPage,
 MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
 naming ButtonRow.
 

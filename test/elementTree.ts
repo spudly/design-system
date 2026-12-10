@@ -105,26 +105,3 @@ export function findBehaviorElements(
   return out;
 }
 
-/**
- * Collect component type names and string labels in a tree
- * (#979 tranche 4): the walk the memorize page suites used to
- * pin what a page must NOT render (banned components / labels).
- */
-export function collectTreeTypesAndLabels(root: TestNode): { types: string[]; labels: string[] } {
-  const types: string[] = [];
-  const labels: string[] = [];
-  const walk = (node: TestNode): void => {
-    if (node === null || node === undefined || typeof node !== "object") {
-      if (typeof node === "string") labels.push(node);
-      return;
-    }
-    if (Array.isArray(node)) {
-      for (const child of node) walk(child);
-      return;
-    }
-    if (typeof node.type === "function") types.push(node.type.name);
-    walk(node.props.children);
-  };
-  walk(root);
-  return { types, labels };
-}
