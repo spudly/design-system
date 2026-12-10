@@ -6,6 +6,16 @@ import { Col } from "../layout/Col.js";
 
 import { Button } from "./Button.js";
 import type { ButtonProps } from "./Button.js";
+import {
+  createPressAndHoldTracker,
+  PRESS_AND_HOLD_DEFAULT_DURATION_MS,
+  type PressAndHoldTracker,
+} from "./pressAndHoldTracker.js";
+import {
+  pressAndHoldStatusText,
+  pressAndHoldVisualState,
+  PRESS_AND_HOLD_COMPLETED_DWELL_MS,
+} from "./pressAndHoldVisualState.js";
 
 /**
  * PressAndHoldButton (#1177 speedbump, Stephen 2026-12-10): a
@@ -44,68 +54,6 @@ import type { ButtonProps } from "./Button.js";
  * extra release events inert).
  */
 
-export const PRESS_AND_HOLD_DEFAULT_DURATION_MS = 1800;
-
-/** How long the completed state (full bar + "Activated" status) stays visible before the widget resets. */
-export const PRESS_AND_HOLD_COMPLETED_DWELL_MS = 1600;
-
-/** The widget's visual state: at rest, a hold in flight, or the completed signal during its dwell. */
-export type PressAndHoldVisualState = "resting" | "holding" | "completed";
-
-/** The visual state for a progress fraction and completed flag. */
-export function pressAndHoldVisualState(
-  progress: number,
-  completed: boolean,
-): PressAndHoldVisualState {
-  if (completed) return "completed";
-  return progress > 0 ? "holding" : "resting";
-}
-
-/** The status-line copy for a visual state; the holding copy carries the rounded percent so the remaining hold reads at a glance. */
-export function pressAndHoldStatusText(state: PressAndHoldVisualState, progress = 0): string {
-  if (state === "completed") return "Activated";
-  if (state === "holding") return `Keep holding — ${Math.round(progress * 100)}%`;
-  return "Press and hold to activate";
-}
-
-/** Elapsed fraction of a hold, clamped to 0–1. */
-export function holdProgressForElapsed(elapsedMs: number, durationMs: number): number {
-  if (durationMs <= 0) return 1;
-  return Math.min(1, Math.max(0, elapsedMs / durationMs));
-}
-
-/** Whether an elapsed hold has reached its duration. */
-export function isHoldComplete(elapsedMs: number, durationMs: number): boolean {
-  return holdProgressForElapsed(elapsedMs, durationMs) >= 1;
-}
-
-export type PressAndHoldTracker = {
-  /** Starts a hold at `now`; a start while already holding is ignored (key repeats, double press-in). */
-  start: (now: number) => void;
-  /** Cancels the hold and resets its progress to zero. */
-  cancel: () => void;
-  /** The hold's progress at `now` (0 while not holding). */
-  progressAt: (now: number) => number;
-  /** Whether a hold is currently in flight. */
-  isHolding: () => boolean;
-};
-
-/** The framework-free hold clock the component drives, unit-tested directly. */
-export function createPressAndHoldTracker(durationMs: number): PressAndHoldTracker {
-  let startedAt: number | null = null;
-  return {
-    start: (now) => {
-      startedAt ??= now;
-    },
-    cancel: () => {
-      startedAt = null;
-    },
-    progressAt: (now) =>
-      startedAt === null ? 0 : holdProgressForElapsed(now - startedAt, durationMs),
-    isHolding: () => startedAt !== null,
-  };
-}
-
 type ButtonFormProps = Extract<ButtonProps, { href?: undefined }>;
 
 export type PressAndHoldButtonProps = {
@@ -133,9 +81,7 @@ export type PressAndHoldButtonProps = {
 
 const HOLD_TICK_MS = 50;
 
-function isActivationKey(key: string): boolean {
-  return key === " " || key === "Enter";
-}
+const isActivationKey = (key: string): boolean => key === " " || key === "Enter";
 
 export function PressAndHoldButton({
   children,
@@ -158,23 +104,16 @@ export function PressAndHoldButton({
   const completeRef = useRef(onHoldComplete);
   completeRef.current = onHoldComplete;
 
-  const tracker = () => {
-    trackerRef.current ??= createPressAndHoldTracker(holdDurationMs);
-    return trackerRef.current;
-  };
+  const tracker = () => (trackerRef.current ??= createPressAndHoldTracker(holdDurationMs));
 
   const stopTimer = () => {
-    if (timerRef.current !== null) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    if (timerRef.current !== null) clearInterval(timerRef.current);
+    timerRef.current = null;
   };
 
   const stopDwell = () => {
-    if (dwellRef.current !== null) {
-      clearTimeout(dwellRef.current);
-      dwellRef.current = null;
-    }
+    if (dwellRef.current !== null) clearTimeout(dwellRef.current);
+    dwellRef.current = null;
   };
 
   const cancelHold = () => {
@@ -214,23 +153,18 @@ export function PressAndHoldButton({
     timerRef.current = setInterval(() => {
       const next = tracker().progressAt(Date.now());
       setProgress(next);
-      if (next >= 1) {
-        completeHold();
-      }
+      if (next >= 1) completeHold();
     }, HOLD_TICK_MS);
   };
 
   // A hold cannot outlive the component or survive the button
   // becoming disabled mid-hold.
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) clearInterval(timerRef.current);
-      if (dwellRef.current !== null) clearTimeout(dwellRef.current);
-    },
-    [],
-  );
   useEffect(() => {
     if (disabled) cancelHold();
+    return () => {
+      if (timerRef.current !== null) clearInterval(timerRef.current);
+      if (dwellRef.current !== null) clearTimeout(dwellRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cancelHold is stable in effect; only the disabled transition matters.
   }, [disabled]);
 
@@ -266,8 +200,17 @@ export function PressAndHoldButton({
         value={Math.round(progress * 100)}
         accessibilityLabel={progressAccessibilityLabel ?? `${children} hold progress`}
       />
+      {/* Completed ink is the theme's $successText role, not the
+          Text success variant's fixed success8 step: success8 is
+          ~2.2:1 on the dark background (barely legible in the
+          dark Completed capture), while $successText is the
+          dark-aware role — success8 on light, the lightened
+          success4 step in dark themes (~8.8:1) — following the
+          $errorText / $link precedent. Scoped to this status
+          line; the shared success variant is unchanged. */}
       <Text
         variant={visualState === "completed" ? "success" : "hint"}
+        {...(visualState === "completed" ? { color: "$successText" } : {})}
         accessibilityLiveRegion="polite"
       >
         {pressAndHoldStatusText(visualState, progress)}

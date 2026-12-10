@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { ConfirmActionView } from "../../views/eciperay/ConfirmActionView.js";
-import { PRESS_AND_HOLD_DEFAULT_DURATION_MS } from "../../widgets/actions/PressAndHoldButton.js";
+import { PRESS_AND_HOLD_DEFAULT_DURATION_MS } from "../../widgets/actions/pressAndHoldTracker.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextField } from "../../widgets/form/TextField.js";
 
