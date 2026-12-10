@@ -1,7 +1,7 @@
 ---
 component: ChatTranscript
 run_when:
-  - "src/widgets/content/ChatTranscript.tsx, its stories, the pages that compose ChatTranscript (AiSessionPage), or a changeset naming ChatTranscript."
+  - "src/widgets/content/ChatTranscript.tsx, its stories, or a changeset naming ChatTranscript."
 ---
 
 # ChatTranscript — manual test steps
@@ -22,9 +22,7 @@ conversation.
    primary-subtle surface; the user's own bubble sits inset
    from the left with the neutral gray surface. Each bubble
    shows its author label over the message body, and the
-   bubbles stack with a 12px rhythm (AiSessionPage's session
-   transcript is the live case).
+   bubbles stack with a 12px rhythm.
 
 **Run when:** `src/widgets/content/ChatTranscript.tsx`, its stories,
-the pages that compose ChatTranscript (AiSessionPage), or a
-changeset naming ChatTranscript.
+or a changeset naming ChatTranscript.

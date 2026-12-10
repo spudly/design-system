@@ -13,8 +13,8 @@
  *   (built-artifact reads, not source reads).
  * - The prop-boundary pins (bare submit intents, href-form
  *   cross-links, no token prop on the reset page/form, the
- *   ProfilePage section data props, AiSessionPage's
- *   view-model session, HomePage's removed render slot,
+ *   ProfilePage section data props, HomePage's
+ *   removed render slot,
  *   TagsPage's palette and edit-draft props, FeedbackPage's
  *   submitDisabled) are asserted on the built `.d.ts`
  *   surfaces, where the declarations ship.
@@ -87,7 +87,6 @@ const B3C_PAGES = [
   "HomePage",
   "TagsPage",
   "FeedbackPage",
-  "AiSessionPage",
 ];
 
 const noop = () => {
@@ -268,15 +267,6 @@ void test("built type surfaces pin the remaining B3c prop boundaries", () => {
   const review = pageTypes("ImportReviewPage");
   assert.match(review, /preview: RecipePreviewViewProps/, "the preview crosses as data");
   assert.doesNotMatch(review, /preview: ReactNode/, "no preview slot remains");
-  const ai = pageTypes("AiSessionPage");
-  assert.doesNotMatch(ai, /TweakAiPhase|AiSessionFlowApi|flowApi/, "no app API object crosses");
-  assert.match(ai, /canRefine: boolean/, "the session crosses as a view-model");
-  assert.match(ai, /canCancel: boolean/);
-  assert.match(ai, /phaseLabel: string/);
-  assert.match(ai, /preview\?: RecipePreviewViewProps/, "the preview is data (#684)");
-  assert.match(ai, /onStart: \(prompt: string\) => void/);
-  assert.match(ai, /onApprovePlan: \(\) => void/);
-  assert.match(ai, /onFinalize: \(\) => void/);
   const home = pageTypes("HomePage");
   assert.match(home, /onLogCookPress\?: \(recipeId: string\) => void/);
   assert.doesNotMatch(home, /renderRecipeRow/, "the render slot is removed");

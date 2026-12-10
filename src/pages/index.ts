@@ -225,13 +225,6 @@ export {
 } from "./eciperay/AdminUsersPage.js";
 export { FeedbackPage, type FeedbackPageProps } from "./eciperay/FeedbackPage.js";
 export {
-  AiSessionPage,
-  type AiSessionPageProps,
-  type AiSessionPageConfig,
-  type AiSessionPageMessage,
-  type AiSessionPageSession,
-} from "./eciperay/AiSessionPage.js";
-export {
   MealFormPage,
   type MealFormPageProps,
   type MealFormPageRecipeOption,

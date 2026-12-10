@@ -222,7 +222,7 @@ void test("the de-styled pages have no stack pressable left to translate (#237, 
   // primitives / LinkOverlay are the sanctioned exceptions,
   // stripped via the shared TAGS before RAW is applied).
   const PAGES =
-    "MealPlanDetailPage,AiSessionPage,RecipeFormPage,ShoppingListPage,MealDetailPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
+    "MealPlanDetailPage,RecipeFormPage,ShoppingListPage,MealDetailPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
       ",",
     );
   for (const rel of PAGES.map((page) => `src/pages/eciperay/${page}.tsx`)) {
