@@ -154,6 +154,5 @@
   "views/eciperay/AccessTokensPanel.tsx|jsx|loading",
   "views/eciperay/LogEntryCard.tsx|jsx|Delete",
   "views/shared/ChunkErrorBoundary.tsx|jsx|This section failed to load.",
-  "widgets/data/CandidateList.tsx|jsx|Activate",
   "widgets/feedback/Spinner.tsx|attr|Loading"
 ]

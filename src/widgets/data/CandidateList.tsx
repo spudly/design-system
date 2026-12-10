@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- single cohesive list component (props, skeleton and loaded cards in one definition); splitting it would scatter one component across files (#902 T4) */
 import { Col } from "../layout/Col.js";
 import { Spacer } from "../layout/Spacer.js";
 import { tokens } from "../../tokens/index.js";
@@ -5,6 +6,7 @@ import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
+import { useVoice } from "../../voice/index.js";
 
 import { Text } from "./Text.js";
 
@@ -65,6 +67,7 @@ function SkeletonCandidateCard({
   isActivationPending: boolean;
   onActivatePress?: ((candidateId: string) => void) | undefined;
 }) {
+  const voice = useVoice();
   return (
     <Col
       width="100%"
@@ -87,13 +90,13 @@ function SkeletonCandidateCard({
           <Button
             variant="primary"
             size="sm"
-            accessibilityLabel={`Activate ${candidate.label}`}
+            accessibilityLabel={voice.candidateList.activateAccessibilityLabel(candidate.label)}
             disabled={isActivationPending}
             onPress={() => {
               onActivatePress(candidate.id);
             }}
           >
-            Activate
+            {voice.candidateList.activateLabel}
           </Button>
         </Col>
       ) : null}
@@ -110,6 +113,7 @@ function CandidateCard({
   isActivationPending: boolean;
   onActivatePress?: ((candidateId: string) => void) | undefined;
 }) {
+  const voice = useVoice();
   return (
     <Col
       borderRadius="$radiusMd"
@@ -129,13 +133,13 @@ function CandidateCard({
           variant="primary"
           size="sm"
           alignSelf="flex-start"
-          accessibilityLabel={`Activate ${candidate.label}`}
+          accessibilityLabel={voice.candidateList.activateAccessibilityLabel(candidate.label)}
           disabled={isActivationPending}
           onPress={() => {
             onActivatePress(candidate.id);
           }}
         >
-          Activate
+          {voice.candidateList.activateLabel}
         </Button>
       ) : null}
     </Col>
