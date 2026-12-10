@@ -8,8 +8,6 @@ import { Text } from "../../widgets/data/Text.js";
 import { ScaledIngredientsView } from "../../views/eciperay/ScaledIngredientsView.js";
 import { StepNavControls } from "../shared/StepNavControls.js";
 
-import type { CookingModePageIngredients } from "./CookingModePage.js";
-
 /**
  * MealCookingModePage (#125, B3b): the meal cooking mode's
  * view layer — the split view half of Eciperay's
@@ -39,13 +37,15 @@ import type { CookingModePageIngredients } from "./CookingModePage.js";
  *   PrevNextNav) as the shell's children; the recipe cooking
  *   view's parts family stays app-side (G9).
  * - Per-step ingredients (#919, Option A): a step may
- *   carry its own scaled-ingredients panel — the same
- *   CookingModePageIngredients shape CookingModePage
- *   takes — rendered between the step label and the body
- *   through StepOverlay's accessory slot, only when
- *   supplied. The prop is opt-in: this page has no
- *   page-level panel, so steps without one render exactly
- *   as before.
+ *   carry its own scaled-ingredients panel — the
+ *   MealCookingModePageIngredients shape below (formerly
+ *   CookingModePage's panel shape, moved here in #1163
+ *   when that page was removed and this page became its
+ *   only remaining consumer) — rendered between the step
+ *   label and the body through StepOverlay's accessory
+ *   slot, only when supplied. The prop is opt-in: this
+ *   page has no page-level panel, so steps without one
+ *   render exactly as before.
  * - Bounds are the page's presentation of its props: on the
  *   first step the back button is omitted (the DS
  *   PrevNextNav convention the app adapter encodes — the DS
@@ -106,19 +106,30 @@ import type { CookingModePageIngredients } from "./CookingModePage.js";
  * logic, the composed step line, and its navigation controls.
  */
 
+/** The scaled-ingredients panel view-model (#919): the
+ * panel heading and lines, pre-composed by the host.
+ * Formerly `CookingModePageIngredients` on CookingModePage;
+ * moved here and renamed in #1163 when that page was
+ * removed — this page is its only remaining consumer. */
+export type MealCookingModePageIngredients = {
+  /** The panel heading, pre-composed ("Ingredients · 4 servings (scaled ×2)"). */
+  heading: string;
+  /** The scaled ingredient lines, pre-formatted. */
+  lines: string[];
+};
+
 export type MealCookingModePageStep = {
   stepNumber: number;
   recipeTitle: string;
   body: string;
   /** This step's own scaled-ingredients panel (#919,
-   * Option A — the CookingModePage shape): opt-in, rendered
-   * through StepOverlay's accessory slot via
-   * ScaledIngredientsView only when supplied. Omit it (or
-   * pass null) and no panel renders for the step — meal
-   * hosts that pass nothing see no change. Unlike
-   * CookingModePage there is no page-level panel here to
-   * fall back to: this page never had one. */
-  ingredients?: CookingModePageIngredients | null;
+   * Option A): opt-in, rendered through StepOverlay's
+   * accessory slot via ScaledIngredientsView only when
+   * supplied. Omit it (or pass null) and no panel renders
+   * for the step — meal hosts that pass nothing see no
+   * change. There is no page-level panel here to fall
+   * back to: this page never had one. */
+  ingredients?: MealCookingModePageIngredients | null;
 };
 
 export type MealCookingModePageReadyProps = {

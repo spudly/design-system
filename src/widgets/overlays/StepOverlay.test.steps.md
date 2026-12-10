@@ -2,7 +2,6 @@
 component: StepOverlay
 run_when:
   - "src/widgets/overlays/StepOverlay.tsx, its stories, MealCookingModePage, or a changeset naming StepOverlay."
-  - "src/pages/eciperay/CookingModePage.tsx, its stories, src/widgets/overlays/StepOverlay.tsx, src/views/eciperay/ScaledIngredientsView.tsx, or a changeset naming CookingModePage."
 ---
 
 # StepOverlay — manual test steps
@@ -59,22 +58,3 @@ Open in `Widgets/StepOverlay`: Default, LongBody.
 **Run when:** `src/widgets/overlays/StepOverlay.tsx`, its
 stories, MealCookingModePage, or a changeset naming
 StepOverlay.
-
-## CookingModePage
-
-Open in `Pages/Eciperay/CookingModePage`: WithIngredientsPanel,
-FirstStep, LastStep.
-
-1. WithIngredientsPanel: the scaled-ingredients panel renders
-   between the "Step 2 of 3" label and the step body — heading
-   line plus the four ingredient lines on the translucent
-   panel, readable against the dark overlay.
-2. FirstStep: no Back control renders (the nav shows only
-   Next); LastStep: the Next control renders disabled and Back
-   is present.
-3. The progress dots track the step (second dot active in
-   WithIngredientsPanel, first in FirstStep, third in LastStep).
-
-**Run when:** `src/pages/eciperay/CookingModePage.tsx`, its stories,
-`src/widgets/overlays/StepOverlay.tsx`, `src/views/eciperay/ScaledIngredientsView.tsx`,
-or a changeset naming CookingModePage.

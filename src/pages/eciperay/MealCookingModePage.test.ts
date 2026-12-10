@@ -122,8 +122,8 @@ void test("the error state renders the page-level error Alert instead of the ste
 void test("a meal step carries the same opt-in ingredients panel (#919)", () => {
   const step = typeBlock(page, "MealCookingModePageStep");
   assert.ok(
-    step.includes("ingredients?: CookingModePageIngredients | null;"),
-    "MealCookingModePageStep must declare ingredients?: CookingModePageIngredients | null",
+    step.includes("ingredients?: MealCookingModePageIngredients | null;"),
+    "MealCookingModePageStep must declare ingredients?: MealCookingModePageIngredients | null",
   );
   assert.match(
     page,
