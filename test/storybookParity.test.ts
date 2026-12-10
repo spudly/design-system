@@ -113,6 +113,10 @@
  *   visual-state/status-copy helpers for PressAndHoldButton
  *   (#1183); plain utility functions, not a component, exercised
  *   through the PressAndHoldButton stories and its own unit tests.
+ * - src/widgets/actions/pressAndHoldFill.ts — framework-free
+ *   fill-props helper for PressAndHoldButton (#1183); a plain
+ *   utility function, not a component, exercised through the
+ *   PressAndHoldButton stories and its own unit tests.
  */
 import "./registerSvgStub.js";
 import "./registerReactNativeWideStub.js";
@@ -307,6 +311,12 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // stories and its own unit tests, like pressAndHoldTracker.ts
   // above).
   "pressAndHoldVisualState.js",
+  // pressAndHoldFill.ts (#1183): the framework-free fill-props
+  // helper PressAndHoldButton composes — a plain utility
+  // function, not a component, no story of its own (exercised
+  // through the PressAndHoldButton stories and its own unit
+  // tests, like pressAndHoldVisualState.ts above).
+  "pressAndHoldFill.js",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {
