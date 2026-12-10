@@ -100,6 +100,10 @@ export type AdminUsersPageCopy = {
   deletePendingLabel: string;
   /** The confirmation dialog's cancel button label. */
   deleteCancelLabel: string;
+  /** The type-to-confirm field's label template; `{email}` is substituted with the candidate's email. */
+  deleteEmailLabel: string;
+  /** The hint under the type-to-confirm field, naming the press-and-hold confirm. */
+  deleteHoldHint: string;
   /** Toast template shown when a deletion succeeds; `{user}` is substituted. */
   deletedToast: string;
   /** Toast template shown when a deletion fails; `{user}` is substituted. */
@@ -153,6 +157,8 @@ export type AdminUsersPageProps = {
   initialFailedToggle?: AdminUsersPendingToggle | null;
   /** Seeds the delete confirmation open for this user id (for static captures); hosts normally leave this unset. */
   initialDeleteCandidateId?: string | null;
+  /** Seeds the delete confirmation's type-to-confirm field (for static captures); hosts normally leave this unset. */
+  initialDeleteConfirmEmail?: string | null;
   /** Seeds a deletion in flight (for static captures); hosts normally leave this unset. */
   initialPendingDelete?: AdminUsersPendingDelete | null;
   /** Seeds a succeeded deletion's toast (for static captures); hosts normally leave this unset. */

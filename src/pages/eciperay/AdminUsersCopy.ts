@@ -45,6 +45,8 @@ export const adminUsersPageCopyDefaults: AdminUsersPageCopy = {
   deleteConfirmLabel: "Delete account",
   deletePendingLabel: "Deleting…",
   deleteCancelLabel: "Cancel",
+  deleteEmailLabel: "Type {email} to confirm",
+  deleteHoldHint: "Press and hold the Delete account button until the progress completes.",
   deletedToast: "Account deleted for {user}.",
   deleteFailedToast: "Couldn't delete the account for {user}. Please try again.",
 };
@@ -88,6 +90,11 @@ export function adminUsersToastTitle(
 /** Fills a `{user}` template with the user's display name, or email when unnamed. */
 export function adminUsersFillUserTemplate(template: string, user: AdminUsersUser): string {
   return fillTemplate(template, user, "");
+}
+
+/** Fills a `{email}` template (the type-to-confirm field's label) with the user's email address. */
+export function adminUsersFillEmailTemplate(template: string, user: AdminUsersUser): string {
+  return template.replaceAll("{email}", user.email).replaceAll("{user}", userLabel(user));
 }
 
 /**

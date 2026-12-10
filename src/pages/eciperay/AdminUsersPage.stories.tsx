@@ -119,9 +119,18 @@ function renderDeleteStory(extra: Partial<AdminUsersPageProps>) {
   );
 }
 
-/** The delete confirmation open for the second row: the dialog names the account ("Delete Melody Sorensen's account?") and nothing is deleted until its Delete account confirm is pressed (#1177). */
+/** The delete confirmation open for the second row: the dialog names the account ("Delete Melody Sorensen's account?"), the type-to-confirm field is empty, and the press-and-hold Delete account confirm stays disabled until the admin types the account's email exactly (#1177 speedbumps). */
 export const DeleteConfirmationOpen: Story = {
   render: () => renderDeleteStory({ initialDeleteCandidateId: "user-2" }),
+};
+
+/** The delete confirmation with the account's email typed into the type-to-confirm field: the match (exact, after trim + case folding) enables the press-and-hold Delete account confirm — holding it for ~1.8s is what deletes, an ordinary press never does (#1177 speedbumps). */
+export const DeleteConfirmationEmailMatched: Story = {
+  render: () =>
+    renderDeleteStory({
+      initialDeleteCandidateId: "user-2",
+      initialDeleteConfirmEmail: "melody@example.com",
+    }),
 };
 
 /** A deletion in flight for the second row: the confirmation's confirm shows "Deleting…" and is disabled, dismissal is locked, and the row's delete action is disabled with a spinner beside it (#1177). */

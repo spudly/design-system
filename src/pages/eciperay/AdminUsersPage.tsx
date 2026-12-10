@@ -73,7 +73,13 @@ export type {
  * The action never deletes directly: it opens a
  * ConfirmActionView naming the account (display name, or
  * email when unnamed), and only the dialog's confirm reports
- * the deletion through `onDeleteUser`. While a deletion is
+ * the deletion through `onDeleteUser`. Two speedbumps guard
+ * that confirm (Stephen, 2026-12-10): the admin must type the
+ * account's email address into the dialog's type-to-confirm
+ * field (exact match after trim + case folding) before the
+ * confirm can start, and the confirm is a press-and-hold
+ * button — an ordinary press never deletes, only a completed
+ * ~1.8s hold does. While a deletion is
  * in flight the row's action disables with a spinner and
  * the dialog's confirm shows its pending label with
  * dismissal locked (ConfirmActionView's pattern); success
@@ -123,6 +129,7 @@ export function AdminUsersPage({
   initialSucceededToggle = null,
   initialFailedToggle = null,
   initialDeleteCandidateId = null,
+  initialDeleteConfirmEmail = null,
   initialPendingDelete = null,
   initialSucceededDelete = null,
   initialFailedDelete = null,
@@ -223,7 +230,11 @@ export function AdminUsersPage({
           />
         </Col>
         {onDeleteUser ? (
-          <AdminUsersDeleteConfirmation copy={copy} deletion={deletion} />
+          <AdminUsersDeleteConfirmation
+            copy={copy}
+            deletion={deletion}
+            initialEmail={initialDeleteConfirmEmail ?? ""}
+          />
         ) : null}
         {toastTitle ? <Toast title={toastTitle} anchored /> : null}
       </ScreenContainer>

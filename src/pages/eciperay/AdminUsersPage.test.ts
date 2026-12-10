@@ -148,6 +148,26 @@ void describe("adminUsersPageContract", () => {
     assert.match(page, /outcome: result === false \? "failure" : "success"/);
   });
 
+  void test("the delete confirmation requires typing the account's email exactly (trim + case-insensitive) before its confirm enables (#1177 speedbump)", () => {
+    assert.match(page, /deleteEmailLabel: "Type \{email\} to confirm"/);
+    assert.match(page, /adminUsersFillEmailTemplate\(copy\.deleteEmailLabel, candidate\)/);
+    assert.match(page, /placeholder=\{candidate\.email\}/);
+    assert.match(
+      page,
+      /typedEmail\.trim\(\)\.toLowerCase\(\) === candidate\.email\.trim\(\)\.toLowerCase\(\)/,
+    );
+    assert.match(page, /confirmDisabled=\{!emailMatches\}/);
+    assert.match(page, /initialDeleteConfirmEmail\?: string \| null;/);
+    assert.match(stories, /export const DeleteConfirmationEmailMatched/);
+    assert.match(stories, /initialDeleteConfirmEmail: "melody@example\.com"/);
+  });
+
+  void test("the delete confirm is a press-and-hold button, never an ordinary press (#1177 speedbump)", () => {
+    assert.match(page, /confirmHoldDurationMs=\{PRESS_AND_HOLD_DEFAULT_DURATION_MS\}/);
+    assert.match(page, /deleteHoldHint: "Press and hold the Delete account button until the progress completes\."/);
+    assert.match(page, /<Text variant="hint">\{copy\.deleteHoldHint\}<\/Text>/);
+  });
+
   void test("copy is overridable via props with voice defaults", () => {
     assert.match(page, /copy\?: Partial<AdminUsersPageCopy>;/);
     assert.match(page, /\{ \.\.\.adminUsersPageCopyDefaults, \.\.\.copyOverrides \}/);
