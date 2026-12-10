@@ -2,9 +2,8 @@ import { Tabs } from "../../widgets/actions/Tabs.js";
 
 /**
  * AdminSectionNav (#1018): the shared admin section navigation
- * both eciperay admin pages render — TagsPage and
- * AdminDataQualityPage previously carried no navigation at all,
- * so neither admin page was reachable from the other.
+ * the eciperay admin pages render — they previously carried no
+ * navigation at all, so no admin page was reachable from another.
  *
  * The DS owns the composition and styling; the host supplies
  * the destinations as DATA in the BigFooterData pattern: one

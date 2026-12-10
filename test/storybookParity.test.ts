@@ -88,11 +88,12 @@
  *   NOT exported from src/pages/index.ts, exercised through both
  *   pages' stories. Same rule as BoundedList.
  * - src/pages/shared/AdminSectionNav.tsx — internal page scaffolding
- *   (#1018): the shared admin section navigation TagsPage and
- *   AdminDataQualityPage render; the component itself is NOT exported
- *   from src/pages/index.ts (only its AdminSectionNavData /
- *   AdminSectionNavItem data types are, so hosts can type the pages'
- *   `adminNav` prop), exercised through both admin pages' stories.
+ *   (#1018): the shared admin section navigation the admin pages
+ *   (TagsPage, AdminPage, AdminUsersPage) render; the component
+ *   itself is NOT exported from src/pages/index.ts (only its
+ *   AdminSectionNavData / AdminSectionNavItem data types are, so
+ *   hosts can type the pages' `adminNav` prop), exercised through
+ *   the admin pages' stories.
  *   Same rule as BoundedList: export of the component means a story
  *   decision is required.
  * - src/pages/eciperay/MealsHubPlansSection.tsx — internal page
@@ -454,7 +455,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // EditVersionPage stories.
   // AdminSectionNav.js (#1018) is likewise internal scaffolding —
   // only its data types are exported from the pages barrel, and it
-  // is exercised through the TagsPage/AdminDataQualityPage stories.
+  // is exercised through the TagsPage/AdminPage/AdminUsersPage stories.
   // None of the components/hooks is exported from the pages barrel.
   // (PageFrame, the other scaffolding file, moved to src/widgets
   // for #119 — see the components scan's exceptions.)

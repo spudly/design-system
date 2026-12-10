@@ -196,19 +196,6 @@ export {
   type AdminSectionNavItem,
 } from "./shared/AdminSectionNav.js";
 export {
-  AdminDataQualityPage,
-  adminDataQualityIssueKindLabels,
-  adminDataQualityProvenanceOptions,
-  type AdminDataQualityIssueKind,
-  type AdminDataQualityOperationResult,
-  type AdminDataQualityPageProps,
-  type AdminDataQualityPendingOperation,
-  type AdminDataQualityProvenance,
-  type AdminDataQualityProvenanceSource,
-  type AdminDataQualityRow,
-  type AdminDataQualityWarning,
-} from "./eciperay/AdminDataQualityPage.js";
-export {
   AdminPage,
   type AdminPageProps,
   type AdminPageSection,
