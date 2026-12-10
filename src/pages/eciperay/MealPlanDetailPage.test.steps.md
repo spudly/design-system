@@ -1,7 +1,7 @@
 ---
 component: MealPlanDetailPage
 run_when:
-  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
+  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
   - "src/widgets/layout/Col.tsx, its stories, the pages that compose the section Col (MealPlanDetailPage), or a changeset naming Col."
   - "the pages whose rows compose in a plain Col (MealPlanDetailPage, MealDetailPage), or a changeset naming the row list composition."
   - "src/widgets/DetailRow.tsx, its stories, MealPlanDetailPage (the nutrition-goal rows), or a changeset naming DetailRow."
@@ -48,7 +48,7 @@ minimum width), so there are no sizing props to pass.
    composition RecipeDetailPage's guest mode adopts).
 
 **Run when:** `src/widgets/actions/ButtonRow.tsx`, its stories, the
-pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage,
+pages that compose ButtonRow (MyVersesPage,
 MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
 naming ButtonRow.
 

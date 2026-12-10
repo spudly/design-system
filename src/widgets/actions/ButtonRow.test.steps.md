@@ -1,7 +1,7 @@
 ---
 component: ButtonRow
 run_when:
-  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
+  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
 ---
 
 # ButtonRow — manual test steps
@@ -43,6 +43,6 @@ minimum width), so there are no sizing props to pass.
    composition RecipeDetailPage's guest mode adopts).
 
 **Run when:** `src/widgets/actions/ButtonRow.tsx`, its stories, the
-pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage,
+pages that compose ButtonRow (MyVersesPage,
 MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
 naming ButtonRow.

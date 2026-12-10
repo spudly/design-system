@@ -1,7 +1,7 @@
 ---
 component: MyVersesPage
 run_when:
-  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
+  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
 ---
 
 # MyVersesPage — manual test steps
@@ -42,9 +42,7 @@ minimum width), so there are no sizing props to pass.
    card, inset by the card's own padding (the CTA-bar
    composition RecipeDetailPage's guest mode adopts).
 
-5. Page composition: in `Pages/Memorize/MemorizeReviewPage`:
-   Default, each verse card's "I remembered it" / "I forgot
-   it" row renders as a ButtonRow under the verse text; in
+5. Page composition: in
    `Pages/Memorize/MyVersesPage`: Default, each verse card's
    Drill / Remove row renders as a ButtonRow under the verse
    text — a page that drops or restyles its own button row
@@ -52,7 +50,7 @@ minimum width), so there are no sizing props to pass.
    pass.
 
 **Run when:** `src/widgets/actions/ButtonRow.tsx`, its stories, the
-pages that compose ButtonRow (MemorizeReviewPage, MyVersesPage,
+pages that compose ButtonRow (MyVersesPage,
 MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
 naming ButtonRow.
 

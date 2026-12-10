@@ -199,7 +199,7 @@ function findByType(node: unknown, type: unknown): ListElement | undefined {
   return findByType(element.props.children, type);
 }
 
-void test("the three fixed-shell list pages render BoundedList", async () => {
+void test("the two fixed-shell list pages render BoundedList", async () => {
   const { BoundedList } = await loadRuntime();
   const verses = [
     { id: "v1", reference: "Ether 12:27", text: "And if men come unto me" },
@@ -225,19 +225,6 @@ void test("the three fixed-shell list pages render BoundedList", async () => {
     },
   });
   assert.ok(findByType(searchTree, BoundedList), "VerseSearchPage must render BoundedList");
-  const review = (await import("../../../dist/pages/memorize/MemorizeReviewPage.js")) as {
-    MemorizeReviewPage: (props: Record<string, unknown>) => unknown;
-  };
-  const reviewTree = review.MemorizeReviewPage({
-    verses,
-    onRememberedPress: () => {
-      /* noop */
-    },
-    onForgotPress: () => {
-      /* noop */
-    },
-  });
-  assert.ok(findByType(reviewTree, BoundedList), "MemorizeReviewPage must render BoundedList");
   const mine = (await import("../../../dist/pages/memorize/MyVersesPage.js")) as {
     MyVersesPage: (props: Record<string, unknown>) => unknown;
   };
