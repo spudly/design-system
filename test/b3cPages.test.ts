@@ -87,7 +87,6 @@ const B3C_PAGES = [
   "HomePage",
   "TagsPage",
   "FeedbackPage",
-  "AddRecipeMenuPage",
   "AiSessionPage",
 ];
 

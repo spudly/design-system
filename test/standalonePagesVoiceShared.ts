@@ -12,7 +12,7 @@ import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
  * renders each slot, and the rendered output is asserted to
  * carry the sentinels — so PayPage's per-status titles and
  * bodies, opening label and message, retry actions, and
- * home-button default; AddRecipeMenuPage's title;
+ * home-button default;
  * ManualEntryPage's heading; and LegalDocumentPage's
  * last-updated line provably come from the app-supplied voice
  * object, not from strings baked into the page (the DS ships
@@ -33,11 +33,11 @@ type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = VoicePagesRuntime<{ PayPage: TestComponent; AddRecipeMenuPage: TestComponent; ManualEntryPage: TestComponent; LegalDocumentPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ PayPage: TestComponent; ManualEntryPage: TestComponent; LegalDocumentPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadVoicePagesRuntime(["eciperay/PayPage", "eciperay/AddRecipeMenuPage", "eciperay/ManualEntryPage", "eciperay/LegalDocumentPage"].map((name) => `pages/${name}`));
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/PayPage", "eciperay/ManualEntryPage", "eciperay/LegalDocumentPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
 

@@ -511,10 +511,6 @@ export type Voice = {
     reopenLabel: string;
     retryLabel: string;
   };
-  /** AddRecipeMenuPage (tranche 3c): the page title — the options are host data, so only the title reads the voice. */
-  addRecipeMenuPage: {
-    title: string;
-  };
   /** ManualEntryPage (tranche 3c): the shell heading around the recipe form. */
   manualEntryPage: {
     heading: string;

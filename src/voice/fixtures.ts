@@ -407,9 +407,6 @@ export const fixtureVoice: Voice = {
     reopenLabel: "Reopen checkout",
     retryLabel: "Try again",
   },
-  addRecipeMenuPage: {
-    title: "Add Recipe",
-  },
   manualEntryPage: {
     heading: "Manual Entry",
   },
