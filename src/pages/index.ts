@@ -229,18 +229,11 @@ export {
 export {
   MealCookingModePage,
   type MealCookingModePageErrorProps,
+  type MealCookingModePageIngredients,
   type MealCookingModePageProps,
   type MealCookingModePageReadyProps,
   type MealCookingModePageStep,
 } from "./eciperay/MealCookingModePage.js";
-export {
-  CookingModePage,
-  type CookingModePageProps,
-  type CookingModePageStep,
-  type CookingModePageIngredients,
-  type CookingModePageCookLogForm,
-  type CookingModePageCookLogFormValues,
-} from "./eciperay/CookingModePage.js";
 export { PayPage, type PayPageProps, type PayPageStatus } from "./eciperay/PayPage.js";
 export {
   AuthConfirmationPage,
