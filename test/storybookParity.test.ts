@@ -105,6 +105,14 @@
  *   through the MealsHubPage stories. Same rule as BoundedList:
  *   export of the component means a story decision is required.
  * - src/pages/shared/fixtures/ — static story fixtures, not components.
+ * - src/widgets/actions/pressAndHoldTracker.ts — framework-free
+ *   hold clock PressAndHoldButton drives (#1183); plain utility
+ *   functions, not a component, exercised through the
+ *   PressAndHoldButton stories and its own unit tests.
+ * - src/widgets/actions/pressAndHoldVisualState.ts — framework-free
+ *   visual-state/status-copy helpers for PressAndHoldButton
+ *   (#1183); plain utility functions, not a component, exercised
+ *   through the PressAndHoldButton stories and its own unit tests.
  */
 import "./registerSvgStub.js";
 import "./registerReactNativeWideStub.js";
@@ -285,6 +293,20 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
   // own (exercised through the SelectField stories, like
   // nativePicker.ts above).
   "nativePicker.native.js",
+  // pressAndHoldTracker.ts (#1183): the framework-free hold clock
+  // PressAndHoldButton drives — plain utility functions, not a
+  // component, no story of its own (exercised through the
+  // PressAndHoldButton stories and its own unit tests, like
+  // pageBodyBackground.ts above; its barrel exports are the
+  // utilities hosts compose, like tagColors.ts / layout.ts).
+  "pressAndHoldTracker.js",
+  // pressAndHoldVisualState.ts (#1183): the framework-free
+  // visual-state and status-copy helpers PressAndHoldButton
+  // composes — plain utility functions, not a component, no
+  // story of its own (exercised through the PressAndHoldButton
+  // stories and its own unit tests, like pressAndHoldTracker.ts
+  // above).
+  "pressAndHoldVisualState.js",
 ]);
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {
