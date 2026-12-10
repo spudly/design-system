@@ -63,6 +63,10 @@ const semantic = {
   errorText: tokens.colors.danger.danger7,
   /** Error text in dark themes: a lightened danger step that keeps AA contrast on the dark background/surface. */
   errorTextDark: tokens.colors.danger.danger5,
+  /** Success/status text foreground on light backgrounds (AA as text; the step the Text success variant renders). */
+  successText: tokens.colors.success.success8,
+  /** Success text in dark themes: a lightened success step that keeps AA contrast on the dark background/surface (success8 drops to ~2.2:1 there). */
+  successTextDark: tokens.colors.success.success4,
 } as const;
 
 /**

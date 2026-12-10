@@ -18,9 +18,19 @@ const noop = () => {
   /* noop */
 };
 
-/** The default hold button: press and hold for ~1.8s (mouse, touch, or Space/Enter) while the progress bar fills; releasing early resets it. An ordinary click never activates it. */
+/** The default hold button at rest: the "Press and hold to activate" status line is the affordance — this reads as press-and-hold, not a normal click button, before any interaction. Press and hold for ~1.8s (mouse, touch, or Space/Enter) while the button itself fills; releasing early resets it. An ordinary click never activates it. */
 export const Default: Story = {
   args: { children: "Hold to confirm", onHoldComplete: noop },
+};
+
+/** Mid-hold (seeded at 50%): a darker fill covers the left half of the button behind the label and the status line reads "Keep holding — 50%", so the remaining hold reads at a glance. */
+export const Holding: Story = {
+  args: { children: "Hold to confirm", initialProgress: 0.5, onHoldComplete: noop },
+};
+
+/** Completed (seeded): the fill covers the whole button and the status line shows "Activated" in the success treatment for the completion dwell before the widget resets. */
+export const Completed: Story = {
+  args: { variant: "danger", children: "Delete account", initialCompleted: true, onHoldComplete: noop },
 };
 
 /** The destructive form, as the AdminUsersPage delete confirmation renders it. */
