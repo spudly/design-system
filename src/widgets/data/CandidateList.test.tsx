@@ -43,8 +43,13 @@ void test("the Activate action renders only with its callback, and reports the c
 void test("each Activate button carries its candidate's name as its accessible name", () => {
   assert.match(
     code,
-    /accessibilityLabel=\{`Activate \$\{candidate\.label\}`\}/,
+    /accessibilityLabel=\{voice\.candidateList\.activateAccessibilityLabel\(candidate\.label\)\}/,
     "a list of identical 'Activate' names would be ambiguous to a screen reader",
+  );
+  assert.match(
+    code,
+    /\{voice\.candidateList\.activateLabel\}/,
+    "the Activate action's text comes from the voice object, not a hard-coded literal (#1041)",
   );
 });
 

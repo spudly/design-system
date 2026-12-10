@@ -38,6 +38,10 @@ export const fixtureVoice: Voice = {
     staleViewerRatingHint:
       "Your rating was left on an earlier version of the recipe. Tap a star to update it for the current version.",
   },
+  candidateList: {
+    activateLabel: "Activate",
+    activateAccessibilityLabel: (candidateLabel: string) => `Activate ${candidateLabel}`,
+  },
   backLink: {
     label: "Back",
   },

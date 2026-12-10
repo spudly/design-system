@@ -59,6 +59,12 @@ export type Voice = {
     staleCommunityRatingHint: string;
     staleViewerRatingHint: string;
   };
+  /** CandidateList widget (#1041): the Activate action's text and accessible name. */
+  candidateList: {
+    activateLabel: string;
+    /** Formatter: builds the Activate action's accessible name from the candidate's label. */
+    activateAccessibilityLabel: VoiceFormatter<[candidateLabel: string]>;
+  };
   /** BackLink widget (tranche 1c): default when no label prop is passed. */
   backLink: {
     label: string;
