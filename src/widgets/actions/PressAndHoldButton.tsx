@@ -93,6 +93,10 @@ export type PressAndHoldButtonProps = {
 
 const HOLD_TICK_MS = 50;
 
+function isActivationKey(key: string): boolean {
+  return key === " " || key === "Enter";
+}
+
 export function PressAndHoldButton({
   children,
   onHoldComplete,
@@ -160,8 +164,6 @@ export function PressAndHoldButton({
     if (disabled) cancelHold();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cancelHold is stable in effect; only the disabled transition matters.
   }, [disabled]);
-
-  const isActivationKey = (key: string) => key === " " || key === "Enter";
 
   return (
     <Col gap="s">

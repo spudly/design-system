@@ -33,23 +33,26 @@ export const Disabled: Story = {
   args: { variant: "danger", children: "Delete account", disabled: true, onHoldComplete: noop },
 };
 
+/** Stateful wrapper for the CompletesOnce story: counts completed holds. */
+function CompletesOnceStory() {
+  const [count, setCount] = useState(0);
+  return (
+    <Col gap="m">
+      <PressAndHoldButton
+        variant="danger"
+        holdDurationMs={1200}
+        onHoldComplete={() => {
+          setCount((value) => value + 1);
+        }}
+      >
+        Delete account
+      </PressAndHoldButton>
+      <Text variant="body">{`Completed holds: ${count}`}</Text>
+    </Col>
+  );
+}
+
 /** A completed hold fires its callback exactly once; the status line counts completions. */
 export const CompletesOnce: Story = {
-  render: () => {
-    const [count, setCount] = useState(0);
-    return (
-      <Col gap="m">
-        <PressAndHoldButton
-          variant="danger"
-          holdDurationMs={1200}
-          onHoldComplete={() => {
-            setCount((value) => value + 1);
-          }}
-        >
-          Delete account
-        </PressAndHoldButton>
-        <Text variant="body">{`Completed holds: ${count}`}</Text>
-      </Col>
-    );
-  },
+  render: () => <CompletesOnceStory />,
 };

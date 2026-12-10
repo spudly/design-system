@@ -8,21 +8,12 @@ import { SearchField } from "../../widgets/form/SearchField.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Toast } from "../../widgets/feedback/Toast.js";
 
-import {
-  adminUsersPageCopyDefaults,
-  adminUsersToastTitle,
-  type AdminUsersToastState,
-} from "./AdminUsersCopy.js";
+import { adminUsersPageCopyDefaults, adminUsersToastTitle } from "./AdminUsersCopy.js";
 import { useAdminUsersDelete } from "./AdminUsersDelete.js";
 import { AdminUsersDeleteConfirmation } from "./AdminUsersDeleteConfirmation.js";
 import { AdminUsersList } from "./AdminUsersList.js";
-import type {
-  AdminUsersPageCopy,
-  AdminUsersPageProps,
-  AdminUsersPendingToggle,
-  AdminUsersRole,
-  AdminUsersUser,
-} from "./AdminUsersTypes.js";
+import { useAdminUsersToggle } from "./AdminUsersToggle.js";
+import type { AdminUsersPageCopy, AdminUsersPageProps } from "./AdminUsersTypes.js";
 
 export { adminUsersPageCopyDefaults } from "./AdminUsersCopy.js";
 export type {
@@ -107,10 +98,11 @@ export type {
  * `adminNav`, the page renders the shared AdminSectionNav
  * under its title, like the other admin pages.
  *
- * The page's contract types, copy defaults, row, and list
- * sections live in AdminUsersTypes.ts, AdminUsersCopy.ts,
- * AdminUsersRow.tsx, and AdminUsersList.tsx so each module
- * stays under the repo's max-lines cap.
+ * The page's contract types, copy defaults, row, list, and
+ * toggle-flow sections live in AdminUsersTypes.ts,
+ * AdminUsersCopy.ts, AdminUsersRow.tsx, AdminUsersList.tsx,
+ * and AdminUsersToggle.ts so each module stays under the
+ * repo's max-lines cap.
  */
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -139,16 +131,13 @@ export function AdminUsersPage({
   const copy: AdminUsersPageCopy = { ...adminUsersPageCopyDefaults, ...copyOverrides };
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [pageIndex, setPageIndex] = useState(0);
-  const [pendingToggle, setPendingToggle] = useState<AdminUsersPendingToggle | null>(
+  const toggle = useAdminUsersToggle({
+    onToggleRole,
     initialPendingToggle,
-  );
-  const [toast, setToast] = useState<AdminUsersToastState | null>(
-    initialFailedToggle
-      ? { ...initialFailedToggle, outcome: "failure" }
-      : initialSucceededToggle
-        ? { ...initialSucceededToggle, outcome: "success" }
-        : null,
-  );
+    initialSucceededToggle,
+    initialFailedToggle,
+  });
+  const { toast } = toggle;
   const deletion = useAdminUsersDelete({
     users,
     copy,
@@ -157,7 +146,7 @@ export function AdminUsersPage({
     initialPendingDelete,
     initialSucceededDelete,
     initialFailedDelete,
-    setToggleToast: setToast,
+    setToggleToast: toggle.setToast,
   });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -172,23 +161,6 @@ export function AdminUsersPage({
   const pageCount = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
   const currentPage = Math.min(pageIndex, pageCount - 1);
   const pageUsers = filteredUsers.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
-
-  const isTogglePending = (user: AdminUsersUser, role: AdminUsersRole) =>
-    pendingToggle?.userId === user.id && pendingToggle.role === role;
-
-  const handleToggle = async (user: AdminUsersUser, role: AdminUsersRole, next: boolean) => {
-    const toggle: AdminUsersPendingToggle = { userId: user.id, role, next };
-    setPendingToggle(toggle);
-    setToast(null);
-    try {
-      const result = await onToggleRole(user.id, role, next);
-      setToast({ ...toggle, outcome: result === false ? "failure" : "success" });
-    } catch {
-      setToast({ ...toggle, outcome: "failure" });
-    } finally {
-      setPendingToggle(null);
-    }
-  };
 
   const toastUser = toast ? users.find((user) => user.id === toast.userId) : undefined;
   const toggleToastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
@@ -221,9 +193,9 @@ export function AdminUsersPage({
             currentPage={currentPage}
             pageCount={pageCount}
             onPageChange={setPageIndex}
-            isTogglePending={isTogglePending}
+            isTogglePending={toggle.isTogglePending}
             onToggle={(user, role, next) => {
-              void handleToggle(user, role, next);
+              void toggle.handleToggle(user, role, next);
             }}
             isDeletePending={deletion.isDeletePending}
             {...(onDeleteUser ? { onDeleteRequest: deletion.openDeleteConfirmation } : {})}

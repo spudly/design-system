@@ -16,10 +16,11 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import type { ReactNode } from "react";
+
 import { readCode } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr } from "../../../test/ssrRuntime.js";
-import type { ReactNode } from "react";
 
 type Tracker = {
   start: (now: number) => void;
@@ -42,11 +43,11 @@ void describe("pressAndHoldTracker", () => {
   void test("an incomplete hold does not complete and releasing resets it", async () => {
     const { createPressAndHoldTracker, isHoldComplete } = await loadRuntime();
     const tracker = createPressAndHoldTracker(1800);
-    tracker.start(1_000);
-    assert.equal(tracker.progressAt(1_900), 0.5);
+    tracker.start(1000);
+    assert.equal(tracker.progressAt(1900), 0.5);
     assert.equal(isHoldComplete(900, 1800), false);
     tracker.cancel();
-    assert.equal(tracker.progressAt(2_800), 0, "release resets progress to zero");
+    assert.equal(tracker.progressAt(2800), 0, "release resets progress to zero");
     assert.equal(tracker.isHolding(), false);
   });
 
@@ -65,7 +66,7 @@ void describe("pressAndHoldTracker", () => {
     const { createPressAndHoldTracker } = await loadRuntime();
     const tracker = createPressAndHoldTracker(1800);
     tracker.start(0);
-    tracker.start(1_700);
+    tracker.start(1700);
     assert.equal(tracker.progressAt(1800), 1);
   });
 
@@ -111,7 +112,10 @@ void describe("pressAndHoldButtonComponent", () => {
   });
 
   void test("a disabled button cannot start a hold", () => {
-    assert.match(source, /if \(disabled \|\| firedRef\.current \|\| tracker\(\)\.isHolding\(\)\) return;/);
+    assert.match(
+      source,
+      /if \(disabled \|\| firedRef\.current \|\| tracker\(\)\.isHolding\(\)\) return;/,
+    );
     assert.match(source, /disabled=\{disabled\}/);
   });
 
@@ -130,11 +134,7 @@ void describe("pressAndHoldButtonComponent", () => {
       props: Record<string, unknown>,
     ) => ReactNode;
     const html = await renderSsr(
-      React.createElement(
-        PressAndHoldButton,
-        { onHoldComplete: () => undefined },
-        "Delete account",
-      ),
+      React.createElement(PressAndHoldButton, { onHoldComplete: () => {} }, "Delete account"),
       { stripStyle: true },
     );
     assert.ok(html.includes("<button"), "renders a real button element");
