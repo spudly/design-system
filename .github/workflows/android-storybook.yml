@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: steps.relevance.outputs.relevant == 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: apps/storybook/package-lock.json
 

@@ -253,7 +253,7 @@ jobs:
         if: steps.pr-gate.outputs.run != 'false'
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           # This job installs the HOST APP's lockfile (the root
           # install happens in the publish job).
@@ -332,7 +332,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           # GitHub Packages auth for @spudly/* deps in the root
           # lockfile (@spudly/eslint-config) — same setup as ci.yml.
