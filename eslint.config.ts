@@ -240,4 +240,12 @@ export default [
       "unicorn/prefer-module": "off",
     },
   },
+  {
+    // #1037: every exported component's props now carry TSDoc
+    // descriptions and no `spudly/component-props-tsdoc` warnings
+    // remain repo-wide, so the shared preset's 'warn' is promoted
+    // to 'error' here to keep new undocumented props from landing.
+    files: ["**/*.{ts,tsx,jsx}"],
+    rules: { "spudly/component-props-tsdoc": "error" },
+  },
 ];

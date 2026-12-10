@@ -763,7 +763,15 @@ type MealPlanDetailPageReadyProps = {
 };
 
 export type MealPlanDetailPageProps =
-  { state: "loading"; footer?: BigFooterData } | MealPlanDetailPageReadyProps;
+  | {
+      /** Discriminator naming the loading state: the host
+       * is still fetching the meal plan and the page renders
+       * the skeleton shell. */
+      state: "loading";
+      /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
+      footer?: BigFooterData;
+    }
+  | MealPlanDetailPageReadyProps;
 
 /**
  * Full-page meal plan detail view: plan meta, the nutrition
