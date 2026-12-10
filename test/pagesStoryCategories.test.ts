@@ -65,7 +65,6 @@ const categorized = [
   ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
   ["MyVersesPage.stories.js", "Pages/Memorize/MyVersesPage"],
   ["VerseSearchPage.stories.js", "Pages/Memorize/VerseSearchPage"],
-  ["MemorizationSessionPage.stories.js", "Pages/Memorize/MemorizationSessionPage"],
   ["MemorizeReviewPage.stories.js", "Pages/Memorize/MemorizeReviewPage"],
   ["MemorizeSettingsPage.stories.js", "Pages/Memorize/MemorizeSettingsPage"],
 ];
