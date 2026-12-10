@@ -17,6 +17,12 @@ const listFrameStyles = {
 const StyledList = styled(TamaguiTabs.List, {
   name: "TabsList",
   ...listFrameStyles,
+  // The list owns the full width of its container (#1182): without
+  // an explicit width the row sizes to its tabs' natural content
+  // width and overflows a fixed-width bar (e.g. TabBarView's
+  // 430px StoryFrame / phone-width surface).
+  width: "100%",
+  maxWidth: "100%",
 });
 
 /**
@@ -25,7 +31,16 @@ const StyledList = styled(TamaguiTabs.List, {
  * which the Tabs.List form keeps in its styled config).
  */
 function LinkList(props: RowProps) {
-  return <Row gap="xs" borderBottomWidth={1} borderBottomColor="$borderColor" {...props} />;
+  return (
+    <Row
+      gap="xs"
+      borderBottomWidth={1}
+      borderBottomColor="$borderColor"
+      width="100%"
+      maxWidth="100%"
+      {...props}
+    />
+  );
 }
 
 /**
@@ -42,12 +57,27 @@ function LinkList(props: RowProps) {
  *   react-native).
  */
 const tabFrameStyles = {
-  paddingHorizontal: tokens.spacing[3],
+  // Horizontal padding is spacing[1], not [3] (#1182): at [3] a
+  // five-tab bar's natural width (tab padding + icon + label)
+  // exceeds a phone-width container, so the last tab overflowed
+  // the bar's surface. The tighter padding, the tighter
+  // icon–label gap on StyledTab, and the shrink rule below let
+  // the shipped tab sets fit at full label width.
+  paddingHorizontal: tokens.spacing[1],
   paddingVertical: tokens.spacing[2],
   minHeight: 44,
   justifyContent: "center",
   borderBottomWidth: 2,
   borderBottomColor: "transparent",
+  // A tab may shrink below its natural content width (#1182):
+  // flexShrink 1 + minWidth 0 lets a tab (and, below, its label)
+  // compress when the row still exceeds its container, so a
+  // row of tabs can never push past the container — the label
+  // truncates as the last resort instead of the tab hanging
+  // outside the bar. No flexGrow: when the row fits, tabs keep
+  // their natural width, exactly as before.
+  flexShrink: 1,
+  minWidth: 0,
 } as const;
 
 const StyledTab = styled(TamaguiTabs.Tab, {
@@ -59,7 +89,8 @@ const StyledTab = styled(TamaguiTabs.Tab, {
   // inert for a label-only tab (a single child lays out the same).
   flexDirection: "row",
   alignItems: "center",
-  gap: tokens.spacing[2],
+  // Tightened from spacing[2] for the #1182 fit (see tabFrameStyles).
+  gap: tokens.spacing[1],
 
   variants: {
     active: {
@@ -253,7 +284,11 @@ function ButtonTab({
         holds ≥5:1 in every brand and mode. */}
       <Text
         variant="body"
+        numberOfLines={1}
+        ellipsizeMode="tail"
         style={{
+          flexShrink: 1,
+          minWidth: 0,
           fontWeight: active
             ? tokens.typography.fontWeight.semibold
             : tokens.typography.fontWeight.regular,
@@ -282,6 +317,7 @@ export function Tabs(props: TabsProps) {
               key={tab.value}
               href={tab.href}
               active={active}
+              numberOfLines={1}
               {...(isWeb
                 ? { "aria-current": active ? ("page" as const) : undefined }
                 : { accessibilityState: { selected: active } })}
@@ -295,7 +331,13 @@ export function Tabs(props: TabsProps) {
   }
   const { tabs, value, onValueChange, label } = props;
   return (
-    <TamaguiTabs value={value} onValueChange={onValueChange} orientation="horizontal">
+    <TamaguiTabs
+      value={value}
+      onValueChange={onValueChange}
+      orientation="horizontal"
+      width="100%"
+      maxWidth="100%"
+    >
       <StyledList {...platformAccessibilityProps({ accessibilityLabel: label })}>
         {tabs.map((tab) => (
           <ButtonTab key={tab.value} tab={tab} active={tab.value === value} glyphInks={glyphInks} />

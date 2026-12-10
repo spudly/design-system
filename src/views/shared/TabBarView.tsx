@@ -117,7 +117,12 @@ export function TabBarView({ tabs, activeTabId, onTabSelect, label, presentation
   // nothing even if it is mounted directly.
   if (presentation === "immersive") return null;
   return (
-    <ActionBar placement="bottom" pinning="flow">
+    // px="s" (#1182): the bar's default "l" horizontal padding
+    // plus the tabs' natural width overflowed a phone-width
+    // (430px) surface — the last tab hung past the bar's edge.
+    // The tighter horizontal padding, with the Tabs widget's
+    // own tighter tab frame and shrink rule, fits the bar.
+    <ActionBar placement="bottom" pinning="flow" px="s">
       <Tabs
         tabs={tabs.map((tab) => {
           const icon = navItemIconFor(tab);
