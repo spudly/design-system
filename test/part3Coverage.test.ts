@@ -9,8 +9,8 @@
  *   carrying the profile sections, the recipe sharing /
  *   comments sections, the confirmation dialog, the two
  *   banners, and the cooking ingredients panel;
- * - 5 new pages (CookingModePage, PayPage,
- *   ConsentPreferencesPage, AuthConfirmationPage,
+ * - 4 new pages (CookingModePage, PayPage,
+ *   AuthConfirmationPage,
  *   RouteErrorPage) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
  *   comments sections + three confirmation dialogs),
@@ -86,7 +86,6 @@ const NEW_VIEWS = [
 
 const NEW_PAGES = [
   "AuthConfirmationPage",
-  "ConsentPreferencesPage",
   "CookingModePage",
   "PayPage",
   "RouteErrorPage",

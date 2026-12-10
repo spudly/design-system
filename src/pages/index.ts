@@ -263,11 +263,6 @@ export {
 } from "./eciperay/CookingModePage.js";
 export { PayPage, type PayPageProps, type PayPageStatus } from "./eciperay/PayPage.js";
 export {
-  ConsentPreferencesPage,
-  type ConsentPreferencesPageProps,
-  type ConsentPreferencesPageChoice,
-} from "./eciperay/ConsentPreferencesPage.js";
-export {
   AuthConfirmationPage,
   type AuthConfirmationPageProps,
 } from "./eciperay/AuthConfirmationPage.js";
