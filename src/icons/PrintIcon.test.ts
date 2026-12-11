@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import * as icons from "../../test/iconsShared.js";
 
-void test("printer and share-2 use the official Feather element data (#187)", async () => {
+void test("printer and share use the official Feather element data (#187, #974)", async () => {
   const { dataOf } = icons;
   const printer = await dataOf("PrintIcon");
   // printer: tray polyline, body path, output rect.
@@ -15,25 +15,19 @@ void test("printer and share-2 use the official Feather element data (#187)", as
     "PrintIcon lost its output rect",
   );
   const share = await dataOf("ShareIcon");
-  // share-2: three circles joined by two lines.
+  // share (#974): the tray-and-arrow glyph — tray path, arrowhead
+  // polyline, and the arrow's shaft line. (Was share-2's three
+  // connected dots until #974 matched the visual direction.)
   assert.ok(
-    share.includes('"kind":"circle","cx":"18","cy":"5","r":"3"'),
-    "ShareIcon lost its top circle",
+    share.includes('"d":"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"'),
+    "ShareIcon lost its tray path",
   );
   assert.ok(
-    share.includes('"kind":"circle","cx":"6","cy":"12","r":"3"'),
-    "ShareIcon lost its middle circle",
+    share.includes('"points":"16 6 12 2 8 6"'),
+    "ShareIcon lost its arrowhead polyline",
   );
   assert.ok(
-    share.includes('"kind":"circle","cx":"18","cy":"19","r":"3"'),
-    "ShareIcon lost its bottom circle",
-  );
-  assert.ok(
-    share.includes('"x1":"8.59","y1":"13.51","x2":"15.42","y2":"17.49"'),
-    "ShareIcon lost its lower connector line",
-  );
-  assert.ok(
-    share.includes('"x1":"15.41","y1":"6.51","x2":"8.59","y2":"10.49"'),
-    "ShareIcon lost its upper connector line",
+    share.includes('"x1":"12","y1":"2","x2":"12","y2":"15"'),
+    "ShareIcon lost its arrow shaft line",
   );
 });

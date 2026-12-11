@@ -1435,7 +1435,7 @@ function DetailsPanel({
   // The print and share buttons name the icons module's "print" /
   // "share" glyphs (#187, reworked after #217; by name since #438
   // Part 4) through Button's icon slot: the official Feather
-  // printer / share-2 glyphs, inked in the button's label color at
+  // printer / share glyphs, inked in the button's label color at
   // its standard glyph size — not the "🖨" emoji and "↗" text glyph
   // the page originally used, which render in full color at
   // font-dependent sizes. Do not reintroduce text glyphs or
