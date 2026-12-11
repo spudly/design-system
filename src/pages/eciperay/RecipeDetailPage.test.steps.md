@@ -29,7 +29,7 @@ SharingAndComments, VersionsHistory, RestoreConfirmationOpen,
 VersionsHistoryReadOnly.
 
 1. The overview action row: Print and Share render as **real icons**
-   (printer / share-2 from the DS internal icons module) in the same neutral
+   (printer / share from the DS internal icons module) in the same neutral
    button treatment as Edit (Delete renders in the danger
    treatment and is not part of this comparison) — no emoji or text glyphs, no
    color-rendered printer.
