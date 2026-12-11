@@ -381,17 +381,29 @@ export function ContextualTopBar({
       ) : (
     <PageContentColumn>
       <Row middle gap="m">
-        {back.href === undefined ? (
-          <BackLink
-            onPress={back.onPress}
-            {...(back.label === undefined ? null : { label: back.label })}
-          />
-        ) : (
-          <BackLink
-            href={back.href}
-            {...(back.label === undefined ? null : { label: back.label })}
-          />
-        )}
+        {/* The back link is centered in the bar row through this
+            wrapper (#974, Stephen's 2026-12-10 change request on
+            PR #1187: "Vertical alignment is off"): BackLink pins
+            itself to the cross-axis start (alignSelf flex-start,
+            44px tall), while the share/favorite ghost buttons are
+            56px icon boxes — so in a 56px row the unwrapped link
+            sat 6px above the title and icons, which the row
+            centers. The wrapper is a centered flex item whose
+            height is the link's own 44px, so the link's content
+            centers on the bar's midline like everything else. */}
+        <Row middle>
+          {back.href === undefined ? (
+            <BackLink
+              onPress={back.onPress}
+              {...(back.label === undefined ? null : { label: back.label })}
+            />
+          ) : (
+            <BackLink
+              href={back.href}
+              {...(back.label === undefined ? null : { label: back.label })}
+            />
+          )}
+        </Row>
         {/* The direction's bar title (#974, Stephen's 2026-12-10
             production confirmation): a modest UI-sans label, not a
             page heading — the `heading` variant's 3xl serif display
