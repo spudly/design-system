@@ -195,8 +195,8 @@ void describe("adminUsersPageContract", () => {
 
   void test("outcome toasts auto-dismiss after the provider's 4s duration (#1185)", () => {
     assert.match(page, /const TOAST_AUTO_DISMISS_MS = 4000;/);
-    assert.match(page, /useEffect\(\(\) => \{\n    if \(!toastTitle\) return;/);
-    assert.match(page, /setTimeout\(\(\) => \{\n      setToggleToast\(null\);\n      clearDeleteToast\(\);\n    \}, TOAST_AUTO_DISMISS_MS\);/);
+    assert.match(page, /useEffect\(\(\) => \{\n {4}if \(!toastTitle\) return;/);
+    assert.match(page, /setTimeout\(\(\) => \{\n {6}setToggleToast\(null\);\n {6}clearDeleteToast\(\);\n {4}\}, TOAST_AUTO_DISMISS_MS\);/);
     assert.match(page, /clearDeleteToast: \(\) => void;/);
     assert.match(page, /const clearDeleteToast = useCallback/);
   });

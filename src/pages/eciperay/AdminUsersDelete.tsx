@@ -13,15 +13,13 @@ import type {
 } from "./AdminUsersTypes.js";
 
 /**
- * The delete-account flow for AdminUsersPage (#1177), split out of
- * AdminUsersPage.tsx so each module stays under the max-lines cap:
- * the hook owns the confirmation candidate, the in-flight deletion,
- * and the outcome toast; the confirmation component renders the
- * Dialog. The deletion itself is the host's `onDeleteUser` callback
- * — no API calls, no policy here. The outcome toast carries a
- * snapshot of the user, not just an id: after a successful deletion
- * the host re-supplies `users` without that account, so the name
- * can no longer be looked up for the toast.
+ * The delete-account flow for AdminUsersPage (#1177), split out of AdminUsersPage.tsx
+ * so each module stays under the max-lines cap: the hook owns the confirmation
+ * candidate, the in-flight deletion, and the outcome toast; the confirmation
+ * component renders the Dialog. The deletion itself is the host's `onDeleteUser`
+ * callback — no API calls, no policy here. The outcome toast carries a snapshot
+ * of the user, not just an id: after a successful deletion the host re-supplies
+ * `users` without that account, so the name can no longer be looked up.
  */
 
 type AdminUsersDeleteToast = { user: AdminUsersUser; outcome: "success" | "failure" };
@@ -129,13 +127,14 @@ function useDeleteState(users: AdminUsersUser[], seeds: AdminUsersDeleteSeeds): 
   };
 }
 
-export function useAdminUsersDelete(args: AdminUsersDeleteArgs): AdminUsersDeleteController {
-  const { users, copy, onDeleteUser, setToggleToast } = args;
-  const state = useDeleteState(users, args);
-  const { setDeleteToast } = state;
-  const clearDeleteToast = useCallback(() => {
-    setDeleteToast(null);
-  }, [setDeleteToast]);
+type BuildControllerArgs = {
+  state: DeleteState; users: AdminUsersUser[]; copy: AdminUsersPageCopy;
+  onDeleteUser?: (userId: string) => AdminUsersOperationResult;
+  setToggleToast: Dispatch<SetStateAction<AdminUsersToastState | null>>; clearDeleteToast: () => void;
+};
+
+function buildDeleteController(args: BuildControllerArgs): AdminUsersDeleteController {
+  const { state, users, copy, onDeleteUser, setToggleToast, clearDeleteToast } = args;
   const { deleteCandidateId, pendingDelete, deleteToast } = state;
   const deleteCandidate = deleteCandidateId
     ? users.find((user) => user.id === deleteCandidateId)
@@ -162,6 +161,22 @@ export function useAdminUsersDelete(args: AdminUsersDeleteArgs): AdminUsersDelet
       : null,
     clearDeleteToast,
   };
+}
+
+export function useAdminUsersDelete(args: AdminUsersDeleteArgs): AdminUsersDeleteController {
+  const state = useDeleteState(args.users, args);
+  const { setDeleteToast } = state;
+  const clearDeleteToast = useCallback(() => {
+    setDeleteToast(null);
+  }, [setDeleteToast]);
+  return buildDeleteController({
+    state,
+    users: args.users,
+    copy: args.copy,
+    ...(args.onDeleteUser ? { onDeleteUser: args.onDeleteUser } : {}),
+    setToggleToast: args.setToggleToast,
+    clearDeleteToast,
+  });
 }
 
 
