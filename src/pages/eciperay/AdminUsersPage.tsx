@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BigFooterShell } from "../../widgets/content/BigFooter.js";
 import { AdminSectionNav } from "../shared/AdminSectionNav.js";
@@ -107,6 +107,16 @@ export type {
 
 const DEFAULT_PAGE_SIZE = 10;
 
+/**
+ * How long an outcome toast stays on screen before the page
+ * dismisses it (#1185) — the same 4000ms `ToastProvider` gives
+ * toasts fired through `toast()`. The page owns the timer, like
+ * the Snackbar's host-owned auto-dismiss: the `Toast` card is
+ * presentational and runs no timer of its own, so without this
+ * the toast state below would persist until the next operation.
+ */
+const TOAST_AUTO_DISMISS_MS = 4000;
+
 export function AdminUsersPage({
   users,
   loading = false,
@@ -165,6 +175,19 @@ export function AdminUsersPage({
   const toastUser = toast ? users.find((user) => user.id === toast.userId) : undefined;
   const toggleToastTitle = toast && toastUser ? adminUsersToastTitle(copy, toast, toastUser) : null;
   const toastTitle = deletion.deleteToastTitle ?? toggleToastTitle;
+
+  const { setToast: setToggleToast } = toggle;
+  const { clearDeleteToast } = deletion;
+  useEffect(() => {
+    if (!toastTitle) return;
+    const timer = setTimeout(() => {
+      setToggleToast(null);
+      clearDeleteToast();
+    }, TOAST_AUTO_DISMISS_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [toastTitle, setToggleToast, clearDeleteToast]);
 
   return (
     <BigFooterShell footer={footer}>
