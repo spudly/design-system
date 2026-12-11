@@ -392,7 +392,18 @@ export function ContextualTopBar({
             {...(back.label === undefined ? null : { label: back.label })}
           />
         )}
-        <Text variant="heading">{title}</Text>
+        {/* The direction's bar title (#974, Stephen's 2026-12-10
+            production confirmation): a modest UI-sans label, not a
+            page heading — the `heading` variant's 3xl serif display
+            treatment is the font-size/family mismatch Stephen
+            flagged against the direction image, whose "Recipe"
+            title is a semibold sans at body scale. */}
+        <Text
+          fontSize={tokens.typography.fontSize.lg}
+          fontWeight={tokens.typography.fontWeight.semibold}
+        >
+          {title}
+        </Text>
         {share !== undefined || favorite !== undefined ? (
           // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the icon actions to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
           <Row middle gap="s" marginLeft="auto">
