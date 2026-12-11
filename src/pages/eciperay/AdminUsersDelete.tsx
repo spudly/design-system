@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import {
@@ -96,6 +96,8 @@ export type AdminUsersDeleteController = {
   confirmDelete: () => void;
   /** The finished deletion's toast title, or null while there is no outcome to show. */
   deleteToastTitle: string | null;
+  /** Clears the finished deletion's toast (the page's auto-dismiss timer calls this). */
+  clearDeleteToast: () => void;
 };
 
 type DeleteState = {
@@ -130,6 +132,10 @@ function useDeleteState(users: AdminUsersUser[], seeds: AdminUsersDeleteSeeds): 
 export function useAdminUsersDelete(args: AdminUsersDeleteArgs): AdminUsersDeleteController {
   const { users, copy, onDeleteUser, setToggleToast } = args;
   const state = useDeleteState(users, args);
+  const { setDeleteToast } = state;
+  const clearDeleteToast = useCallback(() => {
+    setDeleteToast(null);
+  }, [setDeleteToast]);
   const { deleteCandidateId, pendingDelete, deleteToast } = state;
   const deleteCandidate = deleteCandidateId
     ? users.find((user) => user.id === deleteCandidateId)
@@ -154,6 +160,7 @@ export function useAdminUsersDelete(args: AdminUsersDeleteArgs): AdminUsersDelet
     deleteToastTitle: deleteToast
       ? adminUsersDeleteToastTitle(copy, deleteToast.outcome, deleteToast.user)
       : null,
+    clearDeleteToast,
   };
 }
 

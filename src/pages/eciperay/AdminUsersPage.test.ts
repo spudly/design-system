@@ -193,6 +193,14 @@ void describe("adminUsersPageContract", () => {
     assert.match(page, /searchPlaceholder: "Search by email or name"/);
   });
 
+  void test("outcome toasts auto-dismiss after the provider's 4s duration (#1185)", () => {
+    assert.match(page, /const TOAST_AUTO_DISMISS_MS = 4000;/);
+    assert.match(page, /useEffect\(\(\) => \{\n    if \(!toastTitle\) return;/);
+    assert.match(page, /setTimeout\(\(\) => \{\n      setToggleToast\(null\);\n      clearDeleteToast\(\);\n    \}, TOAST_AUTO_DISMISS_MS\);/);
+    assert.match(page, /clearDeleteToast: \(\) => void;/);
+    assert.match(page, /const clearDeleteToast = useCallback/);
+  });
+
   void test("loading and load-failed states follow the other admin pages", () => {
     assert.match(page, /LOADING_ROW_KEYS/);
     assert.match(page, /<LoadingScope active>/);
