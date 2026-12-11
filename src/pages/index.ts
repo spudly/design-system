@@ -183,9 +183,11 @@ export {
   type TagsPageTag,
 } from "./eciperay/TagsPage.js";
 export {
+  AdminSectionNav,
   type AdminSectionNavData,
   type AdminSectionNavItem,
 } from "./shared/AdminSectionNav.js";
+export { RecipeRow, type RecipeRowItem } from "./shared/recipeRow.js";
 export {
   AdminPage,
   type AdminPageProps,
@@ -260,15 +262,20 @@ export {
 // BigFooter (#410): the footer data types are part of the public
 // page contract — hosts supply one footer object per page through
 // each page's `footer` prop. The BigFooter component itself stays
-// internal (pages-only surface, #298).
+// internal (pages-only surface, #298). The BigFooterShell joins
+// the surface with the host-inlining tranche (#1162/#1164): the
+// migrated shell and admin pages compose it directly, so an
+// inlined host copy needs it from the root.
 export {
+  BigFooterShell,
   type BigFooterBrand,
   type BigFooterColumn,
   type BigFooterData,
   type BigFooterLink,
+  type BigFooterShellHeader,
+  type BigFooterShellProps,
   type BigFooterSocialIcon,
   type BigFooterSocialLink,
   type BigFooterStore,
   type BigFooterStoreLink,
-  type BigFooterShellHeader,
 } from "../widgets/content/BigFooter.js";

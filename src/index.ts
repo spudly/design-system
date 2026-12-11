@@ -102,6 +102,26 @@
  * `NavIconView`), and the Storybook factories remain internal
  * as well.
  *
+ * The host-inlining tranche for #1162/#1164 (2026-12-11)
+ * completes the #1150 direction for the remaining layers the
+ * migrated pages compose, as named exceptions of the same kind
+ * as `NavIconView`: the shared views the shell and migrated
+ * pages render (`LazySlot`, `StatusMessage`, `ConsentBannerView`,
+ * `FeedbackBubbleView`, `InstallBannerView`, `TabBarView`,
+ * `EmptyState`, `SwipeShellView`) and the page-fragment views
+ * the import and admin pages compose (`ConfirmActionView`,
+ * `RecipePreviewView`, `ScaledIngredientsView`), each with its
+ * prop types; the loading-scope context (`LoadingScope`,
+ * `useLoadingScope`, `LoadingScopeProps`) the pages wrap their
+ * loading regions in; and the `BrandMarkName` type the shell
+ * page's brand prop carries. `FeedbackBubbleView` and
+ * `SwipeShellView` return here after #1046 removed them as dead
+ * exceptions — the inlining program is the consumer that audit
+ * found missing. The views and icons barrels themselves stay
+ * internal; only these named pieces join the surface, so a host
+ * can inline a migrated page against the root alone. This is
+ * additive — no existing export changes or goes away.
+ *
  * Note the superseded invariant: the root entry used to stay
  * importable in plain Node, which is why pages used to live
  * behind a subpath. Under the pages-only contract the root IS
@@ -121,3 +141,44 @@ export type { Theme, SemanticColors, EciperayTheme, MemorizeTheme } from "./them
 export { createTamaguiConfig } from "./tamagui.config.js";
 export { VoiceProvider, useVoice, type Voice, type VoiceFormatter, type VoiceProviderProps } from "./voice/index.js";
 export { NavIconView, type NavIconViewProps } from "./views/shared/NavIconView.js";
+export { LazySlot, type LazySlotProps } from "./views/shared/LazySlot.js";
+export { StatusMessage, type StatusMessageProps } from "./views/shared/StatusMessage.js";
+export {
+  ConsentBannerView,
+  type ConsentBannerViewProps,
+} from "./views/shared/ConsentBannerView.js";
+export {
+  FeedbackBubbleView,
+  type FeedbackBubbleViewProps,
+} from "./views/shared/FeedbackBubbleView.js";
+export {
+  InstallBannerView,
+  type InstallBannerViewProps,
+} from "./views/shared/InstallBannerView.js";
+export {
+  TabBarView,
+  type TabBarViewPresentation,
+  type TabBarViewProps,
+  type TabBarViewTab,
+  type TabBarViewTabType,
+} from "./views/shared/TabBarView.js";
+export { EmptyState, type EmptyStateProps } from "./views/shared/EmptyState.js";
+export { SwipeShellView, type SwipeShellViewProps } from "./views/shared/SwipeShellView.js";
+export {
+  ConfirmActionView,
+  type ConfirmActionViewProps,
+} from "./views/eciperay/ConfirmActionView.js";
+export {
+  RecipePreviewView,
+  type RecipePreviewViewProps,
+} from "./views/eciperay/RecipePreviewView.js";
+export {
+  ScaledIngredientsView,
+  type ScaledIngredientsViewProps,
+} from "./views/eciperay/ScaledIngredientsView.js";
+export {
+  LoadingScope,
+  useLoadingScope,
+  type LoadingScopeProps,
+} from "./contexts/LoadingScope.js";
+export type { BrandMarkName } from "./icons/BrandMark.js";

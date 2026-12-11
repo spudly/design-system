@@ -8,10 +8,10 @@
  * form): the view and its prop type were exported from the
  * package root so the host could mount the shell from
  * @spudly/ui. #1046 removed that root export after a
- * host-usage audit found no consumers — the swipe surfaces
- * are composed inside DS pages now, so the view is an
- * internal building block reached through the views barrel
- * only.
+ * host-usage audit found no consumers; the #1162/#1164
+ * host-inlining tranche restored it as a named exception —
+ * the cooking-mode page composes the shell, so an inlined
+ * host copy of that page reaches it from the root.
  *
  * Source scans, like the other view contract tests: the
  * invariant is a per-file property of the source, and the
@@ -81,13 +81,13 @@ void test("the shell claims the responder only while a handler is supplied, and 
   );
 });
 
-void test("the view is exported from the views barrel only — the #982 root exception is removed (#1046)", () => {
+void test("the view is exported from the views barrel and the package root (#1162/#1164 exception)", () => {
   assert.match(viewsBarrel, /SwipeShellView/, "the views barrel exports the shell");
   assert.match(viewsBarrel, /type SwipeShellViewProps/, "the views barrel exports its prop type");
-  assert.doesNotMatch(
+  assert.match(
     root,
     /SwipeShellView/,
-    "the package root no longer exports the shell or its prop type",
+    "the package root exports the shell and its prop type as a named exception",
   );
 });
 

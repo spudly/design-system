@@ -225,10 +225,13 @@ export {
 // unchanged.
 export {
   AppTopBar,
+  ContextualTopBar,
   type AppTopBarAction,
+  type AppTopBarContextualHeader,
   type AppTopBarNavItem,
   type AppTopBarNavItemKind,
   type AppTopBarProps,
+  type AppTopBarSearch,
 } from "./layout/AppTopBar.js";
 export { CandidateList, type CandidateListProps } from "./data/CandidateList.js";
 export { ChangedListBanner, type ChangedListBannerProps } from "./feedback/ChangedListBanner.js";
