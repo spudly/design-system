@@ -89,3 +89,84 @@ void test("the key widget names resolve and are defined (#1150)", async () => {
     );
   }
 });
+
+// The host-inlining tranche (#1162/#1164): every name an inlined
+// host copy of a migrated page composes must be on the root
+// surface — through the pages/widgets barrels or as a named
+// exception in the root entry itself.
+const inliningNames = [
+  "AdminSectionNav",
+  "AppTopBarContextualHeader",
+  "AppTopBarSearch",
+  "BigFooterShell",
+  "BigFooterShellProps",
+  "BrandMarkName",
+  "ConfirmActionView",
+  "ConfirmActionViewProps",
+  "ConsentBannerView",
+  "ConsentBannerViewProps",
+  "ContextualTopBar",
+  "EmptyState",
+  "EmptyStateProps",
+  "FeedbackBubbleView",
+  "FeedbackBubbleViewProps",
+  "InstallBannerView",
+  "InstallBannerViewProps",
+  "LazySlot",
+  "LazySlotProps",
+  "LoadingScope",
+  "LoadingScopeProps",
+  "RecipePreviewView",
+  "RecipePreviewViewProps",
+  "RecipeRow",
+  "RecipeRowItem",
+  "ScaledIngredientsView",
+  "ScaledIngredientsViewProps",
+  "StatusMessage",
+  "StatusMessageProps",
+  "SwipeShellView",
+  "SwipeShellViewProps",
+  "TabBarView",
+  "TabBarViewPresentation",
+  "TabBarViewProps",
+  "TabBarViewTab",
+  "TabBarViewTabType",
+  "useLoadingScope",
+] as const;
+
+void test("the root surface carries the host-inlining names (#1162/#1164)", () => {
+  const surface = new Set<string>([
+    ...exportNames(readBuiltCode("dist/index.d.ts")),
+    ...exportNames(readBuiltCode("dist/pages/index.d.ts")),
+    ...exportNames(readBuiltCode("dist/widgets/index.d.ts")),
+  ]);
+  assert.ok(surface.size > 0, "the root surface exports names (scan sanity)");
+  for (const name of inliningNames) {
+    assert.ok(surface.has(name), `${name} must be exported from the package root`);
+  }
+});
+
+void test("the inlining view and widget names resolve and are defined (#1162/#1164)", async () => {
+  const dist: Record<string, unknown> = await loadInternalDist();
+  const runtimeNames = [
+    "ConfirmActionView",
+    "ConsentBannerView",
+    "ContextualTopBar",
+    "EmptyState",
+    "FeedbackBubbleView",
+    "InstallBannerView",
+    "LazySlot",
+    "RecipePreviewView",
+    "ScaledIngredientsView",
+    "StatusMessage",
+    "SwipeShellView",
+    "TabBarView",
+  ] as const;
+  for (const name of runtimeNames) {
+    assert.notEqual(dist[name], undefined, `${name} must resolve from the internal dist`);
+    assert.ok(
+      typeof dist[name] === "function" || typeof dist[name] === "object",
+      `${name} must be a function or object`,
+    );
+  }
+});

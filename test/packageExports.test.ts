@@ -31,9 +31,17 @@
  *    root entry also re-exports the widgets barrel, so hosts
  *    migrating pages in can import the widgets those pages
  *    compose directly from the package root.)
+ *    (The host-inlining tranche for #1162/#1164, 2026-12-11,
+ *    completes the #1150 direction: the root entry also carries
+ *    named exceptions of the #1093 kind for the remaining pieces
+ *    the migrated pages compose — the shared and page-fragment
+ *    views listed in restoredByModule below, the loading-scope
+ *    context, and the BrandMarkName type — so a host can inline
+ *    a migrated page against the root alone.)
  * 3. Nothing else beyond pages, widgets, and the additions above
  *    is on the public surface: no icons, no views (except the
- *    #1093 NavIconView exception), and no Storybook config
+ *    named exceptions: the #1093 NavIconView and the #1162/#1164
+ *    inlining set), and no Storybook config
  *    factories or other Tamagui config helpers — those modules
  *    stay in the repo as internal building blocks, reachable by
  *    relative path from this repo's own pages, Storybook apps,
@@ -153,6 +161,33 @@ const restoredByModule: [string, string[]][] = [
   // its prop type, so a react-navigation host can render the
   // DS-chosen nav glyph inside the library's tabBarIcon slot.
   ["./views/shared/NavIconView.js", ["NavIconView", "NavIconViewProps"]],
+  // The host-inlining tranche (#1162/#1164, 2026-12-11): named
+  // exceptions of the same kind for the pieces the migrated
+  // pages compose, so a host can inline a page against the root
+  // alone. FeedbackBubbleView and SwipeShellView return here —
+  // #1046 removed them as dead exceptions; inlining is the
+  // consumer that audit found missing.
+  ["./views/shared/LazySlot.js", ["LazySlot", "LazySlotProps"]],
+  ["./views/shared/StatusMessage.js", ["StatusMessage", "StatusMessageProps"]],
+  ["./views/shared/ConsentBannerView.js", ["ConsentBannerView", "ConsentBannerViewProps"]],
+  ["./views/shared/FeedbackBubbleView.js", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
+  ["./views/shared/InstallBannerView.js", ["InstallBannerView", "InstallBannerViewProps"]],
+  [
+    "./views/shared/TabBarView.js",
+    ["TabBarView", "TabBarViewProps", "TabBarViewPresentation", "TabBarViewTab", "TabBarViewTabType"],
+  ],
+  ["./views/shared/EmptyState.js", ["EmptyState", "EmptyStateProps"]],
+  ["./views/shared/SwipeShellView.js", ["SwipeShellView", "SwipeShellViewProps"]],
+  ["./views/eciperay/ConfirmActionView.js", ["ConfirmActionView", "ConfirmActionViewProps"]],
+  ["./views/eciperay/RecipePreviewView.js", ["RecipePreviewView", "RecipePreviewViewProps"]],
+  [
+    "./views/eciperay/ScaledIngredientsView.js",
+    ["ScaledIngredientsView", "ScaledIngredientsViewProps"],
+  ],
+  ["./contexts/LoadingScope.js", ["LoadingScope", "LoadingScopeProps", "useLoadingScope"]],
+  // Type-only: the shell page's brand prop carries this name;
+  // the BrandMark component and the icons barrel stay internal.
+  ["./icons/BrandMark.js", ["BrandMarkName"]],
 ];
 
 const restoredNames = new Set(restoredByModule.flatMap(([, names]) => names));
@@ -178,7 +213,7 @@ void test("package.json exports the root only — no subpaths (#298)", () => {
   assert.equal(pkg.types, "./dist/index.d.ts");
 });
 
-void test("the root entry re-exports the pages and widgets barrels and exactly the #411 additions plus the #539 voice surface", () => {
+void test("the root entry re-exports the pages and widgets barrels and exactly the #411 additions, the #539 voice surface, and the named exceptions", () => {
   for (const rel of ["dist/index.js", "dist/index.d.ts"]) {
     const code = readBuiltCode(rel);
     assert.ok(
@@ -189,6 +224,23 @@ void test("the root entry re-exports the pages and widgets barrels and exactly t
       code.includes('export * from "./widgets/index.js";'),
       `${rel} must re-export the widgets barrel (#1150)`,
     );
+    // The #1162/#1164 inlining exceptions add their modules to
+    // the specifier set; the type-only BrandMark module appears
+    // in the declarations only (its export is erased in the JS).
+    const inliningSpecifiers = [
+      "./views/shared/LazySlot.js",
+      "./views/shared/StatusMessage.js",
+      "./views/shared/ConsentBannerView.js",
+      "./views/shared/FeedbackBubbleView.js",
+      "./views/shared/InstallBannerView.js",
+      "./views/shared/TabBarView.js",
+      "./views/shared/EmptyState.js",
+      "./views/shared/SwipeShellView.js",
+      "./views/eciperay/ConfirmActionView.js",
+      "./views/eciperay/RecipePreviewView.js",
+      "./views/eciperay/ScaledIngredientsView.js",
+      "./contexts/LoadingScope.js",
+    ];
     assert.deepEqual(
       exportSpecifiers(code),
       new Set([
@@ -199,8 +251,10 @@ void test("the root entry re-exports the pages and widgets barrels and exactly t
         "./tamagui.config.js",
         "./voice/index.js",
         "./views/shared/NavIconView.js",
+        ...inliningSpecifiers,
+        ...(rel === "dist/index.d.ts" ? ["./icons/BrandMark.js"] : []),
       ]),
-      `${rel} must re-export from exactly the pages barrel, the widgets barrel (#1150), the #411 source modules, the #539 voice module, and the #1093 nav-icon module`,
+      `${rel} must re-export from exactly the pages barrel, the widgets barrel (#1150), the #411 source modules, the #539 voice module, the #1093 nav-icon module, and the #1162/#1164 inlining exception modules`,
     );
     // The built JS drops the type-only names (they are erased at
     // compile time); the built declarations carry the full
@@ -219,6 +273,19 @@ void test("the root entry re-exports the pages and widgets barrels and exactly t
             "VoiceProvider",
             "useVoice",
             "NavIconView",
+            "LazySlot",
+            "StatusMessage",
+            "ConsentBannerView",
+            "FeedbackBubbleView",
+            "InstallBannerView",
+            "TabBarView",
+            "EmptyState",
+            "SwipeShellView",
+            "ConfirmActionView",
+            "RecipePreviewView",
+            "ScaledIngredientsView",
+            "LoadingScope",
+            "useLoadingScope",
           ])
         : restoredNames;
     assert.deepEqual(
@@ -241,7 +308,7 @@ void test("the pages barrel has no wildcard re-exports (#298)", () => {
   );
 });
 
-void test("the public surface is exactly the pages and widgets barrels' names plus the #411 additions and the #539 voice surface", () => {
+void test("the public surface is exactly the pages and widgets barrels' names plus the #411 additions, the #539 voice surface, and the named exceptions", () => {
   assert.ok(pagesNames.size > 0, "the pages barrel exports names");
   assert.ok(widgetsNames.size > 0, "the widgets barrel exports names");
   // Every restored name really exists in the built module the
@@ -265,7 +332,7 @@ void test("no other icon, view, token, theme, or config name is on the public su
       if (restoredNames.has(name)) continue;
       assert.ok(
         !publicNames.has(name),
-        `${name} (${label}) must not be exported from the package — pages, widgets, plus the #411 additions only`,
+        `${name} (${label}) must not be exported from the package — pages, widgets, plus the #411 additions and named exceptions only`,
       );
     }
   }
@@ -281,14 +348,13 @@ void test("no other icon, view, token, theme, or config name is on the public su
     "ChunkErrorBoundaryProps",
     "ChunkErrorBoundaryState",
     // #1046: the four dead view exceptions are internal now.
-    "FeedbackBubbleView",
-    "FeedbackBubbleViewProps",
+    // (FeedbackBubbleView and SwipeShellView left this list in
+    // the #1162/#1164 inlining tranche — they are named root
+    // exceptions again, pinned as present in restoredByModule.)
     "RecipeIngredientRowView",
     "RecipeIngredientRowViewProps",
     "RecipeInstructionRowView",
     "RecipeInstructionRowViewProps",
-    "SwipeShellView",
-    "SwipeShellViewProps",
     "DragActivatorView",
     "DragActivatorViewProps",
     "DragActivatorHostProps",

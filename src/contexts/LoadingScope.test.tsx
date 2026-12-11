@@ -7,21 +7,26 @@ import { test } from "node:test";
 import { loadInternalDist } from "../../test/internalDist.js";
 import * as skeletonLoading from "../../test/skeletonLoadingShared.js";
 
-void test("LoadingScope and the clock internals stay off every export surface", async () => {
+void test("the clock internals stay off every export surface; the scope itself is a root exception", async () => {
   const { read } = skeletonLoading;
   // Not on the internal surface the other tests load…
   const internalDist: Record<string, unknown> = await loadInternalDist();
-  assert.equal(internalDist.LoadingScope, undefined, "LoadingScope is internal — composites only");
-  assert.equal(internalDist.useLoadingScope, undefined, "useLoadingScope is internal");
+  assert.equal(internalDist.LoadingScope, undefined, "LoadingScope is not in the internal dist merge");
+  assert.equal(internalDist.useLoadingScope, undefined, "useLoadingScope is not in the internal dist merge");
   assert.equal(internalDist.useSkeletonOpacity, undefined, "the clock's reader hook is internal");
   assert.equal(internalDist.SkeletonBone, undefined, "SkeletonBone is an internal building block");
-  // …and not on the public surface either: the package root's
-  // type entry (dist/index.d.ts, the pages barrel) names none of
-  // them — the runtime root is not Node-importable (#298), so the
+  // The clock internals stay off the public surface too, but the
+  // scope itself joined it as a named exception in the
+  // #1162/#1164 host-inlining tranche: pages wrap their loading
+  // regions in it, so an inlined host copy composes it from the
+  // root. The runtime root is not Node-importable (#298), so the
   // public check scans its declarations.
   const publicTypes = read("dist/index.d.ts");
-  for (const name of ["LoadingScope", "useLoadingScope", "useSkeletonOpacity", "SkeletonBone"]) {
+  for (const name of ["useSkeletonOpacity", "SkeletonBone"]) {
     assert.ok(!publicTypes.includes(name), `${name} must not appear in the public type surface`);
+  }
+  for (const name of ["LoadingScope", "useLoadingScope"]) {
+    assert.ok(publicTypes.includes(name), `${name} must appear in the public type surface`);
   }
 });
 

@@ -6,12 +6,18 @@ import { createContext, useContext, type ReactNode } from "react";
  * without prop-drilling the flag through every internal layer.
  *
  * The PUBLIC contract stays the explicit `loading` prop on the
- * composite itself — LoadingScope is deliberately not exported
- * from the package barrel and app code never touches it. A
- * composite wraps its internals in <LoadingScope active={loading}>;
+ * composite itself. A composite wraps its internals in
+ * <LoadingScope active={loading}>;
  * internal pieces read useLoadingScope() to swap content for
  * skeletons. Standalone primitives (BoxSkeleton and friends) take
  * no loading prop at all: rendering one IS the loading state.
+ *
+ * The scope is exported from the package root as a named
+ * exception for the host-inlining program (#1162/#1164): pages
+ * wrap their loading regions in it, so an inlined host copy of a
+ * page composes it from the root rather than re-creating the
+ * context (a second context instance would silently disconnect
+ * the scope from the pieces reading it).
  */
 
 const LoadingScopeContext = createContext(false);

@@ -4,10 +4,12 @@
  * through, so hosts stop importing ChunkErrorBoundary.
  *
  * The contracts pinned here:
- * 1. LazySlot is exported from the built views barrel only —
- *    views are internal (#438 Part 2), so it must NOT appear
- *    on the built package root (asserted against the built
- *    root's dist type surface — a built-artifact read).
+ * 1. LazySlot is exported from the built views barrel and —
+ *    since the #1162/#1164 host-inlining tranche — from the
+ *    built package root as a named exception (asserted against
+ *    the built root's dist type surface — a built-artifact
+ *    read): the shell page renders it, so an inlined host copy
+ *    of the shell composes it from the root.
  * 2. The composition is exactly the established one: the internal
  *    ChunkErrorBoundary (whose fallback — the error Alert plus
  *    the "Reload the app" recovery — is pinned by its own tests)
@@ -82,15 +84,15 @@ const distWidgets: WidgetsRuntime = {
   Spinner: distWidgetsRaw.Spinner,
 };
 // The built root's type surface (a dist artifact, not source):
-// views must not appear on it.
+// the named-exception export names it.
 const rootTypes = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "index.d.ts"),
   "utf8",
 );
 
-void test("LazySlot is exported from the built views barrel and nowhere public", () => {
+void test("LazySlot is exported from the built views barrel and the built package root", () => {
   assert.equal(typeof distViews.LazySlot, "function");
-  assert.doesNotMatch(rootTypes, /LazySlot/, "views stay internal — no root export");
+  assert.match(rootTypes, /LazySlot/, "the root export is the #1162/#1164 named exception");
 });
 
 void test("the slot composes the internal boundary around a Suspense", () => {

@@ -5,10 +5,14 @@
  * because no page or view composed the surface. Part 3
  * composes those surfaces in the design system:
  *
- * - 11 new views (src/views, internal — never root-exported)
- *   carrying the profile sections, the recipe sharing /
- *   comments sections, the confirmation dialog, the two
- *   banners, and the cooking ingredients panel;
+ * - 11 new views (src/views, internal — never root-exported;
+ *   four of them — ConfirmActionView, ConsentBannerView,
+ *   InstallBannerView, ScaledIngredientsView — later joined the
+ *   root surface as named exceptions in the #1162/#1164
+ *   host-inlining tranche, so the off-surface pin below covers
+ *   the remaining seven) carrying the profile sections, the
+ *   recipe sharing / comments sections, the confirmation
+ *   dialog, the two banners, and the cooking ingredients panel;
  * - 3 new pages (PayPage,
  *   AuthConfirmationPage,
  *   RouteErrorPage) on the public pages surface;
@@ -71,14 +75,10 @@ const readDecl = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 const NEW_VIEWS = [
   "AccountDataView",
-  "ConfirmActionView",
-  "ConsentBannerView",
   "FeedbackPreferenceView",
-  "InstallBannerView",
   "RecipeCommentsView",
   "RecipeExportPickerView",
   "RecipeSharingView",
-  "ScaledIngredientsView",
   "SubscriptionView",
   "TransferRecipesView",
 ] as const;

@@ -4,9 +4,11 @@
  * `tabBar` data prop for react-navigation hosts.
  *
  * The contracts pinned here:
- * 1. The view ships in the built views barrel (internal
- *    surface only) and stays off the built package root —
- *    no new package export of any kind (#298).
+ * 1. The view ships in the built views barrel and — since
+ *    the #1162/#1164 host-inlining tranche — on the built
+ *    package root as a named exception: AppShellPage renders
+ *    it from its `tabBar` data prop, so an inlined host copy
+ *    of the shell composes it from the root.
  * 2. Type → glyph (#1079): the view maps each tab's explicit
  *    nav-item `type` through the shared nav-item map into the
  *    Tabs widget's icon names — the type wins over the id, so
@@ -48,11 +50,11 @@ function screenChildren(tree: TestElement): TestElement[] {
   return children.filter((el): el is TestElement => typeof el === "object" && el !== null);
 }
 
-void test("the view ships in the built views barrel and stays off the built package root", async () => {
+void test("the view ships in the built views barrel and on the built package root (#1162/#1164 exception)", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.TabBarView, "function");
   const rootTypes = readRepoFile("dist/index.d.ts");
-  assert.doesNotMatch(rootTypes, /TabBarView/);
+  assert.match(rootTypes, /TabBarView/, "the root export is the #1162/#1164 named exception");
 });
 
 void test("identity maps to glyphs through the shared map; unknown ids render label-only", async () => {
