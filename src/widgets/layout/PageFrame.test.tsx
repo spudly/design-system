@@ -10,13 +10,13 @@ import { describe, test } from "node:test";
 
 import type { ReactElement, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createDistModuleLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/PageFrame.tsx");
 
@@ -34,7 +34,11 @@ void test("PageFrame is not exported from the built widgets barrel", async () =>
 });
 
 void test("PageFrame fixes the 430px phone width and forwards the variant only when given", () => {
-  assert.match(code, /<View width=\{430\} maxWidth="100%">/, "the frame is 430px wide, capped at the canvas");
+  assert.match(
+    code,
+    /<View width=\{430\} maxWidth="100%">/,
+    "the frame is 430px wide, capped at the canvas",
+  );
   assert.match(
     code,
     /\{\.\.\.\(variant \? \{ variant \} : \{\}\)\}/,

@@ -10,13 +10,13 @@ import { describe, test } from "node:test";
 
 import type { ReactElement } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/BoxSkeleton.tsx");
 
@@ -28,7 +28,11 @@ type BoneElement = ReactElement<{
   aspectRatio?: number;
   borderRadius?: string;
 }>;
-type BoxComponent = (props: { width?: number; height?: number; aspectRatio?: number }) => BoneElement;
+type BoxComponent = (props: {
+  width?: number;
+  height?: number;
+  aspectRatio?: number;
+}) => BoneElement;
 
 void test("BoxSkeleton is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();
@@ -55,10 +59,18 @@ void describe("BoxSkeleton element tree", () => {
   });
   void test("an aspect ratio drops the fixed height", async () => {
     const { BoxSkeleton } = await loadRuntime();
-    const el = (BoxSkeleton as unknown as BoxComponent)({ width: 64, height: 64, aspectRatio: 1.5 });
+    const el = (BoxSkeleton as unknown as BoxComponent)({
+      width: 64,
+      height: 64,
+      aspectRatio: 1.5,
+    });
     assert.equal(el.props.width, 64, "the caller's width reaches the bone");
     assert.equal(el.props.aspectRatio, 1.5, "the aspect ratio reaches the bone");
-    assert.equal(el.props.height, undefined, "the fixed height is ignored when an aspect ratio is set");
+    assert.equal(
+      el.props.height,
+      undefined,
+      "the fixed height is ignored when an aspect ratio is set",
+    );
   });
 });
 

@@ -8,13 +8,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/Toast.tsx");
 
@@ -31,9 +31,17 @@ void test("Toast and ToastProvider are exported from the built internal widgets 
 });
 
 void test("the card announces politely and carries the theme-matched treatment", () => {
-  assert.match(code, /\{\.\.\.politeLiveRegionProps\}/, "the card spreads the polite live-region props");
+  assert.match(
+    code,
+    /\{\.\.\.politeLiveRegionProps\}/,
+    "the card spreads the polite live-region props",
+  );
   assert.match(code, /backgroundColor="\$surface"/, "the card fills with the theme surface color");
-  assert.match(code, /borderColor="\$borderColor"/, "the card's border keeps its edge defined in dark mode");
+  assert.match(
+    code,
+    /borderColor="\$borderColor"/,
+    "the card's border keeps its edge defined in dark mode",
+  );
   assert.match(code, /minWidth=\{200\}/, "the card is at least 200 wide");
   assert.match(code, /maxWidth=\{360\}/, "the card caps at 360 wide");
 });
@@ -56,7 +64,11 @@ void test("the provider renders fired toasts as this card at the bottom for 4s",
     /<TamaguiToast position="bottom-center" duration=\{4000\}>/,
     "the provider hosts toasts bottom-center for 4s by default",
   );
-  assert.match(code, /renderItem=\{\(\{ toast: t \}\) => \(/, "each fired toast renders through the provider's item renderer");
+  assert.match(
+    code,
+    /renderItem=\{\(\{ toast: t \}\) => \(/,
+    "each fired toast renders through the provider's item renderer",
+  );
   assert.match(
     code,
     /typeof t\.title === "string" \? \{ title: t\.title \} : \{\}/,

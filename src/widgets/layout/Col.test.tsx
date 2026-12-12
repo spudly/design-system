@@ -8,13 +8,13 @@ import { describe, test } from "node:test";
 
 import type { ReactElement, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/Col.tsx");
 
@@ -37,14 +37,28 @@ void test("Col is exported from the built internal widgets barrel", async () => 
 
 void test("Col resolves its semantic props for the vertical axis onto a YStack", () => {
   assert.match(code, /resolveLayoutStyle\("col", \{/, "Col resolves through the col axis");
-  assert.match(code, /<YStack \{\.\.\.resolved\} \{\.\.\.rest\} \/>/, "the resolved style reaches the YStack");
-  assert.match(code, /LayoutAlignProps/, "Col's props are the shared semantic subset plus YStack's rest");
+  assert.match(
+    code,
+    /<YStack \{\.\.\.resolved\} \{\.\.\.rest\} \/>/,
+    "the resolved style reaches the YStack",
+  );
+  assert.match(
+    code,
+    /LayoutAlignProps/,
+    "Col's props are the shared semantic subset plus YStack's rest",
+  );
 });
 
 void describe("Col element tree", () => {
   void test("top/center/grow and the gap size resolve to concrete flex values", async () => {
     const { Col } = await loadRuntime();
-    const el = (Col as unknown as ColComponent)({ top: true, center: true, grow: true, gap: "s", children: "x" });
+    const el = (Col as unknown as ColComponent)({
+      top: true,
+      center: true,
+      grow: true,
+      gap: "s",
+      children: "x",
+    });
     assert.equal(el.props.justifyContent, "flex-start", "top is the col main-axis start");
     assert.equal(el.props.alignItems, "center", "center is the col cross-axis center");
     assert.equal(el.props.flexGrow, 1, "grow true resolves to flexGrow 1");
@@ -53,7 +67,11 @@ void describe("Col element tree", () => {
   void test("between distributes on the main axis and padding resolves uniformly", async () => {
     const { Col } = await loadRuntime();
     const el = (Col as unknown as ColComponent)({ between: true, px: "l", children: "x" });
-    assert.equal(el.props.justifyContent, "space-between", "between distributes the col's children");
+    assert.equal(
+      el.props.justifyContent,
+      "space-between",
+      "between distributes the col's children",
+    );
     assert.equal(
       (el.props as { paddingHorizontal?: number }).paddingHorizontal,
       16,

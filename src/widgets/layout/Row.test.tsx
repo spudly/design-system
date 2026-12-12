@@ -9,13 +9,13 @@ import { describe, test } from "node:test";
 
 import type { ReactElement, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/Row.tsx");
 
@@ -37,14 +37,28 @@ void test("Row is exported from the built internal widgets barrel", async () => 
 
 void test("Row resolves its semantic props for the horizontal axis onto an XStack", () => {
   assert.match(code, /resolveLayoutStyle\("row", \{/, "Row resolves through the row axis");
-  assert.match(code, /<XStack \{\.\.\.resolved\} \{\.\.\.rest\} \/>/, "the resolved style reaches the XStack");
-  assert.match(code, /LayoutAlignProps/, "Row's props are the shared semantic subset plus XStack's rest");
+  assert.match(
+    code,
+    /<XStack \{\.\.\.resolved\} \{\.\.\.rest\} \/>/,
+    "the resolved style reaches the XStack",
+  );
+  assert.match(
+    code,
+    /LayoutAlignProps/,
+    "Row's props are the shared semantic subset plus XStack's rest",
+  );
 });
 
 void describe("Row element tree", () => {
   void test("left/middle/wrap and the gap size resolve to concrete flex values", async () => {
     const { Row } = await loadRuntime();
-    const el = (Row as unknown as RowComponent)({ left: true, middle: true, wrap: true, gap: "m", children: "x" });
+    const el = (Row as unknown as RowComponent)({
+      left: true,
+      middle: true,
+      wrap: true,
+      gap: "m",
+      children: "x",
+    });
     assert.equal(el.props.justifyContent, "flex-start", "left is the row main-axis start");
     assert.equal(el.props.alignItems, "center", "middle is the row cross-axis center");
     assert.equal(el.props.flexWrap, "wrap", "wrap true resolves to flexWrap wrap");

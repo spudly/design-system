@@ -8,33 +8,22 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactElement, ReactNode } from "react";
-
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
+  collectElements,
   createSsrLoader,
+  elementsOfType,
+  loadInternalDist,
+  readCode,
   renderToHtml,
+  textBoneSizes,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/LoadingMediaRow.tsx");
 
-const loadRuntime = createSsrLoader((dist) => ({ LoadingMediaRow: dist.LoadingMediaRow as TestComponent }));
-
-type AnyElement = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
-
-/** Every element in a returned tree, flattened depth-first. */
-function collectElements(node: ReactNode, out: AnyElement[] = []): AnyElement[] {
-  if (Array.isArray(node)) {
-    for (const child of node) collectElements(child, out);
-  } else if (node !== null && typeof node === "object" && "props" in node) {
-    const el = node as AnyElement;
-    out.push(el);
-    collectElements(el.props.children, out);
-  }
-  return out;
-}
+const loadRuntime = createSsrLoader((dist) => ({
+  LoadingMediaRow: dist.LoadingMediaRow as TestComponent,
+}));
 
 void test("LoadingMediaRow is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();
@@ -60,23 +49,28 @@ void describe("LoadingMediaRow element tree", () => {
   void test("renders the 64dp bone, the text bones, and the separation spacer", async () => {
     const { LoadingMediaRow } = await loadRuntime();
     const dist = await loadInternalDist();
-    const tree = collectElements(LoadingMediaRow({}) as ReactNode);
-    const boxes = tree.filter((el) => el.type === dist.BoxSkeleton);
+    const tree = collectElements(LoadingMediaRow({}));
+    const boxes = elementsOfType(tree, dist.BoxSkeleton);
     assert.equal(boxes.length, 1, "exactly one thumbnail bone renders");
-    assert.equal(boxes[0]?.props.width, 64, "the thumbnail bone is 64 wide");
-    assert.equal(boxes[0]?.props.height, 64, "the thumbnail bone is 64 tall");
-    const texts = tree.filter((el) => el.type === dist.TextSkeleton);
+    assert.equal(boxes[0].props.width, 64, "the thumbnail bone is 64 wide");
+    assert.equal(boxes[0].props.height, 64, "the thumbnail bone is 64 tall");
     assert.deepEqual(
-      texts.map((el) => el.props.size),
+      textBoneSizes(tree, dist.TextSkeleton),
       ["md", "sm"],
       "the title bone precedes the subtitle bone",
     );
-    const cards = tree.filter((el) => el.type === dist.Card);
+    const cards = elementsOfType(tree, dist.Card);
     assert.equal(cards.length, 1, "the bones sit in exactly one card");
-    assert.equal(cards[0]?.props.variant, "elevated", "the card is elevated, like the loaded media row");
-    const spacers = tree.filter((el) => el.type === dist.Spacer);
-    assert.equal(spacers.length, 1, "exactly one separation spacer renders");
-    assert.equal(spacers[0]?.props.y, "m", "the separation is the m step (12px)");
+    assert.equal(
+      cards[0].props.variant,
+      "elevated",
+      "the card is elevated, like the loaded media row",
+    );
+    assert.deepEqual(
+      elementsOfType(tree, dist.Spacer).map((el) => el.props.y),
+      ["m"],
+      "exactly one separation spacer renders, at the m step (12px)",
+    );
   });
 });
 

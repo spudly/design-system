@@ -9,17 +9,19 @@ import { describe, test } from "node:test";
 
 import type { ReactElement, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/SkeletonPanel.tsx");
 
-const loadRuntime = createSsrLoader((dist) => ({ SkeletonPanel: dist.SkeletonPanel as TestComponent }));
+const loadRuntime = createSsrLoader((dist) => ({
+  SkeletonPanel: dist.SkeletonPanel as TestComponent,
+}));
 
 type PanelElement = ReactElement<{
   width?: string;

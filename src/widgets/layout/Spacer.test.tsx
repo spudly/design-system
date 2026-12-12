@@ -8,13 +8,13 @@ import { describe, test } from "node:test";
 
 import type { ReactElement } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/Spacer.tsx");
 
@@ -34,8 +34,16 @@ void test("Spacer is exported from the built internal widgets barrel", async () 
 });
 
 void test("Spacer sizes itself from the layout size scale and hides from assistive tech", () => {
-  assert.match(code, /width=\{x === undefined \? undefined : layoutSizeValues\[x\]\}/, "x maps through the size scale");
-  assert.match(code, /height=\{y === undefined \? undefined : layoutSizeValues\[y\]\}/, "y maps through the size scale");
+  assert.match(
+    code,
+    /width=\{x === undefined \? undefined : layoutSizeValues\[x\]\}/,
+    "x maps through the size scale",
+  );
+  assert.match(
+    code,
+    /height=\{y === undefined \? undefined : layoutSizeValues\[y\]\}/,
+    "y maps through the size scale",
+  );
   assert.match(code, /aria-hidden/, "the empty space is hidden from assistive tech");
   assert.match(code, /flexShrink=\{0\}/, "the space never shrinks");
 });

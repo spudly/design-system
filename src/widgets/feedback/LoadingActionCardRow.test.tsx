@@ -7,15 +7,16 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactElement, ReactNode } from "react";
-
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
+  collectElements,
   createSsrLoader,
+  elementsOfType,
+  loadInternalDist,
+  readCode,
   renderToHtml,
+  textBoneSizes,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/LoadingActionCardRow.tsx");
 
@@ -23,23 +24,13 @@ const loadRuntime = createSsrLoader((dist) => ({
   LoadingActionCardRow: dist.LoadingActionCardRow as TestComponent,
 }));
 
-type AnyElement = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
-
-/** Every element in a returned tree, flattened depth-first. */
-function collectElements(node: ReactNode, out: AnyElement[] = []): AnyElement[] {
-  if (Array.isArray(node)) {
-    for (const child of node) collectElements(child, out);
-  } else if (node !== null && typeof node === "object" && "props" in node) {
-    const el = node as AnyElement;
-    out.push(el);
-    collectElements(el.props.children, out);
-  }
-  return out;
-}
-
 void test("LoadingActionCardRow is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();
-  assert.equal(typeof dist.LoadingActionCardRow, "function", "LoadingActionCardRow must be exported");
+  assert.equal(
+    typeof dist.LoadingActionCardRow,
+    "function",
+    "LoadingActionCardRow must be exported",
+  );
 });
 
 void test("the action is an inert ghost Button carrying the caller's label and accessible name", () => {
@@ -50,7 +41,11 @@ void test("the action is an inert ghost Button carrying the caller's label and a
   );
   assert.match(code, /variant="elevated"/, "the card is the elevated TextActionCardRow shape");
   assert.match(code, /<TextSkeleton size="md" lines=\{1\} \/>/, "the title bone is md, one line");
-  assert.match(code, /<TextSkeleton size="sm" lines=\{1\} \/>/, "the subtitle bone is sm, one line");
+  assert.match(
+    code,
+    /<TextSkeleton size="sm" lines=\{1\} \/>/,
+    "the subtitle bone is sm, one line",
+  );
 });
 
 void describe("LoadingActionCardRow element tree", () => {
@@ -58,16 +53,19 @@ void describe("LoadingActionCardRow element tree", () => {
     const { LoadingActionCardRow } = await loadRuntime();
     const dist = await loadInternalDist();
     const tree = collectElements(
-      LoadingActionCardRow({ accessibilityLabel: "Delete meal", children: "Delete" }) as ReactNode,
+      LoadingActionCardRow({ accessibilityLabel: "Delete meal", children: "Delete" }),
     );
-    const buttons = tree.filter((el) => el.type === dist.Button);
+    const buttons = elementsOfType(tree, dist.Button);
     assert.equal(buttons.length, 1, "exactly one placeholder action renders");
-    assert.equal(buttons[0]?.props.accessibilityLabel, "Delete meal", "the action keeps its accessible name");
-    assert.equal(buttons[0]?.props.ghost, true, "the action is the ghost variant");
-    assert.equal(buttons[0]?.props.children, "Delete", "the action keeps its visible label");
-    const texts = tree.filter((el) => el.type === dist.TextSkeleton);
+    assert.equal(
+      buttons[0].props.accessibilityLabel,
+      "Delete meal",
+      "the action keeps its accessible name",
+    );
+    assert.equal(buttons[0].props.ghost, true, "the action is the ghost variant");
+    assert.equal(buttons[0].props.children, "Delete", "the action keeps its visible label");
     assert.deepEqual(
-      texts.map((el) => el.props.size),
+      textBoneSizes(tree, dist.TextSkeleton),
       ["md", "sm"],
       "the title bone precedes the subtitle bone",
     );

@@ -9,17 +9,19 @@ import { describe, test } from "node:test";
 
 import type { ReactElement } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/CircleSkeleton.tsx");
 
-const loadRuntime = createSsrLoader((dist) => ({ CircleSkeleton: dist.CircleSkeleton as TestComponent }));
+const loadRuntime = createSsrLoader((dist) => ({
+  CircleSkeleton: dist.CircleSkeleton as TestComponent,
+}));
 
 type BoneElement = ReactElement<{ width?: number; height?: number; borderRadius?: number }>;
 type CircleComponent = (props: { size?: number }) => BoneElement;

@@ -10,17 +10,19 @@ import { describe, test } from "node:test";
 
 import type { ReactElement } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/ScrollSentinel.tsx");
 
-const loadRuntime = createSsrLoader((dist) => ({ ScrollSentinel: dist.ScrollSentinel as TestComponent }));
+const loadRuntime = createSsrLoader((dist) => ({
+  ScrollSentinel: dist.ScrollSentinel as TestComponent,
+}));
 
 type SentinelElement = ReactElement<{
   testID?: string;
@@ -46,7 +48,6 @@ void describe("ScrollSentinel element tree", () => {
     const el = ScrollSentinel({ sentinelRef }) as SentinelElement;
     assert.equal(el.props.testID, "catalog-scroll-sentinel", "the testID reaches the View");
     assert.deepEqual(el.props.style, { height: 1 }, "the marker's height is 1");
-    void sentinelRef;
   });
 });
 

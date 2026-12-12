@@ -9,17 +9,19 @@ import { describe, test } from "node:test";
 
 import type { ReactElement, ReactNode } from "react";
 
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
   createSsrLoader,
+  loadInternalDist,
+  readCode,
   renderToHtml,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/layout/FormScreenLayout.tsx");
 
-const loadRuntime = createSsrLoader((dist) => ({ FormScreenLayout: dist.FormScreenLayout as TestComponent }));
+const loadRuntime = createSsrLoader((dist) => ({
+  FormScreenLayout: dist.FormScreenLayout as TestComponent,
+}));
 
 type ColElement = ReactElement<{
   width?: string;
@@ -69,7 +71,9 @@ void describe("FormScreenLayout element tree", () => {
 void describe("FormScreenLayout SSR", () => {
   void test("renders the form content", async () => {
     const { FormScreenLayout } = await loadRuntime();
-    const html = await renderToHtml(<FormScreenLayout>{<span>{"Sign in form"}</span>}</FormScreenLayout>);
+    const html = await renderToHtml(
+      <FormScreenLayout>{<span>{"Sign in form"}</span>}</FormScreenLayout>,
+    );
     assert.ok(html.includes("Sign in form"), "the form content renders inside the layout");
   });
 });

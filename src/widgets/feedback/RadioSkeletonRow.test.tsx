@@ -8,35 +8,22 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactElement, ReactNode } from "react";
-
-import { loadInternalDist } from "../../../test/internalDist.js";
 import {
+  collectElements,
   createSsrLoader,
+  elementsOfType,
+  loadInternalDist,
+  readCode,
   renderToHtml,
+  textBoneSizes,
   type LayoutFeedbackComponent as TestComponent,
 } from "../../../test/layoutFeedbackSsr.js";
-import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/widgets/feedback/RadioSkeletonRow.tsx");
 
 const loadRuntime = createSsrLoader((dist) => ({
   RadioSkeletonRow: dist.RadioSkeletonRow as TestComponent,
 }));
-
-type AnyElement = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
-
-/** Every element in a returned tree, flattened depth-first. */
-function collectElements(node: ReactNode, out: AnyElement[] = []): AnyElement[] {
-  if (Array.isArray(node)) {
-    for (const child of node) collectElements(child, out);
-  } else if (node !== null && typeof node === "object" && "props" in node) {
-    const el = node as AnyElement;
-    out.push(el);
-    collectElements(el.props.children, out);
-  }
-  return out;
-}
 
 void test("RadioSkeletonRow is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();
@@ -45,7 +32,11 @@ void test("RadioSkeletonRow is exported from the built internal widgets barrel",
 
 void test("the row mirrors the option: 44px slot, 20px circle bone, label line box", () => {
   assert.match(code, /<Row middle gap="s">/, "the row is the radio item's own row at gap s");
-  assert.match(code, /<Center width=\{44\} height=\{44\}>/, "the bone centers in the 44px touch-target slot");
+  assert.match(
+    code,
+    /<Center width=\{44\} height=\{44\}>/,
+    "the bone centers in the 44px touch-target slot",
+  );
   assert.match(code, /<CircleSkeleton size=\{20\} \/>/, "the radio bone is a 20px circle");
   assert.match(
     code,
@@ -60,25 +51,21 @@ void test("the row mirrors the option: 44px slot, 20px circle bone, label line b
 });
 
 void describe("RadioSkeletonRow element tree", () => {
-  void test("without a description: one md label bone and the 20px circle bone", async () => {
+  void test("the label bone renders alone, with an sm description bone added when described", async () => {
     const { RadioSkeletonRow } = await loadRuntime();
     const dist = await loadInternalDist();
-    const tree = collectElements(RadioSkeletonRow({}) as ReactNode);
-    const circles = tree.filter((el) => el.type === dist.CircleSkeleton);
+    const plain = collectElements(RadioSkeletonRow({}));
+    const circles = elementsOfType(plain, dist.CircleSkeleton);
     assert.equal(circles.length, 1, "exactly one circle bone renders");
-    assert.equal(circles[0]?.props.size, 20, "the circle bone is size 20");
-    const texts = tree.filter((el) => el.type === dist.TextSkeleton);
-    assert.equal(texts.length, 1, "only the label bone renders without a description");
-    assert.equal(texts[0]?.props.size, "md", "the label bone is md");
-  });
-  void test("with a description: an additional sm bone renders", async () => {
-    const { RadioSkeletonRow } = await loadRuntime();
-    const dist = await loadInternalDist();
-    const tree = collectElements(RadioSkeletonRow({ description: true }) as ReactNode);
-    const texts = tree.filter((el) => el.type === dist.TextSkeleton);
-    assert.equal(texts.length, 2, "the label and description bones render");
+    assert.equal(circles[0].props.size, 20, "the circle bone is size 20");
     assert.deepEqual(
-      texts.map((el) => el.props.size),
+      textBoneSizes(plain, dist.TextSkeleton),
+      ["md"],
+      "only the label bone renders without a description",
+    );
+    const described = collectElements(RadioSkeletonRow({ description: true }));
+    assert.deepEqual(
+      textBoneSizes(described, dist.TextSkeleton),
       ["md", "sm"],
       "the label bone is md and the description bone is sm",
     );
