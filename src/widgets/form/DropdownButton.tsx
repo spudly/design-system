@@ -181,7 +181,7 @@ function DropdownButtonImpl(
     accessibilityState: { expanded: open },
     "aria-haspopup": "dialog" as const,
     gap: tokens.spacing[2],
-    ...(triggerRadii ?? {}),
+    ...(triggerRadii ?? null),
     onPress: handlePress,
   };
   return icon ? (
