@@ -81,7 +81,7 @@ void describe("keyboardActivationHandler", () => {
     });
     handler({
       key: "Enter",
-      preventDefault: () => undefined,
+      preventDefault: () => {},
     });
     assert.equal(activations, 1, "repeat is optional — its absence is not a repeat");
   });

@@ -26,7 +26,7 @@ const panelProps = {
   secret: "sk-live-1234567890",
   hint: "Copy it now — it won't be shown again.",
   doneLabel: "Done",
-  onDismiss: () => undefined,
+  onDismiss: () => {},
 };
 
 void test("CreatedSecretPanel is exported from the built internal widgets barrel", async () => {

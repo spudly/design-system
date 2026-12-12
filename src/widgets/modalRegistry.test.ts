@@ -118,7 +118,7 @@ void describe("modalRegistry", () => {
       withRoot.frame = frame;
       assert.ok(registeredModalRoots().has(root), "a synced root is reported");
       assert.ok(registeredModalFrames().has(frame), "a synced frame is reported");
-      assert.equal(registeredModalRoots().size >= 1, true);
+      assert.equal(registeredModalRoots().size > 0, true);
       unregisterModalLayer(withRoot);
       assert.ok(!registeredModalRoots().has(root), "an unregistered layer's root leaves the set");
       assert.ok(!registeredModalFrames().has(frame), "an unregistered layer's frame leaves the set");

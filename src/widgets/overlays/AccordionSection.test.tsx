@@ -96,13 +96,13 @@ void describe("AccordionSection SSR", () => {
     );
     assert.match(uncontrolled, /aria-expanded="true"/, "defaultOpen starts expanded");
     const controlled = await renderToHtml(
-      <AccordionSection title="Method" isOpen={true} onOpenChange={() => undefined}>
+      <AccordionSection title="Method" isOpen={true} onOpenChange={() => {}}>
         <span>Mix well</span>
       </AccordionSection>,
     );
     assert.match(controlled, /aria-expanded="true"/, "a controlled open section reports expanded");
     const controlledClosed = await renderToHtml(
-      <AccordionSection title="Method" isOpen={false} onOpenChange={() => undefined}>
+      <AccordionSection title="Method" isOpen={false} onOpenChange={() => {}}>
         <span>Mix well</span>
       </AccordionSection>,
     );

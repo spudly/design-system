@@ -66,7 +66,7 @@ void describe("TextLink SSR", () => {
 
   void test("the callback form renders its label as a focusable link", async () => {
     const { TextLink } = await loadRuntime();
-    const html = await renderToHtml(<TextLink onPress={() => undefined}>Forgot password?</TextLink>);
+    const html = await renderToHtml(<TextLink onPress={() => {}}>Forgot password?</TextLink>);
     assert.ok(html.includes("Forgot password?"), "the label renders");
     assert.match(html, /role="link"/, "the callback form carries the link role");
     assert.ok(!html.includes("<a "), "the callback form renders no anchor");

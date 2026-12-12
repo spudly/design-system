@@ -43,7 +43,7 @@ void describe("OptionCard SSR", () => {
   void test("the press form renders title, description, and the chevron", async () => {
     const { OptionCard } = await loadRuntime();
     const html = await renderToHtml(
-      <OptionCard title="Manual entry" description="Type the recipe in yourself" onPress={() => undefined} />,
+      <OptionCard title="Manual entry" description="Type the recipe in yourself" onPress={() => {}} />,
     );
     assert.ok(html.includes("Manual entry"), "the title renders");
     assert.ok(html.includes("Type the recipe in yourself"), "the description renders");
@@ -53,7 +53,7 @@ void describe("OptionCard SSR", () => {
 
   void test("the press form without a description renders the title alone", async () => {
     const { OptionCard } = await loadRuntime();
-    const html = await renderToHtml(<OptionCard title="Scan a label" onPress={() => undefined} />);
+    const html = await renderToHtml(<OptionCard title="Scan a label" onPress={() => {}} />);
     assert.ok(html.includes("Scan a label"), "the title renders");
     assert.ok(html.includes("›"), "the chevron still signals navigation");
   });

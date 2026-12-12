@@ -77,7 +77,7 @@ void describe("FieldShell SSR", () => {
       </FieldShell>,
     );
     assert.ok(captured, "the render prop was called with the guard");
-    const guard = captured as GuardShape;
+    const guard = captured;
     assert.equal(typeof guard.handleCompositionStart, "function", "composition start is guarded");
     assert.equal(typeof guard.handleCompositionEnd, "function", "composition end is guarded");
     assert.equal(typeof guard.handleSubmitEditing, "function", "submit editing is guarded");

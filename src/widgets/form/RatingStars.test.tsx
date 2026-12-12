@@ -88,7 +88,7 @@ void describe("RatingStars SSR (press form)", () => {
   void test("a rated press form renders its stars under the required accessible name", async () => {
     const { RatingStars } = await loadRatingStars();
     const html = await renderToHtml(
-      <RatingStars rating={2} accessibilityLabel="Log a cook for this recipe" onPress={() => undefined} />,
+      <RatingStars rating={2} accessibilityLabel="Log a cook for this recipe" onPress={() => {}} />,
     );
     assert.equal(starCount(html), 5, "the rated press form renders the row");
     assert.ok(
@@ -101,7 +101,7 @@ void describe("RatingStars SSR (press form)", () => {
   void test("an unrated press form renders the single empty star", async () => {
     const { RatingStars } = await loadRatingStars();
     const html = await renderToHtml(
-      <RatingStars rating={null} accessibilityLabel="Log a cook" onPress={() => undefined} />,
+      <RatingStars rating={null} accessibilityLabel="Log a cook" onPress={() => {}} />,
     );
     assert.equal(starCount(html), 1, "the unrated press form is one glyph, no text");
   });
