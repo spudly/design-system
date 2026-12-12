@@ -7,6 +7,7 @@ import { Col } from "../widgets/layout/Col.js";
 import { AddIcon } from "./AddIcon.js";
 import { AdminIcon } from "./AdminIcon.js";
 import { BackIcon } from "./BackIcon.js";
+import { BookmarkIcon } from "./BookmarkIcon.js";
 import { CollapsedIcon } from "./CollapsedIcon.js";
 import { CollapsibleIcon } from "./CollapsibleIcon.js";
 import { ExpandedIcon } from "./ExpandedIcon.js";
@@ -24,6 +25,8 @@ import { SettingsIcon } from "./SettingsIcon.js";
 import { ShareIcon } from "./ShareIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { TagsIcon } from "./TagsIcon.js";
+import { ThumbsDownIcon } from "./ThumbsDownIcon.js";
+import { TrashIcon } from "./TrashIcon.js";
 import { VersesIcon } from "./VersesIcon.js";
 import { WarningIcon } from "./WarningIcon.js";
 
@@ -59,6 +62,7 @@ export const Large: Story = {
 const galleryIcons = [
   { name: "AddIcon", Icon: AddIcon },
   { name: "AdminIcon", Icon: AdminIcon },
+  { name: "BookmarkIcon", Icon: BookmarkIcon },
   { name: "BackIcon", Icon: BackIcon },
   { name: "CollapsedIcon", Icon: CollapsedIcon },
   { name: "ExpandedIcon", Icon: ExpandedIcon },
@@ -76,6 +80,8 @@ const galleryIcons = [
   { name: "ShareIcon", Icon: ShareIcon },
   { name: "SharedIcon", Icon: SharedIcon },
   { name: "TagsIcon", Icon: TagsIcon },
+  { name: "ThumbsDownIcon", Icon: ThumbsDownIcon },
+  { name: "TrashIcon", Icon: TrashIcon },
   { name: "WarningIcon", Icon: WarningIcon },
 ];
 

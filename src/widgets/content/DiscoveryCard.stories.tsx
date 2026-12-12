@@ -54,9 +54,9 @@ export const WithActions: Story = {
     title: "Creamy Tuscan Garlic Chicken",
     href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
     actions: [
-      { id: "save", label: "Save this recipe", icon: "favorite", pressed: true, onSelect: () => { /* noop */ } },
-      { id: "hide", label: "Not interested in this recipe", icon: "error", pressed: false, onSelect: () => { /* noop */ } },
-      { id: "show-less", label: "Show less like this", icon: "list", pressed: false, onSelect: () => { /* noop */ } },
+      { id: "save", label: "Save this recipe", icon: "bookmark", pressed: true, onSelect: () => { /* noop */ } },
+      { id: "hide", label: "Not interested in this recipe", icon: "thumbsDown", pressed: false, onSelect: () => { /* noop */ } },
+      { id: "show-less", label: "Show less like this", icon: "trash", pressed: false, onSelect: () => { /* noop */ } },
     ],
   },
 };

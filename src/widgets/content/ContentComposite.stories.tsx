@@ -53,8 +53,8 @@ function BrowsePageStory() {
         title="Creamy Tuscan Garlic Chicken"
         href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"
         actions={[
-          { id: "hide", label: "Hide this recipe", icon: "error", pressed: false, onSelect: noop },
-          { id: "show-less", label: "Show less like this", icon: "list", pressed: false, onSelect: noop },
+          { id: "hide", label: "Hide this recipe", icon: "trash", pressed: false, onSelect: noop },
+          { id: "show-less", label: "Show less like this", icon: "trash", pressed: false, onSelect: noop },
         ]}
       />
       <DiscoveryCard

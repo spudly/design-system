@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { AddIcon } from "./AddIcon.js";
 import { AdminIcon } from "./AdminIcon.js";
+import { BookmarkIcon } from "./BookmarkIcon.js";
 import { ErrorIcon } from "./ErrorIcon.js";
 import { FavoriteIcon } from "./FavoriteIcon.js";
 import { FeedbackIcon } from "./FeedbackIcon.js";
@@ -23,6 +24,8 @@ import { SignOutIcon } from "./SignOutIcon.js";
 import { SharedIcon } from "./SharedIcon.js";
 import { SuccessIcon } from "./SuccessIcon.js";
 import { TagsIcon } from "./TagsIcon.js";
+import { ThumbsDownIcon } from "./ThumbsDownIcon.js";
+import { TrashIcon } from "./TrashIcon.js";
 import { VersesIcon } from "./VersesIcon.js";
 import { WarningIcon } from "./WarningIcon.js";
 
@@ -63,12 +66,17 @@ import { WarningIcon } from "./WarningIcon.js";
  * for the header sign-out action (#1066 review round), plus
  * "admin" for the Admin nav item's glyph (#1110), plus
  * "verses", "review", and "settings" for the Emindray nav
- * sections (#1181 — the find section reuses "search").
+ * sections (#1181 — the find section reuses "search"), plus
+ * "bookmark", "thumbsDown", and "trash" for DiscoveryCard's
+ * per-card tile actions (#1205 review round — Stephen's icon
+ * mapping: save = bookmark, not interested = thumbs down,
+ * hide = trash).
  * @public — intentional exception (#586 phase 2): exercised directly by tests through internal module/dist imports that knip cannot trace; not part of the package's public entry.
  */
 export const iconNames = [
   "add",
   "admin",
+  "bookmark",
   "error",
   "favorite",
   "feedback",
@@ -89,6 +97,8 @@ export const iconNames = [
   "signOut",
   "success",
   "tags",
+  "thumbsDown",
+  "trash",
   "verses",
   "warning",
 ] as const;
@@ -100,6 +110,7 @@ export type IconName = (typeof iconNames)[number];
 export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = {
   add: AddIcon,
   admin: AdminIcon,
+  bookmark: BookmarkIcon,
   error: ErrorIcon,
   favorite: FavoriteIcon,
   feedback: FeedbackIcon,
@@ -120,6 +131,8 @@ export const iconsByName: Record<IconName, ComponentType<IconComponentProps>> = 
   signOut: SignOutIcon,
   success: SuccessIcon,
   tags: TagsIcon,
+  thumbsDown: ThumbsDownIcon,
+  trash: TrashIcon,
   verses: VersesIcon,
   warning: WarningIcon,
 };

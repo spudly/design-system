@@ -21,7 +21,9 @@
  *    trigger (#1066), plus "signOut" for the header sign-out
  *    action (#1066 review round), plus "admin" for the Admin
  *    nav item's glyph (#1110), plus "verses", "review", and
- *    "settings" for the Emindray nav sections (#1181) — no
+ *    "settings" for the Emindray nav sections (#1181), plus
+ *    "bookmark", "thumbsDown", and "trash" for DiscoveryCard's
+ *    per-card tile actions (#1205 review round) — no
  *    more, no fewer.
  * 2. Every name resolves to the per-icon component of the same
  *    semantic name (add -> AddIcon, …): resolution is identity,
@@ -48,6 +50,7 @@ import { test } from "node:test";
 const NAMES: [string, string][] = [
   ["add", "AddIcon"],
   ["admin", "AdminIcon"],
+  ["bookmark", "BookmarkIcon"],
   ["error", "ErrorIcon"],
   ["favorite", "FavoriteIcon"],
   ["feedback", "FeedbackIcon"],
@@ -68,16 +71,18 @@ const NAMES: [string, string][] = [
   ["signOut", "SignOutIcon"],
   ["success", "SuccessIcon"],
   ["tags", "TagsIcon"],
+  ["thumbsDown", "ThumbsDownIcon"],
+  ["trash", "TrashIcon"],
   ["verses", "VersesIcon"],
   ["warning", "WarningIcon"],
 ];
 
-void test("runtime: the registry's name set is exactly the dispositioned twenty-four, in order", async () => {
+void test("runtime: the registry's name set is exactly the dispositioned twenty-seven, in order", async () => {
   const loaded = (await import("../../dist/icons/iconRegistry.js")) as Record<string, unknown>;
   assert.deepEqual(
     [...loaded.iconNames],
     NAMES.map(([name]) => name),
-    "the name set is exactly the dispositioned twenty-four, in order",
+    "the name set is exactly the dispositioned twenty-seven, in order",
   );
   assert.deepEqual(
     Object.keys(loaded.iconsByName).sort(),

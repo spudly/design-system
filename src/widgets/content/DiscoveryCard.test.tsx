@@ -30,7 +30,7 @@ import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../te
 type DiscoveryCardAction = {
   id: string;
   label: string;
-  icon: "favorite" | "error" | "list";
+  icon: "bookmark" | "thumbsDown" | "trash";
   pressed: boolean;
   onSelect: () => void;
 };
@@ -86,8 +86,8 @@ void describe("discoveryCardTile", () => {
       <DiscoveryCard
         {...cardProps}
         actions={[
-          { id: "save", label: "Save this recipe", icon: "favorite", pressed: true, onSelect: noop },
-          { id: "hide", label: "Not interested in this recipe", icon: "error", pressed: false, onSelect: noop },
+          { id: "save", label: "Save this recipe", icon: "bookmark", pressed: true, onSelect: noop },
+          { id: "hide", label: "Not interested in this recipe", icon: "thumbsDown", pressed: false, onSelect: noop },
         ]}
       />,
     );
@@ -103,7 +103,7 @@ void describe("discoveryCardTile", () => {
     const html = await renderToHtml(
       <DiscoveryCard
         {...cardProps}
-        actions={[{ id: "save", label: "Save this recipe", icon: "favorite", pressed: false, onSelect: noop }]}
+        actions={[{ id: "save", label: "Save this recipe", icon: "bookmark", pressed: false, onSelect: noop }]}
       />,
     );
     const anchorStart = html.indexOf("<a ");
