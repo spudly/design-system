@@ -1,7 +1,7 @@
 ---
 component: AppShellPage
 run_when:
-  - "src/pages/eciperay/AppShellPage.tsx, src/pages/memorize/TabbedShellPage.tsx, src/widgets/layout/AppTopBar.tsx, their stories, or a changeset naming any of them. (namely: AppShellPage, TabbedShellPage, AppTopBar)"
+  - "src/pages/eciperay/AppShellPage.tsx, src/widgets/layout/AppTopBar.tsx, their stories, or a changeset naming any of them. (namely: AppShellPage, AppTopBar)"
 ---
 
 # AppShellPage — manual test steps
@@ -11,14 +11,12 @@ Run these at release finalization when a trigger below matches the
 release's changed components. The full index lives in
 `docs/manual-tests.md` (generated — do not edit it by hand).
 
-## App shells (AppShellPage, TabbedShellPage, AppTopBar)
+## App shells (AppShellPage, AppTopBar)
 
 Open in `Pages/Eciperay/AppShellPage`: Default, NoIcons,
 LinkActions, NoFooter, ChunkFailedContent, WithNotice,
 WithNoticeAction, WithConsentBanner, WithInstallBanner,
-WithBanners;
-`Pages/Memorize/TabbedShellPage`: TabbedShell, WithNotice,
-WithNoticeAction, WithConsentBanner, WithInstallBanner.
+WithBanners.
 
 1. AppShellPage Default: the top bar shows the Eciperay
    wordmark (a real link home), the seven nav items with their
@@ -34,16 +32,13 @@ WithNoticeAction, WithConsentBanner, WithInstallBanner.
 3. ChunkFailedContent: the failed page surface is replaced by
    the boundary's fallback (error alert + Reload the app)
    while the top bar and footer stay in place and usable.
-4. TabbedShellPage TabbedShell: the header is the same top
-   bar — the app title in the brand treatment, no nav, no
-   actions — above the tab bar; the shells are one chrome.
-5. WithNotice (#765, both shells): the notice message renders
+4. WithNotice (#765): the notice message renders
    between the top bar and the page content and is announced
    (polite live region); the content stays visible and usable
    underneath. WithNoticeAction: a "Try again" button renders
    with the message and activating it fires the host's
    callback. Without a notice supplied, no notice row renders.
-6. Banners (#879, both shells): WithConsentBanner — the
+5. Banners (#879): WithConsentBanner — the
    consent banner pins to the bottom of the viewport with its
    message, its privacy-policy link (a real link), and Decline
    / Accept buttons that fire the host's callbacks.
@@ -54,7 +49,7 @@ WithNoticeAction, WithConsentBanner, WithInstallBanner.
    at once — the install banner in flow at the top, the consent
    banner pinned to the bottom edge. Without banner data
    supplied, neither banner renders.
-7. Contextual header switch (#1069): ContextualHeaderDesktopWeb
+6. Contextual header switch (#1069): ContextualHeaderDesktopWeb
    (desktop web width, contextual + standard header data
    supplied) — the standard brand/nav/actions header renders
    and no slim bar appears. ContextualHeaderMobileWeb (phone
@@ -66,5 +61,5 @@ WithNoticeAction, WithConsentBanner, WithInstallBanner.
    unchanged.
 
 **Run when:** `src/pages/eciperay/AppShellPage.tsx`,
-`src/pages/memorize/TabbedShellPage.tsx`, `src/widgets/layout/AppTopBar.tsx`,
+`src/widgets/layout/AppTopBar.tsx`,
 their stories, or a changeset naming any of them.
