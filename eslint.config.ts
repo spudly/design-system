@@ -241,6 +241,15 @@ export default [
     },
   },
   {
+    // #1031: the Storybook host apps live in kebab-case directories
+    // (apps/storybook-web, apps/storybook-native) — those directory
+    // names are the apps' identities (package names, workflow paths),
+    // so the filename-case rule, which expects camel/pascal directory
+    // names, does not apply inside apps/ (same stance as tools/ above).
+    files: ["apps/**/*.{ts,tsx,js,jsx}"],
+    rules: { "unicorn/filename-case": "off" },
+  },
+  {
     // #1037: every exported component's props now carry TSDoc
     // descriptions and no `spudly/component-props-tsdoc` warnings
     // remain repo-wide, so the shared preset's 'warn' is promoted
