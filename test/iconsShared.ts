@@ -53,6 +53,7 @@ export const ICONS: [string, string | null][] = [
   ["AddIcon", null],
   ["AdminIcon", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"],
   ["BackIcon", "12 19 5 12 12 5"],
+  ["BookmarkIcon", "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"],
   ["CloseIcon", null],
   ["CollapsedIcon", "6 9 12 15 18 9"],
   ["ErrorIcon", null],
@@ -74,6 +75,8 @@ export const ICONS: [string, string | null][] = [
   ["SignOutIcon", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"],
   ["SuccessIcon", "M22 11.08V12a10 10 0 1 1-5.93-9.14"],
   ["TagsIcon", "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"],
+  ["ThumbsDownIcon", "M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9"],
+  ["TrashIcon", "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2"],
   ["VersesIcon", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
   ["WarningIcon", "M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94"],
 ];

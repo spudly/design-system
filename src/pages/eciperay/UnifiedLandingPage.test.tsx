@@ -14,7 +14,7 @@
  *    PublicRecipeDiscoveryItem (id, slug, title, imageUrl,
  *    communityRating, authorDisplayName) render through
  *    DiscoveryCard in the host's server order, with the
- *    author/rating composed into the card subtitle.
+ *    (the #1205 tile renders title only — no author/rating line).
  * 3. Shared feature showcases: the features arrive as ONE
  *    array prop and render in array order (Stephen's
  *    2026-12-04 review of #1006 — no per-feature props),
@@ -188,7 +188,7 @@ void test("UnifiedLandingPage is exported from the built pages barrel", async ()
   assert.match(types, /type UnifiedLandingPageMealPlan/);
 });
 
-void test("the shell is BigFooterShell; the rail renders its cards in host order with composed subtitles", async () => {
+void test("the shell is BigFooterShell; the rail renders its cards in host order with title only", async () => {
   const { UnifiedLandingPage, BigFooterShell } = await loadRuntime();
   const tree = UnifiedLandingPage({ ...guestProps });
   assert.equal(tree.type, BigFooterShell);
@@ -196,7 +196,8 @@ void test("the shell is BigFooterShell; the rail renders its cards in host order
   const one = html.indexOf("Rail One Sentinel");
   const two = html.indexOf("Rail Two Sentinel");
   assert.ok(one !== -1 && two !== -1 && one < two, "rail cards render in host order");
-  assert.ok(html.includes("By Author Sentinel · Rated 4.5 out of 5"), "the card subtitle composes author + rating");
+  assert.ok(!html.includes("By Author Sentinel"), "the #1205 tile renders no author line");
+  assert.ok(!html.includes("Rated 4.5 out of 5"), "the #1205 tile renders no rating line");
   assert.ok(html.includes('href="/recipe/rail-1/rail-one"'), "the first card links to its permalink");
   assert.ok(html.includes('href="/recipe/rail-2/rail-two"'), "the second card links to its permalink");
 });

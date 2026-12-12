@@ -7,17 +7,15 @@ import { LoadingCardRow } from "../../widgets/feedback/LoadingCardRow.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Text } from "../../widgets/data/Text.js";
 
-import type {
-  UnifiedLandingPageProps,
-  UnifiedLandingPageRecipeRailItem,
-} from "./UnifiedLandingPageTypes.js";
+import type { UnifiedLandingPageProps } from "./UnifiedLandingPageTypes.js";
 
 const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
 
 /**
  * The public recipe rail of UnifiedLandingPage (#1002):
- * public recipe cards (photo, title, community rating,
- * author) rendered through DiscoveryCard, server-ordered
+ * public recipe cards (photo and title only — the #1205
+ * tile renders no author/rating line) rendered through
+ * DiscoveryCard, server-ordered
  * by the host (rating-first, recency tiebreak). Split into
  * its own module so every landing module exports exactly
  * one React component named after the module (Stephen's
@@ -26,15 +24,6 @@ const LOADING_ROW_KEYS = ["loading-1", "loading-2", "loading-3"] as const;
  * vertical spacing between them). Internal composition
  * only — never exported from the package.
  */
-function railSubtitle(item: UnifiedLandingPageRecipeRailItem): string | undefined {
-  const parts: string[] = [];
-  if (item.authorDisplayName) parts.push(`By ${item.authorDisplayName}`);
-  if (item.communityRating !== null && item.communityRating !== undefined) {
-    parts.push(`Rated ${item.communityRating} out of 5`);
-  }
-  return parts.length > 0 ? parts.join(" · ") : undefined;
-}
-
 export type UnifiedLandingPageRecipeRailSectionProps = Pick<
   UnifiedLandingPageProps,
   "recipeRailTitle" | "recipeRail" | "recipeRailEmptyMessage" | "loadingRecipeRail"
@@ -61,18 +50,14 @@ export const UnifiedLandingPageRecipeRailSection: FC<UnifiedLandingPageRecipeRai
         ) : null
       ) : (
         <Col gap="m">
-          {recipeRail.map((item) => {
-            const subtitle = railSubtitle(item);
-            return (
-              <DiscoveryCard
-                key={item.id}
-                title={item.title}
-                {...(subtitle ? { subtitle } : {})}
-                imageUrl={item.imageUrl}
-                href={item.href}
-              />
-            );
-          })}
+          {recipeRail.map((item) => (
+            <DiscoveryCard
+              key={item.id}
+              title={item.title}
+              imageUrl={item.imageUrl}
+              href={item.href}
+            />
+          ))}
         </Col>
       )}
     </>

@@ -159,7 +159,14 @@ function DropdownButtonImpl(
   }
   content.push(<CollapsibleIcon key="chevron" isOpen={open} size={glyphSize} color={chevronInk} />);
 
-  return (
+  // The render branches on the icon's presence instead of
+  // spreading it conditionally: a conditional icon spread
+  // collapses to an optional icon that no member of Button's
+  // discriminated union accepts under exactOptionalPropertyTypes
+  // once the icon-name set grows (#1205's additions crossed that
+  // threshold). Each branch is statically one union member —
+  // icon + label, or label only.
+  return icon ? (
     <Button
       ref={ref}
       onFocus={onFocus}
@@ -170,7 +177,27 @@ function DropdownButtonImpl(
       {...(ghost ? { ghost: true } : null)}
       size={size}
       disabled={disabled}
-      {...(icon ? { icon } : null)}
+      icon={icon}
+      {...(accessibilityLabel === undefined ? null : { accessibilityLabel })}
+      accessibilityState={{ expanded: open }}
+      aria-haspopup="dialog"
+      gap={tokens.spacing[2]}
+      {...(triggerRadii ?? {})}
+      onPress={handlePress}
+    >
+      {content}
+    </Button>
+  ) : (
+    <Button
+      ref={ref}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onPressIn={onPressIn}
+      onMouseEnter={onMouseEnter}
+      variant={variant}
+      {...(ghost ? { ghost: true } : null)}
+      size={size}
+      disabled={disabled}
       {...(accessibilityLabel === undefined ? null : { accessibilityLabel })}
       accessibilityState={{ expanded: open }}
       aria-haspopup="dialog"

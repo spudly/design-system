@@ -185,12 +185,12 @@ void test("T1 SSR: loading rows and cards render skeletons, no real content, act
   assert.equal(hiddenBones(listRow), 2, "a loading ListItem renders title+subtitle bones");
   assert.ok(!listRow.includes("Secret Stew"), "a loading ListItem shows no real title");
   const discovery = await renderToHtml(
-    <DiscoveryCard title="Secret Soup" subtitle="By Maria" href="/recipe/secret" loading={true} />,
+    <DiscoveryCard title="Secret Soup" href="/recipe/secret" loading={true} />,
   );
   assert.equal(
     hiddenBones(discovery),
-    3,
-    "a loading DiscoveryCard renders thumbnail + 2 text bones",
+    2,
+    "a loading DiscoveryCard renders photo + title bones",
   );
   assert.ok(!discovery.includes("Secret Soup"), "a loading DiscoveryCard shows no real title");
   assert.ok(!discovery.includes("/recipe/secret"), "a loading DiscoveryCard renders no link");

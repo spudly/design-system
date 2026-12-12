@@ -1,20 +1,23 @@
 /**
- * Runtime contract tests for DiscoveryCard's per-card actions
- * (spudly/design-system#791), rendered against the built output
- * (SSR — `npm test` builds before running):
+ * Runtime contract tests for DiscoveryCard's photo-forward
+ * masonry tile and its per-card toggle actions
+ * (spudly/design-system#1205, actions from #791), rendered
+ * against the built output (SSR — `npm test` builds before
+ * running):
  *
- * 1. With `actions`, the card renders an overflow-menu trigger
- *    named "Actions for <title>" carrying the Dropdown family's
- *    `aria-haspopup` wiring.
- * 2. The trigger is a SIBLING of the card's link, never nested
- *    inside the anchor — activating it must not navigate.
- * 3. Without actions (or with an empty array) no menu trigger
- *    renders and the card is exactly the plain link card.
- *
- * The open menu itself renders through the Dropdown's Popover
- * portal, which does not SSR — menu-row rendering and
- * close-on-select are covered by the Dropdown family's own
- * tests and the Storybook stories.
+ * 1. The tile renders its title as its only text — no author
+ *    line and no nutrition/satiety line.
+ * 2. With `actions`, the tile renders one toggle button per
+ *    action, named by the action's host-supplied label and
+ *    announcing its host-supplied pressed state through
+ *    `aria-pressed`.
+ * 3. The toggle buttons are SIBLINGS of the card's link, never
+ *    nested inside the anchor — activating one must not
+ *    navigate.
+ * 4. Without actions (or with an empty array) no toggle button
+ *    renders and the tile is exactly the plain link tile.
+ * 5. Without an image the tile still renders (the no-image
+ *    placeholder case) with its title and link intact.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -24,12 +27,18 @@ import type { ReactNode } from "react";
 import "../../../test/registerSvgStub.js";
 import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
 
-type DiscoveryCardAction = { id: string; label: string; onSelect: () => void };
+type DiscoveryCardAction = {
+  id: string;
+  label: string;
+  icon: "bookmark" | "thumbsDown" | "trash";
+  pressed: boolean;
+  onSelect: () => void;
+};
 
 type DiscoveryCardProps = {
   title: string;
-  subtitle: string;
   href: string;
+  imageUrl?: string | null;
   actions?: DiscoveryCardAction[];
 };
 
@@ -51,60 +60,50 @@ async function renderToHtml(element: ReactNode): Promise<string> {
 
 const cardProps = {
   title: "Creamy Tuscan Garlic Chicken",
-  subtitle: "By Maria · ★ 4.5 · Satiety 60",
   href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
 };
 
-void describe("discoveryCardActions", () => {
-  void test("a card with actions renders a menu trigger named for the card", async () => {
+const noop = () => {
+  /* noop */
+};
+
+void describe("discoveryCardTile", () => {
+  void test("the tile renders the title as its only text line", async () => {
     const { DiscoveryCard } = await loadRuntime();
-    const html = await renderToHtml(
-      <DiscoveryCard
-        {...cardProps}
-        actions={[
-          {
-            id: "hide",
-            label: "Hide this recipe",
-            onSelect: () => {
-              /* noop */
-            },
-          },
-          {
-            id: "show-less",
-            label: "Show less like this",
-            onSelect: () => {
-              /* noop */
-            },
-          },
-        ]}
-      />,
-    );
-    assert.match(
-      html,
-      /aria-label="Actions for Creamy Tuscan Garlic Chicken"/,
-      "the overflow trigger's accessible name must name the card it acts on",
-    );
-    assert.match(
-      html,
-      /aria-haspopup/,
-      "the trigger must carry the Dropdown family's haspopup wiring",
+    const html = await renderToHtml(<DiscoveryCard {...cardProps} />);
+    assert.ok(html.includes("Creamy Tuscan Garlic Chicken"), "the title renders below the photo");
+    assert.ok(!html.includes("By "), "no author line renders on the tile");
+    assert.ok(!html.includes("Satiety"), "no nutrition/satiety line renders on the tile");
+    assert.ok(
+      html.includes('href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"'),
+      "the tile stays a real anchor to its permalink",
     );
   });
 
-  void test("the menu trigger is not nested inside the card's anchor", async () => {
+  void test("a card with actions renders one toggle button per action with its pressed state", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const html = await renderToHtml(
       <DiscoveryCard
         {...cardProps}
         actions={[
-          {
-            id: "hide",
-            label: "Hide this recipe",
-            onSelect: () => {
-              /* noop */
-            },
-          },
+          { id: "save", label: "Save this recipe", icon: "bookmark", pressed: true, onSelect: noop },
+          { id: "hide", label: "Not interested in this recipe", icon: "thumbsDown", pressed: false, onSelect: noop },
         ]}
+      />,
+    );
+    assert.match(html, /aria-label="Save this recipe"/, "each button is named by its host-supplied label");
+    assert.match(html, /aria-label="Not interested in this recipe"/, "each button is named by its host-supplied label");
+    assert.match(html, /aria-pressed="true"/, "a pressed action announces aria-pressed=true");
+    assert.match(html, /aria-pressed="false"/, "an unpressed action announces aria-pressed=false");
+    assert.ok(!html.includes("aria-haspopup"), "the redesign renders no overflow-menu trigger");
+  });
+
+  void test("the toggle buttons are not nested inside the card's anchor", async () => {
+    const { DiscoveryCard } = await loadRuntime();
+    const html = await renderToHtml(
+      <DiscoveryCard
+        {...cardProps}
+        actions={[{ id: "save", label: "Save this recipe", icon: "bookmark", pressed: false, onSelect: noop }]}
       />,
     );
     const anchorStart = html.indexOf("<a ");
@@ -112,20 +111,31 @@ void describe("discoveryCardActions", () => {
     assert.ok(anchorStart !== -1 && anchorEnd > anchorStart, "the card must render its anchor");
     const anchorHtml = html.slice(anchorStart, anchorEnd);
     assert.ok(
-      !anchorHtml.includes("Actions for"),
-      "the menu trigger must be a sibling of the link, not nested inside it",
+      !anchorHtml.includes("Save this recipe"),
+      "the toggle buttons must be siblings of the link, not nested inside it",
     );
     assert.ok(
-      html.indexOf("Actions for") > anchorEnd,
-      "the menu trigger must render outside the anchor element",
+      html.indexOf("Save this recipe") > anchorEnd,
+      "the toggle buttons must render outside the anchor element",
     );
   });
 
-  void test("a card without actions renders no menu trigger", async () => {
+  void test("a card without actions renders no toggle buttons", async () => {
     const { DiscoveryCard } = await loadRuntime();
     const plain = await renderToHtml(<DiscoveryCard {...cardProps} />);
-    assert.ok(!plain.includes("Actions for"), "no actions must render no menu trigger");
+    assert.ok(!plain.includes("aria-pressed"), "no actions must render no toggle buttons");
     const empty = await renderToHtml(<DiscoveryCard {...cardProps} actions={[]} />);
-    assert.ok(!empty.includes("Actions for"), "an empty actions array must render no menu");
+    assert.ok(!empty.includes("aria-pressed"), "an empty actions array must render no toggle buttons");
+  });
+
+  void test("a card without an image renders the placeholder case with title and link intact", async () => {
+    const { DiscoveryCard } = await loadRuntime();
+    const html = await renderToHtml(<DiscoveryCard {...cardProps} imageUrl={null} />);
+    assert.ok(html.includes("Creamy Tuscan Garlic Chicken"), "the title renders without an image");
+    assert.ok(
+      html.includes('href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"'),
+      "the link renders without an image",
+    );
+    assert.ok(!html.includes("<img"), "no image element renders in the placeholder case");
   });
 });
