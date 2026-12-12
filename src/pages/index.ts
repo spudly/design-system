@@ -104,12 +104,6 @@ export {
   type VerseSearchPageProps,
 } from "./memorize/VerseSearchPage.js";
 export {
-  MyVersesPage,
-  type MyVersesPageItem,
-  type MyVersesPageProps,
-  type MyVersesPageStatus,
-} from "./memorize/MyVersesPage.js";
-export {
   RecipeFormPage,
   type RecipeFormPageProps,
   type RecipeFormPageField,
