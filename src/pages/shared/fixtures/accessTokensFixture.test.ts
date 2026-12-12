@@ -24,6 +24,6 @@ void test("accessTokensFixture marks only the old laptop token revoked and pins 
     accessTokensFixture.tokens.filter((t) => t.revoked).map((t) => t.name),
     ["Old laptop"],
   );
-  assert.equal(accessTokensFixture.tokens[1]?.metaLabel, "Created Sep 14, 2026 \u00b7 Never used");
+  assert.equal(accessTokensFixture.tokens[1]?.metaLabel, "Created Sep 14, 2026 \u00B7 Never used");
   assert.equal(accessTokensFixture.createdSecret, "ecp_example_000000000000000000000000");
 });

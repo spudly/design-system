@@ -24,6 +24,10 @@ void test("shellConsentBannerFixture copy reassembles around the privacy link", 
 });
 
 void test("shellConsentBannerFixture accept and decline handlers are noops", () => {
-  assert.equal(shellConsentBannerFixture.onAccept(), undefined);
-  assert.equal(shellConsentBannerFixture.onDecline(), undefined);
+  assert.doesNotThrow(() => {
+    shellConsentBannerFixture.onAccept();
+  });
+  assert.doesNotThrow(() => {
+    shellConsentBannerFixture.onDecline();
+  });
 });

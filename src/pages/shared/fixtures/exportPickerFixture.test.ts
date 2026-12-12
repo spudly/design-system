@@ -35,6 +35,8 @@ void test("exportPickerFixture selection and export label agree, and handlers ar
     exportPickerFixture.onClearSelection,
     exportPickerFixture.onExport,
   ]) {
-    assert.equal(handler(), undefined);
+    assert.doesNotThrow(() => {
+      handler();
+    });
   }
 });

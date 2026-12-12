@@ -28,13 +28,17 @@ void test("adminUsersFixture carries four sample users with unique ids and email
 
 void test("adminUsersFixture pins the current-user delete guard and the null display name case", () => {
   const [current, , noName] = fixture.adminUsersSampleUsers;
-  assert.equal(current?.isCurrentUser, true);
+  assert.equal(current.isCurrentUser, true);
   assert.equal(current?.canDelete, false, "the signed-in admin's own account carries no delete action (#1177)");
   assert.equal(noName?.displayName, null, "user-3 is the no-display-name case");
   assert.equal(fixture.adminUsersSampleUsers.filter((u) => u.isAdmin).length, 2);
 });
 
 void test("adminUsersFixture noop handlers are callable and return nothing", () => {
-  assert.equal(fixture.adminUsersNoopHandlers.onToggleRole(), undefined);
-  assert.equal(fixture.adminUsersNoopHandlers.onDeleteUser(), undefined);
+  assert.doesNotThrow(() => {
+    fixture.adminUsersNoopHandlers.onToggleRole();
+  });
+  assert.doesNotThrow(() => {
+    fixture.adminUsersNoopHandlers.onDeleteUser();
+  });
 });

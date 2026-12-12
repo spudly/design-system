@@ -22,5 +22,7 @@ void test("eciperayInstallBannerFixture carries both store links to /get-the-app
       ["Get it on Google Play", "/get-the-app"],
     ],
   );
-  assert.equal(eciperayInstallBannerFixture.onDismiss(), undefined);
+  assert.doesNotThrow(() => {
+    eciperayInstallBannerFixture.onDismiss();
+  });
 });

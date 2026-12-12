@@ -19,7 +19,7 @@ const { mealDetailFixture } = (await import(
 void test("mealDetailFixture pins the meal header and nutrition label", () => {
   assert.equal(mealDetailFixture.title, "Sunday Chicken Dinner");
   assert.equal(mealDetailFixture.notes, "The kids asked for the Tuscan chicken again.");
-  assert.equal(mealDetailFixture.nutritionLabel, "1,240 cal \u00b7 82g protein");
+  assert.equal(mealDetailFixture.nutritionLabel, "1,240 cal \u00B7 82g protein");
 });
 
 void test("mealDetailFixture members run Tuscan, brownies, then the unavailable arroz", () => {

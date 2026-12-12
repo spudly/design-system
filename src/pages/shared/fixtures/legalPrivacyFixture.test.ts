@@ -33,8 +33,8 @@ void test("legalPrivacyFixture collection section leads with a paragraph then a 
     first?.blocks.map((b) => b.type),
     ["paragraph", "list"],
   );
-  assert.equal(first?.blocks[1]?.items?.length, 3);
-  assert.equal(first?.blocks[1]?.items?.[0]?.[0]?.text, "Account details.");
+  assert.equal(first.blocks[1]?.items?.length, 3);
+  assert.equal(first.blocks[1].items[0]?.[0]?.text, "Account details.");
 });
 
 void test("legalPrivacyFixture reuses the legal footer and ends with the mailto contact span", async () => {

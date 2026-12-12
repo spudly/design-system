@@ -31,7 +31,7 @@ void test("eciperayFooterFixture Legal column carries the do-not-sell link (#408
     legal?.links.map((l) => l.label),
     ["Privacy Policy", "Terms of Service", "Do Not Sell or Share My Personal Information"],
   );
-  assert.equal(legal?.links[2]?.href, "/do-not-sell-or-share");
+  assert.equal(legal.links[2]?.href, "/do-not-sell-or-share");
 });
 
 void test("eciperayFooterFixture store and social links pin their kinds", () => {

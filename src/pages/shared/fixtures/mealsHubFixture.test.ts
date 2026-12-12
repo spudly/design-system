@@ -17,7 +17,7 @@ void test("mealsHubFixture carries three meals with root-relative hrefs", () => 
     ],
   );
   for (const meal of mealsHubFixture.meals) assert.equal(meal.href, `/meals/${meal.id}`);
-  assert.equal(mealsHubFixture.meals[0]?.subtitle, "2 recipes \u00b7 1,240 cal");
+  assert.equal(mealsHubFixture.meals[0]?.subtitle, "2 recipes \u00B7 1,240 cal");
 });
 
 void test("mealsHubFixture carries the two October plan weeks", () => {
@@ -28,5 +28,5 @@ void test("mealsHubFixture carries the two October plan weeks", () => {
       ["week-of-oct-26", "/meal-plans/week-of-oct-26"],
     ],
   );
-  assert.equal(mealsHubFixture.plans[0]?.subtitle, "7 entries \u00b7 2026-10-19 \u2013 2026-10-25");
+  assert.equal(mealsHubFixture.plans[0]?.subtitle, "7 entries \u00B7 2026-10-19 \u2013 2026-10-25");
 });

@@ -24,6 +24,6 @@ void test("shoppingListFixture pins the checked, optional, and quantity-less cas
     ["parmesan"],
   );
   const cocoa = shoppingListFixture.lines.find((l) => l.key === "brownies-mix");
-  assert.equal(cocoa?.name, "Cocoa powder");
+  assert.equal(cocoa.name, "Cocoa powder");
   assert.equal(cocoa?.quantityLabel, null, "the cocoa line is the no-quantity case");
 });

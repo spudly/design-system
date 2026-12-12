@@ -17,7 +17,7 @@ const { recipeDetailFixture } = (await import(
 
 void test("recipeDetailFixture pins the Tuscan chicken header, meta, and tags", () => {
   assert.equal(recipeDetailFixture.title, "Creamy Tuscan Garlic Chicken");
-  assert.equal(recipeDetailFixture.meta, "30 min \u00b7 4 servings \u00b7 Dinner");
+  assert.equal(recipeDetailFixture.meta, "30 min \u00B7 4 servings \u00B7 Dinner");
   assert.deepEqual(recipeDetailFixture.tags, ["Dinner", "Chicken", "One pan"]);
 });
 

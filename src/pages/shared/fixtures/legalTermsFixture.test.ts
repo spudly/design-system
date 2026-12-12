@@ -30,7 +30,7 @@ void test("legalTermsFixture usage section is a paragraph plus a two-item list",
     ["paragraph", "list"],
   );
   assert.deepEqual(
-    first?.blocks[1]?.items?.map((item) => item[0]?.text),
+    first.blocks[1]?.items?.map((item) => item[0]?.text),
     ["Your recipes stay yours.", "Be considerate."],
   );
 });
