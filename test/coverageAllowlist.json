@@ -156,7 +156,6 @@
   "src/widgets/form/FieldError.tsx",
   "src/widgets/form/FieldShell.tsx",
   "src/widgets/form/RatingStars.tsx",
-  "src/widgets/form/nativePicker.ts",
   "src/widgets/keyboardActivation.ts",
   "src/widgets/layout/Col.tsx",
   "src/widgets/layout/FormScreenLayout.tsx",
@@ -262,7 +261,5 @@
   "src/widgets/linkOverlay.tsx",
   "src/widgets/overlays/stepDots.tsx"
  ],
- "missingNativeTest": [
-  "src/widgets/form/nativePicker.ts"
- ]
+ "missingNativeTest": []
 }
