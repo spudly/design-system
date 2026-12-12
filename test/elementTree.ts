@@ -12,7 +12,7 @@
 
 import assert from "node:assert/strict";
 
-export type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
+type TestNode = TestElement | string | number | boolean | null | undefined | TestNode[];
 
 type TestProps = {
   children?: TestNode;
