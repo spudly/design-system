@@ -7,19 +7,20 @@ import { SkeletonOverlayFrame } from "../data/skeletonOverlay.js";
 import { DiscoveryCard } from "./DiscoveryCard.js";
 
 /**
- * Stories for DiscoveryCard (#168): the public catalog's recipe
- * card — thumbnail placeholder (stories never load external
- * images), title, and the app's pre-formatted "By · rating ·
- * satiety" subtitle, all wrapped in the card's real permalink.
+ * Stories for DiscoveryCard (#168, redesigned #1205): the public
+ * catalog's photo-forward masonry tile — photo on top at full
+ * width (a placeholder block here; stories never load external
+ * images), the title below it, and no author / nutrition line.
  * On web the card is a true anchor (`href` below); the permalink
- * shape mirrors the app's `/recipe/{id}/{slug}`.
+ * shape mirrors the app's `/recipe/{id}/{slug}`. The decorator's
+ * narrow column mirrors a masonry column's width.
  */
 const meta: Meta<typeof DiscoveryCard> = {
   title: "Widgets/Content/DiscoveryCard",
   component: DiscoveryCard,
   decorators: [
     (Story) => (
-      <View maxWidth={430}>
+      <View maxWidth={320}>
         <Story />
       </View>
     ),
@@ -32,38 +33,30 @@ type Story = StoryObj<typeof DiscoveryCard>;
 export const Default: Story = {
   args: {
     title: "Creamy Tuscan Garlic Chicken",
-    subtitle: "By Maria · ★ 4.5 · Satiety 60",
     href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
   },
 };
 
-export const AnonymousAuthor: Story = {
+export const LongTitle: Story = {
   args: {
-    title: "Classic Stuffed Peppers",
-    subtitle: "By Anonymous · ★ 5 · Satiety 72",
-    href: "/recipe/stuffed-peppers/classic-stuffed-peppers",
+    title: "Slow-Braised Short Ribs with Creamy Parmesan Polenta and Gremolata",
+    href: "/recipe/short-ribs/slow-braised-short-ribs",
   },
 };
 
-export const WithoutSubtitle: Story = {
-  args: {
-    title: "Beef Chili",
-    href: "/recipe/beef-chili/beef-chili",
-  },
-};
-
-// Per-card actions (#791): the overflow-menu button overlays the
-// card's trailing edge; the menu itself is the DS Dropdown, opened
-// by the trigger (its open state is covered by interaction, not
-// the static story).
+// Per-card toggle actions (#1205): individual icon buttons with
+// no border/background overlaid in the photo's bottom-right
+// corner. The host supplies each action's icon name, label (its
+// accessible name), and toggle state as data — the first action
+// below is pressed, the others are not.
 export const WithActions: Story = {
   args: {
     title: "Creamy Tuscan Garlic Chicken",
-    subtitle: "By Maria · ★ 4.5 · Satiety 60",
     href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
     actions: [
-      { id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } },
-      { id: "show-less", label: "Show less like this", onSelect: () => { /* noop */ } },
+      { id: "save", label: "Save this recipe", icon: "favorite", pressed: true, onSelect: () => { /* noop */ } },
+      { id: "hide", label: "Not interested in this recipe", icon: "error", pressed: false, onSelect: () => { /* noop */ } },
+      { id: "show-less", label: "Show less like this", icon: "list", pressed: false, onSelect: () => { /* noop */ } },
     ],
   },
 };
@@ -71,7 +64,6 @@ export const WithActions: Story = {
 export const Loading: Story = {
   args: {
     title: "Creamy Tuscan Garlic Chicken",
-    subtitle: "By Maria · ★ 4.5 · Satiety 60",
     href: "/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken",
     loading: true,
   },
@@ -84,7 +76,6 @@ export const LoadingOverlay: Story = {
       overlay={
         <DiscoveryCard
                   title="Creamy Tuscan Garlic Chicken"
-                  subtitle="By Maria · ★ 4.5 · Satiety 60"
                   href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"
                   loading
                 />
@@ -92,7 +83,6 @@ export const LoadingOverlay: Story = {
     >
       <DiscoveryCard
               title="Creamy Tuscan Garlic Chicken"
-              subtitle="By Maria · ★ 4.5 · Satiety 60"
               href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"
             />
     </SkeletonOverlayFrame>

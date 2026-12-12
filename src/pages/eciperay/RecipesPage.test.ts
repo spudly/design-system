@@ -471,7 +471,7 @@ const masonryDiscoveryItems = [
     title: "Public Salmon",
     subtitle: "By B. Cook · 4 · Satiety 70",
     href: "/recipe/public-salmon/salmon",
-    actions: [{ id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } }],
+    actions: [{ id: "hide", label: "Hide this recipe", icon: "error", pressed: false, onSelect: () => { /* noop */ } }],
   },
   {
     id: "public-soup",
@@ -493,8 +493,8 @@ void test("web discovery renders through masonry: every signed-in discovery item
     "the ranked order the host supplied is the reading order (no re-sort or chunking)",
   );
   assert.ok(
-    html.includes("Actions for Public Salmon"),
-    "per-card actions (#791) render inside the masonry cards",
+    html.includes('aria-label="Hide this recipe"') && html.includes('aria-pressed="false"'),
+    "per-card toggle actions (#791, #1205) render inside the masonry cards",
   );
   assert.ok(html.includes("Creamy Tuscan Garlic Chicken"), "the own section still renders as list rows");
   assert.ok(

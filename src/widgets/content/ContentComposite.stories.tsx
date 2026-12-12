@@ -51,16 +51,14 @@ function BrowsePageStory() {
       <SectionHeading icon="list">Fresh this week</SectionHeading>
       <DiscoveryCard
         title="Creamy Tuscan Garlic Chicken"
-        subtitle="By Maria · ★ 4.5 · Satiety 60"
         href="/recipe/tuscan-chicken/creamy-tuscan-garlic-chicken"
         actions={[
-          { id: "hide", label: "Hide this recipe", onSelect: noop },
-          { id: "show-less", label: "Show less like this", onSelect: noop },
+          { id: "hide", label: "Hide this recipe", icon: "error", pressed: false, onSelect: noop },
+          { id: "show-less", label: "Show less like this", icon: "list", pressed: false, onSelect: noop },
         ]}
       />
       <DiscoveryCard
         title="Classic Stuffed Peppers"
-        subtitle="By Anonymous · ★ 5 · Satiety 72"
         href="/recipe/stuffed-peppers/classic-stuffed-peppers"
       />
       <DiscoveryCard title="Beef Chili" href="/recipe/beef-chili/beef-chili" />

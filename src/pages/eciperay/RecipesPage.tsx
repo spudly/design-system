@@ -300,10 +300,13 @@ export type RecipesPageDiscoveryItem = {
    * the host. The card renders as a real anchor to this URL on
    * web — see the header's navigation note. */
   href: string;
-  /** Per-card actions (#791): the host's per-recipe menu entries
-   * (e.g. its hide / show-less actions) as plain data — labels
-   * and callbacks are the host's; the card renders them in its
-   * DS-owned overflow menu. Absent or empty renders no menu. */
+  /** Per-card toggle actions (#791, #1205): the host's
+   * per-recipe toggle entries (e.g. its save / hide / show-less
+   * actions) as plain data — labels, icon names, toggle states,
+   * and callbacks are the host's; the tile renders them as its
+   * DS-owned overlay toggle buttons. Absent or empty renders no
+   * buttons. The `subtitle` field above is host data the tile no
+   * longer renders (#1205: the tile's only text is its title). */
   actions?: DiscoveryCardAction[];
 };
 
@@ -1218,7 +1221,6 @@ export function RecipesPage(props: RecipesPageProps) {
   const discoveryCard = (item: RecipesPageDiscoveryItem) => (
     <DiscoveryCard
       title={item.title}
-      {...(item.subtitle ? { subtitle: item.subtitle } : {})}
       imageUrl={item.imageUrl}
       href={item.href}
       {...(item.actions ? { actions: item.actions } : {})}
@@ -1401,7 +1403,6 @@ export function RecipesPage(props: RecipesPageProps) {
             renderItem={({ item }) => (
               <DiscoveryCard
                 title={item.title}
-                {...(item.subtitle ? { subtitle: item.subtitle } : {})}
                 imageUrl={item.imageUrl}
                 href={item.href}
                 {...(item.actions ? { actions: item.actions } : {})}
@@ -1559,14 +1560,13 @@ function LoadingDiscoveryRows({ variant = "standalone" }: { variant?: "section" 
       {LOADING_ROW_KEYS.map((key) =>
         variant === "section" ? (
           <Col key={key}>
-            <DiscoveryCard title="Recipe" subtitle="Recipe details" href="/loading" loading />
+            <DiscoveryCard title="Recipe" href="/loading" loading />
             <Spacer y="m" />
           </Col>
         ) : (
           <DiscoveryCard
             key={key}
             title="Recipe"
-            subtitle="Recipe details"
             href="/loading"
             loading
           />

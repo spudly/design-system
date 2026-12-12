@@ -330,8 +330,8 @@ export const DiscoveryWithActions: Story = {
       discoveryRecipes={discoveryItems.map((item) => ({
         ...item,
         actions: [
-          { id: "hide", label: "Hide this recipe", onSelect: () => { /* noop */ } },
-          { id: "show-less", label: "Show less like this", onSelect: () => { /* noop */ } },
+          { id: "hide", label: "Hide this recipe", icon: "error", pressed: false, onSelect: () => { /* noop */ } },
+          { id: "show-less", label: "Show less like this", icon: "list", pressed: false, onSelect: () => { /* noop */ } },
         ],
       }))}
     />
