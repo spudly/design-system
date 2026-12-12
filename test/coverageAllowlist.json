@@ -262,7 +262,5 @@
   "src/widgets/linkOverlay.tsx",
   "src/widgets/overlays/stepDots.tsx"
  ],
- "missingNativeTest": [
-  "src/widgets/form/nativePicker.ts"
- ]
+ "missingNativeTest": []
 }
