@@ -89,11 +89,6 @@ export {
   type AppShellPageTabBarTabType,
 } from "./eciperay/AppShellPage.js";
 export {
-  VerseSearchPage,
-  type VerseSearchPageItem,
-  type VerseSearchPageProps,
-} from "./memorize/VerseSearchPage.js";
-export {
   RecipeFormPage,
   type RecipeFormPageProps,
   type RecipeFormPageField,
