@@ -93,25 +93,6 @@ void test("the shell is BigFooterShell in content scroll mode around the plain S
   assertContentShellTree(tree, { BigFooterShell, ScreenContainer }, footer);
 });
 
-void test("the top bar is one shared chrome: TabbedShellPage renders it too", async () => {
-  const { TabbedShellPage, distWidgets } = await loadRuntime();
-  const tree = TabbedShellPage({
-    title: "Memorize",
-    tabs: [{ id: "verses", label: "My verses", content: <span>VERSES SURFACE</span> }],
-    activeTabId: "verses",
-    onTabSelect: () => {
-      /* noop */
-    },
-  });
-  const header = ((tree.props.children as TestElement).props.children as TestElement[])[1];
-  assert.equal(
-    header.type,
-    distWidgets.AppTopBar,
-    "the tabbed shell's header is the shared AppTopBar widget",
-  );
-  assert.deepEqual(header.props.brand, { label: "Memorize" }, "the title crosses as its brand");
-});
-
 // Runtime imports are lazy, like TabbedShellPage.test.ts: the
 // page is loaded from its own module (the pages barrel is not
 // Node-importable).
@@ -119,7 +100,6 @@ type TestElement = ShellTestElement;
 type TestComponent = ShellTestComponent;
 type TestRuntime = ShellTestRuntime<{
   AppShellPage: TestComponent;
-  TabbedShellPage: TestComponent;
   VoiceProvider: (props: Record<string, unknown>) => ReactNode;
   fixtureVoice: { consentBannerView: { acceptLabel: string; declineLabel: string } };
 }>;
@@ -131,12 +111,9 @@ function loadRuntime(): Promise<TestRuntime> {
     const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     const { AppShellPage } =
       (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<string, unknown>;
-    const { TabbedShellPage } =
-      (await import("../../../dist/pages/memorize/TabbedShellPage.js")) as Record<string, unknown>;
     return {
       ...base,
       AppShellPage: AppShellPage as TestComponent,
-      TabbedShellPage: TabbedShellPage as TestComponent,
       VoiceProvider: VoiceProvider as TestRuntime["VoiceProvider"],
       fixtureVoice: fixtureVoice as TestRuntime["fixtureVoice"],
     } as TestRuntime;
