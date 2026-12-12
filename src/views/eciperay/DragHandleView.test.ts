@@ -7,6 +7,7 @@
  * element tree inspected (the DetailRow pattern), because
  * the grip's icon module does not load under the SSR harness.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

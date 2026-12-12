@@ -17,7 +17,11 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
+import {
+  expandLocalComponents,
+  findAllByType,
+  findBehaviorElements,
+} from "../../../test/elementTree.js";
 import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
@@ -84,8 +88,11 @@ void test("AdminUsersList is exported from the built module", async () => {
 void test("loading renders exactly three skeleton cards and no rows or empty states", async () => {
   const runtime = await loadRuntime();
   const List = runtime.AdminUsersList as ListComponent;
-  const tree = List(
-    listProps(runtime, { loading: true, users: [], filteredUsers: [], pageUsers: [] }),
+  // The skeleton rows live inside the module-local AdminUsersLoading
+  // subcomponent, which a direct call leaves unrendered — expand it.
+  const tree = expandLocalComponents(
+    List(listProps(runtime, { loading: true, users: [], filteredUsers: [], pageUsers: [] })),
+    new Set(Object.values(runtime)),
   );
   assert.equal(findAllByType(tree, runtime.Card).length, 3, "three skeleton row cards");
   assert.equal(findAllByType(tree, runtime.BoxSkeleton).length, 9, "three bones per skeleton row");
@@ -169,7 +176,9 @@ void test("pagination: status from the copy template, bounds disable, presses re
   const onPageChange = (pageIndex: number) => {
     visited.push(pageIndex);
   };
-  const first = List(listProps(runtime, { currentPage: 0, pageCount: 3, onPageChange }));
+  const expand = (tree: unknown) =>
+    expandLocalComponents(tree, new Set(Object.values(runtime)));
+  const first = expand(List(listProps(runtime, { currentPage: 0, pageCount: 3, onPageChange })));
   const firstButtons = findAllByType(first, runtime.Button);
   assert.deepEqual(
     firstButtons.map((button) => [button.props.accessibilityLabel, button.props.disabled]),
@@ -186,7 +195,7 @@ void test("pagination: status from the copy template, bounds disable, presses re
   (firstButtons[1].props.onPress as () => void)();
   assert.deepEqual(visited, [1], "Next reports the following page index");
 
-  const last = List(listProps(runtime, { currentPage: 2, pageCount: 3, onPageChange }));
+  const last = expand(List(listProps(runtime, { currentPage: 2, pageCount: 3, onPageChange })));
   const lastButtons = findAllByType(last, runtime.Button);
   assert.deepEqual(
     lastButtons.map((button) => button.props.disabled),
@@ -196,7 +205,7 @@ void test("pagination: status from the copy template, bounds disable, presses re
   (lastButtons[0].props.onPress as () => void)();
   assert.deepEqual(visited, [1, 1], "Previous reports the preceding page index");
 
-  const single = List(listProps(runtime, { currentPage: 0, pageCount: 1 }));
+  const single = expand(List(listProps(runtime, { currentPage: 0, pageCount: 1 })));
   assert.equal(
     findAllByType(single, runtime.Button).length,
     0,

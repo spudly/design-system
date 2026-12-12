@@ -6,6 +6,7 @@
  * the last. The component is called directly and the two
  * elements in its fragment are inspected.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

@@ -31,6 +31,43 @@ export function findAllByType(
   return out;
 }
 
+/**
+ * Expand a directly-called component's tree through its LOCAL
+ * subcomponents: an element whose type is a plain function outside
+ * the caller's known (built-surface) types is a module-local helper
+ * (for example AdminUsersRow's role toggle), which a direct call
+ * leaves unrendered, hiding its children from the collectors above.
+ * Calling the local function with its props yields its tree; known
+ * types stay elements. Only plain, hook-free local components can
+ * be expanded this way — the split-out helpers' exact shape.
+ */
+export function expandLocalComponents(
+  node: unknown,
+  knownTypes: ReadonlySet<unknown>,
+): unknown {
+  if (node === null || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    return node.map((child) => expandLocalComponents(child, knownTypes));
+  }
+  const element = node as TypedTestElement;
+  if ("type" in element && "props" in element) {
+    if (typeof element.type === "function" && !knownTypes.has(element.type)) {
+      const rendered = (element.type as (props: Record<string, unknown>) => unknown)(
+        element.props,
+      );
+      return expandLocalComponents(rendered, knownTypes);
+    }
+    return {
+      ...element,
+      props: {
+        ...element.props,
+        children: expandLocalComponents(element.props.children, knownTypes),
+      },
+    };
+  }
+  return node;
+}
+
 export type BehaviorElement = { type: unknown; props: Record<string, unknown> };
 
 /** Collect every element in a tree, in document order (#979 tranche 4). */

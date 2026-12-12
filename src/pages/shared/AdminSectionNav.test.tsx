@@ -6,6 +6,7 @@
  * sections" accessible name. The component is called directly
  * and the Tabs element it returns is inspected.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

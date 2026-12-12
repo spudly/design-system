@@ -12,6 +12,7 @@
  * inputs by test/mealPlanDateFields.test.tsx; these are the
  * rendered-output pins for this module's own branches.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

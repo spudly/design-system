@@ -11,6 +11,7 @@
  * wiring) is pinned by test/mealPages.test.ts; these are the
  * rendered-output pins.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 

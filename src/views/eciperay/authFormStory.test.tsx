@@ -76,21 +76,29 @@ void describe("useAuthFormDemo probe", () => {
   });
 });
 
+// SSR splits the readout's text at the interpolation boundary
+// ("Submissions: <!-- -->0"), so assertions run on the markup with
+// React's text-separator comments removed.
+const plainText = (html: string): string => html.replaceAll("<!-- -->", "");
+
 void describe("auth story readout and stack SSR", () => {
+
   void test("SubmissionsReadout renders the count in its sentence", async () => {
     const { SubmissionsReadout } = await loadHelpers();
-    const zero = await renderToHtml(<SubmissionsReadout submissions={0} />);
+    const zero = plainText(await renderToHtml(<SubmissionsReadout submissions={0} />));
     assert.ok(zero.includes("Submissions: 0"), "a fresh story reads zero submissions");
-    const seven = await renderToHtml(<SubmissionsReadout submissions={7} />);
+    const seven = plainText(await renderToHtml(<SubmissionsReadout submissions={7} />));
     assert.ok(seven.includes("Submissions: 7"), "the readout tracks the count it is given");
   });
 
   void test("AuthFormStoryStack renders the form above its readout", async () => {
     const { AuthFormStoryStack } = await loadHelpers();
-    const html = await renderToHtml(
-      <AuthFormStoryStack submissions={2}>
-        <span>THE FORM ITSELF</span>
-      </AuthFormStoryStack>,
+    const html = plainText(
+      await renderToHtml(
+        <AuthFormStoryStack submissions={2}>
+          <span>THE FORM ITSELF</span>
+        </AuthFormStoryStack>,
+      ),
     );
     assert.ok(html.includes("THE FORM ITSELF"), "the story's form renders inside the stack");
     assert.ok(html.includes("Submissions: 2"), "the readout renders under the form");

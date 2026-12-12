@@ -8,6 +8,7 @@
  * called directly and the Tamagui elements they return are
  * inspected.
  */
+import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

@@ -18,7 +18,11 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
+import {
+  expandLocalComponents,
+  findAllByType,
+  findBehaviorElements,
+} from "../../../test/elementTree.js";
 import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
@@ -69,6 +73,13 @@ function rowProps(
   };
 }
 
+// The toggles live inside the module-local AdminUsersRoleToggle
+// subcomponent, which a direct call leaves unrendered — expand it so
+// the Switch/Spinner collectors can see into it.
+function expand(tree: unknown, runtime: Record<string, unknown>): unknown {
+  return expandLocalComponents(tree, new Set(Object.values(runtime)));
+}
+
 void test("AdminUsersRow is exported from the built module", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.AdminUsersRow, "function");
@@ -115,12 +126,15 @@ void test("the toggles are controlled by the user's flags and report changes thr
   const runtime = await loadRuntime();
   const Row = runtime.AdminUsersRow as RowComponent;
   const calls: [RowUser, string, boolean][] = [];
-  const tree = Row(
-    rowProps(runtime, melody, {
-      onToggle: (user: RowUser, role: string, next: boolean) => {
-        calls.push([user, role, next]);
-      },
-    }),
+  const tree = expand(
+    Row(
+      rowProps(runtime, melody, {
+        onToggle: (user: RowUser, role: string, next: boolean) => {
+          calls.push([user, role, next]);
+        },
+      }),
+    ),
+    runtime,
   );
   const switches = findAllByType(tree, runtime.Switch);
   assert.equal(switches.length, 2, "one toggle per role");
@@ -144,10 +158,13 @@ void test("the toggles are controlled by the user's flags and report changes thr
 void test("only the pending toggle disables and spins; the own-account Admin toggle locks with its hint", async () => {
   const runtime = await loadRuntime();
   const Row = runtime.AdminUsersRow as RowComponent;
-  const pendingTree = Row(
-    rowProps(runtime, melody, {
-      isTogglePending: (user: RowUser, role: string) => role === "qa",
-    }),
+  const pendingTree = expand(
+    Row(
+      rowProps(runtime, melody, {
+        isTogglePending: (user: RowUser, role: string) => role === "qa",
+      }),
+    ),
+    runtime,
   );
   const pendingSwitches = findAllByType(pendingTree, runtime.Switch);
   assert.deepEqual(
@@ -161,7 +178,7 @@ void test("only the pending toggle disables and spins; the own-account Admin tog
     "exactly one Saving spinner renders, beside the pending toggle",
   );
 
-  const ownTree = Row(rowProps(runtime, { ...melody, isCurrentUser: true }));
+  const ownTree = expand(Row(rowProps(runtime, { ...melody, isCurrentUser: true })), runtime);
   const ownSwitches = findAllByType(ownTree, runtime.Switch);
   assert.deepEqual(
     ownSwitches.map((toggle) => toggle.props.disabled),
@@ -213,11 +230,14 @@ void test("the delete action renders only with a handler and canDelete not false
 void test("a pending deletion disables the delete action and spins beside it", async () => {
   const runtime = await loadRuntime();
   const Row = runtime.AdminUsersRow as RowComponent;
-  const tree = Row(
-    rowProps(runtime, melody, {
-      isDeletePending: () => true,
-      onDeleteRequest: () => {},
-    }),
+  const tree = expand(
+    Row(
+      rowProps(runtime, melody, {
+        isDeletePending: () => true,
+        onDeleteRequest: () => {},
+      }),
+    ),
+    runtime,
   );
   const button = findAllByType(tree, runtime.Button)[0];
   assert.ok(button);

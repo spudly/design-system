@@ -11,6 +11,8 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readCode } from "../../../test/sourceRead.js";
+
 type Feature = {
   title: string;
   description: string;
@@ -41,21 +43,38 @@ void test("part 2 is Cook mode then Connect your assistant, with distinct destin
 });
 
 void test("both part-2 features carry the photo, the two-paragraph pitch, and alt text", () => {
-  const photos = new Set<string>();
+  const altTexts = new Set<string>();
   for (const feature of unifiedLandingFeaturesB) {
     assert.ok(feature.description.length > 50, `${feature.title} description is a full pitch`);
     assert.ok((feature.detail ?? "").length > 50, `${feature.title} detail paragraph is present`);
     const { imageUrl } = feature;
     assert.equal(typeof imageUrl, "string");
     assert.ok(imageUrl, `${feature.title} photo URL is present`);
-    photos.add(imageUrl);
     assert.ok(
       (feature.imageAlt ?? "").length > 0,
       `${feature.title} photo is named by its alt text`,
     );
+    altTexts.add(feature.imageAlt ?? "");
     assert.equal(feature.comparison, undefined, `${feature.title} renders no comparison switch`);
   }
-  assert.equal(photos.size, 2, "the two showcases use different photographs");
+  // Photo distinctness cannot be read off the built values: the test
+  // harness redirects every .jpg import to the same story-image stub,
+  // so both imageUrls arrive identical here. Distinctness is pinned
+  // where it is observable — the fixture source wires a different
+  // story image to each feature (asserted below) — and the two
+  // features' alt texts, which do survive the build, differ.
+  assert.equal(altTexts.size, 2, "the two showcases describe different photographs");
+  const source = readCode("src/pages/shared/unifiedLandingFeaturesBFixture.ts");
+  assert.match(
+    source,
+    /imageUrl: storyImageLandingCookMode/,
+    "Cook mode carries the cook-mode photograph",
+  );
+  assert.match(
+    source,
+    /imageUrl: storyImageLandingMcp/,
+    "Connect your assistant carries the MCP photograph",
+  );
 });
 
 void test("the MCP examples are spoken assistant prompts; the Cook mode examples are step prompts", () => {
