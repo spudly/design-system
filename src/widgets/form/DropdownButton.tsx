@@ -160,36 +160,53 @@ function DropdownButtonImpl(
   content.push(<CollapsibleIcon key="chevron" isOpen={open} size={glyphSize} color={chevronInk} />);
 
   // The render branches on the icon's presence instead of
-  // spreading it conditionally: Button's props are a
-  // discriminated union over its icon shapes, and a conditional
-  // icon spread collapses to an optional icon that no union
-  // member accepts under exactOptionalPropertyTypes once the
-  // icon-name set grew (#1205's bookmark / thumbsDown / trash
-  // additions crossed the threshold). Each branch below is
-  // statically one union member — icon + label, or label only.
-  const triggerProps = {
-    ref,
-    onFocus,
-    onBlur,
-    onPressIn,
-    onMouseEnter,
-    variant,
-    ...(ghost ? { ghost: true } : null),
-    size,
-    disabled,
-    ...(accessibilityLabel === undefined ? null : { accessibilityLabel }),
-    accessibilityState: { expanded: open },
-    "aria-haspopup": "dialog" as const,
-    gap: tokens.spacing[2],
-    ...(triggerRadii ?? null),
-    onPress: handlePress,
-  };
+  // spreading it conditionally: a conditional icon spread
+  // collapses to an optional icon that no member of Button's
+  // discriminated union accepts under exactOptionalPropertyTypes
+  // once the icon-name set grows (#1205's additions crossed that
+  // threshold). Each branch is statically one union member —
+  // icon + label, or label only.
   return icon ? (
-    <Button {...triggerProps} icon={icon}>
+    <Button
+      ref={ref}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onPressIn={onPressIn}
+      onMouseEnter={onMouseEnter}
+      variant={variant}
+      {...(ghost ? { ghost: true } : null)}
+      size={size}
+      disabled={disabled}
+      icon={icon}
+      {...(accessibilityLabel === undefined ? null : { accessibilityLabel })}
+      accessibilityState={{ expanded: open }}
+      aria-haspopup="dialog"
+      gap={tokens.spacing[2]}
+      {...(triggerRadii ?? {})}
+      onPress={handlePress}
+    >
       {content}
     </Button>
   ) : (
-    <Button {...triggerProps}>{content}</Button>
+    <Button
+      ref={ref}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onPressIn={onPressIn}
+      onMouseEnter={onMouseEnter}
+      variant={variant}
+      {...(ghost ? { ghost: true } : null)}
+      size={size}
+      disabled={disabled}
+      {...(accessibilityLabel === undefined ? null : { accessibilityLabel })}
+      accessibilityState={{ expanded: open }}
+      aria-haspopup="dialog"
+      gap={tokens.spacing[2]}
+      {...(triggerRadii ?? {})}
+      onPress={handlePress}
+    >
+      {content}
+    </Button>
   );
 }
 
