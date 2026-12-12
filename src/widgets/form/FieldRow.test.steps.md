@@ -1,7 +1,7 @@
 ---
 component: FieldRow
 run_when:
-  - "src/widgets/form/FieldRow.tsx, its stories, src/widgets/form/SearchField.tsx (the grow prop), the pages that compose FieldRow (VerseSearchPage), or a changeset naming FieldRow."
+  - "src/widgets/form/FieldRow.tsx, its stories, src/widgets/form/SearchField.tsx (the grow prop), the pages that compose FieldRow, or a changeset naming FieldRow."
   - "any of these components, their stories, or a changeset naming them. Run only the numbered case for the component(s) that changed. (namely: StepList, MarkableRow, SuggestionPanel, TagList, StatusMessage, FieldRow)"
 ---
 
@@ -22,14 +22,14 @@ here a search field with its submit button.
 1. The search field fills the row's remaining width, the Search
    button keeps its natural width, and the action stretches to
    the field's height so field and button line up as one bar
-   (VerseSearchPage's search row is the live case); SmallAction
+   SmallAction
    shows the same with a small action (the catalog bar's
    Filters button), which stretches to the search field's
    height instead of sitting shorter.
 
 **Run when:** `src/widgets/form/FieldRow.tsx`, its stories,
 `src/widgets/form/SearchField.tsx` (the `grow` prop), the pages
-that compose FieldRow (VerseSearchPage), or a changeset
+that compose FieldRow, or a changeset
 naming FieldRow.
 
 ## Content rows (StepList, MarkableRow, SuggestionPanel, TagList, StatusMessage, FieldRow)
