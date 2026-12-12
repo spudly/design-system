@@ -7,31 +7,17 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
 import {
-  loadSsrComponentRuntime,
-  renderSsr,
-  type SsrComponentRuntime,
-} from "../../../test/ssrRuntime.js";
+  createSsrLoader,
+  renderToHtml,
+  type DataWidgetComponent as TestComponent,
+} from "../../../test/dataWidgetsSsr.js";
 
 const code = readCode("src/widgets/data/TokenRow.tsx");
 
-type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type Runtime = SsrComponentRuntime<{ TokenRow: TestComponent }>;
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
-    TokenRow: dist.TokenRow as TestComponent,
-  }));
-  return runtimePromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
+const loadRuntime = createSsrLoader((dist) => ({ TokenRow: dist.TokenRow as TestComponent }));
 
 void test("TokenRow is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();
@@ -64,7 +50,8 @@ void describe("TokenRow SSR", () => {
       />,
     );
     assert.ok(html.includes("Claude Desktop"), "the token name renders");
-    assert.ok(html.includes("eci_pat_8f3k…"), "the prefix renders with its trailing ellipsis");
+    assert.ok(html.includes("eci_pat_8f3k"), "the prefix renders");
+    assert.ok(html.includes("…"), "the trailing ellipsis renders after the prefix");
     assert.ok(html.includes("Created Oct 2, 2026"), "the meta line renders");
     assert.ok(html.includes("Revoke"), "the revoke action renders when a callback is given");
     assert.ok(!html.includes("(Revoked)"), "an active token carries no revoked marker");

@@ -8,34 +8,21 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
-import { renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  createDistModuleLoader,
+  renderToHtml,
+  type DataWidgetComponent as TestComponent,
+} from "../../../test/dataWidgetsSsr.js";
 
 const code = readCode("src/widgets/data/RowTextContent.tsx");
 
-type TestComponent = (props: Record<string, unknown>) => ReactNode;
 type Module = { RowTextContent: TestComponent; RowSubtitleText: TestComponent };
-let modulePromise: Promise<Module> | undefined;
-function loadModule(): Promise<Module> {
-  modulePromise ??= (async () => {
-    const mod = (await import("../../../dist/widgets/data/RowTextContent.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      RowTextContent: mod.RowTextContent as TestComponent,
-      RowSubtitleText: mod.RowSubtitleText as TestComponent,
-    };
-  })();
-  return modulePromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
+const loadModule = createDistModuleLoader<Module>("widgets/data/RowTextContent", (mod) => ({
+  RowTextContent: mod.RowTextContent as TestComponent,
+  RowSubtitleText: mod.RowSubtitleText as TestComponent,
+}));
 
 void test("RowTextContent and RowSubtitleText are not exported from the built widgets barrel", async () => {
   const dist = await loadInternalDist();

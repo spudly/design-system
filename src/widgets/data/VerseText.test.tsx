@@ -7,31 +7,17 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
 import {
-  loadSsrComponentRuntime,
-  renderSsr,
-  type SsrComponentRuntime,
-} from "../../../test/ssrRuntime.js";
+  createSsrLoader,
+  renderToHtml,
+  type DataWidgetComponent as TestComponent,
+} from "../../../test/dataWidgetsSsr.js";
 
 const code = readCode("src/widgets/data/VerseText.tsx");
 
-type TestComponent = (props: Record<string, unknown>) => ReactNode;
-type Runtime = SsrComponentRuntime<{ VerseText: TestComponent }>;
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadSsrComponentRuntime((dist) => ({
-    VerseText: dist.VerseText as TestComponent,
-  }));
-  return runtimePromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
+const loadRuntime = createSsrLoader((dist) => ({ VerseText: dist.VerseText as TestComponent }));
 
 void test("VerseText is exported from the built internal widgets barrel", async () => {
   const dist = await loadInternalDist();

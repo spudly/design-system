@@ -9,30 +9,20 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import "../../../test/registerSvgStub.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
-import { renderSsr } from "../../../test/ssrRuntime.js";
+import {
+  createDistModuleLoader,
+  renderToHtml,
+  type DataWidgetComponent as TestComponent,
+} from "../../../test/dataWidgetsSsr.js";
 
 const code = readCode("src/widgets/data/MediaRowTextContent.tsx");
 
-type TestComponent = (props: Record<string, unknown>) => ReactNode;
-let componentPromise: Promise<TestComponent> | undefined;
-function loadComponent(): Promise<TestComponent> {
-  componentPromise ??= (async () => {
-    const mod = (await import("../../../dist/widgets/data/MediaRowTextContent.js")) as Record<
-      string,
-      unknown
-    >;
-    return mod.MediaRowTextContent as TestComponent;
-  })();
-  return componentPromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
+const loadComponent = createDistModuleLoader<TestComponent>(
+  "widgets/data/MediaRowTextContent",
+  (mod) => mod.MediaRowTextContent as TestComponent,
+);
 
 void test("MediaRowTextContent is not exported from the built widgets barrel", async () => {
   const dist = await loadInternalDist();
