@@ -54,8 +54,16 @@ void test("lineHeight pins the exact unitless multipliers, tight to relaxed", ()
     normal: 1.5,
     relaxed: 1.75,
   });
-  assert.ok(typography.lineHeight.tight < typography.lineHeight.normal);
-  assert.ok(typography.lineHeight.normal < typography.lineHeight.relaxed);
+  const ordered = [
+    typography.lineHeight.tight,
+    typography.lineHeight.normal,
+    typography.lineHeight.relaxed,
+  ];
+  for (let i = 1; i < ordered.length; i += 1) {
+    const prev = ordered[i - 1];
+    const curr = ordered[i];
+    assert.ok(prev !== undefined && curr !== undefined && curr > prev);
+  }
 });
 
 void test("the sans stack leads with Raleway and the display stack mirrors it", () => {

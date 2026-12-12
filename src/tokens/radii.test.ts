@@ -18,11 +18,12 @@ void test("radii pins the exact scale", () => {
 });
 
 void test("component steps strictly increase from zero to full", () => {
-  assert.ok(radii.zero < radii.sm);
-  assert.ok(radii.sm < radii.md);
-  assert.ok(radii.md < radii.lg);
-  assert.ok(radii.lg < radii.xl);
-  assert.ok(radii.xl < radii.full);
+  const ordered = [radii.zero, radii.sm, radii.md, radii.lg, radii.xl, radii.full];
+  for (let i = 1; i < ordered.length; i += 1) {
+    const prev = ordered[i - 1];
+    const curr = ordered[i];
+    assert.ok(prev !== undefined && curr !== undefined && curr > prev);
+  }
 });
 
 void test("image steps reuse the component steps imagery shares with chrome", () => {
