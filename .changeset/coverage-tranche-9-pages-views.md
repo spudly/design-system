@@ -1,0 +1,5 @@
+---
+"@spudly/ui": patch
+---
+
+Internal test tooling with no user-visible effect: tranche 9 of the coverage-ratchet backfill (#1032) — every remaining pages and views module on the unit-test allowlist now has a colocated unit test: 48 per-module test files covering the AdminUsers page cluster (copy/template logic, toggle and delete hooks, list, row, and delete-confirmation), the Edit/Import/Meal/MealPlan/ShoppingList pages, the MealsHub plans section, the UnifiedLandingPage sections (guest and signed-in leads, features, recipe rail, showcase, comparison, examples carousel), the shared page helpers and unified-landing fixtures, and the remaining eciperay and shared views (auth form submit, comment item, drag handle, labeled list section, recipe instruction/preview/tip rows, section muted text, feedback bubble, story frame, story hosts, and the field-a11y and IME-composition hooks), pinning their rendered behavior, callback wiring, hook contracts, and fixture shapes — and their 48 entries are removed from missingUnitTest in test/coverageAllowlist.json, leaving 2 unit-test gaps, 84 story gaps, and 0 native-test gaps on the allowlist.
