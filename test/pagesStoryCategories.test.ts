@@ -63,7 +63,6 @@ const categorized = [
   ["TagsPage.stories.js", "Pages/Eciperay/TagsPage"],
   ["FeedbackPage.stories.js", "Pages/Eciperay/FeedbackPage"],
   ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
-  ["VerseSearchPage.stories.js", "Pages/Memorize/VerseSearchPage"],
 ];
 
 const demoCollections = [
