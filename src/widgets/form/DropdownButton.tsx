@@ -159,27 +159,37 @@ function DropdownButtonImpl(
   }
   content.push(<CollapsibleIcon key="chevron" isOpen={open} size={glyphSize} color={chevronInk} />);
 
-  return (
-    <Button
-      ref={ref}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onPressIn={onPressIn}
-      onMouseEnter={onMouseEnter}
-      variant={variant}
-      {...(ghost ? { ghost: true } : null)}
-      size={size}
-      disabled={disabled}
-      {...(icon ? { icon } : null)}
-      {...(accessibilityLabel === undefined ? null : { accessibilityLabel })}
-      accessibilityState={{ expanded: open }}
-      aria-haspopup="dialog"
-      gap={tokens.spacing[2]}
-      {...(triggerRadii ?? {})}
-      onPress={handlePress}
-    >
+  // The render branches on the icon's presence instead of
+  // spreading it conditionally: Button's props are a
+  // discriminated union over its icon shapes, and a conditional
+  // icon spread collapses to an optional icon that no union
+  // member accepts under exactOptionalPropertyTypes once the
+  // icon-name set grew (#1205's bookmark / thumbsDown / trash
+  // additions crossed the threshold). Each branch below is
+  // statically one union member — icon + label, or label only.
+  const triggerProps = {
+    ref,
+    onFocus,
+    onBlur,
+    onPressIn,
+    onMouseEnter,
+    variant,
+    ...(ghost ? { ghost: true } : null),
+    size,
+    disabled,
+    ...(accessibilityLabel === undefined ? null : { accessibilityLabel }),
+    accessibilityState: { expanded: open },
+    "aria-haspopup": "dialog" as const,
+    gap: tokens.spacing[2],
+    ...(triggerRadii ?? {}),
+    onPress: handlePress,
+  };
+  return icon ? (
+    <Button {...triggerProps} icon={icon}>
       {content}
     </Button>
+  ) : (
+    <Button {...triggerProps}>{content}</Button>
   );
 }
 
