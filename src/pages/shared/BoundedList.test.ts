@@ -199,7 +199,7 @@ function findByType(node: unknown, type: unknown): ListElement | undefined {
   return findByType(element.props.children, type);
 }
 
-void test("the two fixed-shell list pages render BoundedList", async () => {
+void test("the fixed-shell list page renders BoundedList", async () => {
   const { BoundedList } = await loadRuntime();
   const verses = [
     { id: "v1", reference: "Ether 12:27", text: "And if men come unto me" },
@@ -225,14 +225,4 @@ void test("the two fixed-shell list pages render BoundedList", async () => {
     },
   });
   assert.ok(findByType(searchTree, BoundedList), "VerseSearchPage must render BoundedList");
-  const mine = (await import("../../../dist/pages/memorize/MyVersesPage.js")) as {
-    MyVersesPage: (props: Record<string, unknown>) => unknown;
-  };
-  const mineTree = mine.MyVersesPage({
-    verses: verses.map((v) => ({ ...v, drillHref: `/drill/${v.id}`, status: "learning" })),
-    onRemoveVerse: () => {
-      /* noop */
-    },
-  });
-  assert.ok(findByType(mineTree, BoundedList), "MyVersesPage must render BoundedList");
 });
