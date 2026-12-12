@@ -64,7 +64,7 @@ void describe("LabeledListSection SSR", () => {
     const bare = await renderToHtml(<LabeledListSection {...baseProps} isEmpty />);
     assert.ok(!bare.includes("+ Add"), "no add action without onAdd");
     const withAdd = await renderToHtml(
-      <LabeledListSection {...baseProps} isEmpty onAdd={() => undefined} />,
+      <LabeledListSection {...baseProps} isEmpty onAdd={() => {}} />,
     );
     assert.ok(withAdd.includes("+ Add"), "the add action renders beside the label with its intent");
     assert.ok(withAdd.includes("Add ingredient"), "the add action carries its accessible name");
@@ -77,18 +77,21 @@ void describe("LabeledListSection SSR", () => {
         {...baseProps}
         isEmpty
         secondaryAddLabel="+ Add heading"
-        onSecondaryAdd={() => undefined}
+        onSecondaryAdd={() => {}}
       />,
     );
-    assert.ok(secondaryOnly.includes("+ Add heading"), "the secondary add can stand alone in the row");
+    assert.ok(
+      secondaryOnly.includes("+ Add heading"),
+      "the secondary add can stand alone in the row",
+    );
     assert.ok(!secondaryOnly.includes("+ Add<"), "the primary add stays absent without its intent");
     const both = await renderToHtml(
       <LabeledListSection
         {...baseProps}
         isEmpty
-        onAdd={() => undefined}
+        onAdd={() => {}}
         secondaryAddLabel="+ Add heading"
-        onSecondaryAdd={() => undefined}
+        onSecondaryAdd={() => {}}
       />,
     );
     assert.ok(
@@ -96,7 +99,7 @@ void describe("LabeledListSection SSR", () => {
       "the primary add precedes the secondary in the label row",
     );
     const unlabeled = await renderToHtml(
-      <LabeledListSection {...baseProps} isEmpty onSecondaryAdd={() => undefined} />,
+      <LabeledListSection {...baseProps} isEmpty onSecondaryAdd={() => {}} />,
     );
     assert.ok(!unlabeled.includes("Add heading"), "an intent without its label renders no action");
   });

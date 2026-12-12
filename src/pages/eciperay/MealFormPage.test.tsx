@@ -14,42 +14,25 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import {
-  buttonAttrs,
-  loadExtendedVoiceRuntime,
-  renderSsr,
-  renderedHeadings,
-  type VoiceComponentRuntime,
-} from "../../../test/ssrRuntime.js";
+  createFormPageLoader,
+  formPageNoop as noop,
+  renderFormPageToHtml as renderToHtml,
+} from "../../../test/mealFormPagesShared.js";
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { buttonAttrs, renderedHeadings } from "../../../test/ssrRuntime.js";
 
 const code = readCode("src/pages/eciperay/MealFormPage.tsx");
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = VoiceComponentRuntime<{ MealFormPage: TestComponent }>;
-
-const loadRuntime = (() => {
-  let runtimePromise: Promise<Runtime> | undefined;
-  return () => {
-    runtimePromise ??= loadExtendedVoiceRuntime(async () => {
-      const pageModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<
-        string,
-        unknown
-      >;
-      return { MealFormPage: pageModule.MealFormPage as TestComponent };
-    });
-    return runtimePromise;
-  };
-})();
-
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true, stripStyle: true, unescapeApostrophes: true });
-}
-
-const noop = () => null;
+const loadRuntime = createFormPageLoader(async () => {
+  const pageModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<
+    string,
+    unknown
+  >;
+  return { MealFormPage: pageModule.MealFormPage as TestComponent };
+});
 
 function formProps(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -144,10 +127,7 @@ void describe("MealFormPage SSR", () => {
     const html = await renderToHtml(
       <MealFormPage
         {...formProps({
-          selectedRecipes: [
-            soloRecipe,
-            { id: "duo", label: "Duo Recipe Sentinel", servings: 2 },
-          ],
+          selectedRecipes: [soloRecipe, { id: "duo", label: "Duo Recipe Sentinel", servings: 2 }],
         })}
       />,
     );
@@ -158,7 +138,10 @@ void describe("MealFormPage SSR", () => {
       "Servings to eat · Duo Recipe Sentinel",
     ];
     const positions = markers.map((marker) => html.indexOf(marker));
-    assert.ok(positions.every((at) => at !== -1), "both steppers render per selected recipe");
+    assert.ok(
+      positions.every((at) => at !== -1),
+      "both steppers render per selected recipe",
+    );
     assert.deepEqual(
       positions,
       [...positions].sort((a, b) => a - b),
@@ -200,9 +183,7 @@ void describe("MealFormPage SSR", () => {
     const { MealFormPage } = await loadRuntime();
     const closed = await renderToHtml(<MealFormPage {...formProps()} />);
     assert.ok(!closed.includes("Add ingredient"), "no opt-in, no ingredients section");
-    const halfOpen = await renderToHtml(
-      <MealFormPage {...formProps({ onAddIngredient: noop })} />,
-    );
+    const halfOpen = await renderToHtml(<MealFormPage {...formProps({ onAddIngredient: noop })} />);
     assert.ok(!halfOpen.includes("Add ingredient"), "add alone does not open the section");
     const open = await renderToHtml(
       <MealFormPage
@@ -239,7 +220,14 @@ void describe("MealFormPage SSR", () => {
         {...formProps({
           ...base,
           ingredients: [
-            { id: "i1", name: "Rice Sentinel", quantity: "", unit: "", servings: "", servingsToEat: "" },
+            {
+              id: "i1",
+              name: "Rice Sentinel",
+              quantity: "",
+              unit: "",
+              servings: "",
+              servingsToEat: "",
+            },
           ],
         })}
       />,

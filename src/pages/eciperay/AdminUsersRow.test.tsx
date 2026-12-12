@@ -19,22 +19,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const rowModule = (await import("../../../dist/pages/eciperay/AdminUsersRow.js")) as Record<
-      string,
-      unknown
-    >;
-    const copyModule = (await import("../../../dist/pages/eciperay/AdminUsersCopy.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      AdminUsersRow: rowModule.AdminUsersRow,
-      adminUsersPageCopyDefaults: copyModule.adminUsersPageCopyDefaults,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/AdminUsersRow.js": ["AdminUsersRow"],
+    "pages/eciperay/AdminUsersCopy.js": ["adminUsersPageCopyDefaults"],
   });
 }
 
@@ -64,12 +54,16 @@ const unnamed: RowUser = {
   isQa: false,
 };
 
-function rowProps(runtime: Record<string, unknown>, user: RowUser, extra: Record<string, unknown> = {}) {
+function rowProps(
+  runtime: Record<string, unknown>,
+  user: RowUser,
+  extra: Record<string, unknown> = {},
+) {
   return {
     user,
     copy: runtime.adminUsersPageCopyDefaults,
     isTogglePending: () => false,
-    onToggle: () => undefined,
+    onToggle: () => {},
     isDeletePending: () => false,
     ...extra,
   };
@@ -84,11 +78,13 @@ void test("the identity line shows the display name over the email, and both rol
   const runtime = await loadRuntime();
   const Row = runtime.AdminUsersRow as RowComponent;
   const elements = findBehaviorElements(Row(rowProps(runtime, melody)));
-  const texts = elements
-    .filter((element) => element.type === runtime.Text)
-    .map((element) => element.props.children);
-  assert.ok(texts.includes("Melody Sorensen"), "the display name heads the row");
-  assert.ok(texts.includes("melody@example.com"), "the email renders under the name");
+  const texts = new Set(
+    elements
+      .filter((element) => element.type === runtime.Text)
+      .map((element) => element.props.children),
+  );
+  assert.ok(texts.has("Melody Sorensen"), "the display name heads the row");
+  assert.ok(texts.has("melody@example.com"), "the email renders under the name");
   const badges = findAllByType(Row(rowProps(runtime, melody)), runtime.Badge);
   assert.deepEqual(
     badges.map((badge) => [badge.props.tone, badge.props.children]),
@@ -138,7 +134,11 @@ void test("the toggles are controlled by the user's flags and report changes thr
   );
   const onCheckedChange = switches[0]?.props.onCheckedChange as (next: boolean) => void;
   onCheckedChange(false);
-  assert.deepEqual(calls, [[melody, "admin", false]], "a toggle change reports user, role, and next");
+  assert.deepEqual(
+    calls,
+    [[melody, "admin", false]],
+    "a toggle change reports user, role, and next",
+  );
 });
 
 void test("only the pending toggle disables and spins; the own-account Admin toggle locks with its hint", async () => {
@@ -171,7 +171,10 @@ void test("only the pending toggle disables and spins; the own-account Admin tog
   const ownTexts = findBehaviorElements(ownTree)
     .filter((element) => element.type === runtime.Text)
     .map((element) => element.props.children);
-  assert.ok(ownTexts.includes("You can't remove your own Admin role."), "the lock's reason renders");
+  assert.ok(
+    ownTexts.includes("You can't remove your own Admin role."),
+    "the lock's reason renders",
+  );
 });
 
 void test("the delete action renders only with a handler and canDelete not false, names the user, and reports the row's user", async () => {
@@ -198,9 +201,13 @@ void test("the delete action renders only with a handler and canDelete not false
   const noHandler = Row(rowProps(runtime, melody));
   assert.equal(findAllByType(noHandler, runtime.Button).length, 0, "no handler, no delete action");
   const refused = Row(
-    rowProps(runtime, { ...melody, canDelete: false }, { onDeleteRequest: () => undefined }),
+    rowProps(runtime, { ...melody, canDelete: false }, { onDeleteRequest: () => {} }),
   );
-  assert.equal(findAllByType(refused, runtime.Button).length, 0, "canDelete false omits the action");
+  assert.equal(
+    findAllByType(refused, runtime.Button).length,
+    0,
+    "canDelete false omits the action",
+  );
 });
 
 void test("a pending deletion disables the delete action and spins beside it", async () => {
@@ -209,7 +216,7 @@ void test("a pending deletion disables the delete action and spins beside it", a
   const tree = Row(
     rowProps(runtime, melody, {
       isDeletePending: () => true,
-      onDeleteRequest: () => undefined,
+      onDeleteRequest: () => {},
     }),
   );
   const button = findAllByType(tree, runtime.Button)[0];
@@ -226,7 +233,7 @@ void test("SSR: the row renders the name, email, badges, and toggle labels as vi
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const html = await renderToHtml(
-    React.createElement(Row, rowProps(runtime, melody, { onDeleteRequest: () => undefined })),
+    React.createElement(Row, rowProps(runtime, melody, { onDeleteRequest: () => {} })),
   );
   for (const text of ["Melody Sorensen", "melody@example.com", "Admin", "QA", "Delete account"]) {
     assert.ok(html.includes(text), `the row renders "${text}"`);

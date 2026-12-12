@@ -30,6 +30,7 @@ function loadRuntime(): Promise<FrameRuntime> {
       string,
       unknown
     >;
+    // eslint-disable-next-line design-system/no-page-styling -- test harness imports Tamagui directly to identify the frame's element types; tests ship no page code
     const tamagui = (await import("tamagui")) as Record<string, unknown>;
     const dist = await loadInternalDist();
     const tokens = dist.tokens as { colors: { gray: { gray10: string } } };
@@ -91,7 +92,8 @@ void test("StoryLoadingOverlay layers the skeleton absolutely over the loaded vi
   assert.equal(tree.props.position, "relative", "the base layer anchors the overlay");
   const children = tree.props.children as FrameElement[];
   assert.equal(children[0], "loaded-sentinel", "the loaded view is the base layer");
-  const layer = children[1] as FrameElement;
+  const layer = children[1];
+  assert.ok(layer, "the overlay layer renders above the loaded view");
   assert.equal(layer.type, YStack);
   assert.deepEqual(
     {

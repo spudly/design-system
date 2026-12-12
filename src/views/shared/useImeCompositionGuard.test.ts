@@ -35,7 +35,8 @@ const guardModule = (await import("../../../dist/views/shared/useImeCompositionG
 const { isWeb } = (await import("tamagui")) as { isWeb: boolean };
 
 async function captureGuard(guard: GuardInput): Promise<GuardResult> {
-  const React = (await import("react")).default;
+  const reactModule = await import("react");
+  const React = reactModule.default;
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: (element: unknown) => string;
   };
@@ -54,7 +55,7 @@ void test("the hook is exported from the built views/shared module", () => {
 });
 
 void test("the spread pair: submit props exist only when the caller supplied a submit handler", async () => {
-  const withSubmit = await captureGuard({ onSubmitEditing: () => undefined });
+  const withSubmit = await captureGuard({ onSubmitEditing: () => {} });
   assert.equal(
     withSubmit.submitEditingProps.onSubmitEditing,
     withSubmit.handleSubmitEditing,
@@ -67,26 +68,42 @@ void test("the spread pair: submit props exist only when the caller supplied a s
     "no caller submit handler, no submit prop in the spread",
   );
   for (const handler of ["handleCompositionStart", "handleCompositionEnd", "handleSubmitEditing"]) {
-    assert.equal(typeof withSubmit[handler as keyof GuardResult], "function", `${handler} is returned`);
+    assert.equal(
+      typeof withSubmit[handler as keyof GuardResult],
+      "function",
+      `${handler} is returned`,
+    );
   }
 });
 
+const compositionStart = () => {};
+const compositionEnd = () => {};
+
 void test("composition props are the tracking wrappers on web, the caller's own on native", async () => {
-  const start = () => undefined;
-  const end = () => undefined;
-  const result = await captureGuard({ onCompositionStart: start, onCompositionEnd: end });
+  const result = await captureGuard({
+    onCompositionStart: compositionStart,
+    onCompositionEnd: compositionEnd,
+  });
   if (isWeb) {
     assert.equal(result.compositionProps.onCompositionStart, result.handleCompositionStart);
     assert.equal(result.compositionProps.onCompositionEnd, result.handleCompositionEnd);
   } else {
-    assert.equal(result.compositionProps.onCompositionStart, start, "native forwards unchanged");
-    assert.equal(result.compositionProps.onCompositionEnd, end);
+    assert.equal(
+      result.compositionProps.onCompositionStart,
+      compositionStart,
+      "native forwards unchanged",
+    );
+    assert.equal(result.compositionProps.onCompositionEnd, compositionEnd);
   }
   const bare = await captureGuard({});
   if (isWeb) {
     assert.equal(typeof bare.compositionProps.onCompositionStart, "function", "web always tracks");
   } else {
-    assert.deepEqual(bare.compositionProps, {}, "native forwards nothing the caller did not supply");
+    assert.deepEqual(
+      bare.compositionProps,
+      {},
+      "native forwards nothing the caller did not supply",
+    );
   }
 });
 

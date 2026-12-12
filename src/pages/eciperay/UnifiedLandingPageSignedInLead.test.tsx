@@ -24,9 +24,10 @@ import {
 
 import type { UnifiedLandingPageSignedInLeadProps } from "./UnifiedLandingPageSignedInLead.js";
 
-type LeadComponent = (
-  props: UnifiedLandingPageSignedInLeadProps,
-) => { type: unknown; props: Record<string, unknown> };
+type LeadComponent = (props: UnifiedLandingPageSignedInLeadProps) => {
+  type: unknown;
+  props: Record<string, unknown>;
+};
 
 const loadLead = createDistModuleLoader("pages/eciperay/UnifiedLandingPageSignedInLead", (mod) => ({
   UnifiedLandingPageSignedInLead: mod.UnifiedLandingPageSignedInLead as LeadComponent,
@@ -59,7 +60,13 @@ const leadProps: UnifiedLandingPageSignedInLeadProps = {
   recentTitle: "Recent Title Sentinel",
   recentEmptyMessage: "Recent Empty Sentinel",
   recentRecipes: [
-    { id: "recent-1", href: "/recipes/recent-1", title: "Recent One Sentinel", subtitle: "4 servings", rating: 4 },
+    {
+      id: "recent-1",
+      href: "/recipes/recent-1",
+      title: "Recent One Sentinel",
+      subtitle: "4 servings",
+      rating: 4,
+    },
     { id: "recent-2", href: "/recipes/recent-2", title: "Recent Two Sentinel" },
   ],
   onLogCookPress: noop,
@@ -67,7 +74,11 @@ const leadProps: UnifiedLandingPageSignedInLeadProps = {
 
 void test("UnifiedLandingPageSignedInLead is exported from its built module", async () => {
   const { UnifiedLandingPageSignedInLead } = await loadLead();
-  assert.equal(typeof UnifiedLandingPageSignedInLead, "function", "the signed-in lead must be exported");
+  assert.equal(
+    typeof UnifiedLandingPageSignedInLead,
+    "function",
+    "the signed-in lead must be exported",
+  );
 });
 
 void describe("UnifiedLandingPageSignedInLead element tree", () => {
@@ -95,22 +106,23 @@ void describe("UnifiedLandingPageSignedInLead element tree", () => {
       assert.equal(row.props.onLogCookPress, noop, "recent rows carry the host's log-cook handler");
       assert.equal(row.props.accessory, null, "no form accessory without a cookLogForm");
     }
-    assert.equal(recentRows[0].props.item, leadProps.recentRecipes?.[0], "recent items cross unchanged");
+    assert.equal(
+      recentRows[0].props.item,
+      leadProps.recentRecipes?.[0],
+      "recent items cross unchanged",
+    );
   });
 
   void test("the cook-log form attaches only to the recent row it names, with its props", async () => {
     const { UnifiedLandingPageSignedInLead } = await loadLead();
     const { RecipeRow } = await loadRow();
     const { RatingForm } = await loadForm();
-    const onSubmit = () => {
-      /* noop */
-    };
     const tree = UnifiedLandingPageSignedInLead({
       ...leadProps,
       todaysMealPlan: null,
       cookLogForm: {
         recipeId: "recent-2",
-        onSubmit,
+        onSubmit: noop,
         onSkip: noop,
         isPending: false,
         title: "Cook Log Title Sentinel",
@@ -127,9 +139,11 @@ void describe("UnifiedLandingPageSignedInLead element tree", () => {
     const form = forms[0] as { type: unknown; props: Record<string, unknown> };
     assert.equal(form.type, RatingForm, "the accessory is the DS RatingForm");
     assert.equal(form.props.title, "Cook Log Title Sentinel");
-    assert.equal(form.props.onSubmit, onSubmit, "the form's submit crosses unchanged");
+    assert.equal(form.props.onSubmit, noop, "the form's submit crosses unchanged");
     assert.equal(form.props.variant, "light", "the row form uses the light variant");
-    const carrier = rows.find((row) => row.props.accessory !== null && row.props.accessory !== undefined);
+    const carrier = rows.find(
+      (row) => row.props.accessory !== null && row.props.accessory !== undefined,
+    );
     assert.equal(
       (carrier?.props.item as { id: string }).id,
       "recent-2",
@@ -165,8 +179,15 @@ void describe("UnifiedLandingPageSignedInLead SSR", () => {
       "Recent Two Sentinel",
     ];
     const positions = markers.map((marker) => html.indexOf(marker));
-    assert.ok(positions.every((at) => at !== -1), "every lead section renders");
-    assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "sections render in lead order");
+    assert.ok(
+      positions.every((at) => at !== -1),
+      "every lead section renders",
+    );
+    assert.deepEqual(
+      positions,
+      [...positions].sort((a, b) => a - b),
+      "sections render in lead order",
+    );
     assert.ok(html.includes('href="/recipes/entry-1"'), "plan entries link to their hrefs");
   });
 
@@ -174,7 +195,7 @@ void describe("UnifiedLandingPageSignedInLead SSR", () => {
     const { UnifiedLandingPageSignedInLead } = await loadLead();
     const Lead = UnifiedLandingPageSignedInLead as unknown as TestComponent;
     const { subtitle, ...withoutSubtitle } = leadProps;
-    void subtitle;
+    assert.ok(subtitle, "the lead props carry their subtitle");
     const html = await renderToHtml(<Lead {...withoutSubtitle} todaysMealPlan={null} />);
     assert.ok(html.includes("Welcome Sentinel"), "the title still renders");
     assert.ok(!html.includes("Plan Title Sentinel"), "no plan section without a plan");
@@ -191,6 +212,9 @@ void describe("UnifiedLandingPageSignedInLead SSR", () => {
     const loading = await renderToHtml(<Lead {...leadProps} loadingRecent={true} />);
     assert.ok(loading.includes("SkeletonBone"), "skeleton rows render while recents load");
     assert.ok(!loading.includes("Recent One Sentinel"), "real recents stay hidden while loading");
-    assert.ok(loading.includes("Entry One Sentinel"), "the meal plan is unaffected by recent loading");
+    assert.ok(
+      loading.includes("Entry One Sentinel"),
+      "the meal plan is unaffected by recent loading",
+    );
   });
 });

@@ -18,36 +18,40 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const listModule = (await import("../../../dist/pages/eciperay/AdminUsersList.js")) as Record<
-      string,
-      unknown
-    >;
-    const rowModule = (await import("../../../dist/pages/eciperay/AdminUsersRow.js")) as Record<
-      string,
-      unknown
-    >;
-    const copyModule = (await import("../../../dist/pages/eciperay/AdminUsersCopy.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      AdminUsersList: listModule.AdminUsersList,
-      AdminUsersRow: rowModule.AdminUsersRow,
-      adminUsersPageCopyDefaults: copyModule.adminUsersPageCopyDefaults,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/AdminUsersList.js": ["AdminUsersList"],
+    "pages/eciperay/AdminUsersRow.js": ["AdminUsersRow"],
+    "pages/eciperay/AdminUsersCopy.js": ["adminUsersPageCopyDefaults"],
   });
 }
 
 type ListComponent = (props: Record<string, unknown>) => unknown;
-type ListUser = { id: string; email: string; displayName: string | null; isAdmin: boolean; isQa: boolean };
+type ListUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  isAdmin: boolean;
+  isQa: boolean;
+};
 
 const sampleUsers: ListUser[] = [
-  { id: "user-1", email: "stephen@example.com", displayName: "Stephen Sorensen", isAdmin: true, isQa: true },
-  { id: "user-2", email: "melody@example.com", displayName: "Melody Sorensen", isAdmin: false, isQa: true },
+  {
+    id: "user-1",
+    email: "stephen@example.com",
+    displayName: "Stephen Sorensen",
+    isAdmin: true,
+    isQa: true,
+  },
+  {
+    id: "user-2",
+    email: "melody@example.com",
+    displayName: "Melody Sorensen",
+    isAdmin: false,
+    isQa: true,
+  },
   { id: "user-3", email: "baker@example.com", displayName: null, isAdmin: false, isQa: false },
 ];
 
@@ -61,13 +65,16 @@ function listProps(runtime: Record<string, unknown>, extra: Record<string, unkno
     loadFailed: false,
     currentPage: 0,
     pageCount: 1,
-    onPageChange: () => undefined,
+    onPageChange: () => {},
     isTogglePending: () => false,
-    onToggle: () => undefined,
+    onToggle: () => {},
     isDeletePending: () => false,
     ...extra,
   };
 }
+
+const onToggle = () => {};
+const onDeleteRequest = () => {};
 
 void test("AdminUsersList is exported from the built module", async () => {
   const runtime = await loadRuntime();
@@ -77,7 +84,9 @@ void test("AdminUsersList is exported from the built module", async () => {
 void test("loading renders exactly three skeleton cards and no rows or empty states", async () => {
   const runtime = await loadRuntime();
   const List = runtime.AdminUsersList as ListComponent;
-  const tree = List(listProps(runtime, { loading: true, users: [], filteredUsers: [], pageUsers: [] }));
+  const tree = List(
+    listProps(runtime, { loading: true, users: [], filteredUsers: [], pageUsers: [] }),
+  );
   assert.equal(findAllByType(tree, runtime.Card).length, 3, "three skeleton row cards");
   assert.equal(findAllByType(tree, runtime.BoxSkeleton).length, 9, "three bones per skeleton row");
   assert.equal(findAllByType(tree, runtime.AdminUsersRow).length, 0, "no real rows while loading");
@@ -129,8 +138,6 @@ void test("an empty user list and a filter matching nothing render their distinc
 void test("exactly the page slice renders as rows, in order, with the handlers forwarded", async () => {
   const runtime = await loadRuntime();
   const List = runtime.AdminUsersList as ListComponent;
-  const onToggle = () => undefined;
-  const onDeleteRequest = () => undefined;
   const tree = List(
     listProps(runtime, { pageUsers: [sampleUsers[1], sampleUsers[2]], onToggle, onDeleteRequest }),
   );
@@ -140,12 +147,16 @@ void test("exactly the page slice renders as rows, in order, with the handlers f
     ["user-2", "user-3"],
     "the page slice renders in host order — the un-paged first user does not render",
   );
-  assert.equal(rows[0]?.props.onToggle, onToggle, "the toggle handler forwards unchanged");
-  assert.equal(rows[0]?.props.onDeleteRequest, onDeleteRequest, "the delete handler forwards unchanged");
+  assert.equal(rows[0].props.onToggle, onToggle, "the toggle handler forwards unchanged");
+  assert.equal(
+    rows[0].props.onDeleteRequest,
+    onDeleteRequest,
+    "the delete handler forwards unchanged",
+  );
 
   const noDelete = List(listProps(runtime));
   assert.equal(
-    findAllByType(noDelete, runtime.AdminUsersRow)[0]?.props.onDeleteRequest,
+    findAllByType(noDelete, runtime.AdminUsersRow)[0].props.onDeleteRequest,
     undefined,
     "no delete handler crosses to the rows when the host omits it",
   );
@@ -172,7 +183,7 @@ void test("pagination: status from the copy template, bounds disable, presses re
     .filter((element) => element.type === runtime.Text)
     .map((element) => element.props.children);
   assert.ok(status.includes("Page 1 of 3"), "the status fills the copy template");
-  (firstButtons[1]?.props.onPress as () => void)();
+  (firstButtons[1].props.onPress as () => void)();
   assert.deepEqual(visited, [1], "Next reports the following page index");
 
   const last = List(listProps(runtime, { currentPage: 2, pageCount: 3, onPageChange }));
@@ -182,11 +193,15 @@ void test("pagination: status from the copy template, bounds disable, presses re
     [false, true],
     "on the last page only Next is disabled",
   );
-  (lastButtons[0]?.props.onPress as () => void)();
+  (lastButtons[0].props.onPress as () => void)();
   assert.deepEqual(visited, [1, 1], "Previous reports the preceding page index");
 
   const single = List(listProps(runtime, { currentPage: 0, pageCount: 1 }));
-  assert.equal(findAllByType(single, runtime.Button).length, 0, "a single page renders no pagination");
+  assert.equal(
+    findAllByType(single, runtime.Button).length,
+    0,
+    "a single page renders no pagination",
+  );
 });
 
 void test("SSR: the rows render their users' names in order", async () => {

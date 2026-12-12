@@ -14,6 +14,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { loadProbeRuntime } from "../../../test/probeRuntime.js";
 import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/pages/eciperay/mealFormStory.tsx");
@@ -41,30 +42,15 @@ type StepHook = (
 type StoryModule = {
   useServingsByRecipe: ServingsHook;
   useStepNavigation: StepHook;
-  formStoryOf: (
-    Form: unknown,
-    props?: Record<string, unknown>,
-  ) => { render: () => unknown };
+  formStoryOf: (Form: unknown, props?: Record<string, unknown>) => { render: () => unknown };
 };
 
 const storyModule = (await import("../../../dist/pages/eciperay/mealFormStory.js")) as StoryModule;
 const { useServingsByRecipe, useStepNavigation, formStoryOf } = storyModule;
 
-type ProbeRuntime = {
-  React: typeof import("react");
-  renderToString: (element: import("react").ReactNode) => string;
-};
-
-let probeRuntimePromise: Promise<ProbeRuntime> | undefined;
-function loadProbeRuntime(): Promise<ProbeRuntime> {
-  probeRuntimePromise ??= (async () => {
-    const reactModule = await import("react");
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: ProbeRuntime["renderToString"];
-    };
-    return { React: reactModule.default, renderToString };
-  })();
-  return probeRuntimePromise;
+/** A form component that renders nothing, for formStoryOf's mount pins. */
+function FakeForm(): null {
+  return null;
 }
 
 /** Render a probe that captures one hook call's return. */
@@ -141,7 +127,11 @@ void describe("useStepNavigation", () => {
     for (const nav of [fresh, seeded]) {
       assert.equal(typeof nav.onPrev, "function");
       assert.equal(typeof nav.onNext, "function");
-      assert.equal(typeof nav.setStepIndex, "function", "the raw setter crosses for story controls");
+      assert.equal(
+        typeof nav.setStepIndex,
+        "function",
+        "the raw setter crosses for story controls",
+      );
     }
   });
 });
@@ -149,9 +139,6 @@ void describe("useStepNavigation", () => {
 void describe("formStoryOf", () => {
   void test("builds a story whose render mounts the form once with the given props", async () => {
     const { React } = await loadProbeRuntime();
-    function FakeForm(): null {
-      return null;
-    }
     const props = { title: "Story Sentinel", servings: 4 };
     const story = formStoryOf(FakeForm, props);
     assert.equal(typeof story.render, "function", "the story carries its render");
@@ -165,10 +152,7 @@ void describe("formStoryOf", () => {
     assert.deepEqual(child.props, props, "the story's props cross to the form unchanged");
   });
 
-  void test("omitted props default to an empty props object", async () => {
-    function FakeForm(): null {
-      return null;
-    }
+  void test("omitted props default to an empty props object", () => {
     const story = formStoryOf(FakeForm);
     const element = story.render() as {
       props: { children: { props: Record<string, unknown> } };

@@ -16,17 +16,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/ImportImagePage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { ImportImagePage: pageModule.ImportImagePage };
-  });
+  return loadDistPageRuntime({ "pages/eciperay/ImportImagePage.js": ["ImportImagePage"] });
 }
 
 type PageComponent = (props: Record<string, unknown>) => unknown;
@@ -64,9 +58,9 @@ void test("the title and the two pick actions render in order, each reporting on
     ],
     "camera is the primary action, library the secondary, both live when idle",
   );
-  assert.equal(buttons[0]?.props.accessibilityLabel, "Take Photo");
-  (buttons[0]?.props.onPress as () => void)();
-  (buttons[1]?.props.onPress as () => void)();
+  assert.equal(buttons[0].props.accessibilityLabel, "Take Photo");
+  (buttons[0].props.onPress as () => void)();
+  (buttons[1].props.onPress as () => void)();
   assert.deepEqual(picks, ["camera", "library"], "each action reports its own picker intent");
 });
 
@@ -86,7 +80,7 @@ void test("an omitted picker handler still renders its action, and pressing it i
 void test("loading disables both pick actions and shows the one-line skeleton instead of any status text", async () => {
   const runtime = await loadRuntime();
   const Page = runtime.ImportImagePage as PageComponent;
-  const tree = Page({ loading: true, onPickCamera: () => undefined, onPickLibrary: () => undefined });
+  const tree = Page({ loading: true, onPickCamera: () => {}, onPickLibrary: () => {} });
   const buttons = findAllByType(tree, runtime.Button);
   assert.deepEqual(
     buttons.map((button) => button.props.disabled),
@@ -95,8 +89,8 @@ void test("loading disables both pick actions and shows the one-line skeleton in
   );
   const skeletons = findAllByType(tree, runtime.TextSkeleton);
   assert.equal(skeletons.length, 1, "the loading skeleton renders (#996)");
-  assert.equal(skeletons[0]?.props.lines, 1);
-  assert.equal(skeletons[0]?.props.size, "sm");
+  assert.equal(skeletons[0].props.lines, 1);
+  assert.equal(skeletons[0].props.size, "sm");
 });
 
 void test("the error renders as an error alert carrying the host's message; no error, no alert", async () => {
@@ -105,8 +99,8 @@ void test("the error renders as an error alert carrying the host's message; no e
   const withError = Page({ error: "That photo could not be read." });
   const alerts = findAllByType(withError, runtime.Alert);
   assert.equal(alerts.length, 1);
-  assert.equal(alerts[0]?.props.severity, "error");
-  assert.equal(alerts[0]?.props.message, "That photo could not be read.");
+  assert.equal(alerts[0].props.severity, "error");
+  assert.equal(alerts[0].props.message, "That photo could not be read.");
   for (const props of [{}, { error: null }]) {
     assert.equal(findAllByType(Page(props), runtime.Alert).length, 0, "no alert without an error");
   }
@@ -138,7 +132,7 @@ void test("SSR: the idle page renders its title and both actions; loading marks 
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const idle = await renderToHtml(
-    React.createElement(Page, { onPickCamera: () => undefined, onPickLibrary: () => undefined }),
+    React.createElement(Page, { onPickCamera: () => {}, onPickLibrary: () => {} }),
   );
   assert.ok(idle.includes("Import from Image"));
   assert.ok(idle.includes("Take Photo"));

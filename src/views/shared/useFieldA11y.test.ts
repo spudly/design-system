@@ -24,11 +24,9 @@ const a11yModule = (await import("../../../dist/views/shared/useFieldA11y.js")) 
 };
 const { isWeb } = (await import("tamagui")) as { isWeb: boolean };
 
-async function captureA11y(
-  a11y: Record<string, unknown>,
-  idProp?: string,
-): Promise<A11yResult> {
-  const React = (await import("react")).default;
+async function captureA11y(a11y: Record<string, unknown>, idProp?: string): Promise<A11yResult> {
+  const reactModule = await import("react");
+  const React = reactModule.default;
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: (element: unknown) => string;
   };
@@ -62,16 +60,31 @@ void test("without an id prop the hook generates a non-empty id and derives its 
 
 void test("the caller's a11y props are translated for the current platform", async () => {
   const result = await captureA11y(
-    { accessibilityLabel: "Email address", accessibilityRole: "header", accessibilityHint: "We never share it" },
+    {
+      accessibilityLabel: "Email address",
+      accessibilityRole: "header",
+      accessibilityHint: "We never share it",
+    },
     "email",
   );
   if (isWeb) {
-    assert.equal(result.a11yProps["aria-label"], "Email address", "web: the label becomes aria-label");
+    assert.equal(
+      result.a11yProps["aria-label"],
+      "Email address",
+      "web: the label becomes aria-label",
+    );
     assert.equal(result.a11yProps.role, "heading", "web: the header role maps to heading");
     assert.ok(!("accessibilityLabel" in result.a11yProps), "web: no RN prop leaks to the DOM");
-    assert.ok(!("accessibilityHint" in result.a11yProps), "web: the hint has no ARIA form and drops");
+    assert.ok(
+      !("accessibilityHint" in result.a11yProps),
+      "web: the hint has no ARIA form and drops",
+    );
   } else {
-    assert.equal(result.a11yProps.accessibilityLabel, "Email address", "native: RN props pass through");
+    assert.equal(
+      result.a11yProps.accessibilityLabel,
+      "Email address",
+      "native: RN props pass through",
+    );
     assert.equal(result.a11yProps.accessibilityRole, "header");
     assert.equal(result.a11yProps.accessibilityHint, "We never share it");
   }

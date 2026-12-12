@@ -20,9 +20,10 @@ const landing = (await import("../../../dist/pages/shared/unifiedLandingFixture.
 const railModule = (await import("../../../dist/pages/shared/unifiedLandingRailFixture.js")) as {
   unifiedLandingRailFixture: AnyRecord;
 };
-const featuresModule = (await import(
-  "../../../dist/pages/shared/unifiedLandingFeaturesFixture.js"
-)) as { unifiedLandingFeaturesFixture: AnyRecord };
+const featuresModule =
+  (await import("../../../dist/pages/shared/unifiedLandingFeaturesFixture.js")) as {
+    unifiedLandingFeaturesFixture: AnyRecord;
+  };
 
 void test("the shared fixture is the rail and features fixtures composed, values by reference", () => {
   const shared = landing.unifiedLandingSharedFixture;
@@ -72,7 +73,10 @@ void test("the signed-in fixture is the personalized lead: today's plan entries 
     "plan entry ids are unique",
   );
   for (const entry of plan.entries) {
-    assert.ok(entry.title.length > 0 && entry.href.startsWith("/recipes/"), "entries link to recipes");
+    assert.ok(
+      entry.title.length > 0 && entry.href.startsWith("/recipes/"),
+      "entries link to recipes",
+    );
   }
 
   const recents = signedIn.recentRecipes as {
@@ -85,10 +89,10 @@ void test("the signed-in fixture is the personalized lead: today's plan entries 
   assert.equal(signedIn.recentTitle, "Recently viewed");
   assert.ok((signedIn.recentEmptyMessage as string).length > 0, "the empty-recents copy exists");
   assert.equal(recents.length, 1);
-  assert.equal(recents[0]?.id, "tuscan-chicken");
-  assert.equal(recents[0]?.rating, 4, "the recent recipe carries its display rating for RecipeRow");
+  assert.equal(recents[0].id, "tuscan-chicken");
+  assert.equal(recents[0].rating, 4, "the recent recipe carries its display rating for RecipeRow");
   assert.equal(
-    recents[0]?.href,
+    recents[0].href,
     "/recipes/tuscan-chicken",
     "the recent recipe's href is composed from its id",
   );

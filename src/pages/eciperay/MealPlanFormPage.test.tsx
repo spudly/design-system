@@ -15,41 +15,25 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
-import { readCode, readRepoFile } from "../../../test/sourceRead.js";
 import {
-  buttonAttrs,
-  loadExtendedVoiceRuntime,
-  renderSsr,
-  renderedHeadings,
-  type VoiceComponentRuntime,
-} from "../../../test/ssrRuntime.js";
+  createFormPageLoader,
+  formPageNoop as noop,
+  renderFormPageToHtml as renderToHtml,
+} from "../../../test/mealFormPagesShared.js";
+import { readCode, readRepoFile } from "../../../test/sourceRead.js";
+import { buttonAttrs, renderedHeadings } from "../../../test/ssrRuntime.js";
 
 const code = readCode("src/pages/eciperay/MealPlanFormPage.tsx");
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
-type Runtime = VoiceComponentRuntime<{ MealPlanFormPage: TestComponent }>;
-
-const loadRuntime = (() => {
-  let runtimePromise: Promise<Runtime> | undefined;
-  return () => {
-    runtimePromise ??= loadExtendedVoiceRuntime(async () => {
-      const pageModule = (await import(
-        "../../../dist/pages/eciperay/MealPlanFormPage.js"
-      )) as Record<string, unknown>;
-      return { MealPlanFormPage: pageModule.MealPlanFormPage as TestComponent };
-    });
-    return runtimePromise;
-  };
-})();
-
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true, stripStyle: true, unescapeApostrophes: true });
-}
-
-const noop = () => null;
+const loadRuntime = createFormPageLoader(async () => {
+  const pageModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
+    string,
+    unknown
+  >;
+  return { MealPlanFormPage: pageModule.MealPlanFormPage as TestComponent };
+});
 
 function planProps(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -138,7 +122,10 @@ void describe("MealPlanFormPage SSR", () => {
       />,
     );
     assert.ok(html.includes("Meal · Meal Entry Sentinel"), "meal results are Meal-prefixed");
-    assert.ok(html.includes("Recipe · Recipe Entry Sentinel"), "recipe results are Recipe-prefixed");
+    assert.ok(
+      html.includes("Recipe · Recipe Entry Sentinel"),
+      "recipe results are Recipe-prefixed",
+    );
     assert.ok(html.includes("4 servings"), "the recipe result carries its servings detail");
   });
 
@@ -199,9 +186,7 @@ void describe("MealPlanFormPage SSR", () => {
       !buttonAttrs(html, "Save plan").includes('aria-disabled="true"'),
       "a title alone enables Save plan in details-only mode (#646)",
     );
-    const untitled = await renderToHtml(
-      <MealPlanFormPage {...{ ...detailsOnly, title: " " }} />,
-    );
+    const untitled = await renderToHtml(<MealPlanFormPage {...{ ...detailsOnly, title: " " }} />);
     assert.ok(
       buttonAttrs(untitled, "Save plan").includes('aria-disabled="true"'),
       "details-only mode still requires a title",

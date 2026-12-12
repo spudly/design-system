@@ -29,7 +29,7 @@ function loadRuntime(): Promise<TipRuntime> {
   return runtimePromise;
 }
 
-const noop = () => undefined;
+const noop = () => {};
 
 void test("RecipeTipRowView is exported from the built internal views barrel", async () => {
   const { RecipeTipRowView } = await loadRuntime();
@@ -48,7 +48,10 @@ void describe("RecipeTipRowView SSR", () => {
         onRemove: noop,
       }),
     );
-    assert.ok(html.includes("Let the chicken rest 5 minutes before slicing."), "the tip text renders");
+    assert.ok(
+      html.includes("Let the chicken rest 5 minutes before slicing."),
+      "the tip text renders",
+    );
     assert.ok(html.includes("GRIP"), "the drag handle renders");
     assert.ok(html.includes("Tip 1"), "the field is named by position from the voice");
     assert.ok(html.includes("Remove tip 1"), "the remove action is named by position");

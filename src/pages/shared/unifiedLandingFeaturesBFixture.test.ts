@@ -24,9 +24,10 @@ type Feature = {
   comparison?: unknown;
 };
 
-const { unifiedLandingFeaturesB } = (await import(
-  "../../../dist/pages/shared/unifiedLandingFeaturesBFixture.js"
-)) as { unifiedLandingFeaturesB: Feature[] };
+const { unifiedLandingFeaturesB } =
+  (await import("../../../dist/pages/shared/unifiedLandingFeaturesBFixture.js")) as {
+    unifiedLandingFeaturesB: Feature[];
+  };
 
 void test("part 2 is Cook mode then Connect your assistant, with distinct destinations", () => {
   assert.equal(unifiedLandingFeaturesB.length, 2, "part 2 completes the five showcases");
@@ -44,9 +45,14 @@ void test("both part-2 features carry the photo, the two-paragraph pitch, and al
   for (const feature of unifiedLandingFeaturesB) {
     assert.ok(feature.description.length > 50, `${feature.title} description is a full pitch`);
     assert.ok((feature.detail ?? "").length > 50, `${feature.title} detail paragraph is present`);
-    assert.equal(typeof feature.imageUrl, "string");
-    photos.add(feature.imageUrl as string);
-    assert.ok((feature.imageAlt ?? "").length > 0, `${feature.title} photo is named by its alt text`);
+    const { imageUrl } = feature;
+    assert.equal(typeof imageUrl, "string");
+    assert.ok(imageUrl, `${feature.title} photo URL is present`);
+    photos.add(imageUrl);
+    assert.ok(
+      (feature.imageAlt ?? "").length > 0,
+      `${feature.title} photo is named by its alt text`,
+    );
     assert.equal(feature.comparison, undefined, `${feature.title} renders no comparison switch`);
   }
   assert.equal(photos.size, 2, "the two showcases use different photographs");
@@ -63,6 +69,9 @@ void test("the MCP examples are spoken assistant prompts; the Cook mode examples
   }
   assert.equal((cookMode.examples ?? []).length, 2, "Cook mode shows its step and timer examples");
   for (const example of cookMode.examples ?? []) {
-    assert.ok(example.label.length > 0 && example.prompt.length > 0, "cook examples are complete slides");
+    assert.ok(
+      example.label.length > 0 && example.prompt.length > 0,
+      "cook examples are complete slides",
+    );
   }
 });

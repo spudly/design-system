@@ -20,17 +20,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/ImportReviewPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { ImportReviewPage: pageModule.ImportReviewPage };
-  });
+  return loadDistPageRuntime({ "pages/eciperay/ImportReviewPage.js": ["ImportReviewPage"] });
 }
 
 type PageComponent = (props: Record<string, unknown>) => unknown;
@@ -54,8 +48,8 @@ function baseProps(extra: Record<string, unknown> = {}) {
     busy: false,
     acceptPending: false,
     editsPending: false,
-    onAccept: () => undefined,
-    onStartEdits: () => undefined,
+    onAccept: () => {},
+    onStartEdits: () => {},
     ...extra,
   };
 }
@@ -86,7 +80,7 @@ void test("the header names the version and the preview data crosses into Recipe
   const previews = findAllByType(tree, runtime.RecipePreviewView);
   assert.equal(previews.length, 1);
   assert.deepEqual(
-    previews[0]?.props,
+    previews[0].props,
     previewFixture,
     "the host's preview data crosses into the preview view unchanged (#684)",
   );
@@ -97,16 +91,19 @@ void test("the hero image renders only with an imageUrl, carrying the alt as its
   const Page = runtime.ImportReviewPage as PageComponent;
   assert.equal(findAllByType(Page(baseProps()), runtime.Thumbnail).length, 0, "no image, no hero");
   const withImage = Page(
-    baseProps({ imageUrl: "https://example.com/stroganoff.jpg", imageAlt: "Creamy Mushroom Stroganoff" }),
+    baseProps({
+      imageUrl: "https://example.com/stroganoff.jpg",
+      imageAlt: "Creamy Mushroom Stroganoff",
+    }),
   );
   const thumbnails = findAllByType(withImage, runtime.Thumbnail);
   assert.equal(thumbnails.length, 1);
-  assert.equal(thumbnails[0]?.props.variant, "banner");
-  assert.equal(thumbnails[0]?.props.src, "https://example.com/stroganoff.jpg");
-  assert.equal(thumbnails[0]?.props.accessibilityLabel, "Creamy Mushroom Stroganoff");
+  assert.equal(thumbnails[0].props.variant, "banner");
+  assert.equal(thumbnails[0].props.src, "https://example.com/stroganoff.jpg");
+  assert.equal(thumbnails[0].props.accessibilityLabel, "Creamy Mushroom Stroganoff");
   const unlabeled = Page(baseProps({ imageUrl: "https://example.com/stroganoff.jpg" }));
   assert.equal(
-    findAllByType(unlabeled, runtime.Thumbnail)[0]?.props.accessibilityLabel,
+    findAllByType(unlabeled, runtime.Thumbnail)[0].props.accessibilityLabel,
     undefined,
     "no alt supplied, no accessible name is invented",
   );
@@ -115,7 +112,11 @@ void test("the hero image renders only with an imageUrl, carrying the alt as its
 void test("provenance: no field without a host list; the value field only for a selected requiresValue type (#957)", async () => {
   const runtime = await loadRuntime();
   const Page = runtime.ImportReviewPage as PageComponent;
-  assert.equal(findAllByType(Page(baseProps()), runtime.SelectField).length, 0, "no props, no field");
+  assert.equal(
+    findAllByType(Page(baseProps()), runtime.SelectField).length,
+    0,
+    "no props, no field",
+  );
   assert.equal(
     findAllByType(Page(baseProps({ provenanceOptions: [] })), runtime.SelectField).length,
     0,
@@ -125,19 +126,23 @@ void test("provenance: no field without a host list; the value field only for a 
   const listed = Page(baseProps({ provenanceOptions: provenanceOptionsFixture }));
   const selects = findAllByType(listed, runtime.SelectField);
   assert.equal(selects.length, 1, "the type selection renders with a host list");
-  assert.equal(selects[0]?.props.label, "Provenance");
-  assert.deepEqual(selects[0]?.props.options, [
+  assert.equal(selects[0].props.label, "Provenance");
+  assert.deepEqual(selects[0].props.options, [
     { value: "original", label: "Original recipe" },
     { value: "family", label: "Family recipe" },
     { value: "cookbook", label: "Cookbook" },
   ]);
-  assert.equal(selects[0]?.props.value, undefined, "nothing selected yet");
-  assert.equal(findAllByType(listed, runtime.TextField).length, 0, "no value field before a selection");
+  assert.equal(selects[0].props.value, undefined, "nothing selected yet");
+  assert.equal(
+    findAllByType(listed, runtime.TextField).length,
+    0,
+    "no value field before a selection",
+  );
 
   const noValue = Page(
     baseProps({ provenanceOptions: provenanceOptionsFixture, provenanceTypeId: "family" }),
   );
-  assert.equal(findAllByType(noValue, runtime.SelectField)[0]?.props.value, "family");
+  assert.equal(findAllByType(noValue, runtime.SelectField)[0].props.value, "family");
   assert.equal(
     findAllByType(noValue, runtime.TextField).length,
     0,
@@ -153,8 +158,8 @@ void test("provenance: no field without a host list; the value field only for a 
   );
   const fields = findAllByType(cookbook, runtime.TextField);
   assert.equal(fields.length, 1, "the cookbook type reveals the value field");
-  assert.equal(fields[0]?.props.label, "Cookbook name", "the field takes the option's valueLabel");
-  assert.equal(fields[0]?.props.value, "The Joy of Cooking");
+  assert.equal(fields[0].props.label, "Cookbook name", "the field takes the option's valueLabel");
+  assert.equal(fields[0].props.value, "The Joy of Cooking");
 });
 
 void test("provenance changes report through their callbacks, and busy disables both fields", async () => {
@@ -205,14 +210,18 @@ void test("the actions: idle labels, pending labels, busy disabling, and each pr
   );
   const idleButtons = findAllByType(idle, runtime.Button);
   assert.deepEqual(
-    idleButtons.map((button) => [button.props.children, button.props.variant, button.props.disabled]),
+    idleButtons.map((button) => [
+      button.props.children,
+      button.props.variant,
+      button.props.disabled,
+    ]),
     [
       ["Looks good", "primary", false],
       ["Make edits", "secondary", false],
     ],
   );
-  (idleButtons[0]?.props.onPress as () => void)();
-  (idleButtons[1]?.props.onPress as () => void)();
+  (idleButtons[0].props.onPress as () => void)();
+  (idleButtons[1].props.onPress as () => void)();
   assert.deepEqual([accepts, edits], [1, 1], "each action reports its own intent");
 
   const pending = Page(baseProps({ busy: true, acceptPending: true, editsPending: true }));
@@ -233,14 +242,20 @@ void test("the error renders as an error alert; SSR renders the preview and idle
   const withError = Page(baseProps({ error: "That import could not be saved." }));
   const alerts = findAllByType(withError, runtime.Alert);
   assert.equal(alerts.length, 1);
-  assert.equal(alerts[0]?.props.severity, "error");
-  assert.equal(alerts[0]?.props.message, "That import could not be saved.");
+  assert.equal(alerts[0].props.severity, "error");
+  assert.equal(alerts[0].props.message, "That import could not be saved.");
   assert.equal(findAllByType(Page(baseProps()), runtime.Alert).length, 0, "no error, no alert");
 
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const html = await renderToHtml(React.createElement(Page, baseProps()));
-  for (const text of ["Review Import", "Creamy Mushroom Stroganoff", "12 oz egg noodles", "Looks good", "Make edits"]) {
+  for (const text of [
+    "Review Import",
+    "Creamy Mushroom Stroganoff",
+    "12 oz egg noodles",
+    "Looks good",
+    "Make edits",
+  ]) {
     assert.ok(html.includes(text), `the review renders "${text}"`);
   }
   assert.ok(!html.includes("Provenance"), "no provenance field renders without host options");

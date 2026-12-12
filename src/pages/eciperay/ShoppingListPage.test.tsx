@@ -20,27 +20,24 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/ShoppingListPage.js")) as Record<
-      string,
-      unknown
-    >;
-    const fixtureModule = (await import(
-      "../../../dist/pages/shared/fixtures/shoppingListFixture.js"
-    )) as Record<string, unknown>;
-    return {
-      ShoppingListPage: pageModule.ShoppingListPage,
-      shoppingListFixture: fixtureModule.shoppingListFixture,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/ShoppingListPage.js": ["ShoppingListPage"],
+    "pages/shared/fixtures/shoppingListFixture.js": ["shoppingListFixture"],
   });
 }
 
 type PageComponent = (props: Record<string, unknown>) => unknown;
-type Line = { key: string; name: string; quantityLabel?: string | null; isOptional?: boolean; isChecked: boolean };
+type Line = {
+  key: string;
+  name: string;
+  quantityLabel?: string | null;
+  isOptional?: boolean;
+  isChecked: boolean;
+};
 
 async function fixtureLines(): Promise<Line[]> {
   const runtime = await loadRuntime();
@@ -60,7 +57,7 @@ void test("each line renders as a list row in host order with its detail compose
   const runtime = await loadRuntime();
   const lines = await fixtureLines();
   const Page = runtime.ShoppingListPage as PageComponent;
-  const tree = Page({ lines, onToggleLine: () => undefined });
+  const tree = Page({ lines, onToggleLine: () => {} });
   const texts = findBehaviorElements(tree)
     .filter((element) => element.type === runtime.Text)
     .map((element) => element.props.children);
@@ -104,7 +101,7 @@ void test("toggling a row reports that line's key — and only that key", async 
 void test("an empty list renders the EmptyState under the title, with no rows", async () => {
   const runtime = await loadRuntime();
   const Page = runtime.ShoppingListPage as PageComponent;
-  const tree = Page({ lines: [], onToggleLine: () => undefined });
+  const tree = Page({ lines: [], onToggleLine: () => {} });
   const states = findAllByType(tree, runtime.EmptyState);
   assert.equal(states.length, 1);
   assert.equal(states[0]?.props.title, "No items on this list.");
@@ -119,9 +116,17 @@ void test("loading renders exactly three dummy list rows and none of the real li
   const runtime = await loadRuntime();
   const lines = await fixtureLines();
   const Page = runtime.ShoppingListPage as PageComponent;
-  const tree = Page({ lines, loading: true, onToggleLine: () => undefined });
-  assert.equal(findAllByType(tree, runtime.LoadingListItem).length, 3, "three skeleton rows (#278)");
-  assert.equal(findAllByType(tree, runtime.CheckboxField).length, 0, "the real lines do not render");
+  const tree = Page({ lines, loading: true, onToggleLine: () => {} });
+  assert.equal(
+    findAllByType(tree, runtime.LoadingListItem).length,
+    3,
+    "three skeleton rows (#278)",
+  );
+  assert.equal(
+    findAllByType(tree, runtime.CheckboxField).length,
+    0,
+    "the real lines do not render",
+  );
   assert.equal(findAllByType(tree, runtime.EmptyState).length, 0, "no empty state while loading");
 });
 
@@ -131,11 +136,16 @@ void test("SSR: the lines render with their composed details, checked and unchec
   const Page = runtime.ShoppingListPage as PageComponent;
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const html = await renderToHtml(
-    React.createElement(Page, { lines, onToggleLine: () => undefined }),
-  );
+  const html = await renderToHtml(React.createElement(Page, { lines, onToggleLine: () => {} }));
   assert.ok(html.includes("Shopping list"), "the title renders");
-  for (const text of ["Chicken breast", "2 lb", "Parmesan, grated", "1 cup", "optional", "Cocoa powder"]) {
+  for (const text of [
+    "Chicken breast",
+    "2 lb",
+    "Parmesan, grated",
+    "1 cup",
+    "optional",
+    "Cocoa powder",
+  ]) {
     assert.ok(html.includes(text), `the list renders "${text}"`);
   }
   const chicken = html.indexOf("Chicken breast");
@@ -143,7 +153,7 @@ void test("SSR: the lines render with their composed details, checked and unchec
   assert.ok(chicken !== -1 && cocoa !== -1 && chicken < cocoa, "the lines render in host order");
 
   const empty = await renderToHtml(
-    React.createElement(Page, { lines: [], onToggleLine: () => undefined }),
+    React.createElement(Page, { lines: [], onToggleLine: () => {} }),
   );
   assert.ok(empty.includes("No items on this list."), "the empty state renders its message");
 });

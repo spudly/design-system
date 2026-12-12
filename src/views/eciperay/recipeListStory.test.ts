@@ -39,15 +39,20 @@ type StoryModule = {
   ) => Record<string, { render: () => ElementLike }>;
 };
 
-const loadHelpers = createDistModuleLoader("views/eciperay/recipeListStory", (mod) =>
-  mod as unknown as StoryModule,
+const loadHelpers = createDistModuleLoader(
+  "views/eciperay/recipeListStory",
+  (mod) => mod as unknown as StoryModule,
 );
 
 void test("the story helpers load from their built module", async () => {
   const helpers = await loadHelpers();
   assert.ok(Array.isArray(helpers.recipeTipStoryRows), "the tip seed rows are data");
   assert.equal(typeof helpers.useListStoryRows, "function", "the rows hook is exported");
-  assert.equal(typeof helpers.hostDragHandleProps, "function", "the activator props factory is exported");
+  assert.equal(
+    typeof helpers.hostDragHandleProps,
+    "function",
+    "the activator props factory is exported",
+  );
   assert.equal(typeof helpers.recipeListStories, "function", "the stories factory is exported");
 });
 
@@ -101,10 +106,18 @@ void describe("hostDragHandleProps", () => {
     const grip = React.createElement("span", null, "GRIP");
     const { renderDragHandle } = hostDragHandleProps((index) => `Reorder row ${index + 1}`);
     const element = renderDragHandle({ key: "x" }, 2, grip);
-    assert.equal(element.props.accessibilityLabel, "Reorder row 3", "the button is named by the caller's formatter");
+    assert.equal(
+      element.props.accessibilityLabel,
+      "Reorder row 3",
+      "the button is named by the caller's formatter",
+    );
     assert.equal(element.props.variant, "secondary", "the activator is the secondary button");
     assert.equal(element.props.size, "sm", "the activator is the small button");
-    assert.equal(element.props.children, grip, "the child is the DS-rendered grip itself, never a host visual");
+    assert.equal(
+      element.props.children,
+      grip,
+      "the child is the DS-rendered grip itself, never a host visual",
+    );
   });
 });
 
@@ -135,18 +148,18 @@ void describe("recipeListStories", () => {
       ],
       "Default harnesses the seed with host activators, WithDefaultDragHandle without, Empty with no rows",
     );
-    assert.equal(calls[2]?.initial.length, 0, "the Empty story's harness receives no rows");
+    assert.equal(calls[2].initial.length, 0, "the Empty story's harness receives no rows");
 
-    const rendered = stories.Default?.render();
-    assert.equal(rendered?.props.variant, "panel", "stories render inside the panel StoryFrame");
+    const rendered = stories.Default.render();
+    assert.equal(rendered.props.variant, "panel", "stories render inside the panel StoryFrame");
     assert.equal(
-      (rendered?.props.children as ElementLike).props["data-marker"],
+      (rendered.props.children as ElementLike).props["data-marker"],
       "story-0",
       "the frame wraps the harness element the factory built for Default",
     );
-    const withoutIntents = stories.WithoutIntents?.render();
+    const withoutIntents = stories.WithoutIntents.render();
     assert.equal(
-      (withoutIntents?.props.children as ElementLike).props["data-marker"],
+      (withoutIntents.props.children as ElementLike).props["data-marker"],
       "read-only",
       "WithoutIntents renders the caller's read-only element untouched",
     );

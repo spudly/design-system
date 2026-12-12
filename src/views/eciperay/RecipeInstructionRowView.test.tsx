@@ -31,17 +31,29 @@ function loadRuntime(): Promise<RowRuntime> {
   return runtimePromise;
 }
 
-const noop = () => undefined;
+const noop = () => {};
 
 void test("RecipeInstructionRowView is exported from the built internal views barrel", async () => {
   const { RecipeInstructionRowView } = await loadRuntime();
-  assert.equal(typeof RecipeInstructionRowView, "function", "the row view ships in the built surface");
+  assert.equal(
+    typeof RecipeInstructionRowView,
+    "function",
+    "the row view ships in the built surface",
+  );
 });
 
 void test("fields render non-editable with no change intent bound (source)", () => {
   const code = readCode("src/views/eciperay/RecipeInstructionRowView.tsx");
-  assert.match(code, /readOnly=\{onBodyChange === undefined\}/, "the body field is read-only without its intent");
-  assert.match(code, /readOnly=\{onTitleChange === undefined\}/, "the title field is read-only without its intent");
+  assert.match(
+    code,
+    /readOnly=\{onBodyChange === undefined\}/,
+    "the body field is read-only without its intent",
+  );
+  assert.match(
+    code,
+    /readOnly=\{onTitleChange === undefined\}/,
+    "the title field is read-only without its intent",
+  );
 });
 
 void describe("RecipeInstructionRowView SSR", () => {
@@ -106,7 +118,10 @@ void describe("RecipeInstructionRowView SSR", () => {
     );
     assert.ok(html.includes("For the crust"), "the heading text renders");
     assert.ok(html.includes("Section heading 1"), "the heading field is named as a heading");
-    assert.ok(html.includes("Remove section heading 1"), "the heading remove action is named as a heading");
+    assert.ok(
+      html.includes("Remove section heading 1"),
+      "the heading remove action is named as a heading",
+    );
     assert.ok(!html.includes("Step 1"), "a heading never takes a step name");
   });
 
@@ -119,7 +134,10 @@ void describe("RecipeInstructionRowView SSR", () => {
         onBodyChange: noop,
       }),
     );
-    assert.ok(titled.includes("Mix the dough"), "a recorded title renders read-only above the body");
+    assert.ok(
+      titled.includes("Mix the dough"),
+      "a recorded title renders read-only above the body",
+    );
     assert.ok(
       titled.indexOf("Mix the dough") < titled.indexOf("Whisk the flour and salt."),
       "the title precedes the body",
@@ -131,7 +149,10 @@ void describe("RecipeInstructionRowView SSR", () => {
         onBodyChange: noop,
       }),
     );
-    assert.ok(!untitled.includes("Step title (optional)"), "no title field for an untitled, non-editable row");
+    assert.ok(
+      !untitled.includes("Step title (optional)"),
+      "no title field for an untitled, non-editable row",
+    );
     const editable = await renderFixtureVoiceSsr(
       h(RecipeInstructionRowView, {
         row: { key: "mix", body: "Whisk the flour and salt." },

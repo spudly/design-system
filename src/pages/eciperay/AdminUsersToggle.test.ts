@@ -16,7 +16,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-type ToggleUser = { id: string; email: string; displayName: string | null; isAdmin: boolean; isQa: boolean };
+import { loadProbeRuntime } from "../../../test/probeRuntime.js";
+
+type ToggleUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  isAdmin: boolean;
+  isQa: boolean;
+};
 type PendingToggle = { userId: string; role: "admin" | "qa"; next: boolean };
 type ToggleController = {
   toast: (PendingToggle & { outcome: "success" | "failure" }) | null;
@@ -50,24 +58,8 @@ const quinn: ToggleUser = {
   isQa: false,
 };
 
-type ProbeRuntime = {
-  React: typeof import("react");
-  renderToString: (element: import("react").ReactNode) => string;
-};
-let probePromise: Promise<ProbeRuntime> | undefined;
-function loadProbe(): Promise<ProbeRuntime> {
-  probePromise ??= (async () => {
-    const reactModule = await import("react");
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: ProbeRuntime["renderToString"];
-    };
-    return { React: reactModule.default, renderToString };
-  })();
-  return probePromise;
-}
-
 async function capture(args: ToggleArgs): Promise<ToggleController> {
-  const { React, renderToString } = await loadProbe();
+  const { React, renderToString } = await loadProbeRuntime();
   let captured: ToggleController | undefined;
   function Probe(): null {
     captured = useAdminUsersToggle(args);
@@ -78,7 +70,7 @@ async function capture(args: ToggleArgs): Promise<ToggleController> {
   return captured;
 }
 
-const noopToggle = () => undefined;
+const noopToggle = () => {};
 
 void test("useAdminUsersToggle is exported from the built module", () => {
   assert.equal(typeof useAdminUsersToggle, "function");
@@ -97,7 +89,11 @@ void test("a seeded pending toggle matches only its own user and role", async ()
     initialPendingToggle: { userId: "user-2", role: "admin", next: true },
   });
   assert.equal(controller.isTogglePending(melody, "admin"), true, "the seeded toggle is pending");
-  assert.equal(controller.isTogglePending(melody, "qa"), false, "the row's other role is unaffected");
+  assert.equal(
+    controller.isTogglePending(melody, "qa"),
+    false,
+    "the row's other role is unaffected",
+  );
   assert.equal(controller.isTogglePending(quinn, "admin"), false, "other rows are unaffected");
 });
 

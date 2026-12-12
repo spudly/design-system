@@ -17,7 +17,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-type DeleteUser = { id: string; email: string; displayName: string | null; isAdmin: boolean; isQa: boolean };
+import { loadProbeRuntime } from "../../../test/probeRuntime.js";
+
+type DeleteUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  isAdmin: boolean;
+  isQa: boolean;
+};
 type PendingDelete = { userId: string };
 type DeleteController = {
   deleteCandidate: DeleteUser | undefined;
@@ -47,37 +55,35 @@ const { useAdminUsersDelete } = deleteModule;
 const copy = copyModule.adminUsersPageCopyDefaults;
 
 const users: DeleteUser[] = [
-  { id: "user-1", email: "stephen@example.com", displayName: "Stephen Sorensen", isAdmin: true, isQa: true },
-  { id: "user-2", email: "melody@example.com", displayName: "Melody Sorensen", isAdmin: false, isQa: true },
+  {
+    id: "user-1",
+    email: "stephen@example.com",
+    displayName: "Stephen Sorensen",
+    isAdmin: true,
+    isQa: true,
+  },
+  {
+    id: "user-2",
+    email: "melody@example.com",
+    displayName: "Melody Sorensen",
+    isAdmin: false,
+    isQa: true,
+  },
   { id: "user-3", email: "baker@example.com", displayName: null, isAdmin: false, isQa: false },
 ];
-const melody = users[1] as DeleteUser;
-const baker = users[2] as DeleteUser;
-
-type ProbeRuntime = {
-  React: typeof import("react");
-  renderToString: (element: import("react").ReactNode) => string;
-};
-let probePromise: Promise<ProbeRuntime> | undefined;
-function loadProbe(): Promise<ProbeRuntime> {
-  probePromise ??= (async () => {
-    const reactModule = await import("react");
-    const { renderToString } = (await import("react-dom/server")) as {
-      renderToString: ProbeRuntime["renderToString"];
-    };
-    return { React: reactModule.default, renderToString };
-  })();
-  return probePromise;
-}
+const melody = users.find((user) => user.id === "user-2");
+assert.ok(melody, "the fixture carries the melody user");
+const baker = users.find((user) => user.id === "user-3");
+assert.ok(baker, "the fixture carries the baker user");
 
 async function capture(extra: Partial<DeleteArgs>): Promise<DeleteController> {
-  const { React, renderToString } = await loadProbe();
+  const { React, renderToString } = await loadProbeRuntime();
   let captured: DeleteController | undefined;
   function Probe(): null {
     captured = useAdminUsersDelete({
       users,
       copy,
-      setToggleToast: () => undefined,
+      setToggleToast: () => {},
       ...extra,
     });
     return null;

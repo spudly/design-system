@@ -36,7 +36,11 @@ const fullFeature: UnifiedLandingPageFeature = {
   ctaLabel: "Try Showcase Sentinel",
   examplesTitle: "Showcase Examples Sentinel",
   examples: [
-    { label: "Example Label Sentinel", prompt: "Example Prompt Sentinel", result: "Example Result Sentinel" },
+    {
+      label: "Example Label Sentinel",
+      prompt: "Example Prompt Sentinel",
+      result: "Example Result Sentinel",
+    },
   ],
   comparison: {
     toggleLabel: "Comparison Toggle Sentinel",
@@ -96,8 +100,7 @@ void describe("UnifiedLandingPageShowcase SSR", () => {
   void test("a feature without a photo renders its copy with no image", async () => {
     const { UnifiedLandingPageShowcase } = await loadShowcase();
     const { imageUrl, imageAlt, ...photoless } = fullFeature;
-    void imageUrl;
-    void imageAlt;
+    assert.ok(imageUrl && imageAlt, "the full feature carries its photo and alt text");
     const html = await renderToHtml(<UnifiedLandingPageShowcase feature={photoless} />);
     assert.ok(html.includes("Showcase Title Sentinel"), "the copy still renders");
     assert.ok(html.includes('href="/showcase-sentinel"'), "the CTA still renders");

@@ -20,22 +20,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/MealDetailPage.js")) as Record<
-      string,
-      unknown
-    >;
-    const fixtureModule = (await import(
-      "../../../dist/pages/shared/fixtures/mealDetailFixture.js"
-    )) as Record<string, unknown>;
-    return {
-      MealDetailPage: pageModule.MealDetailPage,
-      mealDetailFixture: fixtureModule.mealDetailFixture,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/MealDetailPage.js": ["MealDetailPage"],
+    "pages/shared/fixtures/mealDetailFixture.js": ["mealDetailFixture"],
   });
 }
 
@@ -116,7 +107,11 @@ void test("omitting notes and nutrition drops both hint lines with nothing in th
   const texts = findBehaviorElements(tree)
     .filter((element) => element.type === runtime.Text)
     .map((element) => element.props.children);
-  assert.deepEqual(texts, ["Sunday Chicken Dinner"], "only the title text remains above the actions");
+  assert.deepEqual(
+    texts,
+    ["Sunday Chicken Dinner"],
+    "only the title text remains above the actions",
+  );
 });
 
 void test("member rows render as links in host order; the unavailable member is disabled and suffixed", async () => {
@@ -124,20 +119,32 @@ void test("member rows render as links in host order; the unavailable member is 
   const Page = runtime.MealDetailPage as PageComponent;
   const tree = Page(props);
   const sections = findAllByType(tree, runtime.SectionCard);
-  assert.equal(sections[0]?.props.title, "Recipes", "the members sit in the Recipes section");
+  assert.equal(sections[0].props.title, "Recipes", "the members sit in the Recipes section");
   const rows = findAllByType(tree, runtime.ListItem);
   assert.deepEqual(
     rows.map((row) => [row.props.title, row.props.subtitle, row.props.href]),
     [
-      ["Creamy Tuscan Garlic Chicken", "6 servings · 640 cal · 42g protein · satiety 74", "/recipes/tuscan-chicken"],
-      ["Fudgy Brownies", "12 servings · 310 cal · 4g protein · satiety 38", "/recipes/fudgy-brownies"],
+      [
+        "Creamy Tuscan Garlic Chicken",
+        "6 servings · 640 cal · 42g protein · satiety 74",
+        "/recipes/tuscan-chicken",
+      ],
+      [
+        "Fudgy Brownies",
+        "12 servings · 310 cal · 4g protein · satiety 38",
+        "/recipes/fudgy-brownies",
+      ],
       ["Arroz con Pollo", "8 servings", "/recipes/arroz-con-pollo"],
     ],
     "each member renders its pre-composed subtitle and host href in order",
   );
-  assert.equal(rows[0]?.props.isDisabled, undefined, "an available member carries no disabled state");
-  assert.equal(rows[2]?.props.isDisabled, true, "the unavailable member's row does not press");
-  assert.equal(rows[2]?.props.titleSuffix, " (unavailable)", "and gains the unavailable suffix");
+  assert.equal(
+    rows[0].props.isDisabled,
+    undefined,
+    "an available member carries no disabled state",
+  );
+  assert.equal(rows[2].props.isDisabled, true, "the unavailable member's row does not press");
+  assert.equal(rows[2].props.titleSuffix, " (unavailable)", "and gains the unavailable suffix");
 });
 
 void test("the direct-ingredients section renders only for a non-empty list, as plain rows (#440)", async () => {
@@ -166,7 +173,11 @@ void test("the direct-ingredients section renders only for a non-empty list, as 
   );
 
   const empty = Page({ ...props, ingredients: [] });
-  assert.equal(findAllByType(empty, runtime.SectionCard).length, 1, "an empty list omits the section");
+  assert.equal(
+    findAllByType(empty, runtime.SectionCard).length,
+    1,
+    "an empty list omits the section",
+  );
 });
 
 void test("loading renders the skeleton layout: bones, inert actions, three dummy rows, no real content", async () => {
@@ -184,19 +195,29 @@ void test("loading renders the skeleton layout: bones, inert actions, three dumm
   );
   const rows = findAllByType(tree, runtime.ListItem);
   assert.equal(rows.length, 3, "exactly three dummy member rows");
-  assert.ok(rows.every((row) => row.props.loading === true), "each dummy row is in ListItem's loading state");
+  assert.ok(
+    rows.every((row) => row.props.loading === true),
+    "each dummy row is in ListItem's loading state",
+  );
   const buttons = findAllByType(tree, runtime.Button);
   assert.deepEqual(
     buttons.map((button) => button.props.children),
     ["Cook meal", "Edit"],
     "the action row renders as inert skeleton buttons",
   );
-  assert.ok(buttons.every((button) => button.props.href === undefined), "the skeleton actions link nowhere");
+  assert.ok(
+    buttons.every((button) => button.props.href === undefined),
+    "the skeleton actions link nowhere",
+  );
   const texts = findBehaviorElements(tree)
     .filter((element) => element.type === runtime.Text)
     .map((element) => element.props.children);
   assert.ok(!texts.includes("Sunday Chicken Dinner"), "no real meal content renders while loading");
-  assert.equal(findAllByType(tree, runtime.SectionCard).length, 1, "no Ingredients section while loading");
+  assert.equal(
+    findAllByType(tree, runtime.SectionCard).length,
+    1,
+    "no Ingredients section while loading",
+  );
 });
 
 void test("SSR: the ready page renders the meal, its members as links, and the unavailable suffix", async () => {
@@ -222,5 +243,8 @@ void test("SSR: the ready page renders the meal, its members as links, and the u
   assert.ok(html.includes('href="/recipes/tuscan-chicken"'), "available members render as links");
   const chicken = html.indexOf("Creamy Tuscan Garlic Chicken");
   const brownies = html.indexOf("Fudgy Brownies");
-  assert.ok(chicken !== -1 && brownies !== -1 && chicken < brownies, "members render in host order");
+  assert.ok(
+    chicken !== -1 && brownies !== -1 && chicken < brownies,
+    "members render in host order",
+  );
 });

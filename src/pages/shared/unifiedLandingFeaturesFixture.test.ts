@@ -11,9 +11,10 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const combinedModule = (await import(
-  "../../../dist/pages/shared/unifiedLandingFeaturesFixture.js"
-)) as { unifiedLandingFeaturesFixture: { featuresTitle: string; features: { title: string }[] } };
+const combinedModule =
+  (await import("../../../dist/pages/shared/unifiedLandingFeaturesFixture.js")) as {
+    unifiedLandingFeaturesFixture: { featuresTitle: string; features: { title: string }[] };
+  };
 const aModule = (await import("../../../dist/pages/shared/unifiedLandingFeaturesAFixture.js")) as {
   unifiedLandingFeaturesA: { title: string }[];
 };
@@ -32,16 +33,16 @@ void test("the combined fixture carries the section title the page renders", () 
 void test("the combined array is part 1 followed by part 2, by reference", () => {
   const { features } = unifiedLandingFeaturesFixture;
   assert.equal(features.length, partA.length + partB.length, "no showcase is dropped or added");
-  partA.forEach((feature, index) => {
+  for (const [index, feature] of partA.entries()) {
     assert.equal(features[index], feature, `slot ${index} is part 1's own object`);
-  });
-  partB.forEach((feature, index) => {
+  }
+  for (const [index, feature] of partB.entries()) {
     assert.equal(
       features[partA.length + index],
       feature,
       `slot ${partA.length + index} is part 2's own object`,
     );
-  });
+  }
 });
 
 void test("the render order is the five approved showcases with unique titles", () => {

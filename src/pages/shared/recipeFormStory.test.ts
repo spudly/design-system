@@ -23,13 +23,15 @@ type FormProps = Record<string, unknown>;
 const storyModule = (await import("../../../dist/pages/shared/recipeFormStory.js")) as {
   useRecipeFormStoryProps: () => FormProps;
 };
-const fixtureModule = (await import("../../../dist/pages/shared/fixtures/recipeFormFixture.js")) as {
-  recipeFormFixture: Record<string, unknown>;
-};
+const fixtureModule =
+  (await import("../../../dist/pages/shared/fixtures/recipeFormFixture.js")) as {
+    recipeFormFixture: Record<string, unknown>;
+  };
 const { recipeFormFixture } = fixtureModule;
 
 async function captureProps(): Promise<FormProps> {
-  const React = (await import("react")).default;
+  const reactModule = await import("react");
+  const React = reactModule.default;
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: (element: unknown) => string;
   };
@@ -49,10 +51,21 @@ void test("the hook is exported from the built pages/shared module", () => {
 
 void test("every fixture field seeds its controlled prop", async () => {
   const props = await captureProps();
-  for (const field of ["title", "description", "servings", "prepTimeMin", "cookTimeMin", "sourceUrl"]) {
+  for (const field of [
+    "title",
+    "description",
+    "servings",
+    "prepTimeMin",
+    "cookTimeMin",
+    "sourceUrl",
+  ]) {
     assert.equal(props[field], recipeFormFixture[field], `${field} starts at the fixture value`);
   }
-  assert.deepEqual(props.tagIds, recipeFormFixture.tagIds, "the selected tags seed from the fixture");
+  assert.deepEqual(
+    props.tagIds,
+    recipeFormFixture.tagIds,
+    "the selected tags seed from the fixture",
+  );
   assert.equal(
     props.tagOptions,
     recipeFormFixture.tagOptions,
@@ -85,10 +98,18 @@ void test("each field carries its own change handler and the submit contract is 
 });
 
 void test("each useState is seeded from the fixture and returned as its field's setter (source)", () => {
-  for (const field of ["title", "description", "servings", "prepTimeMin", "cookTimeMin", "sourceUrl", "tagIds"]) {
+  for (const field of [
+    "title",
+    "description",
+    "servings",
+    "prepTimeMin",
+    "cookTimeMin",
+    "sourceUrl",
+    "tagIds",
+  ]) {
     assert.match(
       code,
-      new RegExp(`useState(?:<string\\[\\]>)?\\(fixture\\.${field}\\)`),
+      new RegExp(String.raw`useState(?:<string\[\]>)?\(fixture\.${field}\)`),
       `${field} state seeds from the fixture`,
     );
   }

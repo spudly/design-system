@@ -41,7 +41,11 @@ const loadModule = createDistModuleLoader("views/eciperay/AuthFormSubmit", (mod)
 
 void test("AuthFormSubmit is an internal helper: absent from the views barrel, present as its own module", async () => {
   const dist = await loadInternalDist();
-  assert.equal(dist.AuthFormSubmit, undefined, "no barrel export — the forms compose it internally");
+  assert.equal(
+    dist.AuthFormSubmit,
+    undefined,
+    "no barrel export — the forms compose it internally",
+  );
   const { AuthFormSubmit } = await loadModule();
   assert.equal(typeof AuthFormSubmit, "function", "the built module carries the component");
 });
@@ -84,14 +88,22 @@ void describe("AuthFormSubmit element tree", () => {
     const dist = await loadInternalDist();
     const tree = AuthFormSubmit({
       error: "That password is incorrect.",
-      onSubmit: () => undefined,
+      onSubmit: () => {},
       submitLabel: "Try again",
     });
     const [alert, button] = tree.props.children;
     assert.ok(alert, "the alert slot is filled when an error is set");
-    assert.equal((alert as unknown as { type: unknown }).type, dist.Alert, "the alert is the DS Alert");
+    assert.equal(
+      (alert as unknown as { type: unknown }).type,
+      dist.Alert,
+      "the alert is the DS Alert",
+    );
     assert.equal(alert.props.severity, "error", "the alert takes the error severity");
-    assert.equal(alert.props.message, "That password is incorrect.", "the alert carries the error verbatim");
+    assert.equal(
+      alert.props.message,
+      "That password is incorrect.",
+      "the alert carries the error verbatim",
+    );
     assert.equal(button.props.children, "Try again", "the button still renders under the alert");
   });
 
@@ -100,11 +112,15 @@ void describe("AuthFormSubmit element tree", () => {
     const tree = AuthFormSubmit({
       error: null,
       loading: true,
-      onSubmit: () => undefined,
+      onSubmit: () => {},
       submitLabel: "Signing in…",
     });
     const [alert, button] = tree.props.children;
     assert.equal(alert, null, "null is no error — no alert");
-    assert.equal(button.props.disabled, true, "loading disables the submit so the form cannot submit twice");
+    assert.equal(
+      button.props.disabled,
+      true,
+      "loading disables the submit so the form cannot submit twice",
+    );
   });
 });

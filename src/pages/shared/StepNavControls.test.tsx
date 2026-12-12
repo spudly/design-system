@@ -42,8 +42,8 @@ function loadRuntime(): Promise<ControlsRuntime> {
   return runtimePromise;
 }
 
-const onPrev = () => undefined;
-const onNext = () => undefined;
+const onPrev = () => {};
+const onNext = () => {};
 
 function parts(tree: FragmentElement): [ChildElement, ChildElement] {
   const [dots, nav] = tree.props.children;

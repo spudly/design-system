@@ -49,9 +49,10 @@ void test("FeedbackBubbleView is exported from the built internal views surface"
   assert.equal(typeof FeedbackBubbleView, "function", "FeedbackBubbleView must be exported");
 });
 
+const onToggle = () => {};
+
 void test("closed: only the bubble renders, pinned bottom-right, named by the default label", async () => {
   const { FeedbackBubbleView, Button, Col } = await loadRuntime();
-  const onToggle = () => undefined;
   const tree = FeedbackBubbleView({ open: false, onToggle, children: "form-sentinel" });
   assert.equal(tree.type, Col, "the root is the floating stack");
   assert.deepEqual(tree.props.position, { default: "absolute", web: "fixed" });
@@ -63,7 +64,11 @@ void test("closed: only the bubble renders, pinned bottom-right, named by the de
   assert.equal(bubble.type, Button, "the only control is the bubble button");
   assert.equal(bubble.props.variant, "primary");
   assert.equal(bubble.props.icon, "feedback", "the bubble carries the feedback glyph");
-  assert.equal(bubble.props.accessibilityLabel, "Send feedback", "the label defaults to the host's name");
+  assert.equal(
+    bubble.props.accessibilityLabel,
+    "Send feedback",
+    "the label defaults to the host's name",
+  );
   assert.equal(bubble.props["aria-expanded"], false, "the bubble reports the collapsed panel");
   assert.equal(bubble.props["aria-haspopup"], "dialog");
   assert.equal(bubble.props.onPress, onToggle, "pressing the bubble is the host's toggle");
@@ -73,7 +78,7 @@ void test("open: the dialog panel renders above the bubble holding the slotted c
   const { FeedbackBubbleView, Col } = await loadRuntime();
   const tree = FeedbackBubbleView({
     open: true,
-    onToggle: () => undefined,
+    onToggle: () => {},
     label: "Report a problem",
     children: "form-sentinel",
   });
@@ -81,15 +86,31 @@ void test("open: the dialog panel renders above the bubble holding the slotted c
   assert.ok(panel, "the panel mounts when open");
   assert.equal(panel.type, Col, "the panel is a DS column card");
   assert.equal(panel.props.role, "dialog");
-  assert.equal(panel.props["aria-label"], "Report a problem", "the panel takes the label as its name");
+  assert.equal(
+    panel.props["aria-label"],
+    "Report a problem",
+    "the panel takes the label as its name",
+  );
   assert.equal(panel.props.maxWidth, 384, "the panel caps at 24rem");
-  assert.equal(panel.props.children, "form-sentinel", "the host's form content slots into the panel");
-  assert.equal(bubble.props.accessibilityLabel, "Report a problem", "a custom label names the bubble too");
+  assert.equal(
+    panel.props.children,
+    "form-sentinel",
+    "the host's form content slots into the panel",
+  );
+  assert.equal(
+    bubble.props.accessibilityLabel,
+    "Report a problem",
+    "a custom label names the bubble too",
+  );
   assert.equal(bubble.props["aria-expanded"], true, "the bubble reports the expanded panel");
 });
 
 void test("the panel's narrow-screen width and raised-card treatment are pinned (source)", () => {
-  assert.match(code, /width=\{\{ web: "min\(100vw - 2rem, 24rem\)" \}\}/, "viewport-capped on narrow screens");
+  assert.match(
+    code,
+    /width=\{\{ web: "min\(100vw - 2rem, 24rem\)" \}\}/,
+    "viewport-capped on narrow screens",
+  );
   assert.match(code, /backgroundColor="\$surface"/, "the panel is a surface card");
   assert.match(code, /borderRadius="\$radiusXl"/, "the panel takes the xl radius");
   assert.match(code, /borderRadius=\{tokens\.radii\.full\}/, "the bubble is fully circular");

@@ -39,25 +39,29 @@ void test("the story helpers load from their built module", async () => {
 });
 
 void test("a submit counts up and turns loading on (source — state updates are not SSR-observable)", () => {
-  assert.match(code, /setSubmissions\(\(count\) => count \+ 1\)/, "each submit increments the count");
+  assert.match(
+    code,
+    /setSubmissions\(\(count\) => count \+ 1\)/,
+    "each submit increments the count",
+  );
   assert.match(code, /setLoading\(true\)/, "a submit puts the demo into its loading state");
   assert.match(code, /useState\(initialLoading\)/, "the loading state seeds from the story's prop");
 });
 
-void describe("useAuthFormDemo probe", () => {
-  async function capture(initialLoading?: boolean): Promise<Demo> {
-    const { React, renderToString } = await loadSsrCore();
-    const { useAuthFormDemo } = await loadHelpers();
-    let captured: Demo | undefined;
-    function Probe(): null {
-      captured = useAuthFormDemo(initialLoading);
-      return null;
-    }
-    renderToString(React.createElement(Probe));
-    if (captured === undefined) throw new Error("the probe did not render");
-    return captured;
+async function capture(initialLoading?: boolean): Promise<Demo> {
+  const { React, renderToString } = await loadSsrCore();
+  const { useAuthFormDemo } = await loadHelpers();
+  let captured: Demo | undefined;
+  function Probe(): null {
+    captured = useAuthFormDemo(initialLoading);
+    return null;
   }
+  renderToString(React.createElement(Probe));
+  if (captured === undefined) throw new Error("the probe did not render");
+  return captured;
+}
 
+void describe("useAuthFormDemo probe", () => {
   void test("defaults: not loading, zero submissions, a submit handler", async () => {
     const demo = await capture();
     assert.equal(demo.loading, false, "stories start unsubmitted");

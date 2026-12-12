@@ -105,14 +105,14 @@ void describe("adminUsersFillEmailTemplate", () => {
   });
 });
 
-void describe("adminUsersToastTitle", () => {
-  const toastFor = (role: "admin" | "qa", next: boolean, outcome: "success" | "failure") => ({
-    userId: named.id,
-    role,
-    next,
-    outcome,
-  });
+const toastFor = (role: "admin" | "qa", next: boolean, outcome: "success" | "failure") => ({
+  userId: named.id,
+  role,
+  next,
+  outcome,
+});
 
+void describe("adminUsersToastTitle", () => {
   void test("success picks the added/removed template by role and direction", () => {
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("admin", true, "success"), named),

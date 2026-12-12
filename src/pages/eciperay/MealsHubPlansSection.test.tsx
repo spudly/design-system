@@ -12,8 +12,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import type { ReactNode } from "react";
-
 import { findAllByType } from "../../../test/elementTree.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
@@ -35,10 +33,9 @@ type SectionProps = {
 };
 type SectionComponent = (props: SectionProps) => { type: unknown; props: Record<string, unknown> };
 
-const loadSection = createDistModuleLoader(
-  "pages/eciperay/MealsHubPlansSection",
-  (mod) => ({ MealsHubPlansSection: mod.MealsHubPlansSection as SectionComponent }),
-);
+const loadSection = createDistModuleLoader("pages/eciperay/MealsHubPlansSection", (mod) => ({
+  MealsHubPlansSection: mod.MealsHubPlansSection as SectionComponent,
+}));
 
 const loadWidgets = createSsrLoader((dist) => ({
   Button: dist.Button as TestComponent,
@@ -46,17 +43,21 @@ const loadWidgets = createSsrLoader((dist) => ({
   EmptyState: dist.EmptyState as TestComponent,
 }));
 
-const loadShell = createDistModuleLoader(
-  "widgets/content/BigFooter",
-  (mod) => ({ BigFooterShell: mod.BigFooterShell as TestComponent }),
-);
+const loadShell = createDistModuleLoader("widgets/content/BigFooter", (mod) => ({
+  BigFooterShell: mod.BigFooterShell as TestComponent,
+}));
 
 const noop = () => {
   /* noop */
 };
 
 const plansFixture = [
-  { id: "plan-alpha", href: "/meal-plans/alpha", title: "Alpha Plan Sentinel", subtitle: "3 meals · Nov 2 – Nov 9" },
+  {
+    id: "plan-alpha",
+    href: "/meal-plans/alpha",
+    title: "Alpha Plan Sentinel",
+    subtitle: "3 meals · Nov 2 – Nov 9",
+  },
   { id: "plan-beta", href: "/meal-plans/beta", title: "Beta Plan Sentinel" },
 ];
 
@@ -74,7 +75,11 @@ void test("MealsHubPlansSection is exported from its built module; the hub barre
   const { MealsHubPlansSection } = await loadSection();
   assert.equal(typeof MealsHubPlansSection, "function", "the section must be exported");
   const dist = await loadInternalDist();
-  assert.equal(dist.MealsHubPlansSection, undefined, "internal composition only — no barrel export");
+  assert.equal(
+    dist.MealsHubPlansSection,
+    undefined,
+    "internal composition only — no barrel export",
+  );
 });
 
 void test("the loading rows come from a frozen three-key constant (source)", () => {
@@ -83,7 +88,11 @@ void test("the loading rows come from a frozen three-key constant (source)", () 
     /const LOADING_PLAN_KEYS = \["loading-1", "loading-2", "loading-3"\] as const;/,
     "exactly three dummy rows, never generated per render (#278)",
   );
-  assert.match(code, /aria-level=\{2\}/, "the section heading sits at level 2 under the hub's title");
+  assert.match(
+    code,
+    /aria-level=\{2\}/,
+    "the section heading sits at level 2 under the hub's title",
+  );
 });
 
 void describe("MealsHubPlansSection element tree", () => {

@@ -31,7 +31,8 @@ type Hosts = {
 const hosts = (await import("../../../dist/views/shared/recipeFormStoryHosts.js")) as Hosts;
 
 async function captureHook<T>(hook: () => T): Promise<T> {
-  const React = (await import("react")).default;
+  const reactModule = await import("react");
+  const React = reactModule.default;
   const { renderToString } = (await import("react-dom/server")) as {
     renderToString: (element: unknown) => string;
   };
@@ -103,10 +104,26 @@ void test("the linking host starts on step one with that step's links checked", 
 });
 
 void test("the crop math steps by 5% of the image and clamps inside it (source)", () => {
-  assert.match(code, /STEP_X = Math\.round\(CROP_IMAGE_WIDTH \* 0\.05\)/, "the nudge step is 5% across");
-  assert.match(code, /STEP_Y = Math\.round\(CROP_IMAGE_HEIGHT \* 0\.05\)/, "the nudge step is 5% down");
-  assert.match(code, /Math\.min\(Math\.max\(rect\.width, 40\), CROP_IMAGE_WIDTH\)/, "width clamps to [40, image]");
+  assert.match(
+    code,
+    /STEP_X = Math\.round\(CROP_IMAGE_WIDTH \* 0\.05\)/,
+    "the nudge step is 5% across",
+  );
+  assert.match(
+    code,
+    /STEP_Y = Math\.round\(CROP_IMAGE_HEIGHT \* 0\.05\)/,
+    "the nudge step is 5% down",
+  );
+  assert.match(
+    code,
+    /Math\.min\(Math\.max\(rect\.width, 40\), CROP_IMAGE_WIDTH\)/,
+    "width clamps to [40, image]",
+  );
   assert.match(code, /CROP_IMAGE_WIDTH - width/, "x clamps so the rect stays inside the image");
   assert.match(code, /Math\.max\(0, index - 1\)/, "previous step clamps at the first step");
-  assert.match(code, /Math\.min\(linkingStepBodies\.length - 1, index \+ 1\)/, "next step clamps at the last");
+  assert.match(
+    code,
+    /Math\.min\(linkingStepBodies\.length - 1, index \+ 1\)/,
+    "next step clamps at the last",
+  );
 });

@@ -56,13 +56,16 @@ void describe("CommentItem SSR", () => {
         canEdit
         isEditing
         editDraft="Rewritten draft text for the comment."
-        onEditDraftChange={() => undefined}
-        onSaveEdit={() => undefined}
-        onCancelEdit={() => undefined}
+        onEditDraftChange={() => {}}
+        onSaveEdit={() => {}}
+        onCancelEdit={() => {}}
       />,
     );
     assert.ok(html.includes("Rewritten draft text for the comment."), "the editor holds the draft");
-    assert.ok(!html.includes("The sauce needs another minute"), "the saved body is replaced while editing");
+    assert.ok(
+      !html.includes("The sauce needs another minute"),
+      "the saved body is replaced while editing",
+    );
     assert.ok(html.includes("Save"), "the save action renders in the editor");
     assert.ok(html.includes("Cancel"), "the cancel action renders in the editor");
     assert.ok(!html.includes(">Edit<"), "the edit action is gone while editing");

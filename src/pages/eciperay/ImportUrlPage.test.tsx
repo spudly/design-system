@@ -17,17 +17,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findAllByType, findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/ImportUrlPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return { ImportUrlPage: pageModule.ImportUrlPage };
-  });
+  return loadDistPageRuntime({ "pages/eciperay/ImportUrlPage.js": ["ImportUrlPage"] });
 }
 
 type PageComponent = (props: Record<string, unknown>) => unknown;
@@ -37,8 +31,8 @@ const FILLED_URL = "https://example.com/recipes/mushroom-stroganoff";
 function pageProps(extra: Record<string, unknown> = {}) {
   return {
     url: FILLED_URL,
-    onUrlChange: () => undefined,
-    onSubmit: () => undefined,
+    onUrlChange: () => {},
+    onSubmit: () => {},
     ...extra,
   };
 }
@@ -114,7 +108,10 @@ void test("Enter in the field submits exactly like the button — and is guarded
   (blankField?.props.onSubmitEditing as () => void)();
   assert.equal(submits, 1, "Enter on a blank field does nothing — the counter does not move");
 
-  const busyField = findAllByType(Page(pageProps({ loading: true, onSubmit })), runtime.TextField)[0];
+  const busyField = findAllByType(
+    Page(pageProps({ loading: true, onSubmit })),
+    runtime.TextField,
+  )[0];
   (busyField?.props.onSubmitEditing as () => void)();
   assert.equal(submits, 1, "Enter never double-submits while an import is in flight");
 });
@@ -123,14 +120,14 @@ void test("loading relabels the button and disables it; the error renders as an 
   const runtime = await loadRuntime();
   const Page = runtime.ImportUrlPage as PageComponent;
   const busy = findAllByType(Page(pageProps({ loading: true })), runtime.Button)[0];
-  assert.equal(busy?.props.children, "Importing…");
-  assert.equal(busy?.props.disabled, true);
+  assert.equal(busy.props.children, "Importing…");
+  assert.equal(busy.props.disabled, true);
 
   const withError = Page(pageProps({ error: "That page did not contain a recipe." }));
   const alerts = findAllByType(withError, runtime.Alert);
   assert.equal(alerts.length, 1);
-  assert.equal(alerts[0]?.props.severity, "error");
-  assert.equal(alerts[0]?.props.message, "That page did not contain a recipe.");
+  assert.equal(alerts[0].props.severity, "error");
+  assert.equal(alerts[0].props.message, "That page did not contain a recipe.");
   assert.equal(findAllByType(Page(pageProps()), runtime.Alert).length, 0, "no error, no alert");
 });
 

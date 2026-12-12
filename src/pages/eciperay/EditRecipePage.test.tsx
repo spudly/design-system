@@ -15,27 +15,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { findBehaviorElements } from "../../../test/elementTree.js";
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import("../../../dist/pages/eciperay/EditRecipePage.js")) as Record<
-      string,
-      unknown
-    >;
-    const shellModule = (await import("../../../dist/widgets/content/BigFooter.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      EditRecipePage: pageModule.EditRecipePage,
-      BigFooterShell: shellModule.BigFooterShell,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/EditRecipePage.js": ["EditRecipePage"],
+    "widgets/content/BigFooter.js": ["BigFooterShell"],
   });
 }
 
-type PageComponent = (props: Record<string, unknown>) => { type: unknown; props: Record<string, unknown> };
+type PageComponent = (props: Record<string, unknown>) => {
+  type: unknown;
+  props: Record<string, unknown>;
+};
 
 void test("EditRecipePage is exported from the built pages barrel", async () => {
   const runtime = await loadRuntime();
@@ -63,9 +56,9 @@ void test("the heading renders before the host's children inside the container",
   const container = tree.props.children as { props: Record<string, unknown> };
   const children = container.props.children as { type: unknown; props: Record<string, unknown> }[];
   assert.ok(Array.isArray(children), "the container holds the heading and the children");
-  assert.equal(children[0]?.type, runtime.Text, "the first element is the heading text");
-  assert.equal(children[0]?.props.variant, "heading");
-  assert.equal(children[0]?.props.children, "Edit Recipe");
+  assert.equal(children[0].type, runtime.Text, "the first element is the heading text");
+  assert.equal(children[0].props.variant, "heading");
+  assert.equal(children[0].props.children, "Edit Recipe");
   assert.equal(children[1], "form sentinel", "the host's content follows the heading");
 });
 
@@ -79,7 +72,10 @@ void test("SSR: the heading and the composed content render", async () => {
   );
   const heading = html.indexOf("Edit Recipe");
   const form = html.indexOf("Recipe form sentinel");
-  assert.ok(heading !== -1 && form !== -1 && heading < form, "the heading precedes the form content");
+  assert.ok(
+    heading !== -1 && form !== -1 && heading < form,
+    "the heading precedes the form content",
+  );
   const elements = findBehaviorElements(Page({ children: null }));
   assert.ok(elements.length > 0, "the page renders without a footer or content");
 });

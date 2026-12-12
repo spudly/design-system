@@ -93,7 +93,7 @@ void test("an unrated recipe's control drops the rating clause from its name", a
   for (const rating of [null, 0, undefined]) {
     const tree = RecipeRow({
       item: { ...item, rating },
-      onLogCookPress: () => undefined,
+      onLogCookPress: () => {},
     });
     const action = tree.props.subtitleAction as ActionElement;
     assert.equal(
@@ -108,7 +108,7 @@ void test("canLogCook false suppresses the control even with a callback", async 
   const { RecipeRow } = await loadRuntime();
   const tree = RecipeRow({
     item: { ...item, canLogCook: false },
-    onLogCookPress: () => undefined,
+    onLogCookPress: () => {},
   });
   assert.equal(tree.props.subtitleAction, undefined, "the host's capability gate wins");
 });
@@ -116,10 +116,10 @@ void test("canLogCook false suppresses the control even with a callback", async 
 void test("an accessory owns the action surface and suppresses the log-cook control", async () => {
   const { RecipeRow } = await loadRuntime();
   const accessory = { marker: "accessory-sentinel" };
-  const tree = RecipeRow({ item, onLogCookPress: () => undefined, accessory });
+  const tree = RecipeRow({ item, onLogCookPress: () => {}, accessory });
   assert.equal(tree.props.accessory, accessory, "the accessory reaches MediaRow by reference");
   assert.equal(tree.props.subtitleAction, undefined, "no stars compete with the accessory");
-  const nullAccessory = RecipeRow({ item, onLogCookPress: () => undefined, accessory: null });
+  const nullAccessory = RecipeRow({ item, onLogCookPress: () => {}, accessory: null });
   assert.equal(nullAccessory.props.accessory, undefined, "a null accessory is no accessory");
   assert.notEqual(
     nullAccessory.props.subtitleAction,

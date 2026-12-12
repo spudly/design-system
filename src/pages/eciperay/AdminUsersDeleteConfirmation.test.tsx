@@ -16,46 +16,29 @@ import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { loadPageRuntime } from "../../../test/pageRuntime.js";
+import { loadDistPageRuntime } from "../../../test/distPageRuntime.js";
 import { readCode } from "../../../test/sourceRead.js";
 
 const code = readCode("src/pages/eciperay/AdminUsersDeleteConfirmation.tsx");
 
 function loadRuntime(): Promise<Record<string, unknown>> {
-  return loadPageRuntime(async () => {
-    const pageModule = (await import(
-      "../../../dist/pages/eciperay/AdminUsersDeleteConfirmation.js"
-    )) as Record<string, unknown>;
-    const copyModule = (await import("../../../dist/pages/eciperay/AdminUsersCopy.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      AdminUsersDeleteConfirmation: pageModule.AdminUsersDeleteConfirmation,
-      adminUsersPageCopyDefaults: copyModule.adminUsersPageCopyDefaults,
-    };
+  return loadDistPageRuntime({
+    "pages/eciperay/AdminUsersDeleteConfirmation.js": ["AdminUsersDeleteConfirmation"],
+    "pages/eciperay/AdminUsersCopy.js": ["adminUsersPageCopyDefaults"],
   });
 }
 
 type ConfirmationComponent = (props: Record<string, unknown>) => unknown;
 
-const candidate = {
-  id: "user-2",
-  email: "melody@example.com",
-  displayName: "Melody Sorensen",
-  isAdmin: false,
-  isQa: true,
-};
-
 function stubDeletion(candidateValue: unknown): Record<string, unknown> {
   return {
     deleteCandidate: candidateValue,
     isDeletePending: () => false,
-    openDeleteConfirmation: () => undefined,
-    closeDeleteConfirmation: () => undefined,
-    confirmDelete: () => undefined,
+    openDeleteConfirmation: () => {},
+    closeDeleteConfirmation: () => {},
+    confirmDelete: () => {},
     deleteToastTitle: null,
-    clearDeleteToast: () => undefined,
+    clearDeleteToast: () => {},
   };
 }
 
@@ -72,7 +55,7 @@ void test("with no candidate the confirmation renders nothing", async () => {
   const html = await renderToHtml(
     React.createElement(Confirmation, {
       copy: runtime.adminUsersPageCopyDefaults,
-      deletion: stubDeletion(undefined),
+      deletion: stubDeletion(),
     }),
   );
   assert.ok(!html.includes("Delete"), "no dialog, field, or hint renders while closed");
@@ -95,7 +78,11 @@ void test("the dialog names the candidate through the copy templates (source)", 
     /label=\{adminUsersFillEmailTemplate\(copy\.deleteEmailLabel, candidate\)\}/,
     "the type-to-confirm label fills {email} from the candidate",
   );
-  assert.match(code, /placeholder=\{candidate\.email\}/, "the field's placeholder is the email to type");
+  assert.match(
+    code,
+    /placeholder=\{candidate\.email\}/,
+    "the field's placeholder is the email to type",
+  );
 });
 
 void test("the confirm stays disabled until the typed email matches exactly after trim + case folding (source)", () => {
@@ -104,7 +91,11 @@ void test("the confirm stays disabled until the typed email matches exactly afte
     /typedEmail\.trim\(\)\.toLowerCase\(\) === candidate\.email\.trim\(\)\.toLowerCase\(\)/,
     "the gate is an exact match modulo surrounding whitespace and case",
   );
-  assert.match(code, /confirmDisabled=\{!emailMatches\}/, "the gate drives the confirm's disabled state");
+  assert.match(
+    code,
+    /confirmDisabled=\{!emailMatches\}/,
+    "the gate drives the confirm's disabled state",
+  );
   assert.match(
     code,
     /useEffect\(\(\) => \{\s*setTypedEmail\(initialEmail\);\s*\}, \[candidate\?\.id, initialEmail\]\);/,
@@ -120,14 +111,22 @@ void test("the confirm is press-and-hold, pending-aware, and closing reports thr
   );
   assert.match(code, /pending=\{deletion\.isDeletePending\(candidate\)\}/);
   assert.match(code, /confirmPendingLabel=\{copy\.deletePendingLabel\}/);
-  assert.match(code, /onConfirm=\{deletion\.confirmDelete\}/, "a completed hold confirms through the controller");
+  assert.match(
+    code,
+    /onConfirm=\{deletion\.confirmDelete\}/,
+    "a completed hold confirms through the controller",
+  );
   assert.match(
     code,
     /if \(!open\) deletion\.closeDeleteConfirmation\(\);/,
     "dismissing the dialog closes the confirmation through the controller",
   );
   assert.match(code, /autoComplete="off"/, "the email field opts out of autocomplete");
-  assert.match(code, /autoCapitalize="none"/, "and out of auto-capitalization, so typing matches the address");
+  assert.match(
+    code,
+    /autoCapitalize="none"/,
+    "and out of auto-capitalization, so typing matches the address",
+  );
   assert.match(
     code,
     /<Text variant="hint">\{copy\.deleteHoldHint\}<\/Text>/,
