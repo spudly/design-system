@@ -40,7 +40,7 @@
  * Metro therefore never resolves this file on native platforms:
  * ./nativePicker.native.ts, which re-exports the picker through
  * the bare specifier, is selected ahead of it (see that module and
- * apps/storybook/metro.config.js). Node and web resolvers never
+ * apps/storybook-native/metro.config.js). Node and web resolvers never
  * select `.native` files, so the compiled-entry routing above is
  * unchanged exactly where #1014/#1015 needed it.
  */

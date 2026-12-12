@@ -14,7 +14,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "test/**/*",
-    ".storybook/**/*",
+    "apps/storybook-web/.storybook/**/*",
     "eslintRules/*.test.ts",
     "eslintRules/*.ts",
     "eslint.config.ts",

@@ -45,7 +45,7 @@ const fontFamily = {
    * faces are static instances of Raleway — modified versions of
    * the font — and Raleway's OFL license reserves "Raleway" as a
    * Reserved Font Name, which a modified version may not use (see
-   * apps/storybook/assets/fonts/OFL-Raleway.txt). The instances
+   * apps/storybook-native/assets/fonts/OFL-Raleway.txt). The instances
    * are therefore renamed UiSans with their glyphs unchanged; web
    * keeps loading the unmodified Raleway under its own name.
    *

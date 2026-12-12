@@ -1,6 +1,6 @@
 name: React storybook (Chromatic)
 
-# Publishes the react storybook (the web Storybook at the repo root —
+# Publishes the react storybook (the web Storybook in apps/storybook-web —
 # one of the repo's two storybooks, #122; the react-native storybook
 # is covered by android-storybook.yml) to Chromatic for visual
 # snapshot diffs against the accepted baseline (the check reports
@@ -228,7 +228,9 @@ jobs:
 
       - name: Install dependencies
         if: steps.pr-gate.outputs.run != 'false'
-        run: npm ci
+        run: |
+          npm ci
+          npm ci --prefix apps/storybook-web
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 

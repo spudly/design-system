@@ -119,7 +119,7 @@ void test("the native half of the split imports the picker through the bare spec
   // and Metro bundling failed — only on the release PR, the one
   // place the RN bundle built. The `.native` variant is how Metro
   // is told to take the bare specifier instead (platform-extension
-  // resolution, in src via apps/storybook/metro.config.js and in
+  // resolution, in src via apps/storybook-native/metro.config.js and in
   // dist via the emitted nativePicker.native.js); Node/web never
   // select it, so the #1014 guard above keeps its meaning there.
   assert.match(

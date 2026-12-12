@@ -19,7 +19,7 @@
  *
  * - The Metro resolver's platform-variant order is exercised
  *   BEHAVIORALLY against the real files on disk: the resolver
- *   factory lives in apps/storybook/metroResolver.js (split out of
+ *   factory lives in apps/storybook-native/metroResolver.js (split out of
  *   metro.config.js for exactly this) and this test calls it the
  *   way Metro does. The first version of this guard instead read
  *   metro.config.js source and pinned its spelling — a
@@ -52,7 +52,7 @@ type ResolveRequest = (
 ) => Resolution;
 
 const { createResolveRequest } = createRequire(import.meta.url)(
-  "../apps/storybook/metroResolver.js",
+  "../apps/storybook-native/metroResolver.js",
 ) as {
   createResolveRequest: (options: {
     resolveRequest?: ResolveRequest;

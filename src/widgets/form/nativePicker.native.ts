@@ -17,7 +17,7 @@
  *
  * Metro resolves a `.native` variant ahead of the plain module for
  * native platforms — in this repo's src bundle via the platform
- * extension order in apps/storybook/metro.config.js, and in the
+ * extension order in apps/storybook-native/metro.config.js, and in the
  * compiled dist/ output for host apps via Metro's standard
  * platform-extension resolution on the emitted
  * `nativePicker.native.js`. So on native, the picker is imported

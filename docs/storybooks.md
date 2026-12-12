@@ -13,12 +13,12 @@ structure is B1 of the design-system completion program (#121,
 
 |                     | React storybook (web)                                                                                                                                         | React Native storybook                                                                                                                                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Config              | `.storybook/` at the repo root                                                                                                                                | `apps/storybook/.rnstorybook/`                                                                                                                                                                                                    |
-| Renderer            | `@storybook/react-vite`                                                                                                                                       | `@storybook/react-native` in the Expo host app `apps/storybook`                                                                                                                                                                   |
+| Config              | `apps/storybook-web/.storybook/`                                                                                                                                | `apps/storybook-native/.rnstorybook/`                                                                                                                                                                                                    |
+| Renderer            | `@storybook/react-vite`                                                                                                                                       | `@storybook/react-native` in the Expo host app `apps/storybook-native`                                                                                                                                                                   |
 | Stories glob        | `../src/**/*.stories.@(ts                                                                                                                                     | tsx)`                                                                                                                                                                                                                             | `../../../src/**/*.stories.@(ts | tsx)` (same tree) |
 | Inclusion mechanism | Storybook indexer over the glob                                                                                                                               | Generated `.rnstorybook/storybook.requires.ts` (Metro `require.context` over the same glob)                                                                                                                                       |
-| Dev command         | `npm run storybook:react` (repo root)                                                                                                                         | `npm run storybook:react-native` (repo root or in `apps/storybook`)                                                                                                                                                               |
-| Build command       | `npm run build-storybook:react`                                                                                                                               | The host app build (Expo); registry refresh: `npm run generate` in `apps/storybook`                                                                                                                                               |
+| Dev command         | `npm run storybook:react` (repo root)                                                                                                                         | `npm run storybook:react-native` (repo root or in `apps/storybook-native`)                                                                                                                                                               |
+| Build command       | `npm run build-storybook:react`                                                                                                                               | The host app build (Expo); registry refresh: `npm run generate` in `apps/storybook-native`                                                                                                                                               |
 | CI                  | `.github/workflows/chromatic.yml` — publishes to Chromatic                                                                                                    | `.github/workflows/chromatic-rn.yml` — publishes to the Chromatic React Native project (#302); `.github/workflows/android-storybook.yml` — RN bundle-check job only (#1023)                                                         |
 | Publish trigger     | No push trigger; PRs only via the `visual-check` label, in practice the release PR at finalization (see [README](../README.md#react-storybook-web-chromatic)) | Chromatic RN: no push trigger, release PRs only via the `visual-check-rn` label + `workflow_dispatch` |
 
@@ -45,8 +45,8 @@ the code they cover:
   composed overview demos from #44; each page component additionally
   has its own stories rendering the real page with fixture props
   (#49).
-- Preview/decorator setup is mirrored per storybook (`.storybook/preview.tsx`
-  and `apps/storybook/.rnstorybook/preview.tsx`): same `theme` global
+- Preview/decorator setup is mirrored per storybook (`apps/storybook-web/.storybook/preview.tsx`
+  and `apps/storybook-native/.rnstorybook/preview.tsx`): same `theme` global
   shape, different Tamagui config factory — the web combined config's
   CSS-variable font stacks are invalid on native (see
   `src/tamagui.config.ts`).
@@ -60,7 +60,7 @@ web-style app hrefs (`/recipes/...`) because the story set is
 shared, but on native a scheme-less href has no handler —
 `Linking.openURL` rejects and the press would do nothing. The
 native host app absorbs this at its platform boundary
-(`apps/storybook/storyLinks.ts`, #300): it wraps `Linking.openURL`
+(`apps/storybook-native/storyLinks.ts`, #300): it wraps `Linking.openURL`
 so app-style paths route to the host's browse URL with the
 original path attached (logged as `DS LINK <path>`), while
 scheme-bearing URLs (https:, mailto:, the capture links) pass
@@ -86,7 +86,7 @@ CI), which fails when:
 - the two configs' stories globs diverge;
 - the committed `storybook.requires.ts` no longer matches the
   react-native config glob (regenerate: `npm run generate` in
-  `apps/storybook`);
+  `apps/storybook-native`);
 - a story file exports no stories.
 
 Exceptions — files that are not components/pages and carry no

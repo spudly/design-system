@@ -633,7 +633,7 @@ export function createStorybookTamaguiConfig() {
     // One config serves every brand, and Tamagui font families are
     // config-global, so the Storybook fonts point at the `--dsFontStack`
     // CSS var: the Storybook preview sets it on the document root from
-    // the selected brand theme (see .storybook/preview.tsx) and the stack
+    // the selected brand theme (see apps/storybook-web/.storybook/preview.tsx) and the stack
     // switches with the theme. (Carrying the stack as a Tamagui theme
     // value instead collides with Tamagui's global variable registry
     // when several configs are created in one process, and a stack

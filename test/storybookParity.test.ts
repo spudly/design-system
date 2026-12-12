@@ -6,9 +6,9 @@
  * The design system has exactly two storybooks over ONE shared set of
  * CSF files in src/:
  *
- * - the react storybook (web): .storybook/ at the repo root,
+ * - the react storybook (web): apps/storybook-web (.storybook/ config),
  *   @storybook/react-vite, published via Chromatic;
- * - the react-native storybook: apps/storybook, @storybook/react-native
+ * - the react-native storybook: apps/storybook-native, @storybook/react-native
  *   in an Expo host app, which also drives the Android VR captures.
  *
  * Both configs glob the same tree (src/**\/*.stories.@(ts|tsx)), and
@@ -29,7 +29,7 @@
  *    storybook:react-native scripts (with the legacy `storybook` and
  *    `build-storybook` names kept working as aliases — Chromatic's
  *    default build script name is `build-storybook`), and
- *    apps/storybook carries storybook:react-native.
+ *    apps/storybook-native carries storybook:react-native.
  *
  * Converted in #981: the scans now run over the BUILT tree. The
  * build compiles every src module and every CSF file into dist/
@@ -40,7 +40,7 @@
  * membership is read off the built area declarations
  * (dist/<area>/index.d.ts). The two storybook config modules are
  * pure config objects, so they are EXECUTED through jiti (the
- * loader nativeStoryLinks.test.ts uses for apps/storybook
+ * loader nativeStoryLinks.test.ts uses for apps/storybook-native
  * modules) and their `stories` arrays compared as values.
  * DELETED: the former check that the committed
  * storybook.requires.ts still matches the react-native config's
@@ -633,15 +633,15 @@ function storyGlobs(config: StorybookConfigModule) {
 void test("both storybook configs glob the same src story tree", async () => {
   const jiti = createJiti(import.meta.url);
   const web = storyGlobs(
-    await jiti.import<StorybookConfigModule>(join(root, ".storybook/main.ts")),
+    await jiti.import<StorybookConfigModule>(join(root, "apps/storybook-web/.storybook/main.ts")),
   );
   const rn = storyGlobs(
-    await jiti.import<StorybookConfigModule>(join(root, "apps/storybook/.rnstorybook/main.ts")),
+    await jiti.import<StorybookConfigModule>(join(root, "apps/storybook-native/.rnstorybook/main.ts")),
   );
   assert.deepEqual(
     web,
     ["src/**/*.stories.@(ts|tsx)"],
-    "web .storybook/main.ts stories glob changed — update the parity contract deliberately",
+    "web apps/storybook-web/.storybook/main.ts stories glob changed — update the parity contract deliberately",
   );
   assert.deepEqual(
     rn,
@@ -667,9 +667,16 @@ void test("package scripts name both storybooks (legacy names kept as aliases)",
       `root package.json dropped the legacy "${legacy}" script — it must keep working (Chromatic builds with the default "build-storybook" script name)`,
     );
   }
-  const appPkg = JSON.parse(readBuilt("apps/storybook/package.json")) as PackageJson;
+  const webPkg = JSON.parse(readBuilt("apps/storybook-web/package.json")) as PackageJson;
+  for (const name of ["storybook:react", "build-storybook:react"]) {
+    assert.ok(
+      webPkg.scripts[name],
+      `apps/storybook-web package.json is missing the "${name}" script (#1031)`,
+    );
+  }
+  const appPkg = JSON.parse(readBuilt("apps/storybook-native/package.json")) as PackageJson;
   assert.ok(
     appPkg.scripts["storybook:react-native"],
-    'apps/storybook package.json is missing the "storybook:react-native" script (#122 naming)',
+    'apps/storybook-native package.json is missing the "storybook:react-native" script (#122 naming)',
   );
 });

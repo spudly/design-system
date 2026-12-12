@@ -51,7 +51,7 @@ export default [
   ...react,
   {
     // #906 (burn-down T1 of #902): files the root tsconfig excludes
-    // (tests) or never included (test/, .storybook/, eslintRules
+    // (tests) or never included (test/, apps/storybook-web/.storybook/, eslintRules
     // tests, this config) are not found by the shared config's
     // project service, which turned every one into a lint parsing
     // error. Point the parser at tsconfig.eslint.json — a noEmit
@@ -63,8 +63,8 @@ export default [
       "src/**/*.test.tsx",
       "test/**/*.ts",
       "test/**/*.tsx",
-      ".storybook/**/*.ts",
-      ".storybook/**/*.tsx",
+      "apps/storybook-web/.storybook/**/*.ts",
+      "apps/storybook-web/.storybook/**/*.tsx",
       "eslintRules/*.test.ts",
       "eslintRules/*.ts",
       "eslint.config.ts",
@@ -225,7 +225,7 @@ export default [
     // .js files. The shared base's CommonJS overrides only cover
     // *.cjs, so the same treatment is attached here for these files:
     // Node globals, and the ESM-only rules off.
-    files: ["apps/storybook/*.js"],
+    files: ["apps/storybook-native/*.js"],
     languageOptions: {
       globals: {
         __dirname: "readonly",

@@ -8,18 +8,18 @@
         "src/**/*.test.{ts,tsx}",
         "test/**/*.test.{ts,tsx}",
         "eslintRules/*.test.ts",
-        ".storybook/main.ts",
+        "apps/storybook-web/.storybook/main.ts",
         "src/voice/fixtures.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx}",
         "test/**/*.{ts,tsx}",
         "eslintRules/**/*.ts",
-        ".storybook/**/*.{ts,tsx}"
+        "apps/storybook-web/.storybook/**/*.{ts,tsx}"
       ],
       "ignore": [
-        ".storybook/assetsRegistryStub.ts",
-        ".storybook/svgSoundModuleStub.ts",
+        "apps/storybook-web/.storybook/assetsRegistryStub.ts",
+        "apps/storybook-web/.storybook/svgSoundModuleStub.ts",
         "src/storyImages.native.ts",
         "src/widgets/form/nativePicker.native.ts",
         "test/stubs/reactNativePicker.ts",
@@ -59,9 +59,14 @@
         "tsc"
       ]
     },
-    "apps/storybook": {
-      "entry": ["index.ts", ".rnstorybook/main.ts"],
-      "project": ["**/*.{ts,tsx}"],
+    "apps/storybook-native": {
+      "entry": [
+        "index.ts",
+        ".rnstorybook/main.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx}"
+      ],
       "ignoreDependencies": [
         "@babel/core",
         "@gorhom/bottom-sheet",
@@ -81,7 +86,27 @@
         "react-native-reanimated",
         "react-native-svg"
       ],
-      "ignoreBinaries": ["expo", "sb-rn-get-stories", "tsc"]
+      "ignoreBinaries": [
+        "expo",
+        "sb-rn-get-stories",
+        "tsc"
+      ]
+    },
+    "apps/storybook-web": {
+      "entry": [
+        ".storybook/main.ts"
+      ],
+      "project": [
+        "**/*.{ts,tsx}"
+      ],
+      "ignoreDependencies": [
+        "@storybook/react",
+        "react",
+        "react-dom"
+      ],
+      "ignoreBinaries": [
+        "storybook"
+      ]
     }
   }
 }
