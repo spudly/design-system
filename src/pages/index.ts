@@ -110,10 +110,6 @@ export {
   type MyVersesPageStatus,
 } from "./memorize/MyVersesPage.js";
 export {
-  MemorizeSettingsPage,
-  type MemorizeSettingsPageProps,
-} from "./memorize/MemorizeSettingsPage.js";
-export {
   RecipeFormPage,
   type RecipeFormPageProps,
   type RecipeFormPageField,
