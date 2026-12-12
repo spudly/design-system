@@ -67,3 +67,13 @@ export function createDistModuleLoader<T>(
 export async function renderToHtml(element: ReactNode): Promise<string> {
   return renderSsr(element, { stripStyle: true });
 }
+
+/**
+ * Render under the fixture VoiceProvider with apostrophes
+ * unescaped: for components whose subtree reads the app-supplied
+ * voice (Alert, SelectField) and for copy carrying apostrophes,
+ * which SSR escapes as &#x27;.
+ */
+export async function renderToHtmlWithVoice(element: ReactNode): Promise<string> {
+  return renderSsr(element, { stripStyle: true, voice: true, unescapeApostrophes: true });
+}

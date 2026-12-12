@@ -12,7 +12,7 @@ import { describe, test } from "node:test";
 import { readCode } from "../../../test/sourceRead.js";
 import {
   createDistModuleLoader,
-  renderToHtml,
+  renderToHtmlWithVoice,
   type WidgetComponent,
 } from "../../../test/contentFormWidgetsSsr.js";
 
@@ -44,7 +44,7 @@ void test("the error delegates entirely to Alert at error severity (source)", ()
 void describe("FieldError SSR", () => {
   void test("renders the error message with alert semantics", async () => {
     const { FieldError } = await loadFieldError();
-    const html = await renderToHtml(<FieldError error="Name is required" id="name-error" />);
+    const html = await renderToHtmlWithVoice(<FieldError error="Name is required" id="name-error" />);
     assert.ok(html.includes("Name is required"), "the error text renders");
     assert.match(html, /role="alert"/, "the error announces assertively on web");
     assert.ok(html.includes('id="name-error"'), "the deterministic error id reaches the output");
@@ -52,7 +52,7 @@ void describe("FieldError SSR", () => {
 
   void test("renders the same message when no id is supplied", async () => {
     const { FieldError } = await loadFieldError();
-    const html = await renderToHtml(<FieldError error="Value is out of range" />);
+    const html = await renderToHtmlWithVoice(<FieldError error="Value is out of range" />);
     assert.ok(html.includes("Value is out of range"), "the error text renders without an id");
     assert.match(html, /role="alert"/, "alert semantics do not depend on the id");
   });

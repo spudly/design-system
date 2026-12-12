@@ -16,5 +16,6 @@ export {
   createDistModuleLoader,
   createSsrLoader,
   renderToHtml,
+  renderToHtmlWithVoice,
   type DataWidgetComponent as WidgetComponent,
 } from "./dataWidgetsSsr.js";

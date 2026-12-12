@@ -11,7 +11,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 import { readCode } from "../../../test/sourceRead.js";
 import {
   createSsrLoader,
-  renderToHtml,
+  renderToHtmlWithVoice,
   type WidgetComponent as TestComponent,
 } from "../../../test/contentFormWidgetsSsr.js";
 
@@ -54,7 +54,7 @@ void test("the panel owns the amber warning treatment and the selectable mono se
 void describe("CreatedSecretPanel SSR", () => {
   void test("renders the title, secret, hint, and dismiss label", async () => {
     const { CreatedSecretPanel } = await loadRuntime();
-    const html = await renderToHtml(<CreatedSecretPanel {...panelProps} />);
+    const html = await renderToHtmlWithVoice(<CreatedSecretPanel {...panelProps} />);
     for (const text of [panelProps.title, panelProps.secret, panelProps.hint, panelProps.doneLabel]) {
       assert.ok(html.includes(text), `${text} renders`);
     }

@@ -12,7 +12,7 @@ import { describe, test } from "node:test";
 import { readCode } from "../../../test/sourceRead.js";
 import {
   createDistModuleLoader,
-  renderToHtml,
+  renderToHtmlWithVoice,
   type WidgetComponent,
 } from "../../../test/contentFormWidgetsSsr.js";
 
@@ -41,7 +41,7 @@ void test("the toolbar composes the badge and the preset version select (source)
 void describe("VersionToolbar SSR", () => {
   void test("renders the badge and the version field", async () => {
     const { VersionToolbar } = await loadToolbar();
-    const html = await renderToHtml(<VersionToolbar />);
+    const html = await renderToHtmlWithVoice(<VersionToolbar />);
     assert.ok(html.includes("Evolving"), "the status badge renders");
     assert.ok(html.includes("Version"), "the version field's label renders");
     assert.ok(html.includes("v3 — Active"), "the active version renders as the current value");
