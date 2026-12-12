@@ -1,14 +1,14 @@
 name: React Native storybook (Chromatic)
 
 # Publishes the react-native storybook (the Expo host app in
-# apps/storybook — one of the repo's two storybooks, #122; the react
+# apps/storybook-native — one of the repo's two storybooks, #122; the react
 # storybook is covered by chromatic.yml) to a SEPARATE Chromatic
 # React Native project for visual snapshot diffs (design-system
 # #302). Chromatic captures the stories on its hosted Android
 # Emulator and diffs them against the accepted baseline; changes
 # report as an unreviewed build until they are accepted in
 # Chromatic's UI. Android only: the host app declares
-# `platforms: ["android"]` in apps/storybook/app.json, matching the
+# `platforms: ["android"]` in apps/storybook-native/app.json, matching the
 # in-repo Android VR; an iOS capture path would need the iOS
 # platform added plus a macOS build, which is out of this scope.
 #
@@ -257,7 +257,7 @@ jobs:
           cache: npm
           # This job installs the HOST APP's lockfile (the root
           # install happens in the publish job).
-          cache-dependency-path: apps/storybook/package-lock.json
+          cache-dependency-path: apps/storybook-native/package-lock.json
           # GitHub Packages auth for @spudly/* deps — same setup
           # as ci.yml.
           registry-url: https://npm.pkg.github.com
@@ -285,14 +285,14 @@ jobs:
 
       - name: Install host app dependencies
         if: steps.pr-gate.outputs.run != 'false'
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         run: npm ci
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
       - name: Build RN Storybook artifact
         if: steps.pr-gate.outputs.run != 'false'
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         env:
           GRADLE_OPTS: -Dorg.gradle.caching=true
         run: |
@@ -310,7 +310,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: rn-storybook-build
-          path: apps/storybook/build/
+          path: apps/storybook-native/build/
           retention-days: 1
 
   publish-chromatic-rn:
@@ -344,9 +344,9 @@ jobs:
 
       # Root install only (no workspaces): the root devDependencies
       # carry @storybook/react-native (pinned to the same 10.6.2 as
-      # apps/storybook) so Storybook Core can resolve the framework's
+      # apps/storybook-native) so Storybook Core can resolve the framework's
       # preset from here during manifest generation — the RN config
-      # itself lives in apps/storybook, whose dependencies this job
+      # itself lives in apps/storybook-native, whose dependencies this job
       # does not install.
       - name: Install dependencies
         run: npm ci
@@ -357,10 +357,10 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: rn-storybook-build
-          path: apps/storybook/storybook-static
+          path: apps/storybook-native/storybook-static
 
       - name: Publish RN Storybook to Chromatic
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         env:
           CHROMATIC_RN_PROJECT_TOKEN: ${{ secrets.CHROMATIC_RN_PROJECT_TOKEN }}
         run: |

@@ -7,8 +7,8 @@
  * each handle is resolved to its URI here and the exports keep
  * the web half's string shape. Metro selects this file ahead of
  * ./storyImages.ts on native platforms (the platform-extension
- * order in apps/storybook/metro.config.js and the `.js` rewrite
- * in apps/storybook/metroResolver.js); web and Node resolvers
+ * order in apps/storybook-native/metro.config.js and the `.js` rewrite
+ * in apps/storybook-native/metroResolver.js); web and Node resolvers
  * never select `.native` files.
  */
 import { Image } from "react-native";

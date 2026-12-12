@@ -16,7 +16,7 @@
  * the fix is a single seam in the native Storybook HOST, not
  * per-story edits:
  *
- * - apps/storybook/storyLinks.ts (pure, import-free) resolves a
+ * - apps/storybook-native/storyLinks.ts (pure, import-free) resolves a
  *   pressed href: scheme-bearing URLs unchanged; scheme-less app
  *   paths rewritten to the host's browse URL with the original
  *   path attached (<browse>?path=<original>). The browse URL is
@@ -51,7 +51,7 @@
  *   Storybook host app, not part of the built package; its
  *   wiring is not observable from the package's built output
  *   and is exercised on device.
- * - The web-isolation scan (.storybook config never
+ * - The web-isolation scan (apps/storybook-web/.storybook config never
  *   references the module): web Storybook config is host
  *   configuration, not package behavior.
  * - The story-source premise scan (enumerating story files
@@ -80,7 +80,7 @@ type StoryLinksModule = {
 let modulePromise: Promise<StoryLinksModule> | undefined;
 function loadStoryLinks(): Promise<StoryLinksModule> {
   modulePromise ??= createJiti(import.meta.url).import<StoryLinksModule>(
-    join(root, "apps/storybook/storyLinks.ts"),
+    join(root, "apps/storybook-native/storyLinks.ts"),
   );
   return modulePromise;
 }

@@ -41,7 +41,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             relevant=false
             if gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --paginate --jq '.[].filename' > /tmp/bundle-check-files.txt; then
-              if grep -Eq '^(src/widgets/form/(nativePicker|SelectField|pickerModule)|apps/storybook/|package(-lock)?\.json$)' /tmp/bundle-check-files.txt; then
+              if grep -Eq '^(src/widgets/form/(nativePicker|SelectField|pickerModule)|apps/storybook-native/|package(-lock)?\.json$)' /tmp/bundle-check-files.txt; then
                 relevant=true
               fi
             else
@@ -59,7 +59,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/storybook/package-lock.json
+          cache-dependency-path: apps/storybook-native/package-lock.json
 
       - name: Enable Corepack (pinned npm)
         if: steps.relevance.outputs.relevant == 'true'
@@ -67,12 +67,12 @@ jobs:
 
       - name: Install host app dependencies
         if: steps.relevance.outputs.relevant == 'true'
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         run: npm ci
 
       - name: Generate storybook.requires
         if: steps.relevance.outputs.relevant == 'true'
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         run: npm run generate
 
       # The bundling step itself: Metro resolves the whole story
@@ -82,7 +82,7 @@ jobs:
       # :app:createBundleReleaseJsAndAssets on the release PR.
       - name: Build the RN JS bundle
         if: steps.relevance.outputs.relevant == 'true'
-        working-directory: apps/storybook
+        working-directory: apps/storybook-native
         run: >-
           npx expo export:embed --platform android --dev false
           --entry-file index.ts

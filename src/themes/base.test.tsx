@@ -92,7 +92,7 @@ void test("the serif verse role is unchanged by the Raleway adoption", () => {
 });
 
 void test("Storybook loads Raleway so stories render the real typeface", () => {
-  const head = readRepoFile(".storybook/preview-head.html");
+  const head = readRepoFile("apps/storybook-web/.storybook/preview-head.html");
   assert.match(head, /family=Raleway/, "preview-head must load Raleway from Google Fonts");
 });
 

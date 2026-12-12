@@ -172,7 +172,7 @@ One-time setup:
 ## React Native storybook
 
 The same stories also run on Android in the react-native storybook:
-the Expo host app in `apps/storybook` mounts them via
+the Expo host app in `apps/storybook-native` mounts them via
 @storybook/react-native, and Chromatic's React Native project
 (`.github/workflows/chromatic-rn.yml`) is the visual-regression
 service of record for the native rendering — the on-device

@@ -9,6 +9,6 @@
  * loaded lazily by SvgTouchableMixin for the touch-sound feature,
  * which no DS component uses (the icons module renders static
  * shapes). The web build therefore aliases it to this inert stub;
- * native builds (apps/storybook, the apps) use the real module.
+ * native builds (apps/storybook-native, the apps) use the real module.
  */
 export default null;

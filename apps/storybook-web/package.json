@@ -1,0 +1,22 @@
+{
+  "name": "@spudly/design-system-storybook-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web (react) Storybook host app for @spudly/ui: mounts the repo's CSF stories via @storybook/react-vite for Chromatic. Not published.",
+  "packageManager": "npm@10.9.4",
+  "type": "module",
+  "scripts": {
+    "storybook:react": "storybook dev -p 6006",
+    "build-storybook:react": "storybook build",
+    "storybook": "npm run storybook:react",
+    "build-storybook": "npm run build-storybook:react"
+  },
+  "devDependencies": {
+    "@storybook/react": "^11.0.3",
+    "@storybook/react-vite": "^11.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.3",
+    "typescript": "^7.0.2"
+  }
+}

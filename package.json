@@ -68,7 +68,7 @@
   "scripts": {
     "build": "node_modules/typescript7/bin/tsc -p tsconfig.json",
     "build-storybook": "npm run build-storybook:react --",
-    "build-storybook:react": "storybook build",
+    "build-storybook:react": "npm --prefix apps/storybook-web run build-storybook:react",
     "changeset": "changeset",
     "clean": "rm -rf dist",
     "lint": "eslint .",
@@ -86,8 +86,8 @@
     "prettier": "prettier --write .",
     "prettier:check": "prettier --check .",
     "storybook": "npm run storybook:react --",
-    "storybook:react": "storybook dev -p 6006",
-    "storybook:react-native": "npm --prefix apps/storybook run storybook:react-native",
+    "storybook:react": "npm --prefix apps/storybook-web run storybook:react",
+    "storybook:react-native": "npm --prefix apps/storybook-native run storybook:react-native",
     "typecheck": "node_modules/typescript7/bin/tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json",
     "test": "npm run build && tsx tools/runTests.ts"
   },

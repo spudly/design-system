@@ -1,13 +1,16 @@
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import type { StorybookConfig } from "@storybook/react-vite";
 
-// Absolute path (Storybook runs from the repo root): the alias below
-// replaces the whole import specifier, so a relative replacement
+// Absolute paths (resolved from this config file, so they hold no
+// matter which directory Storybook is launched from): the aliases
+// below replace whole import specifiers, so a relative replacement
 // would be resolved against the importing file inside
 // react-native-svg and miss.
-const svgSoundModuleStub = join(process.cwd(), ".storybook", "svgSoundModuleStub.ts");
-const assetsRegistryStub = join(process.cwd(), ".storybook", "assetsRegistryStub.ts");
+const storybookDir = fileURLToPath(new URL(".", import.meta.url));
+const svgSoundModuleStub = join(storybookDir, "svgSoundModuleStub.ts");
+const assetsRegistryStub = join(storybookDir, "assetsRegistryStub.ts");
 
 // react-native-svg's three PEG.js parsers are CommonJS-only files
 // (a single `module.exports = { parse, SyntaxError }`) inside its ESM
@@ -170,7 +173,7 @@ function buildOptimizeDeps(
 }
 
 const config: StorybookConfig = {
-  stories: ["../src/**/*.stories.@(ts|tsx)"],
+  stories: ["../../../src/**/*.stories.@(ts|tsx)"],
   framework: {
     name: "@storybook/react-vite",
     options: {},

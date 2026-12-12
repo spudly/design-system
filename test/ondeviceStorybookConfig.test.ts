@@ -1,7 +1,7 @@
 /**
  * Contract test for the on-device Storybook Tamagui config (#43).
  *
- * The on-device Storybook (apps/storybook) renders every story under
+ * The on-device Storybook (apps/storybook-native) renders every story under
  * every brand in ONE process, and Tamagui keeps exactly one global
  * config (see tamagui.config.test.ts / eciperay#149), so it uses the
  * combined brands-as-sub-themes structure of the web Storybook config.
