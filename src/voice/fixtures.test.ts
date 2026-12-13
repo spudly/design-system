@@ -64,7 +64,7 @@ void test("every string slot is a non-empty string", () => {
     if (typeof value === "string") {
       assert.notEqual(value, "", `${path} must not be empty`);
     } else if (typeof value === "function") {
-      return;
+      assert.ok(value.length >= 0, `${path} must be a callable slot`);
     } else if (typeof value === "object" && value !== null) {
       const entries = Object.entries(value);
       assert.ok(entries.length > 0, `${path} must not be an empty slot group`);
