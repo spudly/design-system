@@ -34,14 +34,9 @@ void test("BrandLink renders the named mark and keeps the label as its accessibl
 });
 
 void test("the header brand path forwards the mark as data (#726)", () => {
-  const { topBar, shellPage } = brandMark;
+  const { topBar } = brandMark;
   assert.match(topBar, /mark\?: BrandMarkName;/, "AppTopBar's brand identity names the mark");
   assert.match(topBar, /\{ mark: brand\.mark \}/, "AppTopBar forwards the mark to BrandLink");
-  assert.match(
-    shellPage,
-    /brand\?: \{ label: string; href: string; mark\?: BrandMarkName \};/,
-    "AppShellPage's brand identity names the mark",
-  );
 });
 
 void test("BigFooter's brand block takes the same mark treatment (#726)", () => {

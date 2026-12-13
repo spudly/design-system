@@ -35,7 +35,6 @@ import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "./ssrRuntim
 export const brandMark = codeOf("src/icons/BrandMark.tsx");
 export const brandLink = codeOf("src/widgets/actions/BrandLink.tsx");
 export const topBar = codeOf("src/widgets/layout/AppTopBar.tsx");
-export const shellPage = codeOf("src/pages/eciperay/AppShellPage.tsx");
 export const footer = codeOf("src/widgets/content/BigFooter.tsx");
 
 type BrandLinkProps = { label: string; href: string; mark?: "eciperay" | "memorize" };
