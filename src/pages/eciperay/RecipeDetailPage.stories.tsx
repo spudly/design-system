@@ -11,6 +11,9 @@ import {
   storyImageRecipeHero,
 } from "../../storyFixtures.js";
 import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
+import { BigFooterShell } from "../../widgets/content/BigFooter.js";
+import { ContextualTopBar } from "../../widgets/layout/AppTopBar.js";
+import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 
 import {
   RecipeDetailPage,
@@ -19,9 +22,6 @@ import {
   type RecipeDetailPageInstructionsProps,
   type RecipeDetailPageProps,
 } from "./RecipeDetailPage.js";
-import { BigFooterShell } from "../../widgets/content/BigFooter.js";
-import { ContextualTopBar } from "../../widgets/layout/AppTopBar.js";
-import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 
 /**
  * Stories for the real RecipeDetailPage component (#49) — not a
