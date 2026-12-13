@@ -1,8 +1,5 @@
 {
-  "missingUnitTest": [
-    "src/storyImages.native.ts",
-    "src/voice/fixtures.ts"
-  ],
+  "missingUnitTest": [],
   "missingStory": [
     "src/contexts/LoadingScope.tsx",
     "src/icons/AddIcon.tsx",
