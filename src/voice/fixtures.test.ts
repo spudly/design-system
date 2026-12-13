@@ -57,13 +57,27 @@ void test("function slots interpolate their arguments", () => {
 });
 
 void test("every string slot is a non-empty string", () => {
+  // Some slots are nested label groups (e.g. nutritionPanel.factLabels
+  // is a record of per-nutrient labels), so walk slots recursively and
+  // pin every leaf: a leaf is a non-empty string or a function slot.
+  const checkSlot = (path: string, value: unknown): void => {
+    if (typeof value === "string") {
+      assert.notEqual(value, "", `${path} must not be empty`);
+    } else if (typeof value === "function") {
+      return;
+    } else if (typeof value === "object" && value !== null) {
+      const entries = Object.entries(value);
+      assert.ok(entries.length > 0, `${path} must not be an empty slot group`);
+      for (const [slot, leaf] of entries) {
+        checkSlot(`${path}.${slot}`, leaf);
+      }
+    } else {
+      assert.fail(`${path} must be a string, a function, or a slot group`);
+    }
+  };
   for (const [section, slots] of Object.entries(fixtureVoice)) {
     for (const [slot, value] of Object.entries(slots)) {
-      if (typeof value === "string") {
-        assert.notEqual(value, "", `${section}.${slot} must not be empty`);
-      } else {
-        assert.equal(typeof value, "function", `${section}.${slot} must be a string or a function`);
-      }
+      checkSlot(`${section}.${slot}`, value);
     }
   }
 });
