@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { Text } from "./data/Text.js";
 import { Card } from "./layout/Card.js";
 import { Col } from "./layout/Col.js";
-
 import { LinkOverlay } from "./linkOverlay.js";
 
 const meta: Meta<typeof LinkOverlay> = {

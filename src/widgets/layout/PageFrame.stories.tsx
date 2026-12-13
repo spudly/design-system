@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import { Text } from "../data/Text.js";
 import { Col } from "./Col.js";
-
 import { PageFrame } from "./PageFrame.js";
 
 const meta: Meta<typeof PageFrame> = {
