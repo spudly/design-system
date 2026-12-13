@@ -14,42 +14,32 @@ const meta: Meta<typeof SkeletonOverlayFrame> = {
 export default meta;
 type Story = StoryObj<typeof SkeletonOverlayFrame>;
 
+const overlay = (
+  <Col gap="s">
+    <TextSkeleton />
+    <TextSkeleton />
+  </Col>
+);
+
+const body = (
+  <Col gap="s">
+    <Text>Weeknight Chili</Text>
+    <Text variant="hint">4 servings · 35 min</Text>
+  </Col>
+);
+
 export const Default: Story = {
   render: () => (
-    <SkeletonOverlayFrame
-      maxWidth={430}
-      overlay={
-        <Col gap="s">
-          <TextSkeleton />
-          <TextSkeleton />
-        </Col>
-      }
-    >
-      <Col gap="s">
-        <Text>Weeknight Chili</Text>
-        <Text variant="hint">4 servings · 35 min</Text>
-      </Col>
+    <SkeletonOverlayFrame maxWidth={430} overlay={overlay}>
+      {body}
     </SkeletonOverlayFrame>
   ),
 };
 
 export const Padded: Story = {
   render: () => (
-    <SkeletonOverlayFrame
-      maxWidth={430}
-      p="m"
-      overlayPadded
-      overlay={
-        <Col gap="s">
-          <TextSkeleton />
-          <TextSkeleton />
-        </Col>
-      }
-    >
-      <Col gap="s">
-        <Text>Weeknight Chili</Text>
-        <Text variant="hint">4 servings · 35 min</Text>
-      </Col>
+    <SkeletonOverlayFrame maxWidth={430} p="m" overlayPadded overlay={overlay}>
+      {body}
     </SkeletonOverlayFrame>
   ),
 };
