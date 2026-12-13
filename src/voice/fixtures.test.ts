@@ -31,9 +31,9 @@ void test("the fixture voice carries every section with at least one slot", () =
 
 void test("the common slots carry the established placeholder copy", () => {
   assert.equal(fixtureVoice.common?.cancelLabel, "Cancel");
-  assert.equal(fixtureVoice.common?.saveLabel, "Save");
-  assert.equal(fixtureVoice.common?.deleteLabel, "Delete");
-  assert.equal(fixtureVoice.common?.loadingLabel, "Loading");
+  assert.equal(fixtureVoice.common.saveLabel, "Save");
+  assert.equal(fixtureVoice.common.deleteLabel, "Delete");
+  assert.equal(fixtureVoice.common.loadingLabel, "Loading");
   assert.equal(fixtureVoice.backLink?.label, "Back");
 });
 
