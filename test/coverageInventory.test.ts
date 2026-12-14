@@ -105,6 +105,23 @@ function hasNativeTest(path: string): boolean {
 
 const PLATFORM_FILES = [".native.ts", ".native.tsx", ".android.ts", ".android.tsx", ".ios.ts", ".ios.tsx"];
 
+/**
+ * Story-scaffolding modules (#1032 tranche 14, the final
+ * tranche): these three modules export only hooks, seed data,
+ * and story-builder/props factories — no renderable component
+ * of their own — and each is exercised through the stories of
+ * the pages/views that compose it (the same exemption
+ * storybookParity.test.ts already records for them). They
+ * carry colocated unit tests like every other module; the
+ * story half of the gate does not apply to them. Every other
+ * component module is fully strict: the allowlist is empty.
+ */
+const STORY_SCAFFOLDING = new Set([
+  "src/pages/eciperay/mealFormStory.tsx",
+  "src/views/eciperay/recipeListStory.tsx",
+  "src/views/shared/recipeFormStoryHosts.tsx",
+]);
+
 function isPlatformSpecific(path: string, code: string): boolean {
   const noplat = stemNoPlatform(path);
   if (PLATFORM_FILES.some((suffix) => noplat + suffix !== path && existsSync(noplat + suffix))) return true;
@@ -136,7 +153,7 @@ function computeGaps(): Allowlist {
     if (!hasRuntimeExport) continue; // pure type-only / re-export module: nothing to assert
     const rel = relative(root, path);
     if (!hasUnitTest(path)) missingUnitTest.push(rel);
-    if (path.endsWith(".tsx") && !hasStory(path)) missingStory.push(rel);
+    if (path.endsWith(".tsx") && !STORY_SCAFFOLDING.has(rel) && !hasStory(path)) missingStory.push(rel);
     if (isPlatformSpecific(path, code) && !hasNativeTest(path)) missingNativeTest.push(rel);
   }
   return {

@@ -1,9 +1,5 @@
 {
   "missingUnitTest": [],
-  "missingStory": [
-    "src/pages/eciperay/mealFormStory.tsx",
-    "src/views/eciperay/recipeListStory.tsx",
-    "src/views/shared/recipeFormStoryHosts.tsx"
-  ],
+  "missingStory": [],
   "missingNativeTest": []
 }
