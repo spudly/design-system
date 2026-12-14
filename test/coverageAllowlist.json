@@ -1,32 +1,9 @@
 {
   "missingUnitTest": [],
   "missingStory": [
-    "src/pages/eciperay/AdminUsersDelete.tsx",
-    "src/pages/eciperay/AdminUsersDeleteConfirmation.tsx",
-    "src/pages/eciperay/AdminUsersList.tsx",
-    "src/pages/eciperay/AdminUsersRow.tsx",
-    "src/pages/eciperay/MealsHubPlansSection.tsx",
-    "src/pages/eciperay/UnifiedLandingPageExamplesCarousel.tsx",
-    "src/pages/eciperay/UnifiedLandingPageFeaturesSection.tsx",
-    "src/pages/eciperay/UnifiedLandingPageGuestLead.tsx",
-    "src/pages/eciperay/UnifiedLandingPageRecipeRailSection.tsx",
-    "src/pages/eciperay/UnifiedLandingPageShowcase.tsx",
-    "src/pages/eciperay/UnifiedLandingPageShowcaseComparison.tsx",
-    "src/pages/eciperay/UnifiedLandingPageShowcaseExamples.tsx",
-    "src/pages/eciperay/UnifiedLandingPageSignedInLead.tsx",
     "src/pages/eciperay/mealFormStory.tsx",
-    "src/pages/shared/AdminSectionNav.tsx",
-    "src/pages/shared/BoundedList.tsx",
-    "src/pages/shared/StepNavControls.tsx",
-    "src/pages/shared/recipeRow.tsx",
-    "src/views/eciperay/AuthFormSubmit.tsx",
-    "src/views/eciperay/LabeledListSection.tsx",
-    "src/views/eciperay/SectionMutedText.tsx",
-    "src/views/eciperay/authFormStory.tsx",
     "src/views/eciperay/recipeListStory.tsx",
-    "src/views/shared/recipeFormStoryHosts.tsx",
-    "src/views/shared/storyFrame.tsx",
-    "src/voice/Voice.tsx"
+    "src/views/shared/recipeFormStoryHosts.tsx"
   ],
   "missingNativeTest": []
 }
