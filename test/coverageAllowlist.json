@@ -1,7 +1,6 @@
 {
   "missingUnitTest": [],
   "missingStory": [
-    "src/contexts/LoadingScope.tsx",
     "src/pages/eciperay/AdminUsersDelete.tsx",
     "src/pages/eciperay/AdminUsersDeleteConfirmation.tsx",
     "src/pages/eciperay/AdminUsersList.tsx",
@@ -27,17 +26,7 @@
     "src/views/eciperay/recipeListStory.tsx",
     "src/views/shared/recipeFormStoryHosts.tsx",
     "src/views/shared/storyFrame.tsx",
-    "src/voice/Voice.tsx",
-    "src/widgets/actions/versionToolbar.tsx",
-    "src/widgets/data/LabelRow.tsx",
-    "src/widgets/data/MediaRowTextContent.tsx",
-    "src/widgets/data/RowTextContent.tsx",
-    "src/widgets/data/skeletonOverlay.tsx",
-    "src/widgets/form/FieldError.tsx",
-    "src/widgets/form/FieldShell.tsx",
-    "src/widgets/layout/PageFrame.tsx",
-    "src/widgets/linkOverlay.tsx",
-    "src/widgets/overlays/stepDots.tsx"
+    "src/voice/Voice.tsx"
   ],
   "missingNativeTest": []
 }
