@@ -1,13 +1,12 @@
 /**
  * Contract + behavior tests for TabBarView (#933): the
- * DS-owned bottom tab bar AppShellPage renders from its
- * `tabBar` data prop for react-navigation hosts.
+ * DS-owned bottom tab bar a host shell renders from
+ * `tabBar` data for react-navigation hosts.
  *
  * The contracts pinned here:
  * 1. The view ships in the built views barrel and — since
  *    the #1162/#1164 host-inlining tranche — on the built
- *    package root as a named exception: AppShellPage renders
- *    it from its `tabBar` data prop, so an inlined host copy
+ *    package root as a named exception: an inlined host copy
  *    of the shell composes it from the root.
  * 2. Type → glyph (#1079): the view maps each tab's explicit
  *    nav-item `type` through the shared nav-item map into the
@@ -26,8 +25,6 @@
  * 4. The bar's surface is the ActionBar at the bottom in
  *    flow pinning — the shell renders it after the content
  *    slot, at its bottom edge.
- * 5. AppShellPage forwards its `tabBar` data to the view
- *    unchanged and renders no view without the prop.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -44,11 +41,6 @@ type TestElement = {
 const noopTabSelect = () => {
   /* noop */
 };
-
-function screenChildren(tree: TestElement): TestElement[] {
-  const children = (tree.props.children as TestElement).props.children as unknown[];
-  return children.filter((el): el is TestElement => typeof el === "object" && el !== null);
-}
 
 void test("the view ships in the built views barrel and on the built package root (#1162/#1164 exception)", async () => {
   const dist = await loadInternalDist();
@@ -156,40 +148,4 @@ void test("a null active tab forwards the empty value", async () => {
   });
   const tabsEl = tree.props.children as TestElement;
   assert.equal(tabsEl.props.value, "");
-});
-
-void test("AppShellPage renders the tab bar from its tabBar data and omits it otherwise", async () => {
-  const pages = (await import("../../../dist/pages/eciperay/AppShellPage.js")) as Record<
-    string,
-    unknown
-  >;
-  const dist = await loadInternalDist();
-  const AppShellPage = pages.AppShellPage as (props: Record<string, unknown>) => TestElement;
-  const tabBar = {
-    tabs: [{ id: "home", label: "Home" }],
-    activeTabId: "home",
-    onTabSelect: () => {
-      /* noop */
-    },
-  };
-  const base = {
-    brand: { label: "Eciperay", href: "/" },
-    navItems: [],
-    activeItemId: null,
-    children: "PAGE",
-  };
-  const withBar = screenChildren(AppShellPage({ ...base, tabBar }));
-  const barEl = withBar.find((el) => el.type === dist.TabBarView);
-  assert.ok(barEl, "the shell renders TabBarView when tabBar data is present");
-  assert.deepEqual(
-    { tabs: barEl.props.tabs, activeTabId: barEl.props.activeTabId },
-    { tabs: tabBar.tabs, activeTabId: "home" },
-    "the tab data crosses unchanged",
-  );
-  const withoutBar = screenChildren(AppShellPage(base));
-  assert.equal(
-    withoutBar.find((el) => el.type === dist.TabBarView),
-    undefined,
-    "no tabBar data — no tab bar",
-  );
 });

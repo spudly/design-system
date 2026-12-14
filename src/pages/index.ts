@@ -73,22 +73,6 @@ export {
   type MealPlanDetailPageWeeklyTotalsRow,
 } from "./eciperay/MealPlanDetailPage.js";
 export {
-  AppShellPage,
-  type AppShellPageAction,
-  type AppShellPageConsentBanner,
-  type AppShellPageFeedbackBubble,
-  type AppShellPageContextualHeader,
-  type AppShellPageInstallBanner,
-  type AppShellPageNavItem,
-  type AppShellPageNavItemKind,
-  type AppShellPageProps,
-  type AppShellPageSearch,
-  type AppShellPageTabBar,
-  type AppShellPageTabBarPresentation,
-  type AppShellPageTabBarTab,
-  type AppShellPageTabBarTabType,
-} from "./eciperay/AppShellPage.js";
-export {
   RecipeFormPage,
   type RecipeFormPageProps,
   type RecipeFormPageField,

@@ -11,6 +11,9 @@ import {
   storyImageRecipeHero,
 } from "../../storyFixtures.js";
 import { SkeletonOverlayFrame } from "../../widgets/data/skeletonOverlay.js";
+import { BigFooterShell } from "../../widgets/content/BigFooter.js";
+import { ContextualTopBar } from "../../widgets/layout/AppTopBar.js";
+import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 
 import {
   RecipeDetailPage,
@@ -19,7 +22,6 @@ import {
   type RecipeDetailPageInstructionsProps,
   type RecipeDetailPageProps,
 } from "./RecipeDetailPage.js";
-import { AppShellPage } from "./AppShellPage.js";
 
 /**
  * Stories for the real RecipeDetailPage component (#49) — not a
@@ -950,12 +952,13 @@ export const Unavailable: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// Slim-bar adoption (#974): the guest detail page composed inside
-// AppShellPage's contextual-header mode — the composition a host
-// renders on the detail route: slim bar (back + "Recipe" + share
-// + favorite) directly over the hero-led page, no brand/nav/search
-// chrome. The favorite state is host data, held locally here the
-// way a host wires its own state through the header.
+// Slim-bar adoption (#974): the guest detail page composed under
+// the contextual (slim) header — the composition a host renders
+// on the detail route since AppShellPage's removal (#1162): slim
+// bar (back + "Recipe" + share + favorite) directly over the
+// hero-led page, no brand/nav/search chrome. The favorite state
+// is host data, held locally here the way a host wires its own
+// state through the header.
 // ---------------------------------------------------------------------------
 
 function RecipeDetailSlimBarDemo() {
@@ -964,17 +967,20 @@ function RecipeDetailSlimBarDemo() {
     setIsFavorite((value) => !value);
   };
   return (
-    <AppShellPage
-      contextualHeader={{
-        title: "Recipe",
-        back: { href: "/recipes" },
-        share: { onPress: noopStory },
-        favorite: { isFavorite, onPress: toggleFavorite },
-      }}
-      footer={eciperayFooterFixture}
-    >
-      <RecipeDetailGuestDemo showCommentsData />
-    </AppShellPage>
+    <BigFooterShell footer={eciperayFooterFixture} scrollMode="content">
+      <ScreenContainer>
+        <ContextualTopBar
+          header={{
+            title: "Recipe",
+            back: { href: "/recipes" },
+            share: { onPress: noopStory },
+            favorite: { isFavorite, onPress: toggleFavorite },
+          }}
+          standard={null}
+        />
+        <RecipeDetailGuestDemo showCommentsData />
+      </ScreenContainer>
+    </BigFooterShell>
   );
 }
 
