@@ -222,7 +222,6 @@ export function loadPages() {
       import("../dist/pages/eciperay/MealsHubPage.js"),
       import("../dist/pages/eciperay/MealPlanDetailPage.js"),
       import("../dist/pages/eciperay/ShoppingListPage.js"),
-      import("../dist/pages/eciperay/TagsPage.js"),
       import("../dist/pages/eciperay/RecipeDetailPage.js"),
     ]);
     return Object.assign({}, ...modules) as Record<string, unknown>;

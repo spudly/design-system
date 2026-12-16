@@ -1,7 +1,7 @@
 ---
 component: TrailingActionsRow
 run_when:
-  - "src/widgets/layout/Col.tsx, src/widgets/actions/TrailingActionsRow.tsx, src/widgets/layout/Card.tsx, their stories, TagsPage's forms or rows, or a changeset naming any of them. (namely: Col, TrailingActionsRow, Card, TagsPage)"
+  - "src/widgets/layout/Col.tsx, src/widgets/actions/TrailingActionsRow.tsx, src/widgets/layout/Card.tsx, their stories, or a changeset naming any of them. (namely: Col, TrailingActionsRow, Card)"
 ---
 
 # TrailingActionsRow — manual test steps
@@ -13,8 +13,7 @@ release's changed components. The full index lives in
 
 ## Form Col & TrailingActionsRow; Card's compact variant
 
-Open in `Pages/Eciperay/TagsPage` (its tag form);
-`Widgets/TrailingActionsRow`: FieldAndAction,
+Open in `Widgets/TrailingActionsRow`: FieldAndAction,
 ContentAndGhostButtons, Narrow; `Widgets/Card`: Compact.
 
 1. Form Col: the form's fields stack at an even 12px rhythm
@@ -32,5 +31,5 @@ ContentAndGhostButtons, Narrow; `Widgets/Card`: Compact.
 
 **Run when:** `src/widgets/layout/Col.tsx`,
 `src/widgets/actions/TrailingActionsRow.tsx`,
-`src/widgets/layout/Card.tsx`, their stories, TagsPage's
-forms or rows, or a changeset naming any of them.
+`src/widgets/layout/Card.tsx`, their stories, or a changeset
+naming any of them.

@@ -136,12 +136,6 @@ export {
   type UnifiedLandingPageRecipeRailItem,
 } from "./eciperay/UnifiedLandingPage.js";
 export {
-  TagsPage,
-  type TagsPageOperationResult,
-  type TagsPageProps,
-  type TagsPageTag,
-} from "./eciperay/TagsPage.js";
-export {
   AdminSectionNav,
   type AdminSectionNavData,
   type AdminSectionNavItem,
