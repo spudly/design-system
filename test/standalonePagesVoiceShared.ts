@@ -38,8 +38,3 @@ export function loadRuntime(): Promise<Runtime> {
   return runtimePromise;
 }
 
-export const noop = () => {
-  /* noop */
-};
-
-

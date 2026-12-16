@@ -141,12 +141,12 @@ type TestRuntime = VoiceComponentRuntime<{
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
-  runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
-    return {
+  runtimePromise ??= loadExtendedVoiceRuntime((dist) =>
+    Promise.resolve({
       AutocompletePicker: dist.AutocompletePicker as TestComponent,
       SearchField: dist.SearchField as TestComponent,
-    };
-  });
+    }),
+  );
   return runtimePromise;
 }
 async function renderToHtml(element: ReactNode): Promise<string> {
