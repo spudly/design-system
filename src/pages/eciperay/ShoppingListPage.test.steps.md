@@ -2,7 +2,7 @@
 component: ShoppingListPage
 run_when:
   - "a catalog page's loading or error state (Discover, Home, MealsHub, Recipes, ShoppingList, Tags), or a changeset naming the list loading or error states."
-  - "any of the four pages' sources or stories, or a changeset naming any of them. Run only the numbered cases for the page(s) that changed. (namely: MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)"
+  - "any of the three pages' sources or stories, or a changeset naming any of them. Run only the numbered cases for the page(s) that changed. (namely: ShoppingListPage, HomePage, MealCookingModePage)"
   - "src/widgets/form/CheckboxField.tsx, its stories, ShoppingListPage's list, or a changeset naming CheckboxField."
 ---
 
@@ -37,37 +37,31 @@ LoadingMore.
 (Discover, Home, MealsHub, Recipes, ShoppingList, Tags), or
 a changeset naming the list loading or error states.
 
-## Meals & planning pages (MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)
+## Meals & planning pages (ShoppingListPage, HomePage, MealCookingModePage)
 
-Open in `Pages/Eciperay/MealsHubPage`: Default,
-PlansTab, Empty; `Pages/Eciperay/ShoppingListPage`: Default,
+Open in `Pages/Eciperay/ShoppingListPage`: Default,
 Loading, Empty; `Pages/Eciperay/HomePage`: WithRecipes, Empty,
 Loading; `Pages/Eciperay/MealCookingModePage`: Default,
 FirstStep, LastStep, LoadError.
 
-1. MealsHubPage Default: Meals title over the tab bar, the
-   full-width New meal button, then meal cards at an even 8px
-   rhythm, each card's Delete a bare text action at its right
-   edge. PlansTab: the same chrome stays pinned above the
-   plans list. Empty: the empty state replaces the list.
-2. ShoppingListPage Default: each line's box, medium-weight
+1. ShoppingListPage Default: each line's box, medium-weight
    (500) name, and muted quantity / "optional" segments
    render on one line;
    checking a line shows a primary-colored check in its
    still-unfilled box and strikes the line through.
    Loading shows the spinner under the title; Empty shows the
    empty state.
-3. HomePage WithRecipes: hero title, centered muted subtitle,
+2. HomePage WithRecipes: hero title, centered muted subtitle,
    three full-width buttons, then the section title over the
    host-rendered rows at the rows' own rhythm. Loading centers
    the spinner under the section title; Empty centers the
    empty message there.
-4. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
+3. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
    uppercase meal title and "Step N of M · recipe" eyebrows
    over the step body, Done pill at the top right, dots and
    Back / Next below. FirstStep has no Back; LastStep disables
    Next.
-5. MealCookingModePage LoadError: no overlay and no step UI —
+4. MealCookingModePage LoadError: no overlay and no step UI —
    the meal title over an error alert reading "Couldn't load
    the cook plan for this meal. Please try again.", with a
    Done button below it. This check verifies the Done
@@ -75,7 +69,7 @@ FirstStep, LastStep, LoadError.
    so pressing it does not leave the error state in
    Storybook.
 
-**Run when:** any of the four pages' sources or stories, or a
+**Run when:** any of the three pages' sources or stories, or a
 changeset naming any of them. Run only the numbered cases for
 the page(s) that changed.
 

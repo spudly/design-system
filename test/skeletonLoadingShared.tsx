@@ -206,7 +206,8 @@ export const hiddenBones = (html: string) =>
 // DiscoverPage converts through RecipesPage's public variant
 // (it delegates, #547). The two approved spinner survivors
 // (Stephen approved the plan's survivor list, 2026-11-08) keep
-// their Spinners: PayPage's external payment window and
+// their Spinners: PayPage's external payment window (the
+// page has since been removed to its host, #1230) and
 // VerseSearchPage's inline search.
 
 // Pages are the package's public surface (the internal dist
@@ -219,8 +220,6 @@ export function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([
       import("../dist/pages/eciperay/HomePage.js"),
-      import("../dist/pages/eciperay/MealsHubPage.js"),
-      import("../dist/pages/eciperay/MealPlanDetailPage.js"),
       import("../dist/pages/eciperay/ShoppingListPage.js"),
       import("../dist/pages/eciperay/RecipeDetailPage.js"),
     ]);

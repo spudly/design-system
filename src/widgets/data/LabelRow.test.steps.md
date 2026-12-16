@@ -1,7 +1,7 @@
 ---
 component: LabelRow
 run_when:
-  - "any of these components, their stories, the form pages, or a changeset naming them. (namely: LabelRow, LabeledField, LabeledGroup, FieldLabel, RecipeFormPage, MealFormPage, MealPlanFormPage)"
+  - "any of these components, their stories, the form pages, or a changeset naming them. (namely: LabelRow, LabeledField, LabeledGroup, FieldLabel, RecipeFormPage)"
 ---
 
 # LabelRow — manual test steps

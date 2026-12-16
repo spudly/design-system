@@ -1,7 +1,7 @@
 ---
 component: PinnedHeaderShell
 run_when:
-  - "src/widgets/layout/PinnedHeaderShell.tsx, its stories, MealsHubPage's plans tab, or a changeset naming PinnedHeaderShell."
+  - "src/widgets/layout/PinnedHeaderShell.tsx, its stories, or a changeset naming PinnedHeaderShell."
   - "any of the three shell components, their stories, or a changeset naming them. (namely: ScrollShell, SessionShell, PinnedHeaderShell)"
 ---
 
@@ -22,8 +22,7 @@ Open in `Widgets/PinnedHeaderShell`: Default.
    page inset (16px sides and top).
 
 **Run when:** `src/widgets/layout/PinnedHeaderShell.tsx`, its
-stories, MealsHubPage's plans tab, or a changeset naming
-PinnedHeaderShell.
+stories, or a changeset naming PinnedHeaderShell.
 
 ## Page shells (ScrollShell, SessionShell, PinnedHeaderShell)
 

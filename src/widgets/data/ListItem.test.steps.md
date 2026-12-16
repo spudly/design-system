@@ -1,7 +1,7 @@
 ---
 component: ListItem
 run_when:
-  - "src/widgets/data/ListItem.tsx, its stories, MealPlanDetailPage's entries, or a changeset naming ListItem."
+  - "src/widgets/data/ListItem.tsx, its stories, or a changeset naming ListItem."
 ---
 
 # ListItem — manual test steps
@@ -29,4 +29,4 @@ Open in `Widgets/ListItem`: Prefixed, Plain, Disabled.
    exposed as disabled.
 
 **Run when:** `src/widgets/data/ListItem.tsx`, its stories,
-MealPlanDetailPage's entries, or a changeset naming ListItem.
+a changeset naming ListItem.

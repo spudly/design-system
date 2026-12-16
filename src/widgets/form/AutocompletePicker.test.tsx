@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { readCode as codeOf, readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadExtendedVoiceRuntime, renderSsr, type VoiceComponentRuntime } from "../../../test/ssrRuntime.js";
-import { mealFormSsrProps, mealPlanFormSsrProps } from "../../../test/mealFormFixtures.js";
 import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
 import * as widgetFallbacksVoice from "../../../test/widgetFallbacksVoiceShared.js";
 import * as formControlsError from "../../../test/formControlsErrorShared.js";
@@ -69,18 +68,6 @@ void test("a failed search is its own state: searchError replaces the no-results
     /<Alert\s+severity="error"\s+message=\{searchError\}\s+accessibilityRole="none"\s+accessibilityLiveRegion="none"\s+\/>/,
     "the visible empty state renders the error inside an Alert, not the no-results hint (#460) — with the Alert's own live semantics fully off (no alert role, no live region), so the polite live region is the only announcement (an error Alert's assertive role would announce the same error twice)",
   );
-  for (const page of [
-    "src/pages/eciperay/MealFormPage.tsx",
-    "src/pages/eciperay/MealPlanFormPage.tsx",
-  ]) {
-    const source = codeOf(page);
-    assert.match(source, /searchError\?: string \| null/, `${page} accepts searchError`);
-    assert.match(
-      source,
-      /searchError=\{searchError\}/,
-      `${page} threads searchError to the picker`,
-    );
-  }
 });
 void test("selecting a result and removing a selected item report their ids", () => {
   assert.match(picker, /onSelectResult: \(id: string\) => void/);
@@ -149,26 +136,14 @@ type TestComponent = (props: Record<string, unknown>) => ReactNode;
 
 type TestRuntime = VoiceComponentRuntime<{
   AutocompletePicker: TestComponent;
-  MealFormPage: TestComponent;
-  MealPlanFormPage: TestComponent;
   SearchField: TestComponent;
 }>;
 
 let runtimePromise: Promise<TestRuntime> | undefined;
 function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= loadExtendedVoiceRuntime(async (dist) => {
-    const mealFormModule = (await import("../../../dist/pages/eciperay/MealFormPage.js")) as Record<
-      string,
-      unknown
-    >;
-    const mealPlanModule = (await import("../../../dist/pages/eciperay/MealPlanFormPage.js")) as Record<
-      string,
-      unknown
-    >;
     return {
       AutocompletePicker: dist.AutocompletePicker as TestComponent,
-      MealFormPage: mealFormModule.MealFormPage as TestComponent,
-      MealPlanFormPage: mealPlanModule.MealPlanFormPage as TestComponent,
       SearchField: dist.SearchField as TestComponent,
     };
   });
@@ -314,67 +289,6 @@ void test("SSR: a failed search shows the error and never the no-results message
     "a failed search must not read as no matches — visibly or in the live region",
   );
 });
-void test("SSR: both meal form pages thread searchError to the picker (#393)", async () => {
-  const { MealFormPage, MealPlanFormPage } = await loadRuntime();
-  const mealHtml = await renderToHtml(<MealFormPage {...mealFormSsrPropsWithSearchError()} />);
-  assert.ok(mealHtml.includes("Could not load recipes: network error."));
-  assert.ok(!mealHtml.includes("No recipes found."));
-  const planHtml = await renderToHtml(
-    <MealPlanFormPage {...mealPlanFormSsrPropsWithSearchError()} />,
-  );
-  assert.ok(planHtml.includes("Could not load recipes: network error."));
-  assert.ok(!planHtml.includes("No meals or recipes found."));
-  // Same split as the picker test above: each page's live
-  // region must announce the error, not just the page as a
-  // whole (Copilot review on PR #395, head 1a28c6e).
-  for (const pageHtml of [mealHtml, planHtml]) {
-    const at = pageHtml.indexOf('role="status"');
-    assert.ok(at !== -1, "the page's live region is mounted");
-    const regionText = pageHtml.slice(at, pageHtml.indexOf("</div>", at));
-    assert.ok(regionText.includes("Could not load recipes:"), "the region announces the error");
-  }
-});
-function mealFormSsrPropsWithSearchError() {
-  return {
-    ...mealFormSsrProps(),
-    searchText: "chicken",
-    searchError: "Could not load recipes: network error.",
-  };
-}
-function mealPlanFormSsrPropsWithSearchError() {
-  return {
-    ...mealPlanFormSsrProps(),
-    searchText: "chicken",
-    searchError: "Could not load recipes: network error.",
-  };
-}
-
-void test("SSR: MealFormPage steppers read the selected view-models, not the results (#383)", async () => {
-  const { MealFormPage } = await loadRuntime();
-  const html = await renderToHtml(<MealFormPage {...mealFormSsrProps()} />);
-  assert.ok(html.includes("Solo Recipe"), "the selected recipe renders without any results");
-  assert.ok(
-    html.includes("Servings to cook · Solo Recipe"),
-    "its servings-to-cook stepper renders from the selection",
-  );
-  assert.ok(
-    html.includes("Servings to eat · Solo Recipe"),
-    "its servings-to-eat stepper renders from the selection (#659)",
-  );
-});
-void test("SSR: MealPlanFormPage steppers read the selected entries, not the results (#383)", async () => {
-  const { MealPlanFormPage } = await loadRuntime();
-  const html = await renderToHtml(<MealPlanFormPage {...mealPlanFormSsrProps()} />);
-  assert.ok(html.includes("Quantity · Solo Recipe"), "the quantity stepper renders");
-  assert.ok(
-    html.includes("Servings to cook · Solo Recipe"),
-    "the servings-to-cook stepper renders",
-  );
-  assert.ok(
-    html.includes("Servings to eat · Solo Recipe"),
-    "the servings-to-eat stepper renders (#659)",
-  );
-});
 void describe("autocompletePickerReview", () => {
   const picker = codeOf("src/widgets/form/AutocompletePicker.tsx");
   const searchField = codeOf("src/widgets/form/SearchField.tsx");
@@ -468,40 +382,6 @@ void describe("autocompletePickerReview", () => {
       /\{\.\.\.\(isWeb \? \{ opacity: 0 \} : \{\}\)\}/,
       "full transparency applies on web only; native keeps the clipped 1×1 region opaque",
     );
-  });
-  void test("the meal form story hooks seed state from the story's initial values", () => {
-    for (const rel of [
-      "src/pages/eciperay/MealFormPage.stories.tsx",
-      "src/pages/eciperay/MealPlanFormPage.stories.tsx",
-    ]) {
-      const story = codeOf(rel);
-      assert.ok(
-        !story.includes("...overrides"),
-        `${rel} must not spread fixed overrides over state`,
-      );
-      assert.match(
-        story,
-        /const initial = \{[\s\S]*?searchText/,
-        `${rel} reads the initial search text`,
-      );
-      assert.match(
-        story,
-        /useState\(initial\.searchText \?\? fixture\.searchText\)/,
-        `${rel} seeds the search state from the story's initial value`,
-      );
-      assert.match(
-        story,
-        /\.\.\.restOverrides,\s*title: state\.title,/,
-        `${rel} spreads only the stateless overrides, before the state-driven fields`,
-      );
-      assert.match(story, /searchResults,/, `${rel} returns the derived results, not an override`);
-    }
-    const mealFormStory = codeOf("src/pages/eciperay/MealFormPage.stories.tsx");
-    assert.match(mealFormStory, /selectedRecipes: state\.selectedRecipes/);
-    assert.match(mealFormStory, /servingsByRecipeId: state\.servings\.servingsByRecipeId/);
-    const mealPlanStory = codeOf("src/pages/eciperay/MealPlanFormPage.stories.tsx");
-    assert.match(mealPlanStory, /selectedEntries: state\.selectedEntries/);
-    assert.match(mealPlanStory, /quantityByKey: state\.quantityByKey/);
   });
   // The describe block's SSR tests use the module-level
   // loadRuntime / renderToHtml above (#979 tranche 4).

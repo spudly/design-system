@@ -10,14 +10,11 @@ import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
  * SSR-rendered against the built output under a voice whose
  * tested slots carry sentinel strings, in the state that
  * renders each slot, and the rendered output is asserted to
- * carry the sentinels — so PayPage's per-status titles and
- * bodies, opening label and message, retry actions, and
- * home-button default;
+ * carry the sentinels — so
  * ManualEntryPage's heading; and LegalDocumentPage's
  * last-updated line provably come from the app-supplied voice
  * object, not from strings baked into the page (the DS ships
- * no default strings). Caller-passed props still win over the
- * voice default on PayPage's home label. Nothing was deleted
+ * no default strings). Nothing was deleted
  * in this conversion: a hard-coded literal would render
  * instead of the sentinel and fail the test.
  *
@@ -33,11 +30,11 @@ type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = VoicePagesRuntime<{ PayPage: TestComponent; ManualEntryPage: TestComponent; LegalDocumentPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ ManualEntryPage: TestComponent; LegalDocumentPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadVoicePagesRuntime(["eciperay/PayPage", "eciperay/ManualEntryPage", "eciperay/LegalDocumentPage"].map((name) => `pages/${name}`));
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/ManualEntryPage", "eciperay/LegalDocumentPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
 
@@ -45,17 +42,4 @@ export const noop = () => {
   /* noop */
 };
 
-export const paySentinels = {
-  title: "SENT pay title",
-  needsTransactionTitle: "SENT needs-transaction title",
-  unconfiguredBody: "SENT unconfigured body",
-  needsTransactionBody: "SENT needs-transaction body",
-  openingLabel: "SENT opening label",
-  openingMessage: "SENT opening message",
-  closedBody: "SENT closed body",
-  errorBody: "SENT error body",
-  homeLabel: "SENT home label",
-  reopenLabel: "SENT reopen label",
-  retryLabel: "SENT retry label",
-};
 

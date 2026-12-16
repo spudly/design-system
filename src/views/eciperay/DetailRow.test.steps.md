@@ -1,7 +1,7 @@
 ---
 component: DetailRow
 run_when:
-  - "src/views/eciperay/DetailRow.tsx, its stories, MealPlanDetailPage (the nutrition-goal rows), or a changeset naming DetailRow."
+  - "src/views/eciperay/DetailRow.tsx, its stories, or a changeset naming DetailRow."
 ---
 
 # DetailRow — manual test steps
@@ -22,5 +22,4 @@ Open in `Views/DetailRow`: Default, Stacked.
    every row.
 
 **Run when:** `src/views/eciperay/DetailRow.tsx`, its stories,
-MealPlanDetailPage (the nutrition-goal rows), or a changeset
-naming DetailRow.
+a changeset naming DetailRow.
