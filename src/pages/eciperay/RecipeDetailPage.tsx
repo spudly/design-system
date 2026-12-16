@@ -522,11 +522,34 @@ export type RecipeDetailPageIngredient = {
   /** Row kind (#1081, eciperay #896 tranche 2): "ingredient"
    * (default when absent) or "heading" — an ingredient group
    * heading whose text rides in `label`; it renders as a
-   * group heading in the list, never as a markable row. */
-  kind?: "ingredient" | "heading";
+   * group heading in the list, never as a markable row.
+   * "recipe" (#1234, for eciperay #1063) is a component-recipe
+   * reference: its servings-anchored label ("2 servings
+   * Yogurt Ranch Dressing") renders as a link when
+   * `componentHref` is supplied and as plain text when the
+   * component is unavailable, with an expandable preview of
+   * `componentChildren` when they are supplied. */
+  kind?: "ingredient" | "heading" | "recipe";
   /** The full scaled line, app-formatted ("1 1/2 lb chicken").
-   * For a heading row, the heading text. */
+   * For a heading row, the heading text. For a recipe row,
+   * the servings-anchored component label. */
   label: string;
+  /** A recipe row's component recipe id (eciperay #1063: the
+   * host's view-model already crosses it): the host's own
+   * identity for the referenced recipe — the page renders
+   * from `componentHref`, never from this id. */
+  componentRecipeId?: string;
+  /** A recipe row's destination (#248: navigation crosses as
+   * an href): when supplied, the row's label renders as a
+   * link to the component recipe; when absent — the
+   * component is unavailable — the label renders as plain
+   * text with no link. */
+  componentHref?: string;
+  /** A recipe row's child ingredient lines, app-formatted and
+   * already scaled by the host: while the row is expanded,
+   * they render in its preview region under the row. Absent
+   * or empty renders no expand control. */
+  componentChildren?: RecipeDetailPageIngredient[];
   isOptional?: boolean;
   /** Marked missing by the viewer: the row's checkbox checks
    * (its text never dims, #721 fidelity round) and the
@@ -1529,6 +1552,61 @@ function DetailsPanel({
 // ---------------------------------------------------------------------------
 
 /**
+ * A component-reference row (#1234, for eciperay #1063): the
+ * servings-anchored label as a TextLink when the host supplies
+ * `componentHref`, and as plain text when the component is
+ * unavailable (no href — an unavailable component must not
+ * render a dead link). When the host supplies child lines, a
+ * Show/Hide ingredients toggle follows the label in focus
+ * order and expands a preview region of those lines directly
+ * under the row; the toggle's accessible name names the
+ * component, and the region renders only while expanded. The
+ * expanded state is ephemeral view state, held here like the
+ * servings sheet's open state.
+ */
+function RecipeReferenceRow({ ingredient }: { ingredient: RecipeDetailPageIngredient }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const children = ingredient.componentChildren ?? [];
+  const hasPreview = children.length > 0;
+  return (
+    <Col>
+      <Row
+        middle
+        gap="m"
+        borderBottomWidth={1}
+        borderBottomColor={tokens.colors.gray.gray2}
+        py="m"
+      >
+        {ingredient.componentHref ? (
+          <TextLink href={ingredient.componentHref}>{ingredient.label}</TextLink>
+        ) : (
+          <Text flex={1}>{ingredient.label}</Text>
+        )}
+        {hasPreview ? (
+          <Button
+            ghost
+            size="sm"
+            accessibilityLabel={`${isExpanded ? "Hide" : "Show"} ingredients for ${ingredient.label}`}
+            onPress={() => {
+              setIsExpanded((current) => !current);
+            }}
+          >
+            {isExpanded ? "Hide ingredients" : "Show ingredients"}
+          </Button>
+        ) : null}
+      </Row>
+      {isExpanded && hasPreview ? (
+        <Col gap="s" py="m">
+          {children.map((child) => (
+            <Text key={child.id}>{child.label}</Text>
+          ))}
+        </Col>
+      ) : null}
+    </Col>
+  );
+}
+
+/**
  * The ingredients section — ONE implementation for both forms
  * (#1013): the pressable MarkableRow rows (missing marking,
  * optional note) and the missing-ingredients hint. The guest
@@ -1557,6 +1635,8 @@ function IngredientsSection({
             <Text key={ingredient.id} variant="strong">
               {ingredient.label}
             </Text>
+          ) : ingredient.kind === "recipe" ? (
+            <RecipeReferenceRow key={ingredient.id} ingredient={ingredient} />
           ) : (
             <MarkableRow
               key={ingredient.id}

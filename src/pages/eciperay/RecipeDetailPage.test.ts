@@ -1065,3 +1065,47 @@ for (const [name, rel] of pages) {
     assert.ok(!code.includes("onViewerRatingChange"), "the ratings-card change handler is gone");
   });
 }
+
+void test("behavior: recipe rows render linked with an expand toggle, unavailable rows as plain text (#1234)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const html = await renderToHtml(
+    React.createElement(
+      runtime.RecipeDetailPage,
+      behaviorOwnerProps({
+        ingredients: {
+          servings: 4,
+          onServingsChange: () => {
+            /* noop */
+          },
+          scaleValue: "1",
+          onScaleChange: () => {
+            /* noop */
+          },
+          ingredients: [
+            {
+              id: "ranch",
+              kind: "recipe",
+              label: "2 servings Yogurt Ranch Dressing",
+              componentRecipeId: "ranch-dressing",
+              componentHref: "/recipes/ranch-dressing",
+              componentChildren: [{ id: "ranch-yogurt", label: "1 cup Greek yogurt" }],
+            },
+            { id: "gravy", kind: "recipe", label: "1 serving Pan Gravy", componentRecipeId: "pan-gravy" },
+          ],
+        },
+      }),
+    ),
+  );
+  assert.ok(html.includes("2 servings Yogurt Ranch Dressing"), "the linked reference label renders");
+  assert.ok(html.includes("/recipes/ranch-dressing"), "the label links to the component recipe");
+  assert.ok(
+    html.includes("Show ingredients for 2 servings Yogurt Ranch Dressing"),
+    "the preview toggle is named for the component",
+  );
+  assert.ok(!html.includes("1 cup Greek yogurt"), "child lines stay hidden until expanded");
+  assert.ok(html.includes("1 serving Pan Gravy"), "the unavailable component renders as plain text");
+  assert.ok(
+    !html.includes("Show ingredients for 1 serving Pan Gravy"),
+    "a row without child lines carries no preview toggle",
+  );
+});

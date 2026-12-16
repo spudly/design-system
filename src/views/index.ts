@@ -111,6 +111,11 @@ export {
   type RecipeIngredientRowViewProps,
 } from "./eciperay/RecipeIngredientRowView.js";
 export {
+  RecipeReferencePickerView,
+  type RecipeReferencePickerOption,
+  type RecipeReferencePickerViewProps,
+} from "./eciperay/RecipeReferencePickerView.js";
+export {
   RecipeInstructionListView,
   type RecipeInstructionListViewProps,
   type RecipeInstructionRow,

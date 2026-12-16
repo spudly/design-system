@@ -25,6 +25,14 @@ export type LabeledListSectionProps = {
   secondaryAddAccessibilityLabel?: string;
   /** Secondary add intent: the host appends its own heading row. */
   onSecondaryAdd?: () => void;
+  /** Optional third add action in the label row (#1234): the
+   * add-recipe-reference intent's label (the caller resolves
+   * its default). Rendered only when `onTertiaryAdd` is provided. */
+  tertiaryAddLabel?: string;
+  /** Accessibility label for the tertiary add action. */
+  tertiaryAddAccessibilityLabel?: string;
+  /** Tertiary add intent: the host opens its reference picker. */
+  onTertiaryAdd?: () => void;
   /** Shown when the list is empty. */
   emptyMessage: string;
   /** Whether the list has no rows. */
@@ -52,11 +60,14 @@ export function LabeledListSection({
   secondaryAddLabel,
   secondaryAddAccessibilityLabel,
   onSecondaryAdd,
+  tertiaryAddLabel,
+  tertiaryAddAccessibilityLabel,
+  onTertiaryAdd,
   emptyMessage,
   isEmpty,
   children,
 }: LabeledListSectionProps) {
-  const hasActions = Boolean(onAdd) || Boolean(onSecondaryAdd);
+  const hasActions = Boolean(onAdd) || Boolean(onSecondaryAdd) || Boolean(onTertiaryAdd);
   return (
     <LabeledGroup
       label={label}
@@ -76,6 +87,16 @@ export function LabeledListSection({
                 onPress={onSecondaryAdd}
               >
                 {secondaryAddLabel}
+              </Button>
+            ) : null}
+            {onTertiaryAdd && tertiaryAddLabel ? (
+              <Button
+                ghost
+                size="sm"
+                accessibilityLabel={tertiaryAddAccessibilityLabel ?? tertiaryAddLabel}
+                onPress={onTertiaryAdd}
+              >
+                {tertiaryAddLabel}
               </Button>
             ) : null}
           </Row>

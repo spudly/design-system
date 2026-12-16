@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Button } from "../../widgets/actions/Button.js";
+import { Text } from "../../widgets/data/Text.js";
 import { FieldRow } from "../../widgets/form/FieldRow.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { useVoice } from "../../voice/index.js";
@@ -14,17 +15,21 @@ import { useVoice } from "../../voice/index.js";
  * in, the same text rule the recipe form's scalar fields use.
  *
  * `kind` discriminates the row: `"ingredient"` (default
- * when absent, so flat lists render exactly as before) or
+ * when absent, so flat lists render exactly as before),
  * `"heading"` — a group heading whose text rides in `name`,
  * exactly like the eciperay model (heading rows: `name` =
- * heading text, quantity/unit empty).
+ * heading text, quantity/unit empty) — or `"recipe"` (#1234,
+ * for eciperay #1063): a component-recipe reference whose
+ * component title rides in `name` and whose reference-servings
+ * amount rides in `quantity` (unit empty; the amount is in the
+ * component's own servings, so there is no unit to edit).
  */
 export type RecipeIngredientRow = {
   key: string;
   quantity: string;
   unit: string;
   name: string;
-  kind?: "ingredient" | "heading";
+  kind?: "ingredient" | "heading" | "recipe";
 };
 
 export type RecipeIngredientField = "quantity" | "unit" | "name";
@@ -58,12 +63,15 @@ export type RecipeIngredientRowViewProps = {
 };
 
 /**
- * RecipeIngredientRowView (#130, tranche T4; #1081): one
+ * RecipeIngredientRowView (#130, tranche T4; #1081; #1234): one
  * editable ingredient row as a view — for an ingredient row,
  * the quantity / unit / name fields, the drag handle, and
  * the remove action; for a heading row, a group-header row:
  * one name field carrying the heading text, the drag handle,
- * and the remove action. Composed from the DS fields so
+ * and the remove action; for a recipe-reference row, the
+ * component title as text beside its reference-servings
+ * amount field, the drag handle, and the remove action.
+ * Composed from the DS fields so
  * hosts no longer build the row from raw inputs beside
  * their drag containers.
  *
@@ -85,6 +93,41 @@ export function RecipeIngredientRowView({
 }: RecipeIngredientRowViewProps) {
   const voice = useVoice();
   const position = index + 1;
+  if (row.kind === "recipe") {
+    // A component reference (#1234): the component's title is
+    // host data, not editable text — it renders as plain text —
+    // and the only editable field is the reference-servings
+    // amount, reported through the "quantity" field exactly
+    // like an ingredient row's quantity.
+    return (
+      <FieldRow>
+        {dragHandle ?? null}
+        <Text flex={1}>{row.name}</Text>
+        <TextField
+          accessibilityLabel={voice.recipeIngredientRowView.referenceServingsLabel(position)}
+          placeholder={voice.recipeIngredientRowView.referenceServingsPlaceholder}
+          width={84}
+          readOnly={onFieldChange === undefined}
+          value={row.quantity}
+          onChangeText={(value) => {
+            onFieldChange?.(row.key, "quantity", value);
+          }}
+        />
+        {onRemove ? (
+          <Button
+            variant="danger"
+            size="sm"
+            accessibilityLabel={voice.recipeIngredientRowView.removeReferenceLabel(position)}
+            onPress={() => {
+              onRemove(row.key);
+            }}
+          >
+            {voice.recipeIngredientRowView.removeLabel}
+          </Button>
+        ) : null}
+      </FieldRow>
+    );
+  }
   if (row.kind === "heading") {
     return (
       <FieldRow>

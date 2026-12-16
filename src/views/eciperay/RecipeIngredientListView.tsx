@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 
+import { Col } from "../../widgets/layout/Col.js";
 import { useVoice } from "../../voice/index.js";
 
 import { DragHandleView } from "./DragHandleView.js";
 import { LabeledListSection } from "./LabeledListSection.js";
+import {
+  RecipeReferencePickerView,
+  type RecipeReferencePickerViewProps,
+} from "./RecipeReferencePickerView.js";
 import {
   RecipeIngredientRowView,
   type RecipeIngredientField,
@@ -31,6 +36,25 @@ export type RecipeIngredientListViewProps = {
    * action beside the add action in the label row, only
    * when provided. */
   onAddHeading?: () => void;
+  /** The add-recipe-reference action's label. Defaults to the voice object's recipeIngredientListView add-recipe-reference label (#1234). */
+  addRecipeReferenceLabel?: string;
+  /** Add-recipe-reference intent (#1234, for eciperay #1063):
+   * the host opens its picker surface (see `referencePicker`
+   * below). Renders the add-recipe-reference action beside
+   * the add-heading action in the label row, only when
+   * provided. The host appends the reference row itself when
+   * the picker's selection intent fires — this action mints
+   * nothing. */
+  onAddRecipeReference?: () => void;
+  /** The component-reference picker surface as data (#1234):
+   * while the host's picker flow is open, it passes the
+   * picker's contract here (search text, candidate options,
+   * and the selection intent) and the list renders
+   * RecipeReferencePickerView below the rows. Presence is the
+   * open state — pass null (or omit it) when no picker is
+   * open. The host keeps the candidates, the filtering, and
+   * the form state. */
+  referencePicker?: RecipeReferencePickerViewProps | null;
   /** Field-change intent from a row: its key, the field, and
    * the new text. */
   onFieldChange?: (rowKey: string, field: RecipeIngredientField, value: string) => void;
@@ -58,11 +82,14 @@ export type RecipeIngredientListViewProps = {
 };
 
 /**
- * RecipeIngredientListView (#130, tranche T4; #1081): the
+ * RecipeIngredientListView (#130, tranche T4; #1081; #1234): the
  * recipe form's ingredient list chrome as a view — the
- * labeled section, the add and optional add-heading actions
- * in its label row, the empty state, and the rows
- * (RecipeIngredientRowView) in order — landing the
+ * labeled section, the add, optional add-heading, and
+ * optional add-recipe-reference actions
+ * in its label row, the empty state, the rows
+ * (RecipeIngredientRowView) in order, and — while the host's
+ * picker flow is open — the RecipeReferencePickerView below
+ * the rows — landing the
  * sortable-list build under Stephen's drag boundary as
  * revised 2026-11-26 on #878: the DS owns the row views, the
  * list chrome, and the drag-handle visual (DragHandleView,
@@ -86,6 +113,9 @@ export function RecipeIngredientListView({
   onAdd,
   addHeadingLabel: addHeadingLabelProp,
   onAddHeading,
+  addRecipeReferenceLabel: addRecipeReferenceLabelProp,
+  onAddRecipeReference,
+  referencePicker,
   onFieldChange,
   onRemove,
   renderDragHandle,
@@ -95,32 +125,48 @@ export function RecipeIngredientListView({
   const emptyMessage = emptyMessageProp ?? voice.recipeIngredientListView.emptyMessage;
   const addLabel = addLabelProp ?? voice.recipeIngredientListView.addLabel;
   const addHeadingLabel = addHeadingLabelProp ?? voice.recipeIngredientListView.addHeadingLabel;
+  const addRecipeReferenceLabel =
+    addRecipeReferenceLabelProp ?? voice.recipeIngredientListView.addRecipeReferenceLabel;
   return (
-    <LabeledListSection
-      label={label}
-      addLabel={addLabel}
-      addAccessibilityLabel={voice.recipeIngredientListView.addIngredientLabel}
-      secondaryAddLabel={addHeadingLabel}
-      secondaryAddAccessibilityLabel={voice.recipeIngredientListView.addHeadingAccessibilityLabel}
-      emptyMessage={emptyMessage}
-      isEmpty={rows.length === 0}
-      {...(onAdd ? { onAdd } : {})}
-      {...(onAddHeading ? { onSecondaryAdd: onAddHeading } : {})}
-    >
-      {rows.map((row, index) => (
-        <RecipeIngredientRowView
-          key={row.key}
-          row={row}
-          index={index}
-          dragHandle={
-            renderDragHandle ? renderDragHandle(row, index, <DragHandleView />) : <DragHandleView />
-          }
-          {...(onFieldChange ? { onFieldChange } : {})}
-          {...(onRemove ? { onRemove } : {})}
-        />
-      ))}
-    </LabeledListSection>
+    <Col gap="m">
+      <LabeledListSection
+        label={label}
+        addLabel={addLabel}
+        addAccessibilityLabel={voice.recipeIngredientListView.addIngredientLabel}
+        secondaryAddLabel={addHeadingLabel}
+        secondaryAddAccessibilityLabel={voice.recipeIngredientListView.addHeadingAccessibilityLabel}
+        tertiaryAddLabel={addRecipeReferenceLabel}
+        tertiaryAddAccessibilityLabel={
+          voice.recipeIngredientListView.addRecipeReferenceAccessibilityLabel
+        }
+        emptyMessage={emptyMessage}
+        isEmpty={rows.length === 0}
+        {...(onAdd ? { onAdd } : {})}
+        {...(onAddHeading ? { onSecondaryAdd: onAddHeading } : {})}
+        {...(onAddRecipeReference ? { onTertiaryAdd: onAddRecipeReference } : {})}
+      >
+        {rows.map((row, index) => (
+          <RecipeIngredientRowView
+            key={row.key}
+            row={row}
+            index={index}
+            dragHandle={
+              renderDragHandle
+                ? renderDragHandle(row, index, <DragHandleView />)
+                : <DragHandleView />
+            }
+            {...(onFieldChange ? { onFieldChange } : {})}
+            {...(onRemove ? { onRemove } : {})}
+          />
+        ))}
+      </LabeledListSection>
+      {referencePicker ? <RecipeReferencePickerView {...referencePicker} /> : null}
+    </Col>
   );
 }
 
 export { type RecipeIngredientField, type RecipeIngredientRow } from "./RecipeIngredientRowView.js";
+export {
+  type RecipeReferencePickerOption,
+  type RecipeReferencePickerViewProps,
+} from "./RecipeReferencePickerView.js";

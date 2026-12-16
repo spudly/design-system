@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import { hostDragHandleProps, recipeListStories, useListStoryRows } from "./recipeListStory.js";
@@ -65,3 +66,65 @@ export const Default: Story = listStories.Default;
 export const WithDefaultDragHandle: Story = listStories.WithDefaultDragHandle;
 export const Empty: Story = listStories.Empty;
 export const WithoutIntents: Story = listStories.WithoutIntents;
+
+/** Reference rows + picker (#1234): a recipe-reference row
+ * (component title + reference-servings amount) among the
+ * ingredient rows, the + Add recipe action in the label row,
+ * and the reference picker open below the rows — picking a
+ * candidate appends its reference row and closes the picker,
+ * as a host would. */
+function ReferenceHarness() {
+  const initial: RecipeIngredientRow[] = [
+    ...seedRows,
+    { key: "ranch", kind: "recipe", quantity: "2", unit: "", name: "Yogurt Ranch Dressing" },
+  ];
+  const { rows, onRemove, patchRow, onAdd } = useListStoryRows(initial);
+  const [search, setSearch] = useState("");
+  const [isPickerOpen, setIsPickerOpen] = useState(true);
+  const query = search.trim().toLowerCase();
+  const allCandidates = [
+    { id: "gravy", title: "Pan Gravy", detail: "Makes 2 servings" },
+    { id: "crumbs", title: "Seasoned Breadcrumbs" },
+  ];
+  const candidates = allCandidates.filter(
+    (option) => !query || option.title.toLowerCase().includes(query),
+  );
+  return (
+    <RecipeIngredientListView
+      rows={rows}
+      onFieldChange={(key: string, field: RecipeIngredientField, value: string) => {
+        patchRow(key, { [field]: value });
+      }}
+      onRemove={onRemove}
+      onAddRecipeReference={() => {
+        setIsPickerOpen(true);
+      }}
+      referencePicker={
+        isPickerOpen
+          ? {
+              search,
+              onSearchChange: setSearch,
+              options: candidates,
+              onSelect: (optionId: string) => {
+                const picked = allCandidates.find((option) => option.id === optionId);
+                if (picked) {
+                  onAdd((key) => ({
+                    key,
+                    kind: "recipe" as const,
+                    quantity: "1",
+                    unit: "",
+                    name: picked.title,
+                  }))();
+                }
+                setIsPickerOpen(false);
+              },
+            }
+          : null
+      }
+    />
+  );
+}
+
+export const WithReferencePicker: Story = {
+  render: () => <ReferenceHarness />,
+};
