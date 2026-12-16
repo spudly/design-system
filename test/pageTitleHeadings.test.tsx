@@ -9,7 +9,9 @@
  * The contract now:
  * 1. All seven pages (FeedbackPage,
  *    MealDetailPage, MealPlanDetailPage, MealsHubPage, ProfilePage,
- *    ShoppingListPage, TagsPage) render their title with the
+ *    ShoppingListPage, TagsPage — MealPlanDetailPage and
+ *    MealsHubPage have since been removed to their host,
+ *    #1227/#1229) render their title with the
  *    `title` variant — exactly once, so no page gains a second
  *    level-1 heading — and no `subheading` usage remains in those
  *    files (their only subheading was the title).
@@ -27,9 +29,9 @@
  *    list (the former MealPlansPage, inlined at its #1145
  *    removal) under the hub's own title — the plans list's
  *    "Meal plans" heading renders at level 2, so each hub tab
- *    still exposes exactly one level-1 heading. The SSR tests
- *    below count rendered headings per tab (a source-level
- *    count cannot see the nested heading).
+ *    still exposes exactly one level-1 heading. (This contract
+ *    was pinned by SSR tests below until MealsHubPage was
+ *    removed to its host in #1229.)
  * 5. Section headings sit UNDER the page title (#317): the
  *    shared SectionHeading component states its heading level
  *    explicitly — the header role at level 2 on its subheading
@@ -57,10 +59,7 @@ import "./registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ReactNode } from "react";
-
 import { readCode } from "./sourceRead.js";
-import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
@@ -93,23 +92,7 @@ function assertTitleVariantForPages(pages: string[]) {
 void test("the #119 meals tranche's page titles take the title variant — xl bold at level 1 (#263, #119)", () => {
   assertTitleVariantForPages(TITLE_VARIANT_PAGES);
 });
-void test("MealPlanDetailPage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
-  const code = readCode("src/pages/eciperay/MealPlanDetailPage.tsx");
-  assert.equal(
-    countOccurrences(code, 'variant="title"'),
-    1,
-    "MealPlanDetailPage must render exactly one title-variant Text (its title)",
-  );
-  assert.equal(
-    countOccurrences(code, 'variant="heading"'),
-    0,
-    "MealPlanDetailPage's title must not use the heading variant (its 3xl default is not the app's title size)",
-  );
-  assert.equal(
-    countOccurrences(code, 'variant="subheading"'),
-    0,
-    "MealPlanDetailPage must not keep a subheading usage",
-  );
+void test("Text's title variant carries the xl bold treatment the page titles render with (#263, #119)", () => {
   const text = readCode("src/widgets/data/Text.tsx");
   assert.match(
     text,
@@ -143,120 +126,5 @@ void test("HomePage stays the exception: heading title, subheading section title
   assert.ok(
     countOccurrences(code, 'variant="subheading"') >= 1,
     "HomePage's section title must stay subheading (a genuine level-2 usage)",
-  );
-});
-void test("MealsHubPage's title takes the title variant and its plans heading sits at level 2 (#263, #1145)", () => {
-  const hubCode = readCode("src/pages/eciperay/MealsHubPage.tsx");
-  assert.equal(
-    countOccurrences(hubCode, 'variant="title"'),
-    1,
-    "MealsHubPage must render exactly one title-variant Text (its title)",
-  );
-  assert.equal(
-    countOccurrences(hubCode, 'variant="subheading"'),
-    0,
-    "MealsHubPage must not keep a subheading usage",
-  );
-  // The plans list lives in MealsHubPlansSection (#1145: split
-  // out of MealsHubPage for the max-lines limit at the
-  // MealPlansPage removal), so its heading is read from that
-  // module — the composed screen's heading structure is unchanged.
-  const sectionCode = readCode("src/pages/eciperay/MealsHubPlansSection.tsx");
-  assert.match(
-    sectionCode,
-    /<Text variant="heading" aria-level=\{2\}>/,
-    "the inlined plans list's title must render at heading level 2 under the hub title",
-  );
-});
-
-// Runtime imports are lazy (inside the SSR tests) so the source-scan
-// tests above still run and report when the build output is missing
-// or broken, instead of the whole file failing at import time.
-type Runtime = TypedSsrRuntime<{
-  MealsHubPage: import("react").ComponentType<Record<string, unknown>>;
-}>;
-
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    // The pages barrel is not Node-importable (some pages import
-    // react-native), so the page under test is loaded from its
-    // own module — a plain component composition.
-    const hubModule = (await import("../dist/pages/eciperay/MealsHubPage.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as Runtime["TamaguiProvider"],
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      MealsHubPage: hubModule.MealsHubPage as Runtime["MealsHubPage"],
-    };
-  })();
-  return runtimePromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { stripStyle: true });
-}
-
-// [{ level, text }] for every rendered heading, in document order.
-function renderedHeadings(html: string) {
-  const headings: { level: number | null; text: string }[] = [];
-  const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(html)) !== null) {
-    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
-    const level = /aria-level="(\d)"/.exec(tag);
-    headings.push({
-      level: level ? Number(level[1]) : null,
-      text: match[1].trim(),
-    });
-  }
-  return headings;
-}
-const noop = () => null;
-const hubPlan = {
-  id: "plan-1",
-  title: "Weeknight plan",
-};
-function hubProps(MealsHubPage: Runtime["MealsHubPage"], activeTab: string) {
-  return (
-    <MealsHubPage
-      activeTab={activeTab}
-      onSelectTab={noop}
-      meals={[]}
-      plans={[hubPlan]}
-      loading={false}
-      onCreateMeal={noop}
-      onCreatePlan={noop}
-      onMealPress={noop}
-      onPlanPress={noop}
-      onDeleteMeal={noop}
-      onDeletePlan={noop}
-    />
-  );
-}
-void test("SSR: each MealsHubPage tab renders exactly one level-1 heading (#263)", async () => {
-  const { MealsHubPage } = await loadRuntime();
-  for (const tab of ["meals", "plans"]) {
-    const html = await renderToHtml(hubProps(MealsHubPage, tab));
-    const headings = renderedHeadings(html);
-    assert.deepEqual(
-      headings.filter((h) => h.level === 1).map((h) => h.text),
-      ["Meals"],
-      `${tab} tab must expose only the hub title as a level-1 heading`,
-    );
-  }
-  const plansHtml = await renderToHtml(hubProps(MealsHubPage, "plans"));
-  assert.deepEqual(
-    renderedHeadings(plansHtml).find((h) => h.text === "Meal plans"),
-    {
-      level: 2,
-      text: "Meal plans",
-    },
-    "the plans list title must render at level 2 in the plans tab",
   );
 });

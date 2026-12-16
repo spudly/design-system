@@ -306,18 +306,10 @@ void test("SSR: the cook-log form renders under the open row only (#930)", async
   assert.match(html, /How did it go\?/, "the rating form's title renders for the open row");
 });
 
-void test("T4 SSR: the union pages' loading states render their skeleton compositions", async () => {
+void test("T4 SSR: the union page's loading state renders its skeleton composition", async () => {
   const { loadRuntime, renderToHtml, hiddenBones, loadPages } = skeletonLoading;
   await loadRuntime();
-  const { MealPlanDetailPage, RecipeDetailPage } = await loadPages();
-  const plan = await renderToHtml(<MealPlanDetailPage state="loading" />);
-  assert.equal(
-    hiddenBones(plan),
-    15,
-    "title (1) + meta (3) + goals card (title 1 + 3 lines) + entries card (title 1 + 3 rows x 2)",
-  );
-  assert.match(plan, /aria-busy/, "a loading MealPlanDetailPage marks its regions busy");
-  assert.ok(plan.includes("Shopping list"), "the action row stays, as skeleton Buttons");
+  const { RecipeDetailPage } = await loadPages();
   const detail = await renderToHtml(<RecipeDetailPage state="loading" />);
   assert.equal(
     hiddenBones(detail),

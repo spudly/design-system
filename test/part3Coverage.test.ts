@@ -13,8 +13,8 @@
  *   the remaining seven) carrying the profile sections, the
  *   recipe sharing / comments sections, the confirmation
  *   dialog, the two banners, and the cooking ingredients panel;
- * - 3 new pages (PayPage,
- *   AuthConfirmationPage,
+ * - 3 new pages (PayPage — since removed to its host,
+ *   #1230; AuthConfirmationPage,
  *   RouteErrorPage) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
  *   comments sections + three confirmation dialogs),
@@ -45,8 +45,9 @@
  *   form), ConfirmActionView's pending dismissal lock (an
  *   interaction handler — no SSR signal), PayPage's
  *   home control element form (its `homeHref` prop — and the
- *   absence of `onHomePress` — ARE pinned on the built
- *   declarations below), RecipesPage's internal load-more row
+ *   absence of `onHomePress` — were pinned on the built
+ *   declarations below until the page's removal to its host),
+ *   RecipesPage's internal load-more row
  *   kinds (an internal row representation; the three load-more
  *   props are pinned on the declarations), and
  *   OverlayTextPanel's `nestedScrollEnabled` (a native-only
@@ -83,11 +84,7 @@ const NEW_VIEWS = [
   "TransferRecipesView",
 ] as const;
 
-const NEW_PAGES = [
-  "AuthConfirmationPage",
-  "PayPage",
-  "RouteErrorPage",
-] as const;
+const NEW_PAGES = ["AuthConfirmationPage", "RouteErrorPage"] as const;
 
 void test("Part 3 views are exported from the internal dist surface and stay off the public surface", async () => {
   const distSurface = await loadInternalDist();
@@ -168,12 +165,6 @@ void test("RecipesPage's built declarations carry the own-section load-more prop
   assert.match(decl, /isFetchingNextOwnPage\?: boolean/);
   assert.match(decl, /ownLoadMoreErrorMessage\?: string \| null/);
   assert.match(decl, /onOwnLoadMoreRetry\?: \(\) => void/);
-});
-
-void test("PayPage's built declarations carry the href home control and no press callback", () => {
-  const decl = readDecl("dist/pages/eciperay/PayPage.d.ts");
-  assert.match(decl, /homeHref\?: string/);
-  assert.doesNotMatch(decl, /onHomePress/);
 });
 
 void test("StepOverlay renders its accessory above the step body (SSR)", async () => {

@@ -143,30 +143,12 @@ const feedbackProps: Record<string, unknown> = {
   ...ERR_P,
 };
 noops(feedbackProps, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
-const mealProps: Record<string, unknown> = { title: "", notes: "", searchText: "", ...ERR_P };
-Object.assign(mealProps, { searchResults: [], selectedRecipes: [], servingsByRecipeId: {} });
-noops(mealProps, ["onTitleChange", "onNotesChange", "onSearchTextChange", "onSelectRecipe"]);
-noops(mealProps, ["onRemoveRecipe", "onServingsChange", "onSubmit"]);
-const mealPlanProps: Record<string, unknown> = { title: "", notes: "", ...ERR_P };
-Object.assign(mealPlanProps, { startsOn: "2026-11-02", endsOn: "2026-11-09", searchText: "" });
-Object.assign(mealPlanProps, {
-  searchResults: [],
-  selectedEntries: [],
-  quantityByKey: {},
-  servingsByRecipeId: {},
-});
-noops(mealPlanProps, ["onTitleChange", "onNotesChange", "onStartsOnChange", "onEndsOnChange"]);
-noops(mealPlanProps, ["onSearchTextChange", "onSelectEntry", "onRemoveEntry", "onQuantityChange"]);
-noops(mealPlanProps, ["onRecipeServingsChange", "onSubmit"]);
-
 const PAGE_CASES: { name: string; props: Record<string, unknown> }[] = [
   { name: "ImportImagePage", props: { onPickCamera: noop, onPickLibrary: noop, ...ERR_P } },
   { name: "ImportTextPage", props: { onSubmit: noop, ...ERR_P } },
   { name: "ImportUrlPage", props: { url: "", onUrlChange: noop, onSubmit: noop, ...ERR_P } },
   { name: "ImportReviewPage", props: reviewProps },
   { name: "FeedbackPage", props: feedbackProps },
-  { name: "MealFormPage", props: mealProps },
-  { name: "MealPlanFormPage", props: mealPlanProps },
 ];
 
 for (const { name, props } of PAGE_CASES) {

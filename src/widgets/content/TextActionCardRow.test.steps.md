@@ -1,7 +1,7 @@
 ---
 component: TextActionCardRow
 run_when:
-  - "src/widgets/content/TextActionCardRow.tsx, its stories, MealsHubPage's meal list, or a changeset naming TextActionCardRow."
+  - "src/widgets/content/TextActionCardRow.tsx, its stories, or a changeset naming TextActionCardRow."
   - "any of these components, their stories, or a changeset naming them. Run only the numbered case for the component(s) that changed. (namely: StepList, MarkableRow, SuggestionPanel, TagList, StatusMessage, FieldRow)"
 ---
 
@@ -24,8 +24,7 @@ Open in `Widgets/TextActionCardRow`: Default, TitleOnly.
    and no empty gap where it would sit.
 
 **Run when:** `src/widgets/content/TextActionCardRow.tsx`, its
-stories, MealsHubPage's meal list, or a changeset naming
-TextActionCardRow.
+stories, or a changeset naming TextActionCardRow.
 
 ## Content rows (StepList, MarkableRow, SuggestionPanel, TagList, StatusMessage, FieldRow)
 

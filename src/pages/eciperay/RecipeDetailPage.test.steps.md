@@ -8,7 +8,7 @@ run_when:
   - "src/views/eciperay/RecipeCommentsView.tsx, its stories, RecipeDetailPage, or a changeset naming RecipeCommentsView."
   - "src/views/eciperay/RecipeSharingView.tsx, its stories, RecipeDetailPage, or a changeset naming RecipeSharingView."
   - "src/views/eciperay/ConfirmActionView.tsx, its stories, RecipeDetailPage, or a changeset naming ConfirmActionView."
-  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
+  - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
   - "src/widgets/content/MessageCard.tsx, its stories, RecipeDetailPage's notFound and unavailable states, or a changeset naming MessageCard."
   - "src/widgets/layout/ScrollShell.tsx, its stories, RecipeDetailPage's guest mode, or a changeset naming ScrollShell."
   - "src/widgets/form/RatingStars.tsx, its stories, RecipeDetailPage's hero ratings overlay, or a changeset naming RatingStars."
@@ -157,9 +157,7 @@ to pass.
    supplies (in the story, the wrapping stack's gap — the bar
    itself carries no margin), the two buttons sit 12px apart,
    and at a narrow width the second button wraps onto the next
-   line instead of overflowing (MealPlanDetailPage's Shopping
-   list / Edit bar and the Memorize card footers are the live
-   cases).
+   line instead of overflowing (the Memorize card footers are the live cases).
 
 With `equal`, the row's buttons share the row's width equally:
 the row owns the sizing of every button (flex 1 with a 40%
@@ -176,8 +174,7 @@ minimum width), so there are no sizing props to pass.
    composition RecipeDetailPage's guest mode adopts).
 
 **Run when:** `src/widgets/actions/ButtonRow.tsx`, its stories, the
-pages that compose ButtonRow (MyVersesPage,
-MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
+pages that compose ButtonRow (MyVersesPage), RecipeDetailPage's guest-mode CTA bar, or a changeset
 naming ButtonRow.
 
 ## MessageCard

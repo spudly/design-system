@@ -25,7 +25,7 @@ heading check.
    `accessibilityrole` attribute.
 2. The `title` variant ("Title" in AllVariants) is the compact
    page title — xl bold — and is also exposed as a heading at
-   level 1 (MealPlanDetailPage's plan title renders through it).
+   level 1.
 3. The `subheading` variant carries `role="heading"` with
    `aria-level="2"`.
 4. The `body`, `hint`, `error`, and `verse` variants carry no

@@ -1,7 +1,7 @@
 ---
 component: RecipeFormPage
 run_when:
-  - "src/pages/RecipeFormPage.tsx, src/pages/MealFormPage.tsx, src/pages/MealPlanFormPage.tsx, src/widgets/form/AutocompletePicker.tsx, their stories, or a changeset naming any of the three pages or AutocompletePicker. Run only the numbered cases for the page(s) that changed; an AutocompletePicker-only change runs only the autocomplete portions of cases 4 and 5."
+  - "src/pages/RecipeFormPage.tsx, src/widgets/form/AutocompletePicker.tsx, their stories, or a changeset naming the page or AutocompletePicker. Run only the numbered cases for the page that changed."
   - "src/widgets/form/EqualColumns.tsx, its stories, RecipeFormPage, or a changeset naming EqualColumns."
 ---
 
@@ -12,13 +12,11 @@ Run these at release finalization when a trigger below matches the
 release's changed components. The full index lives in
 `docs/manual-tests.md` (generated — do not edit it by hand).
 
-## RecipeFormPage, MealFormPage & MealPlanFormPage
+## RecipeFormPage
 
 Open in `Pages/Eciperay/RecipeFormPage`: Default, Empty,
 ContentLocked, VersionDiff, PendingImage, ImageCrop,
-IngredientLinks, IngredientLinking. Open in `Pages/Eciperay/MealFormPage`:
-Default, NoSelection, SaveError. Open in
-`Pages/Eciperay/MealPlanFormPage`: Default, NoSelection.
+IngredientLinks, IngredientLinking.
 
 1. RecipeFormPage Default: Title, the Status toggle buttons,
    Description with its "Generate" action, the Servings
@@ -59,30 +57,12 @@ Default, NoSelection, SaveError. Open in
    IngredientLinking: the walk-through dialog renders over
    the form — "Step 1 of 3", the step text, the ingredient
    check rows — and its checks toggle and steps advance.
-4. MealFormPage Default: the meal-title heading, fields, the
-   recipe search autocomplete (#383) — the search field (opened
-   mid-search, "peppers") with the matching recipe as a result
-   row carrying its servings, the selected recipes as a
-   removable list, and a servings stepper per selected recipe;
-   selecting the result adds it and the picker stays available
-   to add more, Remove drops a selected recipe, and a search
-   with no matches shows "No recipes found." NoSelection
-   disables Save meal; SaveError shows the error line above
-   the submit row.
-5. MealPlanFormPage Default: the plan-title heading, the Starts
-   on / Ends on fields, the entry search autocomplete with kind
-   prefixes on its results and selected entries, and quantity
-   (plus servings for recipes) steppers grouped per selected
-   entry in their own field stacks; NoSelection disables Save
-   plan.
 
 **Run when:** `src/pages/RecipeFormPage.tsx`,
-`src/pages/MealFormPage.tsx`, `src/pages/MealPlanFormPage.tsx`,
 `src/widgets/form/AutocompletePicker.tsx`, their stories, or a
-changeset naming any of the three pages or
+changeset naming the page or
 AutocompletePicker. Run only the numbered cases for the
-page(s) that changed; an AutocompletePicker-only change
-runs only the autocomplete portions of cases 4 and 5.
+page that changed.
 
 ## EqualColumns
 
