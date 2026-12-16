@@ -1,5 +1,0 @@
----
-"@spudly/ui": patch
----
-
-Internal test tooling with no user-visible effect: tranche 8 of the coverage-ratchet backfill (#1032) — every remaining widgets/content, widgets/form, widgets/overlays, and widgets/actions module, plus the loose widget modules, now has a colocated unit test: 24 per-module test files for ChatTranscript, CreatedSecretPanel, DashedPlaceholder, OptionCard, OverlayTextPanel, SectionCard, DropdownButton, FieldError, FieldShell, RatingStars, AccordionSection, Collapsible, PositionedOverlay, stepDots, ActionBar, TextLink, versionToolbar, accessibility, keyboardActivation, linkOverlay, modalRegistry, searchHelpFixture, tagColors, and useVariantGlyphInk, pinning their rendered behavior (the two OptionCard/TextLink activation forms, RatingStars' rounded fills and collapsed unrated form, the modal registry's presentation-path arbitration, the accessibility RN→ARIA translation, and the tag-color and glyph-ink hook resolutions) — and their 24 entries are removed from missingUnitTest in test/coverageAllowlist.json, leaving 71 unit-test gaps, 84 story gaps, and 0 native-test gaps on the allowlist.
