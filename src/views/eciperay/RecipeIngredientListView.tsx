@@ -166,7 +166,3 @@ export function RecipeIngredientListView({
 }
 
 export { type RecipeIngredientField, type RecipeIngredientRow } from "./RecipeIngredientRowView.js";
-export {
-  type RecipeReferencePickerOption,
-  type RecipeReferencePickerViewProps,
-} from "./RecipeReferencePickerView.js";

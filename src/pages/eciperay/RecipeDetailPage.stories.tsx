@@ -989,51 +989,54 @@ export const GuestInSlimBarShell: Story = {
   render: () => <RecipeDetailSlimBarDemo />,
 };
 
+/** The ComponentReferences story's ready props (#1234), held
+ * at module level so the story's render stays a thin element. */
+const componentReferenceProps = {
+  state: "ready" as const,
+  overview: {
+    title: "Creamy Tuscan Garlic Chicken",
+    servingsLabel: "4",
+    cookingHref: "/recipes/1/cook",
+    tags: [],
+  },
+  ingredients: {
+    servings: 4,
+    onServingsChange: noopStory,
+    scaleValue: "1",
+    onScaleChange: noopStory,
+    ingredients: [
+      { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
+      {
+        id: "ranch",
+        kind: "recipe" as const,
+        label: "2 servings Yogurt Ranch Dressing",
+        componentRecipeId: "ranch-dressing",
+        componentHref: "/recipes/ranch-dressing",
+        componentChildren: [
+          { id: "ranch-yogurt", label: "1 cup Greek yogurt" },
+          { id: "ranch-dill", label: "1 tbsp dried dill" },
+          { id: "ranch-garlic", label: "1 tsp garlic powder" },
+        ],
+      },
+      {
+        id: "gravy",
+        kind: "recipe" as const,
+        label: "1 serving Pan Gravy",
+        componentRecipeId: "pan-gravy",
+      },
+    ],
+  },
+  instructions: { instructions: [] },
+  history: { cookLogs: [] },
+  nutrition: { state: "unavailable" as const, onEstimatePress: noopStory },
+};
+
 /** Component references (#1234): a linked recipe row with an
  * expandable preview of the component's child lines, and an
  * unavailable component row whose label renders as plain text
  * with no link and no preview toggle. */
 export const ComponentReferences: Story = {
   render: () => (
-    <RecipeDetailPage
-      footer={eciperayFooterFixture}
-      state="ready"
-      overview={{
-        title: "Creamy Tuscan Garlic Chicken",
-        servingsLabel: "4",
-        cookingHref: "/recipes/1/cook",
-        tags: [],
-      }}
-      ingredients={{
-        servings: 4,
-        onServingsChange: noopStory,
-        scaleValue: "1",
-        onScaleChange: noopStory,
-        ingredients: [
-          { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
-          {
-            id: "ranch",
-            kind: "recipe",
-            label: "2 servings Yogurt Ranch Dressing",
-            componentRecipeId: "ranch-dressing",
-            componentHref: "/recipes/ranch-dressing",
-            componentChildren: [
-              { id: "ranch-yogurt", label: "1 cup Greek yogurt" },
-              { id: "ranch-dill", label: "1 tbsp dried dill" },
-              { id: "ranch-garlic", label: "1 tsp garlic powder" },
-            ],
-          },
-          {
-            id: "gravy",
-            kind: "recipe",
-            label: "1 serving Pan Gravy",
-            componentRecipeId: "pan-gravy",
-          },
-        ],
-      }}
-      instructions={{ instructions: [] }}
-      history={{ cookLogs: [] }}
-      nutrition={{ state: "unavailable", onEstimatePress: noopStory }}
-    />
+    <RecipeDetailPage footer={eciperayFooterFixture} {...componentReferenceProps} />
   ),
 };
