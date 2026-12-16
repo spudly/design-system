@@ -13,7 +13,8 @@ release's changed components. The full index lives in
 
 ## RecipeIngredientListView
 
-Open in `Views/RecipeIngredientListView`: Default, WithDefaultDragHandle, Empty, WithoutIntents (row views:
+Open in `Views/RecipeIngredientListView`: Default, WithDefaultDragHandle, Empty, WithoutIntents,
+WithReferencePicker (row views:
 Default, WithoutDragHandle, Empty); and in
 `Pages/Eciperay/RecipeFormPage`: Default and Empty.
 
@@ -36,6 +37,11 @@ Default, WithoutDragHandle, Empty); and in
 6. RecipeFormPage Default: both list sections render through
    the views inside the form's flow; Empty: both sections show
    their empty lines.
+7. WithReferencePicker (#1234): the reference row shows its
+   component title beside its reference-servings amount field;
+   the + Add recipe action renders in the label row; the picker
+   below the rows offers its candidates, and picking one
+   appends its reference row and closes the picker.
 
 **Run when:** `src/views/eciperay/RecipeIngredientListView.tsx`, its stories,
 RecipeFormPage, or a changeset naming the view.

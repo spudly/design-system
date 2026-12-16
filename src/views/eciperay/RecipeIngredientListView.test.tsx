@@ -154,3 +154,54 @@ void test("RecipeIngredientListView and its rows render their names from the voi
   );
   assert.ok(empty.includes(v.emptyMessage), "the empty message renders");
 });
+
+void test("reference list (#1234): recipe rows, the add-recipe action, and the picker render", async () => {
+  const referenceRows = [
+    { key: "chicken", quantity: "1 1/2", unit: "lb", name: "Chicken breasts" },
+    { key: "ranch", kind: "recipe", quantity: "2", unit: "", name: "Yogurt Ranch Dressing" },
+  ];
+  const html = await renderList({
+    rows: referenceRows,
+    onAdd: () => {
+      /* noop */
+    },
+    onAddRecipeReference: () => {
+      /* noop */
+    },
+    onFieldChange: () => {
+      /* noop */
+    },
+    onRemove: () => {
+      /* noop */
+    },
+    referencePicker: {
+      search: "",
+      onSearchChange: () => {
+        /* noop */
+      },
+      options: [{ id: "gravy", title: "Pan Gravy", detail: "Makes 2 servings" }],
+      onSelect: () => {
+        /* noop */
+      },
+    },
+  });
+  assert.ok(html.includes("Yogurt Ranch Dressing"), "the reference row's component title renders");
+  assert.ok(
+    html.includes("Recipe reference 2 servings"),
+    "the reference servings field is named as a reference",
+  );
+  assert.ok(
+    html.includes("Remove recipe reference 2"),
+    "the reference remove action is named as a reference",
+  );
+  assert.ok(html.includes("+ Add recipe"), "the add-recipe-reference action renders beside add");
+  assert.ok(html.includes("Add recipe reference"), "the add action's accessible name renders");
+  assert.ok(html.includes("Pan Gravy"), "the picker's options render below the rows");
+  assert.ok(html.includes("Makes 2 servings"), "the picker's option detail renders");
+});
+
+void test("reference list (#1234): no add-recipe action or picker without their props", async () => {
+  const html = await renderList({ ...baseProps });
+  assert.ok(!html.includes("+ Add recipe"), "the add-recipe action renders only with its intent");
+  assert.ok(!html.includes("Pan Gravy"), "no picker renders without the referencePicker prop");
+});

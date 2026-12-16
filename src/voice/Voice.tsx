@@ -133,6 +133,14 @@ export type Voice = {
     addIngredientLabel: string;
     addHeadingLabel: string;
     addHeadingAccessibilityLabel: string;
+    addRecipeReferenceLabel: string;
+    addRecipeReferenceAccessibilityLabel: string;
+  };
+  /** RecipeReferencePickerView (#1234): defaults when the picker's placeholder / empty-message props are not passed, plus the search field's name. */
+  recipeReferencePickerView: {
+    searchPlaceholder: string;
+    searchLabel: string;
+    emptyMessage: string;
   };
   /** RecipeIngredientRowView (tranche 2a): field placeholders and accessible names built from the row's position. */
   recipeIngredientRowView: {
@@ -153,6 +161,11 @@ export type Voice = {
     headingPlaceholder: string;
     /** Formatter: builds a heading row's remove action name from its position (#1081). */
     removeHeadingLabel: VoiceFormatter<[position: number]>;
+    /** Formatter: builds a recipe-reference row's servings field name from its position (#1234). */
+    referenceServingsLabel: VoiceFormatter<[position: number]>;
+    referenceServingsPlaceholder: string;
+    /** Formatter: builds a recipe-reference row's remove action name from its position (#1234). */
+    removeReferenceLabel: VoiceFormatter<[position: number]>;
   };
   /** RecipeInstructionListView (tranche 2a): defaults when label / emptyMessage / addLabel props are not passed, plus the add action's name. */
   recipeInstructionListView: {

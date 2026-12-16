@@ -74,6 +74,13 @@ export const fixtureVoice: Voice = {
     addIngredientLabel: "Add ingredient",
     addHeadingLabel: "+ Add heading",
     addHeadingAccessibilityLabel: "Add ingredient heading",
+    addRecipeReferenceLabel: "+ Add recipe",
+    addRecipeReferenceAccessibilityLabel: "Add recipe reference",
+  },
+  recipeReferencePickerView: {
+    searchPlaceholder: "Search recipes\u2026",
+    searchLabel: "Search recipes",
+    emptyMessage: "No recipes match your search.",
   },
   recipeIngredientRowView: {
     quantityPlaceholder: "Qty",
@@ -87,6 +94,9 @@ export const fixtureVoice: Voice = {
     headingLabel: (position: number) => `Ingredient heading ${position}`,
     headingPlaceholder: "Group heading",
     removeHeadingLabel: (position: number) => `Remove ingredient heading ${position}`,
+    referenceServingsLabel: (position: number) => `Recipe reference ${position} servings`,
+    referenceServingsPlaceholder: "Servings",
+    removeReferenceLabel: (position: number) => `Remove recipe reference ${position}`,
   },
   recipeInstructionListView: {
     label: "Instructions",
