@@ -2,7 +2,7 @@
 /**
  * Contract tests for the B3b meals / meal-planning / shopping
  * pages (design-system #125): MealFormPage, MealPlanFormPage,
- * ShoppingListPage, MealCookingModePage, MealDetailPage, and
+ * ShoppingListPage, MealCookingModePage, and
  * MealsHubPage — the split view halves of Eciperay's meals
  * cluster views (B2 audit: page views to the DS; queries,
  * mutations, navigation, and form/check-off/step state stay
@@ -24,7 +24,7 @@
  * those pages keeps its original form: the same props are
  * read off the same element tree and the same closures are
  * invoked. The contracts pinned here:
- * 1. All six pages are exported from the built pages barrel
+ * 1. All five pages are exported from the built pages barrel
  *    and their own built modules.
  * 2. The form pages are controlled per-field (value +
  *    change callback), pick entries through the DS
@@ -49,15 +49,13 @@
  *    convention (back omitted on the first step), and its
  *    header numbers steps by their combined position, not
  *    the per-recipe stepNumber (eciperay#324).
- * 6. MealDetailPage and MealsHubPage take pre-composed
- *    subtitles; the hub renders the plans list (the former
- *    MealPlansPage, inlined at its #1145 removal) for its
- *    plans tab and reports the tab switch as an intent.
- * 7. MealDetailPage's direct ingredients render as plain
- *    MarkableRows in their own section — no href, no press
- *    (#440); MealFormPage's direct ingredients are
- *    controlled entries whose presence makes a meal
- *    submittable without a recipe.
+ * 6. MealsHubPage takes pre-composed subtitles; the hub
+ *    renders the plans list (the former MealPlansPage,
+ *    inlined at its #1145 removal) for its plans tab and
+ *    reports the tab switch as an intent.
+ * 7. MealFormPage's direct ingredients are controlled
+ *    entries whose presence makes a meal submittable
+ *    without a recipe.
  *
  * Deleted in the conversion (not runtime-observable):
  * - The "no own state / no app or react-native imports / no
@@ -112,7 +110,6 @@ function loadRuntime(): Promise<Runtime> {
       "mealPlanFormFixture",
       "shoppingListFixture",
       "mealCookingFixture",
-      "mealDetailFixture",
       "mealsHubFixture",
     ]) {
       const fixtureModule = (await import(
@@ -126,7 +123,6 @@ function loadRuntime(): Promise<Runtime> {
       "MealPlanFormPage",
       "ShoppingListPage",
       "MealCookingModePage",
-      "MealDetailPage",
       "MealsHubPage",
     ]) {
       const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
@@ -237,7 +233,7 @@ const noop = () => {
   /* noop */
 };
 
-void test("all six B3b pages are exported from the built pages barrel and their modules", async () => {
+void test("all five B3b pages are exported from the built pages barrel and their modules", async () => {
   const { pages } = await loadRuntime();
   const barrel = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
   for (const name of [
@@ -245,7 +241,6 @@ void test("all six B3b pages are exported from the built pages barrel and their 
     "MealPlanFormPage",
     "ShoppingListPage",
     "MealCookingModePage",
-    "MealDetailPage",
     "MealsHubPage",
   ]) {
     assert.equal(typeof pages[name], "function", `${name} must be exported from its built module`);
@@ -745,88 +740,6 @@ void test("MealCookingModePage header numbers steps by their combined position, 
     stepOverlay[0].props.stepLabel,
     "Step 4 of 4 · Fudgy Brownies",
     "the step header reads the combined position: stepIndex + 1 of steps.length",
-  );
-});
-
-void test("MealDetailPage members are view-models with pre-composed subtitles", async () => {
-  const { dist, fixtures, pages } = await loadRuntime();
-  const fixture = fixtures.mealDetailFixture;
-  const tree = pages.MealDetailPage({
-    title: fixture.title,
-    notes: fixture.notes,
-    nutritionLabel: fixture.nutritionLabel,
-    members: fixture.members,
-    ingredients: fixture.ingredients,
-    cookHref: "/meals/sunday-dinner/cook",
-    editHref: "/meals/sunday-dinner/edit",
-  });
-  const items = findAllByType(tree, dist.ListItem);
-  assert.equal(items.length, 3, "one row per member");
-  assert.deepEqual(
-    items.map((item) => item.props.href),
-    ["/recipes/tuscan-chicken", "/recipes/fudgy-brownies", "/recipes/arroz-con-pollo"],
-    "each member row is a link carrying its href (#248)",
-  );
-  assert.equal(
-    items[0].props.subtitle,
-    "6 servings · 640 cal · 42g protein · satiety 74",
-    "member subtitles cross pre-composed",
-  );
-  assert.equal(items[2].props.titleSuffix, " (unavailable)", "the unavailable suffix renders");
-  assert.equal(items[2].props.isDisabled, true, "the unavailable member renders disabled");
-  const buttons = findAllByType(tree, dist.Button);
-  assert.deepEqual(
-    buttons.map((button) => button.props.href),
-    ["/meals/sunday-dinner/cook", "/meals/sunday-dinner/edit"],
-    "Cook and Edit navigate by href, not press callbacks (#248)",
-  );
-  const types = readFileSync(
-    join(root, "dist", "pages", "eciperay", "MealDetailPage.d.ts"),
-    "utf8",
-  );
-  assert.match(types, /cookHref: string/);
-  assert.match(types, /editHref: string/);
-  assert.doesNotMatch(types, /onCook|onEdit|onRecipePress/, "no press callbacks remain (#248)");
-});
-
-void test("MealDetailPage direct ingredients render as plain rows in their own section (#440)", async () => {
-  const { dist, fixtures, pages } = await loadRuntime();
-  const fixture = fixtures.mealDetailFixture;
-  const tree = pages.MealDetailPage({
-    title: fixture.title,
-    members: fixture.members,
-    ingredients: fixture.ingredients,
-    cookHref: "/cook",
-    editHref: "/edit",
-  });
-  const sections = findAllByType(tree, dist.SectionCard);
-  assert.deepEqual(
-    sections.map((section) => section.props.title),
-    ["Recipes", "Ingredients"],
-    "direct ingredients render in an Ingredients section after Recipes",
-  );
-  const rows = findAllByType(tree, dist.MarkableRow);
-  assert.equal(rows.length, 2, "one plain row per direct ingredient");
-  assert.deepEqual(
-    rows.map((row) => row.props.label),
-    ["Olive oil", "Parmesan"],
-    "ingredient rows carry their names",
-  );
-  for (const row of rows) {
-    assert.equal(row.props.href, undefined, "ingredient rows carry no href");
-    assert.equal(row.props.onPress, undefined, "ingredient rows carry no press callback");
-  }
-  const noIngredients = pages.MealDetailPage({
-    title: fixture.title,
-    members: fixture.members,
-    ingredients: [],
-    cookHref: "/cook",
-    editHref: "/edit",
-  });
-  assert.deepEqual(
-    findAllByType(noIngredients, dist.SectionCard).map((section) => section.props.title),
-    ["Recipes"],
-    "the section is omitted when there are no direct ingredients",
   );
 });
 

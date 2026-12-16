@@ -198,11 +198,6 @@ export {
   type RouteErrorPageVariant,
 } from "./eciperay/RouteErrorPage.js";
 export {
-  MealDetailPage,
-  type MealDetailPageProps,
-  type MealDetailPageMember,
-} from "./eciperay/MealDetailPage.js";
-export {
   MealsHubPage,
   type MealPlansPageItem,
   type MealsHubPageProps,

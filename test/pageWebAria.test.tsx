@@ -222,7 +222,7 @@ void test("the de-styled pages have no stack pressable left to translate (#237, 
   // primitives / LinkOverlay are the sanctioned exceptions,
   // stripped via the shared TAGS before RAW is applied).
   const PAGES =
-    "MealPlanDetailPage,RecipeFormPage,ShoppingListPage,MealDetailPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
+    "MealPlanDetailPage,RecipeFormPage,ShoppingListPage,MealsHubPage,MealCookingModePage,RecipeDetailPage".split(
       ",",
     );
   for (const rel of PAGES.map((page) => `src/pages/eciperay/${page}.tsx`)) {
@@ -259,11 +259,6 @@ void test("rows translate the disabled state; the generic rows keep the button r
     if (disabled)
       assert.match(code, disabled, `${rel}: the disabled state must go through the translator`);
   }
-  assert.doesNotMatch(
-    readCode("src/pages/eciperay/MealDetailPage.tsx"),
-    ROLE,
-    "MealDetailPage's rows are links (#248) — no button role may come back through the translator",
-  );
 });
 void test("ChecklistRow's Checkbox and ProgressBar's Progress route through the translator (#237)", () => {
   const checklist = readCode("src/widgets/data/ChecklistRow.tsx");
