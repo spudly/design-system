@@ -64,7 +64,7 @@ import { loadSsrCore, renderSsr, type TypedSsrRuntime } from "./ssrRuntime.js";
 
 // The #119 meals & planning tranche's pages: their titles moved
 // to the `title` variant (the MealPlanDetailPage pattern, item 6).
-const TITLE_VARIANT_PAGES = ["MealDetailPage", "ShoppingListPage", "TagsPage"];
+const TITLE_VARIANT_PAGES = ["ShoppingListPage", "TagsPage"];
 function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
 }

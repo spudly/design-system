@@ -3,7 +3,7 @@ component: HomePage
 run_when:
   - "src/widgets/layout/Col.tsx, src/widgets/content/CenteredText.tsx, their stories, HomePage's header, or a changeset naming either."
   - "a catalog page's loading or error state (Discover, Home, MealsHub, Recipes, ShoppingList, Tags), or a changeset naming the list loading or error states."
-  - "any of the five pages' sources or stories, or a changeset naming any of them. Run only the numbered cases for the page(s) that changed. (namely: MealDetailPage, MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)"
+  - "any of the four pages' sources or stories, or a changeset naming any of them. Run only the numbered cases for the page(s) that changed. (namely: MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)"
 ---
 
 # HomePage — manual test steps
@@ -52,45 +52,38 @@ LoadingMore.
 (Discover, Home, MealsHub, Recipes, ShoppingList, Tags), or
 a changeset naming the list loading or error states.
 
-## Meals & planning pages (MealDetailPage, MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)
+## Meals & planning pages (MealsHubPage, ShoppingListPage, HomePage, MealCookingModePage)
 
-Open in `Pages/Eciperay/MealDetailPage`: Default,
-NoNotesOrNutrition; `Pages/Eciperay/MealsHubPage`: Default,
+Open in `Pages/Eciperay/MealsHubPage`: Default,
 PlansTab, Empty; `Pages/Eciperay/ShoppingListPage`: Default,
 Loading, Empty; `Pages/Eciperay/HomePage`: WithRecipes, Empty,
 Loading; `Pages/Eciperay/MealCookingModePage`: Default,
 FirstStep, LastStep, LoadError.
 
-1. MealDetailPage Default: xl bold title, muted notes and
-   nutrition lines, Cook meal / Edit side by side, then the
-   Recipes card whose member rows link (title over its meta
-   line); an unavailable member would show its
-   " (unavailable)" suffix and not link. NoNotesOrNutrition
-   drops the two muted lines with no leftover gaps.
-2. MealsHubPage Default: Meals title over the tab bar, the
+1. MealsHubPage Default: Meals title over the tab bar, the
    full-width New meal button, then meal cards at an even 8px
    rhythm, each card's Delete a bare text action at its right
    edge. PlansTab: the same chrome stays pinned above the
    plans list. Empty: the empty state replaces the list.
-3. ShoppingListPage Default: each line's box, medium-weight
+2. ShoppingListPage Default: each line's box, medium-weight
    (500) name, and muted quantity / "optional" segments
    render on one line;
    checking a line fills its box and strikes the line through.
    Loading shows the spinner under the title; Empty shows the
    empty state.
-4. HomePage WithRecipes: hero title, centered muted subtitle,
+3. HomePage WithRecipes: hero title, centered muted subtitle,
    three full-width buttons, then the section title over the
    shared recipe rows (#657 — the same rows RecipesPage
    renders: link rows with the star log-cook control, no
    Delete, no "Log cook" text button) at the rows' own rhythm.
    Loading centers the spinner under the section title; Empty
    centers the empty message there.
-5. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
+4. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
    uppercase meal title and "Step N of M · recipe" eyebrows
    over the step body, Done pill at the top right, dots and
    Back / Next below. FirstStep has no Back; LastStep disables
    Next.
-6. MealCookingModePage LoadError: no overlay and no step UI —
+5. MealCookingModePage LoadError: no overlay and no step UI —
    the meal title over an error alert reading "Couldn't load
    the cook plan for this meal. Please try again.", with a
    Done button below it. This check verifies the Done
@@ -98,6 +91,6 @@ FirstStep, LastStep, LoadError.
    so pressing it does not leave the error state in
    Storybook.
 
-**Run when:** any of the five pages' sources or stories, or a
+**Run when:** any of the four pages' sources or stories, or a
 changeset naming any of them. Run only the numbered cases for
 the page(s) that changed.

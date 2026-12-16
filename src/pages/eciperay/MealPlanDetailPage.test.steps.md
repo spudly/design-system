@@ -3,7 +3,7 @@ component: MealPlanDetailPage
 run_when:
   - "src/widgets/actions/ButtonRow.tsx, its stories, the pages that compose ButtonRow (MyVersesPage, MealPlanDetailPage), RecipeDetailPage's guest-mode CTA bar, or a changeset naming ButtonRow."
   - "src/widgets/layout/Col.tsx, its stories, the pages that compose the section Col (MealPlanDetailPage), or a changeset naming Col."
-  - "the pages whose rows compose in a plain Col (MealPlanDetailPage, MealDetailPage), or a changeset naming the row list composition."
+  - "the pages whose rows compose in a plain Col (MealPlanDetailPage), or a changeset naming the row list composition."
   - "src/widgets/DetailRow.tsx, its stories, MealPlanDetailPage (the nutrition-goal rows), or a changeset naming DetailRow."
   - "src/widgets/ListRow.tsx, its stories, MealPlanDetailPage's entries, or a changeset naming ListRow."
   - "src/pages/eciperay/MealPlanDetailPage.tsx, its stories, or a changeset naming MealPlanDetailPage."
@@ -78,11 +78,10 @@ the Col adds no gap of its own — the rows own their separation.
 1. The three rows read as one ruled surface: hairlines run
    continuously from row to row with no gaps of card background
    between them, and the third row shows the disabled treatment
-   (MealPlanDetailPage's Entries card and MealDetailPage's
-   Recipes card are the live cases).
+   (MealPlanDetailPage's Entries card is the live case).
 
 **Run when:** the pages whose rows compose in a plain Col
-(MealPlanDetailPage, MealDetailPage), or a changeset naming
+(MealPlanDetailPage), or a changeset naming
 the row list composition.
 
 ## DetailRow
