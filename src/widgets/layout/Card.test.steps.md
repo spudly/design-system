@@ -1,7 +1,7 @@
 ---
 component: Card
 run_when:
-  - "src/widgets/actions/TrailingActionsRow.tsx, src/widgets/layout/Card.tsx, their stories, TagsPage's forms or rows, or a changeset naming any of them. (namely: TrailingActionsRow, Card, TagsPage)"
+  - "src/widgets/actions/TrailingActionsRow.tsx, src/widgets/layout/Card.tsx, their stories, or a changeset naming any of them. (namely: TrailingActionsRow, Card)"
 ---
 
 # Card — manual test steps
@@ -28,5 +28,5 @@ ContentAndGhostButtons, Narrow; `Widgets/Card`: Compact.
    `variant="compact"` under Stephen's 2026-10-29 ruling).
 
 **Run when:** `src/widgets/actions/TrailingActionsRow.tsx`,
-`src/widgets/layout/Card.tsx`, their stories, TagsPage's forms
-or rows, or a changeset naming any of them.
+`src/widgets/layout/Card.tsx`, their stories, or a changeset
+naming any of them.

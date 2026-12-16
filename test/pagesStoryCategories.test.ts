@@ -59,7 +59,6 @@ const categorized = [
   ["ImportImagePage.stories.js", "Pages/Eciperay/ImportImagePage"],
   ["ImportReviewPage.stories.js", "Pages/Eciperay/ImportReviewPage"],
   ["HomePage.stories.js", "Pages/Eciperay/HomePage"],
-  ["TagsPage.stories.js", "Pages/Eciperay/TagsPage"],
   ["FeedbackPage.stories.js", "Pages/Eciperay/FeedbackPage"],
   ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
 ];

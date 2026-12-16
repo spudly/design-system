@@ -14,8 +14,7 @@
  * - The prop-boundary pins (bare submit intents, href-form
  *   cross-links, no token prop on the reset page/form, the
  *   ProfilePage section data props, HomePage's
- *   removed render slot,
- *   TagsPage's palette and edit-draft props, FeedbackPage's
+ *   removed render slot, FeedbackPage's
  *   submitDisabled) are asserted on the built `.d.ts`
  *   surfaces, where the declarations ship.
  * - The rendered contracts are pinned by rendering against
@@ -25,8 +24,7 @@
  *   SignUpForm footer link is a centered anchor, ProfilePage
  *   composes its section views in the app view's order (on
  *   the element tree it returns), AccessTokensPanel renders
- *   its rows through TokenRow, TagsPage's inline editor
- *   offers its named Edit/Save actions, and FeedbackPage's
+ *   its rows through TokenRow, and FeedbackPage's
  *   fields carry their accessible names with submit disabled
  *   by the host's validation boolean.
  *
@@ -85,7 +83,6 @@ const B3C_PAGES = [
   "ImportImagePage",
   "ImportReviewPage",
   "HomePage",
-  "TagsPage",
   "FeedbackPage",
 ];
 
@@ -271,34 +268,6 @@ void test("built type surfaces pin the remaining B3c prop boundaries", () => {
   assert.match(home, /onLogCookPress\?: \(recipeId: string\) => void/);
   assert.doesNotMatch(home, /renderRecipeRow/, "the render slot is removed");
   assert.match(home, /emptyMessage: string/, "copy crosses as props");
-});
-
-void test("TagsPage takes its palette as a prop and supports inline rename through a controlled edit draft", async () => {
-  const types = pageTypes("TagsPage");
-  assert.match(types, /colorOptions: TagColorName\[\]/, "the palette crosses as tag color names");
-  assert.match(types, /editingTagId\?: string \| null/);
-  assert.match(types, /editName\?: string/);
-  assert.match(types, /editColor\?: TagColorName/);
-  assert.match(types, /onStartEdit\?: \(tag: TagsPageTag\) => void/);
-  assert.match(types, /onEditNameChange\?: \(value: string\) => void/);
-  assert.match(types, /onEditColorChange\?: \(value: TagColorName\) => void/);
-  assert.match(types, /onSaveEdit\?: \(\) => TagsPageOperationResult/);
-  assert.match(types, /onCancelEdit\?: \(\) => void/);
-  const { h } = await loadDist();
-  const TagsPage = (await loadPage("TagsPage")) as TestComponent;
-  const tags = [
-    { id: "tag-1", name: "Weeknight", color: "green" },
-    { id: "tag-2", name: "Comfort food", color: "orange" },
-  ];
-  const props: Record<string, unknown> = { tags, name: "", color: "green" };
-  Object.assign(props, { colorOptions: ["green", "orange", "blue"] });
-  Object.assign(props, { editingTagId: "tag-2", editName: "Comfort food", editColor: "orange" });
-  noops(props, ["onNameChange", "onColorChange", "onCreate", "onDelete", "onStartEdit"]);
-  noops(props, ["onEditNameChange", "onEditColorChange", "onSaveEdit", "onCancelEdit"]);
-  const html = await render(h(TagsPage, props));
-  assert.ok(html.includes("Weeknight"), "the tag renders as a colored tag row");
-  assert.ok(html.includes('aria-label="Edit tag Weeknight"'), "the row offers an Edit action");
-  assert.ok(html.includes('aria-label="Save"'), "the inline editor offers a Save action");
 });
 
 void test("FeedbackPage is fully controlled; validation crosses as a boolean, and its fields carry explicit accessible names", async () => {
