@@ -148,6 +148,12 @@ function CardPhoto({ imageUrl }: { imageUrl?: string | null | undefined }) {
  * this overlay. */
 const ACTION_CHIP_FILL = "rgba(255, 255, 255, 0.92)";
 
+/** The chip's total height: the 44dp button box plus the
+ * vertical rim (spacing[1], 4dp) above and below it. The
+ * overlay's top inset is derived from this below so the chip
+ * sits inside the photo's bottom edge. */
+const ACTION_CHIP_HEIGHT = ACTION_BUTTON_BOX + 2 * tokens.spacing[1];
+
 /** The tile's overlay toggle buttons (#1205, backing #1257):
  * one ghost icon-only Button per action, in the host's order,
  * on a shared pill chip. Button's toggle form (`selected`)
@@ -167,16 +173,21 @@ const ACTION_CHIP_FILL = "rgba(255, 255, 255, 0.92)";
  * instead of the primary brand ink, so dark glyphs on the
  * light chip stay legible over any photo. A pressed button's
  * selected primary fill and on-primary ink are unchanged and
- * read the same on the chip. The chip wraps the row's existing
- * box — same 44dp height, with only a 4dp rim so the pill's
- * rounded ends stay visible around a pressed button's fill —
- * so it covers no more of the photo than the buttons already
- * did, beyond that rim. */
+ * read the same on the chip. The chip carries a rim around
+ * the row — 4dp above and below the buttons, 8dp at the ends —
+ * sized so a pressed button sits fully inside the pill: the
+ * button's 44dp box filled the chip's full height when the
+ * chip had no vertical rim, and its radiusMd corners crossed
+ * the pill's curved ends past the old 4dp end rim, so the
+ * selected fill overflowed the chip (Stephen's review on
+ * PR #1259). With the rim, the pressed fill follows the pill's
+ * inner curve instead. */
 function DiscoveryCardActionButtons({ actions }: { actions: DiscoveryCardAction[] }) {
   return (
     <View
       borderRadius={tokens.radii.full}
-      paddingHorizontal={tokens.spacing[1]}
+      paddingVertical={tokens.spacing[1]}
+      paddingHorizontal={tokens.spacing[2]}
       backgroundColor={ACTION_CHIP_FILL}
       shadowColor={tokens.shadows.md.shadowColor}
       shadowOffset={tokens.shadows.md.shadowOffset}
@@ -257,9 +268,9 @@ export function DiscoveryCard({ title, imageUrl, href, loading = false, actions 
   // of the link, overlaid on the photo's bottom-right corner —
   // an interactive control nested inside the card's anchor would
   // be invalid markup and would navigate on activation. The
-  // overlay's top inset places the 44dp buttons one spacing
-  // step above the photo's bottom edge (the photo is the tile's
-  // first PHOTO_HEIGHT dp; the title block sits below it). The
+  // overlay's top inset places the chip one spacing step above
+  // the photo's bottom edge (the photo is the tile's first
+  // PHOTO_HEIGHT dp; the title block sits below it). The
   // wrapper carries no styling of its own beyond positioning
   // the overlay.
   return (
@@ -267,7 +278,7 @@ export function DiscoveryCard({ title, imageUrl, href, loading = false, actions 
       {linked}
       <View
         position="absolute"
-        top={PHOTO_HEIGHT - ACTION_BUTTON_BOX - tokens.spacing[2]}
+        top={PHOTO_HEIGHT - ACTION_CHIP_HEIGHT - tokens.spacing[2]}
         right={tokens.spacing[2]}
       >
         <DiscoveryCardActionButtons actions={actions} />

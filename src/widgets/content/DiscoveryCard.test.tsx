@@ -147,6 +147,16 @@ void describe("discoveryCardTile", () => {
       /variant="secondary"/,
       "the resting buttons take the secondary ghost ink (gray10) so glyphs stay dark on the light chip",
     );
+    assert.match(
+      code,
+      /paddingVertical=\{tokens\.spacing\[1\]\}/,
+      "the chip keeps a vertical rim so a pressed button's fill cannot span the pill's full height (PR #1259)",
+    );
+    assert.match(
+      code,
+      /paddingHorizontal=\{tokens\.spacing\[2\]\}/,
+      "the chip keeps an end rim wide enough that a pressed button's corners stay inside the pill's curved ends (PR #1259)",
+    );
   });
 
   void test("a card without actions renders no toggle buttons", async () => {
