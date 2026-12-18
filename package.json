@@ -72,7 +72,7 @@
   "scripts": {
     "build": "node_modules/typescript7/bin/tsc -p tsconfig.json",
     "build-storybook": "npm run build-storybook:react --",
-    "build-storybook:react": "npm --prefix apps/storybook-web run build-storybook:react",
+    "build-storybook:react": "npm --prefix apps/storybook-web run build-storybook:react --",
     "changeset": "changeset",
     "clean": "rm -rf dist",
     "lint": "eslint .",

@@ -9,7 +9,7 @@
     "storybook:react": "storybook dev -p 6006",
     "build-storybook:react": "storybook build",
     "storybook": "npm run storybook:react",
-    "build-storybook": "npm run build-storybook:react"
+    "build-storybook": "npm run build-storybook:react --"
   },
   "devDependencies": {
     "@storybook/react": "^11.0.3",

@@ -21,5 +21,7 @@ before this PR is merged.
       feature change in testable, user-visible terms (consuming apps
       test from these descriptions)
 - [ ] Stories updated for component/page changes, or not applicable
-- [ ] `visual-check` label added for this PR's one Chromatic snapshot
-      run before merge-ready, or no visual changes
+- [ ] Chromatic publish run completed for this PR (automatic on
+      every PR; snapshot comparison verdicts run only at release
+      finalization — publish-only builds still capture snapshots
+      server-side), or no visual changes

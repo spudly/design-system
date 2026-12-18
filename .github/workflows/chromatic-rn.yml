@@ -18,50 +18,40 @@ name: React Native storybook (Chromatic)
 # parallel period. This workflow never writes baselines or touches
 # tools/visualRegression.
 #
-# Snapshot budget: the Chromatic free tier allows 5,000
-# snapshots/month SHARED with the web project. TurboSnap is NOT
-# supported for React Native (per Chromatic's RN docs), so every RN
-# build snapshots the full story set (~273 stories at introduction;
-# per enabled platform) — the trigger model below carries the whole
-# budget discipline. It mirrors the web model in chromatic.yml
-# (release-finalization model, 2026-11-06), extended to RN by
-# Stephen's directive of 2026-11-12:
+# Trigger model (Stephen, 2026-12-17 — mirrors the web model in
+# chromatic.yml, replacing the 2026-11-06/2026-11-12 label-requested
+# model):
 #
-# - Pushes to main: NEVER run. The original #302 model ran a full
-#   build on EVERY main push ("main builds anchor the baselines"),
-#   and in the Nov 2026 cycle that exhausted the shared 5,000
-#   budget: 9 main pushes in 2026-11-08..12 at ~303–606 snapshots
-#   each (iOS + Android until iOS capture was turned off
-#   mid-cycle), plus the #302 seeding builds and the web
-#   finalization builds. Baseline anchoring works the same way as
-#   web without them: builds compare against the newest build with
-#   accepted baselines reachable in git ancestry, so the
-#   finalization run surfaces the release's accumulated visual
-#   delta.
-# - Pull requests: run ONLY on request AND only on the release PR.
-#   Add the `visual-check-rn` label to the Version Packages PR
-#   (head branch changeset-release/*) while its release is being
-#   finalized to request one snapshot run; on any other PR the job
-#   skips and the label is NOT consumed. The label is deliberately
-#   separate from the web `visual-check` label so the two budgets
-#   are requested independently. It is one-shot: the job removes
-#   it as soon as a run actually starts. Two gates run before the
-#   label is consumed, and a gate skip KEEPS the label, so a later
-#   push (synchronize) retries automatically:
-#     1. CI-green gate: the `ci` check for the PR's exact head SHA
-#        must have concluded success (bounded ~5 min wait).
-#     2. Pixel gate: PRs whose diff touches only files that cannot
-#        change pixels (markdown, docs/, .github/, changesets,
-#        LICENSE, .gitignore, package manifests) skip. Exception:
-#        the release PR is exempt — its diff is only release
-#        metadata, so it would always skip, but its labeled run is
-#        the release's visual check under the finalization model.
-#   Exception (#53, same as web): a run triggered by dependabot[bot]
-#   gets a read-only token, so it cannot consume the label; it
-#   publishes with a warning instead.
-# - Manual runs: workflow_dispatch runs on any branch on demand —
-#   the escape hatch for re-seeding baselines or checking a
-#   specific branch outside a release.
+# - Pull requests: EVERY PR from this repo builds and publishes
+#   its RN Storybook, so a viewable Storybook exists for every
+#   change. Regular PR builds are publish-only: the publish step
+#   passes --exit-once-uploaded, so the run exits as soon as the
+#   build is uploaded instead of waiting on snapshot results. No
+#   label, no gates.
+# - Releases being finalized: a PR whose head branch is the
+#   Version Packages branch (changeset-release/*) or a release
+#   finalization branch (release/* — branch-based finalization
+#   supersedes the Version Packages PR) runs the FULL snapshot
+#   flow — its run is the release's visual check under the
+#   finalization battery. TurboSnap is NOT supported for React
+#   Native, so a captured build snapshots the full story set.
+#   --exit-once-uploaded is an early exit only — it does not
+#   suppress server-side capture — so what is confined to
+#   finalization is the comparison verdict (waiting on results
+#   and accepting baselines), not capture itself.
+# - Pushes to main: NEVER run. Baseline anchoring works the same
+#   way as web without them: builds compare against the newest
+#   build with accepted baselines reachable in git ancestry, so
+#   the finalization run surfaces the release's accumulated
+#   visual delta.
+# - Manual runs: workflow_dispatch runs the full snapshot flow on
+#   any branch on demand — the escape hatch for re-seeding
+#   baselines or checking a specific branch outside a release.
+#
+# Snapshot budget: the Chromatic free tier allows 5,000
+# snapshots/month SHARED with the web project. Snapshot
+# comparisons run only on the finalization and manual builds
+# above; regular PR builds never wait on or gate against them.
 #
 # Setup (one-time): a Chromatic React Native project for this repo,
 # with its token stored as the CHROMATIC_RN_PROJECT_TOKEN repository
@@ -97,13 +87,10 @@ name: React Native storybook (Chromatic)
 # correctly flagged as a React Native app.
 
 on:
-  # No push trigger: main pushes never run Chromatic RN (Stephen's
-  # directive, 2026-11-12 — the same model as chromatic.yml). PR runs
-  # are label-gated below and restricted to the release PR.
+  # No push trigger: main pushes never run Chromatic RN. Every
+  # PR publishes (see the header's trigger model).
   pull_request:
-    # `labeled` makes the visual-check-rn request work; the other types
-    # let an already-labeled PR retry the gates when new commits land.
-    types: [opened, reopened, synchronize, labeled]
+    types: [opened, reopened, synchronize]
   # Manual path: run the workflow on any branch on demand.
   workflow_dispatch:
 
@@ -117,11 +104,6 @@ jobs:
     name: Build RN Storybook artifact
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    outputs:
-      # Empty on workflow_dispatch events (the gate step only runs
-      # for PRs) — the publish job treats anything but "false" as
-      # "run".
-      run: ${{ steps.pr-gate.outputs.run }}
     concurrency:
       group: chromatic-rn-${{ github.event.pull_request.number || github.ref }}
       # Cancel superseded PR runs only: a dispatch run snapshots the
@@ -135,122 +117,19 @@ jobs:
       issues: write
       pull-requests: write
     # Fork PRs never receive repository secrets — skip them.
-    # PR runs additionally require the visual-check-rn label AND a
-    # release head branch (changeset-release/*): under the
-    # finalization model the only labeled PR run is the Version
-    # Packages PR's; any other PR skips here, before the label can
-    # be consumed. A `labeled` event for any other label must not
-    # start a run. Manual workflow_dispatch runs are admitted
-    # outright.
+    # Every PR from this repo publishes (see header). Manual
+    # workflow_dispatch runs are admitted outright.
     if: |
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-       startsWith(github.event.pull_request.head.ref, 'changeset-release/') &&
-       contains(github.event.pull_request.labels.*.name, 'visual-check-rn') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'visual-check-rn'))
+      github.event.pull_request.head.repo.full_name == github.repository
     steps:
-      - name: Gate PR snapshot runs (pixel diff + CI green)
-        id: pr-gate
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          # Default when anything is undetermined: run (conservative).
-          echo "run=true" >> "$GITHUB_OUTPUT"
-
-          # --- Pixel gate ------------------------------------------------
-          # Skip when every changed file is one that cannot change
-          # pixels. An empty or failed diff lookup means "unknown" and
-          # falls through to run. The release PR (head branch
-          # changeset-release/* — the only PR the job condition above
-          # admits) is exempt: its diff is only release metadata, so
-          # this gate would always skip it, but under the finalization
-          # model its labeled run snapshots the release's accumulated
-          # visual delta, so it must proceed to the CI-green gate
-          # below. (Same exemption as chromatic.yml.)
-          head_ref="$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRefName --jq '.headRefName' 2>/dev/null || echo "")"
-          if [[ "$head_ref" != changeset-release/* ]] && files="$(gh pr diff "$PR_NUMBER" --repo "${{ github.repository }}" --name-only 2>/dev/null)" && [ -n "$files" ]; then
-            visual=0
-            while IFS= read -r file; do
-              [ -z "$file" ] && continue
-              base="$(basename "$file")"
-              case "$file" in
-                *.md | docs/* | .github/* | .changeset/*) ;;
-                *)
-                  case "$base" in
-                    LICENSE* | .gitignore | package.json | package-lock.json) ;;
-                    *) visual=1 ;;
-                  esac
-                  ;;
-              esac
-            done <<< "$files"
-            if [ "$visual" -eq 0 ]; then
-              echo "::notice::Skipping Chromatic RN for PR #${PR_NUMBER}: no changed file can change pixels. The visual-check-rn label is kept; a later push re-checks the gates."
-              echo "run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
-
-          # --- CI-green gate ---------------------------------------------
-          ci_state="missing"
-          for attempt in $(seq 1 16); do
-            ci_state="$(gh api "repos/${{ github.repository }}/commits/${HEAD_SHA}/check-runs?per_page=100" \
-              --jq '[.check_runs[] | select(.name == "ci" and .app.slug == "github-actions")] | sort_by(.started_at) | last | if . == null then "missing" else "\(.status):\(.conclusion)" end' \
-              2>/dev/null || echo "unknown")"
-            case "$ci_state" in
-              completed:*) break ;;
-              *)
-                if [ "$attempt" -lt 16 ]; then
-                  echo "ci check for ${HEAD_SHA} is '${ci_state}'; waiting 20s for it to finish (attempt ${attempt}/16)..."
-                  sleep 20
-                fi
-                ;;
-            esac
-          done
-          if [ "$ci_state" != "completed:success" ]; then
-            echo "::notice::Skipping Chromatic RN for PR #${PR_NUMBER}: ci check for ${HEAD_SHA} is '${ci_state}', not completed:success. The visual-check-rn label is kept; a later push re-checks the gates."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          echo "Gates passed: snapshotting PR #${PR_NUMBER} at ${HEAD_SHA}."
-
-      - name: Warn that a Dependabot-triggered run cannot consume the label
-        if: github.event_name == 'pull_request' && steps.pr-gate.outputs.run == 'true' && github.actor == 'dependabot[bot]'
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          echo "::warning::This run was triggered by dependabot[bot], whose token is read-only: the visual-check-rn label on PR #${PR_NUMBER} cannot be removed by this run and must be removed manually. Publication proceeds."
-
-      - name: Consume the visual-check-rn label (one-shot)
-        if: github.event_name == 'pull_request' && steps.pr-gate.outputs.run == 'true' && github.actor != 'dependabot[bot]'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          output="$(gh api --method DELETE "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels/visual-check-rn" 2>&1)" && delete_rc=0 || delete_rc=$?
-          if [ "$delete_rc" -eq 0 ]; then
-            echo "Removed the visual-check-rn label from PR #${PR_NUMBER}: the one-shot request is consumed."
-          elif grep -Eq '"status": *"404"' <<< "$output"; then
-            echo "::notice::visual-check-rn was already absent on PR #${PR_NUMBER} (consumed by a concurrent run); continuing to publish."
-          else
-            echo "$output" >&2
-            exit 1
-          fi
-
       - name: Checkout
-        if: steps.pr-gate.outputs.run != 'false'
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup Node
-        if: steps.pr-gate.outputs.run != 'false'
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -264,11 +143,9 @@ jobs:
           scope: "@spudly"
 
       - name: Enable Corepack (pinned npm)
-        if: steps.pr-gate.outputs.run != 'false'
         run: corepack enable npm
 
       - name: Setup Java (gradle build)
-        if: steps.pr-gate.outputs.run != 'false'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -278,20 +155,17 @@ jobs:
       # android/ project is regenerated by `expo prebuild` each run,
       # so the task-output cache is what saves the compile work.
       - name: Setup Gradle
-        if: steps.pr-gate.outputs.run != 'false'
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: false
 
       - name: Install host app dependencies
-        if: steps.pr-gate.outputs.run != 'false'
         working-directory: apps/storybook-native
         run: npm ci
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
       - name: Build RN Storybook artifact
-        if: steps.pr-gate.outputs.run != 'false'
         working-directory: apps/storybook-native
         env:
           GRADLE_OPTS: -Dorg.gradle.caching=true
@@ -306,7 +180,6 @@ jobs:
           npx --yes chromatic react-native-build --platform=android --output-dir=build
 
       - name: Upload RN Storybook artifact
-        if: steps.pr-gate.outputs.run != 'false'
         uses: actions/upload-artifact@v7
         with:
           name: rn-storybook-build
@@ -316,7 +189,6 @@ jobs:
   publish-chromatic-rn:
     name: Publish RN Storybook to Chromatic
     needs: chromatic-rn
-    if: needs.chromatic-rn.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -363,6 +235,8 @@ jobs:
         working-directory: apps/storybook-native
         env:
           CHROMATIC_RN_PROJECT_TOKEN: ${{ secrets.CHROMATIC_RN_PROJECT_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           # Prebuilt-artifact publish (Chromatic's React Native CI
           # docs): --storybook-build-dir points the CLI at the
@@ -374,4 +248,13 @@ jobs:
           # .rnstorybook/main.ts through Storybook Core, which is
           # why that config carries a `framework` field. The CLI
           # reads chromatic.config.json in this directory.
-          npx --yes chromatic --project-token "$CHROMATIC_RN_PROJECT_TOKEN" --ci --exit-zero-on-changes --storybook-build-dir storybook-static
+          publish_flags=(--exit-zero-on-changes)
+          if [[ "$EVENT_NAME" == "pull_request" && "$HEAD_REF" != changeset-release/* && "$HEAD_REF" != release/* ]]; then
+            # Regular PR: publish-only — exit once the build is
+            # uploaded instead of waiting on the snapshot pass.
+            # Finalization PRs (changeset-release/*, release/*)
+            # and manual dispatch runs keep the full snapshot
+            # flow (see the header's trigger model).
+            publish_flags+=(--exit-once-uploaded)
+          fi
+          npx --yes chromatic --project-token "$CHROMATIC_RN_PROJECT_TOKEN" --ci "${publish_flags[@]}" --storybook-build-dir storybook-static
