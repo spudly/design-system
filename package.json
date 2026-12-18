@@ -100,7 +100,7 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "19.1.0",
+  "version": "19.2.0",
   "dependencies": {
     "@react-native-picker/picker": "^2.13.4",
     "@tamagui/animations-css": "^3.3.3",
