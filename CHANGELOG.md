@@ -1,5 +1,11 @@
 # @spudly/ui
 
+## 19.2.0
+
+### Minor Changes
+
+- f069f91: Ship the Eciperay (Warm Harvest) Tamagui configuration CSS as `@spudly/ui/styles.css` (#1254): the build now generates `dist/styles.css` from the Eciperay brand theme — theme variables, tokens, fonts, media queries, and the base View/Text/DOM rules — and ships it minified (~12 KB). Only apps that use the Eciperay brand theme can link or import this stylesheet in place of their inline configuration CSS. Other brands must keep their own configuration CSS. The package's JavaScript output is unchanged.
+
 ## 19.1.0
 
 ### Minor Changes
