@@ -75,6 +75,20 @@ void test("web publish is publish-only except on finalization PRs (#1246)", () =
   );
 });
 
+void test("web publish points TurboSnap at the web Storybook root (#1246)", () => {
+  const block = stepBlock(web, "Publish to Chromatic");
+  assert.match(
+    block,
+    /storybookBaseDir: apps\/storybook-web/,
+    "web publish must set storybookBaseDir so TurboSnap can trace changed files",
+  );
+  assert.match(
+    block,
+    /storybookConfigDir: apps\/storybook-web\/\.storybook/,
+    "web publish must set storybookConfigDir to the web Storybook's config dir",
+  );
+});
+
 void test("web job admits every same-repo PR (#1246)", () => {
   assert.match(
     web,

@@ -110,6 +110,14 @@ jobs:
           # TurboSnap: snapshot only the stories this change affects
           # instead of the full suite (see the header budget note).
           onlyChanged: true
+          # TurboSnap traces changed files from the Storybook project
+          # root; the web Storybook lives in apps/storybook-web, not
+          # the repo root. Without the base dir, tracing fails the
+          # publish outright on changes that touch no story files
+          # (verified on this PR's own head 06b48ffc: "TurboSnap
+          # disabled until base directory is set correctly").
+          storybookBaseDir: apps/storybook-web
+          storybookConfigDir: apps/storybook-web/.storybook
           # Publish-only on regular PRs: exit as soon as the build
           # is uploaded. Finalization PRs (changeset-release/* and
           # release/*) run the full snapshot flow — that run is the
