@@ -87,7 +87,12 @@ void test("RN publish is publish-only except on finalization PRs (#1246)", () =>
   const block = stepBlock(rn, "Publish RN Storybook to Chromatic");
   assert.match(
     block,
-    /github\.event_name \}\}" == "pull_request" && "\$\{\{ github\.event\.pull_request\.head\.ref \}\}" != changeset-release\/\* && "\$\{\{ github\.event\.pull_request\.head\.ref \}\}" != release\/\*/,
+    /HEAD_REF: \$\{\{ github\.event\.pull_request\.head\.ref \}\}/,
+    "RN publish step must receive the head ref through an env var (actionlint script-injection rule)",
+  );
+  assert.match(
+    block,
+    /\[\[ "\$EVENT_NAME" == "pull_request" && "\$HEAD_REF" != changeset-release\/\* && "\$HEAD_REF" != release\/\* \]\]/,
     "RN publish-only flag must be conditioned on a non-finalization PR head",
   );
   assert.match(
