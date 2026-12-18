@@ -91,8 +91,8 @@ void test("the icons module is internal — no ./icons subpath export (#246, #29
   assert.equal(pkg.exports["./icons"], undefined, "package.json must not export ./icons (#298)");
   assert.deepEqual(
     Object.keys(pkg.exports),
-    ["."],
-    "the package root is the only export — pages only (#298)",
+    [".", "./styles.css"],
+    "the package root plus the #1254 styles.css artifact are the only exports (#298)",
   );
   assert.ok(
     pkg.dependencies["react-native-svg"] ?? pkg.peerDependencies["react-native-svg"],
