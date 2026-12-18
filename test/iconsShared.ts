@@ -26,7 +26,8 @@ import assert from "node:assert/strict";
  * spudly/design-system#187), no icon carries another icon's glyph,
  * the base Icon renders an SVG with Feather stroke treatment, and
  * — since #298 — the icons are internal only: the package exports
- * no ./icons subpath (and no subpath at all).
+ * no ./icons subpath (the only subpath is the #1254 styles.css
+ * build artifact, which carries no module surface).
  *
  * Converted from source scans to prop-capture checks in #733
  * tranche 2: each icon component is called directly and the

@@ -11,3 +11,5 @@ coverage
 # Pre-commit caches (eslint + TypeScript incremental)
 .eslintcache
 *.tsbuildinfo
+# Tamagui compiler build cache (tamagui generate-css, #1254)
+.tamagui

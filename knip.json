@@ -34,6 +34,8 @@
         "@spudly/tooling",
         "@storybook/react",
         "@storybook/react-native",
+        "@tamagui/cli",
+        "esbuild",
         "github-actionlint",
         "husky",
         "jscpd",
@@ -56,6 +58,7 @@
         "prettier",
         "spudly-tooling",
         "storybook",
+        "tamagui",
         "tsc"
       ]
     },

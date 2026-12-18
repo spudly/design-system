@@ -1,13 +1,18 @@
 /**
  * Export-surface contract test for spudly/design-system#298 as
  * amended by spudly/design-system#411 and #438 Part 1 (Stephen's amendments,
- * 2026-11-03) and #1150 (2026-12-09): the package exports page
+ * 2026-11-03), #1150 (2026-12-09), and #1254 (2026-12-18): the package exports page
  * components and — since #1150 — all widget components, plus the
  * minimal theme/config surface the consumer apps build on.
  *
  * The contract:
- * 1. package.json has exactly one export, the root "." — no
- *    "./pages", "./icons", or any other subpath.
+ * 1. package.json exports the root "." and exactly one subpath —
+ *    no "./pages", "./icons", or any other subpath. The one
+ *    subpath is the #1254 exception (2026-12-18): "./styles.css",
+ *    the build-generated Tamagui configuration CSS
+ *    (dist/styles.css) consuming apps serve as a cacheable
+ *    stylesheet. It is a build artifact, not a module surface:
+ *    no JavaScript or types are exported through it.
  * 2. The root entry (dist/index.js + dist/index.d.ts, built from
  *    src/index.ts) re-exports the pages barrel and exactly the
  *    #411 additions beside it:
@@ -204,11 +209,16 @@ const internalBarrels: [string, string][] = [
   ["tamagui.config", "dist/tamagui.config.d.ts"],
 ];
 
-void test("package.json exports the root only — no subpaths (#298)", () => {
+void test("package.json exports the root plus the one #1254 styles.css subpath — no other subpaths (#298)", () => {
   const pkg = readJson("package.json");
-  assert.deepEqual(Object.keys(pkg.exports), ["."], "the root must be the only export entry");
+  assert.deepEqual(
+    Object.keys(pkg.exports),
+    [".", "./styles.css"],
+    "the root and the #1254 styles.css exception must be the only export entries",
+  );
   assert.equal(pkg.exports["."].types, "./dist/index.d.ts");
   assert.equal(pkg.exports["."].default, "./dist/index.js");
+  assert.equal(pkg.exports["./styles.css"], "./dist/styles.css");
   assert.equal(pkg.main, "./dist/index.js");
   assert.equal(pkg.types, "./dist/index.d.ts");
 });

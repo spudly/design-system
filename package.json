@@ -12,8 +12,10 @@
     "@spudly/tooling": "^0.2.0",
     "@storybook/react-native": "11.0.1",
     "@storybook/react-vite": "^11.0.5",
+    "@tamagui/cli": "^3.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "github-actionlint": "^1.7.12",
     "husky": "^9.1.7",
@@ -39,7 +41,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "files": [
     "dist"
@@ -70,7 +73,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "build": "node_modules/typescript7/bin/tsc -p tsconfig.json",
+    "build": "node_modules/typescript7/bin/tsc -p tsconfig.json && tsx tools/buildStylesCss.ts",
     "build-storybook": "npm run build-storybook:react --",
     "build-storybook:react": "npm --prefix apps/storybook-web run build-storybook:react --",
     "changeset": "changeset",
