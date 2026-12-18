@@ -12,7 +12,7 @@
  *    the RN publish step passes `--exit-once-uploaded` — so the run
  *    exits once the build is uploaded instead of waiting on
  *    snapshot results.
- * 2. Snapshot comparisons run only on finalization PRs (head branch
+ * 2. Snapshot comparison verdicts run only on finalization PRs (head branch
  *    `changeset-release/*` or `release/*`); the publish-only flag is
  *    therefore conditioned on the head branch NOT being one of
  *    those. RN manual `workflow_dispatch` runs also keep the full

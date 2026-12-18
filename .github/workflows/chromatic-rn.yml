@@ -34,9 +34,11 @@ name: React Native storybook (Chromatic)
 #   supersedes the Version Packages PR) runs the FULL snapshot
 #   flow — its run is the release's visual check under the
 #   finalization battery. TurboSnap is NOT supported for React
-#   Native, so a finalization build snapshots the full story
-#   set; that cost is exactly why snapshot runs are confined to
-#   finalization.
+#   Native, so a captured build snapshots the full story set.
+#   --exit-once-uploaded is an early exit only — it does not
+#   suppress server-side capture — so what is confined to
+#   finalization is the comparison verdict (waiting on results
+#   and accepting baselines), not capture itself.
 # - Pushes to main: NEVER run. Baseline anchoring works the same
 #   way as web without them: builds compare against the newest
 #   build with accepted baselines reachable in git ancestry, so

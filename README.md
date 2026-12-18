@@ -136,10 +136,13 @@ sets the baseline for the next release. That acceptance is the
 visual-regression gate at finalization.
 
 Snapshots are metered (Chromatic's free tier allows 5,000/month,
-and a full build is ~284 snapshots — 142 stories × 2 themes), which
-is why only finalization builds pay for comparisons. Each snapshot
-run also uses TurboSnap, so only the stories a change actually
-affects are snapshotted instead of the full suite.
+and a full build is ~284 snapshots — 142 stories × 2 themes).
+Publish-only is an early exit, not a capture suppression:
+Chromatic still captures snapshots for an uploaded build
+server-side and those captures are metered — TurboSnap scopes
+them to the stories a change actually affects instead of the full
+suite. What finalization builds alone carry is the comparison
+verdict: waiting on snapshot results and accepting baselines.
 
 One-time setup:
 

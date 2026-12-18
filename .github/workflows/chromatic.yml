@@ -29,9 +29,11 @@ name: React storybook (Chromatic)
 #   stories affected by the change instead of the full suite.
 #
 # Snapshot budget: Chromatic's free tier allows 5,000
-# snapshots/month. Snapshot comparisons run only on the
+# snapshots/month. Snapshot comparison verdicts run only on the
 # finalization builds above; regular PR builds never wait on or
-# gate against them.
+# gate against them. exitOnceUploaded is an early exit only — it
+# does not suppress server-side capture, so uploaded regular-PR
+# builds still capture (TurboSnap-scoped) and are metered.
 #
 # Setup (one-time, see README "React storybook (web, Chromatic)"): create a
 # Chromatic project linked to this repo and store its project token as the

@@ -22,5 +22,6 @@ before this PR is merged.
       test from these descriptions)
 - [ ] Stories updated for component/page changes, or not applicable
 - [ ] Chromatic publish run completed for this PR (automatic on
-      every PR; snapshot comparisons run only at release
-      finalization), or no visual changes
+      every PR; snapshot comparison verdicts run only at release
+      finalization — publish-only builds still capture snapshots
+      server-side), or no visual changes
