@@ -20,7 +20,7 @@ structure is B1 of the design-system completion program (#121,
 | Dev command         | `npm run storybook:react` (repo root)                                                                                                                         | `npm run storybook:react-native` (repo root or in `apps/storybook-native`)                                                                                                                                                               |
 | Build command       | `npm run build-storybook:react`                                                                                                                               | The host app build (Expo); registry refresh: `npm run generate` in `apps/storybook-native`                                                                                                                                               |
 | CI                  | `.github/workflows/chromatic.yml` — publishes to Chromatic                                                                                                    | `.github/workflows/chromatic-rn.yml` — publishes to the Chromatic React Native project (#302); `.github/workflows/android-storybook.yml` — RN bundle-check job only (#1023)                                                         |
-| Publish trigger     | No push trigger; PRs only via the `visual-check` label, in practice the release PR at finalization (see [README](../README.md#react-storybook-web-chromatic)) | Chromatic RN: no push trigger, release PRs only via the `visual-check-rn` label + `workflow_dispatch` |
+| Publish trigger     | No push trigger; every PR publishes publish-only, snapshot comparisons only on finalization PRs (`changeset-release/*` / `release/*`) (see [README](../README.md#react-storybook-web-chromatic)) | Chromatic RN: no push trigger; every PR publishes publish-only, snapshot comparisons only on finalization PRs + `workflow_dispatch` |
 
 The legacy script names `storybook` and `build-storybook` still work
 as aliases for the react storybook commands — Chromatic's action
@@ -105,8 +105,9 @@ one-sided story file, which the shared glob makes impossible anyway.
 
 ## Which CI proves what
 
-- **React storybook** — Chromatic snapshots the web rendering
-  (TurboSnap-scoped, label-gated on PRs per the #52 cost model). A
+- **React storybook** — Chromatic publishes the web rendering on
+  every PR (publish-only) and snapshots it (TurboSnap-scoped) only
+  on finalization PRs, per the 2026-12-17 trigger model. A
   story that fails to load on web fails the Chromatic build.
 - **React Native storybook** — the bundle-check job in
   `.github/workflows/android-storybook.yml` builds the host app's
@@ -120,7 +121,9 @@ one-sided story file, which the shared glob makes impossible anyway.
   Android Emulator (the host app is Android-only) and diffs against baselines accepted in
   Chromatic's UI. Since #1142 removed the hand-rolled DSVR pipeline,
   it is the authoritative native visual gate. TurboSnap is not supported for React Native, so
-  each Chromatic RN build snapshots the full story set — runs are
-  therefore gated to the release PR behind the one-shot
-  `visual-check-rn` label, plus manual `workflow_dispatch`; main
-  pushes never run it (Stephen's directive, 2026-11-12).
+  each Chromatic RN build snapshots the full story set — snapshot
+  comparisons therefore run only on finalization PRs
+  (`changeset-release/*` / `release/*`), plus manual
+  `workflow_dispatch` runs, which keep the full flow; regular PRs
+  publish publish-only and main pushes never run it (Stephen's
+  directive, 2026-12-17).

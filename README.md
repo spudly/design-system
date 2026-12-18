@@ -118,40 +118,27 @@ files — this react (web) storybook and the react-native storybook
 below. The structure, commands, and the coverage-parity rule are
 documented in [docs/storybooks.md](docs/storybooks.md).
 
-Chromatic runs only at release finalization (the release-finalization
-model, 2026-11-06): pushes to `main` never publish. When a release is
-being finalized, the Version Packages PR gets one labeled run via
-`.github/workflows/chromatic.yml`: the run gets a browsable build URL
-for review, and Chromatic diffs story snapshots against the newest
-build with accepted baselines. Visual changes show up as a
-failing/check-pending Chromatic status until they are accepted in
-Chromatic's UI — that acceptance is the visual-regression gate, and
-accepting the finalization build sets the baseline for the next
-release.
+Chromatic publishes on every pull request (trigger model,
+Stephen, 2026-12-17): pushes to `main` never publish, but every PR
+gets a publish-only run via `.github/workflows/chromatic.yml` — the
+job exits as soon as the Storybook build is uploaded, so a browsable
+build URL exists for every change and the run never waits on
+snapshot results. No label and no gates are involved.
 
-Pull requests do **not** publish on every push: snapshots are metered
-(Chromatic's free tier allows 5,000/month, and a full build is ~284
-snapshots — 142 stories × 2 themes). To request a snapshot run on a PR —
-under the finalization model, only on the Version Packages PR while its
-release is being finalized — add the **`visual-check`** label. The
-label is one-shot: the job removes it as soon as a run actually starts, so
-re-add it when you want another run. One exception: a run triggered by
-Dependabot itself gets a read-only token and cannot remove the label — it
-publishes with a warning instead, and the label must be removed manually
-(or by a later human-triggered run). Two gates run first, and a gate skip
-keeps the label so the next push retries automatically:
+Snapshot comparisons run only on releases being finalized: a PR
+whose head branch is the Version Packages branch
+(`changeset-release/*`) or a release finalization branch
+(`release/*`) runs the full flow — Chromatic diffs story snapshots
+against the newest build with accepted baselines, visual changes
+show up as a failing/check-pending Chromatic status until they are
+accepted in Chromatic's UI, and accepting the finalization build
+sets the baseline for the next release. That acceptance is the
+visual-regression gate at finalization.
 
-1. **Pixel gate** — the PR's diff must touch at least one file that can
-   change pixels. Markdown, `docs/`, `.github/`, changeset, LICENSE,
-   `.gitignore`, and package-manifest-only changes are skipped. The
-   Version Packages PR is exempt: its diff is only release metadata, but
-   its labeled run is the release's visual check, so it always proceeds
-   (the CI-green gate still applies).
-2. **CI-green gate** — the `ci` check for the PR's exact head commit must
-   have concluded successfully. If it is still running, the gate waits up
-   to ~5 minutes for it before giving up.
-
-Each run also uses TurboSnap, so only the stories a change actually
+Snapshots are metered (Chromatic's free tier allows 5,000/month,
+and a full build is ~284 snapshots — 142 stories × 2 themes), which
+is why only finalization builds pay for comparisons. Each snapshot
+run also uses TurboSnap, so only the stories a change actually
 affects are snapshotted instead of the full suite.
 
 One-time setup:
@@ -164,9 +151,7 @@ One-time setup:
    chromatic check; CI is unaffected.
 3. For Dependabot PRs, add the same value as a **Dependabot** secret with
    the same name (Settings → Secrets and variables → Dependabot):
-   Dependabot-triggered runs cannot read Actions secrets. (Manifest-only
-   Dependabot PRs are skipped by the pixel gate anyway; this matters only
-   if a Dependabot PR that changes visual files is labeled `visual-check`.)
+   Dependabot-triggered runs cannot read Actions secrets.
    Fork PRs are skipped entirely — they never receive secrets, by design.
 
 ## React Native storybook
