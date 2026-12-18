@@ -90,8 +90,10 @@ export type DiscoveryCardProps = {
   loading?: boolean;
   /** Per-card toggle actions (#791, #1205): when present and
    * non-empty, the card renders one toggleable icon button per
-   * action — no border, no background (the DS Button's ghost
-   * treatment) — overlaid in the bottom-right corner of the
+   * action — the DS Button's ghost treatment (no border or
+   * background of its own) on a shared translucent chip that
+   * backs the whole row (#1257, so the glyphs stay legible on
+   * any photo) — overlaid in the bottom-right corner of the
    * photo. Each button is named by its action's `label` and
    * announces its toggle state (`aria-pressed` on web,
    * `accessibilityState.selected` on native, through Button's
@@ -137,29 +139,66 @@ function CardPhoto({ imageUrl }: { imageUrl?: string | null | undefined }) {
   );
 }
 
-/** The tile's overlay toggle buttons (#1205): one ghost
- * icon-only Button per action, in the host's order. Button's
- * toggle form (`selected`) carries the pressed semantics —
- * `aria-pressed` on web, `accessibilityState.selected` on
- * native — and the ghost treatment keeps the resting button
- * free of border and background over the photo; a pressed
+/** The overlay chip's fill (#1257): a near-opaque white at
+ * 92% — light enough that the row's dark glyphs keep AA
+ * contrast on it, translucent enough that the photo still
+ * reads through it at the edges. The fill is a literal for
+ * the same reason pressAndHoldFill's scrim is: no token step
+ * carries an alpha channel, and this backing exists only for
+ * this overlay. */
+const ACTION_CHIP_FILL = "rgba(255, 255, 255, 0.92)";
+
+/** The tile's overlay toggle buttons (#1205, backing #1257):
+ * one ghost icon-only Button per action, in the host's order,
+ * on a shared pill chip. Button's toggle form (`selected`)
+ * carries the pressed semantics — `aria-pressed` on web,
+ * `accessibilityState.selected` on native — and a pressed
  * button takes Button's selected fill, the DS toggle pattern
- * (the AppTopBar favorite action's treatment). */
+ * (the AppTopBar favorite action's treatment).
+ *
+ * The chip is the #1257 fix: the buttons used to sit directly
+ * on the photo as borderless brand-colored glyphs, so their
+ * contrast was whatever the photo happened to be behind them
+ * — near-invisible on dark or busy photos, washed out on
+ * light ones. The chip gives the row an image-independent
+ * backing: a light translucent pill (ACTION_CHIP_FILL) with
+ * the md shadow token's soft shadow, and the resting buttons
+ * take the `secondary` ghost ink (gray10, the darkest neutral)
+ * instead of the primary brand ink, so dark glyphs on the
+ * light chip stay legible over any photo. A pressed button's
+ * selected primary fill and on-primary ink are unchanged and
+ * read the same on the chip. The chip wraps the row's existing
+ * box — same 44dp height, with only a 4dp rim so the pill's
+ * rounded ends stay visible around a pressed button's fill —
+ * so it covers no more of the photo than the buttons already
+ * did, beyond that rim. */
 function DiscoveryCardActionButtons({ actions }: { actions: DiscoveryCardAction[] }) {
   return (
-    <Row gap="s">
-      {actions.map((action) => (
-        <Button
-          key={action.id}
-          ghost
-          size="sm"
-          icon={action.icon}
-          selected={action.pressed}
-          accessibilityLabel={action.label}
-          onPress={action.onSelect}
-        />
-      ))}
-    </Row>
+    <View
+      borderRadius={tokens.radii.full}
+      paddingHorizontal={tokens.spacing[1]}
+      backgroundColor={ACTION_CHIP_FILL}
+      shadowColor={tokens.shadows.md.shadowColor}
+      shadowOffset={tokens.shadows.md.shadowOffset}
+      shadowOpacity={tokens.shadows.md.shadowOpacity}
+      shadowRadius={tokens.shadows.md.shadowRadius}
+      style={{ elevation: tokens.shadows.md.elevation }}
+    >
+      <Row gap="s">
+        {actions.map((action) => (
+          <Button
+            key={action.id}
+            ghost
+            variant="secondary"
+            size="sm"
+            icon={action.icon}
+            selected={action.pressed}
+            accessibilityLabel={action.label}
+            onPress={action.onSelect}
+          />
+        ))}
+      </Row>
+    </View>
   );
 }
 

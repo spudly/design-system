@@ -18,6 +18,9 @@
  *    renders and the tile is exactly the plain link tile.
  * 5. Without an image the tile still renders (the no-image
  *    placeholder case) with its title and link intact.
+ * 6. The overlay buttons render on the shared translucent
+ *    chip with dark resting ink (#1257), so their contrast no
+ *    longer depends on the photo behind them.
  */
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -25,7 +28,10 @@ import { describe, test } from "node:test";
 import type { ReactNode } from "react";
 
 import "../../../test/registerSvgStub.js";
+import { readCode } from "../../../test/sourceRead.js";
 import { loadDistSsrRuntime, renderSsr, type TypedSsrRuntime } from "../../../test/ssrRuntime.js";
+
+const code = readCode("src/widgets/content/DiscoveryCard.tsx");
 
 type DiscoveryCardAction = {
   id: string;
@@ -117,6 +123,29 @@ void describe("discoveryCardTile", () => {
     assert.ok(
       html.indexOf("Save this recipe") > anchorEnd,
       "the toggle buttons must render outside the anchor element",
+    );
+  });
+
+  void test("the overlay buttons sit on the shared chip with dark resting ink (source, #1257)", () => {
+    assert.match(
+      code,
+      /ACTION_CHIP_FILL = "rgba\(255, 255, 255, 0\.92\)"/,
+      "the row's backing is the near-opaque light chip fill, independent of the photo",
+    );
+    assert.match(
+      code,
+      /backgroundColor=\{ACTION_CHIP_FILL\}/,
+      "the chip fill backs the action row",
+    );
+    assert.match(
+      code,
+      /borderRadius=\{tokens\.radii\.full\}/,
+      "the chip is a pill wrapping the row's existing box",
+    );
+    assert.match(
+      code,
+      /variant="secondary"/,
+      "the resting buttons take the secondary ghost ink (gray10) so glyphs stay dark on the light chip",
     );
   });
 

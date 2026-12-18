@@ -45,10 +45,12 @@ export const LongTitle: Story = {
 };
 
 // Per-card toggle actions (#1205): individual icon buttons with
-// no border/background overlaid in the photo's bottom-right
-// corner. The host supplies each action's icon name, label (its
-// accessible name), and toggle state as data — the first action
-// below is pressed, the others are not.
+// no border/background of their own, on a shared translucent
+// chip (#1257) so the glyphs stay legible over any photo,
+// overlaid in the photo's bottom-right corner. The host
+// supplies each action's icon name, label (its accessible
+// name), and toggle state as data — the first action below is
+// pressed, the others are not.
 export const WithActions: Story = {
   args: {
     title: "Creamy Tuscan Garlic Chicken",
