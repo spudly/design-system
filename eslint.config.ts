@@ -68,6 +68,8 @@ export default [
       "eslintRules/*.test.ts",
       "eslintRules/*.ts",
       "eslint.config.ts",
+      "tamagui.build.ts",
+      "tamagui.css.config.ts",
       "tools/**/*.ts",
     ],
     languageOptions: {
