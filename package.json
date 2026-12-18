@@ -104,5 +104,11 @@
     "@tamagui/constants": "3.3.3",
     "react-native-svg": "^15.16.2",
     "tamagui": "^3.3.3"
+  },
+  "overrides": {
+    "adm-zip": "^0.6.1",
+    "glob": "^14.0.9",
+    "minimatch": "^11.0.12",
+    "tar": "^8.0.2"
   }
 }
