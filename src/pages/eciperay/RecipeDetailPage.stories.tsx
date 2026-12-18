@@ -86,6 +86,9 @@ type DemoIngredient = {
    * recomputes the formatted line the way the app would. */
   quantityByServings?: Record<number, string>;
   isOptional?: boolean;
+  /** Muted trailing note (#1248): per-ingredient nutrition
+   * the host supplies as secondary metadata. */
+  trailingNote?: string;
 };
 
 const fullIngredients: DemoIngredient[] = [
@@ -163,6 +166,7 @@ function mapDemoIngredients(args: IngredientsSectionArgs) {
       id: ingredient.id,
       label: prefix ? `${prefix} ${ingredient.name}` : ingredient.name,
       isOptional: ingredient.isOptional ?? false,
+      ...(ingredient.trailingNote ? { trailingNote: ingredient.trailingNote } : {}),
       isMissing: missing.has(ingredient.id),
     };
   });
@@ -228,6 +232,7 @@ function RecipeDetailPageDemo({
   pendingImageAspectRatio,
   heroImageAspectRatio,
   sectioned = false,
+  withTrailingNotes = false,
 }: {
   variant?: "full" | "minimal";
   initialMissing?: string[];
@@ -264,6 +269,10 @@ function RecipeDetailPageDemo({
    * continuous numbering and titled steps, plus ingredient
    * group headings. */
   sectioned?: boolean;
+  /** Ingredient trailing notes (#1248): rows carrying the
+   * host's muted per-ingredient nutrition note, beside rows
+   * without one and an optional row carrying both. */
+  withTrailingNotes?: boolean;
 }) {
   const isFull = variant === "full";
   const baseServings = isFull ? 4 : 2;
@@ -473,7 +482,7 @@ function RecipeDetailPageDemo({
           }
         : {}),
     },
-    ingredients: sectioned
+    ingredients: withTrailingNotes
       ? {
           ...buildIngredientsSection({
             servings,
@@ -485,23 +494,54 @@ function RecipeDetailPageDemo({
             isFull,
           }),
           ingredients: [
-            { id: "grp-main", kind: "heading" as const, label: "For the chicken" },
-            { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
+            {
+              id: "chicken",
+              label: "1 1/2 lb chicken breasts, sliced",
+              trailingNote: "120 cal · 3g net carbs",
+            },
             { id: "garlic", label: "4 garlic cloves, minced" },
-            { id: "grp-sauce", kind: "heading" as const, label: "For the sauce" },
-            { id: "heavy-cream", label: "1 cup heavy cream" },
-            { id: "parmesan", label: "1/2 cup Parmesan cheese, grated", isOptional: true },
+            {
+              id: "heavy-cream",
+              label: "1 cup heavy cream",
+              trailingNote: "200 cal · 2g net carbs",
+            },
+            {
+              id: "parmesan",
+              label: "1/2 cup Parmesan cheese, grated",
+              isOptional: true,
+              trailingNote: "50 cal · 0g net carbs",
+            },
           ],
         }
-      : buildIngredientsSection({
-          servings,
-          baseServings,
-          setServings,
-          demoIngredients,
-          missing,
-          toggleMissing,
-          isFull,
-        }),
+      : sectioned
+        ? {
+            ...buildIngredientsSection({
+              servings,
+              baseServings,
+              setServings,
+              demoIngredients,
+              missing,
+              toggleMissing,
+              isFull,
+            }),
+            ingredients: [
+              { id: "grp-main", kind: "heading" as const, label: "For the chicken" },
+              { id: "chicken", label: "1 1/2 lb chicken breasts, sliced" },
+              { id: "garlic", label: "4 garlic cloves, minced" },
+              { id: "grp-sauce", kind: "heading" as const, label: "For the sauce" },
+              { id: "heavy-cream", label: "1 cup heavy cream" },
+              { id: "parmesan", label: "1/2 cup Parmesan cheese, grated", isOptional: true },
+            ],
+          }
+        : buildIngredientsSection({
+            servings,
+            baseServings,
+            setServings,
+            demoIngredients,
+            missing,
+            toggleMissing,
+            isFull,
+          }),
     instructions: sectioned
       ? {
           instructions: [
@@ -689,6 +729,15 @@ export const Instructions: Story = { render: () => <RecipeDetailPageDemo /> };
  * and ingredient group headings in the ingredients list. */
 export const SectionedInstructions: Story = {
   render: () => <RecipeDetailPageDemo sectioned />,
+};
+
+/** Ingredient trailing notes (#1248): the host's muted
+ * per-ingredient nutrition renders at each row's trailing
+ * edge — chicken and heavy cream carry a note, garlic carries
+ * none, and the optional Parmesan row joins its note with
+ * the "optional" marker in the one trailing slot. */
+export const IngredientTrailingNotes: Story = {
+  render: () => <RecipeDetailPageDemo withTrailingNotes />,
 };
 
 export const CookHistory: Story = { render: () => <RecipeDetailPageDemo /> };

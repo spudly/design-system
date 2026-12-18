@@ -550,6 +550,17 @@ export type RecipeDetailPageIngredient = {
    * they render in its preview region under the row. Absent
    * or empty renders no expand control. */
   componentChildren?: RecipeDetailPageIngredient[];
+  /** Muted secondary metadata at the row's trailing edge
+   * (#1248, e.g. per-ingredient nutrition "120 cal · 3g net
+   * carbs"), app-formatted: forwarded to the row's MarkableRow
+   * `trailingNote`, which renders it in the muted text color —
+   * the host supplies the finished string and never styles it.
+   * When the row is also `isOptional`, the note and the
+   * "optional" marker share the one trailing slot, joined
+   * ("120 cal · 3g net carbs · optional"). Absent renders no
+   * trailing note (beyond the optional marker, when set).
+   * Heading and recipe rows render no trailing note. */
+  trailingNote?: string;
   isOptional?: boolean;
   /** Marked missing by the viewer: the row's checkbox checks
    * (its text never dims, #721 fidelity round) and the
@@ -1619,6 +1630,19 @@ function RecipeReferenceRow({ ingredient }: { ingredient: RecipeDetailPageIngred
  * The section takes no heading or padding — each form's
  * composition supplies them.
  */
+
+/** An ingredient row's trailing note (#1248): the host's
+ * `trailingNote` and the optional marker share MarkableRow's
+ * one trailing slot, so the two join into a single muted
+ * string; either alone renders as itself, and a row with
+ * neither carries no note. */
+function ingredientTrailingNote(ingredient: RecipeDetailPageIngredient): string | undefined {
+  if (ingredient.trailingNote && ingredient.isOptional) {
+    return `${ingredient.trailingNote} · optional`;
+  }
+  return ingredient.trailingNote ?? (ingredient.isOptional ? "optional" : undefined);
+}
+
 function IngredientsSection({
   ingredients: view,
   withSubstitutions = false,
@@ -1630,19 +1654,24 @@ function IngredientsSection({
   return (
     <Col gap="l">
       <Col>
-        {view.ingredients.map((ingredient) =>
-          ingredient.kind === "heading" ? (
-            <Text key={ingredient.id} variant="strong">
-              {ingredient.label}
-            </Text>
-          ) : ingredient.kind === "recipe" ? (
-            <RecipeReferenceRow key={ingredient.id} ingredient={ingredient} />
-          ) : (
+        {view.ingredients.map((ingredient) => {
+          if (ingredient.kind === "heading") {
+            return (
+              <Text key={ingredient.id} variant="strong">
+                {ingredient.label}
+              </Text>
+            );
+          }
+          if (ingredient.kind === "recipe") {
+            return <RecipeReferenceRow key={ingredient.id} ingredient={ingredient} />;
+          }
+          const trailingNote = ingredientTrailingNote(ingredient);
+          return (
             <MarkableRow
               key={ingredient.id}
               label={ingredient.label}
               isMarked={ingredient.isMissing ?? false}
-              {...(ingredient.isOptional ? { trailingNote: "optional" } : {})}
+              {...(trailingNote ? { trailingNote } : {})}
               {...(view.onIngredientPress
                 ? {
                     onPress: () => {
@@ -1651,8 +1680,8 @@ function IngredientsSection({
                   }
                 : {})}
             />
-          ),
-        )}
+          );
+        })}
       </Col>
       {hasMissing ? <Text variant="hint">{MISSING_INGREDIENTS_HINT}</Text> : null}
       {withSubstitutions ? <SubstitutionsBlock view={view} /> : null}

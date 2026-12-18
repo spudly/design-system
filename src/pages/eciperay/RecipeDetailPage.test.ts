@@ -1021,6 +1021,70 @@ void test("behavior: sectioned instructions render group headings, continuous nu
   );
 });
 
+void test("behavior: ingredient trailing notes render muted metadata, join the optional marker, and omit cleanly (#1248)", async () => {
+  const { runtime, React, renderToHtml } = await behaviorKit();
+  const withNotes = behaviorOwnerProps({
+    ingredients: {
+      servings: 4,
+      onServingsChange: () => {
+        /* noop */
+      },
+      scaleValue: "1",
+      onScaleChange: () => {
+        /* noop */
+      },
+      ingredients: [
+        {
+          id: "i1",
+          label: "1 1/2 lb chicken breasts, sliced",
+          trailingNote: "120 cal · 3g net carbs",
+        },
+        { id: "i2", label: "4 garlic cloves, minced" },
+        {
+          id: "i3",
+          label: "1/2 cup Parmesan cheese, grated",
+          isOptional: true,
+          trailingNote: "50 cal · 0g net carbs",
+        },
+        { id: "i4", label: "1 cup heavy cream", isOptional: true },
+      ],
+    },
+  });
+  const html = await renderToHtml(React.createElement(runtime.RecipeDetailPage, withNotes));
+  assert.ok(html.includes("120 cal · 3g net carbs"), "a row's trailing note renders");
+  assert.ok(
+    html.includes("50 cal · 0g net carbs · optional"),
+    "a note and the optional marker join in the one trailing slot",
+  );
+  assert.ok(html.includes("optional"), "an optional row without a note keeps its marker");
+  const withoutNotes = await renderToHtml(
+    React.createElement(runtime.RecipeDetailPage, behaviorOwnerProps()),
+  );
+  assert.ok(!withoutNotes.includes("net carbs"), "no trailing note renders when none is supplied");
+  const guestProps = behaviorGuestProps();
+  guestProps.ingredients = {
+    servings: 4,
+    onServingsChange: () => {
+      /* noop */
+    },
+    scaleValue: "1",
+    onScaleChange: () => {
+      /* noop */
+    },
+    ingredients: [
+      {
+        id: "i1",
+        label: "1 1/2 lb chicken breasts, sliced",
+        trailingNote: "120 cal · 3g net carbs",
+      },
+    ],
+  };
+  const guestHtml = await renderToHtml(React.createElement(runtime.RecipeDetailPage, guestProps));
+  assert.ok(guestHtml.includes("120 cal · 3g net carbs"), "the guest form renders the note too");
+  const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
+  assert.ok(types.includes("trailingNote"), "the built contract carries trailingNote (#1248)");
+});
+
 void test("the owner form renders only the servings pill in flow — the controls live in the sheet (#1067)", async () => {
   const { renderElement } = servingsScaleControls;
   const runtime = await loadRuntime();
