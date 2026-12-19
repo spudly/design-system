@@ -1,13 +1,12 @@
 /**
  * Internal dist surface for the contract tests (#298).
  *
- * The published package root (dist/index.js) exports page
- * components plus the #411 additions (the brand themes and their
- * types and `createTamaguiConfig`) — no
- * other widgets, icons, tokens, tag colors, or Tamagui config
- * factories, and no subpaths. The tests in this
- * repo still exercise those internal building blocks directly,
- * so they load them from their internal dist modules instead.
+ * Since #1258 the package has no root entry: each layer ships
+ * as its own subpath (`@spudly/ui/widgets`, `@spudly/ui/views`,
+ * and so on — see test/packageExports.test.ts). The tests in
+ * this repo exercise the building blocks through one merged
+ * surface, so they load them from their internal dist modules
+ * instead of importing several subpaths.
  * These are file paths inside this repo, not package imports:
  * they bypass the package `exports` map and are not a consumer
  * import path. (Icons are deliberately not merged in: the icons

@@ -38,9 +38,41 @@
     "node": ">=26.0.0"
   },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+    "./pages": {
+      "types": "./dist/pages/index.d.ts",
+      "default": "./dist/pages/index.js"
+    },
+    "./widgets": {
+      "types": "./dist/widgets/index.d.ts",
+      "default": "./dist/widgets/index.js"
+    },
+    "./views": {
+      "types": "./dist/views/index.d.ts",
+      "default": "./dist/views/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
+    "./contexts": {
+      "types": "./dist/contexts/index.d.ts",
+      "default": "./dist/contexts/index.js"
+    },
+    "./themes": {
+      "types": "./dist/themes/index.d.ts",
+      "default": "./dist/themes/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./voice": {
+      "types": "./dist/voice/index.d.ts",
+      "default": "./dist/voice/index.js"
+    },
+    "./tamagui.config": {
+      "types": "./dist/tamagui.config.d.ts",
+      "default": "./dist/tamagui.config.js"
     },
     "./styles/eciperay.css": "./dist/styles/eciperay.css",
     "./styles/emindray.css": "./dist/styles/emindray.css"
@@ -62,7 +94,6 @@
       "spudly-tooling actionlint --staged"
     ]
   },
-  "main": "./dist/index.js",
   "name": "@spudly/ui",
   "packageManager": "npm@10.9.4",
   "peerDependencies": {
@@ -99,8 +130,8 @@
     "typecheck": "node_modules/typescript7/bin/tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json",
     "test": "npm run build && tsx tools/runTests.ts"
   },
+  "sideEffects": false,
   "type": "module",
-  "types": "./dist/index.d.ts",
   "version": "19.3.0",
   "dependencies": {
     "@react-native-picker/picker": "^2.13.4",

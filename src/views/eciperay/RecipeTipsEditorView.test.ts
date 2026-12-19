@@ -23,7 +23,6 @@ const editor = readCode("src/views/eciperay/RecipeTipsEditorView.tsx");
 const rowView = readCode("src/views/eciperay/RecipeTipRowView.tsx");
 const editorStories = readCode("src/views/eciperay/RecipeTipsEditorView.stories.tsx");
 const rowStories = readCode("src/views/eciperay/RecipeTipRowView.stories.tsx");
-const root = readCode("src/index.ts");
 const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
@@ -168,7 +167,7 @@ void test("there are no move up / move down buttons: reordering is drag-only, an
   );
 });
 
-void test("the editor is internal: views barrel and page only, never the package root (#1056)", () => {
+void test("the editor ships via the views barrel and the page only (#1056, #1258)", () => {
   assert.match(viewsBarrel, /RecipeTipsEditorView/, "the views barrel exports the editor");
   assert.match(
     viewsBarrel,
@@ -176,9 +175,6 @@ void test("the editor is internal: views barrel and page only, never the package
     "the views barrel exports its prop type",
   );
   assert.match(viewsBarrel, /RecipeTipRowView/, "the views barrel exports the row view");
-  assert.ok(!root.includes("RecipeTipsEditorView"), "no root export for the tips editor");
-  assert.ok(!root.includes("RecipeTipRowView"), "no root export for the tip row view");
-  assert.ok(!root.includes("RecipeTipRow"), "no root export for the tip row type");
   assert.ok(
     page.includes("RecipeTipsEditorView"),
     "RecipeFormPage renders the tips editor itself",

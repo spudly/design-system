@@ -42,11 +42,11 @@ const noopTabSelect = () => {
   /* noop */
 };
 
-void test("the view ships in the built views barrel and on the built package root (#1162/#1164 exception)", async () => {
+void test("the view ships in the built views barrel (the ./views subpath; #1162/#1164 exception, #1258)", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.TabBarView, "function");
-  const rootTypes = readRepoFile("dist/index.d.ts");
-  assert.match(rootTypes, /TabBarView/, "the root export is the #1162/#1164 named exception");
+  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  assert.match(viewsTypes, /TabBarView/, "the views subpath carries the #1162/#1164 named exception");
 });
 
 void test("identity maps to glyphs through the shared map; unknown ids render label-only", async () => {

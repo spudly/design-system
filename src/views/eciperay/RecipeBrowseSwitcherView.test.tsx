@@ -37,11 +37,11 @@ const modeLabels = {
   ingredient: "By ingredient",
 };
 
-void test("the view ships in the built views barrel and stays off the built package root", async () => {
+void test("the view ships in the built views barrel (the ./views subpath) and stays off the pages surface", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.RecipeBrowseSwitcherView, "function");
-  const rootTypes = readRepoFile("dist/index.d.ts");
-  assert.doesNotMatch(rootTypes, /RecipeBrowseSwitcherView/);
+  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  assert.match(viewsTypes, /RecipeBrowseSwitcherView/);
   const pageTypes = readRepoFile("dist/pages/index.d.ts");
   assert.match(pageTypes, /RecipeBrowseModeValue/);
   assert.match(pageTypes, /RecipeBrowseModeLabels/);

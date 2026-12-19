@@ -86,10 +86,10 @@ const NEW_VIEWS = [
 
 const NEW_PAGES = ["AuthConfirmationPage", "RouteErrorPage"] as const;
 
-void test("Part 3 views are exported from the internal dist surface and stay off the public surface", async () => {
+void test("Part 3 views are exported from the internal dist surface and the ./views subpath, and are not page exports", async () => {
   const distSurface = await loadInternalDist();
   const pagesDecl = readDecl("dist/pages/index.d.ts");
-  const rootDecl = readDecl("dist/index.d.ts");
+  const viewsDecl = readDecl("dist/views/index.d.ts");
   for (const name of NEW_VIEWS) {
     assert.equal(
       typeof distSurface[name],
@@ -107,10 +107,10 @@ void test("Part 3 views are exported from the internal dist surface and stay off
       new RegExp(String.raw`\b${name}\b`),
       `${name} is not a page export`,
     );
-    assert.doesNotMatch(
-      rootDecl,
+    assert.match(
+      viewsDecl,
       new RegExp(String.raw`\b${name}\b`),
-      `${name} is not root-exported`,
+      `${name} is exported from the views barrel (the ./views subpath, #1258)`,
     );
   }
 });
