@@ -23,8 +23,8 @@
  *
  * Converted in #733 tranche 5: the barrel / page-composition
  * source scan was replaced by a runtime check on the built
- * modules (the view ships in the built views barrel and not
- * on the built package root; page composition is not runtime-
+ * modules (the view ships in the built views barrel — the
+ * ./views subpath since #1258 removed the root; page composition is not runtime-
  * observable here and RecipeFormPage's own tests pin it), and
  * the controlled / picker-free source scan was deleted — a
  * view owning state or a picker is not observable from the
@@ -39,17 +39,9 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr, buttonAttrs } from "../../../test/ssrRuntime.js";
 import * as recipeEditorViewsVoice from "../../../test/recipeEditorViewsVoiceShared.js";
 
-void test("the view ships in the built views barrel and stays off the built package root", async () => {
+void test("the view ships in the built views barrel — the ./views subpath (#1258)", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeImageView, "function");
-  const { readFileSync } = await import("node:fs");
-  const { dirname, join } = await import("node:path");
-  const { fileURLToPath } = await import("node:url");
-  const rootTypes = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "index.d.ts"),
-    "utf8",
-  );
-  assert.doesNotMatch(rootTypes, /\bRecipeImageView\b/, "the view stays off the public surface");
 });
 type ViewFn = (props: Record<string, unknown>) => unknown;
 

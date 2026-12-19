@@ -4,12 +4,10 @@
  * through, so hosts stop importing ChunkErrorBoundary.
  *
  * The contracts pinned here:
- * 1. LazySlot is exported from the built views barrel and —
- *    since the #1162/#1164 host-inlining tranche — from the
- *    built package root as a named exception (asserted against
- *    the built root's dist type surface — a built-artifact
- *    read): the shell page renders it, so an inlined host copy
- *    of the shell composes it from the root.
+ * 1. LazySlot is exported from the built views barrel — the
+ *    ./views subpath. Its former built-package-root export was
+ *    a #1162/#1164 named exception; #1258 removed the root
+ *    entry entirely, so the subpath is the only surface.
  * 2. The composition is exactly the established one: the internal
  *    ChunkErrorBoundary (whose fallback — the error Alert plus
  *    the "Reload the app" recovery — is pinned by its own tests)
@@ -29,10 +27,7 @@
  * coverage is not runtime-observable from the built package).
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -83,16 +78,8 @@ const distWidgets: WidgetsRuntime = {
   TextSkeleton: distWidgetsRaw.TextSkeleton,
   Spinner: distWidgetsRaw.Spinner,
 };
-// The built root's type surface (a dist artifact, not source):
-// the named-exception export names it.
-const rootTypes = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "index.d.ts"),
-  "utf8",
-);
-
-void test("LazySlot is exported from the built views barrel and the built package root", () => {
+void test("LazySlot is exported from the built views barrel — the ./views subpath (#1258)", () => {
   assert.equal(typeof distViews.LazySlot, "function");
-  assert.match(rootTypes, /LazySlot/, "the root export is the #1162/#1164 named exception");
 });
 
 void test("the slot composes the internal boundary around a Suspense", () => {

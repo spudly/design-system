@@ -39,6 +39,7 @@
  * at runtime. Comments are stripped before scanning so prose
  * cannot satisfy or trip the patterns.
  */
+import "./registerSvgStub.js";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
