@@ -7,9 +7,10 @@
 // Generation runs the Tamagui CLI's `generate-css` against
 // tamagui.build.ts at the repo root, once per brand: the default
 // entry (tamagui.css.config.ts) builds the Eciperay (Warm Harvest)
-// configuration into dist/styles.css, and the TAMAGUI_CSS_CONFIG
-// override (tamagui.css.memorize.config.ts) builds the Memorize
-// (Quiet Dawn) configuration into dist/styles/memorize.css. The CLI
+// configuration into dist/styles/eciperay.css, and the
+// TAMAGUI_CSS_CONFIG override (tamagui.css.emindray.config.ts)
+// builds the Emindray (Quiet Dawn) configuration into
+// dist/styles/emindray.css. The CLI
 // emits pretty-printed CSS; the shipped artifacts are production
 // assets, so each ships minified — esbuild's CSS minifier rewrites
 // the generated file with no pretty-print whitespace or newlines.
@@ -47,15 +48,15 @@ type StylesArtifact = {
 
 const artifacts: StylesArtifact[] = [
   {
-    label: "dist/styles.css",
-    outPath: fileURLToPath(new URL("../dist/styles.css", import.meta.url)),
-    rawPath: fileURLToPath(new URL("../dist/.styles.raw.css", import.meta.url)),
+    label: "dist/styles/eciperay.css",
+    outPath: fileURLToPath(new URL("../dist/styles/eciperay.css", import.meta.url)),
+    rawPath: fileURLToPath(new URL("../dist/.styles.eciperay.raw.css", import.meta.url)),
   },
   {
-    label: "dist/styles/memorize.css",
-    outPath: fileURLToPath(new URL("../dist/styles/memorize.css", import.meta.url)),
-    rawPath: fileURLToPath(new URL("../dist/.styles.memorize.raw.css", import.meta.url)),
-    cssConfig: "./tamagui.css.memorize.config.ts",
+    label: "dist/styles/emindray.css",
+    outPath: fileURLToPath(new URL("../dist/styles/emindray.css", import.meta.url)),
+    rawPath: fileURLToPath(new URL("../dist/.styles.emindray.raw.css", import.meta.url)),
+    cssConfig: "./tamagui.css.emindray.config.ts",
   },
 ];
 

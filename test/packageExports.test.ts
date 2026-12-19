@@ -9,12 +9,13 @@
  * The contract:
  * 1. package.json exports the root "." and exactly two subpaths —
  *    no "./pages", "./icons", or any other subpath. The subpaths
- *    are the #1254 exception (2026-12-18): "./styles.css", the
- *    build-generated Eciperay-brand Tamagui configuration CSS
- *    (dist/styles.css) consuming apps serve as a cacheable
- *    stylesheet — and its #1260 per-brand extension (2026-12-18):
- *    "./styles/memorize.css", the same configuration CSS generated
- *    from the Memorize brand theme (dist/styles/memorize.css).
+ *    are the #1254 exception (2026-12-18), renamed per-brand in
+ *    #1260 (Stephen's 2026-12-18 naming directives): "./styles/eciperay.css",
+ *    the build-generated Eciperay-brand Tamagui configuration CSS
+ *    (dist/styles/eciperay.css) consuming apps serve as a cacheable
+ *    stylesheet — and "./styles/emindray.css", the same configuration
+ *    CSS generated from the Emindray brand theme (memorizeTheme;
+ *    dist/styles/emindray.css). No generic "./styles.css" export ships.
  *    They are build artifacts, not a module surface:
  *    no JavaScript or types are exported through them.
  * 2. The root entry (dist/index.js + dist/index.d.ts, built from
@@ -217,13 +218,13 @@ void test("package.json exports the root plus the #1254/#1260 per-brand styles.c
   const pkg = readJson("package.json");
   assert.deepEqual(
     Object.keys(pkg.exports),
-    [".", "./styles.css", "./styles/memorize.css"],
+    [".", "./styles/eciperay.css", "./styles/emindray.css"],
     "the root and the #1254/#1260 styles.css exceptions must be the only export entries",
   );
   assert.equal(pkg.exports["."].types, "./dist/index.d.ts");
   assert.equal(pkg.exports["."].default, "./dist/index.js");
-  assert.equal(pkg.exports["./styles.css"], "./dist/styles.css");
-  assert.equal(pkg.exports["./styles/memorize.css"], "./dist/styles/memorize.css");
+  assert.equal(pkg.exports["./styles/eciperay.css"], "./dist/styles/eciperay.css");
+  assert.equal(pkg.exports["./styles/emindray.css"], "./dist/styles/emindray.css");
   assert.equal(pkg.main, "./dist/index.js");
   assert.equal(pkg.types, "./dist/index.d.ts");
 });

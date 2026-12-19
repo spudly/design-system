@@ -91,7 +91,7 @@ void test("the icons module is internal — no ./icons subpath export (#246, #29
   assert.equal(pkg.exports["./icons"], undefined, "package.json must not export ./icons (#298)");
   assert.deepEqual(
     Object.keys(pkg.exports),
-    [".", "./styles.css", "./styles/memorize.css"],
+    [".", "./styles/eciperay.css", "./styles/emindray.css"],
     "the package root plus the #1254/#1260 per-brand styles.css artifacts are the only exports (#298)",
   );
   assert.ok(

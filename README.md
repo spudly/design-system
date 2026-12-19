@@ -13,21 +13,18 @@ and, to build their app-level Tamagui config, the brand themes
 components, no icons, no composite (form) components, no tokens or
 tag colors, no Storybook config factories, and no subpath exports.
 
-Exception (#1254, 2026-12-18): exactly one subpath export exists —
-`./styles.css`, the Tamagui configuration CSS the build generates
-into `dist/styles.css` — so consuming apps can serve the
-configuration CSS as a cacheable stylesheet instead of inlining it
-in every server-rendered page. It is a build artifact, not a module
-surface: no JavaScript or types are exported through it, and the
+Per-brand exports (#1254, 2026-12-18; renamed per-brand in #1260,
+Stephen's 2026-12-18 naming directives): exactly two subpath exports
+exist — `./styles/eciperay.css`, the Tamagui configuration CSS the
+build generates into `dist/styles/eciperay.css` for the Eciperay
+(Warm Harvest) brand, and `./styles/emindray.css`, the same
+configuration CSS generated from the Emindray (Quiet Dawn) brand
+theme into `dist/styles/emindray.css` — so each brand's apps can
+serve their own brand's configuration CSS as a cacheable stylesheet
+instead of inlining it in every server-rendered page. No generic
+`./styles.css` export ships. They are build artifacts, not a module
+surface: no JavaScript or types are exported through them, and the
 no-subpath-exports rule otherwise stands.
-
-Per-brand extension (#1260, 2026-12-18): `./styles.css` carries the
-Eciperay (Warm Harvest) brand's configuration CSS; a second subpath
-export, `./styles/memorize.css`, carries the same configuration CSS
-generated from the Memorize (Quiet Dawn) brand theme into
-`dist/styles/memorize.css`, so each brand's apps link their own
-brand's stylesheet. It is likewise a build artifact, not a module
-surface.
 
 The modules under `src/widgets/`, `src/views/`, `src/icons/`, and `src/tokens/`
 (and the rest of `src/themes/` and `src/tamagui.config.ts`) are the

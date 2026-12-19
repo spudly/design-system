@@ -70,7 +70,7 @@ export default [
       "eslint.config.ts",
       "tamagui.build.ts",
       "tamagui.css.config.ts",
-      "tamagui.css.memorize.config.ts",
+      "tamagui.css.emindray.config.ts",
       "tools/**/*.ts",
     ],
     languageOptions: {

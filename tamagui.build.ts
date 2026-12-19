@@ -4,9 +4,10 @@ import type { TamaguiBuildOptions } from "tamagui";
 // `tamagui generate-css` (run by tools/buildStylesCss.ts as the second
 // half of `npm run build`) loads this file to find the configuration
 // entry whose CSS it emits. The default entry is the Eciperay
-// configuration (dist/styles.css); tools/buildStylesCss.ts sets
-// TAMAGUI_CSS_CONFIG to another brand's entry (e.g.
-// tamagui.css.memorize.config.ts for dist/styles/memorize.css, #1260)
+// configuration (dist/styles/eciperay.css);
+// tools/buildStylesCss.ts sets TAMAGUI_CSS_CONFIG to another
+// brand's entry (e.g. tamagui.css.emindray.config.ts for
+// dist/styles/emindray.css, #1260)
 // when generating that brand's stylesheet — this file is evaluated in
 // the CLI's process, so the environment override is read live.
 const config: TamaguiBuildOptions = {
