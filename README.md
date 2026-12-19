@@ -21,6 +21,14 @@ in every server-rendered page. It is a build artifact, not a module
 surface: no JavaScript or types are exported through it, and the
 no-subpath-exports rule otherwise stands.
 
+Per-brand extension (#1260, 2026-12-18): `./styles.css` carries the
+Eciperay (Warm Harvest) brand's configuration CSS; a second subpath
+export, `./styles/memorize.css`, carries the same configuration CSS
+generated from the Memorize (Quiet Dawn) brand theme into
+`dist/styles/memorize.css`, so each brand's apps link their own
+brand's stylesheet. It is likewise a build artifact, not a module
+surface.
+
 The modules under `src/widgets/`, `src/views/`, `src/icons/`, and `src/tokens/`
 (and the rest of `src/themes/` and `src/tamagui.config.ts`) are the
 internal building blocks the pages are composed from; they are not
