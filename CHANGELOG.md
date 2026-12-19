@@ -1,5 +1,15 @@
 # @spudly/ui
 
+## 19.3.0
+
+### Minor Changes
+
+- 725b0db: Ship per-brand Tamagui configuration CSS as `@spudly/ui/styles/eciperay.css` and `@spudly/ui/styles/emindray.css` (#1260): the build now generates a stylesheet per brand theme — `dist/styles/eciperay.css` from the Eciperay (Warm Harvest) theme and `dist/styles/emindray.css` from `memorizeTheme` (the Emindray / Quiet Dawn brand theme) — and exposes each through its own package exports subpath, so each brand's apps can link or import their brand's configuration CSS in place of their inline configuration CSS. No generic `@spudly/ui/styles.css` export ships. The package's JavaScript output is unchanged.
+
+### Patch Changes
+
+- c7cd8ae: Fix DiscoveryCard's overlay action buttons being hard to read over photos (#1257): the save / not-interested / hide icon buttons no longer sit directly on the photo as borderless brand-colored glyphs whose contrast depended on the image behind them. The row now renders on a shared translucent light pill chip with a soft shadow, and the resting buttons use dark neutral glyphs, so all three actions stay legible over light, dark, and busy photos alike. A pressed action keeps its filled selected treatment, and the chip wraps the row with a small rim (4dp above and below the buttons, 8dp at the ends) so a pressed action's filled button sits fully inside the pill instead of overflowing its curved ends.
+
 ## 19.2.0
 
 ### Minor Changes
