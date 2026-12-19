@@ -15,23 +15,29 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
-/** The built-surface pin: both views stay internal (#1046 removed the #671 root exception). */
+/** The built-surface pin: both views ship on the ./views subpath only (#1046 removed the #671 root exception; #1258 removed the root). */
 export function testListViewsShipInBuiltSurface(listName: string, rowName: string): void {
-  void test("the views ship in the built surface; both stay internal (#1046)", async () => {
+  void test("the views ship in the built surface via ./views, never as page exports (#1046, #1258)", async () => {
     const distRuntime = await loadInternalDist();
     assert.equal(typeof distRuntime[listName], "function");
     assert.equal(typeof distRuntime[rowName], "function");
     assert.equal(typeof distRuntime.DragHandleView, "function");
-    const rootTypes = readRepoFile("dist/index.d.ts");
-    assert.doesNotMatch(
-      rootTypes,
+    const viewsTypes = readRepoFile("dist/views/index.d.ts");
+    assert.match(
+      viewsTypes,
       new RegExp(String.raw`\b${listName}\b`),
-      "the list view stays off the public surface",
+      "the list view ships on the ./views subpath",
     );
-    assert.doesNotMatch(
-      rootTypes,
+    assert.match(
+      viewsTypes,
       new RegExp(String.raw`\b${rowName}\b`),
-      "the row view stays off the public surface — the #671 root exception is removed",
+      "the row view ships on the ./views subpath",
+    );
+    const pagesTypes = readRepoFile("dist/pages/index.d.ts");
+    assert.doesNotMatch(
+      pagesTypes,
+      new RegExp(String.raw`\b${listName}\b`),
+      "the list view is not a page export — the #671 root exception stays removed",
     );
   });
 }

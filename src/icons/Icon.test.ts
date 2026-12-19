@@ -82,17 +82,33 @@ void test("the base Icon renders an SVG with Feather stroke treatment (#246)", a
   assert.equal(element.props.strokeLinejoin, "round", "Icon lost its round line joins");
 });
 
-void test("the icons module is internal — no ./icons subpath export (#246, #298)", () => {
+void test("the icons module ships as the ./icons subpath (#246, #1258)", () => {
   const pkg = JSON.parse(readRepoFile("package.json")) as {
     exports: Record<string, unknown>;
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
   };
-  assert.equal(pkg.exports["./icons"], undefined, "package.json must not export ./icons (#298)");
+  assert.deepEqual(
+    pkg.exports["./icons"],
+    { types: "./dist/icons/index.d.ts", default: "./dist/icons/index.js" },
+    "package.json must export ./icons onto the icons barrel (#1258)",
+  );
   assert.deepEqual(
     Object.keys(pkg.exports),
-    [".", "./styles/eciperay.css", "./styles/emindray.css"],
-    "the package root plus the #1254/#1260 per-brand styles.css artifacts are the only exports (#298)",
+    [
+      "./pages",
+      "./widgets",
+      "./views",
+      "./icons",
+      "./contexts",
+      "./themes",
+      "./tokens",
+      "./voice",
+      "./tamagui.config",
+      "./styles/eciperay.css",
+      "./styles/emindray.css",
+    ],
+    "the #1258 subpaths plus the #1254/#1260 per-brand styles.css artifacts are the only exports — no root entry",
   );
   assert.ok(
     pkg.dependencies["react-native-svg"] ?? pkg.peerDependencies["react-native-svg"],

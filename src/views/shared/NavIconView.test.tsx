@@ -48,12 +48,13 @@ const kinds = [
   "verses",
 ] as const;
 
-void test("the view ships in the built views barrel and on the built package root (#1093 exception)", async () => {
+void test("the view ships in the built views barrel (the ./views subpath; #1093 exception, #1258)", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.NavIconView, "function");
-  const rootTypes = readRepoFile("dist/index.d.ts");
-  assert.match(rootTypes, /NavIconView/, "the root export is the #1093 named exception");
-  assert.doesNotMatch(rootTypes, /iconsByName|IconName/, "no icon registry crosses the root");
+  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  assert.match(viewsTypes, /NavIconView/, "the views subpath carries the #1093 named exception");
+  const ownTypes = readRepoFile("dist/views/shared/NavIconView.d.ts");
+  assert.doesNotMatch(ownTypes, /iconsByName|IconName/, "no icon registry crosses through the view");
 });
 
 void test("each kind renders the glyph AppTopBar's map selects for it, at the supplied size and tint", async () => {

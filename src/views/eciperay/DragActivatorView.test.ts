@@ -29,7 +29,6 @@ import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/eciperay/DragActivatorView.tsx");
 const stories = readCode("src/views/eciperay/DragActivatorView.stories.tsx");
-const root = readCode("src/index.ts");
 const viewsBarrel = readCode("src/views/index.ts");
 
 
@@ -68,14 +67,9 @@ void test("the drag-state props are applied inside the DS, and the host wiring f
   assert.ok(!view.includes("useSortable"), "no drag-library hook enters the DS");
 });
 
-void test("the view is exported from the views barrel only — the #983 root exception is removed (#1046)", () => {
+void test("the view is exported from the views barrel — the ./views subpath (#983, #1046, #1258)", () => {
   assert.match(viewsBarrel, /DragActivatorView/, "the views barrel exports the activator");
   assert.match(viewsBarrel, /type DragActivatorViewProps/, "the views barrel exports its prop type");
-  assert.doesNotMatch(
-    root,
-    /DragActivatorView/,
-    "the package root no longer exports the activator or its prop types",
-  );
 });
 
 void test("the stories pin the resting, named, and dragging activators (#983)", () => {

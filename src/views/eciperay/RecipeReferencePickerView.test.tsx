@@ -23,14 +23,14 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 import { makeRenderList } from "../../../test/listViewTests.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
 
-void test("the picker ships in the built surface and stays internal (#1046)", async () => {
+void test("the picker ships in the built surface via the ./views subpath (#1046, #1258)", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeReferencePickerView, "function");
-  const rootTypes = readRepoFile("dist/index.d.ts");
-  assert.doesNotMatch(
-    rootTypes,
+  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  assert.match(
+    viewsTypes,
     /\bRecipeReferencePickerView\b/,
-    "the picker view stays off the public surface",
+    "the picker view ships on the ./views subpath (#1258 removed the root it used to stay off)",
   );
 });
 

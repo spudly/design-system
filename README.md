@@ -4,32 +4,32 @@ The shared design system for Spudly apps — currently **Eciperay** and **Memori
 plus any future apps. One brand-neutral core, per-app themes, universal
 (React web + React Native) components.
 
-**Exports (#298, amended by #411): the package exports page
-components from the package root, plus a minimal theme/config
-surface.** Apps consume pages — `import { RecipesPage } from "@spudly/ui"` —
-and, to build their app-level Tamagui config, the brand themes
-(`baseTheme`, `eciperayTheme`, `memorizeTheme`, and their types) and
-`createTamaguiConfig`. Nothing else comes back: no other widget
-components, no icons, no composite (form) components, no tokens or
-tag colors, no Storybook config factories, and no subpath exports.
+**Exports (#1258, @spudly/ui 20.0.0): there is no package root
+entry — each layer ships as its own subpath export**, so hosts
+import a layer directly and bundlers split code per entry:
+`@spudly/ui/pages`, `@spudly/ui/widgets`, `@spudly/ui/views`,
+`@spudly/ui/icons`, `@spudly/ui/contexts`, `@spudly/ui/themes`,
+`@spudly/ui/tokens`, `@spudly/ui/voice`, and
+`@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
+factory each app uses to build its app-level Tamagui config from
+the brand themes in `@spudly/ui/themes`). Apps consume pages —
+`import { RecipesPage } from "@spudly/ui/pages"`. The package
+declares `sideEffects: false`: no JS module performs work on
+import, so unused modules drop out of any entry's graph.
 
 Per-brand exports (#1254, 2026-12-18; renamed per-brand in #1260,
-Stephen's 2026-12-18 naming directives): exactly two subpath exports
-exist — `./styles/eciperay.css`, the Tamagui configuration CSS the
-build generates into `dist/styles/eciperay.css` for the Eciperay
-(Warm Harvest) brand, and `./styles/emindray.css`, the same
-configuration CSS generated from the Emindray (Quiet Dawn) brand
-theme into `dist/styles/emindray.css` — so each brand's apps can
-serve their own brand's configuration CSS as a cacheable stylesheet
-instead of inlining it in every server-rendered page. No generic
-`./styles.css` export ships. They are build artifacts, not a module
-surface: no JavaScript or types are exported through them, and the
-no-subpath-exports rule otherwise stands.
-
-The modules under `src/widgets/`, `src/views/`, `src/icons/`, and `src/tokens/`
-(and the rest of `src/themes/` and `src/tamagui.config.ts`) are the
-internal building blocks the pages are composed from; they are not
-part of the published package surface.
+Stephen's 2026-12-18 naming directives): two styles subpath
+exports — `@spudly/ui/styles/eciperay.css`, the Tamagui
+configuration CSS the build generates into
+`dist/styles/eciperay.css` for the Eciperay (Warm Harvest) brand,
+and `@spudly/ui/styles/emindray.css`, the same configuration CSS
+generated from the Emindray (Quiet Dawn) brand theme into
+`dist/styles/emindray.css` — so each brand's apps can serve their
+own brand's configuration CSS as a cacheable stylesheet instead
+of inlining it in every server-rendered page. No generic
+`./styles.css` export ships. They are build artifacts, not a
+module surface: no JavaScript or types are exported through
+them.
 
 ## What's inside
 
@@ -43,8 +43,8 @@ part of the published package surface.
   [Tamagui](https://tamagui.dev) `styled()`. Today: `Button`
   (`variant`: primary | secondary | ghost; `size`: sm | md | lg; `disabled`).
 - `src/views/` — page fragments shared between pages, forms
-  included (#438): composed from the widget components and, like
-  the widgets, internal — not exported from the package root.
+  included (#438): composed from the widget components; published
+  as the `@spudly/ui/views` subpath (#1258).
 - `src/tamagui.config.ts` — `createTamagui` wiring the tokens in for
   consumers that want `$token` shorthands and `TamaguiProvider`.
 
@@ -68,7 +68,7 @@ Local auth is a one-time `npm login --registry=https://npm.pkg.github.com`
 built-in `GITHUB_TOKEN` — see `.github/workflows/`.
 
 ```tsx
-import { RecipesPage } from "@spudly/ui";
+import { RecipesPage } from "@spudly/ui/pages";
 
 // Pages are controlled components: the app keeps all state and
 // business logic and drives the page entirely through props.
@@ -87,13 +87,14 @@ import { RecipesPage } from "@spudly/ui";
 ## How theming works
 
 Components never hardcode app branding. They read the raw `tokens` (or a
-theme's `semantic` roles). Since #411 the brand themes are exported
-from the package again, so a consuming app picks its theme from
-`@spudly/ui` and creates its own Tamagui config with it —
-`createTamaguiConfig(eciperayTheme)` (or `memorizeTheme` /
-`baseTheme`) — in app-owned code, exactly once (Tamagui keeps one
-global config; see `src/tamagui.config.ts`). Tokens themselves stay
-internal. To theme a new app inside this repo, copy
+theme's `semantic` roles). The brand themes ship in
+`@spudly/ui/themes`, so a consuming app picks its theme there and
+creates its own Tamagui config with `createTamaguiConfig` from
+`@spudly/ui/tamagui.config` — `createTamaguiConfig(eciperayTheme)`
+(or `memorizeTheme` / `baseTheme`) — in app-owned code, exactly
+once (Tamagui keeps one global config; see
+`src/tamagui.config.ts`). Tokens ship in `@spudly/ui/tokens`. To
+theme a new app inside this repo, copy
 `src/themes/memorize.ts`, override the semantic colors and font family,
 and export it. The base ramp stays shared so components keep working
 everywhere.

@@ -26,7 +26,6 @@ import { assertNoStylingProps, readCode, typeBlock } from "../../../test/sourceR
 
 const view = readCode("src/views/eciperay/RecipeImageCropView.tsx");
 const stories = readCode("src/views/eciperay/RecipeImageCropView.stories.tsx");
-const root = readCode("src/index.ts");
 const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
 const viewsBarrel = readCode("src/views/index.ts");
 const voice = readCode("src/voice/Voice.tsx");
@@ -142,14 +141,13 @@ void test("labels and accessible names come from the voice object (#1056)", () =
   );
 });
 
-void test("the view is internal: views barrel and page only, never the package root (#1056)", () => {
+void test("the view ships via the views barrel and the page only (#1056, #1258)", () => {
   assert.match(viewsBarrel, /RecipeImageCropView/, "the views barrel exports the view");
   assert.match(
     viewsBarrel,
     /type RecipeImageCropViewProps/,
     "the views barrel exports its prop type",
   );
-  assert.ok(!root.includes("RecipeImageCropView"), "no root export for the crop view");
   assert.ok(page.includes("RecipeImageCropView"), "RecipeFormPage renders the view itself");
   assert.ok(page.includes("imageCrop?:"), "the view crosses as the page's imageCrop data prop");
 });

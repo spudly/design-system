@@ -1,15 +1,11 @@
 /* eslint-disable max-lines -- barrel re-export index; its length is the package surface itself, not logic (#902 T4) */
 /**
  * Page components (#49): full-page, props-controlled views for the
- * apps' screens. The package root re-exports this barrel and,
- * since #411 amended #298, a minimal set of additions beside it
- * (the brand themes and their types, and `createTamaguiConfig`);
- * there are no subpath exports, and no
- * other widgets, icons, tokens, tag colors, or config factories
- * are exported from the package. Page components may import
- * react-native (e.g. FlatList); the old rule that the root entry
- * must stay importable in plain Node is superseded by the
- * pages-only contract.
+ * apps' screens. Published as the `@spudly/ui/pages` subpath
+ * (#1258 removed the package root entry; each layer ships as its
+ * own subpath so hosts split code per entry). Page components may
+ * import react-native (e.g. FlatList); no entry of this package
+ * promises importability in plain Node.
  */
 export {
   RecipesPage,
