@@ -15,8 +15,8 @@
  * 2. Every JS subpath carries `types` + `default` conditions
  *    pointing at the existing dist emit for that layer; the
  *    styles entries stay bare artifact strings (no JS/types).
- * 3. `sideEffects` is declared `["**/*.css"]`: no JS module in
- *    the package performs work on import (no CSS imports in JS —
+ * 3. `sideEffects` is declared as a CSS-only glob array: no JS
+ *    module in the package performs work on import (no CSS imports in JS —
  *    the styles ship as the separate ./styles/* entries — and no
  *    top-level registrations; the Tamagui config is installed
  *    only when a host calls `createTamaguiConfig`), so bundlers
