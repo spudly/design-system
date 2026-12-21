@@ -14,8 +14,10 @@ import a layer directly and bundlers split code per entry:
 factory each app uses to build its app-level Tamagui config from
 the brand themes in `@spudly/ui/themes`). Apps consume pages —
 `import { RecipesPage } from "@spudly/ui/pages"`. The package
-declares `sideEffects: false`: no JS module performs work on
-import, so unused modules drop out of any entry's graph.
+declares `sideEffects: ["**/*.css"]`: no JS module performs
+work on import, so unused JS modules drop out of any entry's
+graph, while the exported per-brand CSS files are treated as
+side-effectful so a bare stylesheet import is never discarded.
 
 Per-brand exports (#1254, 2026-12-18; renamed per-brand in #1260,
 Stephen's 2026-12-18 naming directives): two styles subpath
