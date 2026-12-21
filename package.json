@@ -130,7 +130,9 @@
     "typecheck": "node_modules/typescript7/bin/tsc --noEmit --incremental --tsBuildInfoFile .tsbuildinfo -p tsconfig.json",
     "test": "npm run build && tsx tools/runTests.ts"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "version": "19.3.0",
   "dependencies": {

@@ -15,12 +15,14 @@
  * 2. Every JS subpath carries `types` + `default` conditions
  *    pointing at the existing dist emit for that layer; the
  *    styles entries stay bare artifact strings (no JS/types).
- * 3. `sideEffects` is declared `false`: no JS module in the
- *    package performs work on import (no CSS imports in JS — the
- *    styles ship as the separate ./styles/* entries — and no
+ * 3. `sideEffects` is declared `["**/*.css"]`: no JS module in
+ *    the package performs work on import (no CSS imports in JS —
+ *    the styles ship as the separate ./styles/* entries — and no
  *    top-level registrations; the Tamagui config is installed
  *    only when a host calls `createTamaguiConfig`), so bundlers
- *    may drop unused modules from any entry.
+ *    may drop unused JS modules from any entry, while the
+ *    exported per-brand CSS files are treated as side-effectful
+ *    so a bare stylesheet import is never discarded.
  * 4. The built root entry is gone: dist/index.js and
  *    dist/index.d.ts are not emitted (src/index.ts is deleted).
  * 5. Every name the removed root used to carry (the pages and
@@ -139,12 +141,12 @@ void test("package.json exports exactly the #1258 subpaths — no root entry, no
   }
 });
 
-void test("sideEffects is declared false — no JS module performs work on import (#1258)", () => {
+void test("sideEffects is declared [\"**/*.css\"] — JS is side-effect-free, CSS imports are kept (#1258)", () => {
   const pkg = readPackageJson();
-  assert.equal(
+  assert.deepEqual(
     pkg.sideEffects,
-    false,
-    "styles ship as the separate ./styles/* entries and no module registers anything at import time, so the JS is honestly side-effect-free",
+    ["**/*.css"],
+    "styles ship as the separate ./styles/* entries and no JS module registers anything at import time, so JS modules are side-effect-free, but the exported CSS must be treated as side-effectful so bundlers do not discard a bare stylesheet import",
   );
 });
 
