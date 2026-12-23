@@ -134,7 +134,7 @@
     "**/*.css"
   ],
   "type": "module",
-  "version": "19.3.0",
+  "version": "20.0.0",
   "dependencies": {
     "@react-native-picker/picker": "^2.13.4",
     "@tamagui/animations-css": "^3.3.3",
