@@ -59,10 +59,16 @@ export type SwipeShellViewProps = {
  * geometry, fixed by the surface it is.
  */
 export function SwipeShellView({
-  onResponderGrant,
-  onResponderRelease,
+  onResponderGrant: hostOnResponderGrant,
+  onResponderRelease: hostOnResponderRelease,
   children,
 }: SwipeShellViewProps) {
+  // Tamagui's view props still type responder handlers against the
+  // pre-0.89 event shape, while react-native 0.89 generates its own
+  // event types; the runtime event is identical, so these casts
+  // bridge the two typings until Tamagui regenerates against 0.89.
+  const onResponderGrant = hostOnResponderGrant as ColProps["onResponderGrant"];
+  const onResponderRelease = hostOnResponderRelease as ColProps["onResponderRelease"];
   const claimsResponder = onResponderGrant !== undefined || onResponderRelease !== undefined;
   return (
     <Col
@@ -74,12 +80,8 @@ export function SwipeShellView({
             onStartShouldSetResponder: () => true,
           }
         : null)}
-      // Tamagui's view props still type responder handlers against the
-      // pre-0.89 event shape, while react-native 0.89 generates its own
-      // event types; the runtime event is identical, so these casts
-      // bridge the two typings until Tamagui regenerates against 0.89.
-      onResponderGrant={onResponderGrant as ColProps["onResponderGrant"]}
-      onResponderRelease={onResponderRelease as ColProps["onResponderRelease"]}
+      onResponderGrant={onResponderGrant}
+      onResponderRelease={onResponderRelease}
     >
       {children}
     </Col>

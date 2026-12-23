@@ -1,7 +1,8 @@
 /* eslint-disable max-lines -- single cohesive view component (frame geometry, responder forwarding, and render in one definition); splitting it would scatter one component across files (#902 T4) */
+import type { ComponentProps } from "react";
 import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
 // eslint-disable-next-line design-system/no-page-styling -- the crop frame is a widget-grade surface with no DS primitive: the styled full-bleed image and the percentage-positioned box/handle render on tamagui's View, whose inset props are real insets (the DS Col's are alignment props); all other composition uses DS widgets
-import { Image, styled, View, type GetProps } from "tamagui";
+import { Image, styled, View } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
@@ -52,12 +53,12 @@ const StyledCropImage = styled(Image, {
  * The pan-handler bag as Tamagui's View types it: Tamagui's view
  * props still type responder handlers against the pre-0.89 event
  * shape, while react-native 0.89 generates its own event types.
- * The runtime handlers are identical, so the casts at the spread
- * sites bridge the two typings until Tamagui regenerates against
- * 0.89.
+ * The runtime handlers are identical, so the casts where the
+ * host's handlers are received bridge the two typings until
+ * Tamagui regenerates against 0.89.
  */
 type TamaguiGestureResponderHandlers = Pick<
-  GetProps<typeof View>,
+  ComponentProps<typeof View>,
   keyof GestureResponderHandlers
 >;
 
@@ -160,9 +161,9 @@ export function RecipeImageCropView({
   error,
   isBusy = false,
   title: titleProp,
-  movePanHandlers,
-  resizePanHandlers,
-  onFrameLayout,
+  movePanHandlers: hostMovePanHandlers,
+  resizePanHandlers: hostResizePanHandlers,
+  onFrameLayout: hostOnFrameLayout,
   onNudge,
   onGrow,
   onShrink,
@@ -175,6 +176,13 @@ export function RecipeImageCropView({
   const aspectRatio = imageWidth > 0 && imageHeight > 0 ? imageWidth / imageHeight : 4 / 3;
   const percentX = imageWidth > 0 ? 100 / imageWidth : 0;
   const percentY = imageHeight > 0 ? 100 / imageHeight : 0;
+  // The host's handlers are react-native 0.89-typed; Tamagui's view
+  // props still expect the pre-0.89 event shape (see
+  // TamaguiGestureResponderHandlers above), so each handler crosses
+  // through a cast here — the runtime handlers are unchanged.
+  const movePanHandlers = hostMovePanHandlers as TamaguiGestureResponderHandlers | undefined;
+  const resizePanHandlers = hostResizePanHandlers as TamaguiGestureResponderHandlers | undefined;
+  const onFrameLayout = hostOnFrameLayout as ColProps["onLayout"];
   return (
     <Dialog
       open
@@ -202,10 +210,7 @@ export function RecipeImageCropView({
           width="100%"
           aspectRatio={aspectRatio}
           backgroundColor={tokens.colors.gray.gray2}
-          // Tamagui's view props still type onLayout against the pre-0.89
-          // event shape (see TamaguiGestureResponderHandlers above), so
-          // the host's 0.89-typed handler needs this cast to cross.
-          {...(onFrameLayout ? { onLayout: onFrameLayout as ColProps["onLayout"] } : {})}
+          {...(onFrameLayout ? { onLayout: onFrameLayout } : {})}
         >
           <StyledCropImage
             src={imageUri}
@@ -224,10 +229,7 @@ export function RecipeImageCropView({
             borderWidth={2}
             borderColor={tokens.colors.primary.primary7}
             {...platformAccessibilityProps({ accessibilityLabel: copy.cropAreaLabel })}
-            // Cast per TamaguiGestureResponderHandlers above: the host's
-            // handlers are react-native 0.89-typed, Tamagui's View props
-            // still expect the pre-0.89 event shape.
-            {...((movePanHandlers as TamaguiGestureResponderHandlers | undefined) ?? {})}
+            {...(movePanHandlers ?? {})}
           >
             <View
               position="absolute"
@@ -238,8 +240,7 @@ export function RecipeImageCropView({
               borderRadius={6}
               backgroundColor={tokens.colors.primary.primary7}
               {...platformAccessibilityProps({ accessibilityLabel: copy.resizeHandleLabel })}
-              // Same cast as the move handlers above, for the same reason.
-              {...((resizePanHandlers as TamaguiGestureResponderHandlers | undefined) ?? {})}
+              {...(resizePanHandlers ?? {})}
             />
           </View>
         </Col>
