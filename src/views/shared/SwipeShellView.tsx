@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 
 import { Col } from "../../widgets/layout/Col.js";
+import type { ColProps } from "../../widgets/layout/Col.js";
 
 export type SwipeShellViewProps = {
   // The handlers carry `| undefined` (the RecipesPage
@@ -73,8 +74,12 @@ export function SwipeShellView({
             onStartShouldSetResponder: () => true,
           }
         : null)}
-      onResponderGrant={onResponderGrant}
-      onResponderRelease={onResponderRelease}
+      // Tamagui's view props still type responder handlers against the
+      // pre-0.89 event shape, while react-native 0.89 generates its own
+      // event types; the runtime event is identical, so these casts
+      // bridge the two typings until Tamagui regenerates against 0.89.
+      onResponderGrant={onResponderGrant as ColProps["onResponderGrant"]}
+      onResponderRelease={onResponderRelease as ColProps["onResponderRelease"]}
     >
       {children}
     </Col>

@@ -2,6 +2,7 @@
 import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
 // eslint-disable-next-line design-system/no-page-styling -- the crop frame is a widget-grade surface with no DS primitive: the styled full-bleed image and the percentage-positioned box/handle render on tamagui's View, whose inset props are real insets (the DS Col's are alignment props); all other composition uses DS widgets
 import { Image, styled, View } from "tamagui";
+import type { GetProps } from "tamagui";
 
 import { tokens } from "../../tokens/index.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
@@ -9,6 +10,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { Col } from "../../widgets/layout/Col.js";
+import type { ColProps } from "../../widgets/layout/Col.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
 import { useVoice } from "../../voice/index.js";
 
@@ -46,6 +48,19 @@ const StyledCropImage = styled(Image, {
   height: "100%",
   objectFit: "cover",
 });
+
+/**
+ * The pan-handler bag as Tamagui's View types it: Tamagui's view
+ * props still type responder handlers against the pre-0.89 event
+ * shape, while react-native 0.89 generates its own event types.
+ * The runtime handlers are identical, so the casts at the spread
+ * sites bridge the two typings until Tamagui regenerates against
+ * 0.89.
+ */
+type TamaguiGestureResponderHandlers = Pick<
+  GetProps<typeof View>,
+  keyof GestureResponderHandlers
+>;
 
 export type RecipeImageCropViewProps = {
   /** The image being cropped: the pending selection's URI. */
@@ -188,7 +203,10 @@ export function RecipeImageCropView({
           width="100%"
           aspectRatio={aspectRatio}
           backgroundColor={tokens.colors.gray.gray2}
-          {...(onFrameLayout ? { onLayout: onFrameLayout } : {})}
+          // Tamagui's view props still type onLayout against the pre-0.89
+          // event shape (see TamaguiGestureResponderHandlers above), so
+          // the host's 0.89-typed handler needs this cast to cross.
+          {...(onFrameLayout ? { onLayout: onFrameLayout as ColProps["onLayout"] } : {})}
         >
           <StyledCropImage
             src={imageUri}
@@ -207,7 +225,10 @@ export function RecipeImageCropView({
             borderWidth={2}
             borderColor={tokens.colors.primary.primary7}
             {...platformAccessibilityProps({ accessibilityLabel: copy.cropAreaLabel })}
-            {...(movePanHandlers ?? {})}
+            // Cast per TamaguiGestureResponderHandlers above: the host's
+            // handlers are react-native 0.89-typed, Tamagui's View props
+            // still expect the pre-0.89 event shape.
+            {...((movePanHandlers as TamaguiGestureResponderHandlers | undefined) ?? {})}
           >
             <View
               position="absolute"
@@ -218,7 +239,8 @@ export function RecipeImageCropView({
               borderRadius={6}
               backgroundColor={tokens.colors.primary.primary7}
               {...platformAccessibilityProps({ accessibilityLabel: copy.resizeHandleLabel })}
-              {...(resizePanHandlers ?? {})}
+              // Same cast as the move handlers above, for the same reason.
+              {...((resizePanHandlers as TamaguiGestureResponderHandlers | undefined) ?? {})}
             />
           </View>
         </Col>
