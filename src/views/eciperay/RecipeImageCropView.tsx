@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- single cohesive view component (frame geometry, responder forwarding, and render in one definition); splitting it would scatter one component across files (#902 T4) */
+import type { ComponentProps } from "react";
 import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
 // eslint-disable-next-line design-system/no-page-styling -- the crop frame is a widget-grade surface with no DS primitive: the styled full-bleed image and the percentage-positioned box/handle render on tamagui's View, whose inset props are real insets (the DS Col's are alignment props); all other composition uses DS widgets
 import { Image, styled, View } from "tamagui";
@@ -9,6 +10,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { Col } from "../../widgets/layout/Col.js";
+import type { ColProps } from "../../widgets/layout/Col.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
 import { useVoice } from "../../voice/index.js";
 
@@ -46,6 +48,19 @@ const StyledCropImage = styled(Image, {
   height: "100%",
   objectFit: "cover",
 });
+
+/**
+ * The pan-handler bag as Tamagui's View types it: Tamagui's view
+ * props still type responder handlers against the pre-0.89 event
+ * shape, while react-native 0.89 generates its own event types.
+ * The runtime handlers are identical, so the casts where the
+ * host's handlers are received bridge the two typings until
+ * Tamagui regenerates against 0.89.
+ */
+type TamaguiGestureResponderHandlers = Pick<
+  ComponentProps<typeof View>,
+  keyof GestureResponderHandlers
+>;
 
 export type RecipeImageCropViewProps = {
   /** The image being cropped: the pending selection's URI. */
@@ -146,9 +161,9 @@ export function RecipeImageCropView({
   error,
   isBusy = false,
   title: titleProp,
-  movePanHandlers,
-  resizePanHandlers,
-  onFrameLayout,
+  movePanHandlers: hostMovePanHandlers,
+  resizePanHandlers: hostResizePanHandlers,
+  onFrameLayout: hostOnFrameLayout,
   onNudge,
   onGrow,
   onShrink,
@@ -161,6 +176,13 @@ export function RecipeImageCropView({
   const aspectRatio = imageWidth > 0 && imageHeight > 0 ? imageWidth / imageHeight : 4 / 3;
   const percentX = imageWidth > 0 ? 100 / imageWidth : 0;
   const percentY = imageHeight > 0 ? 100 / imageHeight : 0;
+  // The host's handlers are react-native 0.89-typed; Tamagui's view
+  // props still expect the pre-0.89 event shape (see
+  // TamaguiGestureResponderHandlers above), so each handler crosses
+  // through a cast here — the runtime handlers are unchanged.
+  const movePanHandlers = hostMovePanHandlers as TamaguiGestureResponderHandlers | undefined;
+  const resizePanHandlers = hostResizePanHandlers as TamaguiGestureResponderHandlers | undefined;
+  const onFrameLayout = hostOnFrameLayout as ColProps["onLayout"];
   return (
     <Dialog
       open
