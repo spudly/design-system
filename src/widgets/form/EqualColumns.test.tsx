@@ -22,8 +22,8 @@ void test("EqualColumns is exported from the built internal dist surface", () =>
   assert.equal(typeof dist.EqualColumns, "function", "EqualColumns must be a runtime export");
 });
 
-void test("EqualColumnsProps is a type-only export from its built internal barrel", () => {
-  const { readDistTypes, homeOf } = formComponents;
-  const barrel = readDistTypes(`dist/${homeOf("EqualColumns")}/index.d.ts`);
-  assert.match(barrel, new RegExp(String.raw`export \{[^}]*type EqualColumnsProps[^}]*\}`));
+void test("EqualColumnsProps is a type-only export from its built per-component module", () => {
+  const { readDistTypes, distTypesPathOf } = formComponents;
+  const types = readDistTypes(distTypesPathOf("EqualColumns"));
+  assert.match(types, /export type EqualColumnsProps/);
 });

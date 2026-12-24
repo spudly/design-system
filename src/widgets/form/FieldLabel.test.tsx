@@ -24,8 +24,8 @@ void test("FieldLabel is exported from the built internal dist surface", () => {
   assert.equal(typeof dist.FieldLabel, "function", "FieldLabel must be a runtime export");
 });
 
-void test("FieldLabelProps is a type-only export from its built internal barrel", () => {
-  const { readDistTypes, homeOf } = formComponents;
-  const barrel = readDistTypes(`dist/${homeOf("FieldLabel")}/index.d.ts`);
-  assert.match(barrel, new RegExp(String.raw`export \{[^}]*type FieldLabelProps[^}]*\}`));
+void test("FieldLabelProps is a type-only export from its built per-component module", () => {
+  const { readDistTypes, distTypesPathOf } = formComponents;
+  const types = readDistTypes(distTypesPathOf("FieldLabel"));
+  assert.match(types, /export type FieldLabelProps/);
 });

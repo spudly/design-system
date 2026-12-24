@@ -17,7 +17,7 @@
  *    feeds the width through `masonryColumnCount` — no hard-coded
  *    column count anywhere — and spaces columns/items with `gap`,
  *    never margins (the DS spacing rule).
- * 4. The widget and both helpers are exported from the internal components barrel,
+ * 4. The widget and both helpers are exported from its built per-component module,
  *    and its props are a type alias (Stephen's #214 rule).
  *
  * Runtime assertions run against the built output: `npm run build`
@@ -49,7 +49,7 @@ type MasonryModule = {
 };
 
 const { masonryColumnCount, distributeMasonryItems, MasonryGrid } = (await import(
-  join(here, "../../..", "dist", "widgets", "index.js")
+  join(here, "../../..", "dist", "widgets", "layout", "MasonryGrid.js")
 )) as MasonryModule;
 
 const code = codeOf("src/widgets/layout/MasonryGrid.tsx");
@@ -105,7 +105,7 @@ void test("distributeMasonryItems never returns an empty column", () => {
   assert.deepEqual(distributeMasonryItems(["a", "b", "c"], 0), [["a", "b", "c"]]);
 });
 
-void test("MasonryGrid and its helpers are exported from the internal components barrel", () => {
+void test("MasonryGrid and its helpers are exported from its built per-component module", () => {
   assert.equal(typeof MasonryGrid, "function");
   assert.equal(typeof masonryColumnCount, "function");
   assert.equal(typeof distributeMasonryItems, "function");

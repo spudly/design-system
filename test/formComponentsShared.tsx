@@ -56,11 +56,26 @@ export const dist = await loadInternalDist();
 // The Props type check reads the built dist type surface (a
 // built artifact, not JS/TS source).
 export const readDistTypes = (rel: string) => readFileSync(join(here, "..", rel), "utf8");
-// RevertAction is a view since #470; ChangedListBanner was a
-// view from #470 until #698 tranche 4 moved it to src/widgets
-// (it owns its styling); the rest of the set is in src/widgets.
-const VIEWS = new Set(["RevertAction"]);
-export const homeOf = (name: string) => (VIEWS.has(name) ? "views" : "widgets");
+// Per-component built type modules (#1270): the widgets layer
+// barrel (dist/widgets/index.d.ts) is gone, so each component's
+// Props type is read from its own built module. RevertAction is
+// a view since #470, so its module lives under dist/views;
+// ChangedListBanner was a view from #470 until #698 tranche 4
+// moved it to src/widgets (it owns its styling).
+const DIST_TYPES_PATHS: Record<string, string> = {
+  EqualColumns: "dist/widgets/form/EqualColumns.d.ts",
+  FieldLabel: "dist/widgets/form/FieldLabel.d.ts",
+  LabeledField: "dist/widgets/form/LabeledField.d.ts",
+  LabeledGroup: "dist/widgets/form/LabeledGroup.d.ts",
+  FormHeading: "dist/widgets/content/FormHeading.d.ts",
+  ChangedListBanner: "dist/widgets/feedback/ChangedListBanner.d.ts",
+  RevertAction: "dist/views/eciperay/RevertAction.d.ts",
+};
+export const distTypesPathOf = (name: string): string => {
+  const path = DIST_TYPES_PATHS[name];
+  if (!path) throw new Error(`no built per-component type module recorded for ${name}`);
+  return path;
+};
 // Runtime imports are lazy (inside the SSR tests) so the
 // export tests above still run and report when the build
 // output is missing or broken, instead of the whole file

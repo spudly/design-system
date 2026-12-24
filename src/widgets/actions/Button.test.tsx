@@ -308,7 +308,7 @@ void test("TextAction is deleted: no export on the built module or its type surf
   );
   // The built declaration surface (a dist artifact, not source).
   const types = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "index.d.ts"),
+    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "actions", "Button.d.ts"),
     "utf8",
   );
   // Word-boundary pins: TextActionCardRow is a surviving,
