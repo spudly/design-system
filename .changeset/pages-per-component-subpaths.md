@@ -1,5 +1,0 @@
----
-"@spudly/ui": major
----
-
-Remove the `@spudly/ui/pages` layer subpath (breaking change, #1270 tranche 3 of the layer-barrel removal). Every page module the pages barrel carried now ships as its own per-component subpath mirroring the on-disk `src/pages` layout — for example `import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage"`, `import { SignInPage } from "@spudly/ui/pages/eciperay/SignInPage"`, and `import { AdminSectionNav } from "@spudly/ui/pages/shared/AdminSectionNav"` — and `src/pages/index.ts` is deleted, so importing `@spudly/ui/pages` no longer resolves. The barrel's one cross-layer re-export, the BigFooter shell and its data types, now ships as the per-component subpath for its own module: `import { BigFooterShell } from "@spudly/ui/widgets/content/BigFooter"`. Hosts must change each pages import to the per-component subpath for the module that defines the name they use; the exported names, props, and rendering of every page are unchanged. The other layer subpaths (icons, contexts, themes, tokens, voice) are unchanged in this tranche; widgets were removed in tranche 1 and views in tranche 2.
