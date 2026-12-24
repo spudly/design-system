@@ -854,9 +854,157 @@
       "types": "./dist/views/eciperay/TransferRecipesView.d.ts",
       "default": "./dist/views/eciperay/TransferRecipesView.js"
     },
-    "./icons": {
-      "types": "./dist/icons/index.d.ts",
-      "default": "./dist/icons/index.js"
+    "./icons/Icon": {
+      "types": "./dist/icons/Icon.d.ts",
+      "default": "./dist/icons/Icon.js"
+    },
+    "./icons/iconRegistry": {
+      "types": "./dist/icons/iconRegistry.d.ts",
+      "default": "./dist/icons/iconRegistry.js"
+    },
+    "./icons/AddIcon": {
+      "types": "./dist/icons/AddIcon.d.ts",
+      "default": "./dist/icons/AddIcon.js"
+    },
+    "./icons/AdminIcon": {
+      "types": "./dist/icons/AdminIcon.d.ts",
+      "default": "./dist/icons/AdminIcon.js"
+    },
+    "./icons/BackIcon": {
+      "types": "./dist/icons/BackIcon.d.ts",
+      "default": "./dist/icons/BackIcon.js"
+    },
+    "./icons/CollapsedIcon": {
+      "types": "./dist/icons/CollapsedIcon.d.ts",
+      "default": "./dist/icons/CollapsedIcon.js"
+    },
+    "./icons/CollapsibleIcon": {
+      "types": "./dist/icons/CollapsibleIcon.d.ts",
+      "default": "./dist/icons/CollapsibleIcon.js"
+    },
+    "./icons/ExpandedIcon": {
+      "types": "./dist/icons/ExpandedIcon.d.ts",
+      "default": "./dist/icons/ExpandedIcon.js"
+    },
+    "./icons/EyeIcon": {
+      "types": "./dist/icons/EyeIcon.d.ts",
+      "default": "./dist/icons/EyeIcon.js"
+    },
+    "./icons/EyeOffIcon": {
+      "types": "./dist/icons/EyeOffIcon.d.ts",
+      "default": "./dist/icons/EyeOffIcon.js"
+    },
+    "./icons/ErrorIcon": {
+      "types": "./dist/icons/ErrorIcon.d.ts",
+      "default": "./dist/icons/ErrorIcon.js"
+    },
+    "./icons/FeedbackIcon": {
+      "types": "./dist/icons/FeedbackIcon.d.ts",
+      "default": "./dist/icons/FeedbackIcon.js"
+    },
+    "./icons/CloseIcon": {
+      "types": "./dist/icons/CloseIcon.d.ts",
+      "default": "./dist/icons/CloseIcon.js"
+    },
+    "./icons/HelpIcon": {
+      "types": "./dist/icons/HelpIcon.d.ts",
+      "default": "./dist/icons/HelpIcon.js"
+    },
+    "./icons/HomeIcon": {
+      "types": "./dist/icons/HomeIcon.d.ts",
+      "default": "./dist/icons/HomeIcon.js"
+    },
+    "./icons/InfoIcon": {
+      "types": "./dist/icons/InfoIcon.d.ts",
+      "default": "./dist/icons/InfoIcon.js"
+    },
+    "./icons/ListIcon": {
+      "types": "./dist/icons/ListIcon.d.ts",
+      "default": "./dist/icons/ListIcon.js"
+    },
+    "./icons/MealsIcon": {
+      "types": "./dist/icons/MealsIcon.d.ts",
+      "default": "./dist/icons/MealsIcon.js"
+    },
+    "./icons/PrintIcon": {
+      "types": "./dist/icons/PrintIcon.d.ts",
+      "default": "./dist/icons/PrintIcon.js"
+    },
+    "./icons/ProfileIcon": {
+      "types": "./dist/icons/ProfileIcon.d.ts",
+      "default": "./dist/icons/ProfileIcon.js"
+    },
+    "./icons/RecipesIcon": {
+      "types": "./dist/icons/RecipesIcon.d.ts",
+      "default": "./dist/icons/RecipesIcon.js"
+    },
+    "./icons/ReviewIcon": {
+      "types": "./dist/icons/ReviewIcon.d.ts",
+      "default": "./dist/icons/ReviewIcon.js"
+    },
+    "./icons/SettingsIcon": {
+      "types": "./dist/icons/SettingsIcon.d.ts",
+      "default": "./dist/icons/SettingsIcon.js"
+    },
+    "./icons/VersesIcon": {
+      "types": "./dist/icons/VersesIcon.d.ts",
+      "default": "./dist/icons/VersesIcon.js"
+    },
+    "./icons/ShareIcon": {
+      "types": "./dist/icons/ShareIcon.d.ts",
+      "default": "./dist/icons/ShareIcon.js"
+    },
+    "./icons/SharedIcon": {
+      "types": "./dist/icons/SharedIcon.d.ts",
+      "default": "./dist/icons/SharedIcon.js"
+    },
+    "./icons/SuccessIcon": {
+      "types": "./dist/icons/SuccessIcon.d.ts",
+      "default": "./dist/icons/SuccessIcon.js"
+    },
+    "./icons/TagsIcon": {
+      "types": "./dist/icons/TagsIcon.d.ts",
+      "default": "./dist/icons/TagsIcon.js"
+    },
+    "./icons/WarningIcon": {
+      "types": "./dist/icons/WarningIcon.d.ts",
+      "default": "./dist/icons/WarningIcon.js"
+    },
+    "./icons/SocialFacebookIcon": {
+      "types": "./dist/icons/SocialFacebookIcon.d.ts",
+      "default": "./dist/icons/SocialFacebookIcon.js"
+    },
+    "./icons/SocialInstagramIcon": {
+      "types": "./dist/icons/SocialInstagramIcon.d.ts",
+      "default": "./dist/icons/SocialInstagramIcon.js"
+    },
+    "./icons/SocialTwitterIcon": {
+      "types": "./dist/icons/SocialTwitterIcon.d.ts",
+      "default": "./dist/icons/SocialTwitterIcon.js"
+    },
+    "./icons/SocialYoutubeIcon": {
+      "types": "./dist/icons/SocialYoutubeIcon.d.ts",
+      "default": "./dist/icons/SocialYoutubeIcon.js"
+    },
+    "./icons/SocialGithubIcon": {
+      "types": "./dist/icons/SocialGithubIcon.d.ts",
+      "default": "./dist/icons/SocialGithubIcon.js"
+    },
+    "./icons/SocialLinkedinIcon": {
+      "types": "./dist/icons/SocialLinkedinIcon.d.ts",
+      "default": "./dist/icons/SocialLinkedinIcon.js"
+    },
+    "./icons/BrandMark": {
+      "types": "./dist/icons/BrandMark.d.ts",
+      "default": "./dist/icons/BrandMark.js"
+    },
+    "./icons/AppStoreBadge": {
+      "types": "./dist/icons/AppStoreBadge.d.ts",
+      "default": "./dist/icons/AppStoreBadge.js"
+    },
+    "./icons/GooglePlayBadge": {
+      "types": "./dist/icons/GooglePlayBadge.d.ts",
+      "default": "./dist/icons/GooglePlayBadge.js"
     },
     "./contexts": {
       "types": "./dist/contexts/index.d.ts",

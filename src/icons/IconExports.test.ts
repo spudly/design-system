@@ -1,20 +1,28 @@
-/** The ./icons subpath + full exports-map pin, split from Icon.test.ts (#1103) — the per-component subpath lists (#1270) outgrew that file's line cap. */
+/** The per-icon subpaths + full exports-map pin, split from Icon.test.ts (#1103) — the per-component subpath lists (#1270) outgrew that file's line cap. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { iconSubpaths } from "../../test/iconSubpaths.js";
 import { readRepoFile } from "../../test/sourceRead.js";
 
-void test("the icons module ships as the ./icons subpath (#246, #1258)", () => {
+void test("the icons modules ship as per-icon subpaths, with no ./icons layer subpath (#246, #1258, #1270)", () => {
   const pkg = JSON.parse(readRepoFile("package.json")) as {
     exports: Record<string, unknown>;
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
   };
-  assert.deepEqual(
+  assert.equal(
     pkg.exports["./icons"],
-    { types: "./dist/icons/index.d.ts", default: "./dist/icons/index.js" },
-    "package.json must export ./icons onto the icons barrel (#1258)",
+    undefined,
+    "package.json must not export a ./icons layer subpath — the icons barrel is removed (#1270)",
   );
+  for (const [subpath, distModule] of iconSubpaths) {
+    assert.deepEqual(
+      pkg.exports[subpath],
+      { types: `./dist/${distModule}.d.ts`, default: `./dist/${distModule}.js` },
+      `package.json must export ${subpath} onto its own module (#1270)`,
+    );
+  }
   assert.deepEqual(
     Object.keys(pkg.exports),
     [
@@ -222,7 +230,44 @@ void test("the icons module ships as the ./icons subpath (#246, #1258)", () => {
       "./views/eciperay/SubscriptionView",
       "./views/shared/TabBarView",
       "./views/eciperay/TransferRecipesView",
-      "./icons",
+      "./icons/Icon",
+      "./icons/iconRegistry",
+      "./icons/AddIcon",
+      "./icons/AdminIcon",
+      "./icons/BackIcon",
+      "./icons/CollapsedIcon",
+      "./icons/CollapsibleIcon",
+      "./icons/ExpandedIcon",
+      "./icons/EyeIcon",
+      "./icons/EyeOffIcon",
+      "./icons/ErrorIcon",
+      "./icons/FeedbackIcon",
+      "./icons/CloseIcon",
+      "./icons/HelpIcon",
+      "./icons/HomeIcon",
+      "./icons/InfoIcon",
+      "./icons/ListIcon",
+      "./icons/MealsIcon",
+      "./icons/PrintIcon",
+      "./icons/ProfileIcon",
+      "./icons/RecipesIcon",
+      "./icons/ReviewIcon",
+      "./icons/SettingsIcon",
+      "./icons/VersesIcon",
+      "./icons/ShareIcon",
+      "./icons/SharedIcon",
+      "./icons/SuccessIcon",
+      "./icons/TagsIcon",
+      "./icons/WarningIcon",
+      "./icons/SocialFacebookIcon",
+      "./icons/SocialInstagramIcon",
+      "./icons/SocialTwitterIcon",
+      "./icons/SocialYoutubeIcon",
+      "./icons/SocialGithubIcon",
+      "./icons/SocialLinkedinIcon",
+      "./icons/BrandMark",
+      "./icons/AppStoreBadge",
+      "./icons/GooglePlayBadge",
       "./contexts",
       "./themes",
       "./tokens",
