@@ -201,14 +201,12 @@ void test("every subpath resolves to a built module, and the built root entry is
     !existsSync(join(root, "dist", "icons", "index.d.ts")),
     "dist/icons/index.d.ts must not be emitted — the icons barrel is removed (#1270)",
   );
-  assert.ok(
-    !existsSync(join(root, "dist", "contexts", "index.js")),
-    "dist/contexts/index.js must not be emitted — the contexts barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "contexts", "index.d.ts")),
-    "dist/contexts/index.d.ts must not be emitted — the contexts barrel is removed (#1270)",
-  );
+  for (const ext of ["js", "d.ts"]) {
+    assert.ok(
+      !existsSync(join(root, "dist", "contexts", `index.${ext}`)),
+      `dist/contexts/index.${ext} must not be emitted — the contexts barrel is removed (#1270)`,
+    );
+  }
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
     !existsSync(join(root, "dist", "index.d.ts")),
