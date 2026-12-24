@@ -1006,9 +1006,9 @@
       "types": "./dist/icons/GooglePlayBadge.d.ts",
       "default": "./dist/icons/GooglePlayBadge.js"
     },
-    "./contexts": {
-      "types": "./dist/contexts/index.d.ts",
-      "default": "./dist/contexts/index.js"
+    "./contexts/LoadingScope": {
+      "types": "./dist/contexts/LoadingScope.d.ts",
+      "default": "./dist/contexts/LoadingScope.js"
     },
     "./themes": {
       "types": "./dist/themes/index.d.ts",
