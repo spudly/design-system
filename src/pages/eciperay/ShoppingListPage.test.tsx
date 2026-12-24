@@ -44,10 +44,10 @@ async function fixtureLines(): Promise<Line[]> {
   return (runtime.shoppingListFixture as { lines: Line[] }).lines;
 }
 
-void test("ShoppingListPage is exported from the built pages barrel", async () => {
+void test("ShoppingListPage is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.ShoppingListPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/ShoppingListPage.d.ts");
   assert.match(types, /ShoppingListPage/);
   assert.match(types, /type ShoppingListPageProps/);
   assert.match(types, /type ShoppingListPageLine/);

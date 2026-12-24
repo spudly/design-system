@@ -91,12 +91,15 @@ import { contentInfoRoleProps, platformAccessibilityProps } from "../accessibili
  * Verify in Storybook at a 430px (mobile) width: one column,
  * stacked.
  *
- * Placement: BigFooter is an INTERNAL component — it is not
- * exported from the components barrel or the package (#298,
- * pages-only surface). Page components render it from the page's
- * `footer` prop; the footer data types ARE re-exported from the
- * pages barrel, because page props are the public contract hosts
- * supply data through.
+ * Placement: BigFooter is an INTERNAL component — page
+ * components render it from the page's `footer` prop, and no
+ * page subpath carries it as a page (#298, pages-only surface).
+ * The footer data types and the BigFooterShell DO ship on this
+ * module's own per-component subpath
+ * (`@spudly/ui/widgets/content/BigFooter`, #1270 — they were
+ * re-exported from the pages barrel until the pages tranche),
+ * because page props are the public contract hosts supply data
+ * through.
  */
 
 /** A footer navigation link: caller content, rendered as a real link. */

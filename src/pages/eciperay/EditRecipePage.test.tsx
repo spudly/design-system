@@ -30,10 +30,10 @@ type PageComponent = (props: Record<string, unknown>) => {
   props: Record<string, unknown>;
 };
 
-void test("EditRecipePage is exported from the built pages barrel", async () => {
+void test("EditRecipePage is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.EditRecipePage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/EditRecipePage.d.ts");
   assert.match(types, /EditRecipePage/);
 });
 

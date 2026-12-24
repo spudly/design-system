@@ -50,8 +50,8 @@ import { tokens } from "../../tokens/index.js";
  * react-native's FlatList, and it is page scaffolding, not a
  * page — the package exports page components only (#298), so
  * the shared list sits with its consumers as internal page
- * scaffolding — the PageFrame pattern: not exported from
- * src/pages/index.ts, exercised through the pages that render it
+ * scaffolding — the PageFrame pattern: not exported as a
+ * page subpath, exercised through the pages that render it
  * (VerseSearchPage, MyVersesPage today;
  * RecipesPage and DiscoverPage adopt the catalog slots in their
  * #119 tranches). The style props on the FlatList below are the

@@ -6,16 +6,16 @@ import { readCode } from "../../../test/sourceRead.js";
 void describe("adminPageContract", () => {
   const page = readCode("src/pages/eciperay/AdminPage.tsx");
   const stories = readCode("src/pages/eciperay/AdminPage.stories.tsx");
-  const barrel = readCode("src/pages/index.ts");
+  const barrel = readCode("package.json");
 
   void test("the section contract carries the host's fields (#1111)", () => {
     assert.match(page, /label: string;/);
     assert.match(page, /description: string;/);
     assert.match(page, /href: string;/);
     assert.match(page, /sections: AdminPageSection\[\];/);
-    assert.match(barrel, /AdminPage/);
-    assert.match(barrel, /type AdminPageProps/);
-    assert.match(barrel, /type AdminPageSection/);
+    assert.ok(barrel.includes('"./pages/eciperay/AdminPage"'), "the page ships on its per-component subpath");
+    assert.match(page, /AdminPageProps/);
+    assert.match(page, /AdminPageSection/);
   });
 
   void test("section entries render as link cards, never callbacks (#248, #1111)", () => {

@@ -8,7 +8,7 @@
  * and submission stay app-side).
  *
  * The contracts pinned here:
- * 1. All four pages are exported from the pages barrel index.
+ * 1. All four pages are exported from their per-component page subpaths.
  * 2. RecipeFormPage is a controlled view: field values render
  *    from props and every change/submit intent reports out
  *    through its callback — the tag picker toggles through
@@ -143,12 +143,12 @@ const tipsData = {
 };
 const listData = { ingredients: ingredientData, instructions: instructionData, tips: tipsData };
 
-void test("all four B3a pages are exported from the built pages barrel", async () => {
+void test("all four B3a pages are exported from their built per-component page modules", async () => {
   const runtime = await loadRuntime();
-  const types = readRepoFile("dist/pages/index.d.ts");
   for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
-    assert.equal(typeof runtime[name], "function", `${name} must be exported from the barrel`);
-    assert.match(types, new RegExp(name), `${name} must appear on the built barrel's type surface`);
+    assert.equal(typeof runtime[name], "function", `${name} must be exported from its module`);
+    const types = readRepoFile(`dist/pages/eciperay/${name}.d.ts`);
+    assert.match(types, new RegExp(name), `${name} must appear on its module's type surface`);
   }
 });
 

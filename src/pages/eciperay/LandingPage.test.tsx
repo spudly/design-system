@@ -33,8 +33,8 @@
  * Converted from source scans to runtime checks in #733
  * tranche 6b: the page is called directly, its element tree is
  * inspected, and it is SSR-rendered with sentinel props; the
- * built pages barrel (dist/pages/index.d.ts — a built-artifact
- * read, not a source read) pins the export. The former
+ * built per-component page module (dist/pages/eciperay/LandingPage.d.ts
+ * — a built-artifact read, not a source read) pins the export. The former
  * type-shape pins (CTA/feature type blocks, alias forms), the
  * CTA-row geometry pins (the StackedButtonRow / CardGrid
  * widgets' own contract, pinned by their widget tests), the
@@ -42,7 +42,7 @@
  * shape is enforced by the TypeScript build, and story
  * coverage is pinned by the story-parity tests (Stephen,
  * 2026-11-20). The SSR tests import the page from its own dist
- * module (the pages barrel is not Node-importable — some pages
+ * module (pages are not all Node-importable — some pages
  * import react-native).
  */
 import "../../../test/registerSvgStub.js";
@@ -73,10 +73,10 @@ type TestRuntime = {
 // Collect, in document order, every element in a tree whose
 // type is the given component.
 
-void test("LandingPage is exported from the built pages barrel", async () => {
+void test("LandingPage is exported from its built per-component page module", async () => {
   const { LandingPage } = await loadRuntime();
   assert.equal(typeof LandingPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/LandingPage.d.ts");
   assert.match(types, /LandingPage/);
   assert.match(types, /type LandingPageProps/);
   assert.match(types, /type LandingPageCta/);

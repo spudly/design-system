@@ -7,8 +7,8 @@
  * 1. The view ships in the built per-component view module (internal
  *    surface only) and stays off the built package root —
  *    no new package export of any kind (#298). The page's
- *    browse-mode types DO ship on the pages barrel, since
- *    hosts type the page's props with them.
+ *    browse-mode types DO ship on the RecipesPage page subpath,
+ *    since hosts type the page's props with them.
  * 2. The modes render through the one Tabs widget in the
  *    fixed order (all / categories / az / ingredient), each
  *    tab carrying its host-supplied label verbatim.
@@ -42,7 +42,7 @@ void test("the view ships in the built per-component view module (the ./views su
   assert.equal(typeof dist.RecipeBrowseSwitcherView, "function");
   const viewsTypes = readRepoFile("dist/views/eciperay/RecipeBrowseSwitcherView.d.ts");
   assert.match(viewsTypes, /RecipeBrowseSwitcherView/);
-  const pageTypes = readRepoFile("dist/pages/index.d.ts");
+  const pageTypes = readRepoFile("dist/pages/eciperay/RecipesPage.d.ts");
   assert.match(pageTypes, /RecipeBrowseModeValue/);
   assert.match(pageTypes, /RecipeBrowseModeLabels/);
 });

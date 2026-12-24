@@ -17,7 +17,7 @@ void describe("adminUsersPageContract", () => {
     readCode("src/pages/eciperay/AdminUsersToggle.ts"),
   ].join("\n");
   const stories = readCode("src/pages/eciperay/AdminUsersPage.stories.tsx");
-  const barrel = readCode("src/pages/index.ts");
+  const barrel = readCode("package.json");
 
   void test("the user contract carries the host's fields (#1136)", () => {
     assert.match(page, /id: string;/);
@@ -26,7 +26,7 @@ void describe("adminUsersPageContract", () => {
     assert.match(page, /isAdmin: boolean;/);
     assert.match(page, /isQa: boolean;/);
     assert.match(page, /isCurrentUser\?: boolean;/);
-    assert.match(barrel, /AdminUsersPage/);
+    assert.ok(barrel.includes('"./pages/eciperay/AdminUsersPage"'), "the page ships on its per-component subpath");
   });
 
   void test("the host supplies the admin nav as one data object (#1018)", () => {

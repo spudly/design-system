@@ -34,7 +34,7 @@
  *
  * Runtime checks follow the LandingPage.test.tsx pattern: the
  * page is called directly, its element tree inspected, and it
- * is SSR-rendered with sentinel props; the built pages barrel
+ * is SSR-rendered with sentinel props; the built per-component page module
  * pins the export.
  */
 import "../../../test/registerReactNativeWideStub.js";
@@ -177,15 +177,26 @@ const signedInProps = {
   ],
 };
 
-void test("UnifiedLandingPage is exported from the built pages barrel", async () => {
+void test("UnifiedLandingPage is exported from its built per-component page module", async () => {
   const { UnifiedLandingPage } = await loadRuntime();
   assert.equal(typeof UnifiedLandingPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/UnifiedLandingPage.d.ts");
   assert.match(types, /UnifiedLandingPage/);
-  assert.match(types, /type UnifiedLandingPageProps/);
-  assert.match(types, /type UnifiedLandingPageRecipeRailItem/);
-  assert.match(types, /type UnifiedLandingPageFeature/);
-  assert.match(types, /type UnifiedLandingPageMealPlan/);
+  // The prop/data types live in UnifiedLandingPageTypes (split out so
+  // each module stays under max-lines, #1006), so the page module's
+  // built declarations re-export them rather than declaring them
+  // inline; the declarations themselves are pinned on the Types
+  // module below — pinning each type on the module that declares it,
+  // as tranches 1/2 do for their built per-component modules.
+  assert.match(types, /export type \{[^}]*UnifiedLandingPageProps[^}]*\} from "\.\/UnifiedLandingPageTypes\.js"/);
+  assert.match(types, /export type \{[^}]*UnifiedLandingPageRecipeRailItem[^}]*\} from "\.\/UnifiedLandingPageTypes\.js"/);
+  assert.match(types, /export type \{[^}]*UnifiedLandingPageFeature[^}]*\} from "\.\/UnifiedLandingPageTypes\.js"/);
+  assert.match(types, /export type \{[^}]*UnifiedLandingPageMealPlan[^}]*\} from "\.\/UnifiedLandingPageTypes\.js"/);
+  const ownTypes = readRepoFile("dist/pages/eciperay/UnifiedLandingPageTypes.d.ts");
+  assert.match(ownTypes, /export type UnifiedLandingPageProps =/);
+  assert.match(ownTypes, /export type UnifiedLandingPageRecipeRailItem =/);
+  assert.match(ownTypes, /export type UnifiedLandingPageFeature =/);
+  assert.match(ownTypes, /export type UnifiedLandingPageMealPlan =/);
 });
 
 void test("the shell is BigFooterShell; the rail renders its cards in host order with title only", async () => {

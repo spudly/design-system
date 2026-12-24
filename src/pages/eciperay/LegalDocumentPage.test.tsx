@@ -153,9 +153,9 @@ void test("the document renders in a prose column; list blocks carry list semant
   );
   assert.match(prose, /<BulletList key=\{key\} items=/, "list blocks render through BulletList");
 });
-void test("LegalDocumentPage is exported from the pages barrel with its view-model types (#170)", () => {
-  const index = readCode("src/pages/index.ts");
-  assert.match(index, /LegalDocumentPage,/, "page exported");
+void test("LegalDocumentPage is exported from its per-component page subpath with its view-model types (#170)", () => {
+  const subpaths = readCode("package.json");
+  assert.ok(subpaths.includes('"./pages/eciperay/LegalDocumentPage"'), "page exported");
   for (const typeName of [
     "LegalDocumentPageProps",
     "LegalDocumentSection",
@@ -163,7 +163,7 @@ void test("LegalDocumentPage is exported from the pages barrel with its view-mod
     "LegalDocumentSpan",
     "LegalDocumentLink",
   ]) {
-    assert.ok(index.includes(`type ${typeName}`), `${typeName} must be exported`);
+    assert.ok(code.includes(`type ${typeName}`), `${typeName} must be exported`);
   }
 });
 void test("stories render the real page for both documents (#170)", () => {

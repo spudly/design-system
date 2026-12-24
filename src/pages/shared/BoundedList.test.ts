@@ -25,9 +25,8 @@
  * it returns is inspected — its style, separator, and the props
  * it forwards — and the three fixed-shell list pages are called
  * and checked for the BoundedList element in their trees. The
- * built pages barrel (dist/pages/index.d.ts — a built-artifact
- * read, not a source read) pins BoundedList's absence from the
- * export surface. The former source-readable pin, the retired
+ * package.json subpath map (a data read, not a source read)
+ * pins BoundedList's absence from the export surface. The former source-readable pin, the retired
  * BoundedListLoading helper-name pin, and the RecipesPage
  * loading-slot scan were deleted: the first two pin
  * implementation detail with no behavioral contract, and
@@ -173,12 +172,12 @@ void test("the catalog slots and handlers are passed through only when given", a
   );
 });
 
-void test("BoundedList is internal: not exported from the built pages barrel", async () => {
+void test("BoundedList is internal: not exported as a page subpath", async () => {
   const { BoundedList } = await loadRuntime();
   assert.equal(typeof BoundedList, "function", "the internal module loads");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const pkg = readRepoFile("package.json");
   assert.ok(
-    !types.includes("BoundedList"),
-    "BoundedList must not be exported from the pages barrel — it is internal page scaffolding (the PageFrame pattern)",
+    !pkg.includes("BoundedList"),
+    "BoundedList must not be exported as a page subpath — it is internal page scaffolding (the PageFrame pattern)",
   );
 });

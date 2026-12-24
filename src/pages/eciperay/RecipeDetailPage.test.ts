@@ -439,18 +439,18 @@ void test("behavior: guest overview renders no attribution when it is absent or 
 // above).
 // ---------------------------------------------------------------------------
 
-void test("RecipeDetailPage is exported from the built pages barrel", async () => {
+void test("RecipeDetailPage is exported from its built per-component page module", async () => {
   const runtime = await loadBehaviorRuntime();
   assert.equal(typeof runtime.RecipeDetailPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/RecipeDetailPage.d.ts");
   assert.match(types, /RecipeDetailPage/);
   assert.ok(
     !types.includes("RecipeDetailPageTab"),
-    "the removed tab type stays off the barrel (#71)",
+    "the removed tab type stays off the page module (#71)",
   );
   assert.ok(
     !types.includes("RecipeDetailPageVersion,"),
-    "the removed version-picker type stays off the barrel (#936)",
+    "the removed version-picker type stays off the page module (#936)",
   );
 });
 
