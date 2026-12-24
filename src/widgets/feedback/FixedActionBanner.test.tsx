@@ -137,7 +137,9 @@ function loadRuntime(): Promise<Runtime> {
     // test/internalDist.ts helper the .ts tests share).
     const dist: Record<string, unknown> = {
       ...((await import("../../../dist/tokens/index.js")) as Record<string, unknown>),
-      ...((await import("../../../dist/themes/index.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/themes/base.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/themes/eciperay.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/themes/memorize.js")) as Record<string, unknown>),
       ...((await import("../../../dist/tamagui.config.js")) as Record<string, unknown>),
       ...((await import("../../../dist/widgets/feedback/FixedActionBanner.js")) as Record<
         string,

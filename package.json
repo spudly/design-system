@@ -1010,9 +1010,21 @@
       "types": "./dist/contexts/LoadingScope.d.ts",
       "default": "./dist/contexts/LoadingScope.js"
     },
-    "./themes": {
-      "types": "./dist/themes/index.d.ts",
-      "default": "./dist/themes/index.js"
+    "./themes/base": {
+      "types": "./dist/themes/base.d.ts",
+      "default": "./dist/themes/base.js"
+    },
+    "./themes/eciperay": {
+      "types": "./dist/themes/eciperay.d.ts",
+      "default": "./dist/themes/eciperay.js"
+    },
+    "./themes/memorize": {
+      "types": "./dist/themes/memorize.d.ts",
+      "default": "./dist/themes/memorize.js"
+    },
+    "./themes/tagColors": {
+      "types": "./dist/themes/tagColors.d.ts",
+      "default": "./dist/themes/tagColors.js"
     },
     "./tokens": {
       "types": "./dist/tokens/index.d.ts",

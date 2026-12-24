@@ -7,11 +7,10 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/themes`,
 `@spudly/ui/tokens`, `@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
 factory each app uses to build its app-level Tamagui config from
-the brand themes in `@spudly/ui/themes`). Widgets have no layer
+the brand themes in the per-theme subpaths below). Widgets have no layer
 subpath (#1270): each widget module ships as its own
 per-component subpath mirroring `src/widgets` — for example
 `import { Button } from "@spudly/ui/widgets/actions/Button"`.
@@ -31,7 +30,13 @@ subpath mirroring `src/icons` — for example
 Contexts likewise have no layer subpath (#1270): each context
 module ships as its own per-context subpath mirroring
 `src/contexts` — for example
-`import { LoadingScope } from "@spudly/ui/contexts/LoadingScope"`. The package
+`import { LoadingScope } from "@spudly/ui/contexts/LoadingScope"`.
+Themes likewise have no layer subpath (#1270): each theme
+module ships as its own per-theme subpath mirroring
+`src/themes` — for example
+`import { baseTheme } from "@spudly/ui/themes/base"`,
+`import { eciperayTheme } from "@spudly/ui/themes/eciperay"`, and
+`import { tagColorNames } from "@spudly/ui/themes/tagColors"`. The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
 work on import, so unused JS modules drop out of any entry's
 graph, while the exported per-brand CSS files are treated as
@@ -108,8 +113,9 @@ import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage";
 ## How theming works
 
 Components never hardcode app branding. They read the raw `tokens` (or a
-theme's `semantic` roles). The brand themes ship in
-`@spudly/ui/themes`, so a consuming app picks its theme there and
+theme's `semantic` roles). The brand themes ship as per-theme
+subpaths (`@spudly/ui/themes/eciperay`, `@spudly/ui/themes/memorize`,
+`@spudly/ui/themes/base`), so a consuming app picks its theme there and
 creates its own Tamagui config with `createTamaguiConfig` from
 `@spudly/ui/tamagui.config` — `createTamaguiConfig(eciperayTheme)`
 (or `memorizeTheme` / `baseTheme`) — in app-owned code, exactly

@@ -9,7 +9,7 @@
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
  *    one per on-disk layer barrel — except widgets, views,
- *    pages, icons, and contexts, whose barrels are deleted (#1270 tranches 1–5) in favour of
+ *    pages, icons, contexts, and themes, whose barrels are deleted (#1270 tranches 1–6) in favour of
  *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
@@ -53,6 +53,7 @@ import { fileURLToPath } from "node:url";
 import { contextSubpaths } from "./contextSubpaths.js";
 import { iconSubpaths } from "./iconSubpaths.js";
 import { pageSubpaths } from "./pageSubpaths.js";
+import { themeSubpaths } from "./themeSubpaths.js";
 import { viewSubpaths } from "./viewSubpaths.js";
 import { widgetSubpaths } from "./widgetSubpaths.js";
 
@@ -113,7 +114,7 @@ const jsSubpaths: [string, string][] = [
   ...viewSubpaths,
   ...iconSubpaths,
   ...contextSubpaths,
-  ["./themes", "themes/index"],
+  ...themeSubpaths,
   ["./tokens", "tokens/index"],
   ["./voice", "voice/index"],
   ["./tamagui.config", "tamagui.config"],
@@ -124,7 +125,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, and contexts per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, contexts, and themes per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -169,43 +170,13 @@ void test("every subpath resolves to a built module, and the built root entry is
   for (const [, artifact] of stylesSubpaths) {
     assert.ok(existsSync(join(root, artifact)), `${artifact} must exist`);
   }
-  assert.ok(
-    !existsSync(join(root, "dist", "widgets", "index.js")),
-    "dist/widgets/index.js must not be emitted — the widgets barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "widgets", "index.d.ts")),
-    "dist/widgets/index.d.ts must not be emitted — the widgets barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "views", "index.js")),
-    "dist/views/index.js must not be emitted — the views barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "views", "index.d.ts")),
-    "dist/views/index.d.ts must not be emitted — the views barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "pages", "index.js")),
-    "dist/pages/index.js must not be emitted — the pages barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "pages", "index.d.ts")),
-    "dist/pages/index.d.ts must not be emitted — the pages barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "icons", "index.js")),
-    "dist/icons/index.js must not be emitted — the icons barrel is removed (#1270)",
-  );
-  assert.ok(
-    !existsSync(join(root, "dist", "icons", "index.d.ts")),
-    "dist/icons/index.d.ts must not be emitted — the icons barrel is removed (#1270)",
-  );
-  for (const ext of ["js", "d.ts"]) {
-    assert.ok(
-      !existsSync(join(root, "dist", "contexts", `index.${ext}`)),
-      `dist/contexts/index.${ext} must not be emitted — the contexts barrel is removed (#1270)`,
-    );
+  for (const layer of ["widgets", "views", "pages", "icons", "contexts", "themes"]) {
+    for (const ext of ["js", "d.ts"]) {
+      assert.ok(
+        !existsSync(join(root, "dist", layer, `index.${ext}`)),
+        `dist/${layer}/index.${ext} must not be emitted — the ${layer} barrel is removed (#1270)`,
+      );
+    }
   }
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
@@ -240,11 +211,10 @@ const spotNamesBySubpath: [string, string, string[]][] = [
   ["./icons/BrandMark", "dist/icons/BrandMark.d.ts", ["BrandMark", "BrandMarkName"]],
   ["./icons/AddIcon", "dist/icons/AddIcon.d.ts", ["AddIcon"]],
   ["./contexts/LoadingScope", "dist/contexts/LoadingScope.d.ts", ["LoadingScope", "useLoadingScope", "LoadingScopeProps"]],
-  [
-    "./themes",
-    "dist/themes/index.d.ts",
-    ["baseTheme", "eciperayTheme", "memorizeTheme", "warmHarvestTagColors", "TagColorName"],
-  ],
+  ["./themes/base", "dist/themes/base.d.ts", ["baseTheme", "Theme", "SemanticColors"]],
+  ["./themes/eciperay", "dist/themes/eciperay.d.ts", ["eciperayTheme", "EciperayTheme"]],
+  ["./themes/memorize", "dist/themes/memorize.d.ts", ["memorizeTheme", "MemorizeTheme"]],
+  ["./themes/tagColors", "dist/themes/tagColors.d.ts", ["tagColorNames", "warmHarvestTagColors", "tagColorNameForHex", "TagColorName"]],
   ["./tokens", "dist/tokens/index.d.ts", ["tokens", "Tokens"]],
   ["./voice", "dist/voice/index.d.ts", ["VoiceProvider", "useVoice", "Voice", "VoiceProviderProps"]],
   ["./tamagui.config", "dist/tamagui.config.d.ts", ["createTamaguiConfig"]],
@@ -337,7 +307,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
     ["NavIconView", "./views/shared/NavIconView"],
     ["BrandMark", "./icons/BrandMark"],
     ["LoadingScope", "./contexts/LoadingScope"],
-    ["baseTheme", "./themes"],
+    ["baseTheme", "./themes/base"],
     ["tokens", "./tokens"],
     ["VoiceProvider", "./voice"],
     ["createTamaguiConfig", "./tamagui.config"],
@@ -361,7 +331,10 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
     ["views/shared/NavIconView", ["NavIconView"]],
     ["views/shared/TabBarView", ["TabBarView"]],
     ["contexts/LoadingScope", ["LoadingScope", "useLoadingScope"]],
-    ["themes/index", ["baseTheme", "eciperayTheme", "memorizeTheme"]],
+    ["themes/base", ["baseTheme"]],
+    ["themes/eciperay", ["eciperayTheme"]],
+    ["themes/memorize", ["memorizeTheme"]],
+    ["themes/tagColors", ["tagColorNames", "warmHarvestTagColors"]],
     ["tokens/index", ["tokens"]],
     ["voice/index", ["VoiceProvider", "useVoice"]],
     ["tamagui.config", ["createTamaguiConfig"]],
