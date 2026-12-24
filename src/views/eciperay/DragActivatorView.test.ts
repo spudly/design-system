@@ -12,7 +12,7 @@
  * export after a host-usage audit found no consumers — the
  * drag surfaces are composed inside DS pages now, so the
  * view is an internal building block reached through the
- * views barrel only. Hosts keep drag behavior: the drag
+ * per-component view subpath only. Hosts keep drag behavior: the drag
  * library's activator wiring forwards through
  * `activatorProps`, and no drag library enters the DS.
  *
@@ -29,7 +29,7 @@ import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/eciperay/DragActivatorView.tsx");
 const stories = readCode("src/views/eciperay/DragActivatorView.stories.tsx");
-const viewsBarrel = readCode("src/views/index.ts");
+const viewsBarrel = readCode("package.json");
 
 
 void test("the props are drag state, the label, and the host wiring — nothing styling-shaped (#983)", () => {
@@ -67,9 +67,9 @@ void test("the drag-state props are applied inside the DS, and the host wiring f
   assert.ok(!view.includes("useSortable"), "no drag-library hook enters the DS");
 });
 
-void test("the view is exported from the views barrel — the ./views subpath (#983, #1046, #1258)", () => {
-  assert.match(viewsBarrel, /DragActivatorView/, "the views barrel exports the activator");
-  assert.match(viewsBarrel, /type DragActivatorViewProps/, "the views barrel exports its prop type");
+void test("the view is exported from its per-component view subpath — the ./views subpath (#983, #1046, #1258)", () => {
+  assert.match(viewsBarrel, /DragActivatorView/, "its per-component view subpath exports the activator");
+  assert.match(view, /type DragActivatorViewProps/, "the view module exports its prop type");
 });
 
 void test("the stories pin the resting, named, and dragging activators (#983)", () => {

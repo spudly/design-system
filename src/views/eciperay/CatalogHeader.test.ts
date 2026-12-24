@@ -19,11 +19,11 @@ void test("CatalogHeader reads no voice slots — its title is caller-supplied",
 });
 
 void test("the catalog views are exported from their built internal barrels", async () => {
-  const distViews = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
+  const distViews = (await import("../../../dist/views/eciperay/CatalogHeader.js")) as Record<string, unknown>;
   assert.equal(
     typeof distViews.CatalogHeader,
     "function",
-    "CatalogHeader must be exported from the internal views barrel",
+    "CatalogHeader must be exported from the internal per-component view surface",
   );
   assert.equal(
     distViews.CatalogFiltersBar,

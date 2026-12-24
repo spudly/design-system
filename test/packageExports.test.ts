@@ -8,9 +8,9 @@
  *
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
- *    one per on-disk layer barrel — except widgets, whose barrel
- *    is deleted (#1270 tranche 1) in favour of one subpath per
- *    widget module — plus the Tamagui config module, and
+ *    one per on-disk layer barrel — except widgets and views,
+ *    whose barrels are deleted (#1270 tranches 1–2) in favour of
+ *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
  *    fields (which pointed at the root) are gone with it.
@@ -50,6 +50,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { viewSubpaths } from "./viewSubpaths.js";
 import { widgetSubpaths } from "./widgetSubpaths.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,7 +107,7 @@ function exportNames(code: string): Set<string> {
 const jsSubpaths: [string, string][] = [
   ["./pages", "pages/index"],
   ...widgetSubpaths,
-  ["./views", "views/index"],
+  ...viewSubpaths,
   ["./icons", "icons/index"],
   ["./contexts", "contexts/index"],
   ["./themes", "themes/index"],
@@ -120,7 +121,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets and views per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -173,6 +174,14 @@ void test("every subpath resolves to a built module, and the built root entry is
     !existsSync(join(root, "dist", "widgets", "index.d.ts")),
     "dist/widgets/index.d.ts must not be emitted — the widgets barrel is removed (#1270)",
   );
+  assert.ok(
+    !existsSync(join(root, "dist", "views", "index.js")),
+    "dist/views/index.js must not be emitted — the views barrel is removed (#1270)",
+  );
+  assert.ok(
+    !existsSync(join(root, "dist", "views", "index.d.ts")),
+    "dist/views/index.d.ts must not be emitted — the views barrel is removed (#1270)",
+  );
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
     !existsSync(join(root, "dist", "index.d.ts")),
@@ -186,7 +195,19 @@ const spotNamesBySubpath: [string, string, string[]][] = [
   ["./widgets/actions/Button", "dist/widgets/actions/Button.d.ts", ["Button", "ButtonProps"]],
   ["./widgets/layout/Card", "dist/widgets/layout/Card.d.ts", ["Card", "CardProps"]],
   ["./widgets/overlays/Dialog", "dist/widgets/overlays/Dialog.d.ts", ["Dialog", "DialogProps"]],
-  ["./views", "dist/views/index.d.ts", ["NavIconView", "TabBarView", "ChunkErrorBoundary"]],
+  ["./views/shared/NavIconView", "dist/views/shared/NavIconView.d.ts", ["NavIconView", "NavIconViewProps"]],
+  ["./views/shared/TabBarView", "dist/views/shared/TabBarView.d.ts", ["TabBarView", "TabBarViewProps", "TabBarViewPresentation", "TabBarViewTab", "TabBarViewTabType"]],
+  ["./views/shared/ChunkErrorBoundary", "dist/views/shared/ChunkErrorBoundary.d.ts", ["ChunkErrorBoundary"]],
+  ["./views/shared/LazySlot", "dist/views/shared/LazySlot.d.ts", ["LazySlot", "LazySlotProps"]],
+  ["./views/shared/StatusMessage", "dist/views/shared/StatusMessage.d.ts", ["StatusMessage", "StatusMessageProps"]],
+  ["./views/shared/ConsentBannerView", "dist/views/shared/ConsentBannerView.d.ts", ["ConsentBannerView", "ConsentBannerViewProps"]],
+  ["./views/shared/FeedbackBubbleView", "dist/views/shared/FeedbackBubbleView.d.ts", ["FeedbackBubbleView", "FeedbackBubbleViewProps"]],
+  ["./views/shared/InstallBannerView", "dist/views/shared/InstallBannerView.d.ts", ["InstallBannerView", "InstallBannerViewProps"]],
+  ["./views/shared/EmptyState", "dist/views/shared/EmptyState.d.ts", ["EmptyState", "EmptyStateProps"]],
+  ["./views/shared/SwipeShellView", "dist/views/shared/SwipeShellView.d.ts", ["SwipeShellView", "SwipeShellViewProps"]],
+  ["./views/eciperay/ConfirmActionView", "dist/views/eciperay/ConfirmActionView.d.ts", ["ConfirmActionView", "ConfirmActionViewProps"]],
+  ["./views/eciperay/RecipePreviewView", "dist/views/eciperay/RecipePreviewView.d.ts", ["RecipePreviewView", "RecipePreviewViewProps"]],
+  ["./views/eciperay/ScaledIngredientsView", "dist/views/eciperay/ScaledIngredientsView.d.ts", ["ScaledIngredientsView", "ScaledIngredientsViewProps"]],
   ["./icons", "dist/icons/index.d.ts", ["Icon", "BrandMark", "iconNames"]],
   ["./contexts", "dist/contexts/index.d.ts", ["LoadingScope", "useLoadingScope", "LoadingScopeProps"]],
   [
@@ -283,7 +304,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
   const exclusive: [string, string][] = [
     ["RecipesPage", "./pages"],
     ["Button", "./widgets/actions/Button"],
-    ["NavIconView", "./views"],
+    ["NavIconView", "./views/shared/NavIconView"],
     ["BrandMark", "./icons"],
     ["LoadingScope", "./contexts"],
     ["baseTheme", "./themes"],
@@ -307,7 +328,8 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
     ["widgets/actions/Button", ["Button"]],
     ["widgets/layout/Card", ["Card"]],
     ["widgets/overlays/Dialog", ["Dialog"]],
-    ["views/index", ["NavIconView", "TabBarView"]],
+    ["views/shared/NavIconView", ["NavIconView"]],
+    ["views/shared/TabBarView", ["TabBarView"]],
     ["contexts/index", ["LoadingScope", "useLoadingScope"]],
     ["themes/index", ["baseTheme", "eciperayTheme", "memorizeTheme"]],
     ["tokens/index", ["tokens"]],

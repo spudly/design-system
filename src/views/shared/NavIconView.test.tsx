@@ -6,7 +6,7 @@
  * direction on spudly/eciperay#891).
  *
  * The contracts pinned here:
- * 1. The view ships in the built views barrel AND on the
+ * 1. The view ships in the built per-component view module AND on the
  *    built package root — the #1093 named exception to the
  *    #298 pages-only rule — while no icon name, icon
  *    component, or glyph data joins it there.
@@ -48,10 +48,10 @@ const kinds = [
   "verses",
 ] as const;
 
-void test("the view ships in the built views barrel (the ./views subpath; #1093 exception, #1258)", async () => {
+void test("the view ships in the built per-component view module (the ./views subpath; #1093 exception, #1258)", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.NavIconView, "function");
-  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  const viewsTypes = readRepoFile("dist/views/shared/NavIconView.d.ts");
   assert.match(viewsTypes, /NavIconView/, "the views subpath carries the #1093 named exception");
   const ownTypes = readRepoFile("dist/views/shared/NavIconView.d.ts");
   assert.doesNotMatch(ownTypes, /iconsByName|IconName/, "no icon registry crosses through the view");

@@ -62,7 +62,7 @@ export type AuthFormSubmitProps = {
  * of this tail — the error line's place above the submit
  * button is part of the forms' shared rhythm. Extracted for
  * #587 phase 2. Internal helper, not a view component of its
- * own: NOT exported from the views barrel, exercised through
+ * own: NOT exported as a per-component view subpath, exercised through
  * the four forms' stories.
  */
 export function AuthFormSubmit({

@@ -26,7 +26,7 @@ import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/shared/SwipeShellView.tsx");
 const stories = readCode("src/views/shared/SwipeShellView.stories.tsx");
-const viewsBarrel = readCode("src/views/index.ts");
+const viewsBarrel = readCode("package.json");
 
 
 void test("the props are the two responder handlers plus children, and nothing styling-shaped (#982)", () => {
@@ -80,9 +80,9 @@ void test("the shell claims the responder only while a handler is supplied, and 
   );
 });
 
-void test("the view is exported from the views barrel — the ./views subpath (#1162/#1164 exception, #1258)", () => {
-  assert.match(viewsBarrel, /SwipeShellView/, "the views barrel exports the shell");
-  assert.match(viewsBarrel, /type SwipeShellViewProps/, "the views barrel exports its prop type");
+void test("the view is exported from its per-component view subpath — the ./views subpath (#1162/#1164 exception, #1258)", () => {
+  assert.match(viewsBarrel, /SwipeShellView/, "its per-component view subpath exports the shell");
+  assert.match(view, /type SwipeShellViewProps/, "the view module exports its prop type");
 });
 
 void test("the stories pin the swipe panels and the handler-less fill (#982)", () => {

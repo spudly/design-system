@@ -5,7 +5,7 @@ import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const view = readCode("src/views/eciperay/RecipeIngredientLinksView.tsx");
 const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
-const viewsBarrel = readCode("src/views/index.ts");
+const viewsBarrel = readCode("package.json");
 
 void test("the view renders through the section chrome with voice defaults", () => {
   assert.ok(view.includes("LabeledGroup"), "the section renders in the form's labeled-group chrome");
@@ -46,7 +46,7 @@ void test("the actions render from their intents with the host's gating", () => 
 });
 
 void test("the section stays internal and RecipeFormPage renders it from its data prop", () => {
-  assert.ok(viewsBarrel.includes("RecipeIngredientLinksView"), "the views barrel exports the section view");
+  assert.ok(viewsBarrel.includes("RecipeIngredientLinksView"), "its per-component view subpath exports the section view");
   assert.ok(page.includes("RecipeIngredientLinksView"), "the form page renders the section view");
   assert.ok(page.includes("ingredientLinks?:"), "the page takes the ingredientLinks data prop");
 });

@@ -3,7 +3,7 @@
  * form tail — the form-level error alert above the primary
  * submit button — plus the EmailPasswordFormProps contract it
  * hosts for SignInForm/SignUpForm. The component is an
- * internal helper (NOT on the views barrel), so it is loaded
+ * internal helper (NOT on its per-component view subpath), so it is loaded
  * from its built module directly and called directly: the
  * element tree it returns (alert slot, button props, press
  * wiring) is the rendered contract, inspected the DetailRow
@@ -39,7 +39,7 @@ const loadModule = createDistModuleLoader("views/eciperay/AuthFormSubmit", (mod)
   AuthFormSubmit: mod.AuthFormSubmit as SubmitFn,
 }));
 
-void test("AuthFormSubmit is an internal helper: absent from the views barrel, present as its own module", async () => {
+void test("AuthFormSubmit is an internal helper: absent from its per-component view subpath, present as its own module", async () => {
   const dist = await loadInternalDist();
   assert.equal(
     dist.AuthFormSubmit,

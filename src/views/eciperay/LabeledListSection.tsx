@@ -47,7 +47,7 @@ export type LabeledListSectionProps = {
  * the labeled section, the add action in its label row, the empty
  * state, and the vertical row stack. Extracted for #587 phase 2 —
  * both list views carried an identical copy of this rendering.
- * Internal helper: not exported from the views barrel and has no
+ * Internal helper: not exported as a per-component view subpath and has no
  * story of its own; it is exercised through the list views' stories.
  * #1081 adds the optional secondary add action (add heading),
  * rendered beside the primary add action in the same label row.

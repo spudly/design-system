@@ -22,17 +22,17 @@ import { test } from "node:test";
 import { readRepoFile } from "../../../test/sourceRead.js";
 import { loadInternalDist } from "../../../test/internalDist.js";
 
-void test("DetailRow is exported from the built internal views barrel", async () => {
+void test("DetailRow is exported from the built internal per-component view surface", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     typeof dist.DetailRow,
     "function",
-    "DetailRow must be exported from the internal views barrel",
+    "DetailRow must be exported from the internal per-component view surface",
   );
 });
 
-void test("DetailRowProps is a type-only export from the built views barrel", () => {
-  const types = readRepoFile("dist/views/index.d.ts");
+void test("DetailRowProps is a type-only export from the built per-component view module", () => {
+  const types = readRepoFile("dist/views/eciperay/DetailRow.d.ts");
   assert.match(types, /DetailRowProps/);
 });
 
