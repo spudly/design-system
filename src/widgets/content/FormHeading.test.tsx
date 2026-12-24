@@ -27,8 +27,8 @@ void test("FormHeading is exported from the built internal dist surface", () => 
   assert.equal(typeof dist.FormHeading, "function", "FormHeading must be a runtime export");
 });
 
-void test("FormHeadingProps is a type-only export from its built internal barrel", () => {
-  const { readDistTypes, homeOf } = formComponents;
-  const barrel = readDistTypes(`dist/${homeOf("FormHeading")}/index.d.ts`);
-  assert.match(barrel, new RegExp(String.raw`export \{[^}]*type FormHeadingProps[^}]*\}`));
+void test("FormHeadingProps is a type-only export from its built per-component module", () => {
+  const { readDistTypes, distTypesPathOf } = formComponents;
+  const types = readDistTypes(distTypesPathOf("FormHeading"));
+  assert.match(types, /export type FormHeadingProps/);
 });

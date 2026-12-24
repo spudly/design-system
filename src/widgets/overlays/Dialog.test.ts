@@ -29,8 +29,8 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 void describe("dialogFocusContainment", () => {
-  void test("Dialog is exported from the built internal components barrel", async () => {
-    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  void test("Dialog is exported from its built per-component module", async () => {
+    const dist = (await import("../../../dist/widgets/overlays/Dialog.js")) as Record<string, unknown>;
     assert.equal(
       typeof dist.Dialog,
       "function",
@@ -40,8 +40,8 @@ void describe("dialogFocusContainment", () => {
 });
 
 void describe("dialogFocusRestore", () => {
-  void test("Dialog is exported from the built internal components barrel", async () => {
-    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  void test("Dialog is exported from its built per-component module", async () => {
+    const dist = (await import("../../../dist/widgets/overlays/Dialog.js")) as Record<string, unknown>;
     assert.equal(
       typeof dist.Dialog,
       "function",
@@ -70,8 +70,9 @@ const loadRegistry = async (): Promise<ModalRegistryRuntime> => {
 };
 
 void describe("dialogModalRegistry", () => {
-  void test("the modal registry is internal — not exported from the built internal components barrel (#394)", async () => {
-    const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  void test("the modal registry is internal — not exported from any built widget module (#394)", async () => {
+    const { loadWidgetsDist } = await import("../../../test/widgetsDist.js");
+    const dist = await loadWidgetsDist();
     assert.equal("registerModalLayer" in dist, false, "the registry must not be public API");
     assert.equal("ModalLayerContext" in dist, false, "the layer context must not be public API");
     assert.equal("isActiveModalLayer" in dist, false, "arbitration must not be public API");

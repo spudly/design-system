@@ -33,8 +33,8 @@ void test("ChangedListBanner is exported from the built internal dist surface", 
   assert.equal(typeof dist.ChangedListBanner, "function", "ChangedListBanner must be a runtime export");
 });
 
-void test("ChangedListBannerProps is a type-only export from its built internal barrel", () => {
-  const { readDistTypes, homeOf } = formComponents;
-  const barrel = readDistTypes(`dist/${homeOf("ChangedListBanner")}/index.d.ts`);
-  assert.match(barrel, new RegExp(String.raw`export \{[^}]*type ChangedListBannerProps[^}]*\}`));
+void test("ChangedListBannerProps is a type-only export from its built per-component module", () => {
+  const { readDistTypes, distTypesPathOf } = formComponents;
+  const types = readDistTypes(distTypesPathOf("ChangedListBanner"));
+  assert.match(types, /export type ChangedListBannerProps/);
 });

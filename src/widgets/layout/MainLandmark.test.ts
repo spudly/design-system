@@ -40,7 +40,7 @@ void test("MainLandmark is exported from the built internal components barrel", 
 });
 
 void test("MainLandmarkProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/layout/MainLandmark.d.ts");
   assert.match(types, /MainLandmarkProps/);
 });
 

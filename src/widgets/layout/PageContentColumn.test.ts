@@ -48,13 +48,13 @@ void test("on native the column is a plain full-width pass-through stack", () =>
   assert.ok(!nativeBlock.includes("maxWidth"), "the native stack carries no maxWidth");
 });
 
-void test("PageContentColumn is internal — not exported from any barrel (#298)", () => {
-  const barrel = readCode("src/widgets/index.ts");
+void test("PageContentColumn is internal — not exported as any widget subpath (#298)", () => {
+  const pkg = readCode("package.json");
   assert.ok(
-    !barrel.includes("PageContentColumn"),
-    "PageContentColumn must not be exported from src/widgets/index.ts",
+    !pkg.includes("PageContentColumn"),
+    "PageContentColumn must not be exported as a widget subpath in package.json",
   );
-  assert.ok(!barrel.includes("FullBleed"), "FullBleed must not be exported from the barrel");
+  assert.ok(!pkg.includes("FullBleed"), "FullBleed must not be exported as a widget subpath");
 });
 
 void test("FullBleed breaks out with calc(50% - 50vw) margins on web", () => {

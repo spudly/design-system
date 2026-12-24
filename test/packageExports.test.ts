@@ -8,7 +8,9 @@
  *
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
- *    one per on-disk layer barrel, the Tamagui config module, and
+ *    one per on-disk layer barrel — except widgets, whose barrel
+ *    is deleted (#1270 tranche 1) in favour of one subpath per
+ *    widget module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
  *    fields (which pointed at the root) are gone with it.
@@ -47,6 +49,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { widgetSubpaths } from "./widgetSubpaths.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -101,7 +105,7 @@ function exportNames(code: string): Set<string> {
 /** The JS subpaths and the dist module each one resolves to. */
 const jsSubpaths: [string, string][] = [
   ["./pages", "pages/index"],
-  ["./widgets", "widgets/index"],
+  ...widgetSubpaths,
   ["./views", "views/index"],
   ["./icons", "icons/index"],
   ["./contexts", "contexts/index"],
@@ -116,7 +120,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -161,6 +165,14 @@ void test("every subpath resolves to a built module, and the built root entry is
   for (const [, artifact] of stylesSubpaths) {
     assert.ok(existsSync(join(root, artifact)), `${artifact} must exist`);
   }
+  assert.ok(
+    !existsSync(join(root, "dist", "widgets", "index.js")),
+    "dist/widgets/index.js must not be emitted — the widgets barrel is removed (#1270)",
+  );
+  assert.ok(
+    !existsSync(join(root, "dist", "widgets", "index.d.ts")),
+    "dist/widgets/index.d.ts must not be emitted — the widgets barrel is removed (#1270)",
+  );
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
     !existsSync(join(root, "dist", "index.d.ts")),
@@ -171,7 +183,9 @@ void test("every subpath resolves to a built module, and the built root entry is
 /** Spot names each subpath's built declarations must carry — the layer's headline surface. */
 const spotNamesBySubpath: [string, string, string[]][] = [
   ["./pages", "dist/pages/index.d.ts", ["RecipesPage", "RecipeDetailPage"]],
-  ["./widgets", "dist/widgets/index.d.ts", ["Button", "Card", "Dialog"]],
+  ["./widgets/actions/Button", "dist/widgets/actions/Button.d.ts", ["Button", "ButtonProps"]],
+  ["./widgets/layout/Card", "dist/widgets/layout/Card.d.ts", ["Card", "CardProps"]],
+  ["./widgets/overlays/Dialog", "dist/widgets/overlays/Dialog.d.ts", ["Dialog", "DialogProps"]],
   ["./views", "dist/views/index.d.ts", ["NavIconView", "TabBarView", "ChunkErrorBoundary"]],
   ["./icons", "dist/icons/index.d.ts", ["Icon", "BrandMark", "iconNames"]],
   ["./contexts", "dist/contexts/index.d.ts", ["LoadingScope", "useLoadingScope", "LoadingScopeProps"]],
@@ -268,7 +282,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
   );
   const exclusive: [string, string][] = [
     ["RecipesPage", "./pages"],
-    ["Button", "./widgets"],
+    ["Button", "./widgets/actions/Button"],
     ["NavIconView", "./views"],
     ["BrandMark", "./icons"],
     ["LoadingScope", "./contexts"],
@@ -290,7 +304,9 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
   // declaration-pinned above, as before; the remaining layers
   // load in plain Node.
   const runtimeSpots: [string, string[]][] = [
-    ["widgets/index", ["Button", "Card", "Dialog"]],
+    ["widgets/actions/Button", ["Button"]],
+    ["widgets/layout/Card", ["Card"]],
+    ["widgets/overlays/Dialog", ["Dialog"]],
     ["views/index", ["NavIconView", "TabBarView"]],
     ["contexts/index", ["LoadingScope", "useLoadingScope"]],
     ["themes/index", ["baseTheme", "eciperayTheme", "memorizeTheme"]],

@@ -69,7 +69,7 @@ void test("Thumbnail is exported from the built internal components barrel", asy
   );
 });
 void test("ThumbnailProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/data/Thumbnail.d.ts");
   assert.match(types, /ThumbnailProps/);
 });
 void test("the contract is a URL, a presentation variant, and an optional accessible name", () => {

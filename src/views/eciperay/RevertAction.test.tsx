@@ -17,8 +17,8 @@ void test("RevertAction is exported from the built internal dist surface", () =>
   assert.equal(typeof dist.RevertAction, "function", "RevertAction must be a runtime export");
 });
 
-void test("RevertActionProps is a type-only export from its built internal barrel", () => {
-  const { readDistTypes, homeOf } = formComponents;
-  const barrel = readDistTypes(`dist/${homeOf("RevertAction")}/index.d.ts`);
-  assert.match(barrel, new RegExp(String.raw`export \{[^}]*type RevertActionProps[^}]*\}`));
+void test("RevertActionProps is a type-only export from its built per-component module", () => {
+  const { readDistTypes, distTypesPathOf } = formComponents;
+  const types = readDistTypes(distTypesPathOf("RevertAction"));
+  assert.match(types, /export type RevertActionProps/);
 });

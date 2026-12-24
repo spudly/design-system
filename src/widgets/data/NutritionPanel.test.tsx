@@ -23,7 +23,7 @@ import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
 const code = readCode("src/widgets/data/NutritionPanel.tsx");
 
 void test("NutritionPanel is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/data/NutritionPanel.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.NutritionPanel,
     "function",

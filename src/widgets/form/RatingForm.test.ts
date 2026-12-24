@@ -72,12 +72,20 @@ async function fixtureVoice(): Promise<FixtureVoice> {
   return voice as FixtureVoice;
 }
 
-void test("RatingForm is exported from the built widgets barrel; CookLogForm is gone", async () => {
+void test("RatingForm is exported from its built per-component module; CookLogForm is gone", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof dist.RatingForm, "function", "RatingForm must be exported");
   assert.equal(dist.CookLogForm, undefined, "CookLogForm must not be exported");
-  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
-  assert.ok(!barrelTypes.includes("CookLogForm"), "the built barrel must not name CookLogForm");
+  // The built module's doc comment legitimately recounts the
+  // CookLogForm history, so the pin is on its export surface,
+  // not on the name appearing anywhere in the file.
+  const moduleTypes = readRepoFile("dist/widgets/form/RatingForm.d.ts");
+  assert.ok(
+    !/export[^\n]*\bCookLogForm\b/.test(moduleTypes),
+    "the built RatingForm module must not export CookLogForm",
+  );
+  const pkg = readRepoFile("package.json");
+  assert.ok(!pkg.includes("CookLogForm"), "the package exports must not name a CookLogForm subpath");
 });
 
 void test("the submit view-model is generic: rating, not a domain field name", () => {

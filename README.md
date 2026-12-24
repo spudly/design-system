@@ -7,12 +7,16 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/pages`, `@spudly/ui/widgets`, `@spudly/ui/views`,
+`@spudly/ui/pages`, `@spudly/ui/views`,
 `@spudly/ui/icons`, `@spudly/ui/contexts`, `@spudly/ui/themes`,
 `@spudly/ui/tokens`, `@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
 factory each app uses to build its app-level Tamagui config from
-the brand themes in `@spudly/ui/themes`). Apps consume pages —
+the brand themes in `@spudly/ui/themes`). Widgets have no layer
+subpath (#1270): each widget module ships as its own
+per-component subpath mirroring `src/widgets` — for example
+`import { Button } from "@spudly/ui/widgets/actions/Button"`.
+Apps consume pages —
 `import { RecipesPage } from "@spudly/ui/pages"`. The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
 work on import, so unused JS modules drop out of any entry's

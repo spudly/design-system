@@ -49,12 +49,12 @@ import { loadSsrComponentRuntime, renderSsr, type SsrComponentRuntime } from "..
 
 const panel = readCode("src/widgets/overlays/MealPlanPickerPanel.tsx");
 const stories = readCode("src/widgets/overlays/MealPlanPickerPanel.stories.tsx");
-const barrel = readCode("src/widgets/index.ts");
+const barrel = readCode("package.json");
 
-void test("MealPlanPickerPanel is exported from the widgets barrel (#986)", () => {
+void test("MealPlanPickerPanel is exported as its own per-component subpath (#986)", () => {
   assert.match(
     barrel,
-    /export \{\s*MealPlanPickerPanel,\s*MealPlanMoveTrigger,\s*type MealPlanMoveTriggerProps,\s*type MealPlanPickerOption,\s*type MealPlanPickerPanelProps,\s*\} from "\.\/overlays\/MealPlanPickerPanel\.js"/,
+    /"\.\/widgets\/overlays\/MealPlanPickerPanel": \{/,
   );
 });
 

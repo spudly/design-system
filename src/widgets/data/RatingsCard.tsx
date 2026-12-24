@@ -17,8 +17,9 @@ import { Text } from "./Text.js";
 
 /**
  * @public — part of the card's public props surface, re-exported
- * from the widgets barrel (src/widgets/index.ts, which knip
- * ignores), so knip cannot trace its consumers.
+ * from its per-component subpath
+ * (@spudly/ui/widgets/data/RatingsCard), so knip cannot trace
+ * its consumers through the package surface.
  */
 export type RatingsCardCommunityRating = {
   /** Pre-rendered star string ("★★★★★"), app-formatted from the average. */

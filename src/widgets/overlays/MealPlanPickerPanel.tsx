@@ -11,8 +11,9 @@ import { SearchField } from "../form/SearchField.js";
  * One option row in the picker panel, host-composed.
  *
  * @public — part of the panel's public props surface, re-exported
- * from the widgets barrel (src/widgets/index.ts, which knip
- * ignores), so knip cannot trace its consumers.
+ * from its per-component subpath
+ * (@spudly/ui/widgets/overlays/MealPlanPickerPanel), so knip
+ * cannot trace its consumers through the package surface.
  */
 export type MealPlanPickerOption = {
   /** Stable id of the option — selection reports the whole

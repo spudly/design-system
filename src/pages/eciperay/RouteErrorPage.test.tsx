@@ -38,7 +38,7 @@ function loadRuntime(): Promise<TestRuntime> {
       string,
       unknown
     >;
-    const distWidgets = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+    const distWidgets = (await import("../../../dist/widgets/actions/Button.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

@@ -55,7 +55,7 @@ void test("ListItem is exported from the built internal components barrel", asyn
 });
 
 void test("ListItemProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/data/ListItem.d.ts");
   assert.match(types, /ListItemProps/);
 });
 

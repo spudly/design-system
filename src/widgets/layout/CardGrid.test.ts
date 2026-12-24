@@ -13,19 +13,19 @@ import type { TestComponent } from "../../../test/landingComponentsShared.js";
 void test("the landing components are not library components anymore", async () => {
   const { ELIMINATED } = landingComponents;
   const dist: Record<string, unknown> = await loadInternalDist();
-  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
+  const widgetExports = readRepoFile("package.json");
   for (const name of ELIMINATED) {
     assert.equal(
       dist[name],
       undefined,
       `${name} must not be exported from the internal components barrel — it is composed inside LandingPage`,
     );
-    assert.ok(!barrelTypes.includes(name), `the built barrel must not name ${name}`);
+    assert.ok(!widgetExports.includes(name), `the widget subpaths must not name ${name}`);
   }
   // CtaLink duplicated Button's href form and was deleted
   // (Stephen's ruling, PR #311): it must not come back either.
   assert.equal(dist.CtaLink, undefined, "CtaLink must not be exported — use Button's href form");
-  assert.ok(!barrelTypes.includes("CtaLink"), "the built barrel must not name CtaLink");
+  assert.ok(!widgetExports.includes("CtaLink"), "the widget subpaths must not name CtaLink");
 });
 
 void test("the feature grid treatment lives in CardGrid: 260px flex basis, wrapping grid", async () => {

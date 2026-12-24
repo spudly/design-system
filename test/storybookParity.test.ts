@@ -38,7 +38,9 @@
  * and importing it gives the exact meta Storybook registers
  * (`default.title`) and the story exports it carries. Barrel
  * membership is read off the built area declarations
- * (dist/<area>/index.d.ts). The two storybook config modules are
+ * (dist/<area>/index.d.ts) — for widgets, which have no barrel
+ * since #1270, membership is the per-component subpath map in
+ * package.json. The two storybook config modules are
  * pure config objects, so they are EXECUTED through jiti (the
  * loader nativeStoryLinks.test.ts uses for apps/storybook-native
  * modules) and their `stories` arrays compared as values.
@@ -313,14 +315,23 @@ const COMPONENT_STORY_EXCEPTIONS = new Set([
 
 void test("every widget component has a story file titled Widgets/<Name>", async () => {
   const dir = join(dist, "widgets");
-  const index = readBuilt("dist/widgets/index.d.ts");
+  // #1270: there is no widgets barrel — membership is the
+  // per-component subpath map in package.json, rendered here in
+  // the barrel specifier shape assertModuleStory scans for.
+  const pkgExports = (
+    JSON.parse(readBuilt("package.json")) as { exports: Record<string, unknown> }
+  ).exports;
+  const index = Object.keys(pkgExports)
+    .filter((key) => key.startsWith("./widgets/"))
+    .map((key) => `from ".${key.slice("./widgets".length)}.js"`)
+    .join("\n");
   const exceptions = COMPONENT_STORY_EXCEPTIONS;
   // The exception files stay unexported (see header): if one is
   // ever exported from the barrel, it becomes public surface and
   // owes a story decision.
   assert.ok(
     !index.includes("PageFrame.js"),
-    "PageFrame must stay unexported from the widgets barrel (internal scaffolding)",
+    "PageFrame must stay unexported as a widget subpath (internal scaffolding)",
   );
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     // Category subdirectories (#710): a category directory holds

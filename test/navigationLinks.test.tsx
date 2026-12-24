@@ -55,7 +55,7 @@ const button = readCode("src/widgets/actions/Button.tsx");
 const textLink = readCode("src/widgets/actions/TextLink.tsx");
 const backLink = readCode("src/widgets/actions/BackLink.tsx");
 const tabs = readCode("src/widgets/actions/Tabs.tsx");
-const index = readCode("src/widgets/index.ts");
+const index = readCode("package.json");
 void test("Button: one shared frame config feeds the button and anchor frames (#248)", () => {
   assert.match(button, /const buttonFrameConfig = \{/);
   assert.match(button, /styled\(TamaguiButton, \{\s*name: "Button",\s*\.\.\.buttonFrameConfig,/);
@@ -166,7 +166,7 @@ void test("Tabs: link variant items carry hrefs, the variant takes no change cal
   assert.match(tabs, /onValueChange\?: never;/);
   assert.match(tabs, /styled\(Anchor, \{\s*name: "TabsLinkTab",/);
   assert.match(tabs, /aria-current/);
-  assert.match(index, /from "\.\/actions\/Tabs\.js"/);
+  assert.match(index, /"\.\/widgets\/actions\/Tabs": \{/);
 });
 
 // Runtime imports are lazy (inside the SSR tests) so the source-scan

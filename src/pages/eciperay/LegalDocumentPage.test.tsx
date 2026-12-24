@@ -359,8 +359,8 @@ void test("ProseDocument is not a library component — the page carries the mod
     undefined,
     "ProseDocument must not be exported — it is composed inside LegalDocumentPage",
   );
-  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
-  assert.ok(!barrelTypes.includes("ProseDocument"), "the built barrel must not name it");
+  const widgetExports = readRepoFile("package.json");
+  assert.ok(!widgetExports.includes("ProseDocument"), "the widget subpaths must not name it");
   const types = readRepoFile("dist/pages/eciperay/LegalDocumentPage.d.ts");
   for (const name of ["LegalDocumentSection", "LegalDocumentBlock", "LegalDocumentSpan"]) {
     assert.match(types, new RegExp(name), `${name} must be a type export of the page`);

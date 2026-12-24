@@ -139,7 +139,12 @@ function loadRuntime(): Promise<Runtime> {
       ...((await import("../../../dist/tokens/index.js")) as Record<string, unknown>),
       ...((await import("../../../dist/themes/index.js")) as Record<string, unknown>),
       ...((await import("../../../dist/tamagui.config.js")) as Record<string, unknown>),
-      ...((await import("../../../dist/widgets/index.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/widgets/feedback/FixedActionBanner.js")) as Record<
+        string,
+        unknown
+      >),
+      ...((await import("../../../dist/widgets/actions/ActionBar.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/widgets/data/Text.js")) as Record<string, unknown>),
     };
     const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<
       string,

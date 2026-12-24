@@ -43,9 +43,9 @@ void test("MessageCard is exported from the built internal components barrel", a
   );
 });
 
-void test("MessageCardProps is a type-only export from the built components barrel", () => {
-  const barrel = readRepoFile("dist/widgets/index.d.ts");
-  assert.match(barrel, /export \{[^}]*type MessageCardProps[^}]*\}/);
+void test("MessageCardProps is a type-only export from its built per-component module", () => {
+  const types = readRepoFile("dist/widgets/content/MessageCard.d.ts");
+  assert.match(types, /export type MessageCardProps/);
 });
 
 void test("MessageCard's contract is its two strings, and its shell fills and centers", () => {

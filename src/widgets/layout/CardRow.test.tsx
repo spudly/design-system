@@ -66,7 +66,7 @@ void test("CardRow is exported from the built internal components barrel", async
   );
 });
 void test("CardRowProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/layout/CardRow.d.ts");
   assert.match(types, /CardRowProps/);
 });
 void test("CardRow's contract is title, optional subtitle, press, and an optional labeled action", () => {

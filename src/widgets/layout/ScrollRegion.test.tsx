@@ -43,7 +43,7 @@ import { makeRenderToHtml, verticalScrollers } from "../../../test/wholePageFlow
 const source = readRepoFile("src/widgets/layout/ScrollRegion.tsx");
 const code = stripComments(source);
 void test("ScrollRegion is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.ScrollRegion,
     "function",
@@ -51,7 +51,7 @@ void test("ScrollRegion is exported from the built internal components barrel", 
   );
 });
 void test("ScrollRegionProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/layout/ScrollRegion.d.ts");
   assert.match(types, /ScrollRegionProps/);
 });
 void test("the contract is children only — no styling surface", () => {

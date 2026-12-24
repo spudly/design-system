@@ -26,7 +26,7 @@ import * as formControlsError from "../../../test/formControlsErrorShared.js";
 const code = readCode("src/widgets/form/PresetValueSelector.tsx");
 
 void test("PresetValueSelector is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/form/PresetValueSelector.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.PresetValueSelector,
     "function",

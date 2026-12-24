@@ -42,9 +42,493 @@
       "types": "./dist/pages/index.d.ts",
       "default": "./dist/pages/index.js"
     },
-    "./widgets": {
-      "types": "./dist/widgets/index.d.ts",
-      "default": "./dist/widgets/index.js"
+    "./widgets/overlays/Accordion": {
+      "types": "./dist/widgets/overlays/Accordion.d.ts",
+      "default": "./dist/widgets/overlays/Accordion.js"
+    },
+    "./widgets/overlays/AccordionSection": {
+      "types": "./dist/widgets/overlays/AccordionSection.d.ts",
+      "default": "./dist/widgets/overlays/AccordionSection.js"
+    },
+    "./widgets/feedback/Alert": {
+      "types": "./dist/widgets/feedback/Alert.d.ts",
+      "default": "./dist/widgets/feedback/Alert.js"
+    },
+    "./widgets/actions/ActionBar": {
+      "types": "./dist/widgets/actions/ActionBar.d.ts",
+      "default": "./dist/widgets/actions/ActionBar.js"
+    },
+    "./widgets/data/Avatar": {
+      "types": "./dist/widgets/data/Avatar.d.ts",
+      "default": "./dist/widgets/data/Avatar.js"
+    },
+    "./widgets/form/AutocompletePicker": {
+      "types": "./dist/widgets/form/AutocompletePicker.d.ts",
+      "default": "./dist/widgets/form/AutocompletePicker.js"
+    },
+    "./widgets/actions/BackLink": {
+      "types": "./dist/widgets/actions/BackLink.d.ts",
+      "default": "./dist/widgets/actions/BackLink.js"
+    },
+    "./widgets/data/Badge": {
+      "types": "./dist/widgets/data/Badge.d.ts",
+      "default": "./dist/widgets/data/Badge.js"
+    },
+    "./widgets/data/BlankWord": {
+      "types": "./dist/widgets/data/BlankWord.d.ts",
+      "default": "./dist/widgets/data/BlankWord.js"
+    },
+    "./widgets/actions/Button": {
+      "types": "./dist/widgets/actions/Button.d.ts",
+      "default": "./dist/widgets/actions/Button.js"
+    },
+    "./widgets/actions/PressAndHoldButton": {
+      "types": "./dist/widgets/actions/PressAndHoldButton.d.ts",
+      "default": "./dist/widgets/actions/PressAndHoldButton.js"
+    },
+    "./widgets/actions/pressAndHoldTracker": {
+      "types": "./dist/widgets/actions/pressAndHoldTracker.d.ts",
+      "default": "./dist/widgets/actions/pressAndHoldTracker.js"
+    },
+    "./widgets/actions/pressAndHoldVisualState": {
+      "types": "./dist/widgets/actions/pressAndHoldVisualState.d.ts",
+      "default": "./dist/widgets/actions/pressAndHoldVisualState.js"
+    },
+    "./widgets/layout/Card": {
+      "types": "./dist/widgets/layout/Card.d.ts",
+      "default": "./dist/widgets/layout/Card.js"
+    },
+    "./widgets/form/CheckboxSelectList": {
+      "types": "./dist/widgets/form/CheckboxSelectList.d.ts",
+      "default": "./dist/widgets/form/CheckboxSelectList.js"
+    },
+    "./widgets/form/CheckboxField": {
+      "types": "./dist/widgets/form/CheckboxField.d.ts",
+      "default": "./dist/widgets/form/CheckboxField.js"
+    },
+    "./widgets/data/ChecklistRow": {
+      "types": "./dist/widgets/data/ChecklistRow.d.ts",
+      "default": "./dist/widgets/data/ChecklistRow.js"
+    },
+    "./widgets/overlays/Collapsible": {
+      "types": "./dist/widgets/overlays/Collapsible.d.ts",
+      "default": "./dist/widgets/overlays/Collapsible.js"
+    },
+    "./widgets/layout/Center": {
+      "types": "./dist/widgets/layout/Center.d.ts",
+      "default": "./dist/widgets/layout/Center.js"
+    },
+    "./widgets/form/ColorPickerField": {
+      "types": "./dist/widgets/form/ColorPickerField.d.ts",
+      "default": "./dist/widgets/form/ColorPickerField.js"
+    },
+    "./widgets/overlays/Dialog": {
+      "types": "./dist/widgets/overlays/Dialog.d.ts",
+      "default": "./dist/widgets/overlays/Dialog.js"
+    },
+    "./widgets/overlays/BottomSheet": {
+      "types": "./dist/widgets/overlays/BottomSheet.d.ts",
+      "default": "./dist/widgets/overlays/BottomSheet.js"
+    },
+    "./widgets/overlays/PositionedOverlay": {
+      "types": "./dist/widgets/overlays/PositionedOverlay.d.ts",
+      "default": "./dist/widgets/overlays/PositionedOverlay.js"
+    },
+    "./widgets/content/DiscoveryCard": {
+      "types": "./dist/widgets/content/DiscoveryCard.d.ts",
+      "default": "./dist/widgets/content/DiscoveryCard.js"
+    },
+    "./widgets/data/Divider": {
+      "types": "./dist/widgets/data/Divider.d.ts",
+      "default": "./dist/widgets/data/Divider.js"
+    },
+    "./widgets/form/Dropdown": {
+      "types": "./dist/widgets/form/Dropdown.d.ts",
+      "default": "./dist/widgets/form/Dropdown.js"
+    },
+    "./widgets/form/DropdownButton": {
+      "types": "./dist/widgets/form/DropdownButton.d.ts",
+      "default": "./dist/widgets/form/DropdownButton.js"
+    },
+    "./widgets/feedback/FixedActionBanner": {
+      "types": "./dist/widgets/feedback/FixedActionBanner.d.ts",
+      "default": "./dist/widgets/feedback/FixedActionBanner.js"
+    },
+    "./widgets/overlays/MealPlanPickerPanel": {
+      "types": "./dist/widgets/overlays/MealPlanPickerPanel.d.ts",
+      "default": "./dist/widgets/overlays/MealPlanPickerPanel.js"
+    },
+    "./widgets/feedback/Snackbar": {
+      "types": "./dist/widgets/feedback/Snackbar.d.ts",
+      "default": "./dist/widgets/feedback/Snackbar.js"
+    },
+    "./widgets/layout/FormScreenLayout": {
+      "types": "./dist/widgets/layout/FormScreenLayout.d.ts",
+      "default": "./dist/widgets/layout/FormScreenLayout.js"
+    },
+    "./widgets/layout/FullScreenShell": {
+      "types": "./dist/widgets/layout/FullScreenShell.d.ts",
+      "default": "./dist/widgets/layout/FullScreenShell.js"
+    },
+    "./widgets/layout/MasonryGrid": {
+      "types": "./dist/widgets/layout/MasonryGrid.d.ts",
+      "default": "./dist/widgets/layout/MasonryGrid.js"
+    },
+    "./widgets/layout/CardRow": {
+      "types": "./dist/widgets/layout/CardRow.d.ts",
+      "default": "./dist/widgets/layout/CardRow.js"
+    },
+    "./widgets/data/ListItem": {
+      "types": "./dist/widgets/data/ListItem.d.ts",
+      "default": "./dist/widgets/data/ListItem.js"
+    },
+    "./widgets/layout/MainLandmark": {
+      "types": "./dist/widgets/layout/MainLandmark.d.ts",
+      "default": "./dist/widgets/layout/MainLandmark.js"
+    },
+    "./widgets/content/MessageCard": {
+      "types": "./dist/widgets/content/MessageCard.d.ts",
+      "default": "./dist/widgets/content/MessageCard.js"
+    },
+    "./widgets/data/MetadataBadge": {
+      "types": "./dist/widgets/data/MetadataBadge.d.ts",
+      "default": "./dist/widgets/data/MetadataBadge.js"
+    },
+    "./widgets/content/OptionCard": {
+      "types": "./dist/widgets/content/OptionCard.d.ts",
+      "default": "./dist/widgets/content/OptionCard.js"
+    },
+    "./widgets/actions/PrevNextNav": {
+      "types": "./dist/widgets/actions/PrevNextNav.d.ts",
+      "default": "./dist/widgets/actions/PrevNextNav.js"
+    },
+    "./widgets/feedback/ProgressBar": {
+      "types": "./dist/widgets/feedback/ProgressBar.d.ts",
+      "default": "./dist/widgets/feedback/ProgressBar.js"
+    },
+    "./widgets/actions/ButtonRow": {
+      "types": "./dist/widgets/actions/ButtonRow.d.ts",
+      "default": "./dist/widgets/actions/ButtonRow.js"
+    },
+    "./widgets/feedback/LoadingCardRow": {
+      "types": "./dist/widgets/feedback/LoadingCardRow.d.ts",
+      "default": "./dist/widgets/feedback/LoadingCardRow.js"
+    },
+    "./widgets/feedback/LoadingListItem": {
+      "types": "./dist/widgets/feedback/LoadingListItem.d.ts",
+      "default": "./dist/widgets/feedback/LoadingListItem.js"
+    },
+    "./widgets/feedback/LoadingActionCardRow": {
+      "types": "./dist/widgets/feedback/LoadingActionCardRow.d.ts",
+      "default": "./dist/widgets/feedback/LoadingActionCardRow.js"
+    },
+    "./widgets/feedback/LoadingMediaRow": {
+      "types": "./dist/widgets/feedback/LoadingMediaRow.d.ts",
+      "default": "./dist/widgets/feedback/LoadingMediaRow.js"
+    },
+    "./widgets/layout/ScrollSentinel": {
+      "types": "./dist/widgets/layout/ScrollSentinel.d.ts",
+      "default": "./dist/widgets/layout/ScrollSentinel.js"
+    },
+    "./widgets/overlays/SearchHelpPopover": {
+      "types": "./dist/widgets/overlays/SearchHelpPopover.d.ts",
+      "default": "./dist/widgets/overlays/SearchHelpPopover.js"
+    },
+    "./widgets/actions/StackedButtonRow": {
+      "types": "./dist/widgets/actions/StackedButtonRow.d.ts",
+      "default": "./dist/widgets/actions/StackedButtonRow.js"
+    },
+    "./widgets/layout/CardGrid": {
+      "types": "./dist/widgets/layout/CardGrid.d.ts",
+      "default": "./dist/widgets/layout/CardGrid.js"
+    },
+    "./widgets/layout/ProseColumn": {
+      "types": "./dist/widgets/layout/ProseColumn.d.ts",
+      "default": "./dist/widgets/layout/ProseColumn.js"
+    },
+    "./widgets/data/BulletList": {
+      "types": "./dist/widgets/data/BulletList.d.ts",
+      "default": "./dist/widgets/data/BulletList.js"
+    },
+    "./widgets/content/ChatTranscript": {
+      "types": "./dist/widgets/content/ChatTranscript.d.ts",
+      "default": "./dist/widgets/content/ChatTranscript.js"
+    },
+    "./widgets/form/FieldRow": {
+      "types": "./dist/widgets/form/FieldRow.d.ts",
+      "default": "./dist/widgets/form/FieldRow.js"
+    },
+    "./widgets/layout/ScreenContainer": {
+      "types": "./dist/widgets/layout/ScreenContainer.d.ts",
+      "default": "./dist/widgets/layout/ScreenContainer.js"
+    },
+    "./widgets/layout/ScrollRegion": {
+      "types": "./dist/widgets/layout/ScrollRegion.d.ts",
+      "default": "./dist/widgets/layout/ScrollRegion.js"
+    },
+    "./widgets/form/SecretRevealPanel": {
+      "types": "./dist/widgets/form/SecretRevealPanel.d.ts",
+      "default": "./dist/widgets/form/SecretRevealPanel.js"
+    },
+    "./widgets/content/SectionCard": {
+      "types": "./dist/widgets/content/SectionCard.d.ts",
+      "default": "./dist/widgets/content/SectionCard.js"
+    },
+    "./widgets/form/SelectField": {
+      "types": "./dist/widgets/form/SelectField.d.ts",
+      "default": "./dist/widgets/form/SelectField.js"
+    },
+    "./widgets/form/NumberStepper": {
+      "types": "./dist/widgets/form/NumberStepper.d.ts",
+      "default": "./dist/widgets/form/NumberStepper.js"
+    },
+    "./widgets/form/RadioOptionGroup": {
+      "types": "./dist/widgets/form/RadioOptionGroup.d.ts",
+      "default": "./dist/widgets/form/RadioOptionGroup.js"
+    },
+    "./widgets/form/SearchField": {
+      "types": "./dist/widgets/form/SearchField.d.ts",
+      "default": "./dist/widgets/form/SearchField.js"
+    },
+    "./widgets/form/PasswordField": {
+      "types": "./dist/widgets/form/PasswordField.d.ts",
+      "default": "./dist/widgets/form/PasswordField.js"
+    },
+    "./widgets/form/TextAreaField": {
+      "types": "./dist/widgets/form/TextAreaField.d.ts",
+      "default": "./dist/widgets/form/TextAreaField.js"
+    },
+    "./widgets/form/TextField": {
+      "types": "./dist/widgets/form/TextField.d.ts",
+      "default": "./dist/widgets/form/TextField.js"
+    },
+    "./widgets/form/Slider": {
+      "types": "./dist/widgets/form/Slider.d.ts",
+      "default": "./dist/widgets/form/Slider.js"
+    },
+    "./widgets/feedback/BoxSkeleton": {
+      "types": "./dist/widgets/feedback/BoxSkeleton.d.ts",
+      "default": "./dist/widgets/feedback/BoxSkeleton.js"
+    },
+    "./widgets/feedback/CircleSkeleton": {
+      "types": "./dist/widgets/feedback/CircleSkeleton.d.ts",
+      "default": "./dist/widgets/feedback/CircleSkeleton.js"
+    },
+    "./widgets/feedback/SkeletonClock": {
+      "types": "./dist/widgets/feedback/SkeletonClock.d.ts",
+      "default": "./dist/widgets/feedback/SkeletonClock.js"
+    },
+    "./widgets/feedback/TextSkeleton": {
+      "types": "./dist/widgets/feedback/TextSkeleton.d.ts",
+      "default": "./dist/widgets/feedback/TextSkeleton.js"
+    },
+    "./widgets/feedback/Spinner": {
+      "types": "./dist/widgets/feedback/Spinner.d.ts",
+      "default": "./dist/widgets/feedback/Spinner.js"
+    },
+    "./widgets/form/StarRatingInput": {
+      "types": "./dist/widgets/form/StarRatingInput.d.ts",
+      "default": "./dist/widgets/form/StarRatingInput.js"
+    },
+    "./widgets/data/StepDots": {
+      "types": "./dist/widgets/data/StepDots.d.ts",
+      "default": "./dist/widgets/data/StepDots.js"
+    },
+    "./widgets/form/Switch": {
+      "types": "./dist/widgets/form/Switch.d.ts",
+      "default": "./dist/widgets/form/Switch.js"
+    },
+    "./widgets/actions/Tabs": {
+      "types": "./dist/widgets/actions/Tabs.d.ts",
+      "default": "./dist/widgets/actions/Tabs.js"
+    },
+    "./widgets/tagColors": {
+      "types": "./dist/widgets/tagColors.d.ts",
+      "default": "./dist/widgets/tagColors.js"
+    },
+    "./widgets/data/Text": {
+      "types": "./dist/widgets/data/Text.d.ts",
+      "default": "./dist/widgets/data/Text.js"
+    },
+    "./widgets/data/Thumbnail": {
+      "types": "./dist/widgets/data/Thumbnail.d.ts",
+      "default": "./dist/widgets/data/Thumbnail.js"
+    },
+    "./widgets/actions/TextLink": {
+      "types": "./dist/widgets/actions/TextLink.d.ts",
+      "default": "./dist/widgets/actions/TextLink.js"
+    },
+    "./widgets/feedback/Toast": {
+      "types": "./dist/widgets/feedback/Toast.d.ts",
+      "default": "./dist/widgets/feedback/Toast.js"
+    },
+    "./widgets/data/TokenRow": {
+      "types": "./dist/widgets/data/TokenRow.d.ts",
+      "default": "./dist/widgets/data/TokenRow.js"
+    },
+    "./widgets/data/VerseText": {
+      "types": "./dist/widgets/data/VerseText.d.ts",
+      "default": "./dist/widgets/data/VerseText.js"
+    },
+    "./widgets/actions/BrandLink": {
+      "types": "./dist/widgets/actions/BrandLink.d.ts",
+      "default": "./dist/widgets/actions/BrandLink.js"
+    },
+    "./widgets/content/CenteredText": {
+      "types": "./dist/widgets/content/CenteredText.d.ts",
+      "default": "./dist/widgets/content/CenteredText.js"
+    },
+    "./widgets/form/FieldLabel": {
+      "types": "./dist/widgets/form/FieldLabel.d.ts",
+      "default": "./dist/widgets/form/FieldLabel.js"
+    },
+    "./widgets/content/FormHeading": {
+      "types": "./dist/widgets/content/FormHeading.d.ts",
+      "default": "./dist/widgets/content/FormHeading.js"
+    },
+    "./widgets/form/LabeledField": {
+      "types": "./dist/widgets/form/LabeledField.d.ts",
+      "default": "./dist/widgets/form/LabeledField.js"
+    },
+    "./widgets/form/LabeledGroup": {
+      "types": "./dist/widgets/form/LabeledGroup.d.ts",
+      "default": "./dist/widgets/form/LabeledGroup.js"
+    },
+    "./widgets/data/MarkableRow": {
+      "types": "./dist/widgets/data/MarkableRow.d.ts",
+      "default": "./dist/widgets/data/MarkableRow.js"
+    },
+    "./widgets/layout/PinnedHeaderShell": {
+      "types": "./dist/widgets/layout/PinnedHeaderShell.d.ts",
+      "default": "./dist/widgets/layout/PinnedHeaderShell.js"
+    },
+    "./widgets/form/PresetValueSelector": {
+      "types": "./dist/widgets/form/PresetValueSelector.d.ts",
+      "default": "./dist/widgets/form/PresetValueSelector.js"
+    },
+    "./widgets/data/RatingsCard": {
+      "types": "./dist/widgets/data/RatingsCard.d.ts",
+      "default": "./dist/widgets/data/RatingsCard.js"
+    },
+    "./widgets/layout/ScrollShell": {
+      "types": "./dist/widgets/layout/ScrollShell.d.ts",
+      "default": "./dist/widgets/layout/ScrollShell.js"
+    },
+    "./widgets/content/SectionHeading": {
+      "types": "./dist/widgets/content/SectionHeading.d.ts",
+      "default": "./dist/widgets/content/SectionHeading.js"
+    },
+    "./widgets/layout/SessionShell": {
+      "types": "./dist/widgets/layout/SessionShell.d.ts",
+      "default": "./dist/widgets/layout/SessionShell.js"
+    },
+    "./widgets/data/StepList": {
+      "types": "./dist/widgets/data/StepList.d.ts",
+      "default": "./dist/widgets/data/StepList.js"
+    },
+    "./widgets/form/SuggestionPanel": {
+      "types": "./dist/widgets/form/SuggestionPanel.d.ts",
+      "default": "./dist/widgets/form/SuggestionPanel.js"
+    },
+    "./widgets/data/TagList": {
+      "types": "./dist/widgets/data/TagList.d.ts",
+      "default": "./dist/widgets/data/TagList.js"
+    },
+    "./widgets/content/TextActionCardRow": {
+      "types": "./dist/widgets/content/TextActionCardRow.d.ts",
+      "default": "./dist/widgets/content/TextActionCardRow.js"
+    },
+    "./widgets/form/EqualColumns": {
+      "types": "./dist/widgets/form/EqualColumns.d.ts",
+      "default": "./dist/widgets/form/EqualColumns.js"
+    },
+    "./widgets/data/NutritionPanel": {
+      "types": "./dist/widgets/data/NutritionPanel.d.ts",
+      "default": "./dist/widgets/data/NutritionPanel.js"
+    },
+    "./widgets/content/PreviewCard": {
+      "types": "./dist/widgets/content/PreviewCard.d.ts",
+      "default": "./dist/widgets/content/PreviewCard.js"
+    },
+    "./widgets/overlays/StepOverlay": {
+      "types": "./dist/widgets/overlays/StepOverlay.d.ts",
+      "default": "./dist/widgets/overlays/StepOverlay.js"
+    },
+    "./widgets/actions/Toolbar": {
+      "types": "./dist/widgets/actions/Toolbar.d.ts",
+      "default": "./dist/widgets/actions/Toolbar.js"
+    },
+    "./widgets/actions/TrailingActionsRow": {
+      "types": "./dist/widgets/actions/TrailingActionsRow.d.ts",
+      "default": "./dist/widgets/actions/TrailingActionsRow.js"
+    },
+    "./widgets/data/WeekDayColumn": {
+      "types": "./dist/widgets/data/WeekDayColumn.d.ts",
+      "default": "./dist/widgets/data/WeekDayColumn.js"
+    },
+    "./widgets/layout/Row": {
+      "types": "./dist/widgets/layout/Row.d.ts",
+      "default": "./dist/widgets/layout/Row.js"
+    },
+    "./widgets/layout/Col": {
+      "types": "./dist/widgets/layout/Col.d.ts",
+      "default": "./dist/widgets/layout/Col.js"
+    },
+    "./widgets/layout/Spacer": {
+      "types": "./dist/widgets/layout/Spacer.d.ts",
+      "default": "./dist/widgets/layout/Spacer.js"
+    },
+    "./widgets/layout": {
+      "types": "./dist/widgets/layout.d.ts",
+      "default": "./dist/widgets/layout.js"
+    },
+    "./widgets/layout/FramedScrollRegion": {
+      "types": "./dist/widgets/layout/FramedScrollRegion.d.ts",
+      "default": "./dist/widgets/layout/FramedScrollRegion.js"
+    },
+    "./widgets/content/DashedPlaceholder": {
+      "types": "./dist/widgets/content/DashedPlaceholder.d.ts",
+      "default": "./dist/widgets/content/DashedPlaceholder.js"
+    },
+    "./widgets/content/OverlayTextPanel": {
+      "types": "./dist/widgets/content/OverlayTextPanel.d.ts",
+      "default": "./dist/widgets/content/OverlayTextPanel.js"
+    },
+    "./widgets/feedback/RadioSkeletonRow": {
+      "types": "./dist/widgets/feedback/RadioSkeletonRow.d.ts",
+      "default": "./dist/widgets/feedback/RadioSkeletonRow.js"
+    },
+    "./widgets/feedback/CheckboxSkeletonRow": {
+      "types": "./dist/widgets/feedback/CheckboxSkeletonRow.d.ts",
+      "default": "./dist/widgets/feedback/CheckboxSkeletonRow.js"
+    },
+    "./widgets/layout/AppTopBar": {
+      "types": "./dist/widgets/layout/AppTopBar.d.ts",
+      "default": "./dist/widgets/layout/AppTopBar.js"
+    },
+    "./widgets/data/CandidateList": {
+      "types": "./dist/widgets/data/CandidateList.d.ts",
+      "default": "./dist/widgets/data/CandidateList.js"
+    },
+    "./widgets/feedback/ChangedListBanner": {
+      "types": "./dist/widgets/feedback/ChangedListBanner.d.ts",
+      "default": "./dist/widgets/feedback/ChangedListBanner.js"
+    },
+    "./widgets/content/LegalSection": {
+      "types": "./dist/widgets/content/LegalSection.d.ts",
+      "default": "./dist/widgets/content/LegalSection.js"
+    },
+    "./widgets/form/RatingForm": {
+      "types": "./dist/widgets/form/RatingForm.d.ts",
+      "default": "./dist/widgets/form/RatingForm.js"
+    },
+    "./widgets/feedback/SkeletonPanel": {
+      "types": "./dist/widgets/feedback/SkeletonPanel.d.ts",
+      "default": "./dist/widgets/feedback/SkeletonPanel.js"
+    },
+    "./widgets/content/CreatedSecretPanel": {
+      "types": "./dist/widgets/content/CreatedSecretPanel.d.ts",
+      "default": "./dist/widgets/content/CreatedSecretPanel.js"
     },
     "./views": {
       "types": "./dist/views/index.d.ts",

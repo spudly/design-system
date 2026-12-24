@@ -36,8 +36,8 @@ void test("CenteredText is exported from the built internal components barrel", 
   );
 });
 
-void test("CenteredTextProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+void test("CenteredTextProps is a type-only export from its built per-component module", () => {
+  const types = readRepoFile("dist/widgets/content/CenteredText.d.ts");
   assert.match(types, /CenteredTextProps/);
 });
 

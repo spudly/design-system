@@ -112,8 +112,8 @@ void describe("buttonIcon", () => {
       undefined,
       "IconButton must not be exported — Button's icon slot replaces it",
     );
-    const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
-    assert.ok(!barrelTypes.includes("IconButton"), "the built barrel must not name IconButton");
+    const moduleTypes = readRepoFile("dist/widgets/actions/Button.d.ts");
+    assert.ok(!moduleTypes.includes("IconButton"), "the built Button module must not name IconButton");
   });
   void test("the icon slot takes an icon NAME on the built type surface (#178)", () => {
     const types = readRepoFile("dist/widgets/actions/Button.d.ts");
@@ -308,7 +308,7 @@ void test("TextAction is deleted: no export on the built module or its type surf
   );
   // The built declaration surface (a dist artifact, not source).
   const types = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "index.d.ts"),
+    join(dirname(fileURLToPath(import.meta.url)), "../../..", "dist", "widgets", "actions", "Button.d.ts"),
     "utf8",
   );
   // Word-boundary pins: TextActionCardRow is a surviving,
