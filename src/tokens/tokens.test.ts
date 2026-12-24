@@ -6,9 +6,8 @@ import { colors } from "./colors.js";
 import { radii } from "./radii.js";
 import { shadows } from "./shadows.js";
 import { spacing } from "./spacing.js";
-import { typography } from "./typography.js";
-
 import { tokens } from "./tokens.js";
+import { typography } from "./typography.js";
 
 void test("tokens carries exactly the five token groups in order", () => {
   assert.deepEqual(Object.keys(tokens), ["colors", "typography", "spacing", "radii", "shadows"]);
