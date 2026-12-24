@@ -4,7 +4,7 @@ import { View } from "tamagui";
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { Spacer } from "../layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { BoxSkeleton } from "../feedback/BoxSkeleton.js";
 import { Card } from "../layout/Card.js";

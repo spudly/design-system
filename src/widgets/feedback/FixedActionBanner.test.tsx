@@ -136,7 +136,7 @@ function loadRuntime(): Promise<Runtime> {
     // not part of the compiled test suite, so it cannot use the
     // test/internalDist.ts helper the .ts tests share).
     const dist: Record<string, unknown> = {
-      ...((await import("../../../dist/tokens/index.js")) as Record<string, unknown>),
+      ...((await import("../../../dist/tokens/tokens.js")) as Record<string, unknown>),
       ...((await import("../../../dist/themes/base.js")) as Record<string, unknown>),
       ...((await import("../../../dist/themes/eciperay.js")) as Record<string, unknown>),
       ...((await import("../../../dist/themes/memorize.js")) as Record<string, unknown>),

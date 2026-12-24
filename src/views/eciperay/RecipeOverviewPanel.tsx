@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- single cohesive view component (overview header blocks and their loading skeletons share one layout definition); splitting it would scatter the panel definition (#902 T4) */
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
 import { Badge, type BadgeProps } from "../../widgets/data/Badge.js";

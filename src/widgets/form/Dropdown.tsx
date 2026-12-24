@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Popover, View, styled } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 
 type DropdownSide = "top" | "bottom";

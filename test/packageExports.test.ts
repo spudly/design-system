@@ -9,7 +9,7 @@
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
  *    one per on-disk layer barrel — except widgets, views,
- *    pages, icons, contexts, and themes, whose barrels are deleted (#1270 tranches 1–6) in favour of
+ *    pages, icons, contexts, themes, and tokens, whose barrels are deleted (#1270 tranches 1–7) in favour of
  *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
@@ -54,6 +54,7 @@ import { contextSubpaths } from "./contextSubpaths.js";
 import { iconSubpaths } from "./iconSubpaths.js";
 import { pageSubpaths } from "./pageSubpaths.js";
 import { themeSubpaths } from "./themeSubpaths.js";
+import { tokenSubpaths } from "./tokenSubpaths.js";
 import { viewSubpaths } from "./viewSubpaths.js";
 import { widgetSubpaths } from "./widgetSubpaths.js";
 
@@ -115,7 +116,7 @@ const jsSubpaths: [string, string][] = [
   ...iconSubpaths,
   ...contextSubpaths,
   ...themeSubpaths,
-  ["./tokens", "tokens/index"],
+  ...tokenSubpaths,
   ["./voice", "voice/index"],
   ["./tamagui.config", "tamagui.config"],
 ];
@@ -125,7 +126,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, contexts, and themes per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, contexts, themes, and tokens per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -170,7 +171,7 @@ void test("every subpath resolves to a built module, and the built root entry is
   for (const [, artifact] of stylesSubpaths) {
     assert.ok(existsSync(join(root, artifact)), `${artifact} must exist`);
   }
-  for (const layer of ["widgets", "views", "pages", "icons", "contexts", "themes"]) {
+  for (const layer of ["widgets", "views", "pages", "icons", "contexts", "themes", "tokens"]) {
     for (const ext of ["js", "d.ts"]) {
       assert.ok(
         !existsSync(join(root, "dist", layer, `index.${ext}`)),
@@ -215,7 +216,12 @@ const spotNamesBySubpath: [string, string, string[]][] = [
   ["./themes/eciperay", "dist/themes/eciperay.d.ts", ["eciperayTheme", "EciperayTheme"]],
   ["./themes/memorize", "dist/themes/memorize.d.ts", ["memorizeTheme", "MemorizeTheme"]],
   ["./themes/tagColors", "dist/themes/tagColors.d.ts", ["tagColorNames", "warmHarvestTagColors", "tagColorNameForHex", "TagColorName"]],
-  ["./tokens", "dist/tokens/index.d.ts", ["tokens", "Tokens"]],
+  ["./tokens/colors", "dist/tokens/colors.d.ts", ["colors"]],
+  ["./tokens/radii", "dist/tokens/radii.d.ts", ["radii"]],
+  ["./tokens/shadows", "dist/tokens/shadows.d.ts", ["shadows"]],
+  ["./tokens/spacing", "dist/tokens/spacing.d.ts", ["spacing"]],
+  ["./tokens/tokens", "dist/tokens/tokens.d.ts", ["tokens", "Tokens"]],
+  ["./tokens/typography", "dist/tokens/typography.d.ts", ["typography"]],
   ["./voice", "dist/voice/index.d.ts", ["VoiceProvider", "useVoice", "Voice", "VoiceProviderProps"]],
   ["./tamagui.config", "dist/tamagui.config.d.ts", ["createTamaguiConfig"]],
 ];
@@ -308,7 +314,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
     ["BrandMark", "./icons/BrandMark"],
     ["LoadingScope", "./contexts/LoadingScope"],
     ["baseTheme", "./themes/base"],
-    ["tokens", "./tokens"],
+    ["tokens", "./tokens/tokens"],
     ["VoiceProvider", "./voice"],
     ["createTamaguiConfig", "./tamagui.config"],
   ];
@@ -335,7 +341,12 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
     ["themes/eciperay", ["eciperayTheme"]],
     ["themes/memorize", ["memorizeTheme"]],
     ["themes/tagColors", ["tagColorNames", "warmHarvestTagColors"]],
-    ["tokens/index", ["tokens"]],
+    ["tokens/colors", ["colors"]],
+    ["tokens/radii", ["radii"]],
+    ["tokens/shadows", ["shadows"]],
+    ["tokens/spacing", ["spacing"]],
+    ["tokens/tokens", ["tokens"]],
+    ["tokens/typography", ["typography"]],
     ["voice/index", ["VoiceProvider", "useVoice"]],
     ["tamagui.config", ["createTamaguiConfig"]],
   ];

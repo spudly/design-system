@@ -34,7 +34,7 @@ export async function loadInternalDist(): Promise<Record<string, unknown>> {
       import("../dist/themes/eciperay.js") as Promise<Record<string, unknown>>,
       import("../dist/themes/memorize.js") as Promise<Record<string, unknown>>,
       import("../dist/themes/tagColors.js") as Promise<Record<string, unknown>>,
-      import("../dist/tokens/index.js") as Promise<Record<string, unknown>>,
+      import("../dist/tokens/tokens.js") as Promise<Record<string, unknown>>,
       import("../dist/tamagui.config.js") as Promise<Record<string, unknown>>,
     ]);
   const themes = { ...baseThemeModule, ...eciperayThemeModule, ...memorizeThemeModule };

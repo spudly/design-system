@@ -1,4 +1,4 @@
-import { tokens } from "../tokens/index.js";
+import { tokens } from "../tokens/tokens.js";
 
 import { baseTheme } from "./base.js";
 import { quietDawnTagColors, quietDawnTagColorShades } from "./tagColors.js";

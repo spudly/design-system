@@ -4,7 +4,7 @@ import { Input as TamaguiInput, styled } from "tamagui";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { MinusCircleIcon } from "../../icons/MinusCircleIcon.js";
 import { PlusCircleIcon } from "../../icons/PlusCircleIcon.js";
 import { groupRoleProps, platformAccessibilityProps } from "../accessibility.js";

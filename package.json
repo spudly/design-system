@@ -1026,9 +1026,29 @@
       "types": "./dist/themes/tagColors.d.ts",
       "default": "./dist/themes/tagColors.js"
     },
-    "./tokens": {
-      "types": "./dist/tokens/index.d.ts",
-      "default": "./dist/tokens/index.js"
+    "./tokens/colors": {
+      "types": "./dist/tokens/colors.d.ts",
+      "default": "./dist/tokens/colors.js"
+    },
+    "./tokens/radii": {
+      "types": "./dist/tokens/radii.d.ts",
+      "default": "./dist/tokens/radii.js"
+    },
+    "./tokens/shadows": {
+      "types": "./dist/tokens/shadows.d.ts",
+      "default": "./dist/tokens/shadows.js"
+    },
+    "./tokens/spacing": {
+      "types": "./dist/tokens/spacing.d.ts",
+      "default": "./dist/tokens/spacing.js"
+    },
+    "./tokens/tokens": {
+      "types": "./dist/tokens/tokens.d.ts",
+      "default": "./dist/tokens/tokens.js"
+    },
+    "./tokens/typography": {
+      "types": "./dist/tokens/typography.d.ts",
+      "default": "./dist/tokens/typography.js"
     },
     "./voice": {
       "types": "./dist/voice/index.d.ts",

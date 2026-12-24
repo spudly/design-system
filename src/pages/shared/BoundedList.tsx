@@ -7,7 +7,7 @@ import type {
   NativeSyntheticEvent,
 } from "react-native";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 /**
  * BoundedList (#119): the shared bounded FlatList for the fixed

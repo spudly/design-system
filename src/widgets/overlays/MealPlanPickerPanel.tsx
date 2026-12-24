@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- single cohesive overlay component (picker panel, option rows, and move trigger in one definition); splitting it would scatter one component across files (#902 T4) */
 import { Col } from "../layout/Col.js";
 import { Row } from "../layout/Row.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";

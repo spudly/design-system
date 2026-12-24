@@ -1,6 +1,6 @@
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { politeLiveRegionProps } from "../../widgets/accessibility.js";
 import { Text } from "../../widgets/data/Text.js";
 

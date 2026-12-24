@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 import { Col } from "./Col.js";
 

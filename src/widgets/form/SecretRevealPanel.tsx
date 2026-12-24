@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps, politeLiveRegionProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";

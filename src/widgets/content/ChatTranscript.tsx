@@ -1,6 +1,6 @@
 import { Col } from "../layout/Col.js";
 import { Spacer } from "../layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { Text } from "../data/Text.js";
 
 type ChatTranscriptMessage = {

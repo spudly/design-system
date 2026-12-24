@@ -5,7 +5,7 @@ import { View, isWeb } from "tamagui";
 import { Row } from "../../widgets/layout/Row.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { MarkableRow } from "../../widgets/data/MarkableRow.js";
 import { NumberStepper } from "../../widgets/form/NumberStepper.js";

@@ -2,7 +2,7 @@ import { YStack } from "tamagui";
 import type { GetProps } from "tamagui";
 
 import type { LayoutSize } from "../layout.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 

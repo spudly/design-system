@@ -12,7 +12,7 @@ import { View, styled, useTheme } from "tamagui";
 import { isWeb } from "@tamagui/constants";
 
 import { platformAccessibilityProps } from "../accessibility.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 /**
  * The shared pulse behind every skeleton primitive (#278).

@@ -1,6 +1,6 @@
 import { Row } from "../layout/Row.js";
 import type { TagColorName } from "../../themes/tagColors.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { SkeletonBone } from "../feedback/SkeletonClock.js";

@@ -3,7 +3,7 @@ import { Label, View, isWeb, styled, useTheme } from "tamagui";
 
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { useVoice } from "../../voice/index.js";
 
 import { Picker } from "./nativePicker.js";

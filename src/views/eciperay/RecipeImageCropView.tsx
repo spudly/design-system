@@ -4,7 +4,7 @@ import type { GestureResponderHandlers, LayoutChangeEvent } from "react-native";
 // eslint-disable-next-line design-system/no-page-styling -- the crop frame is a widget-grade surface with no DS primitive: the styled full-bleed image and the percentage-positioned box/handle render on tamagui's View, whose inset props are real insets (the DS Col's are alignment props); all other composition uses DS widgets
 import { Image, styled, View } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";

@@ -4,7 +4,7 @@ import { TextArea as TamaguiTextArea, styled } from "tamagui";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 import { useVoice } from "../../voice/index.js";

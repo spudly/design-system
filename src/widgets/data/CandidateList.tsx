@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- single cohesive list component (props, skeleton and loaded cards in one definition); splitting it would scatter one component across files (#902 T4) */
 import { Col } from "../layout/Col.js";
 import { Spacer } from "../layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";

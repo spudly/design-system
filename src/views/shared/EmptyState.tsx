@@ -1,6 +1,6 @@
 import { Col } from "../../widgets/layout/Col.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { politeLiveRegionProps } from "../../widgets/accessibility.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { Text } from "../../widgets/data/Text.js";

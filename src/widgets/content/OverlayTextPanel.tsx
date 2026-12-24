@@ -4,7 +4,7 @@ import { Col } from "../layout/Col.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 export type OverlayTextPanelProps = {
   /** The panel's heading line, pre-composed by the caller. */

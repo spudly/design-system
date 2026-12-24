@@ -1,5 +1,5 @@
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { Card } from "../layout/Card.js";
 import { Text } from "../data/Text.js";
 

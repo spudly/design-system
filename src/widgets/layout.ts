@@ -1,4 +1,4 @@
-import { tokens } from "../tokens/index.js";
+import { tokens } from "../tokens/tokens.js";
 
 /**
  * Shared layout vocabulary for the Row / Col / Spacer primitives

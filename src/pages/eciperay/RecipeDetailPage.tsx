@@ -7,7 +7,7 @@ import { isWeb } from "../../widgets/platform.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { CenteredText } from "../../widgets/content/CenteredText.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { ButtonRow } from "../../widgets/actions/ButtonRow.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { BoxSkeleton } from "../../widgets/feedback/BoxSkeleton.js";

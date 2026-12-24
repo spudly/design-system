@@ -4,7 +4,7 @@ import { Anchor, ScrollView, isWeb, styled, useTheme } from "tamagui";
 
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { SocialFacebookIcon } from "../../icons/SocialFacebookIcon.js";
 import { SocialGithubIcon } from "../../icons/SocialGithubIcon.js";
 import { SocialInstagramIcon } from "../../icons/SocialInstagramIcon.js";

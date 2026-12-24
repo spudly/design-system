@@ -1,4 +1,4 @@
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 import { SkeletonBone } from "./SkeletonClock.js";
 

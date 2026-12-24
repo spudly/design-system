@@ -3,7 +3,7 @@ import { Image, isWeb, styled } from "tamagui";
 
 import { Col } from "../layout/Col.js";
 import type { ColProps } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 
 /**

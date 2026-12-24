@@ -2,7 +2,7 @@
 import { Row } from "../../widgets/layout/Row.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Spacer } from "../../widgets/layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { TextAreaField } from "../../widgets/form/TextAreaField.js";
 import { platformAccessibilityProps } from "../../widgets/accessibility.js";
 import { Button } from "../../widgets/actions/Button.js";

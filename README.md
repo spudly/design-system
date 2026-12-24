@@ -7,7 +7,7 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/tokens`, `@spudly/ui/voice`, and
+`@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
 factory each app uses to build its app-level Tamagui config from
 the brand themes in the per-theme subpaths below). Widgets have no layer
@@ -36,7 +36,14 @@ module ships as its own per-theme subpath mirroring
 `src/themes` — for example
 `import { baseTheme } from "@spudly/ui/themes/base"`,
 `import { eciperayTheme } from "@spudly/ui/themes/eciperay"`, and
-`import { tagColorNames } from "@spudly/ui/themes/tagColors"`. The package
+`import { tagColorNames } from "@spudly/ui/themes/tagColors"`.
+Tokens likewise have no layer subpath (#1270): each token
+module ships as its own per-token subpath mirroring
+`src/tokens` — for example
+`import { colors } from "@spudly/ui/tokens/colors"`,
+`import { typography } from "@spudly/ui/tokens/typography"`, and
+`import { tokens } from "@spudly/ui/tokens/tokens"` (the aggregate
+object the barrel itself defined, now its own module). The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
 work on import, so unused JS modules drop out of any entry's
 graph, while the exported per-brand CSS files are treated as
@@ -120,7 +127,9 @@ creates its own Tamagui config with `createTamaguiConfig` from
 `@spudly/ui/tamagui.config` — `createTamaguiConfig(eciperayTheme)`
 (or `memorizeTheme` / `baseTheme`) — in app-owned code, exactly
 once (Tamagui keeps one global config; see
-`src/tamagui.config.ts`). Tokens ship in `@spudly/ui/tokens`. To
+`src/tamagui.config.ts`). Tokens ship as per-token subpaths
+(`@spudly/ui/tokens/colors`, `@spudly/ui/tokens/typography`,
+`@spudly/ui/tokens/tokens`, and the rest of `src/tokens`). To
 theme a new app inside this repo, copy
 `src/themes/memorize.ts`, override the semantic colors and font family,
 and export it. The base ramp stays shared so components keep working
