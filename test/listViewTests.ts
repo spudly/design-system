@@ -15,6 +15,16 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
+/** The ./pages/* subpath keys in package.json, one per line (#1270). */
+function pagesSubpathNames(): string {
+  return Object.keys(
+    (JSON.parse(readRepoFile("package.json")) as { exports: Record<string, unknown> }).exports,
+  )
+    .filter((key) => key.startsWith("./pages/"))
+    .join("\n");
+}
+
+
 /** The built-surface pin: both views ship on their per-component ./views/<host>/<Name> subpaths only (#1270; #1046 removed the #671 root exception; #1258 removed the root). */
 export function testListViewsShipInBuiltSurface(listName: string, rowName: string): void {
   void test("the views ship in the built surface via ./views, never as page exports (#1046, #1258)", async () => {
@@ -35,13 +45,8 @@ export function testListViewsShipInBuiltSurface(listName: string, rowName: strin
       new RegExp(String.raw`\b${rowName}\b`),
       "the row view ships on its per-component ./views subpath",
     );
-    const pagesSubpaths = Object.keys(
-      (JSON.parse(readRepoFile("package.json")) as { exports: Record<string, unknown> }).exports,
-    )
-      .filter((key) => key.startsWith("./pages/"))
-      .join("\n");
     assert.doesNotMatch(
-      pagesSubpaths,
+      pagesSubpathNames(),
       new RegExp(String.raw`\b${listName}\b`),
       "the list view is not a page export — the #671 root exception stays removed",
     );
