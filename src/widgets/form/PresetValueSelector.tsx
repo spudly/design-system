@@ -7,7 +7,7 @@ import type { TamaguiElement } from "tamagui";
 import { Row } from "../layout/Row.js";
 import type { RowProps } from "../layout/Row.js";
 import { Spacer } from "../layout/Spacer.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { groupRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";

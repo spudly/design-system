@@ -4,7 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { Anchor, Button as TamaguiButton, Text as TamaguiText, styled, useTheme, isWeb  } from "tamagui";
 import type { GetProps, TamaguiElement } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { useLoadingScope } from "../../contexts/LoadingScope.js";

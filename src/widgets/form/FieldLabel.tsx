@@ -1,6 +1,6 @@
 import { Label, isWeb } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { Text } from "../data/Text.js";
 
 export type FieldLabelProps = {

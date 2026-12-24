@@ -2,7 +2,7 @@ import { isWeb } from "tamagui";
 
 import { Row } from "../layout/Row.js";
 import type { RowProps } from "../layout/Row.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { useTagColorShadeResolver } from "../tagColors.js";

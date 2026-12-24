@@ -1,6 +1,6 @@
 import { Col } from "../layout/Col.js";
 import type { ColProps } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 export type ActionBarProps = ColProps & {
   /** Which screen edge the bar pins to. Defaults to "bottom". */

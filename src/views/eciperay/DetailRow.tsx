@@ -1,5 +1,5 @@
 import { Row } from "../../widgets/layout/Row.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { Text } from "../../widgets/data/Text.js";
 
 export type DetailRowProps = {

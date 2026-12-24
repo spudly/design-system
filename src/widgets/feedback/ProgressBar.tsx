@@ -1,7 +1,7 @@
 import { Progress as TamaguiProgress, styled } from "tamagui";
 import type { GetProps } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 
 const StyledTrack = styled(TamaguiProgress, {

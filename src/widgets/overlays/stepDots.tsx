@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { XStack, YStack } from "tamagui";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 /**
  * The step-progress dots the StepOverlay stories render

@@ -9,7 +9,7 @@ import {
   navItemIconsByType,
   type NavItemType,
 } from "../../views/shared/tabIconsById.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { BackLink } from "../actions/BackLink.js";
 import { BrandLink } from "../actions/BrandLink.js";

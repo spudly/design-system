@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Label } from "tamagui";
 
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import {
   useImeCompositionGuard,
   type ImeCompositionGuard,

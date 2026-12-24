@@ -3,7 +3,7 @@ import { Toast as TamaguiToast,  } from "tamagui";
 
 import { Col } from "../layout/Col.js";
 import type { ColProps } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { politeLiveRegionProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 

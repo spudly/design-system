@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Col } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 export type DashedPlaceholderProps = {
   /** Content rendered inside the dashed outline — typically a prompt or an action standing in for content that is not there yet. */

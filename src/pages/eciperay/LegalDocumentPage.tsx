@@ -10,7 +10,7 @@ import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { bannerRoleProps, mainRoleProps } from "../../widgets/accessibility.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { useVoice } from "../../voice/index.js";
 
 /**

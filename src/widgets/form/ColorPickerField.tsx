@@ -3,7 +3,7 @@ import { useId } from "react";
 import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import type { ColProps } from "../layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import type { TagColorName } from "../../themes/tagColors.js";
 import { groupRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { useTagColorResolver } from "../tagColors.js";

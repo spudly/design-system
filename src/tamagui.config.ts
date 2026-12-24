@@ -5,7 +5,7 @@ import { createAnimations } from "@tamagui/animations-css/extras";
 import { isAndroid, isWeb } from "@tamagui/constants";
 import { createFont, createTamagui, createVariable, type Variable } from "tamagui";
 
-import { tokens } from "./tokens/index.js";
+import { tokens } from "./tokens/tokens.js";
 import { baseTheme, type SemanticColors } from "./themes/base.js";
 import { eciperayTheme } from "./themes/eciperay.js";
 import { memorizeTheme } from "./themes/memorize.js";

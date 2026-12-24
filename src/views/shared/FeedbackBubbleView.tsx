@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "../../widgets/actions/Button.js";
 import { Col } from "../../widgets/layout/Col.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 export type FeedbackBubbleViewProps = {
   /** Whether the feedback panel is open. State stays with the host. */

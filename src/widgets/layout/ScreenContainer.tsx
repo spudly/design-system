@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { isWeb, useTheme } from "tamagui";
 
 import type { LayoutSize } from "../layout.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 
 import { Col } from "./Col.js";
 import type { ColProps } from "./Col.js";

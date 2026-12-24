@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { eciperayFooterFixture } from "../../pages/shared/fixtures/eciperayFooterFixture.js";
 import { Button } from "../actions/Button.js";
 import { TextLink } from "../actions/TextLink.js";

@@ -1,6 +1,6 @@
 import { useTheme } from "tamagui";
 
-import { tokens } from "../tokens/index.js";
+import { tokens } from "../tokens/tokens.js";
 
 /**
  * A glyph's ink for a Button variant: the same colors the variant's

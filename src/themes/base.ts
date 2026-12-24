@@ -1,4 +1,4 @@
-import { tokens, type Tokens } from "../tokens/index.js";
+import { tokens, type Tokens } from "../tokens/tokens.js";
 
 import { warmHarvestTagColors, warmHarvestTagColorShades } from "./tagColors.js";
 

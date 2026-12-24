@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Row } from "../layout/Row.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { WarningIcon } from "../../icons/WarningIcon.js";
 
 import { Badge } from "./Badge.js";

@@ -4,7 +4,7 @@ import { Anchor, Tabs as TamaguiTabs, isWeb, styled, useTheme } from "tamagui";
 import { Row } from "../layout/Row.js";
 import type { RowProps } from "../layout/Row.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
-import { tokens } from "../../tokens/index.js";
+import { tokens } from "../../tokens/tokens.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
 
