@@ -157,12 +157,12 @@ export async function loadWidgetsDist(): Promise<Record<string, unknown>> {
   for (const mod of widgetModules) {
     const loaded = (await import(`../dist/${mod}.js`)) as Record<string, unknown>;
     const excluded = excludedExports[mod];
-    if (!excluded) {
-      Object.assign(merged, loaded);
-    } else {
+    if (excluded) {
       for (const [name, value] of Object.entries(loaded)) {
         if (!excluded.includes(name)) merged[name] = value;
       }
+    } else {
+      Object.assign(merged, loaded);
     }
   }
   return merged;
