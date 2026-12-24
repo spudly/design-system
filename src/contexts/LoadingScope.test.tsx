@@ -19,9 +19,10 @@ void test("the clock internals stay off every export surface; the scope itself i
   // scope itself joined it as a named exception in the
   // #1162/#1164 host-inlining tranche: pages wrap their loading
   // regions in it, so an inlined host copy composes it from the
-  // package. Since #1258 the surface is the contexts subpath; the
-  // public check scans its built declarations.
-  const publicTypes = read("dist/contexts/index.d.ts");
+  // package. Since #1258 the surface was the contexts subpath;
+  // since #1270 it is the per-context LoadingScope subpath, and
+  // the public check scans its built declarations.
+  const publicTypes = read("dist/contexts/LoadingScope.d.ts");
   for (const name of ["useSkeletonOpacity", "SkeletonBone"]) {
     assert.ok(!publicTypes.includes(name), `${name} must not appear in the public type surface`);
   }

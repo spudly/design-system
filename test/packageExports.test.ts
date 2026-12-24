@@ -9,7 +9,7 @@
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
  *    one per on-disk layer barrel — except widgets, views,
- *    pages, and icons, whose barrels are deleted (#1270 tranches 1–4) in favour of
+ *    pages, icons, and contexts, whose barrels are deleted (#1270 tranches 1–5) in favour of
  *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
@@ -50,6 +50,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { contextSubpaths } from "./contextSubpaths.js";
 import { iconSubpaths } from "./iconSubpaths.js";
 import { pageSubpaths } from "./pageSubpaths.js";
 import { viewSubpaths } from "./viewSubpaths.js";
@@ -111,7 +112,7 @@ const jsSubpaths: [string, string][] = [
   ...widgetSubpaths,
   ...viewSubpaths,
   ...iconSubpaths,
-  ["./contexts", "contexts/index"],
+  ...contextSubpaths,
   ["./themes", "themes/index"],
   ["./tokens", "tokens/index"],
   ["./voice", "voice/index"],
@@ -123,7 +124,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, and icons per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, and contexts per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -200,6 +201,14 @@ void test("every subpath resolves to a built module, and the built root entry is
     !existsSync(join(root, "dist", "icons", "index.d.ts")),
     "dist/icons/index.d.ts must not be emitted — the icons barrel is removed (#1270)",
   );
+  assert.ok(
+    !existsSync(join(root, "dist", "contexts", "index.js")),
+    "dist/contexts/index.js must not be emitted — the contexts barrel is removed (#1270)",
+  );
+  assert.ok(
+    !existsSync(join(root, "dist", "contexts", "index.d.ts")),
+    "dist/contexts/index.d.ts must not be emitted — the contexts barrel is removed (#1270)",
+  );
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
     !existsSync(join(root, "dist", "index.d.ts")),
@@ -232,7 +241,7 @@ const spotNamesBySubpath: [string, string, string[]][] = [
   ["./icons/iconRegistry", "dist/icons/iconRegistry.d.ts", ["iconNames", "iconsByName", "IconName"]],
   ["./icons/BrandMark", "dist/icons/BrandMark.d.ts", ["BrandMark", "BrandMarkName"]],
   ["./icons/AddIcon", "dist/icons/AddIcon.d.ts", ["AddIcon"]],
-  ["./contexts", "dist/contexts/index.d.ts", ["LoadingScope", "useLoadingScope", "LoadingScopeProps"]],
+  ["./contexts/LoadingScope", "dist/contexts/LoadingScope.d.ts", ["LoadingScope", "useLoadingScope", "LoadingScopeProps"]],
   [
     "./themes",
     "dist/themes/index.d.ts",
@@ -329,7 +338,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
     ["Button", "./widgets/actions/Button"],
     ["NavIconView", "./views/shared/NavIconView"],
     ["BrandMark", "./icons/BrandMark"],
-    ["LoadingScope", "./contexts"],
+    ["LoadingScope", "./contexts/LoadingScope"],
     ["baseTheme", "./themes"],
     ["tokens", "./tokens"],
     ["VoiceProvider", "./voice"],
@@ -353,7 +362,7 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
     ["widgets/overlays/Dialog", ["Dialog"]],
     ["views/shared/NavIconView", ["NavIconView"]],
     ["views/shared/TabBarView", ["TabBarView"]],
-    ["contexts/index", ["LoadingScope", "useLoadingScope"]],
+    ["contexts/LoadingScope", ["LoadingScope", "useLoadingScope"]],
     ["themes/index", ["baseTheme", "eciperayTheme", "memorizeTheme"]],
     ["tokens/index", ["tokens"]],
     ["voice/index", ["VoiceProvider", "useVoice"]],

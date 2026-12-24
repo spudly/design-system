@@ -268,7 +268,7 @@ void test("the icons modules ship as per-icon subpaths, with no ./icons layer su
       "./icons/BrandMark",
       "./icons/AppStoreBadge",
       "./icons/GooglePlayBadge",
-      "./contexts",
+      "./contexts/LoadingScope",
       "./themes",
       "./tokens",
       "./voice",
