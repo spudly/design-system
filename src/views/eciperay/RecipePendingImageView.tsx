@@ -1,7 +1,7 @@
 import { Button } from "../../widgets/actions/Button.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 export type RecipePendingImageViewProps = {
   /** The pending selection's preview URI: the host's picked

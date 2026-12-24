@@ -9,7 +9,7 @@ import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps, politeLiveRegionProps } from "../accessibility.js";
 import { Button, ButtonInternal } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 import { ErrorIcon } from "../../icons/ErrorIcon.js";
 import { InfoIcon } from "../../icons/InfoIcon.js";
 import { SuccessIcon } from "../../icons/SuccessIcon.js";

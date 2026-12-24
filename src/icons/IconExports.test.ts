@@ -279,7 +279,7 @@ void test("the icons modules ship as per-icon subpaths, with no ./icons layer su
       "./tokens/spacing",
       "./tokens/tokens",
       "./tokens/typography",
-      "./voice",
+      "./voice/Voice",
       "./tamagui.config",
       "./styles/eciperay.css",
       "./styles/emindray.css",

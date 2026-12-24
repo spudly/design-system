@@ -7,7 +7,7 @@ import { FieldRow } from "../../widgets/form/FieldRow.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextAreaField } from "../../widgets/form/TextAreaField.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One instruction row's view-model: the settled #124 row

@@ -5,7 +5,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Row } from "../../widgets/layout/Row.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One family-sharing designation as the host carries it

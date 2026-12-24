@@ -4,7 +4,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { CheckboxSelectList } from "../../widgets/form/CheckboxSelectList.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { FramedScrollRegion } from "../../widgets/layout/FramedScrollRegion.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { BulkSelectToolbar } from "./BulkSelectToolbar.js";
 

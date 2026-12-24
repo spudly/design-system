@@ -8,7 +8,7 @@ import { BoxSkeleton } from "../feedback/BoxSkeleton.js";
 import { EmptyState } from "../../views/shared/EmptyState.js";
 import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { CheckboxField } from "./CheckboxField.js";
 import { FieldError } from "./FieldError.js";

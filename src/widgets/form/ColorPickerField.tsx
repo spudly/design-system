@@ -8,7 +8,7 @@ import type { TagColorName } from "../../themes/tagColors.js";
 import { groupRoleProps, platformAccessibilityProps } from "../accessibility.js";
 import { useTagColorResolver } from "../tagColors.js";
 import { Text } from "../data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { FieldError } from "./FieldError.js";
 

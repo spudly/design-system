@@ -11,7 +11,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { bannerRoleProps, mainRoleProps } from "../../widgets/accessibility.js";
 import { tokens } from "../../tokens/tokens.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * LegalDocumentPage (spudly/design-system#170, B7 public surfaces):

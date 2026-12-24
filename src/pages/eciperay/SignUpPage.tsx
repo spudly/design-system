@@ -3,7 +3,7 @@ import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SignUpForm, type SignUpLegalNoticeSpan } from "../../views/eciperay/SignUpForm.js";
 import { Text } from "../../widgets/data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * SignUpPage (#126, B3c): the create-account view — the split

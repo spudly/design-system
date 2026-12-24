@@ -3,7 +3,7 @@ import { Col } from "../../widgets/layout/Col.js";
 import { Button } from "../../widgets/actions/Button.js";
 import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { SectionMutedText } from "./SectionMutedText.js";
 import {

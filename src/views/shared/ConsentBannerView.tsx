@@ -1,6 +1,6 @@
 import { FixedActionBanner } from "../../widgets/feedback/FixedActionBanner.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 export type ConsentBannerViewProps = {
   /** The message up to the policy link. */

@@ -3,7 +3,7 @@ import { PasswordField } from "../../widgets/form/PasswordField.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { AuthFormSubmit, type EmailPasswordFormProps } from "./AuthFormSubmit.js";
 

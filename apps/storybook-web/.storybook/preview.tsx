@@ -8,7 +8,7 @@ import { baseTheme } from "../../../src/themes/base.js";
 import { eciperayTheme } from "../../../src/themes/eciperay.js";
 import { memorizeTheme } from "../../../src/themes/memorize.js";
 import { fixtureVoice } from "../../../src/voice/fixtures.js";
-import { VoiceProvider } from "../../../src/voice/index.js";
+import { VoiceProvider } from "../../../src/voice/Voice.js";
 
 // Created here, in Storybook-owned code: creating a config installs it
 // as Tamagui's global config, so the package must not create it at

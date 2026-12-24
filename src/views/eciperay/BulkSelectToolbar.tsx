@@ -9,7 +9,7 @@ import { SkeletonBone } from "../../widgets/feedback/SkeletonClock.js";
 import { Text } from "../../widgets/data/Text.js";
 import { LINE_BOXES } from "../../widgets/feedback/TextSkeleton.js";
 import { SearchField } from "../../widgets/form/SearchField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 export type BulkSelectToolbarProps = {
   /** Controlled value of the toolbar's search field; the caller filters its list by it. */

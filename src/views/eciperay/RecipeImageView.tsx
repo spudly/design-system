@@ -11,7 +11,7 @@ import { LabeledGroup } from "../../widgets/form/LabeledGroup.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
 import { tokens } from "../../tokens/tokens.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 // The preview frame's shape while loading (#278): with an
 // image, the bone fills Thumbnail's hero frame at its fallback

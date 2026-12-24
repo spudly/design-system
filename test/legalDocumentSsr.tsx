@@ -41,7 +41,7 @@ export function loadLegalDocumentRuntime(): Promise<LegalDocumentRuntime> {
     };
     const dist: Record<string, unknown> = await loadInternalDist();
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
     const legalModule = (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     const { LegalDocumentPage } = legalModule;
     return {

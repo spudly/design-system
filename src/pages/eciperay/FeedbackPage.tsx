@@ -7,7 +7,7 @@ import { TextAreaField } from "../../widgets/form/TextAreaField.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * FeedbackPage (#126, B3c): the feedback view — the split

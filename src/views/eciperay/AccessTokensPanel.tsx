@@ -7,7 +7,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { TokenRow } from "../../widgets/data/TokenRow.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * AccessTokensPanel (#126, B3c): the API access tokens section

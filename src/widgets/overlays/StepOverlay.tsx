@@ -19,7 +19,7 @@ import {
 import type { ModalLayer } from "../modalRegistry.js";
 import { Text } from "../data/Text.js";
 import { PageContentColumn } from "../layout/PageContentColumn.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * The overlay shell's root (#746): ColProps carries no ref

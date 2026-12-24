@@ -7,7 +7,6 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
 factory each app uses to build its app-level Tamagui config from
 the brand themes in the per-theme subpaths below). Widgets have no layer
@@ -43,7 +42,12 @@ module ships as its own per-token subpath mirroring
 `import { colors } from "@spudly/ui/tokens/colors"`,
 `import { typography } from "@spudly/ui/tokens/typography"`, and
 `import { tokens } from "@spudly/ui/tokens/tokens"` (the aggregate
-object the barrel itself defined, now its own module). The package
+object the barrel itself defined, now its own module).
+Voice likewise has no layer subpath (#1270): the voice module
+ships as its own per-module subpath mirroring `src/voice` —
+`import { VoiceProvider, useVoice } from "@spudly/ui/voice/Voice"`.
+That was the final layer barrel (#1270 tranche 8): no layer
+barrel remains. The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
 work on import, so unused JS modules drop out of any entry's
 graph, while the exported per-brand CSS files are treated as

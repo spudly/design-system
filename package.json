@@ -1050,9 +1050,9 @@
       "types": "./dist/tokens/typography.d.ts",
       "default": "./dist/tokens/typography.js"
     },
-    "./voice": {
-      "types": "./dist/voice/index.d.ts",
-      "default": "./dist/voice/index.js"
+    "./voice/Voice": {
+      "types": "./dist/voice/Voice.d.ts",
+      "default": "./dist/voice/Voice.js"
     },
     "./tamagui.config": {
       "types": "./dist/tamagui.config.d.ts",

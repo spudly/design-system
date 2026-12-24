@@ -7,7 +7,7 @@ import { LoadingScope, useLoadingScope } from "../../contexts/LoadingScope.js";
 import { platformAccessibilityProps, politeLiveRegionProps } from "../accessibility.js";
 import { Button } from "../actions/Button.js";
 import { Text } from "../data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 /**

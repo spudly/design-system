@@ -12,7 +12,7 @@ import { TextLink } from "../../widgets/actions/TextLink.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { CheckboxField } from "../../widgets/form/CheckboxField.js";
 import { RadioOptionGroup, type RadioOption } from "../../widgets/form/RadioOptionGroup.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /** One span of the publishing-consent description (#689): plain
  * text, or a link whose label and href are host-supplied data

@@ -4,7 +4,7 @@ import { Row } from "../layout/Row.js";
 import { Col } from "../layout/Col.js";
 import { ActionBar } from "../actions/ActionBar.js";
 import { Button } from "../actions/Button.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { Alert } from "./Alert.js";
 

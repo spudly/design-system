@@ -64,7 +64,7 @@ export function loadRuntime(): Promise<TestRuntime> {
     const { renderToString, TamaguiProvider, dist } = await loadSsrCore();
 
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
     const legalPrivacyModule = (await import(
       "../dist/pages/shared/fixtures/legalPrivacyFixture.js"
     )) as Record<string, unknown>;

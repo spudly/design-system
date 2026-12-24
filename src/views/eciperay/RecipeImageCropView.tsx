@@ -12,7 +12,7 @@ import { Alert } from "../../widgets/feedback/Alert.js";
 import { Col } from "../../widgets/layout/Col.js";
 import type { ColProps } from "../../widgets/layout/Col.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * A crop rectangle in the image's own pixels: the host's

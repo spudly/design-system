@@ -1,5 +1,5 @@
 import { Row } from "../layout/Row.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { Button } from "./Button.js";
 

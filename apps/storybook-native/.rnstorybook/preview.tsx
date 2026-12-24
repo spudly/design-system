@@ -4,7 +4,7 @@ import { TamaguiProvider, View, YStack } from "tamagui";
 
 import { createOnDeviceStorybookTamaguiConfig } from "../../../src/tamagui.config.js";
 import { fixtureVoice } from "../../../src/voice/fixtures.js";
-import { VoiceProvider } from "../../../src/voice/index.js";
+import { VoiceProvider } from "../../../src/voice/Voice.js";
 
 // On-device mirror of the web .storybook/preview.tsx: same decorator
 // shape and the same theme global, but the config comes from the

@@ -2,7 +2,7 @@ import { ListItem } from "../../widgets/data/ListItem.js";
 import { Text } from "../../widgets/data/Text.js";
 import { SearchField } from "../../widgets/form/SearchField.js";
 import { Col } from "../../widgets/layout/Col.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /** One recipe the picker offers: the host's candidate (its own
  * and public recipes, self excluded — filtering stays host-side,

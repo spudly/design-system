@@ -4,7 +4,7 @@ import { Button } from "../../widgets/actions/Button.js";
 import { Text } from "../../widgets/data/Text.js";
 import { FieldRow } from "../../widgets/form/FieldRow.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One ingredient row's view-model: the settled #124 row

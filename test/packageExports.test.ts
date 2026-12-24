@@ -9,7 +9,7 @@
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
  *    one per on-disk layer barrel — except widgets, views,
- *    pages, icons, contexts, themes, and tokens, whose barrels are deleted (#1270 tranches 1–7) in favour of
+ *    pages, icons, contexts, themes, tokens, and voice, whose barrels are deleted (#1270 tranches 1–8) in favour of
  *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
@@ -55,6 +55,7 @@ import { iconSubpaths } from "./iconSubpaths.js";
 import { pageSubpaths } from "./pageSubpaths.js";
 import { themeSubpaths } from "./themeSubpaths.js";
 import { tokenSubpaths } from "./tokenSubpaths.js";
+import { voiceSubpaths } from "./voiceSubpaths.js";
 import { viewSubpaths } from "./viewSubpaths.js";
 import { widgetSubpaths } from "./widgetSubpaths.js";
 
@@ -117,7 +118,7 @@ const jsSubpaths: [string, string][] = [
   ...contextSubpaths,
   ...themeSubpaths,
   ...tokenSubpaths,
-  ["./voice", "voice/index"],
+  ...voiceSubpaths,
   ["./tamagui.config", "tamagui.config"],
 ];
 
@@ -126,7 +127,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, contexts, themes, and tokens per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets, views, pages, icons, contexts, themes, tokens, and voice per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -171,7 +172,7 @@ void test("every subpath resolves to a built module, and the built root entry is
   for (const [, artifact] of stylesSubpaths) {
     assert.ok(existsSync(join(root, artifact)), `${artifact} must exist`);
   }
-  for (const layer of ["widgets", "views", "pages", "icons", "contexts", "themes", "tokens"]) {
+  for (const layer of ["widgets", "views", "pages", "icons", "contexts", "themes", "tokens", "voice"]) {
     for (const ext of ["js", "d.ts"]) {
       assert.ok(
         !existsSync(join(root, "dist", layer, `index.${ext}`)),
@@ -222,7 +223,7 @@ const spotNamesBySubpath: [string, string, string[]][] = [
   ["./tokens/spacing", "dist/tokens/spacing.d.ts", ["spacing"]],
   ["./tokens/tokens", "dist/tokens/tokens.d.ts", ["tokens", "Tokens"]],
   ["./tokens/typography", "dist/tokens/typography.d.ts", ["typography"]],
-  ["./voice", "dist/voice/index.d.ts", ["VoiceProvider", "useVoice", "Voice", "VoiceProviderProps"]],
+  ["./voice/Voice", "dist/voice/Voice.d.ts", ["VoiceProvider", "useVoice", "Voice", "VoiceProviderProps"]],
   ["./tamagui.config", "dist/tamagui.config.d.ts", ["createTamaguiConfig"]],
 ];
 
@@ -315,7 +316,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
     ["LoadingScope", "./contexts/LoadingScope"],
     ["baseTheme", "./themes/base"],
     ["tokens", "./tokens/tokens"],
-    ["VoiceProvider", "./voice"],
+    ["VoiceProvider", "./voice/Voice"],
     ["createTamaguiConfig", "./tamagui.config"],
   ];
   for (const [name, owner] of exclusive) {
@@ -347,7 +348,7 @@ void test("the Node-loadable subpath modules resolve at runtime and define their
     ["tokens/spacing", ["spacing"]],
     ["tokens/tokens", ["tokens"]],
     ["tokens/typography", ["typography"]],
-    ["voice/index", ["VoiceProvider", "useVoice"]],
+    ["voice/Voice", ["VoiceProvider", "useVoice"]],
     ["tamagui.config", ["createTamaguiConfig"]],
   ];
   for (const [distModule, spotNames] of runtimeSpots) {
