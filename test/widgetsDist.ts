@@ -139,10 +139,31 @@ const widgetModules: string[] = [
   "widgets/content/CreatedSecretPanel",
 ];
 
+/**
+ * Exports a module carries that the removed barrel never
+ * re-exported: loading a module whole must not promote its
+ * internal building blocks onto the merged surface. The barrel
+ * curated SkeletonClock's surface to the clock itself and its
+ * default-clock controls — SkeletonBone is an internal building
+ * block the skeleton components compose, not a barrel export
+ * (LoadingScope.test.tsx pins it off every export surface).
+ */
+const excludedExports: Record<string, readonly string[]> = {
+  "widgets/feedback/SkeletonClock": ["SkeletonBone"],
+};
+
 export async function loadWidgetsDist(): Promise<Record<string, unknown>> {
   const merged: Record<string, unknown> = {};
   for (const mod of widgetModules) {
-    Object.assign(merged, (await import(`../dist/${mod}.js`)) as Record<string, unknown>);
+    const loaded = (await import(`../dist/${mod}.js`)) as Record<string, unknown>;
+    const excluded = excludedExports[mod];
+    if (!excluded) {
+      Object.assign(merged, loaded);
+    } else {
+      for (const [name, value] of Object.entries(loaded)) {
+        if (!excluded.includes(name)) merged[name] = value;
+      }
+    }
   }
   return merged;
 }
