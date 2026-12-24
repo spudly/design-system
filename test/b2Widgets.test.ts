@@ -76,7 +76,6 @@ import { loadInternalDist } from "./internalDist.js";
 import { renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const readDist = (rel: string) => readFileSync(join(root, "dist", rel), "utf8");
 
 type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
