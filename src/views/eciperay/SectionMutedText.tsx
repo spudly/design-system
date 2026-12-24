@@ -16,7 +16,7 @@ export type SectionMutedTextProps = {
  * the copy — the intro wraps to two lines at the section's
  * width, and a single line left everything below it shifted up
  * by a line (Stephen on #579). Internal helper, not a view
- * component of its own: NOT exported from the views barrel,
+ * component of its own: NOT exported as a per-component view subpath,
  * exercised through the two views' stories.
  */
 export function SectionMutedText({ loading, text }: SectionMutedTextProps) {

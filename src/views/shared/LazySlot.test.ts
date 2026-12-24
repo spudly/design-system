@@ -4,7 +4,7 @@
  * through, so hosts stop importing ChunkErrorBoundary.
  *
  * The contracts pinned here:
- * 1. LazySlot is exported from the built views barrel — the
+ * 1. LazySlot is exported from the built per-component view module — the
  *    ./views subpath. Its former built-package-root export was
  *    a #1162/#1164 named exception; #1258 removed the root
  *    entry entirely, so the subpath is the only surface.
@@ -66,7 +66,10 @@ type WidgetsRuntime = {
   Spinner: unknown;
 };
 
-const distViewsRaw = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
+const distViewsRaw = {
+  ...((await import("../../../dist/views/shared/LazySlot.js")) as Record<string, unknown>),
+  ...((await import("../../../dist/views/shared/ChunkErrorBoundary.js")) as Record<string, unknown>),
+};
 const distViews: ViewsRuntime = {
   LazySlot: distViewsRaw.LazySlot as ViewsRuntime["LazySlot"],
   ChunkErrorBoundary: distViewsRaw.ChunkErrorBoundary,
@@ -83,7 +86,7 @@ const distWidgets: WidgetsRuntime = {
   TextSkeleton: distWidgetsRaw.TextSkeleton,
   Spinner: distWidgetsRaw.Spinner,
 };
-void test("LazySlot is exported from the built views barrel — the ./views subpath (#1258)", () => {
+void test("LazySlot is exported from its built per-component module — the ./views/shared/LazySlot subpath (#1270)", () => {
   assert.equal(typeof distViews.LazySlot, "function");
 });
 

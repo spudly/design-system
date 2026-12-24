@@ -24,7 +24,7 @@ const rowView = readCode("src/views/eciperay/RecipeTipRowView.tsx");
 const editorStories = readCode("src/views/eciperay/RecipeTipsEditorView.stories.tsx");
 const rowStories = readCode("src/views/eciperay/RecipeTipRowView.stories.tsx");
 const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
-const viewsBarrel = readCode("src/views/index.ts");
+const viewsBarrel = readCode("package.json");
 const voice = readCode("src/voice/Voice.tsx");
 
 /** The intent props both tips props blocks share: text changes
@@ -167,14 +167,10 @@ void test("there are no move up / move down buttons: reordering is drag-only, an
   );
 });
 
-void test("the editor ships via the views barrel and the page only (#1056, #1258)", () => {
-  assert.match(viewsBarrel, /RecipeTipsEditorView/, "the views barrel exports the editor");
-  assert.match(
-    viewsBarrel,
-    /type RecipeTipsEditorViewProps/,
-    "the views barrel exports its prop type",
-  );
-  assert.match(viewsBarrel, /RecipeTipRowView/, "the views barrel exports the row view");
+void test("the editor ships via its per-component view subpath and the page only (#1056, #1258)", () => {
+  assert.match(viewsBarrel, /RecipeTipsEditorView/, "its per-component view subpath exports the editor");
+  assert.match(editor, /type RecipeTipsEditorViewProps/, "the editor module exports its prop type");
+  assert.match(viewsBarrel, /RecipeTipRowView/, "its per-component view subpath exports the row view");
   assert.ok(
     page.includes("RecipeTipsEditorView"),
     "RecipeFormPage renders the tips editor itself",

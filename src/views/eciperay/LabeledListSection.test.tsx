@@ -4,7 +4,7 @@
  * list views — label, intent-gated add actions in the label
  * row (the primary add and the #1081 secondary add-heading),
  * the empty line, and the row stack. An internal helper (not
- * on the views barrel), loaded from its built module directly
+ * on its per-component view subpath), loaded from its built module directly
  * and rendered through the shared SSR harness.
  */
 import assert from "node:assert/strict";
@@ -28,7 +28,7 @@ const baseProps = {
   emptyMessage: "No ingredients yet",
 };
 
-void test("LabeledListSection stays off the views barrel but loads as its own module", async () => {
+void test("LabeledListSection stays off its per-component view subpath but loads as its own module", async () => {
   const dist = await loadInternalDist();
   assert.equal(dist.LabeledListSection, undefined, "internal helper — no barrel export");
   const { LabeledListSection } = await loadSection();

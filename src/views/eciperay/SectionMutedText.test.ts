@@ -4,7 +4,7 @@
  * loading, a two-line TextSkeleton bone stands in for the
  * copy (one line left everything below shifted, #579);
  * otherwise the copy renders as muted Text. An internal
- * helper (not on the views barrel), called directly and its
+ * helper (not on its per-component view subpath), called directly and its
  * element inspected, the DetailRow pattern.
  */
 import assert from "node:assert/strict";
@@ -25,7 +25,7 @@ const loadModule = createDistModuleLoader("views/eciperay/SectionMutedText", (mo
   }) => MutedElement,
 }));
 
-void test("SectionMutedText stays off the views barrel but loads as its own module", async () => {
+void test("SectionMutedText stays off its per-component view subpath but loads as its own module", async () => {
   const dist = await loadInternalDist();
   assert.equal(dist.SectionMutedText, undefined, "internal helper — no barrel export");
   const { SectionMutedText } = await loadModule();

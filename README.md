@@ -7,7 +7,7 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/pages`, `@spudly/ui/views`,
+`@spudly/ui/pages`,
 `@spudly/ui/icons`, `@spudly/ui/contexts`, `@spudly/ui/themes`,
 `@spudly/ui/tokens`, `@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
@@ -16,6 +16,10 @@ the brand themes in `@spudly/ui/themes`). Widgets have no layer
 subpath (#1270): each widget module ships as its own
 per-component subpath mirroring `src/widgets` — for example
 `import { Button } from "@spudly/ui/widgets/actions/Button"`.
+Views likewise have no layer subpath (#1270): each view module
+ships as its own per-component subpath mirroring `src/views` —
+for example
+`import { SignInForm } from "@spudly/ui/views/eciperay/SignInForm"`.
 Apps consume pages —
 `import { RecipesPage } from "@spudly/ui/pages"`. The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
@@ -50,7 +54,8 @@ them.
   (`variant`: primary | secondary | ghost; `size`: sm | md | lg; `disabled`).
 - `src/views/` — page fragments shared between pages, forms
   included (#438): composed from the widget components; published
-  as the `@spudly/ui/views` subpath (#1258).
+  as per-component subpaths mirroring this folder (#1270), e.g.
+  `@spudly/ui/views/eciperay/SignInForm`.
 - `src/tamagui.config.ts` — `createTamagui` wiring the tokens in for
   consumers that want `$token` shorthands and `TamaguiProvider`.
 

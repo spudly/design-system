@@ -3,7 +3,8 @@
  *
  * Since #1258 the package has no root entry: each layer ships
  * as its own subpath (the widgets as per-component subpaths
- * such as `@spudly/ui/widgets/actions/Button` (#1270), `@spudly/ui/views`,
+ * such as `@spudly/ui/widgets/actions/Button` and
+ * `@spudly/ui/views/eciperay/SignInForm` (#1270),
  * and so on — see test/packageExports.test.ts). The tests in
  * this repo exercise the building blocks through one merged
  * surface, so they load them from their internal dist modules
@@ -21,12 +22,13 @@
  * Loads lazily so a test file's source-scan tests still run when
  * the build output is missing.
  */
+import { loadViewsDist } from "./viewsDist.js";
 import { loadWidgetsDist } from "./widgetsDist.js";
 
 export async function loadInternalDist(): Promise<Record<string, unknown>> {
   const [components, views, themes, tagColors, tokens, config] = await Promise.all([
     loadWidgetsDist(),
-    import("../dist/views/index.js") as Promise<Record<string, unknown>>,
+    loadViewsDist(),
     import("../dist/themes/index.js") as Promise<Record<string, unknown>>,
     import("../dist/themes/tagColors.js") as Promise<Record<string, unknown>>,
     import("../dist/tokens/index.js") as Promise<Record<string, unknown>>,

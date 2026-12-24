@@ -3,7 +3,7 @@
  * (design-system#411, lifted from Memorize's app shell, memorize#54).
  *
  * The contracts pinned here:
- * 1. The boundary is exported from the built views barrel
+ * 1. The boundary is exported from the built per-component view module
  *    (internal only — #438's final major removed the #411
  *    package-root export; that removal is pinned in
  *    test/packageExports.test.ts).
@@ -33,11 +33,11 @@ import { test } from "node:test";
 
 // The boundary itself is a view (#470); the Alert and Button it
 // composes are widgets, so the runtime surface spans the widget
-// modules and the views barrel.
+// modules and its per-component view subpath.
 const dist: Record<string, unknown> = {
   ...(await import("../../../dist/widgets/feedback/Alert.js") as Record<string, unknown>),
   ...(await import("../../../dist/widgets/actions/Button.js") as Record<string, unknown>),
-  ...(await import("../../../dist/views/index.js") as Record<string, unknown>),
+  ...(await import("../../../dist/views/shared/ChunkErrorBoundary.js") as Record<string, unknown>),
 };
 
 type BoundaryAction = { label: string; onPress: () => void };
@@ -61,7 +61,7 @@ type BoundaryCtor = {
 const ChunkErrorBoundary = dist.ChunkErrorBoundary as BoundaryCtor;
 type WindowGlobal = { window?: { location: { reload: () => void } } };
 
-void test("ChunkErrorBoundary is exported from the built views barrel", () => {
+void test("ChunkErrorBoundary is exported from the built per-component view module", () => {
   assert.equal(typeof dist.ChunkErrorBoundary, "function");
 });
 

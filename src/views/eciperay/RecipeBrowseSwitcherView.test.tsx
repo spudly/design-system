@@ -4,7 +4,7 @@
  * renders above its own section for eciperay #794 tranche 3.
  *
  * The contracts pinned here:
- * 1. The view ships in the built views barrel (internal
+ * 1. The view ships in the built per-component view module (internal
  *    surface only) and stays off the built package root —
  *    no new package export of any kind (#298). The page's
  *    browse-mode types DO ship on the pages barrel, since
@@ -37,10 +37,10 @@ const modeLabels = {
   ingredient: "By ingredient",
 };
 
-void test("the view ships in the built views barrel (the ./views subpath) and stays off the pages surface", async () => {
+void test("the view ships in the built per-component view module (the ./views subpath) and stays off the pages surface", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.RecipeBrowseSwitcherView, "function");
-  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  const viewsTypes = readRepoFile("dist/views/eciperay/RecipeBrowseSwitcherView.d.ts");
   assert.match(viewsTypes, /RecipeBrowseSwitcherView/);
   const pageTypes = readRepoFile("dist/pages/index.d.ts");
   assert.match(pageTypes, /RecipeBrowseModeValue/);

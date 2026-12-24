@@ -26,7 +26,7 @@ const baseProps = {
   body: "The sauce needs another minute on the heat.",
 };
 
-void test("CommentItem is exported from the built internal views barrel", async () => {
+void test("CommentItem is exported from the built internal per-component view surface", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.CommentItem, "function", "CommentItem must be exported");
 });

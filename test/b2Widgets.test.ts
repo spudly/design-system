@@ -16,8 +16,8 @@
  * 1. The remaining widgets are exported from the built internal
  *    dist surface; BulkSelectToolbar and CommentItem ship as
  *    views, not widgets — asserted on the widget subpath map in
- *    package.json and the built views barrel's `.d.ts` surface
- *    (built-artifact/data reads, not source reads), and
+ *    package.json subpath map (built-artifact/data reads,
+ *    not source reads), and
  *    TagPill stays merged away.
  * 2. Badge's colored-tag form (the former TagPill) tints from the
  *    data color: the rendered styles carry the tag color's dark
@@ -123,8 +123,12 @@ void test("the remaining B2 widgets are exported from the built internal dist su
 });
 
 void test("BulkSelectToolbar and CommentItem ship as views, not widgets (#712, #714)", () => {
-  const widgetsTypes = readFileSync(join(root, "package.json"), "utf8");
-  const viewsTypes = readDist("views/index.d.ts");
+  const pkgExports = Object.keys(
+    (JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { exports: Record<string, unknown> })
+      .exports,
+  );
+  const widgetsTypes = pkgExports.filter((key) => key.startsWith("./widgets/")).join("\n");
+  const viewsTypes = pkgExports.filter((key) => key.startsWith("./views/")).join("\n");
   for (const name of ["BulkSelectToolbar", "CommentItem"]) {
     assert.doesNotMatch(
       widgetsTypes,

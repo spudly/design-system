@@ -15,23 +15,25 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
 
 type ViewFn = (props: Record<string, unknown>) => unknown;
 
-/** The built-surface pin: both views ship on the ./views subpath only (#1046 removed the #671 root exception; #1258 removed the root). */
+/** The built-surface pin: both views ship on their per-component ./views/<host>/<Name> subpaths only (#1270; #1046 removed the #671 root exception; #1258 removed the root). */
 export function testListViewsShipInBuiltSurface(listName: string, rowName: string): void {
   void test("the views ship in the built surface via ./views, never as page exports (#1046, #1258)", async () => {
     const distRuntime = await loadInternalDist();
     assert.equal(typeof distRuntime[listName], "function");
     assert.equal(typeof distRuntime[rowName], "function");
     assert.equal(typeof distRuntime.DragHandleView, "function");
-    const viewsTypes = readRepoFile("dist/views/index.d.ts");
+    const viewsTypes =
+      readRepoFile(`dist/views/eciperay/${listName}.d.ts`) +
+      readRepoFile(`dist/views/eciperay/${rowName}.d.ts`);
     assert.match(
       viewsTypes,
       new RegExp(String.raw`\b${listName}\b`),
-      "the list view ships on the ./views subpath",
+      "the list view ships on its per-component ./views subpath",
     );
     assert.match(
       viewsTypes,
       new RegExp(String.raw`\b${rowName}\b`),
-      "the row view ships on the ./views subpath",
+      "the row view ships on its per-component ./views subpath",
     );
     const pagesTypes = readRepoFile("dist/pages/index.d.ts");
     assert.doesNotMatch(

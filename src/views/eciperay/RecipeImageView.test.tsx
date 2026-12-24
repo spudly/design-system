@@ -7,7 +7,7 @@
  * a picker library.
  *
  * The contracts pinned here:
- * 1. The view is exported from the views barrel (internal
+ * 1. The view is exported from its per-component view subpath (internal
  *    surface only); RecipeFormPage renders it from the `image`
  *    data prop — its former render slot was removed in #683,
  *    so the data prop is the only path.
@@ -23,7 +23,7 @@
  *
  * Converted in #733 tranche 5: the barrel / page-composition
  * source scan was replaced by a runtime check on the built
- * modules (the view ships in the built views barrel — the
+ * modules (the view ships in the built per-component view module — the
  * ./views subpath since #1258 removed the root; page composition is not runtime-
  * observable here and RecipeFormPage's own tests pin it), and
  * the controlled / picker-free source scan was deleted — a
@@ -39,7 +39,7 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 import { loadSsrCore, renderSsr, buttonAttrs } from "../../../test/ssrRuntime.js";
 import * as recipeEditorViewsVoice from "../../../test/recipeEditorViewsVoiceShared.js";
 
-void test("the view ships in the built views barrel — the ./views subpath (#1258)", async () => {
+void test("the view ships in the built per-component view module — the ./views subpath (#1258)", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeImageView, "function");
 });

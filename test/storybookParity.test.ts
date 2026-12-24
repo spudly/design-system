@@ -394,7 +394,16 @@ void test("every widget component has a story file titled Widgets/<Name>", async
 
 void test("every view component has a story file titled Views/<App>/<Name>", async () => {
   const dir = join(dist, "views");
-  const index = readBuilt("dist/views/index.d.ts");
+  // #1270: there is no views barrel — membership is the
+  // per-component subpath map in package.json, rendered here in
+  // the barrel specifier shape assertModuleStory scans for.
+  const pkgExports = (
+    JSON.parse(readBuilt("package.json")) as { exports: Record<string, unknown> }
+  ).exports;
+  const index = Object.keys(pkgExports)
+    .filter((key) => key.startsWith("./views/"))
+    .map((key) => `from ".${key.slice("./views".length)}.js"`)
+    .join("\n");
   // useImeCompositionGuard.ts is an internal hook (the shared IME
   // composition guard TextField/SearchField compose, #587 phase 2),
   // not a view component — no story of its own.
@@ -429,7 +438,6 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // component — no story of its own.
   // (Names below are the built .js forms of those source files.)
   const exceptions = new Set([
-    "index.js",
     "storyFrame.js",
     "recipeFormStoryHosts.js",
     "tabIconsById.js",
@@ -445,11 +453,12 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
   // (dist/views/<eciperay|memorize|shared>/, built from
   // src/views/<host>/), titled Views/<App>/<Name>; the parity
   // scan walks each host directory in turn. The views root itself
-  // holds only the barrel.
+  // holds no files — the barrel is gone (#1270) and views live in
+  // host-app subdirectories (#710).
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isFile()) {
       assert.ok(
-        entry.name.startsWith("index."),
+        false,
         `dist/views/${entry.name}: unexpected root file — views live in host-app subdirectories (#710)`,
       );
     }

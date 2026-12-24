@@ -23,7 +23,7 @@ import { assertNoStylingProps, readCode, typeBlock } from "../../../test/sourceR
 const view = readCode("src/views/eciperay/RecipePendingImageView.tsx");
 const stories = readCode("src/views/eciperay/RecipePendingImageView.stories.tsx");
 const page = readCode("src/pages/eciperay/RecipeFormPage.tsx");
-const viewsBarrel = readCode("src/views/index.ts");
+const viewsBarrel = readCode("package.json");
 const voice = readCode("src/voice/Voice.tsx");
 
 
@@ -87,13 +87,9 @@ void test("labels and accessible names come from the voice object (#1056)", () =
   );
 });
 
-void test("the view ships via the views barrel and the page only (#1056, #1258)", () => {
-  assert.match(viewsBarrel, /RecipePendingImageView/, "the views barrel exports the view");
-  assert.match(
-    viewsBarrel,
-    /type RecipePendingImageViewProps/,
-    "the views barrel exports its prop type",
-  );
+void test("the view ships via its per-component view subpath and the page only (#1056, #1258)", () => {
+  assert.match(viewsBarrel, /RecipePendingImageView/, "its per-component view subpath exports the view");
+  assert.match(view, /type RecipePendingImageViewProps/, "the view module exports its prop type");
   assert.ok(page.includes("RecipePendingImageView"), "RecipeFormPage renders the view itself");
   assert.ok(page.includes("pendingImage?:"), "the view crosses as the page's pendingImage data prop");
 });

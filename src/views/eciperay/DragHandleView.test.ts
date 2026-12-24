@@ -21,7 +21,7 @@ type HandleElement = {
   props: Record<string, unknown> & { children: { type: unknown } };
 };
 
-void test("DragHandleView is exported from the built internal views barrel", async () => {
+void test("DragHandleView is exported from the built internal per-component view surface", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.DragHandleView, "function", "DragHandleView must be exported");
 });

@@ -14,7 +14,7 @@
  * it no longer supplies its own visual.
  *
  * The contracts pinned here:
- * 1. The views are exported from the views barrel (both stay
+ * 1. The views are exported from its per-component view subpath (both stay
  *    internal; the row view's #671 package-root exception was
  *    removed in #1046); RecipeFormPage renders the list from the
  *    `instructions` data prop — its former render slot was

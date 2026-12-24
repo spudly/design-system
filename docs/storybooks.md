@@ -76,7 +76,8 @@ their own.
 
 Every widget component exported as a per-component subpath
 (`@spudly/ui/widgets/<category>/<Name>`, #1270),
-every view component exported from `src/views/index.ts`, and
+every view component exported as a per-component subpath
+(`@spudly/ui/views/<host>/<Name>`, #1270), and
 every page component exported from `src/pages/index.ts` must have
 stories — and therefore appears in both storybooks. Parity is
 enforced by `test/storybookParity.test.ts` (run by `npm test` and

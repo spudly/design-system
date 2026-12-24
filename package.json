@@ -530,9 +530,217 @@
       "types": "./dist/widgets/content/CreatedSecretPanel.d.ts",
       "default": "./dist/widgets/content/CreatedSecretPanel.js"
     },
-    "./views": {
-      "types": "./dist/views/index.d.ts",
-      "default": "./dist/views/index.js"
+    "./views/eciperay/AccessTokensPanel": {
+      "types": "./dist/views/eciperay/AccessTokensPanel.d.ts",
+      "default": "./dist/views/eciperay/AccessTokensPanel.js"
+    },
+    "./views/eciperay/AuthorDisplayView": {
+      "types": "./dist/views/eciperay/AuthorDisplayView.d.ts",
+      "default": "./dist/views/eciperay/AuthorDisplayView.js"
+    },
+    "./views/eciperay/FamilySharingView": {
+      "types": "./dist/views/eciperay/FamilySharingView.d.ts",
+      "default": "./dist/views/eciperay/FamilySharingView.js"
+    },
+    "./views/eciperay/ShowLessView": {
+      "types": "./dist/views/eciperay/ShowLessView.d.ts",
+      "default": "./dist/views/eciperay/ShowLessView.js"
+    },
+    "./views/eciperay/HiddenRecipesView": {
+      "types": "./dist/views/eciperay/HiddenRecipesView.d.ts",
+      "default": "./dist/views/eciperay/HiddenRecipesView.js"
+    },
+    "./views/eciperay/AccountDataView": {
+      "types": "./dist/views/eciperay/AccountDataView.d.ts",
+      "default": "./dist/views/eciperay/AccountDataView.js"
+    },
+    "./views/eciperay/BulkSelectToolbar": {
+      "types": "./dist/views/eciperay/BulkSelectToolbar.d.ts",
+      "default": "./dist/views/eciperay/BulkSelectToolbar.js"
+    },
+    "./views/eciperay/CatalogHeader": {
+      "types": "./dist/views/eciperay/CatalogHeader.d.ts",
+      "default": "./dist/views/eciperay/CatalogHeader.js"
+    },
+    "./views/eciperay/RecipeBrowseSwitcherView": {
+      "types": "./dist/views/eciperay/RecipeBrowseSwitcherView.d.ts",
+      "default": "./dist/views/eciperay/RecipeBrowseSwitcherView.js"
+    },
+    "./views/shared/ChunkErrorBoundary": {
+      "types": "./dist/views/shared/ChunkErrorBoundary.d.ts",
+      "default": "./dist/views/shared/ChunkErrorBoundary.js"
+    },
+    "./views/eciperay/CommentItem": {
+      "types": "./dist/views/eciperay/CommentItem.d.ts",
+      "default": "./dist/views/eciperay/CommentItem.js"
+    },
+    "./views/eciperay/ConfirmActionView": {
+      "types": "./dist/views/eciperay/ConfirmActionView.d.ts",
+      "default": "./dist/views/eciperay/ConfirmActionView.js"
+    },
+    "./views/shared/ConsentBannerView": {
+      "types": "./dist/views/shared/ConsentBannerView.d.ts",
+      "default": "./dist/views/shared/ConsentBannerView.js"
+    },
+    "./views/eciperay/DetailRow": {
+      "types": "./dist/views/eciperay/DetailRow.d.ts",
+      "default": "./dist/views/eciperay/DetailRow.js"
+    },
+    "./views/eciperay/DragHandleView": {
+      "types": "./dist/views/eciperay/DragHandleView.d.ts",
+      "default": "./dist/views/eciperay/DragHandleView.js"
+    },
+    "./views/eciperay/DragActivatorView": {
+      "types": "./dist/views/eciperay/DragActivatorView.d.ts",
+      "default": "./dist/views/eciperay/DragActivatorView.js"
+    },
+    "./views/shared/EmptyState": {
+      "types": "./dist/views/shared/EmptyState.d.ts",
+      "default": "./dist/views/shared/EmptyState.js"
+    },
+    "./views/shared/FeedbackBubbleView": {
+      "types": "./dist/views/shared/FeedbackBubbleView.d.ts",
+      "default": "./dist/views/shared/FeedbackBubbleView.js"
+    },
+    "./views/eciperay/FeedbackPreferenceView": {
+      "types": "./dist/views/eciperay/FeedbackPreferenceView.d.ts",
+      "default": "./dist/views/eciperay/FeedbackPreferenceView.js"
+    },
+    "./views/eciperay/ForgotPasswordForm": {
+      "types": "./dist/views/eciperay/ForgotPasswordForm.d.ts",
+      "default": "./dist/views/eciperay/ForgotPasswordForm.js"
+    },
+    "./views/shared/InstallBannerView": {
+      "types": "./dist/views/shared/InstallBannerView.d.ts",
+      "default": "./dist/views/shared/InstallBannerView.js"
+    },
+    "./views/shared/LazySlot": {
+      "types": "./dist/views/shared/LazySlot.d.ts",
+      "default": "./dist/views/shared/LazySlot.js"
+    },
+    "./views/shared/NavIconView": {
+      "types": "./dist/views/shared/NavIconView.d.ts",
+      "default": "./dist/views/shared/NavIconView.js"
+    },
+    "./views/eciperay/LogEntryCard": {
+      "types": "./dist/views/eciperay/LogEntryCard.d.ts",
+      "default": "./dist/views/eciperay/LogEntryCard.js"
+    },
+    "./views/eciperay/NutritionGoalsForm": {
+      "types": "./dist/views/eciperay/NutritionGoalsForm.d.ts",
+      "default": "./dist/views/eciperay/NutritionGoalsForm.js"
+    },
+    "./views/eciperay/RecipeOverviewPanel": {
+      "types": "./dist/views/eciperay/RecipeOverviewPanel.d.ts",
+      "default": "./dist/views/eciperay/RecipeOverviewPanel.js"
+    },
+    "./views/eciperay/RecipeIngredientsPanel": {
+      "types": "./dist/views/eciperay/RecipeIngredientsPanel.d.ts",
+      "default": "./dist/views/eciperay/RecipeIngredientsPanel.js"
+    },
+    "./views/eciperay/RecipeCommentsView": {
+      "types": "./dist/views/eciperay/RecipeCommentsView.d.ts",
+      "default": "./dist/views/eciperay/RecipeCommentsView.js"
+    },
+    "./views/eciperay/RecipeExportPickerView": {
+      "types": "./dist/views/eciperay/RecipeExportPickerView.d.ts",
+      "default": "./dist/views/eciperay/RecipeExportPickerView.js"
+    },
+    "./views/eciperay/RecipeImageView": {
+      "types": "./dist/views/eciperay/RecipeImageView.d.ts",
+      "default": "./dist/views/eciperay/RecipeImageView.js"
+    },
+    "./views/eciperay/RecipePendingImageView": {
+      "types": "./dist/views/eciperay/RecipePendingImageView.d.ts",
+      "default": "./dist/views/eciperay/RecipePendingImageView.js"
+    },
+    "./views/eciperay/RecipeImageCropView": {
+      "types": "./dist/views/eciperay/RecipeImageCropView.d.ts",
+      "default": "./dist/views/eciperay/RecipeImageCropView.js"
+    },
+    "./views/eciperay/RecipeIngredientLinksView": {
+      "types": "./dist/views/eciperay/RecipeIngredientLinksView.d.ts",
+      "default": "./dist/views/eciperay/RecipeIngredientLinksView.js"
+    },
+    "./views/eciperay/RecipeIngredientLinkingView": {
+      "types": "./dist/views/eciperay/RecipeIngredientLinkingView.d.ts",
+      "default": "./dist/views/eciperay/RecipeIngredientLinkingView.js"
+    },
+    "./views/eciperay/RecipeIngredientListView": {
+      "types": "./dist/views/eciperay/RecipeIngredientListView.d.ts",
+      "default": "./dist/views/eciperay/RecipeIngredientListView.js"
+    },
+    "./views/eciperay/RecipeIngredientRowView": {
+      "types": "./dist/views/eciperay/RecipeIngredientRowView.d.ts",
+      "default": "./dist/views/eciperay/RecipeIngredientRowView.js"
+    },
+    "./views/eciperay/RecipeReferencePickerView": {
+      "types": "./dist/views/eciperay/RecipeReferencePickerView.d.ts",
+      "default": "./dist/views/eciperay/RecipeReferencePickerView.js"
+    },
+    "./views/eciperay/RecipeInstructionListView": {
+      "types": "./dist/views/eciperay/RecipeInstructionListView.d.ts",
+      "default": "./dist/views/eciperay/RecipeInstructionListView.js"
+    },
+    "./views/eciperay/RecipeInstructionRowView": {
+      "types": "./dist/views/eciperay/RecipeInstructionRowView.d.ts",
+      "default": "./dist/views/eciperay/RecipeInstructionRowView.js"
+    },
+    "./views/eciperay/RecipeTipsEditorView": {
+      "types": "./dist/views/eciperay/RecipeTipsEditorView.d.ts",
+      "default": "./dist/views/eciperay/RecipeTipsEditorView.js"
+    },
+    "./views/eciperay/RecipeTipRowView": {
+      "types": "./dist/views/eciperay/RecipeTipRowView.d.ts",
+      "default": "./dist/views/eciperay/RecipeTipRowView.js"
+    },
+    "./views/eciperay/RecipePreviewView": {
+      "types": "./dist/views/eciperay/RecipePreviewView.d.ts",
+      "default": "./dist/views/eciperay/RecipePreviewView.js"
+    },
+    "./views/eciperay/RecipeSharingView": {
+      "types": "./dist/views/eciperay/RecipeSharingView.d.ts",
+      "default": "./dist/views/eciperay/RecipeSharingView.js"
+    },
+    "./views/eciperay/ResetPasswordForm": {
+      "types": "./dist/views/eciperay/ResetPasswordForm.d.ts",
+      "default": "./dist/views/eciperay/ResetPasswordForm.js"
+    },
+    "./views/eciperay/RevertAction": {
+      "types": "./dist/views/eciperay/RevertAction.d.ts",
+      "default": "./dist/views/eciperay/RevertAction.js"
+    },
+    "./views/eciperay/ScaledIngredientsView": {
+      "types": "./dist/views/eciperay/ScaledIngredientsView.d.ts",
+      "default": "./dist/views/eciperay/ScaledIngredientsView.js"
+    },
+    "./views/eciperay/SignInForm": {
+      "types": "./dist/views/eciperay/SignInForm.d.ts",
+      "default": "./dist/views/eciperay/SignInForm.js"
+    },
+    "./views/eciperay/SignUpForm": {
+      "types": "./dist/views/eciperay/SignUpForm.d.ts",
+      "default": "./dist/views/eciperay/SignUpForm.js"
+    },
+    "./views/shared/StatusMessage": {
+      "types": "./dist/views/shared/StatusMessage.d.ts",
+      "default": "./dist/views/shared/StatusMessage.js"
+    },
+    "./views/shared/SwipeShellView": {
+      "types": "./dist/views/shared/SwipeShellView.d.ts",
+      "default": "./dist/views/shared/SwipeShellView.js"
+    },
+    "./views/eciperay/SubscriptionView": {
+      "types": "./dist/views/eciperay/SubscriptionView.d.ts",
+      "default": "./dist/views/eciperay/SubscriptionView.js"
+    },
+    "./views/shared/TabBarView": {
+      "types": "./dist/views/shared/TabBarView.d.ts",
+      "default": "./dist/views/shared/TabBarView.js"
+    },
+    "./views/eciperay/TransferRecipesView": {
+      "types": "./dist/views/eciperay/TransferRecipesView.d.ts",
+      "default": "./dist/views/eciperay/TransferRecipesView.js"
     },
     "./icons": {
       "types": "./dist/icons/index.d.ts",

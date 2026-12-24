@@ -10,7 +10,8 @@ import type { ComponentType, ReactNode } from "react";
  * data and callbacks only. The CatalogFiltersBar that shared
  * this contract was removed altogether in the #973 rework —
  * filtering lives in the search query's syntax qualifiers —
- * and its absence from the built views barrel is pinned below.
+ * and its absence from the built per-component view surface is
+ * pinned below.
  *
  * There is deliberately no ListErrorState and no
  * ListLoadingFooter (Stephen's ruling on PR #320: no middleman

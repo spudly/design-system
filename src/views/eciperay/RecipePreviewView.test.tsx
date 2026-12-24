@@ -27,7 +27,7 @@ const fullProps = {
   instructions: ["Sear the chicken.", "Simmer in the sauce."],
 };
 
-void test("RecipePreviewView is exported from the built internal views barrel", async () => {
+void test("RecipePreviewView is exported from the built internal per-component view surface", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.RecipePreviewView, "function", "RecipePreviewView must be exported");
 });

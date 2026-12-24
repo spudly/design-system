@@ -80,7 +80,7 @@ void test("RecipeOverviewPanel is exported from the built internal components ba
 });
 
 void test("RecipeOverviewPanel's types are type-only exports from the built components barrel", () => {
-  const types = readRepoFile("dist/views/index.d.ts");
+  const types = readRepoFile("dist/views/eciperay/RecipeOverviewPanel.d.ts");
   assert.match(types, /RecipeOverviewPanelProps/);
 });
 

@@ -33,7 +33,7 @@ function loadRuntime(): Promise<RowRuntime> {
 
 const noop = () => {};
 
-void test("RecipeInstructionRowView is exported from the built internal views barrel", async () => {
+void test("RecipeInstructionRowView is exported from the built internal per-component view surface", async () => {
   const { RecipeInstructionRowView } = await loadRuntime();
   assert.equal(
     typeof RecipeInstructionRowView,

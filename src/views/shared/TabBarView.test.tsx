@@ -4,7 +4,7 @@
  * `tabBar` data for react-navigation hosts.
  *
  * The contracts pinned here:
- * 1. The view ships in the built views barrel and — since
+ * 1. The view ships in the built per-component view module and — since
  *    the #1162/#1164 host-inlining tranche — on the built
  *    package root as a named exception: an inlined host copy
  *    of the shell composes it from the root.
@@ -42,10 +42,10 @@ const noopTabSelect = () => {
   /* noop */
 };
 
-void test("the view ships in the built views barrel (the ./views subpath; #1162/#1164 exception, #1258)", async () => {
+void test("the view ships in the built per-component view module (the ./views subpath; #1162/#1164 exception, #1258)", async () => {
   const dist = await loadInternalDist();
   assert.equal(typeof dist.TabBarView, "function");
-  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  const viewsTypes = readRepoFile("dist/views/shared/TabBarView.d.ts");
   assert.match(viewsTypes, /TabBarView/, "the views subpath carries the #1162/#1164 named exception");
 });
 

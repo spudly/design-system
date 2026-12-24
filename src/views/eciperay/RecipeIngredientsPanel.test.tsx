@@ -36,7 +36,7 @@ const panelCode = panelSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("RecipeIngredientsPanel is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/views/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/views/eciperay/RecipeIngredientsPanel.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.RecipeIngredientsPanel,
     "function",
@@ -45,7 +45,7 @@ void test("RecipeIngredientsPanel is exported from the built internal components
 });
 
 void test("RecipeIngredientsPanel's types are type-only exports from the built components barrel", () => {
-  const types = readRepoFile("dist/views/index.d.ts");
+  const types = readRepoFile("dist/views/eciperay/RecipeIngredientsPanel.d.ts");
   for (const name of ["RecipeIngredientsPanelProps", "RecipeIngredientsPanelView"]) {
     assert.match(types, new RegExp(name), `${name} must be exported from the barrel types`);
   }

@@ -31,7 +31,7 @@ function loadRuntime(): Promise<TipRuntime> {
 
 const noop = () => {};
 
-void test("RecipeTipRowView is exported from the built internal views barrel", async () => {
+void test("RecipeTipRowView is exported from the built internal per-component view surface", async () => {
   const { RecipeTipRowView } = await loadRuntime();
   assert.equal(typeof RecipeTipRowView, "function", "the tip row view ships in the built surface");
 });

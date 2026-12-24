@@ -86,15 +86,14 @@ const NEW_VIEWS = [
 
 const NEW_PAGES = ["AuthConfirmationPage", "RouteErrorPage"] as const;
 
-void test("Part 3 views are exported from the internal dist surface and the ./views subpath, and are not page exports", async () => {
+void test("Part 3 views are exported from the internal dist surface and their per-component ./views subpaths, and are not page exports", async () => {
   const distSurface = await loadInternalDist();
   const pagesDecl = readDecl("dist/pages/index.d.ts");
-  const viewsDecl = readDecl("dist/views/index.d.ts");
   for (const name of NEW_VIEWS) {
     assert.equal(
       typeof distSurface[name],
       "function",
-      `${name} is exported from the internal dist surface (the built views barrel)`,
+      `${name} is exported from the internal dist surface (the merged per-component view modules)`,
     );
     assert.ok(
       ["eciperay", "shared", "memorize"].some((host) =>
@@ -108,9 +107,9 @@ void test("Part 3 views are exported from the internal dist surface and the ./vi
       `${name} is not a page export`,
     );
     assert.match(
-      viewsDecl,
+      readDecl(`dist/views/eciperay/${name}.d.ts`),
       new RegExp(String.raw`\b${name}\b`),
-      `${name} is exported from the views barrel (the ./views subpath, #1258)`,
+      `${name} is exported from its per-component view module (the ./views/eciperay/${name} subpath, #1270)`,
     );
   }
 });

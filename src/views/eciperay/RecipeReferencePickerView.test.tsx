@@ -26,7 +26,7 @@ import { readRepoFile } from "../../../test/sourceRead.js";
 void test("the picker ships in the built surface via the ./views subpath (#1046, #1258)", async () => {
   const distRuntime = await loadInternalDist();
   assert.equal(typeof distRuntime.RecipeReferencePickerView, "function");
-  const viewsTypes = readRepoFile("dist/views/index.d.ts");
+  const viewsTypes = readRepoFile("dist/views/eciperay/RecipeReferencePickerView.d.ts");
   assert.match(
     viewsTypes,
     /\bRecipeReferencePickerView\b/,
