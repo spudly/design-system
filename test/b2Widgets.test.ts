@@ -15,8 +15,9 @@
  * runs no hooks) and the rendered output pins the contracts:
  * 1. The remaining widgets are exported from the built internal
  *    dist surface; BulkSelectToolbar and CommentItem ship as
- *    views, not widgets — asserted on the built barrels' `.d.ts`
- *    surfaces (built-artifact reads, not source reads), and
+ *    views, not widgets — asserted on the widget subpath map in
+ *    package.json and the built views barrel's `.d.ts` surface
+ *    (built-artifact/data reads, not source reads), and
  *    TagPill stays merged away.
  * 2. Badge's colored-tag form (the former TagPill) tints from the
  *    data color: the rendered styles carry the tag color's dark
@@ -122,7 +123,7 @@ void test("the remaining B2 widgets are exported from the built internal dist su
 });
 
 void test("BulkSelectToolbar and CommentItem ship as views, not widgets (#712, #714)", () => {
-  const widgetsTypes = readDist("widgets/index.d.ts");
+  const widgetsTypes = readFileSync(join(root, "package.json"), "utf8");
   const viewsTypes = readDist("views/index.d.ts");
   for (const name of ["BulkSelectToolbar", "CommentItem"]) {
     assert.doesNotMatch(

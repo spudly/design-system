@@ -32,7 +32,7 @@ const rowTextCode = rowTextSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("TextActionCardRow is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/content/TextActionCardRow.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.TextActionCardRow,
     "function",

@@ -109,8 +109,8 @@ void test("MasonryGrid and its helpers are exported from the internal components
   assert.equal(typeof MasonryGrid, "function");
   assert.equal(typeof masonryColumnCount, "function");
   assert.equal(typeof distributeMasonryItems, "function");
-  const barrel = readRepoFile("src/widgets/index.ts");
-  assert.match(barrel, /MasonryGrid,[\s\S]*from "\.\/layout\/MasonryGrid\.js"/);
+  const pkg = readRepoFile("package.json");
+  assert.match(pkg, /"\.\/widgets\/layout\/MasonryGrid": \{/);
 });
 
 void test("the component measures its container and derives the column count", () => {

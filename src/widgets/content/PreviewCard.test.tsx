@@ -31,9 +31,9 @@ void test("PreviewCard is exported from the built internal components barrel", a
   );
 });
 
-void test("PreviewCardProps is a type-only export from the built components barrel", () => {
-  const barrel = readRepoFile("dist/widgets/index.d.ts");
-  assert.match(barrel, /export \{[^}]*type PreviewCardProps[^}]*\}/);
+void test("PreviewCardProps is a type-only export from its built per-component module", () => {
+  const types = readRepoFile("dist/widgets/content/PreviewCard.d.ts");
+  assert.match(types, /export type PreviewCardProps/);
 });
 
 void test("the frame is the fixed gray3 border on the surface fill, not Card's theme border", () => {

@@ -31,7 +31,7 @@ const scrollShellCode = scrollShellSource
   .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 void test("ScrollShell is exported from the built internal components barrel", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const dist = (await import("../../../dist/widgets/layout/ScrollShell.js")) as Record<string, unknown>;
   assert.equal(
     typeof dist.ScrollShell,
     "function",
@@ -40,7 +40,7 @@ void test("ScrollShell is exported from the built internal components barrel", a
 });
 
 void test("ScrollShellProps is a type-only export from the built components barrel", () => {
-  const types = readRepoFile("dist/widgets/index.d.ts");
+  const types = readRepoFile("dist/widgets/layout/ScrollShell.d.ts");
   assert.match(types, /ScrollShellProps/);
 });
 

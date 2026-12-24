@@ -74,7 +74,8 @@ their own.
 
 ## Coverage parity
 
-Every widget component exported from `src/widgets/index.ts`,
+Every widget component exported as a per-component subpath
+(`@spudly/ui/widgets/<category>/<Name>`, #1270),
 every view component exported from `src/views/index.ts`, and
 every page component exported from `src/pages/index.ts` must have
 stories — and therefore appears in both storybooks. Parity is

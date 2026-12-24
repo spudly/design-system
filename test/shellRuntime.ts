@@ -2,12 +2,14 @@
  * Shared shell-page test scaffolding (#979 tranche 3): the
  * lazy loader core — React, the SSR renderer, Tamagui's
  * provider, the BigFooter shell module, and the built
- * views/widgets barrels — plus the banner test-data factory.
+ * views barrel and the per-component widget modules — plus
+ * the banner test-data factory.
  * LandingPage's suite is the remaining consumer; the
  * AppShellPage / TabbedShellPage suites were deleted with
  * their pages (#1162 / #1193).
  */
 import { loadSsrCore } from "./ssrRuntime.js";
+import { loadWidgetsDist } from "./widgetsDist.js";
 
 type ShellRuntimeBase = Awaited<ReturnType<typeof loadShellRuntimeBaseImpl>>;
 
@@ -18,7 +20,7 @@ async function loadShellRuntimeBaseImpl() {
     unknown
   >;
   const distViews = (await import("../dist/views/index.js")) as Record<string, unknown>;
-  const distWidgets = (await import("../dist/widgets/index.js")) as Record<string, unknown>;
+  const distWidgets = await loadWidgetsDist();
   return {
     React,
     renderToString,

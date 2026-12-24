@@ -71,7 +71,12 @@ const distViews: ViewsRuntime = {
   LazySlot: distViewsRaw.LazySlot as ViewsRuntime["LazySlot"],
   ChunkErrorBoundary: distViewsRaw.ChunkErrorBoundary,
 };
-const distWidgetsRaw = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+const distWidgetsRaw: Record<string, unknown> = {
+  ...((await import("../../../dist/widgets/feedback/SkeletonPanel.js")) as Record<string, unknown>),
+  ...((await import("../../../dist/widgets/feedback/BoxSkeleton.js")) as Record<string, unknown>),
+  ...((await import("../../../dist/widgets/feedback/TextSkeleton.js")) as Record<string, unknown>),
+  ...((await import("../../../dist/widgets/feedback/Spinner.js")) as Record<string, unknown>),
+};
 const distWidgets: WidgetsRuntime = {
   SkeletonPanel: distWidgetsRaw.SkeletonPanel,
   BoxSkeleton: distWidgetsRaw.BoxSkeleton,

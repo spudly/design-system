@@ -43,12 +43,12 @@ import {
 
 const snackbar = readCode("src/widgets/feedback/Snackbar.tsx");
 const stories = readCode("src/widgets/feedback/Snackbar.stories.tsx");
-const barrel = readCode("src/widgets/index.ts");
+const barrel = readCode("package.json");
 
-void test("Snackbar is exported from the widgets barrel (#969)", () => {
+void test("Snackbar is exported as its own per-component subpath (#969)", () => {
   assert.match(
     barrel,
-    /export \{ Snackbar, type SnackbarProps \} from "\.\/feedback\/Snackbar\.js"/,
+    /"\.\/widgets\/feedback\/Snackbar": \{/,
   );
 });
 

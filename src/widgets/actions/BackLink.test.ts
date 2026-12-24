@@ -40,7 +40,7 @@ import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
 
 const source = readRepoFile("src/widgets/actions/BackLink.tsx");
 const stories = readRepoFile("src/widgets/actions/BackLink.stories.tsx");
-const index = readRepoFile("src/widgets/index.ts");
+const index = readRepoFile("package.json");
 
 // Strip block and line comments so documented patterns in prose
 // cannot pass the scan.
@@ -112,10 +112,10 @@ void test("the label defaults to the voice backLink slot and renders in the link
   );
 });
 
-void test("BackLink is exported from the components index and has stories", () => {
+void test("BackLink is exported as its own per-component subpath and has stories", () => {
   assert.match(
     index,
-    /export \{ BackLink, type BackLinkProps \} from "\.\/actions\/BackLink\.js";/,
+    /"\.\/widgets\/actions\/BackLink": \{/,
   );
   assert.match(stories, /title: "Widgets\/Actions & Navigation\/BackLink"/);
   assert.match(stories, /export const Default/);

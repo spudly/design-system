@@ -46,10 +46,10 @@ void test("TextAreaField is exported and MultilineField is gone (#180)", async (
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof dist.TextAreaField, "function", "TextAreaField must be exported");
   assert.equal(dist.MultilineField, undefined, "MultilineField must not be exported");
-  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
+  const moduleTypes = readRepoFile("dist/widgets/form/TextAreaField.d.ts");
   assert.ok(
-    !barrelTypes.includes("MultilineField"),
-    "the built barrel must not name MultilineField",
+    !moduleTypes.includes("MultilineField"),
+    "the built TextAreaField module must not name MultilineField",
   );
 });
 

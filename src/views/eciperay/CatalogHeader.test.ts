@@ -33,12 +33,13 @@ void test("the catalog views are exported from their built internal barrels", as
 });
 
 void test("the middleman list states are not shipped (PR #320)", async () => {
-  const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+  const { loadWidgetsDist } = await import("../../../test/widgetsDist.js");
+  const dist = await loadWidgetsDist();
   for (const name of ["ListErrorState", "ListLoadingFooter", "ListLoadingState", "LoadingGate"]) {
     assert.equal(
       dist[name],
       undefined,
-      `${name} must not be exported from the internal components barrel`,
+      `${name} must not be exported from any widget module`,
     );
   }
 });

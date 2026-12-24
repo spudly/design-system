@@ -26,8 +26,7 @@
         "test/stubs/storyImage.ts",
         "test/stubs/reactNativeSvg.ts",
         "src/icons/index.ts",
-        "src/views/index.ts",
-        "src/widgets/index.ts"
+        "src/views/index.ts"
       ],
       "ignoreDependencies": [
         "@commitlint/cli",

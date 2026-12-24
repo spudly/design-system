@@ -32,9 +32,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 // The boundary itself is a view (#470); the Alert and Button it
-// composes are widgets, so the runtime surface spans both barrels.
+// composes are widgets, so the runtime surface spans the widget
+// modules and the views barrel.
 const dist: Record<string, unknown> = {
-  ...(await import("../../../dist/widgets/index.js") as Record<string, unknown>),
+  ...(await import("../../../dist/widgets/feedback/Alert.js") as Record<string, unknown>),
+  ...(await import("../../../dist/widgets/actions/Button.js") as Record<string, unknown>),
   ...(await import("../../../dist/views/index.js") as Record<string, unknown>),
 };
 

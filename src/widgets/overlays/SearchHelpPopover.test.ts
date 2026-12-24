@@ -25,7 +25,7 @@ import { test } from "node:test";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
 
-const dist = (await import("../../../dist/widgets/index.js")) as Record<string, unknown>;
+const dist = (await import("../../../dist/widgets/overlays/SearchHelpPopover.js")) as Record<string, unknown>;
 
 const widget = codeOf("src/widgets/overlays/SearchHelpPopover.tsx");
 

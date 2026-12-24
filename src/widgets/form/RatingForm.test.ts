@@ -76,8 +76,8 @@ void test("RatingForm is exported from the built widgets barrel; CookLogForm is 
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(typeof dist.RatingForm, "function", "RatingForm must be exported");
   assert.equal(dist.CookLogForm, undefined, "CookLogForm must not be exported");
-  const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
-  assert.ok(!barrelTypes.includes("CookLogForm"), "the built barrel must not name CookLogForm");
+  const moduleTypes = readRepoFile("dist/widgets/form/RatingForm.d.ts");
+  assert.ok(!moduleTypes.includes("CookLogForm"), "the built RatingForm module must not name CookLogForm");
 });
 
 void test("the submit view-model is generic: rating, not a domain field name", () => {

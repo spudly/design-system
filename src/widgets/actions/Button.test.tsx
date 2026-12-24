@@ -112,8 +112,8 @@ void describe("buttonIcon", () => {
       undefined,
       "IconButton must not be exported — Button's icon slot replaces it",
     );
-    const barrelTypes = readRepoFile("dist/widgets/index.d.ts");
-    assert.ok(!barrelTypes.includes("IconButton"), "the built barrel must not name IconButton");
+    const moduleTypes = readRepoFile("dist/widgets/actions/Button.d.ts");
+    assert.ok(!moduleTypes.includes("IconButton"), "the built Button module must not name IconButton");
   });
   void test("the icon slot takes an icon NAME on the built type surface (#178)", () => {
     const types = readRepoFile("dist/widgets/actions/Button.d.ts");
