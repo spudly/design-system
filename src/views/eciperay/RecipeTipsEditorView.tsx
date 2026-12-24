@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { DragHandleView } from "./DragHandleView.js";
 import { LabeledListSection } from "./LabeledListSection.js";

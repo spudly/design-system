@@ -44,7 +44,7 @@ export function makeRenderToHtml(
     const config = createTamaguiConfig(baseTheme);
     // #539: compositions under test can contain voice-reading widgets;
     // supply the fixture voice the same way Storybook does.
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
     const VoiceProvider = voiceModule.VoiceProvider as ComponentType<VoiceProviderProps>;
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
     const fixtureVoice: unknown = voiceFixtures.fixtureVoice;

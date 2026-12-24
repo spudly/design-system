@@ -11,7 +11,7 @@ import { Badge } from "../data/Badge.js";
 import { ListItem } from "../data/ListItem.js";
 import { Spinner } from "../feedback/Spinner.js";
 import { Text } from "../data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { FieldError } from "./FieldError.js";
 import { SearchField } from "./SearchField.js";

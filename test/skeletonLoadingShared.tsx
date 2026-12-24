@@ -148,7 +148,7 @@ export function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
     const loadingScope = (await import("../dist/contexts/LoadingScope.js")) as Record<
       string,
       unknown

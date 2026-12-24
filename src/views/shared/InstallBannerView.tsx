@@ -1,7 +1,7 @@
 import { FixedActionBanner } from "../../widgets/feedback/FixedActionBanner.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 import { Row } from "../../widgets/layout/Row.js";
 
 type InstallBannerViewLink = {

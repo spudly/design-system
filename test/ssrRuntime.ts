@@ -56,7 +56,7 @@ export function loadSsrCore(): Promise<SsrCore> {
 
 async function loadVoiceRuntimeImpl() {
   const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-  const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+  const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
   return {
     VoiceProvider: voiceModule.VoiceProvider as TestComponent,
     fixtureVoice: voiceFixtures.fixtureVoice,

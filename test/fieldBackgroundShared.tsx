@@ -100,7 +100,7 @@ export async function renderField(name: string, defaultTheme: string) {
     renderToString: (element: ReactNode) => string;
   };
   const { TamaguiProvider } = (await import("tamagui")) as Record<string, TestComponent>;
-  const { VoiceProvider } = (await import("../dist/voice/index.js")) as Record<
+  const { VoiceProvider } = (await import("../dist/voice/Voice.js")) as Record<
     string,
     TestComponent
   >;

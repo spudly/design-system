@@ -5,7 +5,7 @@ import { BackIcon } from "../../icons/BackIcon.js";
 import { tokens } from "../../tokens/tokens.js";
 import { platformAccessibilityProps } from "../accessibility.js";
 import { Text } from "../data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * The back arrow must NOT be the "←" text glyph. Its ink is not

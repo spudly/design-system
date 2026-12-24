@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Col } from "../../widgets/layout/Col.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { DragHandleView } from "./DragHandleView.js";
 import { LabeledListSection } from "./LabeledListSection.js";

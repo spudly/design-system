@@ -9,7 +9,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { SIZABLE_TEXT_LINE_BOX, TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { EqualColumns } from "../../widgets/form/EqualColumns.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * NutritionGoalsForm (#126, B3c): the daily nutrition goals

@@ -5,7 +5,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { CheckboxField } from "../../widgets/form/CheckboxField.js";
 import { TextField } from "../../widgets/form/TextField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * The author-display settings as the host carries them

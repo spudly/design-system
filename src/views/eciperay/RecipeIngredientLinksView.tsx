@@ -4,7 +4,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { Alert } from "../../widgets/feedback/Alert.js";
 import { LabeledGroup } from "../../widgets/form/LabeledGroup.js";
 import { Col } from "../../widgets/layout/Col.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One instruction step's link summary: the host's stable

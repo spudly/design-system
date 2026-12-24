@@ -53,7 +53,7 @@ import {
   type RecipeCommentsViewProps,
 } from "../../views/eciperay/RecipeCommentsView.js";
 import { RatingForm } from "../../widgets/form/RatingForm.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 import {
   RecipeSharingView,
   type RecipeSharingConsentSpan,

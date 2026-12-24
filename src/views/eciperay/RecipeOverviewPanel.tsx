@@ -12,7 +12,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { Thumbnail } from "../../widgets/data/Thumbnail.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * A recipe's overview panel: the header block of the merged

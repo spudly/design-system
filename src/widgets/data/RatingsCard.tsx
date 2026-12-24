@@ -10,7 +10,7 @@ import { BoxSkeleton } from "../feedback/BoxSkeleton.js";
 import { Card } from "../layout/Card.js";
 import { Center } from "../layout/Center.js";
 import { StarRatingInput } from "../form/StarRatingInput.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 import { TextSkeleton } from "../feedback/TextSkeleton.js";
 
 import { Text } from "./Text.js";

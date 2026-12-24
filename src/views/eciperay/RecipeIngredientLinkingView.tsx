@@ -3,7 +3,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { CheckboxField } from "../../widgets/form/CheckboxField.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Dialog } from "../../widgets/overlays/Dialog.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One ingredient's check row in the walk-through: the

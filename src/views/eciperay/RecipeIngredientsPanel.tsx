@@ -18,7 +18,7 @@ import {
 import { SuggestionPanel } from "../../widgets/form/SuggestionPanel.js";
 import { Text } from "../../widgets/data/Text.js";
 import { TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * A recipe's ingredients panel: the pressable ingredient

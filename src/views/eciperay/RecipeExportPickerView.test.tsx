@@ -50,7 +50,7 @@ async function renderPicker(props: Record<string, unknown>): Promise<string> {
   const createTamaguiConfig = distRuntime.createTamaguiConfig as CreateConfigFn;
   const baseTheme = distRuntime.baseTheme;
   const RecipeExportPickerView = distRuntime.RecipeExportPickerView as ViewFn;
-  const voiceModule = (await import("../../../dist/voice/index.js")) as Record<string, unknown>;
+  const voiceModule = (await import("../../../dist/voice/Voice.js")) as Record<string, unknown>;
   const VoiceProvider = voiceModule.VoiceProvider;
   const voiceFixtures = (await import("../../../dist/voice/fixtures.js")) as Record<string, unknown>;
   const fixtureVoice = voiceFixtures.fixtureVoice;

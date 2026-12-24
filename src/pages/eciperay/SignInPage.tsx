@@ -3,7 +3,7 @@ import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 import { SignInForm } from "../../views/eciperay/SignInForm.js";
 import { Text } from "../../widgets/data/Text.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * SignInPage (#126, B3c): the sign-in view — the split view half

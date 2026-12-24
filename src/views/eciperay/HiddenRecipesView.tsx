@@ -4,7 +4,7 @@ import { SectionCard } from "../../widgets/content/SectionCard.js";
 import { Text } from "../../widgets/data/Text.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { Row } from "../../widgets/layout/Row.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 /**
  * One hidden-recipe entry as the host carries it

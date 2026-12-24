@@ -52,7 +52,7 @@ function loadRuntime(): Promise<Runtime> {
     const { renderToString } = (await import("react-dom/server")) as {
       renderToString: Runtime["renderToString"];
     };
-    const voiceModule = (await import("../../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../../dist/voice/Voice.js")) as Record<string, unknown>;
     const voiceFixtures = (await import("../../dist/voice/fixtures.js")) as Record<string, unknown>;
     return {
       React,

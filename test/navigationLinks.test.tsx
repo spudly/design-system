@@ -180,7 +180,7 @@ function loadRuntime(): Promise<TestRuntime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
     const { fixtureVoice } = await loadVoiceRuntime();
-    const voiceModule = (await import("../dist/voice/index.js")) as Record<string, unknown>;
+    const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
     return {
       React,
       renderToString,

@@ -1,7 +1,7 @@
 import { Col } from "../../widgets/layout/Col.js";
 import { TextField } from "../../widgets/form/TextField.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 import { AuthFormSubmit } from "./AuthFormSubmit.js";
 

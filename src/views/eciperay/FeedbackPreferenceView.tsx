@@ -11,7 +11,7 @@ import { Text } from "../../widgets/data/Text.js";
 import { TextLink } from "../../widgets/actions/TextLink.js";
 import { SIZABLE_TEXT_LINE_BOX, TextSkeleton } from "../../widgets/feedback/TextSkeleton.js";
 import { CheckboxField } from "../../widgets/form/CheckboxField.js";
-import { useVoice } from "../../voice/index.js";
+import { useVoice } from "../../voice/Voice.js";
 
 export type FeedbackPreferenceViewProps = {
   /** Section heading. Defaults to the voice object's feedbackPreferenceView title (#539). */
