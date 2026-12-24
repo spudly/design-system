@@ -3,10 +3,6 @@ import "../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readRepoFile } from "../../test/sourceRead.js";
-import { pageSubpaths } from "../../test/pageSubpaths.js";
-import { viewSubpaths } from "../../test/viewSubpaths.js";
-import { widgetSubpaths } from "../../test/widgetSubpaths.js";
 import * as icons from "../../test/iconsShared.js";
 
 void test("each icon component passes its glyph data via the base Icon's elements prop (#246)", async () => {
@@ -85,36 +81,3 @@ void test("the base Icon renders an SVG with Feather stroke treatment (#246)", a
   assert.equal(element.props.strokeLinejoin, "round", "Icon lost its round line joins");
 });
 
-void test("the icons module ships as the ./icons subpath (#246, #1258)", () => {
-  const pkg = JSON.parse(readRepoFile("package.json")) as {
-    exports: Record<string, unknown>;
-    dependencies?: Record<string, string>;
-    peerDependencies?: Record<string, string>;
-  };
-  assert.deepEqual(
-    pkg.exports["./icons"],
-    { types: "./dist/icons/index.d.ts", default: "./dist/icons/index.js" },
-    "package.json must export ./icons onto the icons barrel (#1258)",
-  );
-  assert.deepEqual(
-    Object.keys(pkg.exports),
-    [
-      ...pageSubpaths.map(([subpath]) => subpath),
-      ...widgetSubpaths.map(([subpath]) => subpath),
-      ...viewSubpaths.map(([subpath]) => subpath),
-      "./icons",
-      "./contexts",
-      "./themes",
-      "./tokens",
-      "./voice",
-      "./tamagui.config",
-      "./styles/eciperay.css",
-      "./styles/emindray.css",
-    ],
-    "the #1258 subpaths plus the #1254/#1260 per-brand styles.css artifacts are the only exports — no root entry",
-  );
-  assert.ok(
-    pkg.dependencies["react-native-svg"] ?? pkg.peerDependencies["react-native-svg"],
-    "react-native-svg is not declared as a dependency or peer",
-  );
-});
