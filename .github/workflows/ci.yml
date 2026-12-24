@@ -151,6 +151,41 @@ jobs:
       - name: jscpd — stories and tests (enforce mode, ratcheted threshold 10.93%)
         run: npm run jscpd:stories-tests
 
+  # Issue #1210 (eslint-config#138 tranche): no new ESLint warnings
+  # on changed lines. @spudly/tooling's check-new-warnings runs
+  # ESLint with the JSON formatter, intersects the results with the
+  # PR diff hunks against the merge base of the target branch, and
+  # fails only on warnings that fall on added/changed lines —
+  # warnings on untouched lines are ignored, and errors stay with
+  # the ci job's plain lint step. Part of the common check contract
+  # that check-drift enforces (the check-new-warnings script must
+  # exist in package.json). Pull requests only: there is no PR diff
+  # on a main push, and ci-gate treats a skipped job as a pass.
+  new-warnings:
+    name: new warnings
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # fetch-depth 0: check-new-warnings needs the PR's merge base
+      # against its target branch, which a shallow checkout lacks.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@spudly"
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+      - name: Check for new ESLint warnings on changed lines
+        run: npm run check-new-warnings
+
   # Always-reporting gate for branch protection: needs every job in
   # this workflow and reports whenever the workflow runs. It fails
   # only when a needed job failed or was cancelled, and passes when
@@ -161,7 +196,7 @@ jobs:
   # all (see the PR description).
   ci-gate:
     name: ci-gate
-    needs: [ci, knip, jscpd]
+    needs: [ci, knip, jscpd, new-warnings]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
