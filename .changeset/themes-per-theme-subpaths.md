@@ -1,5 +1,0 @@
----
-"@spudly/ui": major
----
-
-Remove the `@spudly/ui/themes` layer subpath (breaking change, #1270 tranche 6 of the layer-barrel removal). Every module the themes barrel carried now ships as its own per-theme subpath mirroring the on-disk `src/themes` layout — for example `import { baseTheme } from "@spudly/ui/themes/base"`, `import { eciperayTheme } from "@spudly/ui/themes/eciperay"`, `import { memorizeTheme } from "@spudly/ui/themes/memorize"`, and `import { tagColorNames, warmHarvestTagColors } from "@spudly/ui/themes/tagColors"` — and `src/themes/index.ts` is deleted, so importing `@spudly/ui/themes` no longer resolves. Hosts must change each themes import to the per-theme subpath for the module that defines the name they use; the exported names, props, and rendering of every theme are unchanged. The other layer subpaths (tokens, voice) are unchanged in this tranche; widgets were removed in tranche 1, views in tranche 2, pages in tranche 3, icons in tranche 4, and contexts in tranche 5.
