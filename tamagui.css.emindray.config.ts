@@ -1,5 +1,5 @@
 import { createTamaguiConfig } from "./src/tamagui.config.js";
-import { memorizeTheme } from "./src/themes/index.js";
+import { memorizeTheme } from "./src/themes/memorize.js";
 
 // The configuration whose CSS ships as @spudly/ui/styles/emindray.css
 // (#1260): built with the same factory the consuming apps use, from

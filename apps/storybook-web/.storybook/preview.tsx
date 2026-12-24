@@ -4,7 +4,9 @@ import type { Preview } from "@storybook/react";
 import { TamaguiProvider, View, YStack } from "tamagui";
 
 import { createStorybookTamaguiConfig, type StorybookThemeName } from "../../../src/tamagui.config.js";
-import { baseTheme, eciperayTheme, memorizeTheme } from "../../../src/themes/index.js";
+import { baseTheme } from "../../../src/themes/base.js";
+import { eciperayTheme } from "../../../src/themes/eciperay.js";
+import { memorizeTheme } from "../../../src/themes/memorize.js";
 import { fixtureVoice } from "../../../src/voice/fixtures.js";
 import { VoiceProvider } from "../../../src/voice/index.js";
 

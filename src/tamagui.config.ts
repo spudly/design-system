@@ -6,7 +6,9 @@ import { isAndroid, isWeb } from "@tamagui/constants";
 import { createFont, createTamagui, createVariable, type Variable } from "tamagui";
 
 import { tokens } from "./tokens/index.js";
-import { baseTheme, eciperayTheme, memorizeTheme, type SemanticColors } from "./themes/index.js";
+import { baseTheme, type SemanticColors } from "./themes/base.js";
+import { eciperayTheme } from "./themes/eciperay.js";
+import { memorizeTheme } from "./themes/memorize.js";
 import {
   tagColorNames,
   tagColorShadeThemeKey,

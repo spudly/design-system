@@ -26,13 +26,17 @@ import { loadViewsDist } from "./viewsDist.js";
 import { loadWidgetsDist } from "./widgetsDist.js";
 
 export async function loadInternalDist(): Promise<Record<string, unknown>> {
-  const [components, views, themes, tagColors, tokens, config] = await Promise.all([
-    loadWidgetsDist(),
-    loadViewsDist(),
-    import("../dist/themes/index.js") as Promise<Record<string, unknown>>,
-    import("../dist/themes/tagColors.js") as Promise<Record<string, unknown>>,
-    import("../dist/tokens/index.js") as Promise<Record<string, unknown>>,
-    import("../dist/tamagui.config.js") as Promise<Record<string, unknown>>,
-  ]);
+  const [components, views, baseThemeModule, eciperayThemeModule, memorizeThemeModule, tagColors, tokens, config] =
+    await Promise.all([
+      loadWidgetsDist(),
+      loadViewsDist(),
+      import("../dist/themes/base.js") as Promise<Record<string, unknown>>,
+      import("../dist/themes/eciperay.js") as Promise<Record<string, unknown>>,
+      import("../dist/themes/memorize.js") as Promise<Record<string, unknown>>,
+      import("../dist/themes/tagColors.js") as Promise<Record<string, unknown>>,
+      import("../dist/tokens/index.js") as Promise<Record<string, unknown>>,
+      import("../dist/tamagui.config.js") as Promise<Record<string, unknown>>,
+    ]);
+  const themes = { ...baseThemeModule, ...eciperayThemeModule, ...memorizeThemeModule };
   return { ...tokens, ...themes, ...tagColors, ...config, ...views, ...components };
 }

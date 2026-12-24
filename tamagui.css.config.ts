@@ -1,5 +1,5 @@
 import { createTamaguiConfig } from "./src/tamagui.config.js";
-import { eciperayTheme } from "./src/themes/index.js";
+import { eciperayTheme } from "./src/themes/eciperay.js";
 
 // The configuration whose CSS ships as @spudly/ui/styles/eciperay.css (#1254, renamed per-brand in #1260):
 // built with the same factory the consuming apps use, from the
