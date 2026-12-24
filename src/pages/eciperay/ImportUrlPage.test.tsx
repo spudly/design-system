@@ -37,10 +37,10 @@ function pageProps(extra: Record<string, unknown> = {}) {
   };
 }
 
-void test("ImportUrlPage is exported from the built pages barrel", async () => {
+void test("ImportUrlPage is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.ImportUrlPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/ImportUrlPage.d.ts");
   assert.match(types, /ImportUrlPage/);
   assert.match(types, /type ImportUrlPageProps/);
 });

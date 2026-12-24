@@ -25,10 +25,10 @@ function loadRuntime(): Promise<Record<string, unknown>> {
 
 type PageComponent = (props: Record<string, unknown>) => unknown;
 
-void test("ImportImagePage is exported from the built pages barrel", async () => {
+void test("ImportImagePage is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.ImportImagePage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/ImportImagePage.d.ts");
   assert.match(types, /ImportImagePage/);
   assert.match(types, /type ImportImagePageProps/);
 });

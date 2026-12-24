@@ -34,7 +34,7 @@
  *
  * Runtime checks follow the LandingPage.test.tsx pattern: the
  * page is called directly, its element tree inspected, and it
- * is SSR-rendered with sentinel props; the built pages barrel
+ * is SSR-rendered with sentinel props; the built per-component page module
  * pins the export.
  */
 import "../../../test/registerReactNativeWideStub.js";
@@ -177,10 +177,10 @@ const signedInProps = {
   ],
 };
 
-void test("UnifiedLandingPage is exported from the built pages barrel", async () => {
+void test("UnifiedLandingPage is exported from its built per-component page module", async () => {
   const { UnifiedLandingPage } = await loadRuntime();
   assert.equal(typeof UnifiedLandingPage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/UnifiedLandingPage.d.ts");
   assert.match(types, /UnifiedLandingPage/);
   assert.match(types, /type UnifiedLandingPageProps/);
   assert.match(types, /type UnifiedLandingPageRecipeRailItem/);

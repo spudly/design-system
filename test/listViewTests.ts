@@ -35,9 +35,13 @@ export function testListViewsShipInBuiltSurface(listName: string, rowName: strin
       new RegExp(String.raw`\b${rowName}\b`),
       "the row view ships on its per-component ./views subpath",
     );
-    const pagesTypes = readRepoFile("dist/pages/index.d.ts");
+    const pagesSubpaths = Object.keys(
+      (JSON.parse(readRepoFile("package.json")) as { exports: Record<string, unknown> }).exports,
+    )
+      .filter((key) => key.startsWith("./pages/"))
+      .join("\n");
     assert.doesNotMatch(
-      pagesTypes,
+      pagesSubpaths,
       new RegExp(String.raw`\b${listName}\b`),
       "the list view is not a page export — the #671 root exception stays removed",
     );

@@ -122,12 +122,13 @@ function baseProps(extra: Record<string, unknown> = {}): Record<string, unknown>
   };
 }
 
-void test("RecipesPage is the only browse page on the built barrel; the retired pages stay retired (#185, #784)", () => {
-  const types = readRepoFile("dist/pages/index.d.ts");
+void test("RecipesPage ships on its per-component page subpath; the retired pages stay retired (#185, #784)", () => {
+  const types = readRepoFile("dist/pages/eciperay/RecipesPage.d.ts");
   assert.match(types, /RecipesPage/);
   assert.match(types, /RecipesPageDiscoveryItem/);
-  assert.ok(!types.includes("SharedWithMePage"), "SharedWithMePage stays retired (#185)");
-  assert.ok(!types.includes("DiscoverPage"), "DiscoverPage stays retired (#784)");
+  const pkg = readRepoFile("package.json");
+  assert.ok(!pkg.includes("SharedWithMePage"), "SharedWithMePage stays retired (#185)");
+  assert.ok(!pkg.includes("DiscoverPage"), "DiscoverPage stays retired (#784)");
 });
 
 void test("one row sequence: the own section precedes the discovery section, rows linking by href (#415, #248)", async () => {
@@ -556,8 +557,8 @@ void test("native keeps the list rendering: the platform branches stay split in 
   );
 });
 
-void test("the browse-mode types ship on the built pages barrel (#1140)", () => {
-  const types = readRepoFile("dist/pages/index.d.ts");
+void test("the browse-mode types ship on the built RecipesPage module (#1140)", () => {
+  const types = readRepoFile("dist/pages/eciperay/RecipesPage.d.ts");
   assert.match(types, /RecipeBrowseModeValue/);
   assert.match(types, /RecipesPageOwnSection/);
   assert.match(types, /RecipesPageIngredientPicker/);

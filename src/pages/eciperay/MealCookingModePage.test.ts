@@ -42,7 +42,7 @@ import { readCode, typeBlock } from "../../../test/sourceRead.js";
 
 const page = readCode("src/pages/eciperay/MealCookingModePage.tsx");
 const stories = readCode("src/pages/eciperay/MealCookingModePage.stories.tsx");
-const pagesBarrel = readCode("src/pages/index.ts");
+const pagesBarrel = readCode("package.json");
 
 
 void test("the props are a union with an error member (eciperay#338)", () => {
@@ -65,16 +65,12 @@ void test("the props are a union with an error member (eciperay#338)", () => {
       `the error member must not require ${readyOnly} — a failed load has no steps to pass`,
     );
   }
-  assert.match(
-    pagesBarrel,
-    /type MealCookingModePageErrorProps/,
-    "the error props type is exported from the pages barrel",
+  assert.ok(
+    pagesBarrel.includes('"./pages/eciperay/MealCookingModePage"'),
+    "the page ships on its per-component subpath",
   );
-  assert.match(
-    pagesBarrel,
-    /type MealCookingModePageReadyProps/,
-    "the ready props type is exported from the pages barrel",
-  );
+  assert.match(page, /type MealCookingModePageErrorProps/, "the error props type is exported from the page module");
+  assert.match(page, /type MealCookingModePageReadyProps/, "the ready props type is exported from the page module");
 });
 
 void test("the ready member stays backward compatible (eciperay#338)", () => {

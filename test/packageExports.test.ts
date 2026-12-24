@@ -8,8 +8,8 @@
  *
  * The contract:
  * 1. package.json `exports` carries exactly the subpaths below —
- *    one per on-disk layer barrel — except widgets and views,
- *    whose barrels are deleted (#1270 tranches 1–2) in favour of
+ *    one per on-disk layer barrel — except widgets, views,
+ *    and pages, whose barrels are deleted (#1270 tranches 1–3) in favour of
  *    one subpath per module — plus the Tamagui config module, and
  *    the #1254/#1260 per-brand styles.css artifacts. There is NO
  *    "." root entry, and the legacy top-level `main`/`types`
@@ -50,6 +50,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { pageSubpaths } from "./pageSubpaths.js";
 import { viewSubpaths } from "./viewSubpaths.js";
 import { widgetSubpaths } from "./widgetSubpaths.js";
 
@@ -105,7 +106,7 @@ function exportNames(code: string): Set<string> {
 
 /** The JS subpaths and the dist module each one resolves to. */
 const jsSubpaths: [string, string][] = [
-  ["./pages", "pages/index"],
+  ...pageSubpaths,
   ...widgetSubpaths,
   ...viewSubpaths,
   ["./icons", "icons/index"],
@@ -121,7 +122,7 @@ const stylesSubpaths: [string, string][] = [
   ["./styles/emindray.css", "./dist/styles/emindray.css"],
 ];
 
-void test("package.json exports exactly the #1258 subpaths, with widgets and views per-component (#1270) — no root entry, no main/types (#1258)", () => {
+void test("package.json exports exactly the #1258 subpaths, with widgets, views, and pages per-component (#1270) — no root entry, no main/types (#1258)", () => {
   const pkg = readPackageJson();
   assert.deepEqual(Object.keys(pkg.exports), [
     ...jsSubpaths.map(([subpath]) => subpath),
@@ -182,6 +183,14 @@ void test("every subpath resolves to a built module, and the built root entry is
     !existsSync(join(root, "dist", "views", "index.d.ts")),
     "dist/views/index.d.ts must not be emitted — the views barrel is removed (#1270)",
   );
+  assert.ok(
+    !existsSync(join(root, "dist", "pages", "index.js")),
+    "dist/pages/index.js must not be emitted — the pages barrel is removed (#1270)",
+  );
+  assert.ok(
+    !existsSync(join(root, "dist", "pages", "index.d.ts")),
+    "dist/pages/index.d.ts must not be emitted — the pages barrel is removed (#1270)",
+  );
   assert.ok(!existsSync(join(root, "dist", "index.js")), "dist/index.js must not be emitted — the root is removed");
   assert.ok(
     !existsSync(join(root, "dist", "index.d.ts")),
@@ -191,7 +200,9 @@ void test("every subpath resolves to a built module, and the built root entry is
 
 /** Spot names each subpath's built declarations must carry — the layer's headline surface. */
 const spotNamesBySubpath: [string, string, string[]][] = [
-  ["./pages", "dist/pages/index.d.ts", ["RecipesPage", "RecipeDetailPage"]],
+  ["./pages/eciperay/RecipesPage", "dist/pages/eciperay/RecipesPage.d.ts", ["RecipesPage", "RecipesPageProps"]],
+  ["./pages/eciperay/RecipeDetailPage", "dist/pages/eciperay/RecipeDetailPage.d.ts", ["RecipeDetailPage", "RecipeDetailPageProps"]],
+  ["./widgets/content/BigFooter", "dist/widgets/content/BigFooter.d.ts", ["BigFooterShell", "BigFooterShellProps", "BigFooterData"]],
   ["./widgets/actions/Button", "dist/widgets/actions/Button.d.ts", ["Button", "ButtonProps"]],
   ["./widgets/layout/Card", "dist/widgets/layout/Card.d.ts", ["Card", "CardProps"]],
   ["./widgets/overlays/Dialog", "dist/widgets/overlays/Dialog.d.ts", ["Dialog", "DialogProps"]],
@@ -302,7 +313,7 @@ void test("each layer's surface stays its own — headline names do not leak ont
     spotNamesBySubpath.map(([subpath, rel]) => [subpath, exportNames(readBuiltCode(rel))]),
   );
   const exclusive: [string, string][] = [
-    ["RecipesPage", "./pages"],
+    ["RecipesPage", "./pages/eciperay/RecipesPage"],
     ["Button", "./widgets/actions/Button"],
     ["NavIconView", "./views/shared/NavIconView"],
     ["BrandMark", "./icons"],

@@ -88,7 +88,11 @@ const NEW_PAGES = ["AuthConfirmationPage", "RouteErrorPage"] as const;
 
 void test("Part 3 views are exported from the internal dist surface and their per-component ./views subpaths, and are not page exports", async () => {
   const distSurface = await loadInternalDist();
-  const pagesDecl = readDecl("dist/pages/index.d.ts");
+  const pagesDecl = Object.keys(
+    (JSON.parse(readDecl("package.json")) as { exports: Record<string, unknown> }).exports,
+  )
+    .filter((key) => key.startsWith("./pages/"))
+    .join("\n");
   for (const name of NEW_VIEWS) {
     assert.equal(
       typeof distSurface[name],
@@ -114,8 +118,10 @@ void test("Part 3 views are exported from the internal dist surface and their pe
   }
 });
 
-void test("Part 3 pages are exported from the built pages surface, with stories", async () => {
-  const pagesDecl = readDecl("dist/pages/index.d.ts");
+void test("Part 3 pages are exported from their per-component page subpaths, with stories", async () => {
+  const pagesSubpaths = Object.keys(
+    (JSON.parse(readDecl("package.json")) as { exports: Record<string, unknown> }).exports,
+  );
   for (const name of NEW_PAGES) {
     const pageModule = (await import(
       pathToFileURL(join(root, "dist", "pages", "eciperay", `${name}.js`)).href
@@ -125,10 +131,14 @@ void test("Part 3 pages are exported from the built pages surface, with stories"
       "function",
       `${name} is exported from its built page module`,
     );
+    assert.ok(
+      pagesSubpaths.includes(`./pages/eciperay/${name}`),
+      `${name} is exported from its per-component page subpath (the ./pages/eciperay/${name} subpath, #1270)`,
+    );
     assert.match(
-      pagesDecl,
-      new RegExp(String.raw`export \{[^}]*\b${name}\b[^}]*\} from "\./eciperay/${name}\.js"`),
-      `${name} is exported from the built pages barrel`,
+      readDecl(`dist/pages/eciperay/${name}.d.ts`),
+      new RegExp(String.raw`\b${name}\b`),
+      `${name} is exported from its built page module`,
     );
     assert.ok(
       existsSync(join(root, "dist", "pages", "eciperay", `${name}.stories.js`)),

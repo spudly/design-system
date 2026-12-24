@@ -50,7 +50,7 @@ type TestRuntime = {
   fixtureVoice: unknown;
 };
 
-void test("BigFooter is internal — not exported from the built widgets barrel or the package (#298)", async () => {
+void test("BigFooter is internal — not on the merged internal widgets surface; the shell and data types ship on the BigFooter subpath (#298)", async () => {
   const dist: Record<string, unknown> = await loadInternalDist();
   assert.equal(
     dist.BigFooter,
@@ -58,9 +58,9 @@ void test("BigFooter is internal — not exported from the built widgets barrel 
     "BigFooter must not be exported from the internal widgets barrel",
   );
   assert.equal(dist.PublicFrameFooter, undefined, "PublicFrameFooter is retired (#410)");
-  const pagesTypes = readRepoFile("dist/pages/index.d.ts");
-  assert.match(pagesTypes, /type BigFooterData/, "the footer data types are the pages contract");
-  assert.ok(!pagesTypes.includes("BigFooter,"), "the component itself is not a package export");
+  const footerTypes = readRepoFile("dist/widgets/content/BigFooter.d.ts");
+  assert.match(footerTypes, /type BigFooterData/, "the footer data types are the pages contract");
+  assert.match(footerTypes, /BigFooterShell/, "the shell ships on the BigFooter per-component subpath (#1270)");
 });
 
 void test("the built type surface carries the footer data model", () => {

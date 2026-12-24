@@ -7,7 +7,6 @@ plus any future apps. One brand-neutral core, per-app themes, universal
 **Exports (#1258, @spudly/ui 20.0.0): there is no package root
 entry — each layer ships as its own subpath export**, so hosts
 import a layer directly and bundlers split code per entry:
-`@spudly/ui/pages`,
 `@spudly/ui/icons`, `@spudly/ui/contexts`, `@spudly/ui/themes`,
 `@spudly/ui/tokens`, `@spudly/ui/voice`, and
 `@spudly/ui/tamagui.config` (home of `createTamaguiConfig`, the
@@ -20,8 +19,11 @@ Views likewise have no layer subpath (#1270): each view module
 ships as its own per-component subpath mirroring `src/views` —
 for example
 `import { SignInForm } from "@spudly/ui/views/eciperay/SignInForm"`.
-Apps consume pages —
-`import { RecipesPage } from "@spudly/ui/pages"`. The package
+Pages likewise have no layer subpath (#1270): each page module
+ships as its own per-component subpath mirroring `src/pages` —
+for example
+`import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage"`.
+Apps consume pages that way. The package
 declares `sideEffects: ["**/*.css"]`: no JS module performs
 work on import, so unused JS modules drop out of any entry's
 graph, while the exported per-brand CSS files are treated as
@@ -79,7 +81,7 @@ Local auth is a one-time `npm login --registry=https://npm.pkg.github.com`
 built-in `GITHUB_TOKEN` — see `.github/workflows/`.
 
 ```tsx
-import { RecipesPage } from "@spudly/ui/pages";
+import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage";
 
 // Pages are controlled components: the app keeps all state and
 // business logic and drives the page entirely through props.

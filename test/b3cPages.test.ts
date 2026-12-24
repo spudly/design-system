@@ -9,8 +9,8 @@
  *
  * Converted from source scans to runtime checks in #981:
  * - Every page is asserted as an export of its built page
- *   module and of the built pages barrel's `.d.ts` surface
- *   (built-artifact reads, not source reads).
+ *   module and of its per-component page subpath in
+ *   package.json (built-artifact/data reads, not source reads).
  * - The prop-boundary pins (bare submit intents, href-form
  *   cross-links, no token prop on the reset page/form, the
  *   ProfilePage section data props, HomePage's
@@ -115,11 +115,13 @@ async function loadPage(name: string) {
 
 const render = (element: ReactNode) => renderSsr(element, { voice: true, stripStyle: true });
 
-void test("every B3c page is exported from the built pages barrel and its own module", async () => {
-  const barrel = readDist("pages/index.d.ts");
+void test("every B3c page is exported from its per-component page subpath and its own module", async () => {
+  const subpaths = readDist("../package.json");
   for (const name of B3C_PAGES) {
-    const re = new RegExp(String.raw`\b${name}\b`);
-    assert.match(barrel, re, `${name} is in the built pages barrel`);
+    assert.ok(
+      subpaths.includes(`"./pages/eciperay/${name}"`),
+      `${name} ships on its per-component page subpath`,
+    );
     assert.equal(
       typeof (await loadPage(name)),
       "function",

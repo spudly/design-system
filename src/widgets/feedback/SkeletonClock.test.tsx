@@ -122,8 +122,8 @@ void test("the loading prop is `loading` everywhere — `isLoading` is gone from
       // the pre-widgets/views layout, and the flat files
       // directly under dist/pages/ are the pre-subdirectory
       // page layout (current pages live in dist/pages/
-      // eciperay|memorize|shared/; dist/pages/index.d.ts is
-      // the current pages barrel and stays in scope).
+      // eciperay|memorize|shared/, one module per page
+      // subpath — there is no pages barrel, #1270).
       if (entry.isDirectory() && p === join(distRoot, "components")) continue;
       if (
         entry.isFile() &&

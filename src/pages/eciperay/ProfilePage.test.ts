@@ -65,10 +65,10 @@ type ProfilePageFn = (props: Record<string, unknown>) => unknown;
 
 const failureMessage = "Couldn't load your profile. Please try again.";
 
-void test("ProfilePage is exported from the built pages barrel (#987)", async () => {
+void test("ProfilePage is exported from its built per-component page module (#987)", async () => {
   const runtime = await loadRuntime();
   assert.equal(typeof runtime.ProfilePage, "function");
-  const types = readRepoFile("dist/pages/index.d.ts");
+  const types = readRepoFile("dist/pages/eciperay/ProfilePage.d.ts");
   assert.match(types, /ProfilePage/);
 });
 

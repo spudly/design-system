@@ -17,7 +17,7 @@
  * the DS controls they compose ARE the controlled-view
  * contract, and the closures in those props are invoked to
  * observe what they report. The contracts pinned here:
- * 1. Both pages are exported from the built pages barrel
+ * 1. Both pages are exported from their per-component page subpaths
  *    and their own built modules.
  * 2. ShoppingListPage's check-off is controlled per line
  *    (`isChecked` in, `onToggleLine` out through the row's
@@ -108,15 +108,14 @@ const noop = () => {
   /* noop */
 };
 
-void test("both remaining B3b pages are exported from the built pages barrel and their modules", async () => {
+void test("both remaining B3b pages are exported from their per-component page subpaths and their modules", async () => {
   const { pages } = await loadRuntime();
-  const barrel = readFileSync(join(root, "dist", "pages", "index.d.ts"), "utf8");
+  const subpaths = readFileSync(join(root, "package.json"), "utf8");
   for (const name of ["ShoppingListPage", "MealCookingModePage"]) {
     assert.equal(typeof pages[name], "function", `${name} must be exported from its built module`);
-    assert.match(
-      barrel,
-      new RegExp(String.raw`\b${name}\b`),
-      `${name} must be in the built barrel`,
+    assert.ok(
+      subpaths.includes(`"./pages/eciperay/${name}"`),
+      `${name} must ship on its per-component page subpath`,
     );
   }
 });

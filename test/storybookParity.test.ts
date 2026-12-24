@@ -75,24 +75,24 @@
  * - src/pages/shared/BoundedList.tsx — internal page scaffolding (#119): the
  *   shared bounded FlatList the fixed-shell list pages render. It
  *   imports react-native, so it cannot be a root-exported component;
- *   NOT exported from src/pages/index.ts, exercised through the
+ *   NOT exported as a page subpath, exercised through the
  *   pages that use it (VerseSearchPage,
  *   MyVersesPage). Same rule as PageFrame: export means a story
  *   decision is required.
  * - src/pages/shared/StepNavControls.tsx — internal page scaffolding
  *   (#587 phase 3 tranche 5): the step-navigation composition both
  *   cooking-mode pages render inside their StepOverlay; NOT exported
- *   from src/pages/index.ts, exercised through the cooking pages'
+ *   as a page subpath, exercised through the cooking pages'
  *   stories. Same rule as BoundedList: export means a story
  *   decision is required.
  * - src/pages/shared/recipeRow.tsx — the shared recipe-row composition
  *   (#657) RecipesPage and HomePage render; page-local scaffolding,
- *   NOT exported from src/pages/index.ts, exercised through both
+ *   NOT exported as a page subpath, exercised through both
  *   pages' stories. Same rule as BoundedList.
  * - src/pages/shared/AdminSectionNav.tsx — internal page scaffolding
  *   (#1018): the shared admin section navigation the admin pages
  *   (TagsPage, AdminPage, AdminUsersPage) render; the component
- *   itself is NOT exported from src/pages/index.ts (only its
+ *   itself is NOT exported as a page subpath (only its
  *   AdminSectionNavData / AdminSectionNavItem data types are, so
  *   hosts can type the pages' `adminNav` prop), exercised through
  *   the admin pages' stories.
@@ -489,7 +489,16 @@ void test("every view component has a story file titled Views/<App>/<Name>", asy
 
 void test("every page component has a story file titled Pages/<App>/<Name>", async () => {
   const dir = join(dist, "pages");
-  const index = readBuilt("dist/pages/index.d.ts");
+  // #1270: there is no pages barrel — membership is the
+  // per-component subpath map in package.json, rendered here in
+  // the barrel specifier shape assertModuleStory scans for.
+  const pkgExports = (
+    JSON.parse(readBuilt("package.json")) as { exports: Record<string, unknown> }
+  ).exports;
+  const index = Object.keys(pkgExports)
+    .filter((key) => key.startsWith("./pages/"))
+    .map((key) => `from ".${key.slice("./pages".length)}.js"`)
+    .join("\n");
   // Internal files with no story of their own (see header):
   // BoundedList is scaffolding exercised through the page stories;
   // the fixtures/ directory is data; useCatalogPagination.ts is the shared hook
@@ -500,7 +509,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // AdminSectionNav.js (#1018) is likewise internal scaffolding —
   // only its data types are exported from the pages barrel, and it
   // is exercised through the TagsPage/AdminPage/AdminUsersPage stories.
-  // None of the components/hooks is exported from the pages barrel.
+  // None of the components/hooks is exported as a page subpath.
   // (PageFrame, the other scaffolding file, moved to src/widgets
   // for #119 — see the components scan's exceptions.)
   // (Names below are the built .js forms of those source files.)
@@ -514,7 +523,7 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     // AdminUsersPage's split modules (#1136): its types, copy
     // defaults, row, and list sections — internal scaffolding
     // exercised through the AdminUsersPage stories, not exported
-    // from the pages barrel as standalone modules (the public
+    // as page subpaths as standalone modules (the public
     // types surface through AdminUsersPage.js). The delete
     // flow's hook and confirmation modules (#1177) and the
     // toggle flow's hook are the same: internal scaffolding
@@ -530,8 +539,8 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     // UnifiedLandingPage's page-local modules (#1002): its type
     // module and the one-component-per-module lead/section/
     // showcase scaffolding it composes — exercised through the
-    // UnifiedLandingPage stories, not exported from
-    // src/pages/index.ts.
+    // UnifiedLandingPage stories, not exported as
+    // a page subpath.
     "UnifiedLandingPageTypes.js",
     "UnifiedLandingPageGuestLead.js",
     "UnifiedLandingPageSignedInLead.js",
@@ -552,15 +561,14 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "unifiedLandingFeaturesFixture.js",
     "unifiedLandingFeaturesAFixture.js",
     "unifiedLandingFeaturesBFixture.js",
-    "index.js",
   ]);
   assert.ok(
     !index.includes("PageFrame.js"),
-    "PageFrame is exported from the pages barrel — it is now public surface and needs its own story decision (see storybookParity header)",
+    "PageFrame is exported as a page subpath — it is now public surface and needs its own story decision (see storybookParity header)",
   );
   assert.ok(
     !index.includes("BoundedList.js"),
-    "BoundedList is exported from the pages barrel — it is now public surface and needs its own story decision (see storybookParity header)",
+    "BoundedList is exported as a page subpath — it is now public surface and needs its own story decision (see storybookParity header)",
   );
   // #710: pages live in per-host-app subdirectories
   // (dist/pages/<eciperay|memorize|shared>/, built from
