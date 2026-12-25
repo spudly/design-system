@@ -150,7 +150,6 @@ void test("the loading prop is `loading` everywhere — `isLoading` is gone from
   assert.match(read("dist/views/eciperay/AccessTokensPanel.d.ts"), /\bloading\?: boolean/);
   assert.match(read("dist/pages/eciperay/RecipesPage.d.ts"), /\bloadingOwn\?: boolean/);
   assert.match(read("dist/pages/eciperay/RecipesPage.d.ts"), /\bloadingDiscovery\?: boolean/);
-  assert.match(read("dist/pages/eciperay/RecipeFormPage.d.ts"), /\bloadingTags\?: boolean/);
   assert.match(
     read("dist/views/eciperay/RecipeIngredientsPanel.d.ts"),
     /\bloadingSubstitutions\?: boolean/,
