@@ -84,12 +84,6 @@ void test("the default variant flexes on native so form shell pages bound their 
   // layout-aware half of this regression coverage — if the scroll
   // region stops flexing, this test forces a re-check of the
   // #676 mechanism.
-  const recipeFormCode = readCode("src/pages/eciperay/RecipeFormPage.tsx");
-  assert.match(
-    recipeFormCode,
-    /scrollMode="content"/,
-    "RecipeFormPage must keep rendering its content-mode shell, whose native ScrollRegion flexes inside the default-variant ScreenContainer's bounded height (#676)",
-  );
 });
 
 void test("the container resolves the caller's gap over its own 16px default (#299)", () => {

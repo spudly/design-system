@@ -21,7 +21,7 @@
  *   does AccessTokensPanel for its panel-level operation error;
  * - every page-level error line of the same shape (an `error` /
  *   `submitError` prop) goes through Alert too, including
- *   RecipeFormPage's submitError;
+ *   (the form pages' submitError lines);
  * - field-level errors render through the shared FieldError (an
  *   Alert at error severity) keeping their errorId wiring (#472,
  *   generalized to all controls by #804): the control describes
@@ -127,15 +127,6 @@ for (const { name, props } of FORM_CASES) {
     );
   });
 }
-
-void test("RecipeFormPage renders its submitError through Alert", async () => {
-  const recipeProps = mkFormProps({ title: "Soup", description: "", servings: "4", prepTimeMin: "" });
-  Object.assign(recipeProps, mkFormProps({ cookTimeMin: "", sourceUrl: "" }));
-  Object.assign(recipeProps, { tagOptions: [], tagIds: [], onTagIdsChange: noop });
-  Object.assign(recipeProps, { submitLabel: "Save recipe", submitError: "SENT submit error" });
-  const html = await renderPage("RecipeFormPage", recipeProps);
-  assertAlertError(html, "SENT submit error", "RecipeFormPage");
-});
 
 const selectExtra = { options: [{ value: "a", label: "A" }], value: "a", onValueChange: noop };
 const colorExtra = { colors: ["blue", "green"], value: "blue", onChange: noop };

@@ -218,10 +218,7 @@ void test("the de-styled pages have no stack pressable left to translate (#237, 
   // accessibility JSX props may appear either (props on DS
   // primitives / LinkOverlay are the sanctioned exceptions,
   // stripped via the shared TAGS before RAW is applied).
-  const PAGES =
-    "RecipeFormPage".split(
-      ",",
-    );
+  const PAGES: string[] = [];
   for (const rel of PAGES.map((page) => `src/pages/eciperay/${page}.tsx`)) {
     const code = readCode(rel);
     assert.ok(!code.includes("platformAccessibilityProps"), `${rel} must not use the translator`);
