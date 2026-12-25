@@ -515,7 +515,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "BoundedList.js",
     "StepNavControls.js",
     "recipeRow.js",
-    "mealFormStory.js",
     "AdminSectionNav.js",
     // AdminUsersPage's split modules (#1136): its types, copy
     // defaults, row, and list sections — internal scaffolding

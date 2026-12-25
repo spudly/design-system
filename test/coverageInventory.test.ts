@@ -107,7 +107,7 @@ const PLATFORM_FILES = [".native.ts", ".native.tsx", ".android.ts", ".android.ts
 
 /**
  * Story-scaffolding modules (#1032 tranche 14, the final
- * tranche): these three modules export only hooks, seed data,
+ * tranche): these two modules export only hooks, seed data,
  * and story-builder/props factories — no renderable component
  * of their own — and each is exercised through the stories of
  * the pages/views that compose it (the same exemption
@@ -117,7 +117,6 @@ const PLATFORM_FILES = [".native.ts", ".native.tsx", ".android.ts", ".android.ts
  * component module is fully strict: the allowlist is empty.
  */
 const STORY_SCAFFOLDING = new Set([
-  "src/pages/eciperay/mealFormStory.tsx",
   "src/views/eciperay/recipeListStory.tsx",
   "src/views/shared/recipeFormStoryHosts.tsx",
 ]);

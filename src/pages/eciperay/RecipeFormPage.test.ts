@@ -142,7 +142,7 @@ const tipsData = {
 };
 const listData = { ingredients: ingredientData, instructions: instructionData, tips: tipsData };
 
-void test("the B3a page is exported from its built per-component page module", async () => {
+await test("the B3a page is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
   for (const name of ["RecipeFormPage"]) {
     assert.equal(typeof runtime[name], "function", `${name} must be exported from its module`);
