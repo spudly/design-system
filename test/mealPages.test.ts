@@ -101,7 +101,7 @@ const noop = () => {
   /* noop */
 };
 
-void test("MealCookingModePage is exported from its per-component page subpath and its module", async () => {
+await test("MealCookingModePage is exported from its per-component page subpath and its module", async () => {
   const { pages } = await loadRuntime();
   const subpaths = readFileSync(join(root, "package.json"), "utf8");
   for (const name of ["MealCookingModePage"]) {
@@ -113,7 +113,7 @@ void test("MealCookingModePage is exported from its per-component page subpath a
   }
 });
 
-void test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", async () => {
+await test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", async () => {
   const { dist, fixtures, pages, StepNavControls } = await loadRuntime();
   const fixture = fixtures.mealCookingFixture;
   const tree = pages.MealCookingModePage({
@@ -146,7 +146,7 @@ void test("MealCookingModePage progression is controlled and bounded by the Prev
   );
 });
 
-void test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", async () => {
+await test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealCookingFixture;
   const steps = fixture.steps as { stepNumber: number }[];
