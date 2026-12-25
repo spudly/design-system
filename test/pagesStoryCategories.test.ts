@@ -37,8 +37,6 @@ const categorized = [
   ["RecipesPage.stories.js", "Pages/Eciperay/RecipesPage"],
   ["RecipeDetailPage.stories.js", "Pages/Eciperay/RecipeDetailPage"],
   ["RecipeFormPage.stories.js", "Pages/Eciperay/RecipeFormPage"],
-  ["ManualEntryPage.stories.js", "Pages/Eciperay/ManualEntryPage"],
-  ["MealCookingModePage.stories.js", "Pages/Eciperay/MealCookingModePage"],
   ["SignInPage.stories.js", "Pages/Eciperay/SignInPage"],
   ["SignUpPage.stories.js", "Pages/Eciperay/SignUpPage"],
   ["ForgotPasswordPage.stories.js", "Pages/Eciperay/ForgotPasswordPage"],

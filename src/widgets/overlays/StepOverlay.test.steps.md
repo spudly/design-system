@@ -1,7 +1,7 @@
 ---
 component: StepOverlay
 run_when:
-  - "src/widgets/overlays/StepOverlay.tsx, its stories, MealCookingModePage, or a changeset naming StepOverlay."
+  - "src/widgets/overlays/StepOverlay.tsx, its stories, or a changeset naming StepOverlay."
 ---
 
 # StepOverlay — manual test steps
@@ -56,5 +56,4 @@ Open in `Widgets/StepOverlay`: Default, LongBody.
    pill and carries pointer-events: none.
 
 **Run when:** `src/widgets/overlays/StepOverlay.tsx`, its
-stories, MealCookingModePage, or a changeset naming
-StepOverlay.
+stories, or a changeset naming StepOverlay.

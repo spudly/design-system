@@ -169,8 +169,7 @@ void test("no raw RN accessibility JSX prop lands on a Tamagui element anywhere 
 // Every page that once routed stack pressables through the
 // translator has been de-styled off this list by the #119
 // tranches: ShoppingListPage (its row is CheckboxField's list shape),
-// MealDetailPage (its rows are ListItem), MealCookingModePage (its Done pill is
-// StepOverlay's), AiSessionPage (its Cancel control is a
+// MealDetailPage (its rows are ListItem), AiSessionPage (its Cancel control is a
 // ghost Button), RecipeFormPage and the plan pages
 // (CardRow / ListItem; RevertAction / ChangedListBanner), and
 // RecipeDetailPage (its rows/steps through MarkableRow /
@@ -214,14 +213,13 @@ void test("CheckboxField list shape (ShoppingListPage's row) composes its access
 void test("the de-styled pages have no stack pressable left to translate (#237, #248, #119)", () => {
   // These pages' rows and revert pressables render through the
   // generic components the #119 extractions moved them into
-  // (and MealCookingModePage's pressable is StepOverlay's pill)
   // — no stack pressable remains in any of them, so the
   // translator must not be imported or used, and no raw RN
   // accessibility JSX props may appear either (props on DS
   // primitives / LinkOverlay are the sanctioned exceptions,
   // stripped via the shared TAGS before RAW is applied).
   const PAGES =
-    "RecipeFormPage,MealCookingModePage,RecipeDetailPage".split(
+    "RecipeFormPage,RecipeDetailPage".split(
       ",",
     );
   for (const rel of PAGES.map((page) => `src/pages/eciperay/${page}.tsx`)) {
