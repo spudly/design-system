@@ -80,7 +80,7 @@ void test("the shared translation exports web-only landmark props (#366)", () =>
     /export const contentInfoRoleProps = isWeb \? \(\{ role: "contentinfo" \} as const\) : \(\{\} as const\);/,
   );
 });
-void test("BigFooter's composition carries its contentinfo landmark (#366)", () => {
+await test("BigFooter's composition carries its contentinfo landmark (#366)", () => {
   assert.match(
     publicFooter,
     /\{\.\.\.contentInfoRoleProps\}/,
