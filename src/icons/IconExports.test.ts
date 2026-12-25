@@ -26,7 +26,6 @@ void test("the icons modules ship as per-icon subpaths, with no ./icons layer su
   assert.deepEqual(
     Object.keys(pkg.exports),
     [
-      "./pages/eciperay/RecipesPage",
       "./pages/eciperay/SignInPage",
       "./pages/eciperay/SignUpPage",
       "./pages/eciperay/ForgotPasswordPage",

@@ -68,18 +68,3 @@ void test("SelectField's web control renders field text at the shared fontSize.m
   );
 });
 
-void test("the recipes page renders no filter bar and no search field (#67/#973)", () => {
-  // The #973 rework removed the catalog filter bar altogether:
-  // filtering lives in the search query's syntax qualifiers, and
-  // the one search field is the header's. Pin both absences so
-  // neither surface can creep back onto the page.
-  const page = codeOf("src/pages/eciperay/RecipesPage.tsx");
-  assert.ok(
-    !page.includes("CatalogFiltersBar"),
-    "RecipesPage must not render a filter bar — it was removed in the #973 rework",
-  );
-  assert.ok(
-    !page.includes("SearchField"),
-    "RecipesPage must not render a SearchField — the header search is the one search field (#973)",
-  );
-});

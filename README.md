@@ -20,7 +20,7 @@ for example
 Pages likewise have no layer subpath (#1270): each page module
 ships as its own per-component subpath mirroring `src/pages` —
 for example
-`import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage"`.
+`import { ProfilePage } from "@spudly/ui/pages/eciperay/ProfilePage"`.
 Apps consume pages that way. Icons likewise have no layer
 subpath (#1270): each icon module ships as its own per-icon
 subpath mirroring `src/icons` — for example
@@ -105,19 +105,13 @@ Local auth is a one-time `npm login --registry=https://npm.pkg.github.com`
 built-in `GITHUB_TOKEN` — see `.github/workflows/`.
 
 ```tsx
-import { RecipesPage } from "@spudly/ui/pages/eciperay/RecipesPage";
+import { ProfilePage } from "@spudly/ui/pages/eciperay/ProfilePage";
 
 // Pages are controlled components: the app keeps all state and
 // business logic and drives the page entirely through props.
-<RecipesPage
-  ownTitle="Your recipes"
-  ownRecipes={ownRecipes}
-  loadingOwn={loadingOwn}
-  discoveryTitle="Discover"
-  discoveryRecipes={discoveryRecipes}
-  loadingDiscovery={loadingDiscovery}
-  // …the rest of the page's props: filter values in, change
-  // callbacks out, press callbacks out
+<ProfilePage
+  // …the page's props: values in, change callbacks out,
+  // press callbacks out
 />;
 ```
 

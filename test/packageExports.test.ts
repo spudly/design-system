@@ -189,7 +189,6 @@ void test("every subpath resolves to a built module, and the built root entry is
 
 /** Spot names each subpath's built declarations must carry — the layer's headline surface. */
 const spotNamesBySubpath: [string, string, string[]][] = [
-  ["./pages/eciperay/RecipesPage", "dist/pages/eciperay/RecipesPage.d.ts", ["RecipesPage", "RecipesPageProps"]],
   ["./widgets/content/BigFooter", "dist/widgets/content/BigFooter.d.ts", ["BigFooterShell", "BigFooterShellProps", "BigFooterData"]],
   ["./widgets/actions/Button", "dist/widgets/actions/Button.d.ts", ["Button", "ButtonProps"]],
   ["./widgets/layout/Card", "dist/widgets/layout/Card.d.ts", ["Card", "CardProps"]],
@@ -245,7 +244,6 @@ void test("the union of the subpath surfaces covers every name the removed root 
   // #411 additions, the #539 voice surface, and the named
   // exceptions (#1093, #1162/#1164 host-inlining set).
   const formerRootNames = [
-    "RecipesPage",
     "Button",
     "Card",
     "tokens",
@@ -308,7 +306,6 @@ void test("each layer's surface stays its own — headline names do not leak ont
     spotNamesBySubpath.map(([subpath, rel]) => [subpath, exportNames(readBuiltCode(rel))]),
   );
   const exclusive: [string, string][] = [
-    ["RecipesPage", "./pages/eciperay/RecipesPage"],
     ["Button", "./widgets/actions/Button"],
     ["NavIconView", "./views/shared/NavIconView"],
     ["BrandMark", "./icons/BrandMark"],

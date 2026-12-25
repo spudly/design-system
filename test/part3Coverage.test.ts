@@ -158,13 +158,6 @@ void test("ProfilePage's built declarations carry its four covered sections as t
   assert.match(decl, /accountData\?: ProfilePageAccountData/);
 });
 
-void test("RecipesPage's built declarations carry the own-section load-more props", () => {
-  const decl = readDecl("dist/pages/eciperay/RecipesPage.d.ts");
-  assert.match(decl, /isFetchingNextOwnPage\?: boolean/);
-  assert.match(decl, /ownLoadMoreErrorMessage\?: string \| null/);
-  assert.match(decl, /onOwnLoadMoreRetry\?: \(\) => void/);
-});
-
 void test("StepOverlay renders its accessory above the step body (SSR)", async () => {
   const { h, dist } = await loadSsrCore();
   const StepOverlay = dist.StepOverlay as import("react").ComponentType<Record<string, unknown>>;
