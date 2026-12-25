@@ -1051,3 +1051,176 @@ export function AppTopBar({
     </PageContentColumn>
   );
 }
+
+/**
+ * One tab-root header toggle (#1311): a header action that
+ * acts in place — the deck toggle is the first adopter — so it
+ * is a callback (#248), never an href. The glyph is named as
+ * data from the DS icon registry (the header action contract);
+ * `selected` is the host's toggle state as data — the bar
+ * renders the toggle treatment and never holds the state.
+ */
+export type AppTopBarRootHeaderToggle = {
+  /** The toggle's identity (its list key). */
+  id: string;
+  /** The toggle's visible label — also its accessible name. */
+  label: string;
+  /** The toggle acts in place (#248): it renders the button form. */
+  onPress: () => void;
+  /** The toggle's glyph, named as data from the DS icon registry; omit for a label-only toggle. */
+  icon?: IconName;
+  /** The host's toggle state as data: true renders the selected (pressed) treatment. Omit for a plain action. */
+  selected?: boolean;
+};
+
+/**
+ * The root-surface header (#1311): the native shell's slot for
+ * a TAB ROOT's header actions. A tab root (Eciperay's
+ * RecipesList is the first) has no standard top bar on native —
+ * the shell renders the bottom tab bar instead — so its header
+ * actions had nowhere native to live: the host kept the
+ * react-navigation library header on that one root, carrying
+ * its expanding search and its deck toggle, and the #1057
+ * boundary rule (no navigation library's default bar) failed
+ * there. This bar is that slot, DS-rendered from data exactly
+ * like the standard and contextual bars: the host supplies the
+ * root's title, its header search (the same `AppTopBarSearch`
+ * data the standard bar takes — one search state per page,
+ * #973), and its toggles as data; the bar owns the rendering.
+ * The host's AppShellPage composes it on tab roots, so the
+ * library header can retire there.
+ *
+ * The search follows the standard bar's mobile pattern
+ * (#1066): collapsed, it is a search-icon trigger in the
+ * right-hand group (after the toggles, the host header's
+ * order); tapped, the field replaces the bar's row, focused
+ * on open; on blur it collapses back to the trigger. The
+ * expansion state is the bar's own; the host's search data
+ * contract is unchanged. A root with no search renders its
+ * title and toggles alone.
+ */
+export type AppTopBarRootHeader = {
+  /** The tab root's title (e.g. "Recipes"), at the bar's left. */
+  title: string;
+  /**
+   * The root's header search, as data (the standard bar's
+   * `AppTopBarSearch` contract): when supplied, the bar renders
+   * the expanding search described above. Omit or pass null
+   * for no search.
+   */
+  search?: AppTopBarSearch | null;
+  /** The root's header toggles, in display order (e.g. the discovery deck toggle). Omit for none. */
+  toggles?: AppTopBarRootHeaderToggle[];
+};
+
+/** One root-header toggle: a ghost Button — icon + label when it carries a glyph, label alone when it does not, with the toggle treatment when the host passes `selected`. */
+function RootHeaderToggle({ toggle }: { toggle: AppTopBarRootHeaderToggle }) {
+  if (toggle.icon !== undefined) {
+    return (
+      <Button
+        ghost
+        icon={toggle.icon}
+        onPress={toggle.onPress}
+        {...(toggle.selected === undefined ? null : { selected: toggle.selected })}
+      >
+        {toggle.label}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      ghost
+      onPress={toggle.onPress}
+      {...(toggle.selected === undefined ? null : { selected: toggle.selected })}
+    >
+      {toggle.label}
+    </Button>
+  );
+}
+
+/**
+ * The tab root's native header bar (#1311): title at the left,
+ * the root's toggles and the collapsed search trigger in the
+ * right-hand group on the bar's one 48px axis, and the
+ * expanded search field in the row's place while it is open.
+ * Rendered by the host's AppShellPage when it supplies
+ * root-header data for a tab root.
+ */
+export function RootHeaderBar({ header }: { header: AppTopBarRootHeader }) {
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const searchInputRef = useRef<TamaguiElement>(null);
+  const { title, search, toggles } = header;
+  const searchData = search === undefined || search === null ? null : search;
+
+  useEffect(() => {
+    if (searchExpanded) {
+      const input = searchInputRef.current as { focus?: () => void } | null;
+      input?.focus?.();
+    }
+  }, [searchExpanded]);
+
+  if (searchExpanded && searchData !== null) {
+    return (
+      <PageContentColumn>
+        <Row middle minHeight={APP_TOP_BAR_HEIGHT} {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+          <SearchField
+            ref={searchInputRef}
+            grow
+            value={searchData.value}
+            onChangeText={searchData.onValueChange}
+            onSubmitEditing={searchData.onSubmit}
+            onBlur={() => {
+              setSearchExpanded(false);
+            }}
+            {...(searchData.searchHelp === undefined ? null : { searchHelp: searchData.searchHelp })}
+            {...(searchData.placeholder === undefined ? null : { placeholder: searchData.placeholder })}
+            {...platformAccessibilityProps({ accessibilityLabel: searchData.label })}
+          />
+        </Row>
+      </PageContentColumn>
+    );
+  }
+
+  return (
+    <PageContentColumn>
+      <Row middle gap="m" minHeight={APP_TOP_BAR_HEIGHT}>
+        <Text
+          fontSize={tokens.typography.fontSize.lg}
+          fontWeight={tokens.typography.fontWeight.semibold}
+        >
+          {title}
+        </Text>
+        {toggles !== undefined && toggles.length > 0 ? (
+          // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the right-hand group to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
+          <Row middle gap="s" marginLeft="auto">
+            {toggles.map((toggle) => (
+              <RootHeaderToggle key={toggle.id} toggle={toggle} />
+            ))}
+            {searchData !== null ? (
+              <Button
+                ghost
+                icon="search"
+                accessibilityLabel={searchData.label}
+                onPress={() => {
+                  setSearchExpanded(true);
+                }}
+              />
+            ) : null}
+          </Row>
+        ) : searchData !== null ? (
+          // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the search trigger to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
+          <Row middle marginLeft="auto">
+            <Button
+              ghost
+              icon="search"
+              accessibilityLabel={searchData.label}
+              onPress={() => {
+                setSearchExpanded(true);
+              }}
+            />
+          </Row>
+        ) : null}
+      </Row>
+    </PageContentColumn>
+  );
+}

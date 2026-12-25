@@ -212,3 +212,33 @@ void test("AppTopBar reads no voice slots — its brand, nav, and actions are ca
   const html = await render(h(AppTopBar, { brand: { label: "Eciperay" } }), false);
   assert.ok(html.includes("Eciperay"), "the caller brand renders with no provider");
 });
+
+void test("the root header renders a tab root's title, toggles, and expanding search as data (#1311)", () => {
+  // The native root-surface slot: a tab root has no standard
+  // top bar on native, so its header actions live here —
+  // title, toggles (callbacks, #248), and the same header
+  // search contract as the standard bar, DS-rendered.
+  assert.match(topBar, /export type AppTopBarRootHeader = \{/);
+  assert.match(topBar, /export type AppTopBarRootHeaderToggle = \{/);
+  assert.match(topBar, /search\?: AppTopBarSearch \| null;/);
+  assert.match(topBar, /toggles\?: AppTopBarRootHeaderToggle\[\];/);
+  assert.match(topBar, /export function RootHeaderBar\(\{ header \}: \{ header: AppTopBarRootHeader \}\)/);
+  // Collapsed, the search is the same search-icon trigger as
+  // the standard bar's mobile form; tapped, the field takes
+  // the row's place, focused on open, and blur collapses it.
+  assert.match(topBar, /accessibilityLabel=\{search\.label\}/);
+  assert.match(topBar, /setSearchExpanded\(true\)/);
+  assert.match(topBar, /onBlur=\{\(\) => \{\s+setSearchExpanded\(false\);/);
+  // Toggles render through the ghost Button with the host's
+  // selected state as data — the bar never holds toggle state.
+  assert.match(topBar, /function RootHeaderToggle/);
+  assert.match(topBar, /selected: toggle\.selected/);
+});
+
+void test("stories demonstrate the root header's RecipesList composition (#1311)", () => {
+  const rootStories = readRepoFile("src/widgets/layout/RootHeaderBar.stories.tsx");
+  assert.match(rootStories, /export const Default/);
+  assert.match(rootStories, /export const PhoneWidth/);
+  assert.match(rootStories, /title: "Recipes"/);
+  assert.match(rootStories, /label: "Swipe deck"/);
+});
