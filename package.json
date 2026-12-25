@@ -50,17 +50,9 @@
       "types": "./dist/pages/eciperay/RecipeFormPage.d.ts",
       "default": "./dist/pages/eciperay/RecipeFormPage.js"
     },
-    "./pages/eciperay/EditRecipePage": {
-      "types": "./dist/pages/eciperay/EditRecipePage.d.ts",
-      "default": "./dist/pages/eciperay/EditRecipePage.js"
-    },
     "./pages/eciperay/ManualEntryPage": {
       "types": "./dist/pages/eciperay/ManualEntryPage.d.ts",
       "default": "./dist/pages/eciperay/ManualEntryPage.js"
-    },
-    "./pages/eciperay/EditVersionPage": {
-      "types": "./dist/pages/eciperay/EditVersionPage.d.ts",
-      "default": "./dist/pages/eciperay/EditVersionPage.js"
     },
     "./pages/eciperay/SignInPage": {
       "types": "./dist/pages/eciperay/SignInPage.d.ts",
@@ -90,17 +82,9 @@
       "types": "./dist/pages/eciperay/ImportUrlPage.d.ts",
       "default": "./dist/pages/eciperay/ImportUrlPage.js"
     },
-    "./pages/eciperay/ImportImagePage": {
-      "types": "./dist/pages/eciperay/ImportImagePage.d.ts",
-      "default": "./dist/pages/eciperay/ImportImagePage.js"
-    },
     "./pages/eciperay/ImportReviewPage": {
       "types": "./dist/pages/eciperay/ImportReviewPage.d.ts",
       "default": "./dist/pages/eciperay/ImportReviewPage.js"
-    },
-    "./pages/eciperay/HomePage": {
-      "types": "./dist/pages/eciperay/HomePage.d.ts",
-      "default": "./dist/pages/eciperay/HomePage.js"
     },
     "./pages/eciperay/LandingPage": {
       "types": "./dist/pages/eciperay/LandingPage.d.ts",
@@ -117,10 +101,6 @@
     "./pages/eciperay/AdminUsersPage": {
       "types": "./dist/pages/eciperay/AdminUsersPage.d.ts",
       "default": "./dist/pages/eciperay/AdminUsersPage.js"
-    },
-    "./pages/eciperay/FeedbackPage": {
-      "types": "./dist/pages/eciperay/FeedbackPage.d.ts",
-      "default": "./dist/pages/eciperay/FeedbackPage.js"
     },
     "./pages/eciperay/MealCookingModePage": {
       "types": "./dist/pages/eciperay/MealCookingModePage.d.ts",

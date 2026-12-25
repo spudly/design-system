@@ -10,14 +10,14 @@ import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
  * SSR-rendered against the built output under a voice whose
  * tested slots carry sentinel strings, in the state that
  * renders each slot, and the rendered output is asserted to
- * carry the sentinels — so FeedbackPage's title, hint,
- * submitted thanks, field labels and placeholders, bug
- * checkbox, and submit actions provably come from the
- * app-supplied voice object, not from strings baked into the
- * page (the DS ships no default strings). (RouteErrorPage's
- * per-variant title / message defaults and home-link label
- * were pinned here until the page was removed to its host,
- * #1283.)
+ * carry the sentinels, so the page's copy provably comes from
+ * the app-supplied voice object, not from strings baked into
+ * the page (the DS ships no default strings). (FeedbackPage's
+ * title, hint, submitted thanks, field labels and
+ * placeholders, bug checkbox, and submit actions were pinned
+ * here until the page was removed to its host, #1289;
+ * RouteErrorPage's per-variant title / message defaults and
+ * home-link label were pinned here until its removal, #1283.)
  *
  * Deleted in the conversion (not runtime-observable):
  * AuthConfirmationPage's prop-type source pins (`title: string`,
@@ -39,38 +39,10 @@ type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ AuthConfirmationPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadVoicePagesRuntime(["eciperay/FeedbackPage", "eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
-
-export const noop = () => {
-  /* noop */
-};
-
-export const feedbackSentinels = {
-  title: "SENT feedback title",
-  description: "SENT feedback description",
-  submittedMessage: "SENT submitted message",
-  messageLabel: "SENT message label",
-  messagePlaceholder: "SENT message placeholder",
-  replyEmailLabel: "SENT reply email label",
-  replyEmailPlaceholder: "SENT reply email placeholder",
-  bugLabel: "SENT bug label",
-  submitLabel: "SENT submit label",
-  submitPendingLabel: "SENT submit pending label",
-};
-
-export const feedbackBase = {
-  message: "",
-  onMessageChange: noop,
-  replyEmail: "",
-  onReplyEmailChange: noop,
-  isBug: false,
-  onIsBugChange: noop,
-  onSubmit: noop,
-};
-

@@ -1,14 +1,15 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract tests for the B3a recipe-form pages (design-system
- * #124): RecipeFormPage and its three shells — EditRecipePage,
- * EditVersionPage, ManualEntryPage — the split view half of
+ * #124): RecipeFormPage and its shells — ManualEntryPage here;
+ * EditRecipePage and EditVersionPage were shells too until
+ * their removal to the host, #1287/#1288 — the split view half of
  * Eciperay's RecipeForm + shell views (B2 audit: form view to the
  * DS; form state, parent-version diffing, AI calls, image upload,
  * and submission stay app-side).
  *
  * The contracts pinned here:
- * 1. All four pages are exported from their per-component page subpaths.
+ * 1. Both remaining pages are exported from their per-component page subpaths.
  * 2. RecipeFormPage is a controlled view: field values render
  *    from props and every change/submit intent reports out
  *    through its callback — the tag picker toggles through
@@ -27,11 +28,11 @@
  * 6. The scalar fields' labels are wired to their inputs: each
  *    LabeledField element carries the field's `fieldId` and the
  *    field element carries the matching `id`.
- * 7. The shells mirror the app views: EditRecipePage /
- *    ManualEntryPage render their headings around the form;
- *    EditVersionPage renders the draft heading, the import
- *    banner, and the not-editable state (error + optional back
- *    link, no form).
+ * 7. The shell mirrors the app view: ManualEntryPage renders
+ *    its heading around the form. (EditRecipePage's heading and
+ *    EditVersionPage's draft heading, import banner, and
+ *    not-editable state were pinned here until their removal
+ *    to the host, #1287/#1288.)
  *
  * Converted from source scans to runtime checks in #981: the
  * hook-free pages are called directly and their returned
@@ -68,10 +69,6 @@ function hasType(elements: BehaviorElement[], type: unknown): boolean {
   return elements.some((element) => element.type === type);
 }
 
-function hasChild(elements: BehaviorElement[], text: string): boolean {
-  return elements.some((element) => element.props.children === text);
-}
-
 function pressable(elements: BehaviorElement[], label: string): BehaviorElement | undefined {
   return elements.find(
     (element) => element.props.children === label && typeof element.props.onPress === "function",
@@ -93,7 +90,7 @@ function loadRuntime(): Promise<Record<string, unknown>> {
       TamaguiProvider,
       ...dist,
     };
-    for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
+    for (const name of ["RecipeFormPage", "ManualEntryPage"]) {
       const mod = (await import(`../../../dist/pages/eciperay/${name}.js`)) as PageModule;
       runtime[name] = mod[name];
     }
@@ -145,7 +142,7 @@ const listData = { ingredients: ingredientData, instructions: instructionData, t
 
 void test("all four B3a pages are exported from their built per-component page modules", async () => {
   const runtime = await loadRuntime();
-  for (const name of ["RecipeFormPage", "EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
+  for (const name of ["RecipeFormPage", "ManualEntryPage"]) {
     assert.equal(typeof runtime[name], "function", `${name} must be exported from its module`);
     const types = readRepoFile(`dist/pages/eciperay/${name}.d.ts`);
     assert.match(types, new RegExp(name), `${name} must appear on its module's type surface`);
@@ -415,16 +412,11 @@ void test("the diff wash crosses as the fields' semantic `changed` prop", async 
   );
 });
 
-void test("the shells mirror the app views' chrome, including the not-editable state", async () => {
+await test("the shell mirrors the app view's chrome", async () => {
   const runtime = await loadRuntime();
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const formBody = React.createElement("span", null, "form body");
-
-  const EditRecipe = runtime.EditRecipePage as PageFn;
-  const editElements = findBehaviorElements(EditRecipe({ children: formBody }));
-  assert.ok(hasChild(editElements, "Edit Recipe"), "EditRecipePage renders its heading");
-  assert.ok(hasChild(editElements, "form body"), "EditRecipePage renders its children");
 
   const manualHtml = await renderToHtml(
     React.createElement(runtime.ManualEntryPage, null, formBody),
@@ -434,35 +426,4 @@ void test("the shells mirror the app views' chrome, including the not-editable s
     "ManualEntryPage's heading reads voice.manualEntryPage.heading (#539)",
   );
   assert.ok(manualHtml.includes("form body"), "ManualEntryPage renders its children (the form)");
-
-  const EditVersion = runtime.EditVersionPage as PageFn;
-  const versionElements = findBehaviorElements(
-    EditVersion({
-      versionNumber: 3,
-      showImportBanner: true,
-      parentVersionNumber: 2,
-      children: formBody,
-    }),
-  );
-  const versionText = textOf(versionElements);
-  assert.ok(versionText.includes("Edit Draft (v3)"), "the draft heading carries the version");
-  assert.ok(versionText.includes("based on imported v2"), "the import banner names the parent");
-  assert.ok(versionText.includes("form body"), "the editable shell renders its children");
-
-  const elements = findBehaviorElements(
-    EditVersion({
-      versionNumber: 3,
-      notEditable: true,
-      backHref: "/recipes/1",
-      children: formBody,
-    }),
-  );
-  const text = textOf(elements);
-  assert.ok(text.includes("This version can no longer be edited."), "the not-editable error");
-  assert.ok(!text.includes("form body"), "the locked version's form never mounts");
-  const backLink = elements.find((element) => element.props.href === "/recipes/1");
-  assert.ok(backLink, "the back link carries the host's href (#248)");
-  assert.equal(backLink.props.children, "Back to recipe");
-  const noBack = findBehaviorElements(EditVersion({ versionNumber: 3, notEditable: true }));
-  assert.ok(!hasChild(noBack, "Back to recipe"), "the back link renders only with a backHref");
 });

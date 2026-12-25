@@ -1,13 +1,4 @@
 [
-  "pages/eciperay/EditRecipePage.tsx|jsx|Edit Recipe",
-  "pages/eciperay/EditVersionPage.tsx|jsx|Back to recipe",
-  "pages/eciperay/EditVersionPage.tsx|jsx|This version can no longer be edited.",
-  "pages/eciperay/ImportImagePage.tsx|attr|Take Photo",
-  "pages/eciperay/ImportImagePage.tsx|jsx|Choose from Library",
-  "pages/eciperay/ImportImagePage.tsx|jsx|Import anyway",
-  "pages/eciperay/ImportImagePage.tsx|jsx|Import from Image",
-  "pages/eciperay/ImportImagePage.tsx|jsx|Importing\u2026",
-  "pages/eciperay/ImportImagePage.tsx|jsx|Take Photo",
   "pages/eciperay/ImportReviewPage.tsx|jsx|Review Import",
   "pages/eciperay/ImportTextPage.tsx|attr|Import",
   "pages/eciperay/ImportTextPage.tsx|attr|Paste your recipe here\u2026",

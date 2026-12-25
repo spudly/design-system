@@ -7,11 +7,12 @@
  * the page title as the page's top heading.
  *
  * The contract now:
- * 1. All seven pages (FeedbackPage,
- *    MealDetailPage, MealPlanDetailPage, MealsHubPage, ProfilePage,
- *    ShoppingListPage, TagsPage — MealPlanDetailPage,
- *    MealsHubPage, and ShoppingListPage have since been removed
- *    to their host, #1227/#1229/#1284) render their title with the
+ * 1. All seven pages (FeedbackPage — since removed to its
+ *    host, #1289 — MealDetailPage, MealPlanDetailPage,
+ *    MealsHubPage, ProfilePage, ShoppingListPage, TagsPage —
+ *    MealPlanDetailPage, MealsHubPage, and ShoppingListPage
+ *    have since been removed to their host, #1227/#1229/#1284)
+ *    render their title with the
  *    `title` variant — exactly once, so no page gains a second
  *    level-1 heading — and no `subheading` usage remains in those
  *    files (their only subheading was the title).
@@ -22,9 +23,10 @@
  *    `title` variant owns that xl/bold treatment (pinned against
  *    Text.tsx in the MealPlanDetailPage test below), which is
  *    what made each move rendering-neutral.
- * 3. HomePage is the pinned exception that proves the sweep is
- *    title-only: its page title was already `heading`, and its
- *    section title correctly stays `subheading` (level 2).
+ * 3. HomePage was the pinned exception that proved the sweep
+ *    is title-only (its page title was already `heading`, and
+ *    its section title correctly stayed `subheading`) until
+ *    the page was removed to its host, #1290.
  * 4. Composition: MealsHubPage's plans tab renders the plan
  *    list (the former MealPlansPage, inlined at its #1145
  *    removal) under the hub's own title — the plans list's
@@ -54,7 +56,8 @@
  *    tab still exposes exactly one level-1 heading.
  *    FeedbackPage and ProfilePage joined it in the #119 auth
  *    tranche: same shape (heading + xl/bold overrides), same move
- *    to the `title` variant, pinned by their own test below.
+ *    to the `title` variant — FeedbackPage's pin was removed
+ *    with the page (#1289); ProfilePage's is pinned below.
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -65,8 +68,9 @@ import { readCode } from "./sourceRead.js";
 // The #119 meals & planning tranche's pages have all since been
 // removed to their host (MealDetailPage, MealsHubPage,
 // ShoppingListPage #1284, TagsPage), so no page remains for the
-// tranche test below; the FeedbackPage/ProfilePage auth tranche
-// is pinned separately below.
+// tranche test below; the ProfilePage half of the
+// FeedbackPage/ProfilePage auth tranche is pinned separately
+// below (FeedbackPage was removed to its host, #1289).
 const TITLE_VARIANT_PAGES: string[] = [];
 function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
@@ -104,8 +108,8 @@ void test("Text's title variant carries the xl bold treatment the page titles re
     "Text's title variant must carry the xl/bold treatment the page title rendered with",
   );
 });
-void test("FeedbackPage and ProfilePage titles take the title variant — xl bold at level 1 (#263, #119)", () => {
-  assertTitleVariantForPages(["FeedbackPage", "ProfilePage"]);
+await test("ProfilePage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+  assertTitleVariantForPages(["ProfilePage"]);
 });
 void test("SectionHeading is a level-2 heading under the page title (#317)", () => {
   const code = readCode("src/widgets/content/SectionHeading.tsx");
@@ -118,17 +122,5 @@ void test("SectionHeading is a level-2 heading under the page title (#317)", () 
     code,
     /aria-level=\{1\}/,
     "SectionHeading must never render at level 1 — that is the page title's level (#263)",
-  );
-});
-void test("HomePage stays the exception: heading title, subheading section title (#263)", () => {
-  const code = readCode("src/pages/eciperay/HomePage.tsx");
-  assert.equal(
-    countOccurrences(code, 'variant="heading"'),
-    1,
-    "HomePage must keep exactly one heading-variant Text (its page title)",
-  );
-  assert.ok(
-    countOccurrences(code, 'variant="subheading"') >= 1,
-    "HomePage's section title must stay subheading (a genuine level-2 usage)",
   );
 });

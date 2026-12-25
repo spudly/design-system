@@ -18,9 +18,10 @@
  *   RouteErrorPage — since removed to its host, #1283) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
  *   comments sections + three confirmation dialogs),
- *   ProfilePage (four typed sections), ImportImagePage (the
- *   import-anyway intent), and RecipesPage (own-section
- *   load-more rows);
+ *   ProfilePage (four typed sections) and RecipesPage
+ *   (own-section load-more rows) — ImportImagePage's
+ *   import-anyway intent was pinned here until the page was
+ *   removed to its host, #1291;
  * - StepOverlay's accessory slot, which places the cooking
  *   ingredients panel between the step label and the body.
  *
@@ -162,11 +163,6 @@ void test("ProfilePage's built declarations carry its four covered sections as t
   assert.match(decl, /feedbackPreferenceSection\?: ProfilePageFeedbackPreference/);
   assert.match(decl, /transfer\?: ProfilePageTransfer/);
   assert.match(decl, /accountData\?: ProfilePageAccountData/);
-});
-
-void test("ImportImagePage's built declarations carry the import-anyway intent", () => {
-  const decl = readDecl("dist/pages/eciperay/ImportImagePage.d.ts");
-  assert.match(decl, /onImportAnyway\?: \(\) => void/);
 });
 
 void test("RecipesPage's built declarations carry the own-section load-more props", () => {

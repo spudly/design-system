@@ -1,7 +1,7 @@
 ---
 component: MealCookingModePage
 run_when:
-  - "any of the two pages' sources or stories, or a changeset naming any of them. Run only the numbered cases for the page(s) that changed. (namely: HomePage, MealCookingModePage)"
+  - "MealCookingModePage's source or stories, or a changeset naming it."
   - "src/widgets/overlays/StepOverlay.tsx, its stories, MealCookingModePage, or a changeset naming StepOverlay."
 ---
 
@@ -12,44 +12,37 @@ Run these at release finalization when a trigger below matches the
 release's changed components. The full index lives in
 `docs/manual-tests.md` (generated — do not edit it by hand).
 
-## Meals & planning pages (HomePage, MealCookingModePage)
+## Meals & planning pages (MealCookingModePage)
 
-Open in `Pages/Eciperay/HomePage`: WithRecipes, Empty,
-Loading; `Pages/Eciperay/MealCookingModePage`: Default,
+Open in `Pages/Eciperay/MealCookingModePage`: Default,
 FirstStep, LastStep, LoadError, WithStepIngredients.
 
-1. HomePage WithRecipes: hero title, centered muted subtitle,
-   three full-width buttons, then the section title over the
-   host-rendered rows at the rows' own rhythm. Loading centers
-   the spinner under the section title; Empty centers the
-   empty message there.
-2. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
+1. MealCookingModePage: the dark overlay covers the full viewport — cooking mode is a full-screen view and no footer renders (#752/#753) —
    uppercase meal title and "Step N of M · recipe" eyebrows
    over the step body, Done pill at the top right, dots and
    Back / Next below. FirstStep has no Back; LastStep disables
    Next.
-3. MealCookingModePage NoFooter (#729, reframed by #753):
+2. MealCookingModePage NoFooter (#729, reframed by #753):
    the page takes no footer prop at all — the dark overlay
    covers the full viewport, and step body, eyebrows, Done
    pill, and Back / Next are all visible and reachable,
    nothing covered by a cream layer.
-4. MealCookingModePage LoadError: no overlay and no step UI —
+3. MealCookingModePage LoadError: no overlay and no step UI —
    the meal title over an error alert reading "Couldn't load
    the cook plan for this meal. Please try again.", with a
    Done button below it. This check verifies the Done
    button's presence only: the story's `onDone` is a no-op,
    so pressing it does not leave the error state in
    Storybook.
-5. MealCookingModePage WithStepIngredients (#919): the
+4. MealCookingModePage WithStepIngredients (#919): the
    active step's own ingredients panel renders between the
    step label and the step body — "For this step" heading
    plus its two lines on the translucent panel. Steps that
    carry no panel (Default, FirstStep, LastStep) render no
    panel, exactly as before.
 
-**Run when:** any of the two pages' sources or stories, or a
-changeset naming any of them. Run only the numbered cases for
-the page(s) that changed.
+**Run when:** MealCookingModePage's source or stories, or a
+changeset naming it.
 
 ## StepOverlay
 

@@ -58,7 +58,6 @@ export const baselinePath = join(here, "..", "src", "voice", "hardCodedCopyBasel
 /** The fixture-voice slots this test reads or overrides. */
 type FixtureVoice = {
   signInPage: { heading: string };
-  feedbackPage: { title: string } & Record<string, unknown>;
   alert: { dismissLabel: string };
 } & Record<string, unknown>;
 
@@ -82,15 +81,6 @@ type Runtime = {
     onPasswordChange: (value: string) => void;
     onSubmit: () => void;
   }>;
-  FeedbackPage: ComponentType<{
-    message: string;
-    onMessageChange: (value: string) => void;
-    replyEmail: string;
-    onReplyEmailChange: (value: string) => void;
-    isBug: boolean;
-    onIsBugChange: (checked: boolean) => void;
-    onSubmit: () => void;
-  }>;
   Alert: ComponentType<{
     severity?: "info";
     message?: string;
@@ -105,7 +95,7 @@ export function loadRuntime(): Promise<Runtime> {
     const { h, renderToString, TamaguiProvider, dist: distRuntime } = await loadSsrCore();
     const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
     const pages: Record<string, unknown> = {};
-    for (const name of ["SignInPage", "FeedbackPage"]) {
+    for (const name of ["SignInPage"]) {
       Object.assign(pages, await import(`../dist/pages/eciperay/${name}.js`));
     }
     return {
@@ -117,7 +107,6 @@ export function loadRuntime(): Promise<Runtime> {
       createTamaguiConfig: distRuntime.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: distRuntime.baseTheme,
       SignInPage: pages.SignInPage as Runtime["SignInPage"],
-      FeedbackPage: pages.FeedbackPage as Runtime["FeedbackPage"],
       Alert: distRuntime.Alert as Runtime["Alert"],
     };
   })();
