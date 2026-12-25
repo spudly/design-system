@@ -38,10 +38,6 @@
     "node": ">=26.0.0"
   },
   "exports": {
-    "./pages/eciperay/RecipesPage": {
-      "types": "./dist/pages/eciperay/RecipesPage.d.ts",
-      "default": "./dist/pages/eciperay/RecipesPage.js"
-    },
     "./pages/eciperay/SignInPage": {
       "types": "./dist/pages/eciperay/SignInPage.d.ts",
       "default": "./dist/pages/eciperay/SignInPage.js"

@@ -4,8 +4,6 @@
   "pages/eciperay/ProfilePage.tsx|jsx|Manage Tags",
   "pages/eciperay/ProfilePage.tsx|jsx|Profile",
   "pages/eciperay/ProfilePage.tsx|jsx|Sign Out",
-  "pages/eciperay/RecipesPage.tsx|attr|Recipe",
-  "pages/eciperay/RecipesPage.tsx|attr|Recipe details",
   "views/eciperay/AccessTokensPanel.tsx|jsx|loading",
   "views/eciperay/LogEntryCard.tsx|jsx|Delete",
   "views/shared/ChunkErrorBoundary.tsx|jsx|This section failed to load.",

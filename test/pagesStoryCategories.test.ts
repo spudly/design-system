@@ -34,7 +34,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const pagesDist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "pages");
 
 const categorized = [
-  ["RecipesPage.stories.js", "Pages/Eciperay/RecipesPage"],
   ["SignInPage.stories.js", "Pages/Eciperay/SignInPage"],
   ["SignUpPage.stories.js", "Pages/Eciperay/SignUpPage"],
   ["ForgotPasswordPage.stories.js", "Pages/Eciperay/ForgotPasswordPage"],

@@ -42,9 +42,6 @@ void test("the view ships in the built per-component view module (the ./views su
   assert.equal(typeof dist.RecipeBrowseSwitcherView, "function");
   const viewsTypes = readRepoFile("dist/views/eciperay/RecipeBrowseSwitcherView.d.ts");
   assert.match(viewsTypes, /RecipeBrowseSwitcherView/);
-  const pageTypes = readRepoFile("dist/pages/eciperay/RecipesPage.d.ts");
-  assert.match(pageTypes, /RecipeBrowseModeValue/);
-  assert.match(pageTypes, /RecipeBrowseModeLabels/);
 });
 
 void test("the modes render through Tabs in fixed order with the host's labels", async () => {

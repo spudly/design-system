@@ -12,7 +12,6 @@
  * list exactly.
  */
 export const pageSubpaths: [string, string][] = [
-  ["./pages/eciperay/RecipesPage", "pages/eciperay/RecipesPage"],
   ["./pages/eciperay/SignInPage", "pages/eciperay/SignInPage"],
   ["./pages/eciperay/SignUpPage", "pages/eciperay/SignUpPage"],
   ["./pages/eciperay/ForgotPasswordPage", "pages/eciperay/ForgotPasswordPage"],
