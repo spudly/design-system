@@ -1,7 +1,8 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract tests for the B3a recipe-form pages (design-system
- * #124): RecipeFormPage and its shells — ManualEntryPage here;
+ * #124): RecipeFormPage and its shells — ManualEntryPage was
+ * a shell here until its removal to the host, #1297;
  * EditRecipePage and EditVersionPage were shells too until
  * their removal to the host, #1287/#1288 — the split view half of
  * Eciperay's RecipeForm + shell views (B2 audit: form view to the
@@ -9,7 +10,7 @@
  * and submission stay app-side).
  *
  * The contracts pinned here:
- * 1. Both remaining pages are exported from their per-component page subpaths.
+ * 1. The remaining page is exported from its per-component page subpath.
  * 2. RecipeFormPage is a controlled view: field values render
  *    from props and every change/submit intent reports out
  *    through its callback — the tag picker toggles through
@@ -28,8 +29,9 @@
  * 6. The scalar fields' labels are wired to their inputs: each
  *    LabeledField element carries the field's `fieldId` and the
  *    field element carries the matching `id`.
- * 7. The shell mirrors the app view: ManualEntryPage renders
- *    its heading around the form. (EditRecipePage's heading and
+ * (The shell contract — ManualEntryPage renders its heading
+ *    around the form — was pinned here until the shell's
+ *    removal to the host, #1297. EditRecipePage's heading and
  *    EditVersionPage's draft heading, import banner, and
  *    not-editable state were pinned here until their removal
  *    to the host, #1287/#1288.)
@@ -90,7 +92,7 @@ function loadRuntime(): Promise<Record<string, unknown>> {
       TamaguiProvider,
       ...dist,
     };
-    for (const name of ["RecipeFormPage", "ManualEntryPage"]) {
+    for (const name of ["RecipeFormPage"]) {
       const mod = (await import(`../../../dist/pages/eciperay/${name}.js`)) as PageModule;
       runtime[name] = mod[name];
     }
@@ -140,9 +142,9 @@ const tipsData = {
 };
 const listData = { ingredients: ingredientData, instructions: instructionData, tips: tipsData };
 
-void test("all four B3a pages are exported from their built per-component page modules", async () => {
+void test("the B3a page is exported from its built per-component page module", async () => {
   const runtime = await loadRuntime();
-  for (const name of ["RecipeFormPage", "ManualEntryPage"]) {
+  for (const name of ["RecipeFormPage"]) {
     assert.equal(typeof runtime[name], "function", `${name} must be exported from its module`);
     const types = readRepoFile(`dist/pages/eciperay/${name}.d.ts`);
     assert.match(types, new RegExp(name), `${name} must appear on its module's type surface`);
@@ -410,20 +412,4 @@ void test("the diff wash crosses as the fields' semantic `changed` prop", async 
     false,
     "no field is washed without changedFields",
   );
-});
-
-await test("the shell mirrors the app view's chrome", async () => {
-  const runtime = await loadRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
-  const formBody = React.createElement("span", null, "form body");
-
-  const manualHtml = await renderToHtml(
-    React.createElement(runtime.ManualEntryPage, null, formBody),
-  );
-  assert.ok(
-    manualHtml.includes("Manual Entry"),
-    "ManualEntryPage's heading reads voice.manualEntryPage.heading (#539)",
-  );
-  assert.ok(manualHtml.includes("form body"), "ManualEntryPage renders its children (the form)");
 });

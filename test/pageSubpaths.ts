@@ -15,7 +15,6 @@ export const pageSubpaths: [string, string][] = [
   ["./pages/eciperay/RecipesPage", "pages/eciperay/RecipesPage"],
   ["./pages/eciperay/RecipeDetailPage", "pages/eciperay/RecipeDetailPage"],
   ["./pages/eciperay/RecipeFormPage", "pages/eciperay/RecipeFormPage"],
-  ["./pages/eciperay/ManualEntryPage", "pages/eciperay/ManualEntryPage"],
   ["./pages/eciperay/SignInPage", "pages/eciperay/SignInPage"],
   ["./pages/eciperay/SignUpPage", "pages/eciperay/SignUpPage"],
   ["./pages/eciperay/ForgotPasswordPage", "pages/eciperay/ForgotPasswordPage"],
@@ -24,7 +23,6 @@ export const pageSubpaths: [string, string][] = [
   ["./pages/shared/AdminSectionNav", "pages/shared/AdminSectionNav"],
   ["./pages/shared/recipeRow", "pages/shared/recipeRow"],
   ["./pages/eciperay/AdminUsersPage", "pages/eciperay/AdminUsersPage"],
-  ["./pages/eciperay/MealCookingModePage", "pages/eciperay/MealCookingModePage"],
   ["./pages/eciperay/AuthConfirmationPage", "pages/eciperay/AuthConfirmationPage"],
   ["./widgets/content/BigFooter", "widgets/content/BigFooter"],
 ];

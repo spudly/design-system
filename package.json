@@ -50,10 +50,6 @@
       "types": "./dist/pages/eciperay/RecipeFormPage.d.ts",
       "default": "./dist/pages/eciperay/RecipeFormPage.js"
     },
-    "./pages/eciperay/ManualEntryPage": {
-      "types": "./dist/pages/eciperay/ManualEntryPage.d.ts",
-      "default": "./dist/pages/eciperay/ManualEntryPage.js"
-    },
     "./pages/eciperay/SignInPage": {
       "types": "./dist/pages/eciperay/SignInPage.d.ts",
       "default": "./dist/pages/eciperay/SignInPage.js"
@@ -85,10 +81,6 @@
     "./pages/eciperay/AdminUsersPage": {
       "types": "./dist/pages/eciperay/AdminUsersPage.d.ts",
       "default": "./dist/pages/eciperay/AdminUsersPage.js"
-    },
-    "./pages/eciperay/MealCookingModePage": {
-      "types": "./dist/pages/eciperay/MealCookingModePage.d.ts",
-      "default": "./dist/pages/eciperay/MealCookingModePage.js"
     },
     "./pages/eciperay/AuthConfirmationPage": {
       "types": "./dist/pages/eciperay/AuthConfirmationPage.d.ts",
