@@ -12,11 +12,12 @@ import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
  * renders each slot, and the rendered output is asserted to
  * carry the sentinels — so FeedbackPage's title, hint,
  * submitted thanks, field labels and placeholders, bug
- * checkbox, and submit actions; and RouteErrorPage's per-variant title /
- * message defaults and home-link label provably come from the
+ * checkbox, and submit actions provably come from the
  * app-supplied voice object, not from strings baked into the
- * page (the DS ships no default strings). Caller-passed props
- * still win over the voice defaults on RouteErrorPage.
+ * page (the DS ships no default strings). (RouteErrorPage's
+ * per-variant title / message defaults and home-link label
+ * were pinned here until the page was removed to its host,
+ * #1283.)
  *
  * Deleted in the conversion (not runtime-observable):
  * AuthConfirmationPage's prop-type source pins (`title: string`,
@@ -38,11 +39,11 @@ type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; RouteErrorPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ FeedbackPage: TestComponent; AuthConfirmationPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadVoicePagesRuntime(["eciperay/FeedbackPage", "eciperay/RouteErrorPage", "eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/FeedbackPage", "eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
 
@@ -71,13 +72,5 @@ export const feedbackBase = {
   isBug: false,
   onIsBugChange: noop,
   onSubmit: noop,
-};
-
-export const routeErrorSentinels = {
-  notFoundTitle: "SENT not-found title",
-  notFoundMessage: "SENT not-found message",
-  errorTitle: "SENT error title",
-  errorMessage: "SENT error message",
-  homeLabel: "SENT home label",
 };
 

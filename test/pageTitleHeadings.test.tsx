@@ -9,9 +9,9 @@
  * The contract now:
  * 1. All seven pages (FeedbackPage,
  *    MealDetailPage, MealPlanDetailPage, MealsHubPage, ProfilePage,
- *    ShoppingListPage, TagsPage — MealPlanDetailPage and
- *    MealsHubPage have since been removed to their host,
- *    #1227/#1229) render their title with the
+ *    ShoppingListPage, TagsPage — MealPlanDetailPage,
+ *    MealsHubPage, and ShoppingListPage have since been removed
+ *    to their host, #1227/#1229/#1284) render their title with the
  *    `title` variant — exactly once, so no page gains a second
  *    level-1 heading — and no `subheading` usage remains in those
  *    files (their only subheading was the title).
@@ -46,7 +46,8 @@
  *    semantics are unchanged; the size/weight are owned by the
  *    variant (pinned against Text.tsx below) instead of the page.
  * 7. The #119 meals & planning tranche applies the same move to
- *    MealDetailPage, MealsHubPage, ShoppingListPage, and
+ *    MealDetailPage, MealsHubPage, ShoppingListPage (since
+ *    removed to its host, #1284), and
  *    TagsPage: their titles take the `title` variant (exactly
  *    once; no `heading` or `subheading` usage remains), so the
  *    SSR composition contract under 4 is unchanged — each hub
@@ -61,9 +62,12 @@ import { test } from "node:test";
 
 import { readCode } from "./sourceRead.js";
 
-// The #119 meals & planning tranche's pages: their titles moved
-// to the `title` variant (the MealPlanDetailPage pattern, item 6).
-const TITLE_VARIANT_PAGES = ["ShoppingListPage"];
+// The #119 meals & planning tranche's pages have all since been
+// removed to their host (MealDetailPage, MealsHubPage,
+// ShoppingListPage #1284, TagsPage), so no page remains for the
+// tranche test below; the FeedbackPage/ProfilePage auth tranche
+// is pinned separately below.
+const TITLE_VARIANT_PAGES: string[] = [];
 function countOccurrences(code: string, needle: string) {
   return code.split(needle).length - 1;
 }
