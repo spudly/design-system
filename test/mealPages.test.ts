@@ -1,15 +1,15 @@
 /* eslint-disable max-lines -- one test suite per module; its cases share fixtures and helpers and read as a single spec (#902 T4) */
 /**
  * Contract tests for the B3b meals / meal-planning / shopping
- * pages (design-system #125): ShoppingListPage and
- * MealCookingModePage — the split view halves of Eciperay's
- * meals cluster views (B2 audit: page views to the DS; queries,
- * mutations, navigation, and form/check-off/step state stay
- * app-side). The cluster's other B3b pages (MealFormPage,
- * MealPlanFormPage, MealsHubPage) were removed to their host
- * in #1226/#1228/#1229 once their live copies landed in
- * @eciperay/client, and their contract tests were removed
- * with them.
+ * pages (design-system #125): MealCookingModePage — the split
+ * view half of Eciperay's meals cluster views (B2 audit: page
+ * views to the DS; queries, mutations, navigation, and
+ * form/check-off/step state stay app-side). The cluster's other
+ * B3b pages (MealFormPage, MealPlanFormPage, MealsHubPage) were
+ * removed to their host in #1226/#1228/#1229 once their live
+ * copies landed in @eciperay/client, and their contract tests
+ * were removed with them; ShoppingListPage followed in #1284,
+ * and its contract test and fixture were removed with it.
  *
  * Converted from source scans to runtime checks in #981: the
  * pages are called against the built output and the element
@@ -17,15 +17,9 @@
  * the DS controls they compose ARE the controlled-view
  * contract, and the closures in those props are invoked to
  * observe what they report. The contracts pinned here:
- * 1. Both pages are exported from their per-component page subpaths
- *    and their own built modules.
- * 2. ShoppingListPage's check-off is controlled per line
- *    (`isChecked` in, `onToggleLine` out through the row's
- *    toggle closure), its rows carry real checkbox semantics
- *    (never the app's ☑/☐ text glyphs — asserted on the SSR
- *    output), and quantities cross pre-composed
- *    (`quantityLabel`, rendered in the row's detail).
- * 3. MealCookingModePage's progression is controlled
+ * 1. The page is exported from its per-component page subpath
+ *    and its own built module.
+ * 2. MealCookingModePage's progression is controlled
  *    (`stepIndex` in; prev/next/done out through the shared
  *    StepNavControls), its bounds follow the DS PrevNextNav
  *    convention (back omitted on the first step), and its
@@ -59,7 +53,6 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadInternalDist } from "./internalDist.js";
-import { renderSsr } from "./ssrRuntime.js";
 import { findAllByType } from "./elementTree.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,14 +72,14 @@ function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const dist: Record<string, unknown> = await loadInternalDist();
     const fixtures: Record<string, Record<string, unknown>> = {};
-    for (const fixtureName of ["shoppingListFixture", "mealCookingFixture"]) {
+    for (const fixtureName of ["mealCookingFixture"]) {
       const fixtureModule = (await import(
         `../dist/pages/shared/fixtures/${fixtureName}.js`
       )) as Record<string, Record<string, unknown>>;
       fixtures[fixtureName] = fixtureModule[fixtureName];
     }
     const pages: Record<string, PageFn> = {};
-    for (const name of ["ShoppingListPage", "MealCookingModePage"]) {
+    for (const name of ["MealCookingModePage"]) {
       const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
       pages[name] = module[name] as PageFn;
     }
@@ -108,10 +101,10 @@ const noop = () => {
   /* noop */
 };
 
-void test("both remaining B3b pages are exported from their per-component page subpaths and their modules", async () => {
+await test("MealCookingModePage is exported from its per-component page subpath and its module", async () => {
   const { pages } = await loadRuntime();
   const subpaths = readFileSync(join(root, "package.json"), "utf8");
-  for (const name of ["ShoppingListPage", "MealCookingModePage"]) {
+  for (const name of ["MealCookingModePage"]) {
     assert.equal(typeof pages[name], "function", `${name} must be exported from its built module`);
     assert.ok(
       subpaths.includes(`"./pages/eciperay/${name}"`),
@@ -120,46 +113,7 @@ void test("both remaining B3b pages are exported from their per-component page s
   }
 });
 
-void test("ShoppingListPage check-off is controlled per line with real checkbox semantics", async () => {
-  const { dist, fixtures, pages } = await loadRuntime();
-  const fixture = fixtures.shoppingListFixture;
-  const toggled: string[] = [];
-  const tree = pages.ShoppingListPage({
-    lines: fixture.lines,
-    onToggleLine: (key: string) => toggled.push(key),
-  });
-  const rows = findAllByType(tree, dist.CheckboxField);
-  assert.equal(rows.length, 5, "one checkbox row per line");
-  assert.deepEqual(
-    rows.map((row) => row.props.label),
-    ["Chicken breast", "Heavy cream", "Baby spinach", "Parmesan, grated", "Cocoa powder"],
-    "row labels use each line's name",
-  );
-  assert.deepEqual(
-    rows.map((row) => row.props.checked),
-    [true, false, false, false, false],
-    "row checked state uses each line's isChecked",
-  );
-  assert.equal(rows[0].props.detail, "2 lb", "quantities cross pre-composed as the row detail");
-  (rows[1].props.onCheckedChange as () => void)();
-  assert.deepEqual(toggled, ["heavy-cream"], "toggles report the line's key through onToggleLine");
-
-  const { createElement } = await import("react");
-  const html = await renderSsr(
-    createElement(
-      pages.ShoppingListPage as unknown as import("react").ComponentType<Record<string, unknown>>,
-      {
-        lines: fixture.lines,
-        onToggleLine: noop,
-      },
-    ),
-    { voice: true, stripStyle: true },
-  );
-  assert.ok(!html.includes("☑") && !html.includes("☐"), "the app's text glyphs must not cross");
-  assert.ok(html.includes('role="checkbox"'), "rows carry real checkbox semantics");
-});
-
-void test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", async () => {
+await test("MealCookingModePage progression is controlled and bounded by the PrevNextNav convention", async () => {
   const { dist, fixtures, pages, StepNavControls } = await loadRuntime();
   const fixture = fixtures.mealCookingFixture;
   const tree = pages.MealCookingModePage({
@@ -192,7 +146,7 @@ void test("MealCookingModePage progression is controlled and bounded by the Prev
   );
 });
 
-void test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", async () => {
+await test("MealCookingModePage header numbers steps by their combined position, not the per-recipe stepNumber (eciperay#324)", async () => {
   const { dist, fixtures, pages } = await loadRuntime();
   const fixture = fixtures.mealCookingFixture;
   const steps = fixture.steps as { stepNumber: number }[];

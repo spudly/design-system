@@ -1,7 +1,7 @@
 ---
 component: LoadingListItem
 run_when:
-  - "src/widgets/feedback/LoadingListItem.tsx, its stories, the pages that compose LoadingListItem (ShoppingListPage), or a changeset naming LoadingListItem."
+  - "src/widgets/feedback/LoadingListItem.tsx, its stories, the pages that compose LoadingListItem, or a changeset naming LoadingListItem."
 ---
 
 # LoadingListItem — manual test steps
@@ -20,9 +20,9 @@ beside a medium text bone.
 
 1. The three rows render as a 24px box bone beside a medium text
    bone, top-aligned with 12px gaps and 12px vertical padding
-   (ShoppingListPage's loading list is the live case), and the
+   (a check list page's loading list is the live case), and the
    bones mirror the loaded CheckboxField list row's checkbox and label sizes.
 
 **Run when:** `src/widgets/feedback/LoadingListItem.tsx`, its stories,
-the pages that compose LoadingListItem (ShoppingListPage), or a
+the pages that compose LoadingListItem, or a
 changeset naming LoadingListItem.

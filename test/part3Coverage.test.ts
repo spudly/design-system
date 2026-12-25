@@ -15,7 +15,7 @@
  *   dialog, the two banners, and the cooking ingredients panel;
  * - 3 new pages (PayPage — since removed to its host,
  *   #1230; AuthConfirmationPage,
- *   RouteErrorPage) on the public pages surface;
+ *   RouteErrorPage — since removed to its host, #1283) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
  *   comments sections + three confirmation dialogs),
  *   ProfilePage (four typed sections), ImportImagePage (the
@@ -84,7 +84,7 @@ const NEW_VIEWS = [
   "TransferRecipesView",
 ] as const;
 
-const NEW_PAGES = ["AuthConfirmationPage", "RouteErrorPage"] as const;
+const NEW_PAGES = ["AuthConfirmationPage"] as const;
 
 void test("Part 3 views are exported from the internal dist surface and their per-component ./views subpaths, and are not page exports", async () => {
   const distSurface = await loadInternalDist();

@@ -58,8 +58,6 @@
   "pages/eciperay/RecipeFormPage.tsx|jsx|Ingredients and instructions are locked on the active version. Create a draft to change them.",
   "pages/eciperay/RecipesPage.tsx|attr|Recipe",
   "pages/eciperay/RecipesPage.tsx|attr|Recipe details",
-  "pages/eciperay/ShoppingListPage.tsx|attr|No items on this list.",
-  "pages/eciperay/ShoppingListPage.tsx|jsx|Shopping list",
   "views/eciperay/AccessTokensPanel.tsx|jsx|loading",
   "views/eciperay/LogEntryCard.tsx|jsx|Delete",
   "views/shared/ChunkErrorBoundary.tsx|jsx|This section failed to load.",

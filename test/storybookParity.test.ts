@@ -508,7 +508,8 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // EditVersionPage stories.
   // AdminSectionNav.js (#1018) is likewise internal scaffolding —
   // only its data types are exported from the pages barrel, and it
-  // is exercised through the TagsPage/AdminPage/AdminUsersPage stories.
+  // is exercised through the AdminUsersPage stories (TagsPage and
+  // AdminPage have since been removed to their host).
   // None of the components/hooks is exported as a page subpath.
   // (PageFrame, the other scaffolding file, moved to src/widgets
   // for #119 — see the components scan's exceptions.)
@@ -536,31 +537,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "AdminUsersToggle.js",
     "AdminUsersTypes.js",
     "useCatalogPagination.js",
-    // UnifiedLandingPage's page-local modules (#1002): its type
-    // module and the one-component-per-module lead/section/
-    // showcase scaffolding it composes — exercised through the
-    // UnifiedLandingPage stories, not exported as
-    // a page subpath.
-    "UnifiedLandingPageTypes.js",
-    "UnifiedLandingPageGuestLead.js",
-    "UnifiedLandingPageSignedInLead.js",
-    "UnifiedLandingPageRecipeRailSection.js",
-    "UnifiedLandingPageFeaturesSection.js",
-    "UnifiedLandingPageShowcase.js",
-    "UnifiedLandingPageShowcaseExamples.js",
-    "UnifiedLandingPageShowcaseComparison.js",
-    "UnifiedLandingPageExamplesCarousel.js",
-    // The unified landing fixtures (#1002) live at the shared
-    // level, not in fixtures/, because they import the story
-    // images — the nativeStoryLinks premise test imports every
-    // dist/pages/shared/fixtures/*.js module, and an image import
-    // chain cannot resolve in the built tree. Data only, exercised
-    // through the UnifiedLandingPage stories.
-    "unifiedLandingFixture.js",
-    "unifiedLandingRailFixture.js",
-    "unifiedLandingFeaturesFixture.js",
-    "unifiedLandingFeaturesAFixture.js",
-    "unifiedLandingFeaturesBFixture.js",
   ]);
   assert.ok(
     !index.includes("PageFrame.js"),
