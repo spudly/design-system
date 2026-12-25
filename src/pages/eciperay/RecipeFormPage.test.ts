@@ -69,10 +69,6 @@ function hasType(elements: BehaviorElement[], type: unknown): boolean {
   return elements.some((element) => element.type === type);
 }
 
-function hasChild(elements: BehaviorElement[], text: string): boolean {
-  return elements.some((element) => element.props.children === text);
-}
-
 function pressable(elements: BehaviorElement[], label: string): BehaviorElement | undefined {
   return elements.find(
     (element) => element.props.children === label && typeof element.props.onPress === "function",
@@ -416,7 +412,7 @@ void test("the diff wash crosses as the fields' semantic `changed` prop", async 
   );
 });
 
-void test("the shell mirrors the app view's chrome", async () => {
+await test("the shell mirrors the app view's chrome", async () => {
   const runtime = await loadRuntime();
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;

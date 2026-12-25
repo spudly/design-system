@@ -210,22 +210,6 @@ export const hiddenBones = (html: string) =>
 // page has since been removed to its host, #1230) and
 // VerseSearchPage's inline search.
 
-// Pages are the package's public surface (the internal dist
-// carries widgets/views). Load the page modules individually,
-// never the pages barrel: the barrel also pulls the pages that
-// import react-native directly (BoundedList's FlatList), whose
-// Flow-typed sources this harness cannot parse.
-let pagesPromise: Promise<Record<string, unknown>> | undefined;
-export function loadPages() {
-  pagesPromise ??= (async () => {
-    const modules = await Promise.all([
-      import("../dist/pages/eciperay/RecipeDetailPage.js"),
-    ]);
-    return Object.assign({}, ...modules) as Record<string, unknown>;
-  })();
-  return pagesPromise;
-}
-
 // #278 Tranche 3 — views: the data-bearing views take the same
 // explicit `loading` prop, read the internal LoadingScope,
 // render skeletons mirroring their loaded layout (actions kept

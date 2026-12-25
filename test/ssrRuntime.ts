@@ -158,58 +158,6 @@ async function loadDistModules(names: string[]): Promise<Record<string, unknown>
 }
 
 /**
- * The element-tree page tests' `TestRuntime` core (#979 tranche
- * 4): React with an untyped-result createElement, an
- * unknown-element SSR renderer, the providers as `unknown`
- * (these suites only pass them through), the voice fixture, and
- * the config builder; files intersect it with their page picks.
- */
-export type ElementPageRuntime<T extends Record<string, unknown>> = {
-  React: {
-    createElement: (
-      type: unknown,
-      props: Record<string, unknown> | null,
-      ...children: unknown[]
-    ) => unknown;
-  };
-  renderToString: (element: unknown) => string;
-  TamaguiProvider: unknown;
-  createTamaguiConfig: (theme: unknown) => Record<string, unknown>;
-  baseTheme: unknown;
-  VoiceProvider: unknown;
-  fixtureVoice: unknown;
-} & T;
-
-/**
- * Load the SSR core, the voice pair, and one built page module
- * onto an `ElementPageRuntime` (#979 tranche 4) — the loader the
- * element-tree page tests shared verbatim. `pageModulePath` is
- * resolved relative to this helper (test/), e.g.
- * "../dist/pages/eciperay/HomePage.js"; `pick` maps the loaded
- * page module (and the dist surface) onto the caller's picks and
- * may load further dist modules itself.
- */
-export async function loadElementPageRuntime<T extends Record<string, unknown>>(
-  pageModulePath: string,
-  pick: (ctx: { pages: Record<string, unknown>; dist: Record<string, unknown> }) => Promise<T>,
-): Promise<ElementPageRuntime<T>> {
-  const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-  const { VoiceProvider, fixtureVoice } = await loadVoiceRuntime();
-  const pages = (await import(pageModulePath)) as Record<string, unknown>;
-  const extra = await pick({ pages, dist });
-  return {
-    React: React as unknown as ElementPageRuntime<T>["React"],
-    renderToString: renderToString as ElementPageRuntime<T>["renderToString"],
-    TamaguiProvider,
-    createTamaguiConfig: dist.createTamaguiConfig as ElementPageRuntime<T>["createTamaguiConfig"],
-    baseTheme: dist.baseTheme,
-    VoiceProvider,
-    fixtureVoice,
-    ...extra,
-  };
-}
-
-/**
  * The common core of the per-file `Runtime` types (#979 tranche
  * 2): every SSR contract test's runtime carries these five
  * members; files intersect it with their own component picks.

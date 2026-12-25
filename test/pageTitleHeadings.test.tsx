@@ -108,7 +108,7 @@ void test("Text's title variant carries the xl bold treatment the page titles re
     "Text's title variant must carry the xl/bold treatment the page title rendered with",
   );
 });
-void test("ProfilePage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
+await test("ProfilePage's title takes the title variant — xl bold at level 1 (#263, #119)", () => {
   assertTitleVariantForPages(["ProfilePage"]);
 });
 void test("SectionHeading is a level-2 heading under the page title (#317)", () => {

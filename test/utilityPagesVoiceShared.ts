@@ -46,7 +46,3 @@ export function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= loadVoicePagesRuntime(["eciperay/AuthConfirmationPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
-
-export const noop = () => {
-  /* noop */
-};

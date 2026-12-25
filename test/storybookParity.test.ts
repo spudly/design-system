@@ -503,11 +503,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
   // BoundedList is scaffolding exercised through the page stories;
   // the fixtures/ directory is data; useCatalogPagination.ts is the shared hook
   // (#285) exercised through the RecipesPage/DiscoverPage stories.
-  // recipeFormStory.ts is the shared recipe-form story hook
-  // (#979 tranche 2) exercised through the RecipeFormPage
-  // stories (and, until their removal to the host,
-  // #1287/#1288, the EditRecipePage and EditVersionPage
-  // stories).
   // AdminSectionNav.js (#1018) is likewise internal scaffolding —
   // only its data types are exported from the pages barrel, and it
   // is exercised through the AdminUsersPage stories (TagsPage and
@@ -520,7 +515,6 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "BoundedList.js",
     "StepNavControls.js",
     "recipeRow.js",
-    "recipeFormStory.js",
     "mealFormStory.js",
     "AdminSectionNav.js",
     // AdminUsersPage's split modules (#1136): its types, copy
