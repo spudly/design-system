@@ -155,7 +155,6 @@ void test("the loading prop is `loading` everywhere — `isLoading` is gone from
     read("dist/views/eciperay/RecipeIngredientsPanel.d.ts"),
     /\bloadingSubstitutions\?: boolean/,
   );
-  assert.match(read("dist/pages/eciperay/RecipeDetailPage.d.ts"), /\bloading\?: boolean/);
 });
 
 void test("T1 SSR: loading rows and cards render skeletons, no real content, actions as skeletons", async () => {

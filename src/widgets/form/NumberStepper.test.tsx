@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readCode as codeOf } from "../../../test/sourceRead.js";
-import { loadRecipeDetailPageRuntime as loadRuntime } from "../../../test/recipeDetailFixtures.js";
+import { loadPageRuntime as loadRuntime } from "../../../test/pageRuntime.js";
 import * as servingsScaleControls from "../../../test/servingsScaleControlsShared.js";
 import * as formControlsError from "../../../test/formControlsErrorShared.js";
 

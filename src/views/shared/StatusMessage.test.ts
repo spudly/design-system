@@ -12,8 +12,8 @@
  *    native, the Alert/EmptyState pattern) — and it renders
  *    UNCONDITIONALLY (empty when there is no message), because a
  *    live region must be mounted before its content changes to
- *    announce the change. Its consumer, RecipeDetailPage, renders
- *    it unconditionally too.
+ *    announce the change. Its consumer, RecipeDetailPage (since
+ *    removed to its host, #1231), rendered it unconditionally too.
  * 2. Ink: the old treatment's fixed gray7 (#525252) measures
  *    1.94:1 on the dark shell surface (gray9). StatusMessage uses
  *    the theme-aware $textMuted token, and this test recomputes
@@ -30,10 +30,6 @@ import { loadInternalDist } from "../../../test/internalDist.js";
 import { contrast } from "../../../test/colorContrast.js";
 
 const code = readCode("src/views/shared/StatusMessage.tsx");
-const pageSource = readRepoFile("src/pages/eciperay/RecipeDetailPage.tsx");
-const pageCode = pageSource
-  .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-  .replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 
 type ThemeModeVars = {
   textMuted: { val: string };
@@ -106,16 +102,6 @@ void test("the old gray7 ink fails on the dark surface — the gap $textMuted cl
     `gray7 on dark surface should be low-contrast, got ${contrast(tokens.colors.gray.gray7, darkSurface).toFixed(2)}:1`,
   );
   assert.ok(contrast(config.themes.dark.textMuted.val, darkSurface) >= 4.5);
-});
-
-void test("RecipeDetailPage renders StatusMessage unconditionally for its action message", () => {
-  assert.match(
-    pageCode,
-    /import \{ StatusMessage \} from "\.\.\/\.\.\/views\/shared\/StatusMessage\.js"/,
-  );
-  assert.match(pageCode, /<StatusMessage message=\{actionMessage\} \/>/);
-  assert.doesNotMatch(pageCode, /\{actionMessage \? \(/);
-  assert.doesNotMatch(pageCode, /accessibilityRole="text"/);
 });
 
 void test("stories cover the message, the mounted-empty region, and the transient toggle", () => {

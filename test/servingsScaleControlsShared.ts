@@ -1,6 +1,6 @@
 /** Shared harness for the per-module tests split from servingsScaleControls.test.ts (#1103). */
 import "./registerSvgStub.js";
-import { loadRecipeDetailPageRuntime as loadRuntime } from "./recipeDetailFixtures.js";
+import { loadPageRuntime as loadRuntime } from "./pageRuntime.js";
 
 /**
  * Contract test for spudly/design-system#73: the recipe pages'

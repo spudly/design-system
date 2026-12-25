@@ -43,6 +43,11 @@
  * (the page's inlined frame carries no landmark — the signed-in
  * app shell owns landmarks there), so the retired page's
  * loading-state landmark test does not carry over.
+ *
+ * RecipeDetailPage was removed to its host (#1231); its
+ * landmark composition pins and SSR tests were removed with
+ * it, leaving the shared landmark-translation and BigFooter
+ * pins above.
  */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -50,11 +55,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReactNode } from "react";
-
 import { collectFiles, readCode } from "./sourceRead.js";
-import { publicRecipeReadyFixture } from "./pageFixtures.js";
-import { loadSsrCore , renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -106,145 +107,4 @@ void test("no other source file adds a landmark role — no duplicates inside th
       `${file}: only the outermost frame components own landmarks — an inner component adding one would duplicate it inside the frame`,
     );
   }
-});
-
-// Runtime imports are lazy, like the other contract tests, so the
-// source scans still run when the build output is missing.
-type TestComponent = import("react").ComponentType<Record<string, unknown>>;
-
-type Runtime = {
-  React: typeof import("react");
-  renderToString: (element: ReactNode) => string;
-  TamaguiProvider: TestComponent;
-  createTamaguiConfig: (theme: unknown) => unknown;
-  baseTheme: unknown;
-  RecipeDetailPage: TestComponent;
-  eciperayFooterFixture: unknown;
-  BigFooter: TestComponent;
-};
-
-let runtimePromise: Promise<Runtime> | undefined;
-function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= (async () => {
-    const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { RecipeDetailPage } =
-      (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
-    const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<
-      string,
-      unknown
-    >;
-    // BigFooter is internal (not in the components barrel, #410/#298):
-    // load its dist module directly, like the icons module's tests do.
-    const { BigFooter } = (await import("../dist/widgets/content/BigFooter.js")) as Record<
-      string,
-      unknown
-    >;
-    return {
-      React,
-      renderToString,
-      TamaguiProvider: TamaguiProvider as TestComponent,
-      createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
-      baseTheme: dist.baseTheme,
-      RecipeDetailPage: RecipeDetailPage as TestComponent,
-      eciperayFooterFixture,
-      BigFooter: BigFooter as TestComponent,
-    };
-  })();
-  return runtimePromise;
-}
-async function renderToHtml(element: ReactNode): Promise<string> {
-  return renderSsr(element, { voice: true, stripStyle: true });
-}
-function countRole(html: string, role: string) {
-  return (html.match(new RegExp(`role="${role}"`, "g")) ?? []).length;
-}
-
-/**
- * The content range of the rendered `main` element: from the end
- * of its opening tag to the start of its matching close tag,
- * found by balancing tags of the same name (the SSR tree is
- * well-formed and the landmark element is a `div` whose nested
- * children include same-tag elements). String order alone cannot
- * prove descendance — content sitting between main's close and
- * the footer would pass an order check — so the SSR tests assert
- * the fixture content's index falls inside this range.
- */
-function mainContentRange(html: string) {
-  const roleAt = html.indexOf('role="main"');
-  assert.ok(roleAt !== -1, "a main landmark renders");
-  const openStart = html.lastIndexOf("<", roleAt);
-  const openEnd = html.indexOf(">", roleAt);
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- capture group 1 is required by the tag regex
-  const tagName = /^<([a-zA-Z][\w-]*)/.exec(html.slice(openStart, openEnd))![1];
-  const tagPattern = new RegExp(String.raw`</?${tagName}(?=[\s>])[^>]*>`, "g");
-  tagPattern.lastIndex = openStart;
-  let depth = 0;
-  let match: RegExpExecArray | null;
-  while ((match = tagPattern.exec(html)) !== null) {
-    if (match[0].startsWith("</")) depth -= 1;
-    else if (!match[0].endsWith("/>")) depth += 1;
-    if (depth === 0)
-      return {
-        start: openEnd + 1,
-        end: match.index,
-      };
-  }
-  return null;
-}
-const recipeDetailPage = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
-void test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
-  // One MainLandmark per public-treatment branch: notFound,
-  // unavailable, and the guest ready form. The role itself
-  // lives in the MainLandmark component — the page spreads no
-  // landmark props of its own. (The owner form and the unified
-  // loading state compose the page's inlined frame, which
-  // carries no landmark — see the file header.)
-  const wraps = recipeDetailPage.match(/<MainLandmark>/g) ?? [];
-  assert.equal(wraps.length, 3, "each public-treatment state renders its content inside main");
-  assert.ok(
-    !recipeDetailPage.includes("mainRoleProps"),
-    "the landmark role is MainLandmark's, not the page's",
-  );
-});
-function assertGuestRecipeLandmarks(html: string, insideMain?: string) {
-  assert.equal(countRole(html, "main"), 1, "exactly one main landmark");
-  assert.equal(countRole(html, "contentinfo"), 1, "exactly one contentinfo landmark");
-  assert.ok(
-    html.indexOf('role="main"') < html.indexOf('role="contentinfo"'),
-    "main renders before the footer contentinfo",
-  );
-  const range = mainContentRange(html);
-  assert.ok(range, "the main element has a matching close tag");
-  assert.ok(
-    range.end < html.indexOf('role="contentinfo"'),
-    "the footer is outside main, not nested inside it",
-  );
-  if (insideMain !== undefined) {
-    const contentAt = html.indexOf(insideMain);
-    assert.ok(
-      range.start <= contentAt && contentAt < range.end,
-      "the state content is a descendant of the main element",
-    );
-  }
-}
-void test("SSR: RecipeDetailPage guest state renders its content inside exactly one main, footer outside (#473)", async () => {
-  const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
-  const html = await renderToHtml(
-    <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
-  );
-  assertGuestRecipeLandmarks(html, "Landmark Soup");
-});
-void test("SSR: RecipeDetailPage not-found state renders its card inside exactly one main, footer outside (#473)", async () => {
-  const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
-  const html = await renderToHtml(
-    <RecipeDetailPage state="notFound" footer={eciperayFooterFixture} />,
-  );
-  assertGuestRecipeLandmarks(html, "Recipe not found");
-});
-void test("SSR: RecipeDetailPage unavailable state renders its card inside exactly one main, footer outside (#473)", async () => {
-  const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
-  const html = await renderToHtml(
-    <RecipeDetailPage state="unavailable" footer={eciperayFooterFixture} />,
-  );
-  assertGuestRecipeLandmarks(html, "Recipe unavailable");
 });
