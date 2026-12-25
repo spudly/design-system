@@ -25,6 +25,11 @@
  * 4. The bar's surface is the ActionBar at the bottom in
  *    flow pinning — the shell renders it after the content
  *    slot, at its bottom edge.
+ * 5. Badge (#1310): a tab's optional `badge` forwards to
+ *    the Tabs widget verbatim, so the widget renders it as
+ *    the Badge pill on that tab item; a tab with no badge
+ *    carries no badge key — the host passes the formatted
+ *    count as data, never markup.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -120,6 +125,26 @@ void test("the Emindray types render their DS glyphs (#1181)", async () => {
     { value: "search", label: "Search", icon: "search" },
     { value: "review", label: "Review", icon: "review" },
     { value: "settings", label: "Settings", icon: "settings" },
+  ]);
+});
+
+void test("a tab's badge forwards to the Tabs widget; a badgeless tab carries none (#1310)", async () => {
+  const dist = await loadInternalDist();
+  const TabBarView = dist.TabBarView as (props: Record<string, unknown>) => TestElement;
+  const tree = TabBarView({
+    tabs: [
+      { id: "recipes", type: "recipes", label: "Recipes", badge: "3" },
+      { id: "meals", type: "meals", label: "Meals" },
+      { id: "profile", type: "profile", label: "Profile", badge: "99+" },
+    ],
+    activeTabId: "recipes",
+    onTabSelect: noopTabSelect,
+  });
+  const tabsEl = tree.props.children as TestElement;
+  assert.deepEqual(tabsEl.props.tabs, [
+    { value: "recipes", label: "Recipes", icon: "recipes", badge: "3" },
+    { value: "meals", label: "Meals", icon: "meals" },
+    { value: "profile", label: "Profile", icon: "profile", badge: "99+" },
   ]);
 });
 

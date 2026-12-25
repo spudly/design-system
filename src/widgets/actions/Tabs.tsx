@@ -1,8 +1,9 @@
 /* eslint-disable max-lines -- single cohesive tabs component (props, styles, render in one definition); splitting it would scatter one component across files (#902 T4) */
-import { Anchor, Tabs as TamaguiTabs, isWeb, styled, useTheme } from "tamagui";
+import { Anchor, Tabs as TamaguiTabs, View, isWeb, styled, useTheme } from "tamagui";
 
 import { Row } from "../layout/Row.js";
 import type { RowProps } from "../layout/Row.js";
+import { Badge } from "../data/Badge.js";
 import { iconsByName, type IconName } from "../../icons/iconRegistry.js";
 import { tokens } from "../../tokens/tokens.js";
 import { navigationRoleProps, platformAccessibilityProps } from "../accessibility.js";
@@ -84,6 +85,11 @@ const StyledTab = styled(TamaguiTabs.Tab, {
   name: "TabsTab",
   ...tabFrameStyles,
 
+  // The positioning context for a tab's badge (#1310), which
+  // overlays the tab's icon corner instead of taking layout
+  // width (see ButtonTab).
+  position: "relative",
+
   // Row layout so a tab's optional icon glyph (button variant,
   // #438 Part 5) sits left of its label with the shared item gap;
   // inert for a label-only tab (a single child lays out the same).
@@ -151,6 +157,17 @@ type TabItem = {
    * Button-variant only, like the icon slot.
    */
   accessibilityLabel?: string;
+  /**
+   * The tab's badge (#1310): a short host-formatted count
+   * (e.g. "3", "99+") rendered as the DS Badge pill overlaid
+   * on the tab glyph's top-right corner (in flow after the
+   * label on a label-only tab), so a section can carry a
+   * pending count in the tab bar. The host formats the value — the DS renders the
+   * string verbatim and owns no count logic. Omit it and no
+   * badge renders. Button-variant only, like the icon slot:
+   * the link variant's frame is the anchor's own text.
+   */
+  badge?: string;
 };
 
 type LinkTabItem = {
@@ -277,7 +294,19 @@ function ButtonTab({
         accessibilityLabel: tab.accessibilityLabel,
       })}
     >
-      {Glyph ? <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} /> : null}
+      {Glyph ? (
+        // The badge's positioning context (#1310): the pill
+        // anchors to the glyph's box, not the tab's, so its
+        // overlay lands on the glyph's top-right corner.
+        <View position="relative">
+          <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />
+          {tab.badge === undefined ? null : (
+            <Badge tone="accent" position="absolute" top={-8} right={-10}>
+              {tab.badge}
+            </Badge>
+          )}
+        </View>
+      ) : null}
       {/* Selected label uses $link, not $primaryEmphasis:
         $primaryEmphasis has no dark variant and drops to
         ~2.3:1 on dark backgrounds, while the dark-aware $link
@@ -297,6 +326,15 @@ function ButtonTab({
       >
         {tab.label}
       </Text>
+      {/* A label-only tab's badge (#1310): with no glyph to
+        anchor to, the pill follows the label in flow — a
+        label-only tab set is not the width-tight tab-bar
+        case, so the in-flow width is affordable here. */}
+      {Glyph === undefined && tab.badge !== undefined ? (
+        <Badge tone="accent" alignSelf="center">
+          {tab.badge}
+        </Badge>
+      ) : null}
     </StyledTab>
   );
 }

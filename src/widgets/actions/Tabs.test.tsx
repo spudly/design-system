@@ -128,3 +128,35 @@ void describe("tabsIcon", () => {
     assert.match(html, /aria-current="page"/, "the current page's tab is marked current");
   });
 });
+void describe("tabsBadge", () => {
+  const tabs = codeOf("src/widgets/actions/Tabs.tsx");
+  void test("the button-variant item carries a badge string; the link item does not (#1310)", () => {
+    const buttonItem = typeBlock(tabs, "TabItem");
+    assert.match(buttonItem, /badge\?: string;/);
+    const linkItem = typeBlock(tabs, "LinkTabItem");
+    assert.doesNotMatch(linkItem, /\bbadge\b/, "the href form omits the badge slot, like the icon");
+  });
+  void test("the badge renders through the shared Badge component", () => {
+    assert.match(tabs, /from "\.\.\/data\/Badge\.js"/);
+    assert.match(tabs, /<Badge tone="accent" position="absolute" top=\{-8\} right=\{-10\}>/);
+  });
+  void test("SSR: a badged tab renders its badge text; a badgeless tab renders none", async () => {
+    const { Tabs } = await loadRuntime();
+    const html = await renderToHtml(
+      buttonTabsElement(Tabs, {
+        tabs: [
+          { value: "recipes", label: "Recipes", badge: "3" },
+          { value: "meals", label: "Meals" },
+        ],
+        value: "recipes",
+        label: "App sections",
+      }),
+    );
+    assert.match(html, />3</, "the badge count renders on the tab item");
+    assert.equal(
+      [...html.matchAll(/>3</g)].length,
+      1,
+      "exactly one badge renders — the badgeless tab carries none",
+    );
+  });
+});

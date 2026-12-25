@@ -136,6 +136,31 @@ export const TypedTabsWithRouteIds: Story = {
   ),
 };
 
+/**
+ * Badged tabs (#1310): a tab carrying `badge` renders the
+ * DS Badge pill with the host-formatted count on the tab
+ * item — Recipes carries "3", Profile "12" — and badgeless
+ * tabs render exactly as in Default.
+ */
+export const WithBadges: Story = {
+  render: () => (
+    <StoryFrame variant="banner">
+      <TabBarView
+        tabs={[
+          { id: "home", type: "home", label: "Home" },
+          { id: "recipes", type: "recipes", label: "Recipes", badge: "3" },
+          { id: "meals", type: "meals", label: "Meals" },
+          { id: "add", type: "add", label: "Add" },
+          { id: "profile", type: "profile", label: "Profile", badge: "12" },
+        ]}
+        activeTabId="recipes"
+        onTabSelect={() => { /* noop */ }}
+        label="Eciperay sections"
+      />
+    </StoryFrame>
+  ),
+};
+
 export const LongLabels: Story = {
   render: () => (
     <StoryFrame variant="banner">

@@ -40,6 +40,9 @@ renders as a real anchor carrying its href:
    Search (the current tab) carries the active underline and
    label treatment. The button-variant stories (RecipeDetail,
    AppNavigation) still switch the selection in place.
+5. Tabs WithBadges: Review carries a badge pill reading "5"
+   overlaid on its glyph's top-right corner; the other tabs
+   render badge-free and no label truncates.
 
 **Run when:** `src/widgets/actions/Button.tsx`, `TextLink.tsx`,
 `BackLink.tsx`, or `Tabs.tsx`, their stories, or a changeset
