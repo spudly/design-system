@@ -42,10 +42,6 @@
       "types": "./dist/pages/eciperay/RecipesPage.d.ts",
       "default": "./dist/pages/eciperay/RecipesPage.js"
     },
-    "./pages/eciperay/RecipeDetailPage": {
-      "types": "./dist/pages/eciperay/RecipeDetailPage.d.ts",
-      "default": "./dist/pages/eciperay/RecipeDetailPage.js"
-    },
     "./pages/eciperay/RecipeFormPage": {
       "types": "./dist/pages/eciperay/RecipeFormPage.d.ts",
       "default": "./dist/pages/eciperay/RecipeFormPage.js"

@@ -37,7 +37,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRepoFile, stripComments } from "../../../test/sourceRead.js";
-import { publicRecipeReadyFixture } from "../../../test/pageFixtures.js";
 import { makeRenderToHtml, verticalScrollers } from "../../../test/wholePageFlow.js";
 
 const source = readRepoFile("src/widgets/layout/ScrollRegion.tsx");
@@ -93,8 +92,6 @@ function loadRuntime() {
       (await import("../../../dist/widgets/layout/ScrollRegion.js")) as Record<string, unknown>;
     const { BigFooterShell } =
       (await import("../../../dist/widgets/content/BigFooter.js")) as Record<string, unknown>;
-    const { RecipeDetailPage } =
-      (await import("../../../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
     const { eciperayFooterFixture } =
       (await import("../../../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<string, unknown>;
     return {
@@ -104,7 +101,6 @@ function loadRuntime() {
       ...dist,
       ScrollRegion,
       BigFooterShell,
-      RecipeDetailPage,
       eciperayFooterFixture,
     };
   })();
@@ -139,41 +135,4 @@ void test("SSR: ScrollRegion inside the page shell renders no web scroller and t
     lastSectionAt !== -1 && lastSectionAt < footerAt,
     "the footer renders after the region's full content — whole-page flow, nothing swallowed",
   );
-});
-void test("SSR: RecipeDetailPage guest mode (ScrollShell → ScrollRegion) renders no web scroller (#547)", async () => {
-  const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
-  const html = await renderToHtml(
-    <RecipeDetailPage {...publicRecipeReadyFixture} footer={eciperayFooterFixture} />,
-  );
-  assert.deepEqual(
-    verticalScrollers(html),
-    [],
-    "the recipe page's guest-mode rendered web markup contains no vertical scroller",
-  );
-  assert.ok(html.includes("Landmark Soup"), "the page content renders");
-  assert.ok(
-    html.indexOf("Landmark Soup") < html.indexOf('role="contentinfo"'),
-    "the footer renders after the page content",
-  );
-});
-void test("SSR: RecipeDetailPage loading (inlined frame + ScrollRegion) flows as one page (#547, #741)", async () => {
-  // The retired ScreenShell's shape test, carried onto the real
-  // composition since #741 inlined the frame into the page: the
-  // loading state is the frame + pinned Toolbar + ScrollRegion
-  // shape, and the whole page flows — no vertical scroller, and
-  // the footer renders after the full skeleton content.
-  const { RecipeDetailPage, eciperayFooterFixture } = await loadRuntime();
-  const html = await renderToHtml(
-    <RecipeDetailPage state="loading" footer={eciperayFooterFixture} />,
-  );
-  assert.deepEqual(
-    verticalScrollers(html),
-    [],
-    "the recipe page's loading rendered web markup contains no vertical scroller",
-  );
-  const lastSectionAt = html.indexOf("Nutrition");
-  assert.ok(lastSectionAt !== -1, "the full loading composition renders");
-  const footerAt = html.indexOf('role="contentinfo"');
-  assert.ok(footerAt !== -1, "the footer renders");
-  assert.ok(lastSectionAt < footerAt, "the footer renders after the full content");
 });

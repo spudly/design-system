@@ -13,7 +13,6 @@
  */
 export const pageSubpaths: [string, string][] = [
   ["./pages/eciperay/RecipesPage", "pages/eciperay/RecipesPage"],
-  ["./pages/eciperay/RecipeDetailPage", "pages/eciperay/RecipeDetailPage"],
   ["./pages/eciperay/RecipeFormPage", "pages/eciperay/RecipeFormPage"],
   ["./pages/eciperay/SignInPage", "pages/eciperay/SignInPage"],
   ["./pages/eciperay/SignUpPage", "pages/eciperay/SignUpPage"],

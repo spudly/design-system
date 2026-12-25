@@ -27,7 +27,6 @@ void test("the icons modules ship as per-icon subpaths, with no ./icons layer su
     Object.keys(pkg.exports),
     [
       "./pages/eciperay/RecipesPage",
-      "./pages/eciperay/RecipeDetailPage",
       "./pages/eciperay/RecipeFormPage",
       "./pages/eciperay/SignInPage",
       "./pages/eciperay/SignUpPage",

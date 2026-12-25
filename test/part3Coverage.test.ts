@@ -17,7 +17,9 @@
  *   #1230; AuthConfirmationPage,
  *   RouteErrorPage — since removed to its host, #1283) on the public pages surface;
  * - additive data props on RecipeDetailPage (sharing /
- *   comments sections + three confirmation dialogs),
+ *   comments sections + three confirmation dialogs — the page
+ *   was removed to its host, #1231, and its pin here was
+ *   removed with it),
  *   ProfilePage (four typed sections) and RecipesPage
  *   (own-section load-more rows) — ImportImagePage's
  *   import-anyway intent was pinned here until the page was
@@ -146,15 +148,6 @@ void test("Part 3 pages are exported from their per-component page subpaths, wit
       `${name} has a built story module`,
     );
   }
-});
-
-void test("RecipeDetailPage's built declarations carry the sharing / comments data props and the confirmation props", () => {
-  const decl = readDecl("dist/pages/eciperay/RecipeDetailPage.d.ts");
-  assert.match(decl, /sharing\?: RecipeDetailPageSharing \| null/);
-  assert.match(decl, /comments\?: RecipeDetailPageComments \| null/);
-  assert.match(decl, /recipeDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
-  assert.match(decl, /cookLogDeleteConfirmation\?: RecipeDetailPageConfirmation \| null/);
-  assert.match(decl, /nutritionNotice\?: RecipeDetailPageConfirmation \| null/);
 });
 
 void test("ProfilePage's built declarations carry its four covered sections as typed data props", () => {

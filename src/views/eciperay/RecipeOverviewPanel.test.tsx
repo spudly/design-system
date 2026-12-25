@@ -30,9 +30,10 @@
  * scans (styling internals are not runtime-observable in SSR
  * output), and the inline tag-tint scan (an implementation
  * detail; the absent tag row is pinned instead). The
- * second-level-1-heading check converts to counting level-1
+ * second-level-1-heading check converted to counting level-1
  * heading surfaces in the guest RecipeDetailPage's rendered
- * output: Tamagui SSR renders Text's heading treatment as a
+ * output (that check was removed with the page, #1231):
+ * Tamagui SSR renders Text's heading treatment as a
  * span with `role="heading"` and `aria-level="1"`, not an
  * `<h1>` element, so the count covers both forms (an `<h1>`
  * tag or a heading-role element at level 1).
@@ -45,7 +46,7 @@ import { test } from "node:test";
 
 import { loadInternalDist } from "../../../test/internalDist.js";
 import { readRepoFile } from "../../../test/sourceRead.js";
-import { loadRecipeDetailPageRuntime as loadRuntime, recipeDetailGuestProps } from "../../../test/recipeDetailFixtures.js";
+import { loadPageRuntime as loadRuntime } from "../../../test/pageRuntime.js";
 import { sentinelVoice, renderWithVoice } from "../../../test/ssrRuntime.js";
 import * as recipePanelsVoice from "../../../test/recipePanelsVoiceShared.js";
 import * as skeletonLoading from "../../../test/skeletonLoadingShared.js";
@@ -152,25 +153,6 @@ void test("the title carries level-1 heading semantics (#364, #974)", async () =
     "the title renders as a level-1 heading on web (heading role at level 1)",
   );
   assert.equal(countLevel1Headings(html), 1, "the panel renders exactly one level-1 heading");
-});
-
-void test("no recipe surface gains a second level-1 heading from the panel (#364)", async () => {
-  const runtime = await loadRuntime();
-  const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
-  const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
-  const html = await renderToHtml(
-    React.createElement(runtime.RecipeDetailPage, recipeDetailGuestProps()),
-  );
-  assert.equal(
-    countLevel1Headings(html),
-    1,
-    "the guest form's sole level-1 heading is the panel's title",
-  );
-  assert.ok(
-    /role="heading" aria-level="1"[^>]*>Tuscan Chicken</.test(html),
-    "the guest form's level-1 heading is the panel's title",
-  );
-  assert.ok(html.includes("Tuscan Chicken"), "the guest overview renders through the panel");
 });
 
 void test("the status badge renders the caller-resolved tone and label, only with a label", async () => {
