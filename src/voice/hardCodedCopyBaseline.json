@@ -1,13 +1,4 @@
 [
-  "pages/eciperay/ImportReviewPage.tsx|jsx|Review Import",
-  "pages/eciperay/ImportTextPage.tsx|attr|Import",
-  "pages/eciperay/ImportTextPage.tsx|attr|Paste your recipe here\u2026",
-  "pages/eciperay/ImportTextPage.tsx|attr|Recipe text",
-  "pages/eciperay/ImportTextPage.tsx|jsx|Import from text",
-  "pages/eciperay/ImportTextPage.tsx|jsx|Paste a recipe from Word, a web page, or any rich text source.",
-  "pages/eciperay/ImportUrlPage.tsx|attr|Import",
-  "pages/eciperay/ImportUrlPage.tsx|attr|https://example.com/recipe",
-  "pages/eciperay/ImportUrlPage.tsx|jsx|Import from URL",
   "pages/eciperay/MealCookingModePage.tsx|jsx|Done",
   "pages/eciperay/ProfilePage.tsx|attr|Legal",
   "pages/eciperay/ProfilePage.tsx|jsx|Component Showcase",

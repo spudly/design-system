@@ -45,10 +45,6 @@ const categorized = [
   ["ResetPasswordPage.stories.js", "Pages/Eciperay/ResetPasswordPage"],
   ["ProfilePage.stories.js", "Pages/Eciperay/ProfilePage"],
   ["AuthConfirmationPage.stories.js", "Pages/Eciperay/AuthConfirmationPage"],
-  ["ImportTextPage.stories.js", "Pages/Eciperay/ImportTextPage"],
-  ["ImportUrlPage.stories.js", "Pages/Eciperay/ImportUrlPage"],
-  ["ImportReviewPage.stories.js", "Pages/Eciperay/ImportReviewPage"],
-  ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
 ];
 
 const demoCollections = [

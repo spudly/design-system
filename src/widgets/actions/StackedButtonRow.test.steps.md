@@ -1,7 +1,7 @@
 ---
 component: StackedButtonRow
 run_when:
-  - "src/widgets/actions/StackedButtonRow.tsx, its stories, the pages that compose StackedButtonRow (LandingPage), or a changeset naming StackedButtonRow."
+  - "src/widgets/actions/StackedButtonRow.tsx, its stories, the pages that compose StackedButtonRow, or a changeset naming StackedButtonRow."
 ---
 
 # StackedButtonRow — manual test steps
@@ -17,8 +17,8 @@ Open in `Widgets/StackedButtonRow`: Default.
 
 A StackedButtonRow is a call-to-action row that stacks narrow and rows on wide.
 
-1. The three buttons render centered with a 12px gap — stacked in a column on native and in a row on web (LandingPage's CTA row is the live case).
+1. The three buttons render centered with a 12px gap — stacked in a column on native and in a row on web.
 
 **Run when:** `src/widgets/actions/StackedButtonRow.tsx`, its stories,
-the pages that compose StackedButtonRow (LandingPage), or a changeset
+the pages that compose StackedButtonRow, or a changeset
 naming StackedButtonRow.

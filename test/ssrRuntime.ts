@@ -371,26 +371,6 @@ export async function renderFixtureVoiceSsr(element: ReactNode, withVoice = true
 }
 
 /**
- * Headings in SSR HTML, in document order (#979 tranche 4):
- * every element carrying role="heading", with its aria-level
- * and text — the scan the landing/legal page suites shared.
- */
-export function renderedHeadings(html: string) {
-  const headings = [];
-  const pattern = /<[a-zA-Z][^>]*role="heading"[^>]*>([^<]*)/g;
-  let match;
-  while ((match = pattern.exec(html)) !== null) {
-    const tag = match[0].slice(0, match[0].indexOf(">") + 1);
-    const level = /aria-level="(\d)"/.exec(tag);
-    headings.push({
-      level: level ? Number(level[1]) : null,
-      text: match[1].trim(),
-    });
-  }
-  return headings;
-}
-
-/**
  * Load the SSR + voice core and pick components from the dist
  * surface AND from extra built modules the caller loads itself
  * (#979 final tranche) — for the suites whose runtime picks span

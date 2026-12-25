@@ -39,8 +39,9 @@
  *   test/authForms.test.ts).
  * - ImportTextPage's local-state implementation pins (the
  *   useState seed): local state is not observable from a
- *   single render; its submit contract is pinned in
- *   test/importPagesParity.test.ts.
+ *   single render. (ImportTextPage, ImportUrlPage, and
+ *   ImportReviewPage were pinned here until the pages were
+ *   removed to their host, #1293/#1294/#1292.)
  *
  * Runtime assertions run against the built output: `npm run
  * build` first (the `test` script does both).
@@ -71,9 +72,6 @@ const B3C_PAGES = [
   "ForgotPasswordPage",
   "ResetPasswordPage",
   "ProfilePage",
-  "ImportTextPage",
-  "ImportUrlPage",
-  "ImportReviewPage",
 ];
 
 const noop = () => {
@@ -253,7 +251,4 @@ void test("built type surfaces pin the remaining B3c prop boundaries", () => {
   const nutrition = readDist("views/eciperay/NutritionGoalsForm.d.ts");
   assert.match(nutrition, /onChange: \(goals: NutritionGoalsValues\) => void/);
   assert.match(nutrition, /number \| null/, "goal values are numbers or null");
-  const review = pageTypes("ImportReviewPage");
-  assert.match(review, /preview: RecipePreviewViewProps/, "the preview crosses as data");
-  assert.doesNotMatch(review, /preview: ReactNode/, "no preview slot remains");
 });

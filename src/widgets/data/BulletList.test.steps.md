@@ -1,7 +1,7 @@
 ---
 component: BulletList
 run_when:
-  - "src/widgets/data/BulletList.tsx, its stories, the pages that compose BulletList (LegalDocumentPage), or a changeset naming BulletList."
+  - "src/widgets/data/BulletList.tsx, its stories, the pages that compose BulletList, or a changeset naming BulletList."
 ---
 
 # BulletList — manual test steps
@@ -17,8 +17,8 @@ Open in `Widgets/BulletList`: Default.
 
 A BulletList is a bulleted prose list: a bullet glyph beside each item's flexing text.
 
-1. The two items render with an 8px gap between items and between each bullet and its text, the text wrapping beside the bullet (LegalDocumentPage's list blocks are the live case), and the list carries the list/listitem roles on web.
+1. The two items render with an 8px gap between items and between each bullet and its text, the text wrapping beside the bullet and the list carries the list/listitem roles on web.
 
 **Run when:** `src/widgets/data/BulletList.tsx`, its stories,
-the pages that compose BulletList (LegalDocumentPage), or a changeset
+the pages that compose BulletList, or a changeset
 naming BulletList.

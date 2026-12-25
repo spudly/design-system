@@ -18,7 +18,7 @@ void test("the landing components are not library components anymore", async () 
     assert.equal(
       dist[name],
       undefined,
-      `${name} must not be exported from the internal components barrel — it is composed inside LandingPage`,
+      `${name} must not be exported from the internal components barrel — it is composed inside a page`,
     );
     assert.ok(!widgetExports.includes(name), `the widget subpaths must not name ${name}`);
   }

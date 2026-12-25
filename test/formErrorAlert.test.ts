@@ -46,7 +46,6 @@ const noop = () => {
   /* noop */
 };
 const ERR_F = { error: "SENT form error" };
-const ERR_P = { error: "SENT page error" };
 
 /** Sets each named callback prop on `props` to the shared noop; returns `props`. */
 function noops(props: Record<string, unknown>, names: string[]) {
@@ -126,26 +125,6 @@ for (const { name, props } of FORM_CASES) {
       !clean.includes('role="alert"'),
       `${name}: no alert region renders without the error prop`,
     );
-  });
-}
-
-const reviewProps: Record<string, unknown> = {
-  versionLabel: "v1",
-  preview: { title: "Soup" },
-  busy: false,
-};
-Object.assign(reviewProps, { acceptPending: false, editsPending: false, ...ERR_P });
-noops(reviewProps, ["onAccept", "onStartEdits"]);
-const PAGE_CASES: { name: string; props: Record<string, unknown> }[] = [
-  { name: "ImportTextPage", props: { onSubmit: noop, ...ERR_P } },
-  { name: "ImportUrlPage", props: { url: "", onUrlChange: noop, onSubmit: noop, ...ERR_P } },
-  { name: "ImportReviewPage", props: reviewProps },
-];
-
-for (const { name, props } of PAGE_CASES) {
-  void test(`${name} renders its page-level error through Alert`, async () => {
-    const html = await renderPage(name, props);
-    assertAlertError(html, "SENT page error", name);
   });
 }
 
