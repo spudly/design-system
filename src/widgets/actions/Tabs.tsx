@@ -301,9 +301,13 @@ function ButtonTab({
         <View position="relative">
           <Glyph size={20} color={active ? glyphInks.active : glyphInks.inactive} />
           {tab.badge === undefined ? null : (
-            <Badge tone="accent" position="absolute" top={-8} right={-10}>
-              {tab.badge}
-            </Badge>
+            // The positioning wrapper is a plain View, not the
+            // Badge itself: Badge's props are Row's, whose
+            // `top`/`right` are boolean alignment flags, not
+            // offsets — the offsets live on this wrapper.
+            <View position="absolute" top={-8} right={-10}>
+              <Badge tone="accent">{tab.badge}</Badge>
+            </View>
           )}
         </View>
       ) : null}

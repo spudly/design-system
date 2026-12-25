@@ -27,7 +27,7 @@ const studyTabs = [
   { value: "settings", label: "Settings" },
 ];
 
-function TabsDemo({ tabs }: { tabs: { value: string; label: string; badge?: string }[] }) {
+function TabsDemo({ tabs }: { tabs: { value: string; label: string }[] }) {
   const [value, setValue] = useState(tabs[0]?.value ?? "");
   return (
     <Col gap="l">
@@ -47,7 +47,7 @@ export const AppNavigation: Story = { render: () => <TabsDemo tabs={studyTabs} /
  * count overlaid on its glyph's top-right corner;
  * badgeless tabs render unchanged.
  */
-const badgedTabs = [
+const badgedTabs: { value: string; label: string; badge?: string }[] = [
   { value: "verses", label: "My verses" },
   { value: "search", label: "Search" },
   { value: "review", label: "Review", badge: "5" },

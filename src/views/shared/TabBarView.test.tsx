@@ -61,7 +61,7 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
   const tree = TabBarView({
     tabs: [
       { id: "home", label: "Home" },
-      { id: "recipes", label: "Recipes", accessibilityLabel: "My recipes" },
+      { id: "recipes", label: "Recipes", accessibilityLabel: "My recipes", badge: "3" },
       { id: "mystery", label: "Mystery" },
     ],
     activeTabId: "recipes",
@@ -75,7 +75,13 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
   assert.equal(tabsEl.type, dist.Tabs, "the tabs render through the one Tabs widget");
   assert.deepEqual(tabsEl.props.tabs, [
     { value: "home", label: "Home", icon: "home" },
-    { value: "recipes", label: "Recipes", icon: "recipes", accessibilityLabel: "My recipes" },
+    {
+      value: "recipes",
+      label: "Recipes",
+      icon: "recipes",
+      accessibilityLabel: "My recipes",
+      badge: "3",
+    },
     { value: "mystery", label: "Mystery" },
   ]);
   assert.equal(tabsEl.props.value, "recipes");
@@ -125,26 +131,6 @@ void test("the Emindray types render their DS glyphs (#1181)", async () => {
     { value: "search", label: "Search", icon: "search" },
     { value: "review", label: "Review", icon: "review" },
     { value: "settings", label: "Settings", icon: "settings" },
-  ]);
-});
-
-void test("a tab's badge forwards to the Tabs widget; a badgeless tab carries none (#1310)", async () => {
-  const dist = await loadInternalDist();
-  const TabBarView = dist.TabBarView as (props: Record<string, unknown>) => TestElement;
-  const tree = TabBarView({
-    tabs: [
-      { id: "recipes", type: "recipes", label: "Recipes", badge: "3" },
-      { id: "meals", type: "meals", label: "Meals" },
-      { id: "profile", type: "profile", label: "Profile", badge: "99+" },
-    ],
-    activeTabId: "recipes",
-    onTabSelect: noopTabSelect,
-  });
-  const tabsEl = tree.props.children as TestElement;
-  assert.deepEqual(tabsEl.props.tabs, [
-    { value: "recipes", label: "Recipes", icon: "recipes", badge: "3" },
-    { value: "meals", label: "Meals", icon: "meals" },
-    { value: "profile", label: "Profile", icon: "profile", badge: "99+" },
   ]);
 });
 
