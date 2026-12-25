@@ -73,16 +73,16 @@ void test("the default variant flexes on native so form shell pages bound their 
   assert.match(
     code,
     /\{\.\.\.\(variant === "default" && !isWeb \? defaultFlexProps : null\)\}/,
-    'the default variant (the destructured variant defaults to "default" when no variant is passed) must receive the native bounded-region flex, native-only — without it a default-variant container sizes to content and a flex: 1 scroll region inside it computes to height 0 in Yoga, so Edit Recipe / Edit Version / Manual Entry rendered only their heading on Android (#676); on web the document scrolls and no flex prop is applied',
+    'the default variant (the destructured variant defaults to "default" when no variant is passed) must receive the native bounded-region flex, native-only — without it a default-variant container sizes to content and a flex: 1 scroll region inside it computes to height 0 in Yoga, so Manual Entry rendered only its heading on Android (#676); on web the document scrolls and no flex prop is applied',
   );
-  // The composition that needs the bounded height: the three form
-  // shell pages render a default-variant ScreenContainer, and their
+  // The composition that needs the bounded height: the form
+  // shell page renders a default-variant ScreenContainer, and its
   // content's shell hosts a flex: 1 scroll region. Pinning the
   // composition (not just the flex prop's presence) is the
   // layout-aware half of this regression coverage — if a page stops
   // composing this way, or the scroll region stops flexing, this
   // test forces a re-check of the #676 mechanism.
-  for (const page of ["EditRecipePage", "EditVersionPage", "ManualEntryPage"]) {
+  for (const page of ["ManualEntryPage"]) {
     const pageCode = readCode(`src/pages/eciperay/${page}.tsx`);
     assert.match(
       pageCode,

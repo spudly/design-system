@@ -1,7 +1,7 @@
 ---
 component: MediaRow
 run_when:
-  - "src/widgets/data/MediaRow.tsx, its stories, the pages that compose MediaRow (RecipesPage and HomePage through recipeRow), or a changeset naming MediaRow."
+  - "src/widgets/data/MediaRow.tsx, its stories, the pages that compose MediaRow (RecipesPage through recipeRow), or a changeset naming MediaRow."
 ---
 
 # MediaRow — manual test steps
@@ -22,11 +22,11 @@ the row's href.
 
 1. Each row renders as an elevated card with the thumbnail well
    beside the title over the subtitle, separated by 12px below
-   each card (RecipesPage's own section and HomePage's
+   each card (RecipesPage's own section and the
    recently-viewed list are the live cases), matching the loaded
    rows' geometry from before the #119 tranche-4 extraction.
 2. The badged row shows its badge under the subtitle.
 
 **Run when:** `src/widgets/data/MediaRow.tsx`, its stories,
-the pages that compose MediaRow (RecipesPage and HomePage through recipeRow), or a
+the pages that compose MediaRow (RecipesPage through recipeRow), or a
 changeset naming MediaRow.

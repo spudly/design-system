@@ -1,7 +1,7 @@
 ---
 component: RatingStars
 run_when:
-  - "src/widgets/form/RatingStars.tsx, its stories, the pages that compose RatingStars (RecipesPage and HomePage through recipeRow), or a changeset naming RatingStars."
+  - "src/widgets/form/RatingStars.tsx, its stories, the pages that compose RatingStars (RecipesPage through recipeRow), or a changeset naming RatingStars."
 ---
 
 # RatingStars — manual test steps
@@ -39,5 +39,5 @@ item in the pressable form renders a single gray star button.
    the dark background bands.
 
 **Run when:** `src/widgets/form/RatingStars.tsx`, its stories,
-the pages that compose RatingStars (RecipesPage and HomePage through recipeRow), or a
+the pages that compose RatingStars (RecipesPage through recipeRow), or a
 changeset naming RatingStars.

@@ -53,10 +53,12 @@ import { Badge } from "../../widgets/data/Badge.js";
  * RecipeFormPage (#124, B3a): the recipe form's view layer — the
  * split view half of Eciperay's `RecipeForm` (the B2 audit's mixed
  * disposition: form view to the DS, the rest stays app-side). The
- * three screens that compose it — create (ManualEntry), edit recipe
- * (EditRecipe), edit draft version (EditVersion) — render it through
- * the shell pages in this folder (ManualEntryPage, EditRecipePage,
- * EditVersionPage), the same shell/body split the app screens have.
+ * screens that compose it render it through shell pages — the
+ * create screen (ManualEntry) through ManualEntryPage in this
+ * folder, the edit-recipe and edit-draft-version screens through
+ * their host copies since the EditRecipePage / EditVersionPage
+ * shells were removed to the host (#1287/#1288) — the same
+ * shell/body split the app screens have.
  *
  * The contract follows the #49 pattern, extended to a form:
  * - Controlled scalar values, one prop + one change callback per

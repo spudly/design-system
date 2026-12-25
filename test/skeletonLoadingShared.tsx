@@ -219,7 +219,6 @@ let pagesPromise: Promise<Record<string, unknown>> | undefined;
 export function loadPages() {
   pagesPromise ??= (async () => {
     const modules = await Promise.all([
-      import("../dist/pages/eciperay/HomePage.js"),
       import("../dist/pages/eciperay/RecipeDetailPage.js"),
     ]);
     return Object.assign({}, ...modules) as Record<string, unknown>;

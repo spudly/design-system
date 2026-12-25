@@ -13,9 +13,7 @@
  *   package.json (built-artifact/data reads, not source reads).
  * - The prop-boundary pins (bare submit intents, href-form
  *   cross-links, no token prop on the reset page/form, the
- *   ProfilePage section data props, HomePage's
- *   removed render slot, FeedbackPage's
- *   submitDisabled) are asserted on the built `.d.ts`
+ *   ProfilePage section data props) are asserted on the built `.d.ts`
  *   surfaces, where the declarations ship.
  * - The rendered contracts are pinned by rendering against
  *   the built output: PasswordField masks its input on web
@@ -23,10 +21,10 @@
  *   cross-links as real anchors carrying the href props, the
  *   SignUpForm footer link is a centered anchor, ProfilePage
  *   composes its section views in the app view's order (on
- *   the element tree it returns), AccessTokensPanel renders
- *   its rows through TokenRow, and FeedbackPage's
- *   fields carry their accessible names with submit disabled
- *   by the host's validation boolean.
+ *   the element tree it returns), and AccessTokensPanel renders
+ *   its rows through TokenRow. (HomePage's removed render slot
+ *   and FeedbackPage's field/submit contracts were pinned here
+ *   until the pages were removed to their host, #1290/#1289.)
  *
  * Deleted in the conversion (not runtime-observable):
  * - The "no app imports / no data layer" source scans and
@@ -46,12 +44,7 @@
  *
  * Runtime assertions run against the built output: `npm run
  * build` first (the `test` script does both).
- *
- * Fix note (#981 follow-up): the FeedbackPage render unescapes
- * the &#x27; apostrophe entity, because the voice message
- * label's accessible name contains a real apostrophe that the
- * SSR serializer escapes in attribute values.
- */
+ * */
 import "./registerSvgStub.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -80,10 +73,7 @@ const B3C_PAGES = [
   "ProfilePage",
   "ImportTextPage",
   "ImportUrlPage",
-  "ImportImagePage",
   "ImportReviewPage",
-  "HomePage",
-  "FeedbackPage",
 ];
 
 const noop = () => {
@@ -266,39 +256,4 @@ void test("built type surfaces pin the remaining B3c prop boundaries", () => {
   const review = pageTypes("ImportReviewPage");
   assert.match(review, /preview: RecipePreviewViewProps/, "the preview crosses as data");
   assert.doesNotMatch(review, /preview: ReactNode/, "no preview slot remains");
-  const home = pageTypes("HomePage");
-  assert.match(home, /onLogCookPress\?: \(recipeId: string\) => void/);
-  assert.doesNotMatch(home, /renderRecipeRow/, "the render slot is removed");
-  assert.match(home, /emptyMessage: string/, "copy crosses as props");
-});
-
-void test("FeedbackPage is fully controlled; validation crosses as a boolean, and its fields carry explicit accessible names", async () => {
-  const types = pageTypes("FeedbackPage");
-  assert.match(types, /submitDisabled\?: boolean/, "validation crosses as a boolean");
-  const { h } = await loadDist();
-  const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
-  const voice = voiceFixtures.fixtureVoice as Record<string, Record<string, string>>;
-  const FeedbackPage = (await loadPage("FeedbackPage")) as TestComponent;
-  const props = { message: "", replyEmail: "", isBug: false, submitDisabled: true };
-  noops(props, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
-  // The message label ("What's on your mind?") serializes its
-  // apostrophe as &#x27; in the rendered attributes; the
-  // accessible name itself carries the real apostrophe, so this
-  // render unescapes it before the name checks below (#981 fix —
-  // the raw-label substring check could never match the entity).
-  const html = await renderSsr(h(FeedbackPage, props), {
-    voice: true,
-    stripStyle: true,
-    unescapeApostrophes: true,
-  });
-  const fb = voice.feedbackPage;
-  assert.ok(html.includes(`aria-label="${fb.messageLabel}"`), "message field's accessible name");
-  assert.ok(
-    html.includes(`aria-label="${fb.replyEmailLabel}"`),
-    "reply-email field's accessible name",
-  );
-  assert.ok(
-    html.includes('aria-disabled="true"'),
-    "submit is disabled by the host's validation boolean",
-  );
 });

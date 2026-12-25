@@ -37,8 +37,6 @@ const categorized = [
   ["RecipesPage.stories.js", "Pages/Eciperay/RecipesPage"],
   ["RecipeDetailPage.stories.js", "Pages/Eciperay/RecipeDetailPage"],
   ["RecipeFormPage.stories.js", "Pages/Eciperay/RecipeFormPage"],
-  ["EditRecipePage.stories.js", "Pages/Eciperay/EditRecipePage"],
-  ["EditVersionPage.stories.js", "Pages/Eciperay/EditVersionPage"],
   ["ManualEntryPage.stories.js", "Pages/Eciperay/ManualEntryPage"],
   ["MealCookingModePage.stories.js", "Pages/Eciperay/MealCookingModePage"],
   ["SignInPage.stories.js", "Pages/Eciperay/SignInPage"],
@@ -49,10 +47,7 @@ const categorized = [
   ["AuthConfirmationPage.stories.js", "Pages/Eciperay/AuthConfirmationPage"],
   ["ImportTextPage.stories.js", "Pages/Eciperay/ImportTextPage"],
   ["ImportUrlPage.stories.js", "Pages/Eciperay/ImportUrlPage"],
-  ["ImportImagePage.stories.js", "Pages/Eciperay/ImportImagePage"],
   ["ImportReviewPage.stories.js", "Pages/Eciperay/ImportReviewPage"],
-  ["HomePage.stories.js", "Pages/Eciperay/HomePage"],
-  ["FeedbackPage.stories.js", "Pages/Eciperay/FeedbackPage"],
   ["LegalDocumentPage.stories.js", "Pages/Eciperay/LegalDocumentPage"],
 ];
 

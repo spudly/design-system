@@ -105,11 +105,10 @@ void test("the pseudo-locale fixture transforms the fixture voice's slots", asyn
 
 void test("rendered surfaces carry the supplied voice's copy, not hard-coded copy", async () => {
   const { loadRuntime, renderWithVoice, noop } = noHardCodedCopy;
-  const { h, SignInPage, FeedbackPage, Alert, fixtureVoice } = await loadRuntime();
+  const { h, SignInPage, Alert, fixtureVoice } = await loadRuntime();
   const voice = {
     ...fixtureVoice,
     signInPage: { heading: "SENT sign-in heading" },
-    feedbackPage: { ...fixtureVoice.feedbackPage, title: "SENT feedback title" },
     alert: { dismissLabel: "SENT alert dismiss" },
   };
   const signIn = await renderWithVoice(
@@ -127,20 +126,6 @@ void test("rendered surfaces carry the supplied voice's copy, not hard-coded cop
     !signIn.includes(fixtureVoice.signInPage.heading),
     "no hard-coded sign-in heading renders",
   );
-  const feedback = await renderWithVoice(
-    h(FeedbackPage, {
-      message: "",
-      onMessageChange: noop,
-      replyEmail: "",
-      onReplyEmailChange: noop,
-      isBug: false,
-      onIsBugChange: noop,
-      onSubmit: noop,
-    }),
-    voice,
-  );
-  assert.ok(feedback.includes("SENT feedback title"), "the feedback title is the supplied copy");
-  assert.ok(!feedback.includes(`>${fixtureVoice.feedbackPage.title}<`), "no hard-coded title");
   const alert = await renderWithVoice(
     h(Alert, { severity: "info", message: "Caller message", dismissible: true, onDismiss: noop }),
     voice,

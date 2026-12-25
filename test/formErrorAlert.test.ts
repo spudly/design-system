@@ -136,19 +136,10 @@ const reviewProps: Record<string, unknown> = {
 };
 Object.assign(reviewProps, { acceptPending: false, editsPending: false, ...ERR_P });
 noops(reviewProps, ["onAccept", "onStartEdits"]);
-const feedbackProps: Record<string, unknown> = {
-  message: "",
-  replyEmail: "",
-  isBug: false,
-  ...ERR_P,
-};
-noops(feedbackProps, ["onMessageChange", "onReplyEmailChange", "onIsBugChange", "onSubmit"]);
 const PAGE_CASES: { name: string; props: Record<string, unknown> }[] = [
-  { name: "ImportImagePage", props: { onPickCamera: noop, onPickLibrary: noop, ...ERR_P } },
   { name: "ImportTextPage", props: { onSubmit: noop, ...ERR_P } },
   { name: "ImportUrlPage", props: { url: "", onUrlChange: noop, onSubmit: noop, ...ERR_P } },
   { name: "ImportReviewPage", props: reviewProps },
-  { name: "FeedbackPage", props: feedbackProps },
 ];
 
 for (const { name, props } of PAGE_CASES) {

@@ -1,7 +1,7 @@
 ---
 component: LoadingCardRow
 run_when:
-  - "src/widgets/feedback/LoadingCardRow.tsx, its stories, the pages that compose LoadingCardRow (HomePage), or a changeset naming LoadingCardRow."
+  - "src/widgets/feedback/LoadingCardRow.tsx, its stories, the pages that compose LoadingCardRow, or a changeset naming LoadingCardRow."
 ---
 
 # LoadingCardRow — manual test steps
@@ -20,9 +20,9 @@ medium title bone over a small subtitle bone.
 
 1. The three rows render as cards with a medium bone over a
    small bone inside each, separated by 12px below each card
-   (HomePage's loading recipe list is the live case), and the
+   (a card list's loading state is the live case), and the
    bones mirror the loaded card rows' text sizes.
 
 **Run when:** `src/widgets/feedback/LoadingCardRow.tsx`, its stories,
-the pages that compose LoadingCardRow (HomePage), or a
+the pages that compose LoadingCardRow, or a
 changeset naming LoadingCardRow.
