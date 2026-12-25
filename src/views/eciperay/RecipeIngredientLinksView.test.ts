@@ -44,6 +44,6 @@ void test("the actions render from their intents with the host's gating", () => 
   }
 });
 
-void test("the section stays internal and its per-component view subpath", () => {
+await test("the section stays internal and its per-component view subpath", () => {
   assert.ok(viewsBarrel.includes("RecipeIngredientLinksView"), "its per-component view subpath exports the section view");
 });

@@ -70,12 +70,6 @@ async function renderDist(name: string, props: Record<string, unknown>): Promise
   return render(createElement(dist[name] as TestComponent, props));
 }
 
-async function renderPage(name: string, props: Record<string, unknown>): Promise<string> {
-  const { createElement } = await import("react");
-  const module = (await import(`../dist/pages/eciperay/${name}.js`)) as Record<string, unknown>;
-  return render(createElement(module[name] as TestComponent, props));
-}
-
 function assertAlertError(html: string, errorText: string, context: string) {
   assert.ok(html.includes(errorText), `${context}: the error text renders`);
   assert.ok(

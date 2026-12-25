@@ -50,6 +50,6 @@ void test("the navigation follows the host's emphasis rules", () => {
   }
 });
 
-void test("the walk-through stays internal and its per-component view subpath", () => {
+await test("the walk-through stays internal and its per-component view subpath", () => {
   assert.ok(viewsBarrel.includes("RecipeIngredientLinkingView"), "its per-component view subpath exports the walk-through view");
 });
