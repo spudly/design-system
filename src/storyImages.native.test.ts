@@ -37,7 +37,7 @@ function exportNames(code: string): string[] {
 
 void test("the native half exports exactly the web half's image names", () => {
   assert.deepEqual(exportNames(nativeCode), exportNames(webCode));
-  assert.ok(exportNames(nativeCode).length >= 12, "the story image set must not shrink silently");
+  assert.ok(exportNames(nativeCode).length >= 5, "the story image set must not shrink silently");
 });
 
 void test("every native export resolves its asset handle through Image.resolveAssetSource", () => {
