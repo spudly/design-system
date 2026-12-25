@@ -1,7 +1,7 @@
 ---
 component: BigFooter
 run_when:
-  - "src/widgets/content/BigFooter.tsx, BrandLink.tsx, their stories, or a changeset naming any of them. (namely: BigFooter, BrandLink, StickyOnShortPage, LegalDocumentPage)"
+  - "src/widgets/content/BigFooter.tsx, BrandLink.tsx, their stories, or a changeset naming any of them. (namely: BigFooter, BrandLink, StickyOnShortPage)"
 ---
 
 # BigFooter — manual test steps
@@ -32,7 +32,7 @@ Open in `Widgets/BigFooter`: Default, Memorize, NoSocialsYet, MobileStacked, Sti
    with no underline, rendered as a real link (the DOM node is
    an anchor carrying its href; right-click offers "Open in
    new tab"). Public pages render it in their header rows —
-   check LegalDocumentPage's header row for the same contract
+   check a public page's header row for the same contract
    in place.
 
 **Run when:** `src/widgets/content/BigFooter.tsx`,

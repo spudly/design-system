@@ -10,8 +10,9 @@
  * semantics on web through the shared accessibility translation
  * in src/widgets/accessibility.ts (the #256 pattern):
  *
- * - LegalDocumentPage's header row — `banner`
- * - LegalDocumentPage's document column — `main`
+ * - LegalDocumentPage's header row — `banner` (the page was
+ *   removed to its host, #1296; its composition pins were
+ *   removed with it)
  * - BigFooter — `contentinfo`
  *
  * `banner`, `main`, and `contentinfo` are ARIA-only roles: they
@@ -22,12 +23,9 @@
  * is unaffected.
  *
  * Duplicate-landmark care: each composed surface must render
- * exactly one banner, one main, and one contentinfo.
- * LegalDocumentPage (ScreenContainer + its inline header row +
- * its document column, with BigFooter through BigFooterShell) is
- * the outermost chrome on its surface, so it owns its
- * landmarks; no inner page component adds landmarks of its own
- * (pinned by the source scan below).
+ * exactly one banner, one main, and one contentinfo; no inner
+ * page component adds landmarks of its own (pinned by the
+ * source scan below).
  *
  * PublicRecipePage (#473): the retired PublicPageFrame's layout
  * owned this surface's `main`; with the frame gone the page is
@@ -55,7 +53,7 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { collectFiles, readCode } from "./sourceRead.js";
-import { legalDocumentChrome, publicRecipeReadyFixture } from "./pageFixtures.js";
+import { publicRecipeReadyFixture } from "./pageFixtures.js";
 import { loadSsrCore , renderSsr } from "./ssrRuntime.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,7 +66,6 @@ const sourceFiles = (dir: string): string[] =>
 
 const a11y = readCode("src/widgets/accessibility.ts");
 const publicFooter = readCode("src/widgets/content/BigFooter.tsx");
-const legalPage = readCode("src/pages/eciperay/LegalDocumentPage.tsx");
 void test("the shared translation exports web-only landmark props (#366)", () => {
   assert.match(
     a11y,
@@ -82,19 +79,8 @@ void test("the shared translation exports web-only landmark props (#366)", () =>
     a11y,
     /export const contentInfoRoleProps = isWeb \? \(\{ role: "contentinfo" \} as const\) : \(\{\} as const\);/,
   );
-  // Landmarks must never go through accessibilityRole: banner /
-  // main / contentinfo are not RN roles and would crash Android
-  // (the accessibilityRoles scan pins that invariant globally).
-  for (const code of [legalPage]) {
-    assert.ok(
-      !code.includes("accessibilityRole"),
-      "landmarks use the web role prop, not accessibilityRole",
-    );
-  }
 });
-void test("the legal page's composition carries its landmarks (#366)", () => {
-  assert.match(legalPage, /\{\.\.\.bannerRoleProps\}/, "the header row is banner");
-  assert.match(legalPage, /\{\.\.\.mainRoleProps\}/, "the document column is main");
+void test("BigFooter's composition carries its contentinfo landmark (#366)", () => {
   assert.match(
     publicFooter,
     /\{\.\.\.contentInfoRoleProps\}/,
@@ -106,7 +92,6 @@ void test("no other source file adds a landmark role — no duplicates inside th
   const owners = new Set([
     join(srcDir, "widgets", "accessibility.ts"),
     join(srcDir, "widgets", "content", "BigFooter.tsx"),
-    join(srcDir, "pages", "eciperay", "LegalDocumentPage.tsx"),
     // #473: MainLandmark owns the `main` role for the public
     // recipe surface now the frame page is retired.
     join(srcDir, "widgets", "layout", "MainLandmark.tsx"),
@@ -133,7 +118,6 @@ type Runtime = {
   TamaguiProvider: TestComponent;
   createTamaguiConfig: (theme: unknown) => unknown;
   baseTheme: unknown;
-  LegalDocumentPage: TestComponent;
   RecipeDetailPage: TestComponent;
   eciperayFooterFixture: unknown;
   BigFooter: TestComponent;
@@ -143,8 +127,6 @@ let runtimePromise: Promise<Runtime> | undefined;
 function loadRuntime(): Promise<Runtime> {
   runtimePromise ??= (async () => {
     const { React, renderToString, TamaguiProvider, dist } = await loadSsrCore();
-    const { LegalDocumentPage } =
-      (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     const { RecipeDetailPage } =
       (await import("../dist/pages/eciperay/RecipeDetailPage.js")) as Record<string, unknown>;
     const { eciperayFooterFixture } = (await import("../dist/pages/shared/fixtures/eciperayFooterFixture.js")) as Record<
@@ -163,7 +145,6 @@ function loadRuntime(): Promise<Runtime> {
       TamaguiProvider: TamaguiProvider as TestComponent,
       createTamaguiConfig: dist.createTamaguiConfig as Runtime["createTamaguiConfig"],
       baseTheme: dist.baseTheme,
-      LegalDocumentPage: LegalDocumentPage as TestComponent,
       RecipeDetailPage: RecipeDetailPage as TestComponent,
       eciperayFooterFixture,
       BigFooter: BigFooter as TestComponent,
@@ -210,42 +191,6 @@ function mainContentRange(html: string) {
   }
   return null;
 }
-function assertLandmarks(html: string, insideMain: string) {
-  assert.equal(countRole(html, "banner"), 1, "exactly one banner landmark");
-  assert.equal(countRole(html, "main"), 1, "exactly one main landmark");
-  assert.equal(countRole(html, "contentinfo"), 1, "exactly one contentinfo landmark");
-  assert.ok(
-    html.indexOf('role="banner"') < html.indexOf('role="main"') &&
-      html.indexOf('role="main"') < html.indexOf('role="contentinfo"'),
-    "landmarks render in banner / main / contentinfo order",
-  );
-  const range = mainContentRange(html);
-  assert.ok(range, "the main element has a matching close tag");
-  const contentAt = html.indexOf(insideMain);
-  assert.ok(
-    range.start <= contentAt && contentAt < range.end,
-    "the content is a descendant of the main element, not merely after it in the string",
-  );
-}
-const legalFixture = {
-  ...legalDocumentChrome,
-  sections: [
-    {
-      title: "Information we collect",
-      blocks: [
-        {
-          type: "paragraph",
-          spans: [
-            {
-              type: "text",
-              text: "Body text.",
-            },
-          ],
-        },
-      ],
-    },
-  ],
-};
 const recipeDetailPage = readCode("src/pages/eciperay/RecipeDetailPage.tsx");
 void test("RecipeDetailPage carries its main landmark on its public states (#473, #757)", () => {
   // One MainLandmark per public-treatment branch: notFound,
@@ -260,11 +205,6 @@ void test("RecipeDetailPage carries its main landmark on its public states (#473
     !recipeDetailPage.includes("mainRoleProps"),
     "the landmark role is MainLandmark's, not the page's",
   );
-});
-void test("SSR: LegalDocumentPage renders exactly one banner, main, and contentinfo (#366)", async () => {
-  const { LegalDocumentPage } = await loadRuntime();
-  const html = await renderToHtml(<LegalDocumentPage {...legalFixture} />);
-  assertLandmarks(html, "Body text.");
 });
 function assertGuestRecipeLandmarks(html: string, insideMain?: string) {
   assert.equal(countRole(html, "main"), 1, "exactly one main landmark");

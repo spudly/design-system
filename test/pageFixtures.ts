@@ -42,35 +42,3 @@ export const publicRecipeReadyFixture = {
     ],
   },
 };
-
-export const legalDocumentChrome = {
-  title: "Privacy Policy",
-  lastUpdated: "July 22, 2026",
-  brandLabel: "Eciperay",
-  brandHref: "/",
-  signInLabel: "Sign in",
-  signInHref: "/login",
-  footer: {
-    brand: {
-      label: "Eciperay",
-      href: "/",
-    },
-    columns: [
-      {
-        title: "Legal",
-        links: [
-          {
-            label: "Privacy Policy",
-            href: "/privacy",
-          },
-          {
-            label: "Terms of Service",
-            href: "/terms",
-          },
-        ],
-      },
-    ],
-    storeLinks: [],
-    socialLinks: [],
-  },
-};

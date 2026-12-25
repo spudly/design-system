@@ -15,16 +15,17 @@ import { loadSsrCore, renderSsr } from "./ssrRuntime.js";
  * a string that bypassed the voice system — exactly the rot the
  * pseudo-locale exists to catch.
  *
- * Surfaces: LegalDocumentPage (a page; its last-updated line is
- * a voice formatter slot) and RatingsCard (a widget; its section
- * labels and empty-state line are plain voice string slots).
- * Page-unique content arriving as props (the legal document's
- * own title/sections) is host data and is NOT expected to
- * transform — only voice-supplied strings are pinned.
+ * Surfaces: RatingsCard (a widget; its section labels and
+ * empty-state line are plain voice string slots).
+ * (LegalDocumentPage — a page whose last-updated line is a
+ * voice formatter slot — was pinned here until the page was
+ * removed to its host, #1296; the legalDocumentPage voice slot
+ * itself stays, per the removed-page voice-slot precedent.)
+ * Only voice-supplied strings are pinned.
  *
- * Rendering follows the repo's SSR pattern (LegalDocumentPage /
- * RatingsCard contract tests): lazy runtime imports from the
- * built dist so the file still loads when dist is missing.
+ * Rendering follows the repo's SSR pattern (the RatingsCard
+ * contract tests): lazy runtime imports from the built dist so
+ * the file still loads when dist is missing.
  */
 
 
@@ -54,8 +55,6 @@ type TestRuntime = {
     };
     onViewerRatingChange: undefined;
   }>;
-  LegalDocumentPage: ComponentType<Record<string, unknown>>;
-  legalPrivacyFixture: Record<string, unknown> & { lastUpdated: string };
 };
 
 let runtimePromise: Promise<TestRuntime> | undefined;
@@ -65,11 +64,6 @@ export function loadRuntime(): Promise<TestRuntime> {
 
     const voiceFixtures = (await import("../dist/voice/fixtures.js")) as Record<string, unknown>;
     const voiceModule = (await import("../dist/voice/Voice.js")) as Record<string, unknown>;
-    const legalPrivacyModule = (await import(
-      "../dist/pages/shared/fixtures/legalPrivacyFixture.js"
-    )) as Record<string, unknown>;
-    const legalPageModule =
-      (await import("../dist/pages/eciperay/LegalDocumentPage.js")) as Record<string, unknown>;
     return {
       renderToString,
       TamaguiProvider: TamaguiProvider as TestRuntime["TamaguiProvider"],
@@ -79,8 +73,6 @@ export function loadRuntime(): Promise<TestRuntime> {
       fixtureVoice: voiceFixtures.fixtureVoice as TestVoice,
       fixtureVoicePseudoLocale: voiceFixtures.fixtureVoicePseudoLocale as TestVoice,
       RatingsCard: dist.RatingsCard as TestRuntime["RatingsCard"],
-      LegalDocumentPage: legalPageModule.LegalDocumentPage as TestRuntime["LegalDocumentPage"],
-      legalPrivacyFixture: legalPrivacyModule.legalPrivacyFixture as TestRuntime["legalPrivacyFixture"],
     };
   })();
   return runtimePromise;

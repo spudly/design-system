@@ -11,10 +11,11 @@ import { loadVoicePagesRuntime, type VoicePagesRuntime } from "./ssrRuntime.js";
  * tested slots carry sentinel strings, in the state that
  * renders each slot, and the rendered output is asserted to
  * carry the sentinels — so
- * ManualEntryPage's heading; and LegalDocumentPage's
- * last-updated line provably come from the app-supplied voice
- * object, not from strings baked into the page (the DS ships
- * no default strings). Nothing was deleted
+ * ManualEntryPage's heading provably comes from the
+ * app-supplied voice object, not from strings baked into the
+ * page (the DS ships no default strings).
+ * (LegalDocumentPage's last-updated line was pinned here until
+ * the page was removed to its host, #1296.) Nothing was deleted
  * in this conversion: a hard-coded literal would render
  * instead of the sentinel and fail the test.
  *
@@ -30,11 +31,11 @@ type TestComponent = import("react").ComponentType<Record<string, unknown>>;
 
 type FixtureVoice = Record<string, Record<string, unknown>>;
 
-type Runtime = VoicePagesRuntime<{ ManualEntryPage: TestComponent; LegalDocumentPage: TestComponent }, FixtureVoice>;
+type Runtime = VoicePagesRuntime<{ ManualEntryPage: TestComponent }, FixtureVoice>;
 
 let runtimePromise: Promise<Runtime> | undefined;
 export function loadRuntime(): Promise<Runtime> {
-  runtimePromise ??= loadVoicePagesRuntime(["eciperay/ManualEntryPage", "eciperay/LegalDocumentPage"].map((name) => `pages/${name}`));
+  runtimePromise ??= loadVoicePagesRuntime(["eciperay/ManualEntryPage"].map((name) => `pages/${name}`));
   return runtimePromise;
 }
 
