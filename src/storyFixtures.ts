@@ -10,10 +10,4 @@
  * ./storyImages.native.ts. Local committed assets only, never
  * remote URLs: a network load state is the #352 flake.
  */
-export {
-  storyImagePanorama,
-  storyImagePortrait,
-  storyImageRecipeHero,
-  storyImageSquare,
-  storyImageWide,
-} from "./storyImages.js";
+export { storyImageSquare, storyImageWide } from "./storyImages.js";

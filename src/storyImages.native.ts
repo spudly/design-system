@@ -14,9 +14,6 @@
 import { Image } from "react-native";
 import type { ImageRequireSource } from "react-native";
 
-import storyImagePanoramaFile from "./assets/storyImages/storyImagePanorama.jpg";
-import storyImagePortraitFile from "./assets/storyImages/storyImagePortrait.jpg";
-import storyImageRecipeHeroFile from "./assets/storyImages/storyImageRecipeHero.jpg";
 import storyImageSquareFile from "./assets/storyImages/storyImageSquare.jpg";
 import storyImageWideFile from "./assets/storyImages/storyImageWide.jpg";
 
@@ -28,6 +25,3 @@ const toUri = (file: string): string =>
 
 export const storyImageWide = toUri(storyImageWideFile);
 export const storyImageSquare = toUri(storyImageSquareFile);
-export const storyImagePortrait = toUri(storyImagePortraitFile);
-export const storyImagePanorama = toUri(storyImagePanoramaFile);
-export const storyImageRecipeHero = toUri(storyImageRecipeHeroFile);
