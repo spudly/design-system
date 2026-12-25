@@ -74,22 +74,6 @@
       "types": "./dist/pages/eciperay/ProfilePage.d.ts",
       "default": "./dist/pages/eciperay/ProfilePage.js"
     },
-    "./pages/eciperay/ImportTextPage": {
-      "types": "./dist/pages/eciperay/ImportTextPage.d.ts",
-      "default": "./dist/pages/eciperay/ImportTextPage.js"
-    },
-    "./pages/eciperay/ImportUrlPage": {
-      "types": "./dist/pages/eciperay/ImportUrlPage.d.ts",
-      "default": "./dist/pages/eciperay/ImportUrlPage.js"
-    },
-    "./pages/eciperay/ImportReviewPage": {
-      "types": "./dist/pages/eciperay/ImportReviewPage.d.ts",
-      "default": "./dist/pages/eciperay/ImportReviewPage.js"
-    },
-    "./pages/eciperay/LandingPage": {
-      "types": "./dist/pages/eciperay/LandingPage.d.ts",
-      "default": "./dist/pages/eciperay/LandingPage.js"
-    },
     "./pages/shared/AdminSectionNav": {
       "types": "./dist/pages/shared/AdminSectionNav.d.ts",
       "default": "./dist/pages/shared/AdminSectionNav.js"
@@ -109,10 +93,6 @@
     "./pages/eciperay/AuthConfirmationPage": {
       "types": "./dist/pages/eciperay/AuthConfirmationPage.d.ts",
       "default": "./dist/pages/eciperay/AuthConfirmationPage.js"
-    },
-    "./pages/eciperay/LegalDocumentPage": {
-      "types": "./dist/pages/eciperay/LegalDocumentPage.d.ts",
-      "default": "./dist/pages/eciperay/LegalDocumentPage.js"
     },
     "./widgets/content/BigFooter": {
       "types": "./dist/widgets/content/BigFooter.d.ts",

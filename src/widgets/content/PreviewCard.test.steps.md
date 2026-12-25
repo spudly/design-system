@@ -1,7 +1,7 @@
 ---
 component: PreviewCard
 run_when:
-  - "src/widgets/content/PreviewCard.tsx, its stories, ImportReviewPage, or a changeset naming PreviewCard."
+  - "src/widgets/content/PreviewCard.tsx, its stories, or a changeset naming PreviewCard."
 ---
 
 # PreviewCard — manual test steps
@@ -25,4 +25,4 @@ NoActions.
 3. NoActions: no actions row renders below the content.
 
 **Run when:** `src/widgets/content/PreviewCard.tsx`, its stories,
-ImportReviewPage, or a changeset naming PreviewCard.
+or a changeset naming PreviewCard.

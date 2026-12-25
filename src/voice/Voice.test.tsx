@@ -173,23 +173,3 @@ void test("en-XA: RatingsCard renders its voice labels pseudo-localized, none in
     "en-XA render carries the transformed empty-state line",
   );
 });
-
-void test("en-XA: LegalDocumentPage renders its voice formatter output pseudo-localized", async () => {
-  const { loadRuntime, renderWithVoice } = pseudoLocale;
-  const { LegalDocumentPage, legalPrivacyFixture, fixtureVoice, fixtureVoicePseudoLocale } =
-    await loadRuntime();
-  const page = <LegalDocumentPage {...legalPrivacyFixture} />;
-  const plain = await renderWithVoice(page, fixtureVoice);
-  const pseudo = await renderWithVoice(page, fixtureVoicePseudoLocale);
-  const plainLine = fixtureVoice.legalDocumentPage.lastUpdatedLabel(
-    legalPrivacyFixture.lastUpdated,
-  );
-  const pseudoLine = fixtureVoicePseudoLocale.legalDocumentPage.lastUpdatedLabel(
-    legalPrivacyFixture.lastUpdated,
-  );
-  assert.ok(plain.includes("Last updated:"), "plain render carries the last-updated line");
-  assert.ok(plain.includes(plainLine), "plain render carries the formatter output");
-  assert.ok(!pseudo.includes(plainLine), "en-XA render must not leave the formatter output plain");
-  assert.ok(pseudo.includes(pseudoLine), "en-XA render carries the transformed formatter output");
-  assert.match(pseudo, /⟦/, "en-XA render carries the pseudo-locale markers");
-});

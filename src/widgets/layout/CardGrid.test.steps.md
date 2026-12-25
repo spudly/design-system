@@ -1,7 +1,7 @@
 ---
 component: CardGrid
 run_when:
-  - "src/widgets/layout/CardGrid.tsx, its stories, the pages that compose CardGrid (LandingPage), or a changeset naming CardGrid."
+  - "src/widgets/layout/CardGrid.tsx, its stories, the pages that compose CardGrid, or a changeset naming CardGrid."
 ---
 
 # CardGrid — manual test steps
@@ -17,8 +17,8 @@ Open in `Widgets/CardGrid`: Default.
 
 A CardGrid is a wrapping grid of cards that sizes its own cards.
 
-1. The three cards wrap with a 12px gap, each growing from a 260px basis to share its row, with an 8px gap between each card's title and description (LandingPage's feature grid is the live case).
+1. The three cards wrap with a 12px gap, each growing from a 260px basis to share its row, with an 8px gap between each card's title and description.
 
 **Run when:** `src/widgets/layout/CardGrid.tsx`, its stories,
-the pages that compose CardGrid (LandingPage), or a changeset
+the pages that compose CardGrid, or a changeset
 naming CardGrid.
