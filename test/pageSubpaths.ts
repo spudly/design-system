@@ -21,5 +21,6 @@ export const pageSubpaths: [string, string][] = [
   ["./pages/shared/recipeRow", "pages/shared/recipeRow"],
   ["./pages/eciperay/AdminUsersPage", "pages/eciperay/AdminUsersPage"],
   ["./pages/eciperay/AuthConfirmationPage", "pages/eciperay/AuthConfirmationPage"],
+  ["./pages/eciperay/DiscoveryDeckPage", "pages/eciperay/DiscoveryDeckPage"],
   ["./widgets/content/BigFooter", "widgets/content/BigFooter"],
 ];

@@ -74,6 +74,10 @@
       "types": "./dist/pages/eciperay/AuthConfirmationPage.d.ts",
       "default": "./dist/pages/eciperay/AuthConfirmationPage.js"
     },
+    "./pages/eciperay/DiscoveryDeckPage": {
+      "types": "./dist/pages/eciperay/DiscoveryDeckPage.d.ts",
+      "default": "./dist/pages/eciperay/DiscoveryDeckPage.js"
+    },
     "./widgets/content/BigFooter": {
       "types": "./dist/widgets/content/BigFooter.d.ts",
       "default": "./dist/widgets/content/BigFooter.js"
