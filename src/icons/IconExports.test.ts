@@ -35,6 +35,7 @@ void test("the icons modules ship as per-icon subpaths, with no ./icons layer su
       "./pages/shared/recipeRow",
       "./pages/eciperay/AdminUsersPage",
       "./pages/eciperay/AuthConfirmationPage",
+      "./pages/eciperay/DiscoveryDeckPage",
       "./widgets/content/BigFooter",
       "./widgets/overlays/Accordion",
       "./widgets/overlays/AccordionSection",

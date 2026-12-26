@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { View } from "tamagui";
+import { useRef, type FC } from "react";
 
 import { Button } from "../../widgets/actions/Button.js";
 import { DiscoveryCard } from "../../widgets/content/DiscoveryCard.js";
@@ -8,33 +7,17 @@ import { Alert } from "../../widgets/feedback/Alert.js";
 import { Col } from "../../widgets/layout/Col.js";
 import { ScreenContainer } from "../../widgets/layout/ScreenContainer.js";
 
+export { DiscoveryDeckToggle } from "./DiscoveryDeckToggle.js";
+export type { DiscoveryDeckToggleProps } from "./DiscoveryDeckToggle.js";
+
 /**
  * DiscoveryDeckPage (#1312, the R-DS tranche for eciperay#794):
- * the discovery swipe deck's page — one full-screen discovery
- * card at a time — extracted from the eciperay host's
- * DiscoveryDeckView (React Native primitives) into @spudly/ui
- * like the other migrated pages. The page is presentation only:
- * the current card crosses as data, every action crosses as a
- * callback, and all copy crosses as host-supplied labels (the
- * host owns its Lingui catalog; the RecipeBrowseSwitcherView
- * labels precedent).
- *
- * The host keeps every behavior: the ranked feed and its paging,
- * the deck queue, dwell timing, and the signal semantics stay
- * host-side by design — dwell >= 4000ms = interest, <= 1500ms =
- * disinterest, and explicit Save / Not interested post no signal
- * are the HOST screen's rules, applied to the bare intents this
- * page reports (onSkip / onLike / onDislike / onOpenDetail). No
- * threshold, dwell clock, or signal logic lives in this page;
- * the only timing-adjacent behavior here is the presentation
- * gesture itself: a swipe up past the card reports onSkip,
- * exactly as a press of the Skip button does.
- *
- * Behavior (Stephen's #622 amendment, approved on #794):
- * swiping up past the card is a skip; Save saves the recipe;
- * Not interested hard-hides it; View opens the recipe detail.
- * Every control is a real DS Button with an accessible name
- * naming its recipe — there are no gesture-only actions.
+ * the discovery swipe deck's page — one full-screen card at a
+ * time, presentation only. The card crosses as data, every
+ * action as a callback, all copy as host-supplied labels; the
+ * host keeps the feed, queue, dwell timing, and signal rules.
+ * A swipe up past the card reports onSkip, as the Skip button
+ * does; every action is also a real Button naming its recipe.
  */
 
 /** Upward travel (dp) past which a touch reads as a swipe-up skip. */
@@ -93,7 +76,7 @@ export type DiscoveryDeckPageProps = {
   /** The card on top of the deck, or null when the deck is empty. */
   item: DiscoveryDeckItem | null;
   /** The first feed page is still loading. */
-  isLoading: boolean;
+  loading: boolean;
   /** The first feed page failed (with no card to show). */
   errorMessage: string | null;
   /** The deck's copy, supplied by the host. */
@@ -113,29 +96,9 @@ export type DiscoveryDeckPageProps = {
   onClose: () => void;
 };
 
-export type DiscoveryDeckToggleProps = {
-  /** The toggle's label (text and accessible name). */
-  label: string;
-  /** Open the deck (the Recipes list header entry). */
-  onOpen: () => void;
-};
-
-/**
- * The deck's entry affordance in the Recipes list header: a
- * labeled button — it navigates, but native headers carry
- * buttons, matching the header search toggle's treatment (#888).
- */
-export function DiscoveryDeckToggle({ label, onOpen }: DiscoveryDeckToggleProps) {
-  return (
-    <Button variant="secondary" accessibilityLabel={label} onPress={onOpen}>
-      {label}
-    </Button>
-  );
-}
-
-export function DiscoveryDeckPage({
+export const DiscoveryDeckPage: FC<DiscoveryDeckPageProps> = ({
   item,
-  isLoading,
+  loading,
   errorMessage,
   labels,
   onRetry,
@@ -144,7 +107,7 @@ export function DiscoveryDeckPage({
   onSkip,
   onOpenDetail,
   onClose,
-}: DiscoveryDeckPageProps) {
+}) => {
   const touchStartY = useRef<number | null>(null);
 
   const closeButton = (
@@ -153,7 +116,7 @@ export function DiscoveryDeckPage({
     </Button>
   );
 
-  if (isLoading) {
+  if (loading) {
     return (
       <ScreenContainer variant="padded">
         <Col gap="m">
@@ -197,7 +160,8 @@ export function DiscoveryDeckPage({
 
   return (
     <ScreenContainer variant="padded">
-      <View
+      <Col
+        gap="m"
         testID="discovery-deck"
         onTouchStart={(event) => {
           touchStartY.current = event.nativeEvent.pageY;
@@ -216,43 +180,39 @@ export function DiscoveryDeckPage({
           }
         }}
       >
-        <Col gap="m">
-          {/* The card itself is the DS DiscoveryCard (its thumbnail
-              geometry and accessible name are DS-owned); on native
-              the card carries link semantics but cannot navigate,
-              so the detail opens through the explicit View button
-              below — which is also what marks the card as
-              detail-opened for the host's interest signal. The
-              item's subtitle is not passed: DiscoveryCard is
-              photo + title only (#1205). */}
-          <DiscoveryCard title={item.title} imageUrl={item.imageUrl} href={item.href} />
-          <Button
-            variant="secondary"
-            accessibilityLabel={labels.viewLabel(item.title)}
-            onPress={onOpenDetail}
-          >
-            {labels.view}
-          </Button>
-          <Button accessibilityLabel={labels.saveLabel(item.title)} onPress={onLike}>
-            {labels.save}
-          </Button>
-          <Button
-            variant="danger"
-            accessibilityLabel={labels.hideLabel(item.title)}
-            onPress={onDislike}
-          >
-            {labels.notInterested}
-          </Button>
-          <Button
-            variant="secondary"
-            accessibilityLabel={labels.skipLabel(item.title)}
-            onPress={onSkip}
-          >
-            {labels.skip}
-          </Button>
-          {closeButton}
-        </Col>
-      </View>
+        {/* The card itself is the DS DiscoveryCard (its thumbnail
+            geometry and accessible name are DS-owned); on native
+            the card carries link semantics but cannot navigate,
+            so the detail opens through the explicit View button
+            below. The item's subtitle is not passed:
+            DiscoveryCard is photo + title only (#1205). */}
+        <DiscoveryCard title={item.title} imageUrl={item.imageUrl} href={item.href} />
+        <Button
+          variant="secondary"
+          accessibilityLabel={labels.viewLabel(item.title)}
+          onPress={onOpenDetail}
+        >
+          {labels.view}
+        </Button>
+        <Button accessibilityLabel={labels.saveLabel(item.title)} onPress={onLike}>
+          {labels.save}
+        </Button>
+        <Button
+          variant="danger"
+          accessibilityLabel={labels.hideLabel(item.title)}
+          onPress={onDislike}
+        >
+          {labels.notInterested}
+        </Button>
+        <Button
+          variant="secondary"
+          accessibilityLabel={labels.skipLabel(item.title)}
+          onPress={onSkip}
+        >
+          {labels.skip}
+        </Button>
+        {closeButton}
+      </Col>
     </ScreenContainer>
   );
-}
+};

@@ -8,17 +8,13 @@ import {
 } from "./DiscoveryDeckPage.js";
 
 /**
- * Stories for DiscoveryDeckPage (#1312): the discovery swipe
- * deck renders one card at a time from host-supplied data and
- * reports bare intents; the host screen owns the feed, the
- * dwell timing, and the signals. The stories pass a fixture
- * card, the host's English labels, and inert handlers, so the
- * card, loading, error, and exhausted states all render with
- * no network work; the deck's behavior stays covered by the
- * page's tests. These stories are also the on-device Storybook
- * evidence for the deck's native surface (Stephen, 2026-12-25:
- * native surfaces with no headless capture path are covered by
- * their on-device stories).
+ * Stories for DiscoveryDeckPage (#1312): the deck renders one
+ * card at a time from host data and reports bare intents; the
+ * host owns the feed, dwell timing, and signals. A fixture
+ * card, English labels, and inert handlers render the card,
+ * loading, error, and exhausted states with no network work.
+ * These are also the on-device Storybook evidence for the
+ * deck's native surface (Stephen, 2026-12-25 native ruling).
  */
 const meta: Meta<typeof DiscoveryDeckPage> = {
   title: "Pages/Eciperay/DiscoveryDeckPage",
@@ -78,7 +74,7 @@ const inertHandlers = {
 export const Card: Story = {
   args: {
     item: storyItem,
-    isLoading: false,
+    loading: false,
     errorMessage: null,
     labels: storyLabels,
     ...inertHandlers,
@@ -88,7 +84,7 @@ export const Card: Story = {
 export const Loading: Story = {
   args: {
     item: null,
-    isLoading: true,
+    loading: true,
     errorMessage: null,
     labels: storyLabels,
     ...inertHandlers,
@@ -98,7 +94,7 @@ export const Loading: Story = {
 export const ErrorState: Story = {
   args: {
     item: null,
-    isLoading: false,
+    loading: false,
     errorMessage: "Couldn't load recipes. Check your connection and try again.",
     labels: storyLabels,
     ...inertHandlers,
@@ -108,7 +104,7 @@ export const ErrorState: Story = {
 export const Empty: Story = {
   args: {
     item: null,
-    isLoading: false,
+    loading: false,
     errorMessage: null,
     labels: storyLabels,
     ...inertHandlers,
@@ -116,5 +112,12 @@ export const Empty: Story = {
 };
 
 export const Toggle: Story = {
-  render: () => <DiscoveryDeckToggle label={storyLabels.toggle} onOpen={() => { /* noop */ }} />,
+  render: () => (
+    <DiscoveryDeckToggle
+      label={storyLabels.toggle}
+      onOpen={() => {
+        /* noop */
+      }}
+    />
+  ),
 };

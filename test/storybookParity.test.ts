@@ -532,6 +532,11 @@ void test("every page component has a story file titled Pages/<App>/<Name>", asy
     "AdminUsersToggle.js",
     "AdminUsersTypes.js",
     "useCatalogPagination.js",
+    // DiscoveryDeckPage's split toggle module (#1312): not a
+    // page subpath of its own — its surface reaches hosts
+    // through DiscoveryDeckPage.js, which re-exports it; it
+    // carries its own colocated stories and tests.
+    "DiscoveryDeckToggle.js",
   ]);
   assert.ok(
     !index.includes("PageFrame.js"),
