@@ -1072,15 +1072,14 @@ export type AppTopBarRootHeaderToggle = {
 };
 
 /**
- * The root-surface header (#1311): the native shell's slot
- * for a TAB ROOT's header actions — a tab root (Eciperay's
- * RecipesList first) has no standard top bar on native, so
- * its expanding search + deck toggle kept the react-navigation
- * library header alive there, failing the #1057 boundary rule.
- * This contract is that slot, as data like the standard and
- * contextual bars: title, header search, and toggles in; the
- * DS renders it; the host's AppShellPage composes it on tab
- * roots so the library header can retire.
+ * The root-surface header (#1311): the native shell's slot for a TAB
+ * ROOT's header actions — a tab root (Eciperay's RecipesList first)
+ * has no standard top bar on native, so its expanding search + deck
+ * toggle kept the react-navigation library header alive there,
+ * failing the #1057 boundary rule. This contract is that slot, as
+ * data like the standard and contextual bars: title, header search,
+ * and toggles in; the DS renders it; the host's AppShellPage
+ * composes it on tab roots so the library header can retire.
  */
 export type AppTopBarRootHeader = {
   /** The tab root's title (e.g. "Recipes"), at the bar's left. */
