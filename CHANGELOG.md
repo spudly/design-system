@@ -1,5 +1,21 @@
 # @spudly/ui
 
+## 23.0.0
+
+### Major Changes
+
+- da78371: Remove `EditRecipePage`, `EditVersionPage`, `FeedbackPage`, `HomePage`, and `ImportImagePage` (and their props/types, including `EditVersionPageProps`, `FeedbackPageProps`, `HomePageRecipe`, `HomePageCookLogFormValues`, `HomePageCookLogForm`, `HomePageProps`, and `ImportImagePageProps`) from `@spudly/ui` (#1287, #1288, #1289, #1290, #1291): the pages have migrated to their host — the single live copies are in `@eciperay/client` — so hosts must import them from there instead. Breaking removal; no other page or component changes.
+- 7f78050: Remove `ImportReviewPage`, `ImportTextPage`, `ImportUrlPage`, `LandingPage`, and `LegalDocumentPage` (and their props/types, including `ImportReviewProvenanceOption`, `ImportReviewPageProps`, `ImportTextPageProps`, `ImportUrlPageProps`, `LandingPageCta`, `LandingPageFeature`, `LandingPageConsentBanner`, `LandingPageInstallBanner`, `LandingPageProps`, `LegalDocumentSpan`, `LegalDocumentBlock`, `LegalDocumentSection`, `LegalDocumentLink`, and `LegalDocumentPageProps`) from `@spudly/ui` (#1292, #1293, #1294, #1295, #1296): the pages have migrated to their host — the single live copies are in `@eciperay/client` — so hosts must import them from there instead. Breaking removal; no other page or component changes.
+- 0fedfd6: Remove `ManualEntryPage` and `MealCookingModePage` (and their props/types, including `MealCookingModePageIngredients`, `MealCookingModePageStep`, `MealCookingModePageReadyProps`, `MealCookingModePageErrorProps`, and `MealCookingModePageProps`) from `@spudly/ui` (#1297, #1298): the pages have migrated to their host — the single live copies are in `@eciperay/client` — so hosts must import them from there instead. Breaking removal; no other page or component changes.
+- 7d9ca68: Remove `RecipeDetailPage` (and its props/types, including the `RecipeDetailPage*` types) from `@spudly/ui` (#1231): the page has migrated to its host — the single live copy is in `@eciperay/client` — so hosts must import it from there instead. Breaking removal; no other page or component changes.
+- 18b991f: Remove `RecipeFormPage` (and its props/types, including the `RecipeFormPage*` types) from `@spudly/ui` (#1232): the page has migrated to its host — the single live copy is in `@eciperay/client` — so hosts must import it from there instead. Breaking removal; no other page or component changes.
+- d5eb64c: Remove `RecipesPage` (and its props/types, including the `RecipesPage*` types) from `@spudly/ui` (#1233): the page has migrated to its host — the single live copy is in `@eciperay/client` — so hosts must import it from there instead. Breaking removal; no other page or component changes.
+
+### Minor Changes
+
+- a71ca1e: Add the native root-surface header slot for tab roots (#1311): `RootHeaderBar` and the `AppTopBarRootHeader` / `AppTopBarRootHeaderToggle` types, from `src/widgets/layout/AppTopBar.tsx` (the existing `./widgets/layout/AppTopBar` subpath — no new exports). A host's `AppShellPage` renders it on a tab root from data — the root's title, its header toggles (callbacks with an optional DS icon and the host's `selected` state), and the standard header-search contract (`AppTopBarSearch`) rendered as an expanding search (search-icon trigger; the focused field replaces the bar's row and collapses back on blur) — so hosts can retire the react-navigation library header on tab roots (Eciperay's RecipesList header, whose expanding search and discovery-deck toggle had no native shell slot).
+- daa0f6b: Add an optional `badge` field to `TabBarViewTab` (#1310): a host passes a short formatted count (e.g. "3", "99+") as tabBar data and TabBarView renders it on the tab item as the shared Badge pill (accent tone), through the Tabs widget's new button-variant `badge` item field. Tabs without a badge render exactly as before. This is the DS half of the eciperay #1057 host adoption, whose sections-as-data contract is `[{id, type, label, badge?}]`.
+
 ## 22.0.0
 
 ### Major Changes
