@@ -41,6 +41,21 @@ export const RecipeDetail: Story = { render: () => <TabsDemo tabs={recipeTabs} /
 
 export const AppNavigation: Story = { render: () => <TabsDemo tabs={studyTabs} /> };
 
+/**
+ * Badged tabs (#1310): a button-variant tab carrying
+ * `badge` renders the DS Badge pill with the formatted
+ * count overlaid on its glyph's top-right corner;
+ * badgeless tabs render unchanged.
+ */
+const badgedTabs: { value: string; label: string; badge?: string }[] = [
+  { value: "verses", label: "My verses" },
+  { value: "search", label: "Search" },
+  { value: "review", label: "Review", badge: "5" },
+  { value: "settings", label: "Settings" },
+];
+
+export const WithBadges: Story = { render: () => <TabsDemo tabs={badgedTabs} /> };
+
 const studyLinkTabs = [
   { value: "verses", label: "My verses", href: "/verses" },
   { value: "search", label: "Search", href: "/search" },

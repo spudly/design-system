@@ -44,6 +44,17 @@ export type TabBarViewTab = {
    * DS tab contract).
    */
   accessibilityLabel?: string;
+  /**
+   * The tab's badge (#1310): a short host-formatted count
+   * (e.g. "3", "99+") the DS renders as a Badge pill on the
+   * tab item, so a host section can carry a badge count
+   * through the tabBar data contract (the eciperay #1057
+   * adoption passes sections as `[{id, type, label, badge?}]`).
+   * The host formats the value — the DS renders the string
+   * verbatim and owns no count logic. Omit it and the tab
+   * renders badge-free, exactly as before.
+   */
+  badge?: string;
 };
 
 export type TabBarViewProps = {
@@ -102,6 +113,9 @@ export type TabBarViewProps = {
  * themselves, so tab semantics (tablist, tab role,
  * selected state, arrow-key navigation) and glyph ink are
  * the one DS tab treatment, shared with TabbedShellPage.
+ * A tab's optional `badge` (#1310) forwards to the Tabs
+ * widget the same way, which renders it as the shared
+ * Badge pill on the tab item.
  * The tabs switch in-page content from the host's point of
  * view (the host swaps its navigator's active route on
  * `onTabSelect`), so they are buttons with a callback, per
@@ -134,6 +148,7 @@ export function TabBarView({ tabs, activeTabId, onTabSelect, label, presentation
             ...(tabAccessibilityLabel === undefined
               ? null
               : { accessibilityLabel: tabAccessibilityLabel }),
+            ...(tab.badge === undefined ? null : { badge: tab.badge }),
           };
         })}
         value={activeTabId ?? ""}

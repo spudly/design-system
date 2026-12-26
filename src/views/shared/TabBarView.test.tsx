@@ -25,6 +25,11 @@
  * 4. The bar's surface is the ActionBar at the bottom in
  *    flow pinning — the shell renders it after the content
  *    slot, at its bottom edge.
+ * 5. Badge (#1310): a tab's optional `badge` forwards to
+ *    the Tabs widget verbatim, so the widget renders it as
+ *    the Badge pill on that tab item; a tab with no badge
+ *    carries no badge key — the host passes the formatted
+ *    count as data, never markup.
  */
 import "../../../test/registerSvgStub.js";
 import assert from "node:assert/strict";
@@ -56,7 +61,7 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
   const tree = TabBarView({
     tabs: [
       { id: "home", label: "Home" },
-      { id: "recipes", label: "Recipes", accessibilityLabel: "My recipes" },
+      { id: "recipes", label: "Recipes", accessibilityLabel: "My recipes", badge: "3" },
       { id: "mystery", label: "Mystery" },
     ],
     activeTabId: "recipes",
@@ -70,7 +75,13 @@ void test("identity maps to glyphs through the shared map; unknown ids render la
   assert.equal(tabsEl.type, dist.Tabs, "the tabs render through the one Tabs widget");
   assert.deepEqual(tabsEl.props.tabs, [
     { value: "home", label: "Home", icon: "home" },
-    { value: "recipes", label: "Recipes", icon: "recipes", accessibilityLabel: "My recipes" },
+    {
+      value: "recipes",
+      label: "Recipes",
+      icon: "recipes",
+      accessibilityLabel: "My recipes",
+      badge: "3",
+    },
     { value: "mystery", label: "Mystery" },
   ]);
   assert.equal(tabsEl.props.value, "recipes");
