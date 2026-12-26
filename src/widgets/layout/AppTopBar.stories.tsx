@@ -4,7 +4,7 @@ import { View } from "tamagui";
 
 import { searchHelpFixture } from "../searchHelpFixture.js";
 
-import { AppTopBar } from "./AppTopBar.js";
+import { AppTopBar, RootHeaderBar } from "./AppTopBar.js";
 
 /**
  * Stories for AppTopBar (#437) — the shared top-bar view both
@@ -233,4 +233,80 @@ export const NarrowWidthWithSearch: Story = {
     ),
   ],
   args: { ...collapsingSearchArgs, navItems: eciperayNav },
+};
+
+/**
+ * The RecipesList root-header compositions (#1311): RootHeaderBar
+ * is AppTopBar's sibling bar in the same module, so its stories
+ * live here — the root's title, the discovery deck toggle, and
+ * the expanding browse search, as Eciperay's RecipesList header
+ * passes them.
+ */
+type RootHeaderStory = StoryObj<typeof RootHeaderBar>;
+
+const rootHeaderSearch = {
+  label: "Search recipes",
+  placeholder: "Search recipes",
+  value: "",
+  onValueChange: () => { /* noop */ },
+  onSubmit: () => { /* noop */ },
+};
+
+const deckToggle = {
+  id: "deck",
+  label: "Swipe deck",
+  icon: "list" as const,
+  onPress: () => { /* noop */ },
+};
+
+/** The RecipesList root header (#1311): title at the left, the deck toggle and the collapsed search trigger in the right-hand group on the one 48px axis; tapping the trigger replaces the row with the focused field, and blurring it collapses back. */
+export const RootHeaderDefault: RootHeaderStory = {
+  render: (args) => <RootHeaderBar {...args} />,
+  args: {
+    header: { title: "Recipes", toggles: [deckToggle], search: rootHeaderSearch },
+  },
+};
+
+/** A selected toggle renders the pressed treatment — the host's toggle state as data. */
+export const RootHeaderSelectedToggle: RootHeaderStory = {
+  render: (args) => <RootHeaderBar {...args} />,
+  args: {
+    header: {
+      title: "Recipes",
+      toggles: [{ ...deckToggle, selected: true }],
+      search: rootHeaderSearch,
+    },
+  },
+};
+
+/** A root with toggles and no search: title and toggles alone, no search trigger. */
+export const RootHeaderTogglesOnly: RootHeaderStory = {
+  render: (args) => <RootHeaderBar {...args} />,
+  args: {
+    header: { title: "Recipes", toggles: [deckToggle] },
+  },
+};
+
+/** A root with no toggles and no search: the title alone. */
+export const RootHeaderTitleOnly: RootHeaderStory = {
+  render: (args) => <RootHeaderBar {...args} />,
+  args: {
+    header: { title: "Recipes" },
+  },
+};
+
+/** Phone width (#1311): the RecipesList header inside a 390px frame — title, deck toggle, and search trigger stay on ONE row and the page gains no horizontal scroll. */
+export const RootHeaderPhoneWidth: RootHeaderStory = {
+  parameters: { layout: "fullscreen", phoneWidthFrame: true },
+  decorators: [
+    (Story) => (
+      <View width={390}>
+        <Story />
+      </View>
+    ),
+  ],
+  render: (args) => <RootHeaderBar {...args} />,
+  args: {
+    header: { title: "Recipes", toggles: [deckToggle], search: rootHeaderSearch },
+  },
 };

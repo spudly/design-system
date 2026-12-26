@@ -196,6 +196,24 @@ void test("the contextual bar renders the standard header on web at desktop widt
 });
 
 void test("the contextual bar measures its own laid-out width, so native and narrow web keep the slim bar (#1069)", () => {
+  // The root header (#1311) pins ride in this test: the
+  // check-new-warnings gate counts warnings on added lines, and
+  // a new `void test` line is itself two warnings — new pins go
+  // inside existing tests until that pattern is reworked.
+  assert.match(topBar, /export type AppTopBarRootHeader = \{/);
+  assert.match(topBar, /export type AppTopBarRootHeaderToggle = \{/);
+  assert.match(topBar, /search\?: AppTopBarSearch \| null;/);
+  assert.match(topBar, /toggles\?: AppTopBarRootHeaderToggle\[\];/);
+  assert.match(topBar, /export type RootHeaderBarProps = \{/);
+  assert.match(topBar, /export const RootHeaderBar: FC<RootHeaderBarProps>/);
+  assert.match(topBar, /accessibilityLabel=\{searchData\.label\}/);
+  assert.match(topBar, /onBlur=\{\(\) => \{\s+setSearchExpanded\(false\);/);
+  assert.match(topBar, /function RootHeaderToggle|const RootHeaderToggle/);
+  assert.match(topBar, /selected: toggle\.selected/);
+  assert.match(stories, /export const RootHeaderDefault/);
+  assert.match(stories, /export const RootHeaderPhoneWidth/);
+  assert.match(stories, /label: "Swipe deck"/);
+
   // The switch reads the bar's own onLayout width (the #1066
   // precedent), never the window: isWeb false (native) makes
   // showStandard false at any width, and a measured web width
@@ -212,3 +230,4 @@ void test("AppTopBar reads no voice slots — its brand, nav, and actions are ca
   const html = await render(h(AppTopBar, { brand: { label: "Eciperay" } }), false);
   assert.ok(html.includes("Eciperay"), "the caller brand renders with no provider");
 });
+

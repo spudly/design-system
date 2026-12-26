@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- single cohesive layout component (brand, search, and actions in one definition); splitting it would scatter one component across files (#902 T4) */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FC } from "react";
 import { Anchor, isWeb, styled, useTheme } from "tamagui";
 import type { TamaguiElement } from "tamagui";
 
@@ -1051,3 +1051,168 @@ export function AppTopBar({
     </PageContentColumn>
   );
 }
+
+/**
+ * One tab-root header toggle (#1311): a header action that
+ * acts in place (the deck toggle first), so a callback (#248),
+ * never an href; its glyph is named as data from the DS icon
+ * registry, and `selected` is the host's toggle state as data.
+ */
+export type AppTopBarRootHeaderToggle = {
+  /** The toggle's identity (its list key). */
+  id: string;
+  /** The toggle's visible label — also its accessible name. */
+  label: string;
+  /** The toggle acts in place (#248): it renders the button form. */
+  onPress: () => void;
+  /** The toggle's glyph, named as data from the DS icon registry; omit for a label-only toggle. */
+  icon?: IconName;
+  /** The host's toggle state as data: true renders the selected (pressed) treatment. Omit for a plain action. */
+  selected?: boolean;
+};
+
+/**
+ * The root-surface header (#1311): the native shell's slot for a TAB
+ * ROOT's header actions — a tab root (Eciperay's RecipesList first)
+ * has no standard top bar on native, so its expanding search + deck
+ * toggle kept the react-navigation library header alive there,
+ * failing the #1057 boundary rule. This contract is that slot, as
+ * data like the standard and contextual bars: title, header search,
+ * and toggles in; the DS renders it; the host's AppShellPage
+ * composes it on tab roots so the library header can retire.
+ */
+export type AppTopBarRootHeader = {
+  /** The tab root's title (e.g. "Recipes"), at the bar's left. */
+  title: string;
+  /**
+   * The root's header search, as data (the standard bar's
+   * `AppTopBarSearch` contract): when supplied, the bar renders
+   * the expanding search (see RootHeaderBar). Omit or pass null
+   * for no search.
+   */
+  search?: AppTopBarSearch | null;
+  /** The root's header toggles, in display order (e.g. the discovery deck toggle). Omit for none. */
+  toggles?: AppTopBarRootHeaderToggle[];
+};
+
+/** One root-header toggle: a ghost Button — icon + label when it carries a glyph, label alone when it does not, with the toggle treatment when the host passes `selected`. */
+const RootHeaderToggle: FC<{ toggle: AppTopBarRootHeaderToggle }> = ({ toggle }) => {
+  if (toggle.icon !== undefined) {
+    return (
+      <Button
+        ghost
+        icon={toggle.icon}
+        onPress={toggle.onPress}
+        {...(toggle.selected === undefined ? null : { selected: toggle.selected })}
+      >
+        {toggle.label}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      ghost
+      onPress={toggle.onPress}
+      {...(toggle.selected === undefined ? null : { selected: toggle.selected })}
+    >
+      {toggle.label}
+    </Button>
+  );
+};
+
+/**
+ * The tab root's native header bar (#1311): title at the left,
+ * the root's toggles and the collapsed search trigger in the
+ * right-hand group on the bar's one 48px axis, and the
+ * expanded search field in the row's place while it is open.
+ * Rendered by the host's AppShellPage when it supplies
+ * root-header data for a tab root.
+ */
+export type RootHeaderBarProps = {
+  /** The root header data — title, optional expanding search, and optional toggles — that this bar renders. */
+  header: AppTopBarRootHeader;
+};
+
+// eslint-disable-next-line spudly/one-component-per-module -- the header family lives in this module: RootHeaderBar is AppTopBar's sibling bar, like ContextualTopBar above (#1311).
+export const RootHeaderBar: FC<RootHeaderBarProps> = ({ header }) => {
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const searchInputRef = useRef<TamaguiElement>(null);
+  const { title, search, toggles } = header;
+  const searchData = search ?? null;
+
+  useEffect(() => {
+    if (searchExpanded) {
+      const input = searchInputRef.current as { focus?: () => void } | null;
+      input?.focus?.();
+    }
+  }, [searchExpanded]);
+
+  if (searchExpanded && searchData !== null) {
+    return (
+      <PageContentColumn>
+        <Row middle minHeight={APP_TOP_BAR_HEIGHT} {...platformAccessibilityProps({ accessibilityRole: "search" })}>
+          <SearchField
+            ref={searchInputRef}
+            grow
+            value={searchData.value}
+            onChangeText={searchData.onValueChange}
+            onSubmitEditing={searchData.onSubmit}
+            onBlur={() => {
+              setSearchExpanded(false);
+            }}
+            {...(searchData.searchHelp === undefined ? null : { searchHelp: searchData.searchHelp })}
+            {...(searchData.placeholder === undefined ? null : { placeholder: searchData.placeholder })}
+            {...platformAccessibilityProps({ accessibilityLabel: searchData.label })}
+          />
+        </Row>
+      </PageContentColumn>
+    );
+  }
+
+  const searchTrigger =
+    searchData === null ? null : (
+      <Button
+        ghost
+        icon="search"
+        accessibilityLabel={searchData.label}
+        onPress={() => {
+          setSearchExpanded(true);
+        }}
+      />
+    );
+  let rightGroup = null;
+  if (toggles === undefined || toggles.length === 0) {
+    if (searchTrigger !== null) {
+      rightGroup = (
+        // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the search trigger to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
+        <Row middle marginLeft="auto">
+          {searchTrigger}
+        </Row>
+      );
+    }
+  } else {
+    rightGroup = (
+      // eslint-disable-next-line design-system/no-margin-spacing -- the auto left margin pushes the right-hand group to the bar's end — alignment within a row, not space between items (the standard bar's actions-row pattern).
+      <Row middle gap="s" marginLeft="auto">
+        {toggles.map((toggle) => (
+          <RootHeaderToggle key={toggle.id} toggle={toggle} />
+        ))}
+        {searchTrigger}
+      </Row>
+    );
+  }
+
+  return (
+    <PageContentColumn>
+      <Row middle gap="m" minHeight={APP_TOP_BAR_HEIGHT}>
+        <Text
+          fontSize={tokens.typography.fontSize.lg}
+          fontWeight={tokens.typography.fontWeight.semibold}
+        >
+          {title}
+        </Text>
+        {rightGroup}
+      </Row>
+    </PageContentColumn>
+  );
+};
