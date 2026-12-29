@@ -43,7 +43,7 @@ type RowUser = {
   canDelete?: boolean;
 };
 
-const jamie: RowUser = {
+const melody: RowUser = {
   id: "user-2",
   email: "jamie@example.com",
   displayName: "Jamie Lee",
@@ -88,7 +88,7 @@ void test("AdminUsersRow is exported from the built module", async () => {
 void test("the identity line shows the display name over the email, and both role badges for roles held", async () => {
   const runtime = await loadRuntime();
   const Row = runtime.AdminUsersRow as RowComponent;
-  const elements = findBehaviorElements(Row(rowProps(runtime, jamie)));
+  const elements = findBehaviorElements(Row(rowProps(runtime, melody)));
   const texts = new Set(
     elements
       .filter((element) => element.type === runtime.Text)
@@ -96,7 +96,7 @@ void test("the identity line shows the display name over the email, and both rol
   );
   assert.ok(texts.has("Jamie Lee"), "the display name heads the row");
   assert.ok(texts.has("jamie@example.com"), "the email renders under the name");
-  const badges = findAllByType(Row(rowProps(runtime, jamie)), runtime.Badge);
+  const badges = findAllByType(Row(rowProps(runtime, melody)), runtime.Badge);
   assert.deepEqual(
     badges.map((badge) => [badge.props.tone, badge.props.children]),
     [
@@ -128,7 +128,7 @@ void test("the toggles are controlled by the user's flags and report changes thr
   const calls: [RowUser, string, boolean][] = [];
   const tree = expand(
     Row(
-      rowProps(runtime, jamie, {
+      rowProps(runtime, melody, {
         onToggle: (user: RowUser, role: string, next: boolean) => {
           calls.push([user, role, next]);
         },
@@ -150,7 +150,7 @@ void test("the toggles are controlled by the user's flags and report changes thr
   onCheckedChange(false);
   assert.deepEqual(
     calls,
-    [[jamie, "admin", false]],
+    [[melody, "admin", false]],
     "a toggle change reports user, role, and next",
   );
 });
@@ -160,7 +160,7 @@ void test("only the pending toggle disables and spins; the own-account Admin tog
   const Row = runtime.AdminUsersRow as RowComponent;
   const pendingTree = expand(
     Row(
-      rowProps(runtime, jamie, {
+      rowProps(runtime, melody, {
         isTogglePending: (user: RowUser, role: string) => role === "qa",
       }),
     ),
@@ -178,7 +178,7 @@ void test("only the pending toggle disables and spins; the own-account Admin tog
     "exactly one Saving spinner renders, beside the pending toggle",
   );
 
-  const ownTree = expand(Row(rowProps(runtime, { ...jamie, isCurrentUser: true })), runtime);
+  const ownTree = expand(Row(rowProps(runtime, { ...melody, isCurrentUser: true })), runtime);
   const ownSwitches = findAllByType(ownTree, runtime.Switch);
   assert.deepEqual(
     ownSwitches.map((toggle) => toggle.props.disabled),
@@ -199,7 +199,7 @@ void test("the delete action renders only with a handler and canDelete not false
   const Row = runtime.AdminUsersRow as RowComponent;
   const requested: RowUser[] = [];
   const withDelete = Row(
-    rowProps(runtime, jamie, {
+    rowProps(runtime, melody, {
       onDeleteRequest: (user: RowUser) => {
         requested.push(user);
       },
@@ -213,12 +213,12 @@ void test("the delete action renders only with a handler and canDelete not false
   assert.equal(deleteButton.props.children, "Delete account");
   assert.equal(deleteButton.props.variant, "danger");
   (deleteButton.props.onPress as () => void)();
-  assert.deepEqual(requested, [jamie], "pressing it reports the row's user");
+  assert.deepEqual(requested, [melody], "pressing it reports the row's user");
 
-  const noHandler = Row(rowProps(runtime, jamie));
+  const noHandler = Row(rowProps(runtime, melody));
   assert.equal(findAllByType(noHandler, runtime.Button).length, 0, "no handler, no delete action");
   const refused = Row(
-    rowProps(runtime, { ...jamie, canDelete: false }, { onDeleteRequest: () => {} }),
+    rowProps(runtime, { ...melody, canDelete: false }, { onDeleteRequest: () => {} }),
   );
   assert.equal(
     findAllByType(refused, runtime.Button).length,
@@ -232,7 +232,7 @@ void test("a pending deletion disables the delete action and spins beside it", a
   const Row = runtime.AdminUsersRow as RowComponent;
   const tree = expand(
     Row(
-      rowProps(runtime, jamie, {
+      rowProps(runtime, melody, {
         isDeletePending: () => true,
         onDeleteRequest: () => {},
       }),
@@ -253,7 +253,7 @@ void test("SSR: the row renders the name, email, badges, and toggle labels as vi
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const html = await renderToHtml(
-    React.createElement(Row, rowProps(runtime, jamie, { onDeleteRequest: () => {} })),
+    React.createElement(Row, rowProps(runtime, melody, { onDeleteRequest: () => {} })),
   );
   for (const text of ["Jamie Lee", "jamie@example.com", "Admin", "QA", "Delete account"]) {
     assert.ok(html.includes(text), `the row renders "${text}"`);
