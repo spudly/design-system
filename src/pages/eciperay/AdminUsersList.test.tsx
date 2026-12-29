@@ -44,15 +44,15 @@ type ListUser = {
 const sampleUsers: ListUser[] = [
   {
     id: "user-1",
-    email: "stephen@example.com",
-    displayName: "Stephen Sorensen",
+    email: "alex@example.com",
+    displayName: "Alex Morgan",
     isAdmin: true,
     isQa: true,
   },
   {
     id: "user-2",
-    email: "melody@example.com",
-    displayName: "Melody Sorensen",
+    email: "jamie@example.com",
+    displayName: "Jamie Lee",
     isAdmin: false,
     isQa: true,
   },
@@ -219,9 +219,9 @@ void test("SSR: the rows render their users' names in order", async () => {
   const renderToHtml = runtime.renderToHtml as (element: unknown) => Promise<string>;
   const React = runtime.React as { createElement: (...args: unknown[]) => unknown };
   const html = await renderToHtml(React.createElement(List, listProps(runtime)));
-  const stephen = html.indexOf("Stephen Sorensen");
-  const melody = html.indexOf("Melody Sorensen");
+  const alex = html.indexOf("Alex Morgan");
+  const jamie = html.indexOf("Jamie Lee");
   const baker = html.indexOf("baker@example.com");
-  assert.ok(stephen !== -1 && melody !== -1 && baker !== -1, "every page user renders");
-  assert.ok(stephen < melody && melody < baker, "the rows render in list order");
+  assert.ok(alex !== -1 && jamie !== -1 && baker !== -1, "every page user renders");
+  assert.ok(alex < jamie && jamie < baker, "the rows render in list order");
 });

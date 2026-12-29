@@ -45,8 +45,8 @@ type RowUser = {
 
 const melody: RowUser = {
   id: "user-2",
-  email: "melody@example.com",
-  displayName: "Melody Sorensen",
+  email: "jamie@example.com",
+  displayName: "Jamie Lee",
   isAdmin: true,
   isQa: true,
 };
@@ -94,8 +94,8 @@ void test("the identity line shows the display name over the email, and both rol
       .filter((element) => element.type === runtime.Text)
       .map((element) => element.props.children),
   );
-  assert.ok(texts.has("Melody Sorensen"), "the display name heads the row");
-  assert.ok(texts.has("melody@example.com"), "the email renders under the name");
+  assert.ok(texts.has("Jamie Lee"), "the display name heads the row");
+  assert.ok(texts.has("jamie@example.com"), "the email renders under the name");
   const badges = findAllByType(Row(rowProps(runtime, melody)), runtime.Badge);
   assert.deepEqual(
     badges.map((badge) => [badge.props.tone, badge.props.children]),
@@ -209,7 +209,7 @@ void test("the delete action renders only with a handler and canDelete not false
   assert.equal(buttons.length, 1, "exactly the delete action renders");
   const deleteButton = buttons[0];
   assert.ok(deleteButton);
-  assert.equal(deleteButton.props.accessibilityLabel, "Delete account for Melody Sorensen");
+  assert.equal(deleteButton.props.accessibilityLabel, "Delete account for Jamie Lee");
   assert.equal(deleteButton.props.children, "Delete account");
   assert.equal(deleteButton.props.variant, "danger");
   (deleteButton.props.onPress as () => void)();
@@ -255,7 +255,7 @@ void test("SSR: the row renders the name, email, badges, and toggle labels as vi
   const html = await renderToHtml(
     React.createElement(Row, rowProps(runtime, melody, { onDeleteRequest: () => {} })),
   );
-  for (const text of ["Melody Sorensen", "melody@example.com", "Admin", "QA", "Delete account"]) {
+  for (const text of ["Jamie Lee", "jamie@example.com", "Admin", "QA", "Delete account"]) {
     assert.ok(html.includes(text), `the row renders "${text}"`);
   }
 });

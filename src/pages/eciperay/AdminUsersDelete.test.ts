@@ -57,22 +57,22 @@ const copy = copyModule.adminUsersPageCopyDefaults;
 const users: DeleteUser[] = [
   {
     id: "user-1",
-    email: "stephen@example.com",
-    displayName: "Stephen Sorensen",
+    email: "alex@example.com",
+    displayName: "Alex Morgan",
     isAdmin: true,
     isQa: true,
   },
   {
     id: "user-2",
-    email: "melody@example.com",
-    displayName: "Melody Sorensen",
+    email: "jamie@example.com",
+    displayName: "Jamie Lee",
     isAdmin: false,
     isQa: true,
   },
   { id: "user-3", email: "baker@example.com", displayName: null, isAdmin: false, isQa: false },
 ];
-const melody = users.find((user) => user.id === "user-2");
-assert.ok(melody, "the fixture carries the melody user");
+const jamie = users.find((user) => user.id === "user-2");
+assert.ok(jamie, "the fixture carries the jamie user");
 const baker = users.find((user) => user.id === "user-3");
 assert.ok(baker, "the fixture carries the baker user");
 
@@ -99,7 +99,7 @@ void test("useAdminUsersDelete is exported from the built module", () => {
 
 void test("the seeded candidate id resolves to that user; an unknown id opens nothing", async () => {
   const open = await capture({ initialDeleteCandidateId: "user-2" });
-  assert.equal(open.deleteCandidate, melody, "the candidate is the seeded user object");
+  assert.equal(open.deleteCandidate, jamie, "the candidate is the seeded user object");
   const unknown = await capture({ initialDeleteCandidateId: "user-99" });
   assert.equal(unknown.deleteCandidate, undefined);
   const closed = await capture({});
@@ -108,13 +108,13 @@ void test("the seeded candidate id resolves to that user; an unknown id opens no
 
 void test("a seeded pending deletion matches only its own user", async () => {
   const controller = await capture({ initialPendingDelete: { userId: "user-2" } });
-  assert.equal(controller.isDeletePending(melody), true);
+  assert.equal(controller.isDeletePending(jamie), true);
   assert.equal(controller.isDeletePending(baker), false);
 });
 
 void test("seeded outcomes title the toast from the user snapshot; failure wins; a vanished user seeds none", async () => {
   const succeeded = await capture({ initialSucceededDelete: { userId: "user-2" } });
-  assert.equal(succeeded.deleteToastTitle, "Account deleted for Melody Sorensen.");
+  assert.equal(succeeded.deleteToastTitle, "Account deleted for Jamie Lee.");
   const failed = await capture({
     initialSucceededDelete: { userId: "user-2" },
     initialFailedDelete: { userId: "user-3" },

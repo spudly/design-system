@@ -49,7 +49,7 @@ export const EmailMatched: Story = {
   args: {
     copy: adminUsersPageCopyDefaults,
     deletion: stubDeletion(),
-    initialEmail: "melody@example.com",
+    initialEmail: "jamie@example.com",
   },
 };
 
@@ -58,7 +58,7 @@ export const Pending: Story = {
   args: {
     copy: adminUsersPageCopyDefaults,
     deletion: stubDeletion({ isDeletePending: () => true }),
-    initialEmail: "melody@example.com",
+    initialEmail: "jamie@example.com",
   },
 };
 

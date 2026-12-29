@@ -18,7 +18,7 @@ export default meta;
 type Story = StoryObj<typeof Avatar>;
 
 export const Initials: Story = {
-  args: { name: "Stephen Sorensen" },
+  args: { name: "Alex Morgan" },
 };
 
 export const SingleName: Story = {
@@ -26,12 +26,12 @@ export const SingleName: Story = {
 };
 
 export const Large: Story = {
-  args: { name: "Stephen Sorensen", size: 72 },
+  args: { name: "Alex Morgan", size: 72 },
 };
 
 export const WithImage: Story = {
   args: {
-    name: "Stephen Sorensen",
+    name: "Alex Morgan",
     // Inline fixture, never a remote URL — story images must
     // render identically on every run (issue #352).
     src: storyImageSquare,

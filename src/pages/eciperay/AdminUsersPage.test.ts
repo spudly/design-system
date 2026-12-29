@@ -175,7 +175,7 @@ void describe("adminUsersPageContract", () => {
     assert.match(page, /confirmDisabled=\{!emailMatches\}/);
     assert.match(page, /initialDeleteConfirmEmail\?: string \| null;/);
     assert.match(stories, /export const DeleteConfirmationEmailMatched/);
-    assert.match(stories, /initialDeleteConfirmEmail: "melody@example\.com"/);
+    assert.match(stories, /initialDeleteConfirmEmail: "jamie@example\.com"/);
   });
 
   void test("the delete confirm is a press-and-hold button, never an ordinary press (#1177 speedbump)", () => {

@@ -79,6 +79,6 @@ export const ConfirmationOpen: Story = {
 /** The confirmation with the account's email already typed, so the press-and-hold confirm is enabled. */
 export const ConfirmationEmailMatched: Story = {
   render: () => (
-    <DeleteHarness initialDeleteCandidateId="user-2" initialEmail="melody@example.com" />
+    <DeleteHarness initialDeleteCandidateId="user-2" initialEmail="jamie@example.com" />
   ),
 };

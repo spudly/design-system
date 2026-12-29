@@ -43,10 +43,10 @@ const hookModule = (await import("../../../dist/pages/eciperay/AdminUsersToggle.
 };
 const { useAdminUsersToggle } = hookModule;
 
-const melody: ToggleUser = {
+const jamie: ToggleUser = {
   id: "user-2",
-  email: "melody@example.com",
-  displayName: "Melody Sorensen",
+  email: "jamie@example.com",
+  displayName: "Jamie Lee",
   isAdmin: false,
   isQa: true,
 };
@@ -79,8 +79,8 @@ void test("useAdminUsersToggle is exported from the built module", () => {
 void test("no seeds: no toast, and nothing is pending", async () => {
   const controller = await capture({ onToggleRole: noopToggle });
   assert.equal(controller.toast, null);
-  assert.equal(controller.isTogglePending(melody, "admin"), false);
-  assert.equal(controller.isTogglePending(melody, "qa"), false);
+  assert.equal(controller.isTogglePending(jamie, "admin"), false);
+  assert.equal(controller.isTogglePending(jamie, "qa"), false);
 });
 
 void test("a seeded pending toggle matches only its own user and role", async () => {
@@ -88,9 +88,9 @@ void test("a seeded pending toggle matches only its own user and role", async ()
     onToggleRole: noopToggle,
     initialPendingToggle: { userId: "user-2", role: "admin", next: true },
   });
-  assert.equal(controller.isTogglePending(melody, "admin"), true, "the seeded toggle is pending");
+  assert.equal(controller.isTogglePending(jamie, "admin"), true, "the seeded toggle is pending");
   assert.equal(
-    controller.isTogglePending(melody, "qa"),
+    controller.isTogglePending(jamie, "qa"),
     false,
     "the row's other role is unaffected",
   );
@@ -127,7 +127,7 @@ void test("handleToggle reports the user, role, and next value through the host 
       calls.push([userId, role, next]);
     },
   });
-  await controller.handleToggle(melody, "qa", false);
+  await controller.handleToggle(jamie, "qa", false);
   await controller.handleToggle(quinn, "admin", false);
   assert.deepEqual(calls, [
     ["user-2", "qa", false],
@@ -137,13 +137,13 @@ void test("handleToggle reports the user, role, and next value through the host 
 
 void test("handleToggle settles even when the host callback reports failure or throws", async () => {
   const failing = await capture({ onToggleRole: () => false });
-  await failing.handleToggle(melody, "admin", true);
+  await failing.handleToggle(jamie, "admin", true);
   const throwing = await capture({
     onToggleRole: () => {
       throw new Error("host failure");
     },
   });
-  await throwing.handleToggle(melody, "admin", true);
+  await throwing.handleToggle(jamie, "admin", true);
   // Reaching here is the assertion: neither a `false` result
   // nor a rejection escapes handleToggle — the hook converts
   // both into the failure toast on a mounted tree.

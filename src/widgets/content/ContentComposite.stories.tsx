@@ -111,8 +111,8 @@ function CardsAndPanelsStory() {
           </Button>
         }
       >
-        <Text variant="body">Stephen</Text>
-        <Text variant="hint">stephen@example.com</Text>
+        <Text variant="body">Alex</Text>
+        <Text variant="hint">alex@example.com</Text>
       </SectionCard>
       <SectionCard title="Ingredients" variant="bordered">
         <Text variant="body">Outline-only section, no surface fill.</Text>
