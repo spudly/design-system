@@ -47,8 +47,8 @@ export const WithAction: Story = {
         </Button>
       }
     >
-      <Text variant="body">Stephen</Text>
-      <Text variant="hint">stephen@example.com</Text>
+      <Text variant="body">Alex</Text>
+      <Text variant="hint">alex@example.com</Text>
     </SectionCard>
   ),
 };

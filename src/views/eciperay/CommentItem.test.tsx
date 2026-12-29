@@ -22,7 +22,7 @@ const loadRuntime = createSsrLoader((dist) => ({
 }));
 
 const baseProps = {
-  authorName: "Melody Sorensen",
+  authorName: "Jamie Lee",
   body: "The sauce needs another minute on the heat.",
 };
 
@@ -35,7 +35,7 @@ void describe("CommentItem SSR", () => {
   void test("renders the author line and body, with no actions when the viewer has no permissions", async () => {
     const { CommentItem } = await loadRuntime();
     const html = await renderToHtmlWithVoice(<CommentItem {...baseProps} />);
-    assert.ok(html.includes("Melody Sorensen"), "the author name renders");
+    assert.ok(html.includes("Jamie Lee"), "the author name renders");
     assert.ok(html.includes("The sauce needs another minute on the heat."), "the body renders");
     assert.ok(!html.includes("Edit"), "no edit action without canEdit");
     assert.ok(!html.includes("Delete"), "no delete action without canDelete");
@@ -85,7 +85,7 @@ void describe("CommentItem SSR", () => {
   void test("loading replaces author and body with skeletons", async () => {
     const { CommentItem } = await loadRuntime();
     const html = await renderToHtmlWithVoice(<CommentItem {...baseProps} loading />);
-    assert.ok(!html.includes("Melody Sorensen"), "the author line is a bone while loading");
+    assert.ok(!html.includes("Jamie Lee"), "the author line is a bone while loading");
     assert.ok(!html.includes("The sauce needs another minute"), "the body is a bone while loading");
   });
 });

@@ -21,7 +21,7 @@ void test("adminUsersFixture carries four sample users with unique ids and email
   assert.equal(users.length, 4);
   assert.deepEqual(
     users.map((u) => u.email),
-    ["stephen@example.com", "melody@example.com", "baker@example.com", "qa-friend@example.com"],
+    ["alex@example.com", "jamie@example.com", "baker@example.com", "qa-friend@example.com"],
   );
   assert.equal(new Set(users.map((u) => u.id)).size, 4);
 });

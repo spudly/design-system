@@ -40,11 +40,11 @@ function rowStory(user: AdminUsersUser, extra: RowExtra = {}): Story {
   };
 }
 
-const melody = adminUsersSampleUsers[1] as AdminUsersUser;
+const jamie = adminUsersSampleUsers[1] as AdminUsersUser;
 const ownAccount = adminUsersSampleUsers[0] as AdminUsersUser;
 const unnamed = adminUsersSampleUsers[2] as AdminUsersUser;
 
-export const Default: Story = rowStory(melody);
+export const Default: Story = rowStory(jamie);
 
 /** The signed-in admin's own row: its Admin toggle is disabled with the self-lockout hint, and no delete action renders. */
 export const OwnAccount: Story = rowStory(ownAccount);
@@ -52,10 +52,10 @@ export const OwnAccount: Story = rowStory(ownAccount);
 /** An account with no display name: the email alone is the identity line and no role badges render. */
 export const UnnamedNoRoles: Story = rowStory(unnamed);
 
-export const TogglePending: Story = rowStory(melody, {
+export const TogglePending: Story = rowStory(jamie, {
   isTogglePending: (_user, role) => role === "admin",
 });
 
-export const DeletePending: Story = rowStory(melody, {
+export const DeletePending: Story = rowStory(jamie, {
   isDeletePending: () => true,
 });

@@ -59,7 +59,7 @@ void test("with no candidate the confirmation renders nothing", async () => {
     }),
   );
   assert.ok(!html.includes("Delete"), "no dialog, field, or hint renders while closed");
-  assert.ok(!html.includes("melody@example.com"), "no candidate data leaks into the closed render");
+  assert.ok(!html.includes("jamie@example.com"), "no candidate data leaks into the closed render");
 });
 
 void test("the dialog names the candidate through the copy templates (source)", () => {

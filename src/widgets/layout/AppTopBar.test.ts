@@ -183,7 +183,7 @@ void test("stories demonstrate the compact widths Stephen reviewed at 869px and 
 });
 
 void test("the stories' profile item carries an avatar name for its Avatar link (#1066 review round 2)", () => {
-  assert.match(stories, /avatarName: "Stephen Sorensen"/);
+  assert.match(stories, /avatarName: "Alex Morgan"/);
 });
 
 void test("the contextual bar renders the standard header on web at desktop width (#1069)", () => {

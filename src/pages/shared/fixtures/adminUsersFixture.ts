@@ -4,8 +4,8 @@ import type { AdminUsersUser } from "../../eciperay/AdminUsersTypes.js";
 export const adminUsersSampleUsers: AdminUsersUser[] = [
   {
     id: "user-1",
-    email: "stephen@example.com",
-    displayName: "Stephen Sorensen",
+    email: "alex@example.com",
+    displayName: "Alex Morgan",
     isAdmin: true,
     isQa: true,
     isCurrentUser: true,
@@ -15,8 +15,8 @@ export const adminUsersSampleUsers: AdminUsersUser[] = [
   },
   {
     id: "user-2",
-    email: "melody@example.com",
-    displayName: "Melody Sorensen",
+    email: "jamie@example.com",
+    displayName: "Jamie Lee",
     isAdmin: false,
     isQa: true,
   },

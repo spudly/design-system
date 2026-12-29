@@ -44,8 +44,8 @@ const {
 
 const named: CopyUser = {
   id: "user-2",
-  email: "melody@example.com",
-  displayName: "Melody Sorensen",
+  email: "jamie@example.com",
+  displayName: "Jamie Lee",
   isAdmin: false,
   isQa: true,
 };
@@ -80,7 +80,7 @@ void describe("adminUsersFillUserTemplate", () => {
   void test("fills {user} with the display name, at every occurrence", () => {
     assert.equal(
       adminUsersFillUserTemplate("Delete {user}'s account? Really delete {user}?", named),
-      "Delete Melody Sorensen's account? Really delete Melody Sorensen?",
+      "Delete Jamie Lee's account? Really delete Jamie Lee?",
     );
   });
 
@@ -100,7 +100,7 @@ void describe("adminUsersFillEmailTemplate", () => {
   void test("fills {email} with the address and still fills {user}", () => {
     assert.equal(
       adminUsersFillEmailTemplate("Type {email} to confirm deleting {user}", named),
-      "Type melody@example.com to confirm deleting Melody Sorensen",
+      "Type jamie@example.com to confirm deleting Jamie Lee",
     );
   });
 });
@@ -116,26 +116,26 @@ void describe("adminUsersToastTitle", () => {
   void test("success picks the added/removed template by role and direction", () => {
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("admin", true, "success"), named),
-      "Admin role added to Melody Sorensen.",
+      "Admin role added to Jamie Lee.",
     );
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("admin", false, "success"), named),
-      "Admin role removed from Melody Sorensen.",
+      "Admin role removed from Jamie Lee.",
     );
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("qa", true, "success"), named),
-      "QA role added to Melody Sorensen.",
+      "QA role added to Jamie Lee.",
     );
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("qa", false, "success"), named),
-      "QA role removed from Melody Sorensen.",
+      "QA role removed from Jamie Lee.",
     );
   });
 
   void test("failure picks the matching failure template and names the user", () => {
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("admin", true, "failure"), named),
-      "Couldn't add the Admin role to Melody Sorensen. Please try again.",
+      "Couldn't add the Admin role to Jamie Lee. Please try again.",
     );
     assert.equal(
       adminUsersToastTitle(defaults, toastFor("qa", false, "failure"), unnamed),
@@ -147,7 +147,7 @@ void describe("adminUsersToastTitle", () => {
     const custom = { ...defaults, adminAddedToast: "{role} granted to {user} ({role})" };
     assert.equal(
       adminUsersToastTitle(custom, toastFor("admin", true, "success"), named),
-      "Admin granted to Melody Sorensen (Admin)",
+      "Admin granted to Jamie Lee (Admin)",
     );
   });
 });
@@ -156,7 +156,7 @@ void describe("adminUsersDeleteToastTitle", () => {
   void test("success and failure name the deleted account from the caller's snapshot", () => {
     assert.equal(
       adminUsersDeleteToastTitle(defaults, "success", named),
-      "Account deleted for Melody Sorensen.",
+      "Account deleted for Jamie Lee.",
     );
     assert.equal(
       adminUsersDeleteToastTitle(defaults, "failure", unnamed),

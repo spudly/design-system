@@ -165,7 +165,7 @@ export const BadgesAndStats: Story = {
       <MetadataBadge parts={["Servings 4", "Prep 15m", "Cook 30m"]} />
       <MetadataBadge parts={["Calories 520", "Protein 42g"]} />
       <Row gap="m" middle>
-        <Avatar name="Stephen Sorensen" />
+        <Avatar name="Alex Morgan" />
         <Avatar name="Maria" size={48} />
         <Thumbnail src={storyImageSquare} variant="row" />
       </Row>

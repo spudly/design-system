@@ -32,7 +32,7 @@ export const WithUsers: Story = {
 
 /** A search that matches one user by name — the list filters to that row. */
 export const SearchFiltered: Story = {
-  render: () => renderAdminUsersStory({ initialSearchQuery: "melody" }),
+  render: () => renderAdminUsersStory({ initialSearchQuery: "jamie" }),
 };
 
 /** A search matching nobody renders the no-results empty state, distinct from the empty-list state. */
@@ -53,7 +53,7 @@ export const ToggleInFlight: Story = {
   ),
 };
 
-/** A toggle that succeeded: the toast naming the change renders from the first frame ("Admin role added to Melody Sorensen."). */
+/** A toggle that succeeded: the toast naming the change renders from the first frame ("Admin role added to Jamie Lee."). */
 export const ToggleSucceeded: Story = {
   render: () => (
     <AdminUsersPage
@@ -92,7 +92,7 @@ function renderAdminUsersStory(extra: Partial<AdminUsersPageProps>) {
   );
 }
 
-/** The delete confirmation open for the second row: the dialog names the account ("Delete Melody Sorensen's account?"), the type-to-confirm field is empty, and the press-and-hold Delete account confirm stays disabled until the admin types the account's email exactly (#1177 speedbumps). */
+/** The delete confirmation open for the second row: the dialog names the account ("Delete Jamie Lee's account?"), the type-to-confirm field is empty, and the press-and-hold Delete account confirm stays disabled until the admin types the account's email exactly (#1177 speedbumps). */
 export const DeleteConfirmationOpen: Story = {
   render: () => renderAdminUsersStory({ initialDeleteCandidateId: "user-2" }),
 };
@@ -102,7 +102,7 @@ export const DeleteConfirmationEmailMatched: Story = {
   render: () =>
     renderAdminUsersStory({
       initialDeleteCandidateId: "user-2",
-      initialDeleteConfirmEmail: "melody@example.com",
+      initialDeleteConfirmEmail: "jamie@example.com",
     }),
 };
 
@@ -115,7 +115,7 @@ export const DeleteInFlight: Story = {
     }),
 };
 
-/** The deletion outcome toasts (success "Account deleted for Melody Sorensen." / failure, row unchanged) render from the first frame when seeded via renderAdminUsersStory's `initialSucceededDelete` / `initialFailedDelete` props. */
+/** The deletion outcome toasts (success "Account deleted for Jamie Lee." / failure, row unchanged) render from the first frame when seeded via renderAdminUsersStory's `initialSucceededDelete` / `initialFailedDelete` props. */
 
 /** The signed-in admin's own row: its Admin toggle is disabled with the "You can't remove your own Admin role." reason; its QA toggle stays live. */
 export const OwnAdminToggleDisabled: Story = {
